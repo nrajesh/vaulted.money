@@ -34,20 +34,11 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useDataProvider } from "@/context/DataProviderContext";
-import { decryptData } from "@/utils/crypto";
-import {
-  restoreWithSafetyCopy,
-  unwrapBackupEnvelope,
-  type RestoreFileOptions,
-} from "@/utils/backupUtils";
-import {
-  SafetyBackupFailedError,
-  withSafetyBackup,
-} from "@/utils/safetyBackup";
+import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { showSuccess, showError } from "@/utils/toast";
-import PasswordDialog from "@/components/dialogs/PasswordDialog";
+import { useBackupImport } from "@/hooks/useBackupImport";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -127,8 +118,6 @@ const LedgerEntryPage = () => {
 
   // Import Logic State
   const dataProvider = useDataProvider();
-  const [isImportPasswordOpen, setIsImportPasswordOpen] = useState(false);
-  const [tempImportFile, setTempImportFile] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const csvFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -294,178 +283,16 @@ const LedgerEntryPage = () => {
     void runCsvImport(pendingCsv.rows, pendingCsv.config, values);
   };
 
-  /**
-   * Restores a plain backup file. A safety copy is required first; when it
-   * cannot be made this rethrows SafetyBackupFailedError (nothing changed) so
-   * `runRequired` can ask whether to continue without one.
-   */
-  const restorePlainBackup = async (
-    parsed: unknown,
-    options: RestoreFileOptions,
-  ) => {
-    try {
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingData", {
-          defaultValue: "Importing Data",
-        }),
-        description: t("ledgerEntry.progress.importingBackup", {
-          defaultValue: "Importing backup data...",
-        }),
-        stage: "Importing...",
-        progress: 50,
-        totalStages: 100,
-      });
-
-      await restoreWithSafetyCopy(
-        dataProvider,
-        unwrapBackupEnvelope(parsed),
-        options,
-      );
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingData", {
-          defaultValue: "Importing Data",
-        }),
-        description: t("ledgerEntry.progress.importComplete", {
-          defaultValue: "Import complete!",
-        }),
-        stage: "Complete",
-        progress: 100,
-        totalStages: 100,
-      });
-
-      showSuccess(
-        t("ledgerEntry.toasts.dataImported", {
-          defaultValue: "Data imported successfully!",
-        }),
-      );
-
-      // Instant refresh instead of reload
-      await refreshLedgers();
-      setTimeout(() => setOperationProgress(null), 500);
-    } catch (error) {
-      setOperationProgress(null);
-      if (error instanceof SafetyBackupFailedError) throw error;
-      showError(
-        t("ledgerEntry.toasts.invalidFile", {
-          defaultValue: "Invalid file format.",
-        }),
-      );
-    }
-  };
+  const { importFile, backupImportDialogs } = useBackupImport(async () => {
+    await refreshLedgers();
+    await invalidateAllData?.();
+  });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const content = event.target?.result as string;
-      if (!content) return;
-
-      let parsed: { ciphertext?: unknown; iv?: unknown; salt?: unknown };
-      try {
-        // Optimize: Parse once
-        parsed = JSON.parse(content);
-      } catch {
-        showError(
-          t("ledgerEntry.toasts.invalidFile", {
-            defaultValue: "Invalid file format.",
-          }),
-        );
-        return;
-      }
-
-      if (parsed.ciphertext && parsed.iv && parsed.salt) {
-        // It's encrypted
-        setTempImportFile(content);
-        setIsImportPasswordOpen(true);
-      } else {
-        // Assume plain text
-        await runRequired((options) => restorePlainBackup(parsed, options));
-      }
-    };
-    reader.readAsText(file);
-    // Reset input
+    // Reset input so the same file can be chosen again.
     e.target.value = "";
-  };
-
-  const handleImportEncryptedParams = (password: string) =>
-    runRequired((options) => importEncryptedBackup(password, options));
-
-  const importEncryptedBackup = async (
-    password: string,
-    options: RestoreFileOptions,
-  ) => {
-    if (!tempImportFile) return;
-    try {
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.decrypting", {
-          defaultValue: "Decrypting backup...",
-        }),
-        stage: "Decrypting...",
-        progress: 25,
-        totalStages: 100,
-      });
-
-      const decryptedParams = await decryptData(tempImportFile, password);
-      const data = unwrapBackupEnvelope(JSON.parse(decryptedParams));
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.importingData2", {
-          defaultValue: "Importing data...",
-        }),
-        stage: "Importing...",
-        progress: 50,
-        totalStages: 100,
-      });
-
-      await restoreWithSafetyCopy(dataProvider, data, options);
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.importComplete", {
-          defaultValue: "Import complete!",
-        }),
-        stage: "Complete",
-        progress: 100,
-        totalStages: 100,
-      });
-
-      showSuccess(
-        t("ledgerEntry.toasts.encryptedImported", {
-          defaultValue: "Encrypted data imported successfully!",
-        }),
-      );
-      setTempImportFile(null);
-
-      // Instant refresh instead of reload
-      await refreshLedgers();
-      setTimeout(() => setOperationProgress(null), 500);
-    } catch (e) {
-      setOperationProgress(null);
-      if (e instanceof SafetyBackupFailedError) throw e;
-      const message =
-        e instanceof Error
-          ? e.message
-          : t("ledgerEntry.toasts.unknownError", {
-              defaultValue: "Unknown error",
-            });
-      showError(
-        t("ledgerEntry.toasts.importFailed", {
-          message,
-          defaultValue: "Import failed: {{message}}",
-        }),
-      );
-    }
+    if (file) void importFile(file);
   };
 
   const handleSelectLedger = async (id: string) => {
@@ -1151,7 +978,8 @@ const LedgerEntryPage = () => {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {t("ledgerEntry.setup.importBackupHint", {
-                      defaultValue: "Restore a JSON or encrypted export.",
+                      defaultValue:
+                        "Add ledgers from a JSON or encrypted file.",
                     })}
                   </span>
                 </span>
@@ -1260,21 +1088,7 @@ const LedgerEntryPage = () => {
         }}
       />
 
-      <PasswordDialog
-        isOpen={isImportPasswordOpen}
-        onOpenChange={setIsImportPasswordOpen}
-        onConfirm={handleImportEncryptedParams}
-        title={t("ledgerEntry.decrypt.title", {
-          defaultValue: "Decrypt Backup",
-        })}
-        description={t("ledgerEntry.decrypt.description", {
-          defaultValue:
-            "This file is encrypted. Please enter the password to restore your data.",
-        })}
-        confirmText={t("ledgerEntry.decrypt.confirm", {
-          defaultValue: "Decrypt & Import",
-        })}
-      />
+      {backupImportDialogs}
 
       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent>

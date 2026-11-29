@@ -18,13 +18,10 @@ import {
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { showSuccess, showError } from "@/utils/toast";
-import {
-  saveFile,
-  generateBackupData,
-  processImport,
-  processEncryptedImport,
-} from "@/utils/backupUtils";
+import { saveFile, generateBackupData } from "@/utils/backupUtils";
 import { encryptData } from "@/utils/crypto";
+import { useBackupImport } from "@/hooks/useBackupImport";
+import { CURRENCIES_CHANGED_EVENT } from "@/api/currencySettings";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
 import { useNavigate } from "react-router-dom";
 import { useTransactions } from "@/contexts/TransactionsContext";
@@ -38,7 +35,8 @@ const DataManagementPage = () => {
   const { t } = useTranslation();
   const dataProvider = useDataProvider();
   const navigate = useNavigate();
-  const { generateDiverseDemoData, clearAllTransactions } = useTransactions();
+  const { generateDiverseDemoData, clearAllTransactions, invalidateAllData } =
+    useTransactions();
   const { handleClearAllFilters } = useTransactionFilters();
   const { refreshLedgers } = useLedger();
   // Restores and demo data need a safety copy; ask before going on without one.
@@ -46,15 +44,11 @@ const DataManagementPage = () => {
 
   // Data Management State
   const [isExportPasswordOpen, setIsExportPasswordOpen] = React.useState(false);
-  const [isImportPasswordOpen, setIsImportPasswordOpen] = React.useState(false);
   // Reset / Demo Data State
   const [isResetConfirmOpen, setIsResetConfirmOpen] = React.useState(false);
   const [isGenerateConfirmOpen, setIsGenerateConfirmOpen] =
     React.useState(false);
 
-  const [tempImportFile, setTempImportFile] = React.useState<string | null>(
-    null,
-  );
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // --- Export Logic ---
@@ -136,72 +130,22 @@ const DataManagementPage = () => {
     fileInputRef.current?.click();
   };
 
+  const { importFile, backupImportDialogs } = useBackupImport(async (reset) => {
+    // A reset brings the file's settings too, which need a fresh start.
+    if (reset) {
+      window.location.reload();
+      return;
+    }
+    window.dispatchEvent(new CustomEvent(CURRENCIES_CHANGED_EVENT));
+    await refreshLedgers();
+    await invalidateAllData?.();
+  });
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const content = event.target?.result as string;
-      if (!content) return;
-
-      await runRequired(async (options) => {
-        const result = await processImport(content, dataProvider, options);
-
-        if (result.type === "success") {
-          showSuccess(
-            t("dataManagement.import.done", {
-              defaultValue: "Data imported successfully!",
-            }),
-          );
-          window.location.reload();
-        } else if (result.type === "encrypted") {
-          setTempImportFile(result.content);
-          setIsImportPasswordOpen(true);
-        } else if (result.type === "error") {
-          showError(
-            result.message ||
-              t("dataManagement.import.failed", {
-                defaultValue: "Import failed",
-              }),
-          );
-        }
-      });
-    };
-    reader.readAsText(file);
-    // Reset input
+    // Reset input so the same file can be chosen again.
     e.target.value = "";
-  };
-
-  const handleImportEncryptedParams = (password: string) =>
-    runRequired((options) => importEncrypted(password, options));
-
-  const importEncrypted = async (
-    password: string,
-    options: { continueWithoutCopy?: boolean },
-  ) => {
-    if (!tempImportFile) return;
-    const result = await processEncryptedImport(
-      tempImportFile,
-      password,
-      dataProvider,
-      options,
-    );
-
-    if (result.type === "success") {
-      showSuccess(
-        t("dataManagement.import.encryptedDone", {
-          defaultValue: "Encrypted data imported successfully!",
-        }),
-      );
-      setTempImportFile(null);
-      window.location.reload();
-    } else if (result.type === "error") {
-      showError(
-        result.message ||
-          t("dataManagement.import.failed", { defaultValue: "Import failed" }),
-      );
-    }
+    if (file) void importFile(file);
   };
 
   const handleResetData = async () => {
@@ -432,21 +376,7 @@ const DataManagementPage = () => {
         })}
       />
 
-      <PasswordDialog
-        isOpen={isImportPasswordOpen}
-        onOpenChange={setIsImportPasswordOpen}
-        onConfirm={handleImportEncryptedParams}
-        title={t("dataManagement.decrypt.title", {
-          defaultValue: "Decrypt Backup",
-        })}
-        description={t("dataManagement.decrypt.description", {
-          defaultValue:
-            "This file is encrypted. Please enter the password to restore your data.",
-        })}
-        confirmText={t("dataManagement.decrypt.confirm", {
-          defaultValue: "Decrypt & Import",
-        })}
-      />
+      {backupImportDialogs}
     </div>
   );
 };

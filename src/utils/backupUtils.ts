@@ -156,6 +156,50 @@ export const restoreWithSafetyCopy = async (
   );
 };
 
+export type ReadBackupResult =
+  | { type: "encrypted" }
+  | {
+      type: "ready";
+      data: unknown;
+      ledgerCount: number;
+      versionMismatch: boolean;
+    }
+  | { type: "error"; message: string };
+
+/** Reads a backup file's text without writing anything. */
+export const readBackup = async (
+  content: string,
+  password?: string,
+): Promise<ReadBackupResult> => {
+  try {
+    let parsed = JSON.parse(content);
+    if (parsed?.ciphertext && parsed.iv && parsed.salt) {
+      if (!password) return { type: "encrypted" };
+      parsed = JSON.parse(await decryptData(content, password));
+    }
+    const data = unwrapBackupEnvelope(parsed) as {
+      transactions?: unknown;
+      ledgers?: unknown[];
+    } | null;
+    if (!Array.isArray(data?.transactions)) {
+      return { type: "error", message: "Invalid data format" };
+    }
+    return {
+      type: "ready",
+      data,
+      // A single-ledger file lists no ledgers.
+      ledgerCount: data.ledgers?.length || 1,
+      versionMismatch:
+        data !== parsed &&
+        (parsed.appVersion !== __APP_VERSION__ ||
+          parsed.schemaVersion !== SYNC_SCHEMA_VERSION),
+    };
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Invalid file format";
+    return { type: "error", message };
+  }
+};
+
 /**
  * Imports already-read backup data. By default its ledgers are added beside
  * the existing ones; `reset` replaces everything, as a restore, and needs a
