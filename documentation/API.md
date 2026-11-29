@@ -167,14 +167,21 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 |---|---|
 | `GET /backups/export` | Download an unencrypted backup. `?ledger_id=` limits it to one ledger. |
 | `POST /backups/export` | `{ledger_id?, password?}`. With a password the download is an encrypted `.lock` file. |
-| `POST /backups/import` | Restore. **Destructive**: see below. |
+| `POST /backups/import` | Import a backup. `mode: "add"` keeps existing data; the default `"replace"` is **destructive**. See below. |
 | `GET /backups/schedules` | scheduled backup configurations (no secrets) |
 | `PATCH/DELETE /backups/schedules/{id}` | `{is_active?, frequency_ms?}` |
 | `GET /backups/safety` | Automatic safety copies, newest first: `{items: [{id, reason, entity, created_at, ledger_count}]}`. Never the content. |
 | `POST /backups/safety/{id}/restore` | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below. |
 | `DELETE /backups/safety/{id}` | `{confirm_delete: true}` → `{deleted: 1}` |
 
-Restoring **replaces** existing data (everything, or the target ledger with `ledger_id`), so `confirm_replace: true` is required. Body: either `content` (the backup file text) or `backup` (a parsed object), plus `password` for encrypted files and `force: true` to accept a backup from a different app/schema version. The UI reloads after a restore.
+`mode` chooses what a backup does:
+
+- `"replace"` (default) restores: it **replaces** existing data (everything, or the target ledger with `ledger_id`), so `confirm_replace: true` is required.
+- `"add"` puts the backup's ledgers beside the existing ones. Nothing existing changes, no confirmation is needed, and `ledger_id` must be left out (`400`). A name already in use gets a counter (`Family (01)`), a single-ledger export becomes `Imported ledger`, and app settings are not imported (only missing currencies and exchange rates). The response lists `ledgers_added: [{id, name}]`.
+
+`remove_unused: true` then [tidies](#tidy-up-after-an-import) the imported ledgers and returns `tidied`, one result per ledger.
+
+Body: either `content` (the backup file text) or `backup` (a parsed object), plus `password` for encrypted files and `force: true` to accept a backup from a different app/schema version. The UI reloads after a restore.
 
 Before restoring, the API keeps a safety copy of all current data (reason `restore_file`), as restoring a file in the app does. If that copy cannot be made (for example, storage is full), nothing is restored and the API answers `409 safety_copy_failed`. Send `continue_without_safety_copy: true` to restore without one.
 
@@ -226,13 +233,18 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 
 | | Export | Import (body `{csv, dry_run?}`) |
 |---|---|---|
-| Transactions | `GET /ledgers/{id}/transactions/export` (same filters as the list; `?delimiter=,`) | `POST …/transactions/import` also takes `delimiter?` and `detect_transfers?` (default true) |
+| Transactions | `GET /ledgers/{id}/transactions/export` (same filters as the list; `?delimiter=,`) | `POST …/transactions/import` also takes `delimiter?`, `detect_transfers?` (default true), `mode?`, `remove_unused?` and `confirm_delete?` |
 | Accounts | `GET …/accounts/export` | `POST …/accounts/import` |
 | Vendors | `GET …/vendors/export` | `POST …/vendors/import` |
 | Categories | `GET …/categories/export` | `POST …/categories/import` |
 
 - Transaction files use `;` as the delimiter and `DD/MM/YYYY` dates, with the columns `Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date`. `Sub Category` is optional on import; missing sub-categories are created under their category. Accounts are `Account Name,Currency,Starting Balance,Remarks`; vendors `Vendor Name`; categories `Category Name,Sub Category Name`.
 - Imports create missing accounts, vendors and categories, never overwrite existing ones, and report `imported`/`created`, `already_existed` and skipped row numbers. Use `dry_run` to validate a file first.
+- Transaction imports take `mode: "append"` (default) or `"replace"`. Replace removes the ledger's transactions only (recurring transactions and budgets stay), and only once the file has at least one valid row. `mode: "replace"` and `remove_unused: true` need `confirm_delete: true`. With `dry_run: true` the response adds `would_remove_transactions` and `would_tidy`; `would_tidy` is judged on the data as it is now, before the rows are imported.
+
+#### Tidy-up after an import
+`remove_unused: true` deletes payees, categories and sub-categories that have no transactions in the ledger (never accounts, `Others` or `Transfer`), and budgets that tracked them. Recurring transactions that used one are kept but ended (end date yesterday, or before the next due date if that is past). The result is `{vendors, categories, sub_categories, schedules_ended, budgets_removed}`. Unlike the [clean-up routes](#maintenance-the-clean-up-buttons), it does not keep an item just because a recurring transaction or budget uses it.
+
 - Each import that is not a `dry_run` first keeps a [safety copy](#safety-copies) of all data (reason `csv_import`). A failed copy does not stop the import.
 - Exports escape cells starting with `=`, `+`, `-` or `@` so spreadsheets do not run them as formulas.
 - CSV is for spreadsheets and bank exports. For a complete, lossless copy (budgets, schedules, sub-category tags, settings) use [Backups](#backups).

@@ -35,6 +35,12 @@ const transactionImportSchema = importSchema.extend({
   delimiter: z.enum([";", ",", "\t"]).default(";"),
   /** Link matching transfer legs afterwards, as the UI does. */
   detect_transfers: z.boolean().default(true),
+  /** "replace" removes the ledger's transactions first; schedules and budgets stay. */
+  mode: z.enum(["append", "replace"]).default("append"),
+  /** Tidy away unused payees and categories afterwards. */
+  remove_unused: z.boolean().default(false),
+  /** Required with mode "replace" or remove_unused, unless dry_run. */
+  confirm_delete: z.boolean().default(false),
 });
 
 /**
@@ -134,13 +140,28 @@ async function importTransactions(ctx: RouteContext) {
   }
   if (rows.length === 0) throw badRequest("No data rows found in the CSV");
 
+  const replace = input.mode === "replace";
   if (input.dry_run) {
+    const dp = ctx.services.dataProvider;
     return json({
       dry_run: true,
       rows: rows.length,
       preview: rows.slice(0, 5),
       imported: 0,
+      ...(replace && {
+        would_remove_transactions: (await dp.getTransactions(ledger.id)).length,
+      }),
+      // Judged on the data as it is now, before the rows are imported.
+      ...(input.remove_unused && {
+        would_tidy: await dp.removeUnusedEntities(ledger.id, { dryRun: true }),
+      }),
     });
+  }
+
+  if ((replace || input.remove_unused) && !input.confirm_delete) {
+    throw badRequest(
+      'This deletes data. Preview with "dry_run": true, then repeat with "confirm_delete": true.',
+    );
   }
 
   return importWithSafetyCopy(ctx, false, "transactions", () =>
@@ -209,6 +230,8 @@ async function writeTransactionImport(
       { skipped },
     );
   }
+  // Only now that there is something to put in their place.
+  if (input.mode === "replace") await dp.clearTransactions(ledger.id);
   await dp.addMultipleTransactions(toInsert);
 
   let linked = 0;
@@ -217,6 +240,9 @@ async function writeTransactionImport(
     for (const [a, b] of pairs) await dp.linkTransactionsAsTransfer(a.id, b.id);
     linked = pairs.length;
   }
+  const tidied = input.remove_unused
+    ? await dp.removeUnusedEntities(ledger.id)
+    : undefined;
   return json(
     {
       dry_run: false,
@@ -225,6 +251,7 @@ async function writeTransactionImport(
       skipped: skipped.length,
       skipped_rows: skipped.map((s) => s.row),
       linked_transfers: linked,
+      ...(tidied && { tidied }),
     },
     201,
   );
@@ -282,7 +309,7 @@ export const csvRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/import",
     summary:
-      "Import transactions from CSV text, same format as Import CSV in the app. Body: {csv, delimiter?, detect_transfers?, dry_run?}",
+      "Import transactions from CSV text, same format as Import CSV in the app: append to or replace the ledger's transactions, and optionally remove unused payees and categories. Body: {csv, delimiter?, detect_transfers?, mode?, remove_unused?, confirm_delete?, dry_run?}",
     body: transactionImportSchema,
     handler: importTransactions,
   },

@@ -11514,6 +11514,156 @@
           ]
         },
         {
+          "name": "Add backup into a ledger -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response has correct Content-Type\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Names ledger_id\", () => pm.expect(pm.response.json().error.message).to.include(\"ledger_id\"));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = { content: pm.collectionVariables.get(\"backupContent\"), mode: \"add\", ledger_id: pm.collectionVariables.get(\"ledgerId\") };",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify(body), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/backups/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add backup as a new ledger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response has correct Content-Type\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Adds one ledger and tidies it\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.restored).to.equal(true);",
+                  "    pm.expect(json.ledgers_added).to.have.lengthOf(1);",
+                  "    pm.expect(json.tidied).to.have.lengthOf(1);",
+                  "    pm.collectionVariables.set(\"addedLedgerId\", json.ledgers_added[0].id);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = { content: pm.collectionVariables.get(\"backupContent\"), mode: \"add\", remove_unused: true, force: true };",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify(body), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/backups/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "backups",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "`mode: \"add\"` puts the backup's ledgers beside the existing ones (a taken name gets a counter), so no `confirm_replace` is needed. `remove_unused` tidies only the added ledgers."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete the added ledger",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{addedLedgerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{addedLedgerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List safety copies",
           "event": [
             {
@@ -17625,6 +17775,192 @@
               "body": "{\n  \"error\": {\n    \"code\": \"bad_request\",\n    \"message\": \"CSV is missing required header(s): Vendor Name\",\n    \"details\": {\n      \"missing\": [\n        \"Vendor Name\"\n      ],\n      \"found\": [\n        \"Wrong\"\n      ]\n    }\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "Replace transactions without confirmation -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response has correct Content-Type\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Asks for confirm_delete\", () => pm.expect(pm.response.json().error.message).to.include(\"confirm_delete\"));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = { csv: pm.collectionVariables.get(\"csvTransactions\"), mode: \"replace\" };",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify(body), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/transactions/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId2}}",
+                "transactions",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace transactions (dry run)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response has correct Content-Type\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Reports what would go\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.would_remove_transactions).to.be.above(0);",
+                  "    pm.expect(json.would_tidy).to.have.property(\"vendors\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = { csv: pm.collectionVariables.get(\"csvTransactions\"), mode: \"replace\", remove_unused: true, dry_run: true };",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify(body), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/transactions/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId2}}",
+                "transactions",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace transactions and tidy up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response has correct Content-Type\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"Imported and tidied\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.imported).to.be.above(5);",
+                  "    pm.expect(json.tidied).to.have.property(\"schedules_ended\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = { csv: pm.collectionVariables.get(\"csvTransactions\"), mode: \"replace\", remove_unused: true, confirm_delete: true };",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify(body), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/transactions/import",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId2}}",
+                "transactions",
+                "import"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "`mode: \"replace\"` swaps the ledger's transactions only; recurring transactions and budgets stay. `remove_unused` removes payees and categories with no transactions and ends schedules that used them."
+          },
+          "response": []
         },
         {
           "name": "Teardown: delete second ledger",
