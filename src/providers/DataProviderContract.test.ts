@@ -8,6 +8,7 @@ import {
   type Transaction,
 } from "@/types/dataProvider";
 import { LocalDataProvider } from "./LocalDataProvider";
+import { importBackup } from "@/utils/backupUtils";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 
 /*
@@ -1168,5 +1169,113 @@ describe("removeUnusedEntities", () => {
     expect(await provider.removeUnusedEntities(LEDGER, { now: NOW })).toEqual(
       dry,
     );
+  });
+});
+
+describe("addLedgersFromBackup", () => {
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    localStorage.clear();
+    provider = createProvider();
+    // Safety copies stamp the app version, which tests do not define.
+    vi.stubGlobal("__APP_VERSION__", "test");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const seedBackup = async () => {
+    const ledger = await provider.addLedger({
+      name: "Family",
+      currency: "EUR",
+    });
+    await seedLedger(provider, ledger.id);
+    return ledger;
+  };
+
+  const snapshot = async (ledgerId: string) => ({
+    transactions: await provider.getTransactions(ledgerId),
+    scheduled: await provider.getScheduledTransactions(ledgerId),
+    vendors: await provider.getAllVendors(ledgerId),
+    categories: await provider.getUserCategories(ledgerId),
+    subCategories: await provider.getSubCategories(ledgerId),
+  });
+
+  it("adds a copy beside the originals, which stay unchanged", async () => {
+    const original = await seedBackup();
+    const before = await snapshot(original.id);
+
+    const added = await provider.addLedgersFromBackup(
+      await provider.exportData(),
+    );
+
+    expect(added).toEqual([{ id: expect.any(String), name: "Family (01)" }]);
+    expect(await provider.getLedgers()).toHaveLength(2);
+    expect(await snapshot(original.id)).toEqual(before);
+
+    const copy = await snapshot(added[0].id);
+    expect(copy.transactions).toHaveLength(before.transactions.length);
+    expect(copy.subCategories[0].category_id).toBe(copy.categories[0].id);
+  });
+
+  it("leaves settings alone and only adds missing currencies and rates", async () => {
+    await seedBackup();
+    const data = (await provider.exportData()) as Record<string, unknown>;
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("currency_exchange_rates", '{"USD":2}');
+
+    await provider.addLedgersFromBackup({
+      ...data,
+      theme: "light",
+      currency_exchange_rates: { USD: 9, GBP: 3 },
+      ai_providers: [{ id: "ai", name: "x" }],
+    });
+
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(
+      JSON.parse(localStorage.getItem("currency_exchange_rates")!),
+    ).toEqual({ USD: 2, GBP: 3 });
+    expect(await provider.getAIProviders()).toEqual([]);
+  });
+
+  it("leaves no half-added ledger when a write fails", async () => {
+    await seedBackup();
+    const data = await provider.exportData();
+    const failure = vi
+      .spyOn(db.budgets, "bulkAdd")
+      .mockRejectedValueOnce(new Error("disk full"));
+
+    await expect(provider.addLedgersFromBackup(data)).rejects.toThrow();
+
+    expect(await provider.getLedgers()).toHaveLength(1);
+    failure.mockRestore();
+  });
+
+  it("importBackup adds by default and replaces on reset", async () => {
+    await seedBackup();
+    const data = await provider.exportData();
+    await provider.addLedger({ name: "Other", currency: "EUR" });
+
+    await importBackup(data, provider, { reset: false, removeUnused: false });
+    expect(await provider.getLedgers()).toHaveLength(3);
+
+    await importBackup(data, provider, { reset: true, removeUnused: false });
+    expect((await provider.getLedgers()).map((l) => l.name)).toEqual([
+      "Family",
+    ]);
+  });
+
+  it("importBackup tidies only the imported ledgers", async () => {
+    const original = await seedBackup();
+    await provider.ensurePayeeExists("Gym", false, original.id);
+    const data = await provider.exportData();
+
+    const { added, tidied } = await importBackup(data, provider, {
+      reset: false,
+      removeUnused: true,
+    });
+
+    expect(tidied.flatMap((r) => r.vendors)).toEqual(["Gym"]);
+    expect(await provider.getVendorByName("Gym", added[0].id)).toBeUndefined();
+    expect(await provider.getVendorByName("Gym", original.id)).toBeDefined();
   });
 });

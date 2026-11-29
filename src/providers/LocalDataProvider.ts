@@ -1,3 +1,4 @@
+import { prepareBackupForAdding } from "@/utils/backupMerge";
 import { planTidyUp } from "@/utils/tidyUpPlan";
 import type { Table } from "dexie";
 import {
@@ -35,6 +36,47 @@ const requireName = (rawName: string): string => {
   const name = rawName.trim();
   if (!name) throw new Error("Name is required");
   return name;
+};
+
+/**
+ * Adds the currencies and exchange rates a backup brings that this device
+ * does not have yet. The device's own values win.
+ */
+const addMissingCurrencies = (data: Record<string, unknown>) => {
+  const read = <T>(key: string): T | null => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+    } catch {
+      return null;
+    }
+  };
+  try {
+    type Entry = string | { code: string };
+    const code = (entry: Entry) =>
+      typeof entry === "string" ? entry : entry.code;
+    const current = read<Entry[]>("active_currencies");
+    const incoming = data.active_currencies;
+    // With no list of its own the device uses the defaults, so leave it.
+    if (current && Array.isArray(incoming)) {
+      const have = new Set(current.map(code));
+      const extra = (incoming as Entry[]).filter((e) => !have.has(code(e)));
+      localStorage.setItem(
+        "active_currencies",
+        JSON.stringify([...current, ...extra]),
+      );
+    }
+    if (data.currency_exchange_rates) {
+      localStorage.setItem(
+        "currency_exchange_rates",
+        JSON.stringify({
+          ...(data.currency_exchange_rates as Record<string, number>),
+          ...read<Record<string, number>>("currency_exchange_rates"),
+        }),
+      );
+    }
+  } catch (e) {
+    console.error("Failed to import currencies", e);
+  }
 };
 
 export class LocalDataProvider implements DataProvider {
@@ -1291,6 +1333,41 @@ export class LocalDataProvider implements DataProvider {
       version: 2,
       exportedAt: new Date().toISOString(),
     };
+  }
+
+  async addLedgersFromBackup(
+    data: unknown,
+  ): Promise<{ id: string; name: string }[]> {
+    const rows = await db.transaction(
+      "rw",
+      [
+        db.ledgers,
+        db.transactions,
+        db.scheduled_transactions,
+        db.budgets,
+        db.vendors,
+        db.accounts,
+        db.categories,
+        db.sub_categories,
+      ],
+      async () => {
+        const taken = (await db.ledgers.toArray()).map((l) => l.name);
+        const prepared = prepareBackupForAdding(data, taken, () => uuidv4());
+        await db.ledgers.bulkAdd(prepared.ledgers);
+        await db.transactions.bulkAdd(prepared.transactions);
+        await db.scheduled_transactions.bulkAdd(
+          prepared.scheduled_transactions,
+        );
+        await db.budgets.bulkAdd(prepared.budgets);
+        await db.vendors.bulkAdd(prepared.vendors);
+        await db.accounts.bulkAdd(prepared.accounts);
+        await db.categories.bulkAdd(prepared.categories);
+        await db.sub_categories.bulkAdd(prepared.sub_categories);
+        return prepared;
+      },
+    );
+    addMissingCurrencies(data as Record<string, unknown>);
+    return rows.ledgers.map(({ id, name }) => ({ id, name }));
   }
 
   async importData(data: unknown, ledgerId?: string): Promise<void> {

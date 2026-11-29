@@ -362,6 +362,11 @@ export interface DataProvider {
   deleteSafetyBackups(ids: string[]): Promise<number>;
   exportData(ledgerId?: string): Promise<unknown>;
   importData(data: unknown, ledgerId?: string): Promise<void>;
+  /**
+   * Adds a backup's ledgers beside the existing ones, renaming any whose name
+   * is taken. Nothing existing is changed and app settings are not imported.
+   */
+  addLedgersFromBackup(data: unknown): Promise<{ id: string; name: string }[]>;
 
   // AI Providers
   getAIProviders(): Promise<AIProvider[]>;

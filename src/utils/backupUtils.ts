@@ -1,4 +1,4 @@
-import { DataProvider } from "@/types/dataProvider";
+import { DataProvider, type TidyUpResult } from "@/types/dataProvider";
 import { decryptData } from "./crypto";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
@@ -154,6 +154,46 @@ export const restoreWithSafetyCopy = async (
     },
     () => dataProvider.importData(data),
   );
+};
+
+/**
+ * Imports already-read backup data. By default its ledgers are added beside
+ * the existing ones; `reset` replaces everything, as a restore, and needs a
+ * safety copy. `removeUnused` tidies the ledgers that came from the file.
+ */
+export const importBackup = async (
+  data: unknown,
+  dataProvider: DataProvider,
+  options: {
+    reset: boolean;
+    removeUnused: boolean;
+    continueWithoutCopy?: boolean;
+  },
+): Promise<{
+  added: { id: string; name: string }[];
+  tidied: TidyUpResult[];
+}> => {
+  let added: { id: string; name: string }[] = [];
+  let importedIds: string[];
+  if (options.reset) {
+    await restoreWithSafetyCopy(dataProvider, data, options);
+    importedIds = (await dataProvider.getLedgers()).map((l) => l.id);
+  } else {
+    ({ result: added } = await withSafetyBackup(
+      dataProvider,
+      { reason: "restore_file" },
+      () => dataProvider.addLedgersFromBackup(data),
+    ));
+    importedIds = added.map((l) => l.id);
+  }
+
+  const tidied: TidyUpResult[] = [];
+  if (options.removeUnused) {
+    for (const id of importedIds) {
+      tidied.push(await dataProvider.removeUnusedEntities(id));
+    }
+  }
+  return { added, tidied };
 };
 
 export const processImport = async (
