@@ -726,7 +726,7 @@ const LedgerEntryPage = () => {
               "",
               filteredLedgers.length === 0 && ledgers.length > 0
                 ? "py-10 text-center text-muted-foreground"
-                : "space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0",
+                : "space-y-3 md:grid md:auto-rows-fr md:grid-cols-2 md:gap-4 md:space-y-0",
             )}
           >
             {filteredLedgers.length === 0 && ledgers.length > 0 && (
@@ -769,7 +769,7 @@ const LedgerEntryPage = () => {
                   className="rounded-2xl"
                   // The page colour: the card's gradient is translucent, so
                   // the sliding layer must be what it sat on before.
-                  contentClassName="bg-gray-50 dark:bg-gray-900"
+                  contentClassName="h-full bg-gray-50 dark:bg-gray-900"
                   leftAction={deleteAction}
                   rightAction={editAction}
                   menuActions={[editAction, deleteAction]}
@@ -782,15 +782,15 @@ const LedgerEntryPage = () => {
                   {({ menuButton }) => (
                     <ThemedCard
                       className={cn(
-                        "group/card cursor-pointer rounded-2xl border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-white dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950",
+                        "group/card h-full cursor-pointer rounded-2xl border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-white dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950",
                         "shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:hover:bg-emerald-900/35",
                         isSelected &&
                           "border-emerald-500 bg-emerald-100/80 dark:bg-emerald-900/60",
                       )}
                       onClick={() => handleSelectLedger(ledger.id)}
                     >
-                      <ThemedCardContent className="p-4 sm:p-5">
-                        <div className="flex items-start gap-3">
+                      <ThemedCardContent className="flex h-full flex-col p-4 sm:p-5">
+                        <div className="flex flex-1 items-start gap-3">
                           {isSelectionMode && (
                             <div
                               className="pt-1"
@@ -817,7 +817,7 @@ const LedgerEntryPage = () => {
                             {getIcon(ledger.icon)}
                           </div>
 
-                          <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 flex-1 flex-col self-stretch">
                             {/* The buttons wrap below the name rather than
                             starve it at Larger text on a small phone. */}
                             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -884,7 +884,7 @@ const LedgerEntryPage = () => {
                               )}
                             </div>
 
-                            <div className="mt-4 flex items-end justify-between gap-3">
+                            <div className="mt-auto flex items-end justify-between gap-3 pt-4">
                               <div>
                                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
                                   {t("ledgerEntry.lastOpened", {
