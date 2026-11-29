@@ -1237,6 +1237,24 @@ describe("addLedgersFromBackup", () => {
     expect(await provider.getAIProviders()).toEqual([]);
   });
 
+  it("adds a file's currencies to a device still on the default list", async () => {
+    await seedBackup();
+    const data = (await provider.exportData()) as Record<string, unknown>;
+
+    await provider.addLedgersFromBackup({
+      ...data,
+      active_currencies: [{ code: "XTS", name: "Test", symbol: "T" }],
+    });
+
+    const codes = (
+      JSON.parse(localStorage.getItem("active_currencies")!) as {
+        code: string;
+      }[]
+    ).map((c) => c.code);
+    expect(codes).toContain("XTS");
+    expect(codes).toContain("EUR");
+  });
+
   it("leaves no half-added ledger when a write fails", async () => {
     await seedBackup();
     const data = await provider.exportData();

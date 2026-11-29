@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Suspense, lazy } from "react";
 import {
   BrowserRouter,
@@ -9,6 +10,7 @@ import {
 import { Capacitor } from "@capacitor/core";
 import AppShell from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { showKeptNotices } from "@/utils/reloadNotice";
 import { Toaster as ShadcnToaster } from "@/components/ui/toaster";
 import { TransactionsProvider } from "./contexts/TransactionsContext";
 import { UserProvider } from "./contexts/UserContext";
@@ -66,6 +68,8 @@ import { isElectron } from "@/utils/electron";
 // ... existing imports
 
 function App() {
+  // Runs after the Toaster below has mounted.
+  useEffect(() => showKeptNotices(), []);
   const usesAppShellRouting = isElectron() || Capacitor.isNativePlatform();
   const Router = usesAppShellRouting ? HashRouter : BrowserRouter;
 

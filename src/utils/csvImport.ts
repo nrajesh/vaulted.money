@@ -52,7 +52,12 @@ export async function writeCsvImport<T extends CsvRow>(
   ledgerId: string,
   transactions: T[],
   options: { mode: "append" | "replace"; removeUnused: boolean },
-): Promise<{ imported: number; tidied: TidyUpResult | null }> {
+): Promise<{
+  imported: number;
+  tidied: TidyUpResult | null;
+  /** The rows were imported, but the tidy-up after them did not run. */
+  tidyFailed?: boolean;
+}> {
   if (transactions.length === 0) {
     throw new Error("No valid transactions found");
   }
@@ -100,10 +105,16 @@ export async function writeCsvImport<T extends CsvRow>(
     await provider.addMultipleTransactions(rows);
   }
 
-  return {
-    imported: transactions.length,
-    tidied: options.removeUnused
-      ? await provider.removeUnusedEntities(ledgerId)
-      : null,
-  };
+  const imported = transactions.length;
+  if (!options.removeUnused) return { imported, tidied: null };
+  try {
+    return {
+      imported,
+      tidied: await provider.removeUnusedEntities(ledgerId),
+    };
+  } catch (error) {
+    // The import is saved; reporting it as failed would invite a second one.
+    console.error("Tidy-up failed", error);
+    return { imported, tidied: null, tidyFailed: true };
+  }
 }

@@ -270,15 +270,20 @@ export const backupRoutes: RouteDef[] = [
             'The backup is from a different app or schema version. Retry with "force": true to proceed.',
           );
         }
-        const { added, tidied } = await importBackup(read.data, dp, {
-          reset: false,
-          removeUnused: input.remove_unused,
-        });
+        const { added, tidied, tidyFailed } = await importBackup(
+          read.data,
+          dp,
+          {
+            reset: false,
+            removeUnused: input.remove_unused,
+          },
+        );
         return {
           ...json({
             restored: true,
             ledgers_added: added,
             ...(input.remove_unused && { tidied }),
+            ...(tidyFailed && { tidy_failed: true }),
           }),
           reloadUi: true,
         };

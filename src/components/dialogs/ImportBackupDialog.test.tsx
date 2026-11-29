@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { encryptData } from "@/utils/crypto";
-import { showError } from "@/utils/toast";
+import { showError, showSuccess } from "@/utils/toast";
+import { CURRENCIES_CHANGED_EVENT } from "@/api/currencySettings";
 import { useBackupImport } from "@/hooks/useBackupImport";
 
 /* The whole backup import: file, password, one window, then the writes. */
@@ -14,6 +15,10 @@ const onImported = vi.fn();
 
 vi.mock("@/context/DataProviderContext", () => ({
   useDataProvider: () => provider,
+}));
+const warnSafetyCopy = vi.fn();
+vi.mock("@/hooks/useSafetyBackupWarning", () => ({
+  useSafetyBackupWarning: () => warnSafetyCopy,
 }));
 vi.mock("@/utils/toast", () => ({
   showSuccess: vi.fn(),
@@ -74,7 +79,9 @@ describe("backup import", () => {
     const user = await open();
     await user.click(await screen.findByRole("button", { name: "Import" }));
 
-    await waitFor(() => expect(onImported).toHaveBeenCalledWith(false));
+    await waitFor(() =>
+      expect(onImported).toHaveBeenCalledWith(false, expect.any(Array)),
+    );
     expect(await ledgerNames()).toEqual(["Family", "Family (01)", "Mine"]);
   });
 
@@ -86,8 +93,60 @@ describe("backup import", () => {
     expect(screen.getByText("Replaces all current data.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Import" }));
 
-    await waitFor(() => expect(onImported).toHaveBeenCalledWith(true));
+    await waitFor(() =>
+      expect(onImported).toHaveBeenCalledWith(true, expect.any(Array)),
+    );
     expect(await ledgerNames()).toEqual(["Family"]);
+  });
+
+  const importWithTidyUp = async () => {
+    const user = await open();
+    await user.click(
+      await screen.findByRole("checkbox", {
+        name: "Remove unused payees & categories",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Import" }));
+    await waitFor(() => expect(onImported).toHaveBeenCalled());
+  };
+
+  it("says the import worked when only the tidy-up failed", async () => {
+    const failure = vi
+      .spyOn(provider, "removeUnusedEntities")
+      .mockRejectedValue(new Error("locked"));
+
+    await importWithTidyUp();
+
+    expect(showSuccess).toHaveBeenCalledWith("Data imported successfully!");
+    expect(showError).toHaveBeenCalledWith("Imported, but the tidy-up failed.");
+    expect(await ledgerNames()).toHaveLength(3);
+    failure.mockRestore();
+  });
+
+  it("warns when no safety copy could be made", async () => {
+    const failure = vi
+      .spyOn(provider, "saveSafetyBackup")
+      .mockRejectedValue(new Error("full"));
+    const user = await open();
+
+    await user.click(await screen.findByRole("button", { name: "Import" }));
+
+    await waitFor(() => expect(warnSafetyCopy).toHaveBeenCalledWith(false));
+    failure.mockRestore();
+  });
+
+  it("hands over its messages and announces new currencies", async () => {
+    const announced = vi.fn();
+    window.addEventListener(CURRENCIES_CHANGED_EVENT, announced);
+
+    await importWithTidyUp();
+
+    expect(onImported).toHaveBeenCalledWith(false, [
+      "Data imported successfully!",
+      "Removed 0 unused items, ended 0 schedules",
+    ]);
+    expect(announced).toHaveBeenCalled();
+    window.removeEventListener(CURRENCIES_CHANGED_EVENT, announced);
   });
 
   it("says when the file is from another app version", async () => {

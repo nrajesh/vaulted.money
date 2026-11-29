@@ -116,6 +116,25 @@ describe("writeCsvImport", () => {
   });
 });
 
+describe("a tidy-up that fails", () => {
+  it("does not turn a finished import into a failure", async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    const failure = vi
+      .spyOn(provider, "removeUnusedEntities")
+      .mockRejectedValue(new Error("locked"));
+
+    const result = await writeCsvImport(provider, "a", [row()], {
+      mode: "append",
+      removeUnused: true,
+    });
+
+    expect(result).toEqual({ imported: 1, tidied: null, tidyFailed: true });
+    expect(await vendorsOf("a")).toEqual(["New shop"]);
+    failure.mockRestore();
+  });
+});
+
 describe("csvTransactions", () => {
   beforeEach(async () => {
     await db.open();

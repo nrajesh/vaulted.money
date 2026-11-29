@@ -6,6 +6,8 @@ import {
   type BackupImportChoices,
 } from "@/components/dialogs/ImportBackupDialog";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
+import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+import { CURRENCIES_CHANGED_EVENT } from "@/api/currencySettings";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { importBackup, readBackup } from "@/utils/backupUtils";
 import { SafetyBackupFailedError } from "@/utils/safetyBackup";
@@ -23,10 +25,11 @@ type Waiting = Extract<
  * Render `backupImportDialogs` once on the screen.
  */
 export const useBackupImport = (
-  onImported: (reset: boolean) => void | Promise<unknown>,
+  onImported: (reset: boolean, notices: string[]) => void | Promise<unknown>,
 ) => {
   const { t } = useTranslation();
   const dataProvider = useDataProvider();
+  const warnSafetyCopy = useSafetyBackupWarning();
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
   const [encrypted, setEncrypted] = React.useState<string | null>(null);
   const [waiting, setWaiting] = React.useState<Waiting | null>(null);
@@ -51,17 +54,31 @@ export const useBackupImport = (
   const run = (data: unknown, choices: BackupImportChoices) =>
     runRequired(async (options) => {
       try {
-        const { tidied } = await importBackup(data, dataProvider, {
-          ...choices,
-          ...options,
-        });
-        showSuccess(
+        const { tidied, backedUp, tidyFailed } = await importBackup(
+          data,
+          dataProvider,
+          { ...choices, ...options },
+        );
+        const notices = [
           t("importOptions.done", {
             defaultValue: "Data imported successfully!",
           }),
-        );
-        if (choices.removeUnused) showSuccess(tidyUpMessage(t, tidied));
-        await onImported(choices.reset);
+        ];
+        if (choices.removeUnused && !tidyFailed) {
+          notices.push(tidyUpMessage(t, tidied));
+        }
+        notices.forEach((message) => showSuccess(message));
+        if (tidyFailed) {
+          showError(
+            t("importOptions.tidyFailed", {
+              defaultValue: "Imported, but the tidy-up failed.",
+            }),
+          );
+        }
+        warnSafetyCopy(backedUp);
+        // The file may have brought currencies this device did not have.
+        window.dispatchEvent(new CustomEvent(CURRENCIES_CHANGED_EVENT));
+        await onImported(choices.reset, notices);
       } catch (error) {
         // Nothing changed yet: let the person decide about the missing copy.
         if (error instanceof SafetyBackupFailedError) throw error;

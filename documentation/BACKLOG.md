@@ -53,10 +53,6 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 
 ## Import follow-ups (review of the import changes)
 
-- Report a failed tidy-up separately from a successful import.
-- Warn when "Add" could not make a safety copy.
-- Keep the tidy-up message across the reload after "Reset" on the Data page.
-- The ledgers screen should announce new currencies after an import; a device still on the default currency list should also receive them.
 - Report records skipped because their ledger is not in the file.
 - Mention removed budgets in the tidy-up message.
 - Show progress during a backup import and block a second run.

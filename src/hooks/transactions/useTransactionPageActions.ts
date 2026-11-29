@@ -645,7 +645,7 @@ export const useTransactionPageActions = (
             totalStages: 4,
           });
 
-          const { tidied } = await writeCsvImport(
+          const { tidied, tidyFailed } = await writeCsvImport(
             dataProvider,
             ledgerId,
             transactionsToInsert,
@@ -675,6 +675,11 @@ export const useTransactionPageActions = (
 
           desc += " Use Detect Transfers to review possible transfer pairs.";
           if (tidied) desc += ` ${tidyUpMessage(t, [tidied])}.`;
+          if (tidyFailed) {
+            desc += ` ${t("importOptions.tidyFailed", {
+              defaultValue: "Imported, but the tidy-up failed.",
+            })}`;
+          }
 
           toast({
             title: "Import Successful",

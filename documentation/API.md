@@ -191,7 +191,7 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 - `"replace"` (default) restores: it **replaces** existing data (everything, or the target ledger with `ledger_id`), so `confirm_replace: true` is required.
 - `"add"` puts the backup's ledgers beside the existing ones. Nothing existing changes, no confirmation is needed, and `ledger_id` must be left out (`400`). A name already in use gets a counter (`Family (01)`), a single-ledger export becomes `Imported ledger`, and app settings are not imported (only missing currencies and exchange rates). The response lists `ledgers_added: [{id, name}]`.
 
-`remove_unused: true` then [tidies](#tidy-up-after-an-import) the imported ledgers and returns `tidied`, one result per ledger.
+`remove_unused: true` then [tidies](#tidy-up-after-an-import) the imported ledgers and returns `tidied`, one result per ledger. In `add` mode, if the tidy-up fails after the ledgers were added, the response still succeeds and carries `tidy_failed: true`.
 
 Body: either `content` (the backup file text) or `backup` (a parsed object), plus `password` for encrypted files and `force: true` to accept a backup from a different app/schema version. The UI reloads after a restore.
 

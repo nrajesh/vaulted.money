@@ -219,14 +219,19 @@ export const importBackup = async (
 ): Promise<{
   added: { id: string; name: string }[];
   tidied: TidyUpResult[];
+  /** False when "add" went ahead without a safety copy. */
+  backedUp: boolean;
+  /** The data was imported, but the tidy-up after it did not finish. */
+  tidyFailed: boolean;
 }> => {
+  let backedUp = true;
   let added: { id: string; name: string }[] = [];
   let importedIds: string[];
   if (options.reset) {
     await restoreWithSafetyCopy(dataProvider, data, options);
     importedIds = (await dataProvider.getLedgers()).map((l) => l.id);
   } else {
-    ({ result: added } = await withSafetyBackup(
+    ({ result: added, backedUp } = await withSafetyBackup(
       dataProvider,
       { reason: "restore_file" },
       () => dataProvider.addLedgersFromBackup(data),
@@ -235,12 +240,18 @@ export const importBackup = async (
   }
 
   const tidied: TidyUpResult[] = [];
+  let tidyFailed = false;
   if (options.removeUnused) {
-    for (const id of importedIds) {
-      tidied.push(await dataProvider.removeUnusedEntities(id));
+    try {
+      for (const id of importedIds) {
+        tidied.push(await dataProvider.removeUnusedEntities(id));
+      }
+    } catch (error) {
+      console.error("Tidy-up failed", error);
+      tidyFailed = true;
     }
   }
-  return { added, tidied };
+  return { added, tidied, backedUp, tidyFailed };
 };
 
 export const processImport = async (

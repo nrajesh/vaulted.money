@@ -2731,6 +2731,25 @@ describe("import options", () => {
     expect(await dataProvider.getVendorByName("Gym", ledger.id)).toBeDefined();
   });
 
+  it("reports a failed tidy-up without failing the add", async () => {
+    await seeded();
+    const content = (await call("GET", "/backups/export")).file!.content;
+    const failure = vi
+      .spyOn(dataProvider, "removeUnusedEntities")
+      .mockRejectedValueOnce(new Error("locked"));
+
+    const res = await ok(
+      call("POST", "/backups/import", {
+        content,
+        mode: "add",
+        remove_unused: true,
+      }),
+    );
+
+    expect(res).toMatchObject({ restored: true, tidy_failed: true });
+    failure.mockRestore();
+  });
+
   it("rejects add into a ledger, and replace without confirmation", async () => {
     const { ledger } = await seeded();
     const content = (await call("GET", "/backups/export")).file!.content;

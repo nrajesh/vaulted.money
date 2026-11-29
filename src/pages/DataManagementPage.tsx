@@ -21,7 +21,7 @@ import { showSuccess, showError } from "@/utils/toast";
 import { saveFile, generateBackupData } from "@/utils/backupUtils";
 import { encryptData } from "@/utils/crypto";
 import { useBackupImport } from "@/hooks/useBackupImport";
-import { CURRENCIES_CHANGED_EVENT } from "@/api/currencySettings";
+import { keepNoticesForReload } from "@/utils/reloadNotice";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
 import { useNavigate } from "react-router-dom";
 import { useTransactions } from "@/contexts/TransactionsContext";
@@ -130,16 +130,18 @@ const DataManagementPage = () => {
     fileInputRef.current?.click();
   };
 
-  const { importFile, backupImportDialogs } = useBackupImport(async (reset) => {
-    // A reset brings the file's settings too, which need a fresh start.
-    if (reset) {
-      window.location.reload();
-      return;
-    }
-    window.dispatchEvent(new CustomEvent(CURRENCIES_CHANGED_EVENT));
-    await refreshLedgers();
-    await invalidateAllData?.();
-  });
+  const { importFile, backupImportDialogs } = useBackupImport(
+    async (reset, notices) => {
+      // A reset brings the file's settings too, which need a fresh start.
+      if (reset) {
+        keepNoticesForReload(notices);
+        window.location.reload();
+        return;
+      }
+      await refreshLedgers();
+      await invalidateAllData?.();
+    },
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

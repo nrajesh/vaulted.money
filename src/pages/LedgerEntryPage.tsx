@@ -249,6 +249,13 @@ const LedgerEntryPage = () => {
         }),
       );
       if (result.tidied) showSuccess(tidyUpMessage(t, [result.tidied]));
+      if (result.tidyFailed) {
+        showError(
+          t("importOptions.tidyFailed", {
+            defaultValue: "Imported, but the tidy-up failed.",
+          }),
+        );
+      }
       await refreshLedgers();
       await invalidateAllData?.();
     } catch (e) {

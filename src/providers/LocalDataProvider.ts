@@ -1,3 +1,4 @@
+import { readCurrencyState } from "@/api/currencySettings";
 import { prepareBackupForAdding } from "@/utils/backupMerge";
 import { planTidyUp, withIncoming } from "@/utils/tidyUpPlan";
 import type { Table } from "dexie";
@@ -56,14 +57,17 @@ const addMissingCurrencies = (data: Record<string, unknown>) => {
       typeof entry === "string" ? entry : entry.code;
     const current = read<Entry[]>("active_currencies");
     const incoming = data.active_currencies;
-    // With no list of its own the device uses the defaults, so leave it.
-    if (current && Array.isArray(incoming)) {
-      const have = new Set(current.map(code));
+    if (Array.isArray(incoming)) {
+      // With no list of its own the device is showing the default one.
+      const own: Entry[] = current ?? readCurrencyState().currencies;
+      const have = new Set(own.map(code));
       const extra = (incoming as Entry[]).filter((e) => !have.has(code(e)));
-      localStorage.setItem(
-        "active_currencies",
-        JSON.stringify([...current, ...extra]),
-      );
+      if (extra.length > 0) {
+        localStorage.setItem(
+          "active_currencies",
+          JSON.stringify([...own, ...extra]),
+        );
+      }
     }
     if (data.currency_exchange_rates) {
       localStorage.setItem(
