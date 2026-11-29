@@ -77,6 +77,7 @@ import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
 import BrandLockup from "@/components/BrandLockup";
+import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 import type { Ledger } from "@/types/dataProvider";
@@ -1094,6 +1095,11 @@ const LedgerEntryPage = () => {
 
                               {!isSelectionMode && (
                                 <div className="relative flex items-center gap-2">
+                                  <EditButton
+                                    label={editAction.ariaLabel!}
+                                    onEdit={() => requestEditLedger(ledger)}
+                                    className="text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                                  />
                                   <Button
                                     variant="ghost"
                                     size="icon"
