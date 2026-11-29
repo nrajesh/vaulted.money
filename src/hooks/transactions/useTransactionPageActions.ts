@@ -1,5 +1,8 @@
 import React, { useState, useRef } from "react";
 import Papa from "papaparse";
+import { useTranslation } from "react-i18next";
+import { writeCsvImport } from "@/utils/csvImport";
+import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
@@ -18,6 +21,7 @@ export interface ImportConfig {
   decimalSeparator?: "." | ",";
   dateFormat?: string;
   expenseSign?: "negative" | "positive";
+  removeUnused?: boolean;
 }
 
 export interface MappingDialogState {
@@ -104,6 +108,7 @@ export const useTransactionPageActions = (
     pairs: [Transaction, Transaction][];
   }>({ isOpen: false, pairs: [] });
   const { toast } = useToast();
+  const { t } = useTranslation();
   const warnSafetyCopy = useSafetyBackupWarning();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -297,14 +302,6 @@ export const useTransactionPageActions = (
         dataProvider,
         { reason: "csv_import", entity: "transactions" },
         async () => {
-          const isReplace = config?.importMode === "replace";
-
-          if (isReplace) {
-            await dataProvider.clearTransactions(ledgerId);
-            await dataProvider.clearBudgets(ledgerId);
-            await dataProvider.clearScheduledTransactions(ledgerId);
-          }
-
           const totalSteps = 4;
           setOperationProgress({
             title: "Importing CSV",
@@ -359,7 +356,7 @@ export const useTransactionPageActions = (
 
             if (!currency) {
               const row = data.find((r) => (r.Account || "").trim() === name);
-              currency = row?.Currency || "USD";
+              currency = row?.Currency || activeLedger!.currency;
             }
 
             const row = data.find((r) => (r.Account || "").trim() === name);
@@ -465,6 +462,20 @@ export const useTransactionPageActions = (
             }
           }
 
+          // Accounts now exist, so a row without a currency can take theirs.
+          const accountCurrencies = new Map(
+            (await dataProvider.getAllAccounts(ledgerId)).map((a) => [
+              a.id,
+              a.currency,
+            ]),
+          );
+          const currencyOf = new Map(
+            (await dataProvider.getAllVendors(ledgerId)).flatMap((v) => {
+              const currency = accountCurrencies.get(v.account_id ?? "");
+              return currency ? [[v.name, currency] as const] : [];
+            }),
+          );
+
           // 4. Prepare Transactions
           const transactionsToInsert: Omit<
             Transaction,
@@ -550,7 +561,12 @@ export const useTransactionPageActions = (
                 row.remarks ||
                 ""
               ).trim(),
-              currency: (row.Currency || row.currency || "USD").trim(),
+              currency: (
+                row.Currency ||
+                row.currency ||
+                currencyOf.get((row.Account || row.account || "").trim()) ||
+                activeLedger!.currency
+              ).trim(),
               recurrence_frequency: row.Frequency || row.frequency || null,
               recurrence_end_date:
                 parseRobustDate(
@@ -592,13 +608,8 @@ export const useTransactionPageActions = (
 
               // Resolve currency
               let currencyTo = newAccountCurrencies?.[transferAccount];
-              if (!currencyTo) {
-                currencyTo = await dataProvider.getAccountCurrency(
-                  transferAccount,
-                  ledgerId,
-                );
-              }
-              if (!currencyTo) currencyTo = "USD";
+              if (!currencyTo) currencyTo = currencyOf.get(transferAccount);
+              if (!currencyTo) currencyTo = activeLedger!.currency;
 
               transactionsToInsert.push({
                 ...baseTx,
@@ -634,28 +645,15 @@ export const useTransactionPageActions = (
             totalStages: 4,
           });
 
-          let successCount = 0;
-          const UPDATE_BATCH = Math.max(
-            10,
-            Math.floor(transactionsToInsert.length / 20),
+          const { tidied } = await writeCsvImport(
+            dataProvider,
+            ledgerId,
+            transactionsToInsert,
+            {
+              mode: config?.importMode ?? "append",
+              removeUnused: config?.removeUnused ?? false,
+            },
           );
-
-          for (const t of transactionsToInsert) {
-            await dataProvider.addTransaction(t as Transaction);
-            successCount++;
-            if (successCount % UPDATE_BATCH === 0) {
-              const percent =
-                55 +
-                Math.floor((successCount / transactionsToInsert.length) * 40);
-              setOperationProgress({
-                title: "Importing CSV",
-                description: `Saving... (${successCount}/${transactionsToInsert.length})`,
-                stage: "Stage 4/4: Transactions",
-                progress: Math.min(99, percent),
-                totalStages: 4,
-              });
-            }
-          }
 
           let desc = `Imported ${transactionsToInsert.length} transactions.`;
           const details = [];
@@ -676,6 +674,7 @@ export const useTransactionPageActions = (
           }
 
           desc += " Use Detect Transfers to review possible transfer pairs.";
+          if (tidied) desc += ` ${tidyUpMessage(t, [tidied])}.`;
 
           toast({
             title: "Import Successful",
