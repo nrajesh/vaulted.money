@@ -118,6 +118,9 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
           ...target,
           last_accessed: new Date().toISOString(),
         });
+        // The apps change only the route (no page reload), so re-read the
+        // list here or it misses a new ledger and shows old "last opened".
+        await refreshLedgers();
 
         // Keep the in-memory currency context and persistence in sync immediately.
         if (target.currency) {
@@ -180,7 +183,6 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
 
     // if (!startFromScratch) { ... }
 
-    // No need to refreshLedgers() here because switchLedger updates the active context.
     try {
       await switchLedger(newLedger.id, newLedger);
     } catch (error) {
