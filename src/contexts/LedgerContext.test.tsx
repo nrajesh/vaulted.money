@@ -173,4 +173,42 @@ describe("LedgerProvider", () => {
     expect(screen.getByTestId("active-ledger")).toHaveTextContent("none");
     expect(mockNavigateAppPath).not.toHaveBeenCalledWith("/dashboard");
   });
+
+  it("lists a ledger created in the app without a page reload", async () => {
+    // Desktop and phone apps change only the route when leaving a ledger, so
+    // the list in memory is what the ledgers screen shows next.
+    const created = { ...testLedger, id: "ledger-2", name: "Holiday" };
+    mockDataProvider.updateLedger.mockResolvedValue(undefined);
+    mockDataProvider.addLedger.mockImplementation(async () => {
+      mockDataProvider.getLedgers.mockResolvedValue([testLedger, created]);
+      return created;
+    });
+
+    const CreateConsumer = () => {
+      const { ledgers, createLedger } = useLedger();
+      return (
+        <>
+          <div data-testid="names">{ledgers.map((l) => l.name).join(",")}</div>
+          <button onClick={() => createLedger("Holiday", "EUR")}>create</button>
+        </>
+      );
+    };
+
+    render(
+      <LedgerProvider>
+        <CreateConsumer />
+      </LedgerProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("names")).toHaveTextContent("Household");
+    });
+
+    fireEvent.click(screen.getByText("create"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("names")).toHaveTextContent(
+        "Household,Holiday",
+      );
+    });
+  });
 });
