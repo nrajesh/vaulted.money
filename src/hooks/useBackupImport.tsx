@@ -74,6 +74,7 @@ export const useBackupImport = (
       {waiting && (
         <ImportBackupDialog
           ledgerCount={waiting.ledgerCount}
+          canReset={waiting.canReset}
           versionMismatch={waiting.versionMismatch}
           onCancel={() => setWaiting(null)}
           onImport={(choices) => {

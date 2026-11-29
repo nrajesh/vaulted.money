@@ -2644,7 +2644,7 @@ describe("import options", () => {
     const preview = await ok(call("POST", path, { ...body, dry_run: true }));
     expect(preview).toMatchObject({
       would_remove_transactions: 1,
-      would_tidy: { vendors: [] },
+      would_tidy: { vendors: ["Old shop"] },
     });
     expect(await vendors(ledger.id)).toEqual(["Old shop"]);
 
@@ -2654,6 +2654,39 @@ describe("import options", () => {
     );
     expect(done).toMatchObject({ tidied: { vendors: ["Old shop"] } });
     expect(await vendors(ledger.id)).toEqual(["New shop"]);
+  });
+
+  it("previews the tidy-up as it will be after replacing", async () => {
+    const { ledger, path } = await seeded();
+    await dataProvider.addScheduledTransaction({
+      user_id: ledger.id,
+      date: "2030-01-01",
+      amount: -1,
+      currency: "USD",
+      account: "Bank",
+      vendor: "Old shop",
+      category: "Food",
+      frequency: "Monthly",
+    });
+    const body = {
+      csv: csv("New shop"),
+      mode: "replace",
+      remove_unused: true,
+    };
+
+    const preview = await ok(call("POST", path, { ...body, dry_run: true }));
+
+    expect(preview).toMatchObject({
+      would_tidy: { vendors: ["Old shop"], schedules_ended: 1 },
+    });
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+    const done = await ok<{ tidied: unknown }>(
+      call("POST", path, { ...body, confirm_delete: true }),
+      201,
+    );
+    expect(done.tidied).toEqual(
+      (preview as { would_tidy: unknown }).would_tidy,
+    );
   });
 
   it("removes nothing when replace has no valid row", async () => {

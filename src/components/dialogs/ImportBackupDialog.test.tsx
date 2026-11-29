@@ -103,6 +103,16 @@ describe("backup import", () => {
     ).toBeInTheDocument();
   });
 
+  it("offers no reset for a file that lists no ledgers", async () => {
+    await open(JSON.stringify({ transactions: [] }));
+    expect(
+      await screen.findByText("Adds 1 ledger. Yours stay."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "Reset Current Data" }),
+    ).toBeNull();
+  });
+
   it("shows an error and no window for a wrong password", async () => {
     const user = await open(await encryptData(backup, "right"));
     await user.type(await screen.findByLabelText("Password"), "wrong");

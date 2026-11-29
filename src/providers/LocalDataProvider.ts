@@ -1,5 +1,5 @@
 import { prepareBackupForAdding } from "@/utils/backupMerge";
-import { planTidyUp } from "@/utils/tidyUpPlan";
+import { planTidyUp, withIncoming } from "@/utils/tidyUpPlan";
 import type { Table } from "dexie";
 import {
   DataProvider,
@@ -283,6 +283,18 @@ export class LocalDataProvider implements DataProvider {
     await db.transactions.where("user_id").equals(ledgerId).delete();
   }
 
+  async replaceTransactions(
+    ledgerId: string,
+    transactions: Omit<Transaction, "id" | "created_at">[],
+  ): Promise<void> {
+    await db.transaction("rw", db.transactions, async () => {
+      await this.clearTransactions(ledgerId);
+      await this.addMultipleTransactions(
+        transactions.map((t) => ({ ...t, user_id: ledgerId })),
+      );
+    });
+  }
+
   async clearBudgets(ledgerId: string): Promise<void> {
     await db.budgets.where("user_id").equals(ledgerId).delete();
   }
@@ -293,8 +305,11 @@ export class LocalDataProvider implements DataProvider {
 
   async removeUnusedEntities(
     ledgerId: string,
-    options: { dryRun?: boolean; now?: Date } = {},
+    options: Parameters<DataProvider["removeUnusedEntities"]>[1] = {},
   ): Promise<TidyUpResult> {
+    if (options.incoming && !options.dryRun) {
+      throw new Error("incoming rows can only be previewed");
+    }
     return db.transaction(
       "rw",
       [
@@ -308,15 +323,16 @@ export class LocalDataProvider implements DataProvider {
       async () => {
         const inThisLedger = <T>(table: Table<T>) =>
           table.where("user_id").equals(ledgerId).toArray();
+        const stored = {
+          transactions: await inThisLedger(db.transactions),
+          vendors: await inThisLedger(db.vendors),
+          categories: await inThisLedger(db.categories),
+          subCategories: await inThisLedger(db.sub_categories),
+          scheduled: await inThisLedger(db.scheduled_transactions),
+          budgets: await inThisLedger(db.budgets),
+        };
         const plan = planTidyUp(
-          {
-            transactions: await inThisLedger(db.transactions),
-            vendors: await inThisLedger(db.vendors),
-            categories: await inThisLedger(db.categories),
-            subCategories: await inThisLedger(db.sub_categories),
-            scheduled: await inThisLedger(db.scheduled_transactions),
-            budgets: await inThisLedger(db.budgets),
-          },
+          options.incoming ? withIncoming(stored, options.incoming) : stored,
           options.now ?? new Date(),
         );
 

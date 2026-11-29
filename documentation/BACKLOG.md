@@ -51,6 +51,16 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 
 `getAccountCurrency` searches an account's remarks for its name, so it nearly always answers `USD`. CSV import now resolves the currency through the payee record; fix the method and its other callers.
 
+## Import follow-ups (review of the import changes)
+
+- Report a failed tidy-up separately from a successful import.
+- Warn when "Add" could not make a safety copy.
+- Keep the tidy-up message across the reload after "Reset" on the Data page.
+- The ledgers screen should announce new currencies after an import; a device still on the default currency list should also receive them.
+- Report records skipped because their ledger is not in the file.
+- Mention removed budgets in the tidy-up message.
+- Show progress during a backup import and block a second run.
+
 ## Later
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)

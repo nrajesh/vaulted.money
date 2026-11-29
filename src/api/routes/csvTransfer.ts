@@ -151,9 +151,17 @@ async function importTransactions(ctx: RouteContext) {
       ...(replace && {
         would_remove_transactions: (await dp.getTransactions(ledger.id)).length,
       }),
-      // Judged on the data as it is now, before the rows are imported.
+      // Judged on the ledger as it will be once the rows are imported.
       ...(input.remove_unused && {
-        would_tidy: await dp.removeUnusedEntities(ledger.id, { dryRun: true }),
+        would_tidy: await dp.removeUnusedEntities(ledger.id, {
+          dryRun: true,
+          incoming: {
+            replace,
+            transactions: rows.flatMap(
+              (row) => parseCSVRow(row, ledger.currency, new Map()) ?? [],
+            ),
+          },
+        }),
       }),
     });
   }
@@ -231,8 +239,11 @@ async function writeTransactionImport(
     );
   }
   // Only now that there is something to put in their place.
-  if (input.mode === "replace") await dp.clearTransactions(ledger.id);
-  await dp.addMultipleTransactions(toInsert);
+  if (input.mode === "replace") {
+    await dp.replaceTransactions(ledger.id, toInsert);
+  } else {
+    await dp.addMultipleTransactions(toInsert);
+  }
 
   let linked = 0;
   if (input.detect_transfers) {

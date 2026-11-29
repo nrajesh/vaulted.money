@@ -162,6 +162,8 @@ export type ReadBackupResult =
       type: "ready";
       data: unknown;
       ledgerCount: number;
+      /** False for a single-ledger file, which cannot replace everything. */
+      canReset: boolean;
       versionMismatch: boolean;
     }
   | { type: "error"; message: string };
@@ -189,6 +191,7 @@ export const readBackup = async (
       data,
       // A single-ledger file lists no ledgers.
       ledgerCount: data.ledgers?.length || 1,
+      canReset: !!data.ledgers?.length,
       versionMismatch:
         data !== parsed &&
         (parsed.appVersion !== __APP_VERSION__ ||

@@ -1279,3 +1279,36 @@ describe("addLedgersFromBackup", () => {
     expect(await provider.getVendorByName("Gym", original.id)).toBeDefined();
   });
 });
+
+describe("replaceTransactions", () => {
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+    await provider.addTransaction(newTransaction({ vendor: "Old" }));
+    await provider.addTransaction(
+      newTransaction({ user_id: OTHER_LEDGER, vendor: "Theirs" }),
+    );
+  });
+  const vendors = async (ledgerId: string) =>
+    (await provider.getTransactions(ledgerId)).map((t) => t.vendor);
+
+  it("swaps one ledger's transactions", async () => {
+    await provider.replaceTransactions(LEDGER, [
+      newTransaction({ vendor: "New" }),
+    ]);
+    expect(await vendors(LEDGER)).toEqual(["New"]);
+    expect(await vendors(OTHER_LEDGER)).toEqual(["Theirs"]);
+  });
+
+  it("keeps the old transactions when the new ones cannot be written", async () => {
+    const failure = vi
+      .spyOn(db.transactions, "bulkAdd")
+      .mockRejectedValueOnce(new Error("disk full"));
+    await expect(
+      provider.replaceTransactions(LEDGER, [newTransaction()]),
+    ).rejects.toThrow();
+    expect(await vendors(LEDGER)).toEqual(["Old"]);
+    failure.mockRestore();
+  });
+});

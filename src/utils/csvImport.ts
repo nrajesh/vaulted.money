@@ -90,15 +90,15 @@ export async function writeCsvImport<T extends CsvRow>(
     }
   }
 
-  if (options.mode === "replace") await provider.clearTransactions(ledgerId);
-  await provider.addMultipleTransactions(
-    transactions.map(
-      (t) =>
-        ({ ...t, user_id: ledgerId }) as unknown as Parameters<
-          DataProvider["addMultipleTransactions"]
-        >[0][number],
-    ),
-  );
+  const rows = transactions.map((t) => ({
+    ...t,
+    user_id: ledgerId,
+  })) as unknown as Parameters<DataProvider["addMultipleTransactions"]>[0];
+  if (options.mode === "replace") {
+    await provider.replaceTransactions(ledgerId, rows);
+  } else {
+    await provider.addMultipleTransactions(rows);
+  }
 
   return {
     imported: transactions.length,

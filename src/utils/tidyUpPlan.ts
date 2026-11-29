@@ -1,6 +1,7 @@
 import type {
   Budget,
   Category,
+  IncomingTransaction,
   ScheduledTransaction,
   SubCategory,
   Transaction,
@@ -14,6 +15,57 @@ const KEPT_CATEGORIES = ["Others", "Transfer"];
 const clean = (name: string | null | undefined) => (name ?? "").trim();
 const pairKey = (category: string, subCategory: string) =>
   JSON.stringify([clean(category), clean(subCategory)]);
+
+/**
+ * The ledger as it will be once rows are imported, for a preview: the rows'
+ * transactions, and the payees and categories that importing them creates.
+ */
+export function withIncoming(
+  rows: LedgerRows,
+  incoming: { replace: boolean; transactions: IncomingTransaction[] },
+): LedgerRows {
+  const added = incoming.transactions as Transaction[];
+  const vendors = [...rows.vendors];
+  const categories = [...rows.categories];
+  const subCategories = [...rows.subCategories];
+  const addVendor = (name: string, isAccount: boolean) => {
+    if (!clean(name) || vendors.some((v) => clean(v.name) === clean(name))) {
+      return;
+    }
+    vendors.push({ id: `new-${vendors.length}`, name, is_account: isAccount });
+  };
+  for (const t of added) addVendor(t.account, true);
+  for (const t of added) {
+    addVendor(t.vendor, false);
+    if (!clean(t.category)) continue;
+    let category = categories.find((c) => clean(c.name) === clean(t.category));
+    if (!category) {
+      category = { id: `new-${categories.length}`, name: t.category } as never;
+      categories.push(category!);
+    }
+    const sub = clean(t.sub_category);
+    const categoryId = category!.id;
+    if (
+      sub &&
+      !subCategories.some(
+        (s) => s.category_id === categoryId && clean(s.name) === sub,
+      )
+    ) {
+      subCategories.push({
+        id: `new-${subCategories.length}`,
+        category_id: categoryId,
+        name: sub,
+      } as SubCategory);
+    }
+  }
+  return {
+    ...rows,
+    transactions: [...(incoming.replace ? [] : rows.transactions), ...added],
+    vendors,
+    categories,
+    subCategories,
+  };
+}
 
 /** Noon of the day before the given date. */
 const noonDayBefore = (date: Date) =>

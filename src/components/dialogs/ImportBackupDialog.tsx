@@ -18,6 +18,8 @@ export interface BackupImportChoices {
 
 interface ImportBackupDialogProps {
   ledgerCount: number;
+  /** Whether the file holds whole ledgers that can replace everything. */
+  canReset: boolean;
   versionMismatch: boolean;
   onCancel: () => void;
   onImport: (choices: BackupImportChoices) => void;
@@ -30,6 +32,7 @@ interface ImportBackupDialogProps {
  */
 export function ImportBackupDialog({
   ledgerCount,
+  canReset,
   versionMismatch,
   onCancel,
   onImport,
@@ -78,11 +81,12 @@ export function ImportBackupDialog({
           </p>
         )}
         <div className="grid gap-2">
-          {choice(
-            t("importOptions.reset", { defaultValue: "Reset Current Data" }),
-            reset,
-            setReset,
-          )}
+          {canReset &&
+            choice(
+              t("importOptions.reset", { defaultValue: "Reset Current Data" }),
+              reset,
+              setReset,
+            )}
           {choice(
             t("importOptions.removeUnused", {
               defaultValue: "Remove unused payees & categories",

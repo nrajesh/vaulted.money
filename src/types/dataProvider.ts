@@ -1,3 +1,9 @@
+/** The names a not-yet-imported transaction will use. */
+export type IncomingTransaction = Pick<
+  Transaction,
+  "account" | "vendor" | "category" | "sub_category"
+>;
+
 /** What a tidy-up removed (or would remove, on a dry run). */
 export interface TidyUpResult {
   vendors: string[];
@@ -225,6 +231,11 @@ export interface DataProvider {
   deleteMultipleTransactions(ids: string[]): Promise<void>;
   deleteTransactionByTransferId(transferId: string): Promise<void>;
   clearTransactions(ledgerId: string): Promise<void>;
+  /** Swaps a ledger's transactions in one step: all of it happens or none. */
+  replaceTransactions(
+    ledgerId: string,
+    transactions: Omit<Transaction, "id" | "created_at">[],
+  ): Promise<void>;
   clearBudgets(ledgerId: string): Promise<void>;
   clearScheduledTransactions(ledgerId: string): Promise<void>;
 
@@ -235,7 +246,15 @@ export interface DataProvider {
    */
   removeUnusedEntities(
     ledgerId: string,
-    options?: { dryRun?: boolean; now?: Date },
+    options?: {
+      dryRun?: boolean;
+      now?: Date;
+      /**
+       * Preview only (needs dryRun): judge the ledger as it will be after
+       * these rows are imported.
+       */
+      incoming?: { replace: boolean; transactions: IncomingTransaction[] };
+    },
   ): Promise<TidyUpResult>;
 
   // Scheduled Transactions
