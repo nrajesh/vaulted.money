@@ -811,8 +811,10 @@ const LedgerEntryPage = () => {
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
+                            {/* The buttons wrap below the name rather than
+                            starve it at Larger text on a small phone. */}
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div className="min-w-[8rem] flex-1">
                                 <h2 className="break-words text-lg font-semibold text-emerald-900 dark:text-emerald-200">
                                   {ledger.name}
                                 </h2>
@@ -829,7 +831,7 @@ const LedgerEntryPage = () => {
                               </div>
 
                               {!isSelectionMode && (
-                                <div className="relative flex items-center gap-2">
+                                <div className="relative ml-auto flex items-center gap-2">
                                   <EditButton
                                     label={editAction.ariaLabel!}
                                     onEdit={() => requestEditLedger(ledger)}
