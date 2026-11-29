@@ -1,6 +1,11 @@
+import { readCurrencyState } from "@/api/currencySettings";
+import { prepareBackupForAdding } from "@/utils/backupMerge";
+import { planTidyUp, withIncoming } from "@/utils/tidyUpPlan";
+import type { Table } from "dexie";
 import {
   DataProvider,
   Transaction,
+  TidyUpResult,
   Budget,
   Vendor,
   Category,
@@ -32,6 +37,50 @@ const requireName = (rawName: string): string => {
   const name = rawName.trim();
   if (!name) throw new Error("Name is required");
   return name;
+};
+
+/**
+ * Adds the currencies and exchange rates a backup brings that this device
+ * does not have yet. The device's own values win.
+ */
+const addMissingCurrencies = (data: Record<string, unknown>) => {
+  const read = <T>(key: string): T | null => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+    } catch {
+      return null;
+    }
+  };
+  try {
+    type Entry = string | { code: string };
+    const code = (entry: Entry) =>
+      typeof entry === "string" ? entry : entry.code;
+    const current = read<Entry[]>("active_currencies");
+    const incoming = data.active_currencies;
+    if (Array.isArray(incoming)) {
+      // With no list of its own the device is showing the default one.
+      const own: Entry[] = current ?? readCurrencyState().currencies;
+      const have = new Set(own.map(code));
+      const extra = (incoming as Entry[]).filter((e) => !have.has(code(e)));
+      if (extra.length > 0) {
+        localStorage.setItem(
+          "active_currencies",
+          JSON.stringify([...own, ...extra]),
+        );
+      }
+    }
+    if (data.currency_exchange_rates) {
+      localStorage.setItem(
+        "currency_exchange_rates",
+        JSON.stringify({
+          ...(data.currency_exchange_rates as Record<string, number>),
+          ...read<Record<string, number>>("currency_exchange_rates"),
+        }),
+      );
+    }
+  } catch (e) {
+    console.error("Failed to import currencies", e);
+  }
 };
 
 export class LocalDataProvider implements DataProvider {
@@ -238,12 +287,78 @@ export class LocalDataProvider implements DataProvider {
     await db.transactions.where("user_id").equals(ledgerId).delete();
   }
 
+  async replaceTransactions(
+    ledgerId: string,
+    transactions: Omit<Transaction, "id" | "created_at">[],
+  ): Promise<void> {
+    await db.transaction("rw", db.transactions, async () => {
+      await this.clearTransactions(ledgerId);
+      await this.addMultipleTransactions(
+        transactions.map((t) => ({ ...t, user_id: ledgerId })),
+      );
+    });
+  }
+
   async clearBudgets(ledgerId: string): Promise<void> {
     await db.budgets.where("user_id").equals(ledgerId).delete();
   }
 
   async clearScheduledTransactions(ledgerId: string): Promise<void> {
     await db.scheduled_transactions.where("user_id").equals(ledgerId).delete();
+  }
+
+  async removeUnusedEntities(
+    ledgerId: string,
+    options: Parameters<DataProvider["removeUnusedEntities"]>[1] = {},
+  ): Promise<TidyUpResult> {
+    if (options.incoming && !options.dryRun) {
+      throw new Error("incoming rows can only be previewed");
+    }
+    return db.transaction(
+      "rw",
+      [
+        db.transactions,
+        db.vendors,
+        db.categories,
+        db.sub_categories,
+        db.scheduled_transactions,
+        db.budgets,
+      ],
+      async () => {
+        const inThisLedger = <T>(table: Table<T>) =>
+          table.where("user_id").equals(ledgerId).toArray();
+        const stored = {
+          transactions: await inThisLedger(db.transactions),
+          vendors: await inThisLedger(db.vendors),
+          categories: await inThisLedger(db.categories),
+          subCategories: await inThisLedger(db.sub_categories),
+          scheduled: await inThisLedger(db.scheduled_transactions),
+          budgets: await inThisLedger(db.budgets),
+        };
+        const plan = planTidyUp(
+          options.incoming ? withIncoming(stored, options.incoming) : stored,
+          options.now ?? new Date(),
+        );
+
+        if (!options.dryRun) {
+          await db.vendors.bulkDelete(plan.vendors.map((v) => v.id));
+          await db.categories.bulkDelete(plan.categories.map((c) => c.id));
+          await db.sub_categories.bulkDelete(
+            plan.subCategories.map((s) => s.id),
+          );
+          await db.scheduled_transactions.bulkPut(plan.endedSchedules);
+          await db.budgets.bulkDelete(plan.budgets.map((b) => b.id));
+        }
+
+        return {
+          vendors: plan.vendors.map((v) => v.name).sort(),
+          categories: plan.categories.map((c) => c.name).sort(),
+          sub_categories: plan.subCategories.map((s) => s.name).sort(),
+          schedules_ended: plan.endedSchedules.length,
+          budgets_removed: plan.budgets.length,
+        };
+      },
+    );
   }
 
   // Scheduled Transactions
@@ -1238,6 +1353,41 @@ export class LocalDataProvider implements DataProvider {
       version: 2,
       exportedAt: new Date().toISOString(),
     };
+  }
+
+  async addLedgersFromBackup(
+    data: unknown,
+  ): Promise<{ id: string; name: string }[]> {
+    const rows = await db.transaction(
+      "rw",
+      [
+        db.ledgers,
+        db.transactions,
+        db.scheduled_transactions,
+        db.budgets,
+        db.vendors,
+        db.accounts,
+        db.categories,
+        db.sub_categories,
+      ],
+      async () => {
+        const taken = (await db.ledgers.toArray()).map((l) => l.name);
+        const prepared = prepareBackupForAdding(data, taken, () => uuidv4());
+        await db.ledgers.bulkAdd(prepared.ledgers);
+        await db.transactions.bulkAdd(prepared.transactions);
+        await db.scheduled_transactions.bulkAdd(
+          prepared.scheduled_transactions,
+        );
+        await db.budgets.bulkAdd(prepared.budgets);
+        await db.vendors.bulkAdd(prepared.vendors);
+        await db.accounts.bulkAdd(prepared.accounts);
+        await db.categories.bulkAdd(prepared.categories);
+        await db.sub_categories.bulkAdd(prepared.sub_categories);
+        return prepared;
+      },
+    );
+    addMissingCurrencies(data as Record<string, unknown>);
+    return rows.ledgers.map(({ id, name }) => ({ id, name }));
   }
 
   async importData(data: unknown, ledgerId?: string): Promise<void> {

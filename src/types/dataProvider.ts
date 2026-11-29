@@ -1,3 +1,18 @@
+/** The names a not-yet-imported transaction will use. */
+export type IncomingTransaction = Pick<
+  Transaction,
+  "account" | "vendor" | "category" | "sub_category"
+>;
+
+/** What a tidy-up removed (or would remove, on a dry run). */
+export interface TidyUpResult {
+  vendors: string[];
+  categories: string[];
+  sub_categories: string[];
+  schedules_ended: number;
+  budgets_removed: number;
+}
+
 export interface Transaction {
   id: string;
   user_id: string;
@@ -216,8 +231,31 @@ export interface DataProvider {
   deleteMultipleTransactions(ids: string[]): Promise<void>;
   deleteTransactionByTransferId(transferId: string): Promise<void>;
   clearTransactions(ledgerId: string): Promise<void>;
+  /** Swaps a ledger's transactions in one step: all of it happens or none. */
+  replaceTransactions(
+    ledgerId: string,
+    transactions: Omit<Transaction, "id" | "created_at">[],
+  ): Promise<void>;
   clearBudgets(ledgerId: string): Promise<void>;
   clearScheduledTransactions(ledgerId: string): Promise<void>;
+
+  /**
+   * Removes payees, categories and sub-categories that have no transactions in
+   * the ledger. Recurring transactions that used one are kept but ended, and
+   * budgets for one are deleted. Accounts are never removed.
+   */
+  removeUnusedEntities(
+    ledgerId: string,
+    options?: {
+      dryRun?: boolean;
+      now?: Date;
+      /**
+       * Preview only (needs dryRun): judge the ledger as it will be after
+       * these rows are imported.
+       */
+      incoming?: { replace: boolean; transactions: IncomingTransaction[] };
+    },
+  ): Promise<TidyUpResult>;
 
   // Scheduled Transactions
   getScheduledTransactions(ledgerId: string): Promise<ScheduledTransaction[]>;
@@ -343,6 +381,11 @@ export interface DataProvider {
   deleteSafetyBackups(ids: string[]): Promise<number>;
   exportData(ledgerId?: string): Promise<unknown>;
   importData(data: unknown, ledgerId?: string): Promise<void>;
+  /**
+   * Adds a backup's ledgers beside the existing ones, renaming any whose name
+   * is taken. Nothing existing is changed and app settings are not imported.
+   */
+  addLedgersFromBackup(data: unknown): Promise<{ id: string; name: string }[]>;
 
   // AI Providers
   getAIProviders(): Promise<AIProvider[]>;

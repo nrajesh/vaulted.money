@@ -119,6 +119,19 @@ describe("MCP server tools", () => {
     expect(rows.map((t: { amount: number }) => t.amount).sort()).toEqual([-1150, -4.5]);
   });
 
+  it("replaces and tidies only with confirm_delete", async () => {
+    files["/tmp/bank.csv"] = "Date,Description,Amount\n2026-09-05,Cafe,-4\n";
+    await run("import_csv", { path: "/tmp/bank.csv", account: "Checking", dry_run: false });
+    const args = { path: "/tmp/bank.csv", account: "Checking", mode: "replace", remove_unused: true };
+
+    const preview = await run("import_csv", args);
+    expect(preview.json.result).toMatchObject({ would_remove_transactions: 1 });
+    expect((await run("import_csv", { ...args, dry_run: false })).isError).toBe(true);
+    const done = await run("import_csv", { ...args, dry_run: false, confirm_delete: true });
+    expect(done.json.result.tidied).toBeDefined();
+    expect((await run("find_transactions", {})).json.total_matches).toBe(1);
+  });
+
   it("reports unreadable or unmappable files without calling the API", async () => {
     const missing = await run("import_csv", { path: "/missing.csv" });
     expect(missing.isError).toBe(true);

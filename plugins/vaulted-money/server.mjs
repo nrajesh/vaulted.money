@@ -541,8 +541,8 @@ export function createServer({
     {
       name: "import_csv",
       description: "Import a bank/statement CSV from a file on this computer. Columns are mapped automatically (date, description/payee, amount, ...). The default is a PREVIEW (dry_run true); repeat with dry_run false to import. The whole file is not sent to the chat: only the matched column mapping and a short preview of rows come back.",
-      inputSchema: { type: "object", properties: { ...ledgerProp, path: { type: "string", description: "Absolute path to the .csv file" }, account: { type: "string", description: "Account name, if the file has no account column" }, currency: { type: "string" }, delimiter: { type: "string", enum: DELIMITERS, description: "Optional: , ; tab or |. Detected automatically if omitted." }, dry_run: { type: "boolean", description: "Default true" } }, required: ["path"] },
-      annotations: { destructiveHint: false, openWorldHint: false },
+      inputSchema: { type: "object", properties: { ...ledgerProp, path: { type: "string", description: "Absolute path to the .csv file" }, account: { type: "string", description: "Account name, if the file has no account column" }, currency: { type: "string" }, delimiter: { type: "string", enum: DELIMITERS, description: "Optional: , ; tab or |. Detected automatically if omitted." }, mode: { type: "string", enum: ["append", "replace"], description: "replace removes the ledger's transactions first" }, remove_unused: { type: "boolean", description: "Also delete unused payees and categories" }, confirm_delete: { type: "boolean", description: "Needed to replace or remove_unused, after the user agrees" }, dry_run: { type: "boolean", description: "Default true" } }, required: ["path"] },
+      annotations: { destructiveHint: true, openWorldHint: false },
       async run(a) {
         if (a.delimiter !== undefined && !DELIMITERS.includes(a.delimiter)) return fail("The delimiter must be one of: comma, semicolon, tab or | (pipe).");
         if (typeof a.path === "string" && isProtectedFile(a.path, protectedFiles(env, platform, home), platform)) return fail("I can't import that file: it is not a bank statement. Pick your bank's CSV export instead.");
@@ -554,9 +554,9 @@ export function createServer({
         const n = normalizeBankCsv(input, { account: a.account, currency: a.currency ?? l.currency, delimiter: a.delimiter });
         if (n.problems?.length) return fail(n.problems.join(" "));
         const dry = a.dry_run !== false;
-        const r = await api("POST", `/ledgers/${l.id}/transactions/import`, { body: { csv: n.csv, dry_run: dry } });
+        const r = await api("POST", `/ledgers/${l.id}/transactions/import`, { body: clean({ csv: n.csv, dry_run: dry, mode: a.mode, remove_unused: a.remove_unused, confirm_delete: a.confirm_delete }) });
         if (!r.ok) return apiError(r);
-        return text({ ledger: l.name, dry_run: dry, rows_in_file: n.rows, column_mapping: n.mapped, result: dry ? { rows: r.json.rows, preview: r.json.preview, note: "Nothing imported yet. Repeat with dry_run:false to import." } : r.json });
+        return text({ ledger: l.name, dry_run: dry, rows_in_file: n.rows, column_mapping: n.mapped, result: dry ? { rows: r.json.rows, preview: r.json.preview, would_remove_transactions: r.json.would_remove_transactions, would_tidy: r.json.would_tidy, note: "Nothing imported yet. Repeat with dry_run:false to import." } : r.json });
       },
     },
     {

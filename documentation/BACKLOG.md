@@ -32,16 +32,29 @@ Try selling the desktop app on the Mac App Store, alongside or instead of Polar.
 1. **Quick first step, no new build:** in App Store Connect, tick Vaulted Money under **iOS Apps on Mac Availability**. The iPhone app then appears on the Mac App Store for Apple-chip Macs (M1 and newer) at the same price. Do it only after iOS 2.0.0 (or the current version) has been approved, and try it first through TestFlight on an Apple-chip Mac. It runs like a phone app in a window: gestures, vibration and the bottom tab bar fit a Mac poorly, and Intel Macs are left out. It can be switched off again.
 2. **Later, if it sells:** a native Mac build for the Mac App Store (sandboxing, its own review), alongside the Polar desktop app.
 
-1. Build a Mac App Store version of the Electron app (`mas` target) with the App Sandbox on.
-2. Check which desktop features survive the sandbox and adjust or drop the rest for that version:
+3. Build a Mac App Store version of the Electron app (`mas` target) with the App Sandbox on.
+4. Check which desktop features survive the sandbox and adjust or drop the rest for that version:
    - the Local API (`electron/apiServer.ts`), which listens on localhost for scripts;
    - connecting outside AI apps (MCP, `mcp/`), which reach the app through that API;
    - cross-device sync to any folder the person picks (needs security-scoped bookmarks);
    - local AI models on the same Mac (network client entitlement).
-3. Decide on pricing: a separate €9.99 Mac app, or one purchase for iPhone, iPad and Mac (universal purchase, same bundle ID).
-4. Submit. If Apple approves it, decide whether Polar stays for Windows and Linux only.
+5. Decide on pricing: a separate €9.99 Mac app, or one purchase for iPhone, iPad and Mac (universal purchase, same bundle ID).
+6. Submit. If Apple approves it, decide whether Polar stays for Windows and Linux only.
 
 Why it was not done for 2.0: the sandbox work, Apple's 15–30% fee against Polar's ~5%, and Polar covering Windows and Linux too.
+
+## Inline editing in tables
+
+Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction and other list rows or cells: show it on hover, keyboard focus or a light press. Hover must never be the only route on touch or keyboard.
+
+## Account currency lookup
+
+`getAccountCurrency` searches an account's remarks for its name, so it nearly always answers `USD`. CSV import now resolves the currency through the payee record; fix the method and its other callers.
+
+## Import follow-ups (review of the import changes)
+
+- Report records skipped because their ledger is not in the file.
+- Show progress during a backup import and block a second run.
 
 ## Later
 

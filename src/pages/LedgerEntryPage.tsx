@@ -28,28 +28,17 @@ import {
   X,
   Settings,
 } from "lucide-react";
-import {
-  ImportConfig,
-  parseImportedData,
-  MAPPABLE_CSV_HEADERS,
-} from "@/utils/csvUtils";
+import { ImportConfig, MAPPABLE_CSV_HEADERS } from "@/utils/csvUtils";
 import { ManageLedgerDialog } from "@/components/dialogs/ManageLedgerDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
+import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
+import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useDataProvider } from "@/context/DataProviderContext";
-import { decryptData } from "@/utils/crypto";
-import {
-  restoreWithSafetyCopy,
-  unwrapBackupEnvelope,
-  type RestoreFileOptions,
-} from "@/utils/backupUtils";
-import {
-  SafetyBackupFailedError,
-  withSafetyBackup,
-} from "@/utils/safetyBackup";
+import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { showSuccess, showError } from "@/utils/toast";
-import PasswordDialog from "@/components/dialogs/PasswordDialog";
+import { useBackupImport } from "@/hooks/useBackupImport";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -77,6 +66,7 @@ import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
 import BrandLockup from "@/components/BrandLockup";
+import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 import type { Ledger } from "@/types/dataProvider";
@@ -84,6 +74,13 @@ import type { Ledger } from "@/types/dataProvider";
 /** The round chevron that says "tap to open" on a ledger card. */
 const ledgerOpenHintClass =
   "h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white/80 text-emerald-700 dark:border-emerald-800 dark:bg-slate-950/70 dark:text-emerald-300";
+
+interface NewLedgerDetails {
+  name: string;
+  currency: string;
+  icon?: string;
+  short_name?: string;
+}
 
 const LedgerEntryPage = () => {
   const { t } = useTranslation();
@@ -97,7 +94,8 @@ const LedgerEntryPage = () => {
   } = useLedger();
   const { setTheme, resolvedTheme } = useTheme();
   const { openHelp } = useHelpDrawer();
-  const { generateDiverseDemoData, setOperationProgress } = useTransactions();
+  const { generateDiverseDemoData, setOperationProgress, invalidateAllData } =
+    useTransactions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isGenerateConfirmOpen, setIsGenerateConfirmOpen] = useState(false);
   const warnSafetyCopy = useSafetyBackupWarning();
@@ -120,20 +118,18 @@ const LedgerEntryPage = () => {
 
   // Import Logic State
   const dataProvider = useDataProvider();
-  const [isImportPasswordOpen, setIsImportPasswordOpen] = useState(false);
-  const [tempImportFile, setTempImportFile] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const csvFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Advanced CSV Import State
+  // CSV Import State
   const [csvImportFile, setCsvImportFile] = useState<File | null>(null);
   const [isNewLedgerDialogOpen, setIsNewLedgerDialogOpen] = useState(false);
   const [isMappingDialogOpen, setIsMappingDialogOpen] = useState(false);
-  const [newLedgerDetails, setNewLedgerDetails] = useState<{
-    name: string;
-    currency: string;
-    icon?: string;
-    short_name?: string;
+  const [csvDestination, setCsvDestination] = useState<string | null>(null);
+  /** Mapped rows waiting for the new ledger's details. */
+  const [pendingCsv, setPendingCsv] = useState<{
+    rows: Record<string, unknown>[];
+    config: ImportConfig;
   } | null>(null);
 
   const handleImportClick = () => {
@@ -171,205 +167,97 @@ const LedgerEntryPage = () => {
     if (!file) return;
 
     setCsvImportFile(file);
-    // Open Ledger Details Dialog first
-    setIsNewLedgerDialogOpen(true);
+    setCsvDestination(ledgers.length === 0 ? "new" : null);
+    setIsMappingDialogOpen(true);
     e.target.value = ""; // Reset input
   };
 
-  const handleLedgerDetailsConfirmed = (values: {
-    name: string;
-    currency: string;
-    icon?: string;
-    short_name?: string;
-  }) => {
-    setNewLedgerDetails(values);
-    setIsNewLedgerDialogOpen(false);
-    // Open Mapping Dialog next
-    setIsMappingDialogOpen(true);
-  };
-
-  const handleMappingConfirmed = async (
+  const runCsvImport = async (
     mappedData: Record<string, unknown>[],
     config: ImportConfig,
+    target: Ledger | NewLedgerDetails,
   ) => {
-    if (!newLedgerDetails) return;
-
+    const existingId = "id" in target ? target.id : null;
+    const title = t("ledgerEntry.progress.importingCsv", {
+      defaultValue: "Importing CSV",
+    });
+    const description = t("ledgerEntry.progress.insertingTransactions", {
+      defaultValue: "Inserting transactions...",
+    });
     try {
       setOperationProgress({
-        title: t("ledgerEntry.progress.importingCsv", {
-          defaultValue: "Importing CSV",
-        }),
-        description: t("ledgerEntry.progress.creatingLedger", {
-          defaultValue: "Creating ledger...",
-        }),
-        stage: t("ledgerEntry.progress.creatingLedger", {
-          defaultValue: "Creating ledger...",
-        }),
-        progress: 0,
+        title,
+        description,
+        stage: description,
+        progress: 50,
         totalStages: 100,
       });
 
-      // The ledger-details and mapping dialogs are done: make the safety copy
-      // just before the first write, so cancelling them makes no copy.
-      const { result: importedCount, backedUp } = await withSafetyBackup(
+      // The dialogs are done: make the safety copy just before the first
+      // write, so cancelling them makes no copy.
+      const { result, backedUp } = await withSafetyBackup(
         dataProvider,
         { reason: "csv_import", entity: "transactions" },
         async () => {
-          // 1. Create New Ledger
-          const newLedger = await dataProvider.addLedger({
-            name: newLedgerDetails.name,
-            currency: newLedgerDetails.currency,
-            icon: newLedgerDetails.icon || "wallet",
-            short_name: newLedgerDetails.short_name,
-          });
-
-          const ledgerId = newLedger.id;
-
-          // 2. Parse and Import Transactions
-          const transactions = parseImportedData(
+          const transactions = await csvTransactions(
+            dataProvider,
+            existingId,
             mappedData,
             config,
-            newLedgerDetails.currency,
+            target.currency,
           );
-
+          // Checked first, so an unusable file never leaves an empty ledger.
           if (transactions.length === 0) return null;
 
-          // Step A: Payees/Accounts
-          setOperationProgress({
-            title: t("ledgerEntry.progress.importingCsv", {
-              defaultValue: "Importing CSV",
-            }),
-            description: t("ledgerEntry.progress.settingUpAccounts", {
-              defaultValue: "Setting up accounts...",
-            }),
-            stage: t("ledgerEntry.progress.settingUpAccounts", {
-              defaultValue: "Setting up accounts...",
-            }),
-            progress: 15,
-            totalStages: 100,
-          });
-
-          const uniqueAccounts = [
-            ...new Set(transactions.map((t) => t.account).filter(Boolean)),
-          ];
-          for (const accName of uniqueAccounts) {
-            const t = transactions.find((tx) => tx.account === accName);
-            const accCurrency = t?.currency || newLedgerDetails.currency;
-            await dataProvider.ensurePayeeExists(accName, true, ledgerId, {
-              currency: accCurrency,
+          const ledgerId =
+            existingId ??
+            (
+              await dataProvider.addLedger({
+                name: target.name,
+                currency: target.currency,
+                icon: target.icon || "wallet",
+                short_name: target.short_name,
+              })
+            ).id;
+          try {
+            return await writeCsvImport(dataProvider, ledgerId, transactions, {
+              mode: config.importMode,
+              removeUnused: config.removeUnused ?? false,
             });
+          } catch (error) {
+            if (!existingId) await dataProvider.deleteLedger(ledgerId);
+            throw error;
           }
-
-          setOperationProgress({
-            title: t("ledgerEntry.progress.importingCsv", {
-              defaultValue: "Importing CSV",
-            }),
-            description: t("ledgerEntry.progress.settingUpVendors", {
-              defaultValue: "Setting up payees...",
-            }),
-            stage: t("ledgerEntry.progress.settingUpVendors", {
-              defaultValue: "Setting up payees...",
-            }),
-            progress: 40,
-            totalStages: 100,
-          });
-
-          const uniqueVendors = [
-            ...new Set(transactions.map((t) => t.vendor).filter(Boolean)),
-          ];
-          for (const vendName of uniqueVendors) {
-            await dataProvider.ensurePayeeExists(vendName, false, ledgerId);
-          }
-
-          // Step B: Categories
-          setOperationProgress({
-            title: t("ledgerEntry.progress.importingCsv", {
-              defaultValue: "Importing CSV",
-            }),
-            description: t("ledgerEntry.progress.settingUpCategories", {
-              defaultValue: "Setting up categories...",
-            }),
-            stage: t("ledgerEntry.progress.settingUpCategories", {
-              defaultValue: "Setting up categories...",
-            }),
-            progress: 60,
-            totalStages: 100,
-          });
-
-          const uniqueCategories = [
-            ...new Set(transactions.map((t) => t.category).filter(Boolean)),
-          ];
-          for (const catName of uniqueCategories) {
-            await dataProvider.ensureCategoryExists(catName, ledgerId);
-          }
-
-          // Step C: Insert Transactions
-          setOperationProgress({
-            title: t("ledgerEntry.progress.importingCsv", {
-              defaultValue: "Importing CSV",
-            }),
-            description: t("ledgerEntry.progress.insertingTransactions", {
-              defaultValue: "Inserting transactions...",
-            }),
-            stage: t("ledgerEntry.progress.insertingTransactions", {
-              defaultValue: "Inserting transactions...",
-            }),
-            progress: 80,
-            totalStages: 100,
-          });
-
-          const transactionsToInsert = transactions.map((t) => ({
-            user_id: ledgerId,
-            date: t.date,
-            account: t.account,
-            vendor: t.vendor,
-            category: t.category,
-            amount: t.amount,
-            remarks: t.remarks,
-            currency: t.currency,
-            transfer_id: t.transfer_id,
-            is_scheduled_origin: t.is_scheduled_origin,
-            recurrence_frequency: t.recurrence_frequency,
-            recurrence_end_date: t.recurrence_end_date,
-          }));
-
-          await dataProvider.addMultipleTransactions(transactionsToInsert);
-          return transactionsToInsert.length;
         },
       );
       warnSafetyCopy(backedUp);
 
-      if (importedCount === null) {
+      if (!result) {
         showError(
           t("ledgerEntry.toasts.noValidTransactions", {
             defaultValue: "No valid transactions found after parsing.",
           }),
         );
-        setOperationProgress(null);
         return;
       }
 
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingCsv", {
-          defaultValue: "Importing CSV",
-        }),
-        description: t("ledgerEntry.progress.importComplete", {
-          defaultValue: "Import complete!",
-        }),
-        stage: "Complete",
-        progress: 100,
-        totalStages: 100,
-      });
-
       showSuccess(
-        t("ledgerEntry.toasts.csvImported", {
-          count: importedCount,
-          name: newLedgerDetails.name,
-          defaultValue:
-            'Imported {{count}} transactions into new ledger "{{name}}".',
+        t("importOptions.imported", {
+          count: result.imported,
+          name: target.name,
+          defaultValue: 'Imported {{count}} transactions into "{{name}}".',
         }),
       );
+      if (result.tidied) showSuccess(tidyUpMessage(t, [result.tidied]));
+      if (result.tidyFailed) {
+        showError(
+          t("importOptions.tidyFailed", {
+            defaultValue: "Imported, but the tidy-up failed.",
+          }),
+        );
+      }
       await refreshLedgers();
+      await invalidateAllData?.();
     } catch (e) {
       console.error(e);
       showError(
@@ -378,185 +266,40 @@ const LedgerEntryPage = () => {
         }),
       );
     } finally {
-      setTimeout(() => setOperationProgress(null), 500);
-      setIsMappingDialogOpen(false);
-      setCsvImportFile(null);
-      setNewLedgerDetails(null);
-    }
-  };
-
-  /**
-   * Restores a plain backup file. A safety copy is required first; when it
-   * cannot be made this rethrows SafetyBackupFailedError (nothing changed) so
-   * `runRequired` can ask whether to continue without one.
-   */
-  const restorePlainBackup = async (
-    parsed: unknown,
-    options: RestoreFileOptions,
-  ) => {
-    try {
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingData", {
-          defaultValue: "Importing Data",
-        }),
-        description: t("ledgerEntry.progress.importingBackup", {
-          defaultValue: "Importing backup data...",
-        }),
-        stage: "Importing...",
-        progress: 50,
-        totalStages: 100,
-      });
-
-      await restoreWithSafetyCopy(
-        dataProvider,
-        unwrapBackupEnvelope(parsed),
-        options,
-      );
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingData", {
-          defaultValue: "Importing Data",
-        }),
-        description: t("ledgerEntry.progress.importComplete", {
-          defaultValue: "Import complete!",
-        }),
-        stage: "Complete",
-        progress: 100,
-        totalStages: 100,
-      });
-
-      showSuccess(
-        t("ledgerEntry.toasts.dataImported", {
-          defaultValue: "Data imported successfully!",
-        }),
-      );
-
-      // Instant refresh instead of reload
-      await refreshLedgers();
-      setTimeout(() => setOperationProgress(null), 500);
-    } catch (error) {
       setOperationProgress(null);
-      if (error instanceof SafetyBackupFailedError) throw error;
-      showError(
-        t("ledgerEntry.toasts.invalidFile", {
-          defaultValue: "Invalid file format.",
-        }),
-      );
     }
   };
+
+  const handleMappingConfirmed = (
+    rows: Record<string, unknown>[],
+    config: ImportConfig,
+  ) => {
+    const ledger = ledgers.find((l) => l.id === csvDestination);
+    if (ledger) {
+      void runCsvImport(rows, config, ledger);
+    } else if (csvDestination === "new") {
+      setPendingCsv({ rows, config });
+      setIsNewLedgerDialogOpen(true);
+    }
+  };
+
+  const handleLedgerDetailsConfirmed = (values: NewLedgerDetails) => {
+    setIsNewLedgerDialogOpen(false);
+    if (!pendingCsv) return;
+    setPendingCsv(null);
+    void runCsvImport(pendingCsv.rows, pendingCsv.config, values);
+  };
+
+  const { importFile, backupImportDialogs } = useBackupImport(async () => {
+    await refreshLedgers();
+    await invalidateAllData?.();
+  });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const content = event.target?.result as string;
-      if (!content) return;
-
-      let parsed: { ciphertext?: unknown; iv?: unknown; salt?: unknown };
-      try {
-        // Optimize: Parse once
-        parsed = JSON.parse(content);
-      } catch {
-        showError(
-          t("ledgerEntry.toasts.invalidFile", {
-            defaultValue: "Invalid file format.",
-          }),
-        );
-        return;
-      }
-
-      if (parsed.ciphertext && parsed.iv && parsed.salt) {
-        // It's encrypted
-        setTempImportFile(content);
-        setIsImportPasswordOpen(true);
-      } else {
-        // Assume plain text
-        await runRequired((options) => restorePlainBackup(parsed, options));
-      }
-    };
-    reader.readAsText(file);
-    // Reset input
+    // Reset input so the same file can be chosen again.
     e.target.value = "";
-  };
-
-  const handleImportEncryptedParams = (password: string) =>
-    runRequired((options) => importEncryptedBackup(password, options));
-
-  const importEncryptedBackup = async (
-    password: string,
-    options: RestoreFileOptions,
-  ) => {
-    if (!tempImportFile) return;
-    try {
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.decrypting", {
-          defaultValue: "Decrypting backup...",
-        }),
-        stage: "Decrypting...",
-        progress: 25,
-        totalStages: 100,
-      });
-
-      const decryptedParams = await decryptData(tempImportFile, password);
-      const data = unwrapBackupEnvelope(JSON.parse(decryptedParams));
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.importingData2", {
-          defaultValue: "Importing data...",
-        }),
-        stage: "Importing...",
-        progress: 50,
-        totalStages: 100,
-      });
-
-      await restoreWithSafetyCopy(dataProvider, data, options);
-
-      setOperationProgress({
-        title: t("ledgerEntry.progress.importingEncrypted", {
-          defaultValue: "Importing Encrypted Data",
-        }),
-        description: t("ledgerEntry.progress.importComplete", {
-          defaultValue: "Import complete!",
-        }),
-        stage: "Complete",
-        progress: 100,
-        totalStages: 100,
-      });
-
-      showSuccess(
-        t("ledgerEntry.toasts.encryptedImported", {
-          defaultValue: "Encrypted data imported successfully!",
-        }),
-      );
-      setTempImportFile(null);
-
-      // Instant refresh instead of reload
-      await refreshLedgers();
-      setTimeout(() => setOperationProgress(null), 500);
-    } catch (e) {
-      setOperationProgress(null);
-      if (e instanceof SafetyBackupFailedError) throw e;
-      const message =
-        e instanceof Error
-          ? e.message
-          : t("ledgerEntry.toasts.unknownError", {
-              defaultValue: "Unknown error",
-            });
-      showError(
-        t("ledgerEntry.toasts.importFailed", {
-          message,
-          defaultValue: "Import failed: {{message}}",
-        }),
-      );
-    }
+    if (file) void importFile(file);
   };
 
   const handleSelectLedger = async (id: string) => {
@@ -983,7 +726,7 @@ const LedgerEntryPage = () => {
               "",
               filteredLedgers.length === 0 && ledgers.length > 0
                 ? "py-10 text-center text-muted-foreground"
-                : "space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0",
+                : "space-y-3 md:grid md:auto-rows-fr md:grid-cols-2 md:gap-4 md:space-y-0",
             )}
           >
             {filteredLedgers.length === 0 && ledgers.length > 0 && (
@@ -1026,7 +769,7 @@ const LedgerEntryPage = () => {
                   className="rounded-2xl"
                   // The page colour: the card's gradient is translucent, so
                   // the sliding layer must be what it sat on before.
-                  contentClassName="bg-gray-50 dark:bg-gray-900"
+                  contentClassName="h-full bg-gray-50 dark:bg-gray-900"
                   leftAction={deleteAction}
                   rightAction={editAction}
                   menuActions={[editAction, deleteAction]}
@@ -1039,15 +782,15 @@ const LedgerEntryPage = () => {
                   {({ menuButton }) => (
                     <ThemedCard
                       className={cn(
-                        "group/card cursor-pointer rounded-2xl border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-white dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950",
+                        "group/card h-full cursor-pointer rounded-2xl border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-white dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950",
                         "shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:hover:bg-emerald-900/35",
                         isSelected &&
                           "border-emerald-500 bg-emerald-100/80 dark:bg-emerald-900/60",
                       )}
                       onClick={() => handleSelectLedger(ledger.id)}
                     >
-                      <ThemedCardContent className="p-4 sm:p-5">
-                        <div className="flex items-start gap-3">
+                      <ThemedCardContent className="flex h-full flex-col p-4 sm:p-5">
+                        <div className="flex flex-1 items-start gap-3">
                           {isSelectionMode && (
                             <div
                               className="pt-1"
@@ -1074,9 +817,11 @@ const LedgerEntryPage = () => {
                             {getIcon(ledger.icon)}
                           </div>
 
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
+                          <div className="flex min-w-0 flex-1 flex-col self-stretch">
+                            {/* The buttons wrap below the name rather than
+                            starve it at Larger text on a small phone. */}
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div className="min-w-[8rem] flex-1">
                                 <h2 className="break-words text-lg font-semibold text-emerald-900 dark:text-emerald-200">
                                   {ledger.name}
                                 </h2>
@@ -1093,7 +838,12 @@ const LedgerEntryPage = () => {
                               </div>
 
                               {!isSelectionMode && (
-                                <div className="relative flex items-center gap-2">
+                                <div className="relative ml-auto flex items-center gap-2">
+                                  <EditButton
+                                    label={editAction.ariaLabel!}
+                                    onEdit={() => requestEditLedger(ledger)}
+                                    className="text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                                  />
                                   <Button
                                     variant="ghost"
                                     size="icon"
@@ -1134,7 +884,7 @@ const LedgerEntryPage = () => {
                               )}
                             </div>
 
-                            <div className="mt-4 flex items-end justify-between gap-3">
+                            <div className="mt-auto flex items-end justify-between gap-3 pt-4">
                               <div>
                                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
                                   {t("ledgerEntry.lastOpened", {
@@ -1237,7 +987,8 @@ const LedgerEntryPage = () => {
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {t("ledgerEntry.setup.importBackupHint", {
-                      defaultValue: "Restore a JSON or encrypted export.",
+                      defaultValue:
+                        "Add ledgers from a JSON or encrypted file.",
                     })}
                   </span>
                 </span>
@@ -1339,24 +1090,14 @@ const LedgerEntryPage = () => {
         file={csvImportFile}
         requiredHeaders={MAPPABLE_CSV_HEADERS}
         onConfirm={handleMappingConfirmed}
-        isNewLedger={true}
+        destination={{
+          ledgers,
+          value: csvDestination,
+          onChange: setCsvDestination,
+        }}
       />
 
-      <PasswordDialog
-        isOpen={isImportPasswordOpen}
-        onOpenChange={setIsImportPasswordOpen}
-        onConfirm={handleImportEncryptedParams}
-        title={t("ledgerEntry.decrypt.title", {
-          defaultValue: "Decrypt Backup",
-        })}
-        description={t("ledgerEntry.decrypt.description", {
-          defaultValue:
-            "This file is encrypted. Please enter the password to restore your data.",
-        })}
-        confirmText={t("ledgerEntry.decrypt.confirm", {
-          defaultValue: "Decrypt & Import",
-        })}
-      />
+      {backupImportDialogs}
 
       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
         <AlertDialogContent>

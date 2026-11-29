@@ -42,13 +42,6 @@ export const csvImportScreen: AreaTranslations = {
         positiveHint: "Expenses entered as positive numbers",
         negativeHint: "Expenses entered as negative numbers",
       },
-      mode: {
-        label: "Import Mode",
-        append: "Append to existing",
-        appendHint: "Keep current transactions and add the new rows.",
-        replace: "Replace existing",
-        replaceHint: "Clear the destination before importing the CSV.",
-      },
       preview: {
         title: "Available Data Preview (First 3 rows)",
         row: "Row {{number}}",
@@ -124,14 +117,6 @@ export const csvImportScreen: AreaTranslations = {
         positiveHint: "Los gastos se indican con números positivos",
         negativeHint: "Los gastos se indican con números negativos",
       },
-      mode: {
-        label: "Modo de importación",
-        append: "Añadir a lo existente",
-        appendHint:
-          "Conserva las transacciones actuales y añade las filas nuevas.",
-        replace: "Reemplazar lo existente",
-        replaceHint: "Vacía el destino antes de importar el CSV.",
-      },
       preview: {
         title: "Vista previa de los datos (primeras 3 filas)",
         row: "Fila {{number}}",
@@ -204,13 +189,6 @@ export const csvImportScreen: AreaTranslations = {
         enforced: "在 CSV 中检测到负值，已强制使用“负数为支出”。",
         positiveHint: "支出以正数表示",
         negativeHint: "支出以负数表示",
-      },
-      mode: {
-        label: "导入模式",
-        append: "追加到现有数据",
-        appendHint: "保留当前交易并添加新行。",
-        replace: "替换现有数据",
-        replaceHint: "导入 CSV 前先清空目标。",
       },
       preview: {
         title: "可用数据预览（前 3 行）",
@@ -285,14 +263,6 @@ export const csvImportScreen: AreaTranslations = {
           "Negatieve waarden gevonden in de CSV. De instelling 'Negatief is uitgave' wordt afgedwongen.",
         positiveHint: "Uitgaven worden als positieve getallen ingevoerd",
         negativeHint: "Uitgaven worden als negatieve getallen ingevoerd",
-      },
-      mode: {
-        label: "Importmodus",
-        append: "Toevoegen aan bestaande",
-        appendHint:
-          "Behoud de huidige transacties en voeg de nieuwe rijen toe.",
-        replace: "Bestaande vervangen",
-        replaceHint: "Wis de bestemming voordat de CSV wordt geïmporteerd.",
       },
       preview: {
         title: "Voorbeeld van beschikbare gegevens (eerste 3 rijen)",
@@ -369,13 +339,6 @@ export const csvImportScreen: AreaTranslations = {
           "CSV இல் எதிர்மறை மதிப்புகள் கண்டறியப்பட்டன. 'எதிர்மறை என்பது செலவு' அமைப்பு கட்டாயமாக்கப்பட்டது.",
         positiveHint: "செலவுகள் நேர்மறை எண்களாக உள்ளிடப்படுகின்றன",
         negativeHint: "செலவுகள் எதிர்மறை எண்களாக உள்ளிடப்படுகின்றன",
-      },
-      mode: {
-        label: "இறக்குமதி முறை",
-        append: "இருப்பவற்றுடன் சேர்",
-        appendHint: "தற்போதைய பரிவர்த்தனைகளை வைத்து புதிய வரிசைகளைச் சேர்க்கவும்.",
-        replace: "இருப்பவற்றை மாற்று",
-        replaceHint: "CSV ஐ இறக்குமதி செய்வதற்கு முன் இலக்கை அழிக்கவும்.",
       },
       preview: {
         title: "கிடைக்கும் தரவு முன்னோட்டம் (முதல் 3 வரிசைகள்)",

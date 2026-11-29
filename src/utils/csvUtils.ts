@@ -47,6 +47,8 @@ export interface ImportConfig {
   decimalSeparator: "." | ",";
   importMode: "append" | "replace";
   expenseSign: "negative" | "positive";
+  /** Tidy away unused payees and categories after the import. */
+  removeUnused?: boolean;
 }
 
 export interface ParsedTransaction {
