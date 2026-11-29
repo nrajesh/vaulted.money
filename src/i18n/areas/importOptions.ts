@@ -14,7 +14,8 @@ export const importOptions: AreaTranslations = {
       add: "Add",
       replace: "Replace transactions",
       removeUnused: "Remove unused payees & categories",
-      tidied: "Removed {{items}} unused items, ended {{schedules}} schedules",
+      tidied:
+        "Removed: {{items}} unused items, {{budgets}} budgets. Schedules ended: {{schedules}}.",
       reset: "Reset Current Data",
       adds_one: "Adds {{count}} ledger. Yours stay.",
       adds_other: "Adds {{count}} ledgers. Yours stay.",
@@ -37,7 +38,7 @@ export const importOptions: AreaTranslations = {
       replace: "Reemplazar transacciones",
       removeUnused: "Quitar beneficiarios y categorías sin uso",
       tidied:
-        "Quitados {{items}} sin uso, {{schedules}} programaciones finalizadas",
+        "Quitados: {{items}} sin uso, {{budgets}} presupuestos. Programaciones finalizadas: {{schedules}}.",
       reset: "Borrar datos actuales",
       adds_one: "Añade {{count}} libro. Los tuyos se quedan.",
       adds_other: "Añade {{count}} libros. Los tuyos se quedan.",
@@ -59,7 +60,8 @@ export const importOptions: AreaTranslations = {
       add: "追加",
       replace: "替换交易",
       removeUnused: "删除未使用的收款人和类别",
-      tidied: "已删除 {{items}} 项未使用内容，结束 {{schedules}} 个定期计划",
+      tidied:
+        "已删除：{{items}} 项未使用内容、{{budgets}} 个预算。已结束定期计划：{{schedules}}。",
       reset: "清除当前数据",
       adds_one: "添加 {{count}} 个账本，现有账本保留。",
       adds_other: "添加 {{count}} 个账本，现有账本保留。",
@@ -82,7 +84,7 @@ export const importOptions: AreaTranslations = {
       replace: "Transacties vervangen",
       removeUnused: "Ongebruikte begunstigden en categorieën wissen",
       tidied:
-        "{{items}} ongebruikte items gewist, {{schedules}} schema's beëindigd",
+        "Gewist: {{items}} ongebruikte items, {{budgets}} budgetten. Schema's beëindigd: {{schedules}}.",
       reset: "Huidige gegevens wissen",
       adds_one: "Voegt {{count}} grootboek toe. Het jouwe blijft.",
       adds_other: "Voegt {{count}} grootboeken toe. De jouwe blijven.",
@@ -104,7 +106,8 @@ export const importOptions: AreaTranslations = {
       add: "சேர்",
       replace: "பரிவர்த்தனைகளை மாற்று",
       removeUnused: "பயன்படாத பெறுநர், வகைகளை நீக்கு",
-      tidied: "பயன்படாத {{items}} நீக்கப்பட்டன, {{schedules}} அட்டவணைகள் முடிந்தன",
+      tidied:
+        "நீக்கப்பட்டவை: பயன்படாத {{items}}, பட்ஜெட்கள் {{budgets}}. முடிந்த அட்டவணைகள்: {{schedules}}.",
       reset: "தற்போதைய தரவை அழி",
       adds_one: "{{count}} கணக்கேடு சேரும். உங்களுடையவை இருக்கும்.",
       adds_other: "{{count}} கணக்கேடுகள் சேரும். உங்களுடையவை இருக்கும்.",

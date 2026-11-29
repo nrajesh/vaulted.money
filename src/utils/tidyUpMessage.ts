@@ -9,8 +9,9 @@ export const tidyUpMessage = (t: TFunction, results: TidyUpResult[]) => {
     items: sum(
       (r) => r.vendors.length + r.categories.length + r.sub_categories.length,
     ),
+    budgets: sum((r) => r.budgets_removed),
     schedules: sum((r) => r.schedules_ended),
     defaultValue:
-      "Removed {{items}} unused items, ended {{schedules}} schedules",
+      "Removed: {{items}} unused items, {{budgets}} budgets. Schedules ended: {{schedules}}.",
   });
 };

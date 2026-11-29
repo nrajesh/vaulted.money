@@ -54,7 +54,6 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 ## Import follow-ups (review of the import changes)
 
 - Report records skipped because their ledger is not in the file.
-- Mention removed budgets in the tidy-up message.
 - Show progress during a backup import and block a second run.
 
 ## Later

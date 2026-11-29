@@ -143,7 +143,7 @@ describe("backup import", () => {
 
     expect(onImported).toHaveBeenCalledWith(false, [
       "Data imported successfully!",
-      "Removed 0 unused items, ended 0 schedules",
+      "Removed: 0 unused items, 0 budgets. Schedules ended: 0.",
     ]);
     expect(announced).toHaveBeenCalled();
     window.removeEventListener(CURRENCIES_CHANGED_EVENT, announced);

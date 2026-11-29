@@ -87,7 +87,7 @@ Runs after the import, only on ledgers the import wrote to.
 - A scheduled payment whose items all still exist is left exactly as it was.
 - Budgets for removed items are deleted.
 - A scheduled payment that has not happened yet counts as unused, so it is ended.
-- The success message says how many items were removed and schedules ended.
+- The success message says how many items and budgets were removed and schedules ended.
 
 ### Safety copy
 One is made before the first change, as today. Reset needs it (or an explicit
