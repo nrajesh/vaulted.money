@@ -4,6 +4,8 @@ import {
   generateBackupData,
   processImport,
   restoreWithSafetyCopy,
+  importBackup,
+  readBackup,
 } from "@/utils/backupUtils";
 import { decryptData, encryptData } from "@/utils/crypto";
 import {
@@ -41,10 +43,15 @@ const importSchema = z
     ledger_id: z.string().optional(),
     /** Proceed even if the backup came from a different app/schema version. */
     force: z.boolean().default(false),
-    /** Restoring overwrites existing data; this must be set to proceed. */
-    confirm_replace: z.literal(true, {
-      error: "restoring replaces existing data; set confirm_replace to true",
-    }),
+    /**
+     * "replace" restores over the existing data; "add" puts the backup's
+     * ledgers beside them, renaming any whose name is taken.
+     */
+    mode: z.enum(["replace", "add"]).default("replace"),
+    /** Tidy away unused payees and categories in the imported ledgers. */
+    remove_unused: z.boolean().default(false),
+    /** Restoring overwrites existing data; required unless mode is "add". */
+    confirm_replace: z.boolean().default(false),
     /**
      * A safety copy of the current data is made before restoring. If it cannot
      * be made the restore is refused with 409; set this to restore anyway.
@@ -53,6 +60,14 @@ const importSchema = z
   })
   .refine((v) => Boolean(v.content) !== Boolean(v.backup), {
     message: 'provide exactly one of "content" or "backup"',
+  })
+  .refine((v) => v.mode === "add" || v.confirm_replace, {
+    path: ["confirm_replace"],
+    message: "restoring replaces existing data; set confirm_replace to true",
+  })
+  .refine((v) => v.mode !== "add" || !v.ledger_id, {
+    path: ["ledger_id"],
+    message: '"add" creates its own ledgers; leave ledger_id out',
   });
 
 const safetyRestoreSchema = z.object({
@@ -201,7 +216,7 @@ export const backupRoutes: RouteDef[] = [
     method: "POST",
     path: "/backups/import",
     summary:
-      "Restore a backup. DESTRUCTIVE: replaces existing data and requires confirm_replace=true",
+      'Import a backup: mode "add" puts its ledgers beside the existing ones; the default "replace" is DESTRUCTIVE and requires confirm_replace=true',
     body: importSchema,
     handler: async (ctx) => {
       const input = parse(importSchema, ctx.body);
@@ -233,6 +248,46 @@ export const backupRoutes: RouteDef[] = [
       const copyOptions = {
         continueWithoutCopy: input.continue_without_safety_copy,
       };
+      const tidy = async (ledgerIds: string[]) => {
+        const tidied = [];
+        for (const id of ledgerIds) {
+          tidied.push(await dp.removeUnusedEntities(id));
+        }
+        return tidied;
+      };
+
+      if (input.mode === "add") {
+        const read = await readBackup(content);
+        if (read.type !== "ready") {
+          throw new ApiError(
+            400,
+            "import_failed",
+            read.type === "error" ? read.message : "Invalid data format",
+          );
+        }
+        if (read.versionMismatch && !input.force) {
+          throw conflict(
+            'The backup is from a different app or schema version. Retry with "force": true to proceed.',
+          );
+        }
+        const { added, tidied, tidyFailed } = await importBackup(
+          read.data,
+          dp,
+          {
+            reset: false,
+            removeUnused: input.remove_unused,
+          },
+        );
+        return {
+          ...json({
+            restored: true,
+            ledgers_added: added,
+            ...(input.remove_unused && { tidied }),
+            ...(tidyFailed && { tidy_failed: true }),
+          }),
+          reloadUi: true,
+        };
+      }
       const result = await guardSafetyCopy(async () => {
         if (input.ledger_id) {
           const ledgerId = input.ledger_id;
@@ -261,7 +316,17 @@ export const backupRoutes: RouteDef[] = [
       if (result.type === "error") {
         throw new ApiError(400, "import_failed", result.message);
       }
-      return { ...json({ restored: true }), reloadUi: true };
+      const tidied = input.remove_unused
+        ? await tidy(
+            input.ledger_id
+              ? [input.ledger_id]
+              : (await dp.getLedgers()).map((l) => l.id),
+          )
+        : undefined;
+      return {
+        ...json({ restored: true, ...(tidied && { tidied }) }),
+        reloadUi: true,
+      };
     },
   },
   {

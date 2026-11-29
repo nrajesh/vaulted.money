@@ -2597,3 +2597,173 @@ describe("transfer legs", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("import options", () => {
+  beforeEach(clearAll);
+
+  const HEADER =
+    "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date";
+  const csv = (vendor: string) =>
+    `${HEADER}\n02/03/2026;Bank;${vendor};Food;-5;;USD;None;`;
+
+  const seeded = async () => {
+    const ledger = await createLedger();
+    const path = `/ledgers/${ledger.id}/transactions/import`;
+    await ok(call("POST", path, { csv: csv("Old shop") }), 201);
+    return { ledger, path };
+  };
+  const vendors = async (ledgerId: string) =>
+    (await dataProvider.getTransactions(ledgerId)).map((t) => t.vendor).sort();
+
+  it("keeps appending by default", async () => {
+    const { ledger, path } = await seeded();
+    await ok(call("POST", path, { csv: csv("New shop") }), 201);
+    expect(await vendors(ledger.id)).toEqual(["New shop", "Old shop"]);
+  });
+
+  it("needs confirm_delete to replace or tidy", async () => {
+    const { ledger, path } = await seeded();
+    for (const option of [{ mode: "replace" }, { remove_unused: true }]) {
+      const res = await call("POST", path, {
+        csv: csv("New shop"),
+        ...option,
+      });
+      expect(res.status).toBe(400);
+    }
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+  });
+
+  it("previews, then replaces and tidies", async () => {
+    const { ledger, path } = await seeded();
+    const body = {
+      csv: csv("New shop"),
+      mode: "replace",
+      remove_unused: true,
+    };
+
+    const preview = await ok(call("POST", path, { ...body, dry_run: true }));
+    expect(preview).toMatchObject({
+      would_remove_transactions: 1,
+      would_tidy: { vendors: ["Old shop"] },
+    });
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+
+    const done = await ok(
+      call("POST", path, { ...body, confirm_delete: true }),
+      201,
+    );
+    expect(done).toMatchObject({ tidied: { vendors: ["Old shop"] } });
+    expect(await vendors(ledger.id)).toEqual(["New shop"]);
+  });
+
+  it("previews the tidy-up as it will be after replacing", async () => {
+    const { ledger, path } = await seeded();
+    await dataProvider.addScheduledTransaction({
+      user_id: ledger.id,
+      date: "2030-01-01",
+      amount: -1,
+      currency: "USD",
+      account: "Bank",
+      vendor: "Old shop",
+      category: "Food",
+      frequency: "Monthly",
+    });
+    const body = {
+      csv: csv("New shop"),
+      mode: "replace",
+      remove_unused: true,
+    };
+
+    const preview = await ok(call("POST", path, { ...body, dry_run: true }));
+
+    expect(preview).toMatchObject({
+      would_tidy: { vendors: ["Old shop"], schedules_ended: 1 },
+    });
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+    const done = await ok<{ tidied: unknown }>(
+      call("POST", path, { ...body, confirm_delete: true }),
+      201,
+    );
+    expect(done.tidied).toEqual(
+      (preview as { would_tidy: unknown }).would_tidy,
+    );
+  });
+
+  it("removes nothing when replace has no valid row", async () => {
+    const { ledger, path } = await seeded();
+    const res = await call("POST", path, {
+      csv: `${HEADER}\nnot a date;;;;x;;;None;`,
+      mode: "replace",
+      confirm_delete: true,
+    });
+    expect(res.status).toBe(400);
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+  });
+
+  it("adds a backup beside the existing ledgers", async () => {
+    const { ledger } = await seeded();
+    const content = (await call("GET", "/backups/export")).file!.content;
+    const { name } = (await dataProvider.getLedgers())[0];
+
+    const res = await ok<{ ledgers_added: { name: string }[] }>(
+      call("POST", "/backups/import", { content, mode: "add" }),
+    );
+
+    expect(res.ledgers_added.map((l) => l.name)).toEqual([`${name} (01)`]);
+    expect(await dataProvider.getLedgers()).toHaveLength(2);
+    expect(await vendors(ledger.id)).toEqual(["Old shop"]);
+  });
+
+  it("tidies an added backup when asked", async () => {
+    const { ledger } = await seeded();
+    await dataProvider.ensurePayeeExists("Gym", false, ledger.id);
+    const content = (await call("GET", "/backups/export")).file!.content;
+
+    const res = await ok<{ tidied: { vendors: string[] }[] }>(
+      call("POST", "/backups/import", {
+        content,
+        mode: "add",
+        remove_unused: true,
+      }),
+    );
+
+    expect(res.tidied[0].vendors).toEqual(["Gym"]);
+    expect(await dataProvider.getVendorByName("Gym", ledger.id)).toBeDefined();
+  });
+
+  it("reports a failed tidy-up without failing the add", async () => {
+    await seeded();
+    const content = (await call("GET", "/backups/export")).file!.content;
+    const failure = vi
+      .spyOn(dataProvider, "removeUnusedEntities")
+      .mockRejectedValueOnce(new Error("locked"));
+
+    const res = await ok(
+      call("POST", "/backups/import", {
+        content,
+        mode: "add",
+        remove_unused: true,
+      }),
+    );
+
+    expect(res).toMatchObject({ restored: true, tidy_failed: true });
+    failure.mockRestore();
+  });
+
+  it("rejects add into a ledger, and replace without confirmation", async () => {
+    const { ledger } = await seeded();
+    const content = (await call("GET", "/backups/export")).file!.content;
+
+    const intoLedger = await call("POST", "/backups/import", {
+      content,
+      mode: "add",
+      ledger_id: ledger.id,
+    });
+    expect(intoLedger.status).toBe(400);
+    const unconfirmed = await call("POST", "/backups/import", {
+      content,
+      mode: "replace",
+    });
+    expect(unconfirmed.status).toBe(400);
+  });
+});

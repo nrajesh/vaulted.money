@@ -17,6 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ImportConfig } from "@/utils/csvUtils";
+import type { Ledger } from "@/types/dataProvider";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslation } from "react-i18next";
 
 interface CSVMappingDialogProps {
@@ -25,7 +27,15 @@ interface CSVMappingDialogProps {
   file: File | null;
   requiredHeaders: string[];
   onConfirm: (results: Record<string, unknown>[], config: ImportConfig) => void;
-  isNewLedger?: boolean;
+  /**
+   * Lets the person pick which ledger the rows go into. Left out where the
+   * ledger is already known (the Transactions page).
+   */
+  destination?: {
+    ledgers: Ledger[];
+    value: string | "new" | null;
+    onChange: (value: string | "new") => void;
+  };
 }
 
 const UNMAPPED_COLUMN_VALUE = "__csv_unmapped_column__";
@@ -36,7 +46,7 @@ const CSVMappingDialog = ({
   file,
   requiredHeaders,
   onConfirm,
-  isNewLedger,
+  destination,
 }: CSVMappingDialogProps) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<"config" | "mapping">("config");
@@ -201,6 +211,20 @@ const CSVMappingDialog = ({
     });
   };
 
+  const isNewLedger = destination?.value === "new";
+  const needsDestination = !!destination && !destination.value;
+
+  /** The next file starts from the safe choices again. */
+  const close = () => {
+    setStep("config");
+    setConfig((prev) => ({
+      ...prev,
+      importMode: "append",
+      removeUnused: false,
+    }));
+    onClose();
+  };
+
   const handleConfirm = () => {
     const mappedData = csvData.map((row) => {
       const newRow: Record<string, unknown> = { ...row };
@@ -212,8 +236,11 @@ const CSVMappingDialog = ({
       return newRow;
     });
 
-    onConfirm(mappedData, config);
-    onClose();
+    onConfirm(mappedData, {
+      ...config,
+      importMode: isNewLedger ? "append" : config.importMode,
+    });
+    close();
   };
 
   const previewRows = csvData.slice(0, 3);
@@ -225,7 +252,7 @@ const CSVMappingDialog = ({
     });
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent className="grid w-[calc(100%-1rem)] max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0">
         <DialogHeader className="border-b px-4 pb-3 pt-4 sm:px-6">
           <DialogTitle>
@@ -249,6 +276,82 @@ const CSVMappingDialog = ({
         <div className="min-h-0 overflow-y-auto px-4 py-4 sm:px-6">
           {step === "config" && (
             <div className="space-y-6">
+              <div className="space-y-3">
+                {destination && (
+                  <div className="flex items-center gap-3">
+                    <Label htmlFor="csv-destination" className="shrink-0">
+                      {t("importOptions.into", { defaultValue: "Into" })}
+                    </Label>
+                    <Select
+                      value={destination.value ?? ""}
+                      onValueChange={destination.onChange}
+                    >
+                      <SelectTrigger id="csv-destination" className="min-w-0">
+                        <SelectValue
+                          placeholder={t("importOptions.chooseLedger", {
+                            defaultValue: "Choose a ledger",
+                          })}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {destination.ledgers.map((ledger) => (
+                          <SelectItem key={ledger.id} value={ledger.id}>
+                            {ledger.name}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="new">
+                          {t("importOptions.newLedger", {
+                            defaultValue: "+ New ledger",
+                          })}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                {!isNewLedger && (
+                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    {(["append", "replace"] as const).map((mode) => (
+                      <label
+                        key={mode}
+                        className="flex min-h-8 items-center gap-2 text-sm"
+                      >
+                        <input
+                          type="radio"
+                          name="importMode"
+                          value={mode}
+                          checked={config.importMode === mode}
+                          onChange={() =>
+                            setConfig((prev) => ({
+                              ...prev,
+                              importMode: mode,
+                            }))
+                          }
+                          className="h-4 w-4 accent-primary"
+                        />
+                        {mode === "append"
+                          ? t("importOptions.add", { defaultValue: "Add" })
+                          : t("importOptions.replace", {
+                              defaultValue: "Replace transactions",
+                            })}
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <label className="flex min-h-8 items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={config.removeUnused ?? false}
+                    onCheckedChange={(checked) =>
+                      setConfig((prev) => ({
+                        ...prev,
+                        removeUnused: checked === true,
+                      }))
+                    }
+                  />
+                  {t("importOptions.removeUnused", {
+                    defaultValue: "Remove unused payees & categories",
+                  })}
+                </label>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
                   <Label>
@@ -414,74 +517,6 @@ const CSVMappingDialog = ({
                 </div>
               </div>
 
-              {!isNewLedger && (
-                <div className="grid gap-2">
-                  <Label>
-                    {t("csvImport.mode.label", { defaultValue: "Import Mode" })}
-                  </Label>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="flex items-start gap-3 rounded-xl border border-border/70 px-3 py-3 transition-colors hover:border-primary/40">
-                      <input
-                        type="radio"
-                        id="append"
-                        name="importMode"
-                        value="append"
-                        checked={config.importMode !== "replace"}
-                        onChange={() =>
-                          setConfig((prev) => ({
-                            ...prev,
-                            importMode: "append",
-                          }))
-                        }
-                        className="h-4 w-4 border-gray-300 text-primary focus:ring-primary"
-                      />
-                      <span className="space-y-1">
-                        <span className="block font-medium text-foreground">
-                          {t("csvImport.mode.append", {
-                            defaultValue: "Append to existing",
-                          })}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {t("csvImport.mode.appendHint", {
-                            defaultValue:
-                              "Keep current transactions and add the new rows.",
-                          })}
-                        </span>
-                      </span>
-                    </label>
-                    <label className="flex items-start gap-3 rounded-xl border border-border/70 px-3 py-3 transition-colors hover:border-primary/40">
-                      <input
-                        type="radio"
-                        id="replace"
-                        name="importMode"
-                        value="replace"
-                        checked={config.importMode === "replace"}
-                        onChange={() =>
-                          setConfig((prev) => ({
-                            ...prev,
-                            importMode: "replace",
-                          }))
-                        }
-                        className="h-4 w-4 border-gray-300 text-primary focus:ring-primary"
-                      />
-                      <span className="space-y-1">
-                        <span className="block font-medium text-foreground">
-                          {t("csvImport.mode.replace", {
-                            defaultValue: "Replace existing",
-                          })}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">
-                          {t("csvImport.mode.replaceHint", {
-                            defaultValue:
-                              "Clear the destination before importing the CSV.",
-                          })}
-                        </span>
-                      </span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
               <div className="border rounded-md p-3 bg-muted/30 mt-4">
                 <Label className="mb-2 block">
                   {t("csvImport.preview.title", {
@@ -627,14 +662,14 @@ const CSVMappingDialog = ({
             <>
               <Button
                 variant="outline"
-                onClick={onClose}
+                onClick={close}
                 className="w-full sm:w-auto"
               >
                 {t("csvImport.actions.cancel", { defaultValue: "Cancel" })}
               </Button>
               <Button
                 onClick={() => handleParse(true)}
-                disabled={!file || isLoading}
+                disabled={!file || isLoading || needsDestination}
                 className="w-full sm:w-auto"
               >
                 {isLoading
@@ -648,7 +683,7 @@ const CSVMappingDialog = ({
             <>
               <Button
                 variant="outline"
-                onClick={onClose}
+                onClick={close}
                 className="w-full sm:w-auto"
               >
                 {t("csvImport.actions.cancel", { defaultValue: "Cancel" })}

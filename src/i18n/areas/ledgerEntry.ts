@@ -31,7 +31,7 @@ export const ledgerEntry: AreaTranslations = {
         subtitle:
           "Bring in a backup, start from CSV, or load demo data for testing.",
         importBackup: "Import backup",
-        importBackupHint: "Restore a JSON or encrypted export.",
+        importBackupHint: "Add ledgers from a JSON or encrypted file.",
         importCsv: "Import transactions CSV",
         importCsvHint: "Map columns with a mobile-friendly import flow.",
         demo: "Generate demo data",
@@ -116,7 +116,7 @@ export const ledgerEntry: AreaTranslations = {
         subtitle:
           "Trae una copia de seguridad, empieza desde un CSV o carga datos de demostración para probar.",
         importBackup: "Importar copia de seguridad",
-        importBackupHint: "Restaura una exportación JSON o cifrada.",
+        importBackupHint: "Añade libros desde un archivo JSON o cifrado.",
         importCsv: "Importar transacciones desde CSV",
         importCsvHint:
           "Asigna columnas con un flujo de importación apto para móviles.",
@@ -203,7 +203,7 @@ export const ledgerEntry: AreaTranslations = {
         title: "导入与设置",
         subtitle: "导入备份、从 CSV 开始，或加载演示数据进行试用。",
         importBackup: "导入备份",
-        importBackupHint: "恢复 JSON 或加密的导出文件。",
+        importBackupHint: "从 JSON 或加密文件添加账本。",
         importCsv: "导入交易 CSV",
         importCsvHint: "通过适合手机的导入流程映射列。",
         demo: "生成演示数据",
@@ -286,7 +286,8 @@ export const ledgerEntry: AreaTranslations = {
         subtitle:
           "Haal een back-up binnen, begin met een CSV of laad demogegevens om te testen.",
         importBackup: "Back-up importeren",
-        importBackupHint: "Herstel een JSON- of versleutelde export.",
+        importBackupHint:
+          "Voeg grootboeken toe uit een JSON- of versleuteld bestand.",
         importCsv: "Transacties importeren uit CSV",
         importCsvHint:
           "Koppel kolommen met een mobielvriendelijke importstroom.",
@@ -375,7 +376,7 @@ export const ledgerEntry: AreaTranslations = {
           "காப்புப்பிரதியை இறக்குமதி செய்யவும், CSV இலிருந்து தொடங்கவும் அல்லது சோதிக்க டெமோ தரவை ஏற்றவும்.",
         importBackup: "காப்புப்பிரதியை இறக்குமதி செய்",
         importBackupHint:
-          "JSON அல்லது குறியாக்கம் செய்யப்பட்ட ஏற்றுமதியை மீட்டெடுக்கவும்.",
+          "JSON அல்லது குறியாக்கிய கோப்பிலிருந்து கணக்கேடுகளைச் சேர்க்கவும்.",
         importCsv: "பரிவர்த்தனைகள் CSV ஐ இறக்குமதி செய்",
         importCsvHint: "மொபைலுக்கு ஏற்ற இறக்குமதி வழியில் நெடுவரிசைகளை இணைக்கவும்.",
         demo: "டெமோ தரவை உருவாக்கு",

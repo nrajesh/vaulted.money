@@ -33,6 +33,7 @@ import { syncAndPlatforms } from "./syncAndPlatforms";
 import { mergeMissing } from "./merge";
 import { safetyBackups } from "./safetyBackups";
 import { cardGestures } from "./cardGestures";
+import { importOptions } from "./importOptions";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -69,6 +70,7 @@ export const areaTranslations: AreaTranslations[] = [
   homeLanding,
   safetyBackups,
   cardGestures,
+  importOptions,
 ];
 
 /**

@@ -62,8 +62,7 @@ export const dataManagementScreen: AreaTranslations = {
       },
       decrypt: {
         title: "Decrypt Backup",
-        description:
-          "This file is encrypted. Please enter the password to restore your data.",
+        description: "This file is encrypted. Enter its password.",
         confirm: "Decrypt & Import",
       },
     },
@@ -128,8 +127,7 @@ export const dataManagementScreen: AreaTranslations = {
       },
       decrypt: {
         title: "Descifrar copia de seguridad",
-        description:
-          "Este archivo está cifrado. Introduce la contraseña para restaurar tus datos.",
+        description: "Este archivo está cifrado. Introduce su contraseña.",
         confirm: "Descifrar e importar",
       },
     },
@@ -186,7 +184,7 @@ export const dataManagementScreen: AreaTranslations = {
       },
       decrypt: {
         title: "解密备份",
-        description: "此文件已加密。请输入密码以恢复数据。",
+        description: "此文件已加密。请输入密码。",
         confirm: "解密并导入",
       },
     },
@@ -250,8 +248,7 @@ export const dataManagementScreen: AreaTranslations = {
       },
       decrypt: {
         title: "Back-up ontsleutelen",
-        description:
-          "Dit bestand is versleuteld. Voer het wachtwoord in om je gegevens te herstellen.",
+        description: "Dit bestand is versleuteld. Voer het wachtwoord in.",
         confirm: "Ontsleutelen en importeren",
       },
     },
@@ -315,8 +312,7 @@ export const dataManagementScreen: AreaTranslations = {
       },
       decrypt: {
         title: "காப்புப் பிரதியை மறைநீக்கு",
-        description:
-          "இந்தக் கோப்பு குறியாக்கம் செய்யப்பட்டுள்ளது. தரவை மீட்டமைக்க கடவுச்சொல்லை உள்ளிடவும்.",
+        description: "இந்தக் கோப்பு குறியாக்கப்பட்டது. கடவுச்சொல்லை உள்ளிடவும்.",
         confirm: "மறைநீக்கி இறக்குமதி செய்",
       },
     },

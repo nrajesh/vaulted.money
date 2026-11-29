@@ -165,11 +165,11 @@ describe("Ledger card gestures", () => {
     renderPage();
 
     swipeRight("Side business");
-    await user.click(
-      within(ledgerCard("Side business")).getByRole("button", {
-        name: "Edit Side business",
-      }),
-    );
+    // The card's pencil has the same name; take the revealed swipe button.
+    const revealed = within(ledgerCard("Side business"))
+      .getAllByRole("button", { name: "Edit Side business" })
+      .find((button) => !button.closest("[data-swipe-content]"))!;
+    await user.click(revealed);
 
     const dialog = await screen.findByRole("dialog", {
       name: "Ledger dialog",
@@ -247,5 +247,37 @@ describe("Ledger card gestures", () => {
     renderPage();
     expect(swipeLayer("Home budget").className).toMatch(/\bbg-gray-50\b/);
     expect(swipeLayer("Home budget").className).toMatch(/\bdark:bg-gray-900\b/);
+  });
+});
+
+describe("Ledger card rename button", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it("opens the edit dialog for that ledger without opening the ledger", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(
+      within(ledgerCard("Home budget")).getByRole("button", {
+        name: "Edit Home budget",
+      }),
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "Ledger dialog" }),
+    ).toHaveTextContent("Editing Home budget");
+    expect(mockSwitchLedger).not.toHaveBeenCalled();
+  });
+
+  it("still opens the ledger when the name is clicked", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(ledgerName("Home budget"));
+
+    expect(mockSwitchLedger).toHaveBeenCalledWith("ledger-home");
   });
 });

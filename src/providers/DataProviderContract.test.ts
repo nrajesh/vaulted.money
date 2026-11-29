@@ -8,6 +8,8 @@ import {
   type Transaction,
 } from "@/types/dataProvider";
 import { LocalDataProvider } from "./LocalDataProvider";
+import { importBackup } from "@/utils/backupUtils";
+import { hasScheduleEnded } from "@/utils/scheduleUtils";
 
 /*
  * Behaviour that production code relies on from a DataProvider.
@@ -964,5 +966,367 @@ describe("DataProvider contract", () => {
       await provider.clearAllData();
       expect(await provider.listSafetyBackups()).toEqual([]);
     });
+  });
+});
+
+describe("removeUnusedEntities", () => {
+  const NOW = new Date(2026, 10, 29, 12);
+  const day = (iso: string | null | undefined) => iso?.slice(0, 10);
+
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+  });
+
+  const schedule = (
+    overrides: Partial<{
+      user_id: string;
+      date: string;
+      vendor: string;
+      category: string;
+      sub_category: string | null;
+      account: string;
+      end_date: string;
+    }> = {},
+  ) =>
+    provider.addScheduledTransaction({
+      user_id: LEDGER,
+      date: "2026-12-15T12:00:00.000Z",
+      amount: -10,
+      currency: "EUR",
+      account: "Checking",
+      vendor: "Bakery",
+      category: "Food",
+      sub_category: "Bread",
+      frequency: "Monthly",
+      ...overrides,
+    });
+
+  const budget = (
+    scope: "category" | "vendor" | "sub_category",
+    name: string,
+    categoryId = "",
+  ) =>
+    provider.addBudget({
+      user_id: LEDGER,
+      category_id: categoryId,
+      category_name: name,
+      budget_scope: scope,
+      budget_scope_name: name,
+      target_amount: 100,
+      currency: "EUR",
+      start_date: "2026-01-01",
+      end_date: null,
+      frequency: "Monthly",
+    });
+
+  /** Food/Bread/Bakery are used; Gym, Sport and Food/Cake are not. */
+  const seed = async (ledgerId = LEDGER) => {
+    await provider.addTransaction(
+      newTransaction({ user_id: ledgerId, sub_category: "Bread" }),
+    );
+    await provider.ensurePayeeExists("Checking", true, ledgerId);
+    await provider.ensurePayeeExists("Spare", true, ledgerId);
+    await provider.ensurePayeeExists("Bakery", false, ledgerId);
+    await provider.ensurePayeeExists("Gym", false, ledgerId);
+    const food = (await provider.ensureCategoryExists("Food", ledgerId))!;
+    await provider.ensureSubCategoryExists("Cake", food, ledgerId);
+    const sport = (await provider.ensureCategoryExists("Sport", ledgerId))!;
+    await provider.ensureSubCategoryExists("Yoga", sport, ledgerId);
+    await provider.ensureCategoryExists("Others", ledgerId);
+    await provider.ensureCategoryExists("Transfer", ledgerId);
+    return { food, sport };
+  };
+
+  const names = async (ledgerId = LEDGER) => ({
+    vendors: (await provider.getAllVendors(ledgerId)).map((v) => v.name).sort(),
+    categories: (await provider.getUserCategories(ledgerId))
+      .map((c) => c.name)
+      .sort(),
+    subCategories: (await provider.getSubCategories(ledgerId))
+      .map((s) => s.name)
+      .sort(),
+  });
+
+  it("removes payees, categories and sub-categories without transactions", async () => {
+    await seed();
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.vendors).toEqual(["Gym"]);
+    expect(result.categories).toEqual(["Sport"]);
+    expect([...result.sub_categories].sort()).toEqual(["Cake", "Yoga"]);
+    expect(await names()).toEqual({
+      vendors: ["Bakery", "Checking", "Spare"],
+      categories: ["Food", "Others", "Transfer"],
+      subCategories: ["Bread"],
+    });
+  });
+
+  it("keeps a schedule whose items all remain exactly as it was", async () => {
+    await seed();
+    await schedule();
+    const [before] = await provider.getScheduledTransactions(LEDGER);
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.schedules_ended).toBe(0);
+    expect(await provider.getScheduledTransactions(LEDGER)).toEqual([before]);
+  });
+
+  it("ends schedules that use a removed payee, category or sub-category", async () => {
+    await seed();
+    await schedule({ vendor: "Gym" });
+    await schedule({ category: "Sport", sub_category: null });
+    await schedule({ sub_category: "Cake" });
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.schedules_ended).toBe(3);
+    const ends = (await provider.getScheduledTransactions(LEDGER)).map((s) =>
+      day(s.end_date),
+    );
+    expect(ends).toEqual(["2026-11-28", "2026-11-28", "2026-11-28"]);
+    // Nothing recreates what was just removed.
+    expect((await names()).vendors).not.toContain("Gym");
+  });
+
+  it("ends an overdue schedule before it was due, so nothing is generated", async () => {
+    await seed();
+    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00.000Z" });
+
+    await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    const [ended] = await provider.getScheduledTransactions(LEDGER);
+    expect(day(ended.end_date)).toBe("2026-08-31");
+    expect(hasScheduleEnded(ended.end_date, new Date(2026, 8, 1, 12))).toBe(
+      true,
+    );
+  });
+
+  it("never moves an earlier end date later", async () => {
+    await seed();
+    await schedule({ vendor: "Gym", end_date: "2026-01-31T12:00:00.000Z" });
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    const [kept] = await provider.getScheduledTransactions(LEDGER);
+    expect(kept.end_date).toBe("2026-01-31T12:00:00.000Z");
+    expect(result.schedules_ended).toBe(0);
+  });
+
+  it("deletes budgets of removed items and keeps the rest", async () => {
+    const { food, sport } = await seed();
+    await budget("category", "Food", food);
+    await budget("category", "Sport", sport);
+    await budget("vendor", "Gym");
+    await budget("vendor", "Bakery");
+    await budget("sub_category", "Cake");
+    await budget("sub_category", "Bread");
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.budgets_removed).toBe(3);
+    const left = await provider.getBudgetsWithSpending(LEDGER);
+    expect(left.map((b) => b.budget_scope_name).sort()).toEqual([
+      "Bakery",
+      "Bread",
+      "Food",
+    ]);
+  });
+
+  it("leaves another ledger with the same names untouched", async () => {
+    await seed();
+    await seed(OTHER_LEDGER);
+    await schedule({ user_id: OTHER_LEDGER, vendor: "Gym" });
+    const before = await names(OTHER_LEDGER);
+    const schedules = await provider.getScheduledTransactions(OTHER_LEDGER);
+
+    await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(await names(OTHER_LEDGER)).toEqual(before);
+    expect(await provider.getScheduledTransactions(OTHER_LEDGER)).toEqual(
+      schedules,
+    );
+  });
+
+  it("changes nothing on a dry run but reports the same result", async () => {
+    await seed();
+    await schedule({ vendor: "Gym" });
+    await budget("vendor", "Gym");
+    const before = await names();
+    const schedules = await provider.getScheduledTransactions(LEDGER);
+
+    const dry = await provider.removeUnusedEntities(LEDGER, {
+      now: NOW,
+      dryRun: true,
+    });
+
+    expect(await names()).toEqual(before);
+    expect(await provider.getScheduledTransactions(LEDGER)).toEqual(schedules);
+    expect(await provider.getBudgetsWithSpending(LEDGER)).toHaveLength(1);
+    expect(await provider.removeUnusedEntities(LEDGER, { now: NOW })).toEqual(
+      dry,
+    );
+  });
+});
+
+describe("addLedgersFromBackup", () => {
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    localStorage.clear();
+    provider = createProvider();
+    // Safety copies stamp the app version, which tests do not define.
+    vi.stubGlobal("__APP_VERSION__", "test");
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const seedBackup = async () => {
+    const ledger = await provider.addLedger({
+      name: "Family",
+      currency: "EUR",
+    });
+    await seedLedger(provider, ledger.id);
+    return ledger;
+  };
+
+  const snapshot = async (ledgerId: string) => ({
+    transactions: await provider.getTransactions(ledgerId),
+    scheduled: await provider.getScheduledTransactions(ledgerId),
+    vendors: await provider.getAllVendors(ledgerId),
+    categories: await provider.getUserCategories(ledgerId),
+    subCategories: await provider.getSubCategories(ledgerId),
+  });
+
+  it("adds a copy beside the originals, which stay unchanged", async () => {
+    const original = await seedBackup();
+    const before = await snapshot(original.id);
+
+    const added = await provider.addLedgersFromBackup(
+      await provider.exportData(),
+    );
+
+    expect(added).toEqual([{ id: expect.any(String), name: "Family (01)" }]);
+    expect(await provider.getLedgers()).toHaveLength(2);
+    expect(await snapshot(original.id)).toEqual(before);
+
+    const copy = await snapshot(added[0].id);
+    expect(copy.transactions).toHaveLength(before.transactions.length);
+    expect(copy.subCategories[0].category_id).toBe(copy.categories[0].id);
+  });
+
+  it("leaves settings alone and only adds missing currencies and rates", async () => {
+    await seedBackup();
+    const data = (await provider.exportData()) as Record<string, unknown>;
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("currency_exchange_rates", '{"USD":2}');
+
+    await provider.addLedgersFromBackup({
+      ...data,
+      theme: "light",
+      currency_exchange_rates: { USD: 9, GBP: 3 },
+      ai_providers: [{ id: "ai", name: "x" }],
+    });
+
+    expect(localStorage.getItem("theme")).toBe("dark");
+    expect(
+      JSON.parse(localStorage.getItem("currency_exchange_rates")!),
+    ).toEqual({ USD: 2, GBP: 3 });
+    expect(await provider.getAIProviders()).toEqual([]);
+  });
+
+  it("adds a file's currencies to a device still on the default list", async () => {
+    await seedBackup();
+    const data = (await provider.exportData()) as Record<string, unknown>;
+
+    await provider.addLedgersFromBackup({
+      ...data,
+      active_currencies: [{ code: "XTS", name: "Test", symbol: "T" }],
+    });
+
+    const codes = (
+      JSON.parse(localStorage.getItem("active_currencies")!) as {
+        code: string;
+      }[]
+    ).map((c) => c.code);
+    expect(codes).toContain("XTS");
+    expect(codes).toContain("EUR");
+  });
+
+  it("leaves no half-added ledger when a write fails", async () => {
+    await seedBackup();
+    const data = await provider.exportData();
+    const failure = vi
+      .spyOn(db.budgets, "bulkAdd")
+      .mockRejectedValueOnce(new Error("disk full"));
+
+    await expect(provider.addLedgersFromBackup(data)).rejects.toThrow();
+
+    expect(await provider.getLedgers()).toHaveLength(1);
+    failure.mockRestore();
+  });
+
+  it("importBackup adds by default and replaces on reset", async () => {
+    await seedBackup();
+    const data = await provider.exportData();
+    await provider.addLedger({ name: "Other", currency: "EUR" });
+
+    await importBackup(data, provider, { reset: false, removeUnused: false });
+    expect(await provider.getLedgers()).toHaveLength(3);
+
+    await importBackup(data, provider, { reset: true, removeUnused: false });
+    expect((await provider.getLedgers()).map((l) => l.name)).toEqual([
+      "Family",
+    ]);
+  });
+
+  it("importBackup tidies only the imported ledgers", async () => {
+    const original = await seedBackup();
+    await provider.ensurePayeeExists("Gym", false, original.id);
+    const data = await provider.exportData();
+
+    const { added, tidied } = await importBackup(data, provider, {
+      reset: false,
+      removeUnused: true,
+    });
+
+    expect(tidied.flatMap((r) => r.vendors)).toEqual(["Gym"]);
+    expect(await provider.getVendorByName("Gym", added[0].id)).toBeUndefined();
+    expect(await provider.getVendorByName("Gym", original.id)).toBeDefined();
+  });
+});
+
+describe("replaceTransactions", () => {
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+    await provider.addTransaction(newTransaction({ vendor: "Old" }));
+    await provider.addTransaction(
+      newTransaction({ user_id: OTHER_LEDGER, vendor: "Theirs" }),
+    );
+  });
+  const vendors = async (ledgerId: string) =>
+    (await provider.getTransactions(ledgerId)).map((t) => t.vendor);
+
+  it("swaps one ledger's transactions", async () => {
+    await provider.replaceTransactions(LEDGER, [
+      newTransaction({ vendor: "New" }),
+    ]);
+    expect(await vendors(LEDGER)).toEqual(["New"]);
+    expect(await vendors(OTHER_LEDGER)).toEqual(["Theirs"]);
+  });
+
+  it("keeps the old transactions when the new ones cannot be written", async () => {
+    const failure = vi
+      .spyOn(db.transactions, "bulkAdd")
+      .mockRejectedValueOnce(new Error("disk full"));
+    await expect(
+      provider.replaceTransactions(LEDGER, [newTransaction()]),
+    ).rejects.toThrow();
+    expect(await vendors(LEDGER)).toEqual(["Old"]);
+    failure.mockRestore();
   });
 });
