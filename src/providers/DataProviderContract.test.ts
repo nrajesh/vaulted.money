@@ -8,6 +8,7 @@ import {
   type Transaction,
 } from "@/types/dataProvider";
 import { LocalDataProvider } from "./LocalDataProvider";
+import { hasScheduleEnded } from "@/utils/scheduleUtils";
 
 /*
  * Behaviour that production code relies on from a DataProvider.
@@ -964,5 +965,208 @@ describe("DataProvider contract", () => {
       await provider.clearAllData();
       expect(await provider.listSafetyBackups()).toEqual([]);
     });
+  });
+});
+
+describe("removeUnusedEntities", () => {
+  const NOW = new Date(2026, 10, 29, 12);
+  const day = (iso: string | null | undefined) => iso?.slice(0, 10);
+
+  let provider: DataProvider;
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+  });
+
+  const schedule = (
+    overrides: Partial<{
+      user_id: string;
+      date: string;
+      vendor: string;
+      category: string;
+      sub_category: string | null;
+      account: string;
+      end_date: string;
+    }> = {},
+  ) =>
+    provider.addScheduledTransaction({
+      user_id: LEDGER,
+      date: "2026-12-15T12:00:00.000Z",
+      amount: -10,
+      currency: "EUR",
+      account: "Checking",
+      vendor: "Bakery",
+      category: "Food",
+      sub_category: "Bread",
+      frequency: "Monthly",
+      ...overrides,
+    });
+
+  const budget = (
+    scope: "category" | "vendor" | "sub_category",
+    name: string,
+    categoryId = "",
+  ) =>
+    provider.addBudget({
+      user_id: LEDGER,
+      category_id: categoryId,
+      category_name: name,
+      budget_scope: scope,
+      budget_scope_name: name,
+      target_amount: 100,
+      currency: "EUR",
+      start_date: "2026-01-01",
+      end_date: null,
+      frequency: "Monthly",
+    });
+
+  /** Food/Bread/Bakery are used; Gym, Sport and Food/Cake are not. */
+  const seed = async (ledgerId = LEDGER) => {
+    await provider.addTransaction(
+      newTransaction({ user_id: ledgerId, sub_category: "Bread" }),
+    );
+    await provider.ensurePayeeExists("Checking", true, ledgerId);
+    await provider.ensurePayeeExists("Spare", true, ledgerId);
+    await provider.ensurePayeeExists("Bakery", false, ledgerId);
+    await provider.ensurePayeeExists("Gym", false, ledgerId);
+    const food = (await provider.ensureCategoryExists("Food", ledgerId))!;
+    await provider.ensureSubCategoryExists("Cake", food, ledgerId);
+    const sport = (await provider.ensureCategoryExists("Sport", ledgerId))!;
+    await provider.ensureSubCategoryExists("Yoga", sport, ledgerId);
+    await provider.ensureCategoryExists("Others", ledgerId);
+    await provider.ensureCategoryExists("Transfer", ledgerId);
+    return { food, sport };
+  };
+
+  const names = async (ledgerId = LEDGER) => ({
+    vendors: (await provider.getAllVendors(ledgerId)).map((v) => v.name).sort(),
+    categories: (await provider.getUserCategories(ledgerId))
+      .map((c) => c.name)
+      .sort(),
+    subCategories: (await provider.getSubCategories(ledgerId))
+      .map((s) => s.name)
+      .sort(),
+  });
+
+  it("removes payees, categories and sub-categories without transactions", async () => {
+    await seed();
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.vendors).toEqual(["Gym"]);
+    expect(result.categories).toEqual(["Sport"]);
+    expect([...result.sub_categories].sort()).toEqual(["Cake", "Yoga"]);
+    expect(await names()).toEqual({
+      vendors: ["Bakery", "Checking", "Spare"],
+      categories: ["Food", "Others", "Transfer"],
+      subCategories: ["Bread"],
+    });
+  });
+
+  it("keeps a schedule whose items all remain exactly as it was", async () => {
+    await seed();
+    await schedule();
+    const [before] = await provider.getScheduledTransactions(LEDGER);
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.schedules_ended).toBe(0);
+    expect(await provider.getScheduledTransactions(LEDGER)).toEqual([before]);
+  });
+
+  it("ends schedules that use a removed payee, category or sub-category", async () => {
+    await seed();
+    await schedule({ vendor: "Gym" });
+    await schedule({ category: "Sport", sub_category: null });
+    await schedule({ sub_category: "Cake" });
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.schedules_ended).toBe(3);
+    const ends = (await provider.getScheduledTransactions(LEDGER)).map((s) =>
+      day(s.end_date),
+    );
+    expect(ends).toEqual(["2026-11-28", "2026-11-28", "2026-11-28"]);
+    // Nothing recreates what was just removed.
+    expect((await names()).vendors).not.toContain("Gym");
+  });
+
+  it("ends an overdue schedule before it was due, so nothing is generated", async () => {
+    await seed();
+    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00.000Z" });
+
+    await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    const [ended] = await provider.getScheduledTransactions(LEDGER);
+    expect(day(ended.end_date)).toBe("2026-08-31");
+    expect(hasScheduleEnded(ended.end_date, new Date(2026, 8, 1, 12))).toBe(
+      true,
+    );
+  });
+
+  it("never moves an earlier end date later", async () => {
+    await seed();
+    await schedule({ vendor: "Gym", end_date: "2026-01-31T12:00:00.000Z" });
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    const [kept] = await provider.getScheduledTransactions(LEDGER);
+    expect(kept.end_date).toBe("2026-01-31T12:00:00.000Z");
+    expect(result.schedules_ended).toBe(0);
+  });
+
+  it("deletes budgets of removed items and keeps the rest", async () => {
+    const { food, sport } = await seed();
+    await budget("category", "Food", food);
+    await budget("category", "Sport", sport);
+    await budget("vendor", "Gym");
+    await budget("vendor", "Bakery");
+    await budget("sub_category", "Cake");
+    await budget("sub_category", "Bread");
+
+    const result = await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(result.budgets_removed).toBe(3);
+    const left = await provider.getBudgetsWithSpending(LEDGER);
+    expect(left.map((b) => b.budget_scope_name).sort()).toEqual([
+      "Bakery",
+      "Bread",
+      "Food",
+    ]);
+  });
+
+  it("leaves another ledger with the same names untouched", async () => {
+    await seed();
+    await seed(OTHER_LEDGER);
+    await schedule({ user_id: OTHER_LEDGER, vendor: "Gym" });
+    const before = await names(OTHER_LEDGER);
+    const schedules = await provider.getScheduledTransactions(OTHER_LEDGER);
+
+    await provider.removeUnusedEntities(LEDGER, { now: NOW });
+
+    expect(await names(OTHER_LEDGER)).toEqual(before);
+    expect(await provider.getScheduledTransactions(OTHER_LEDGER)).toEqual(
+      schedules,
+    );
+  });
+
+  it("changes nothing on a dry run but reports the same result", async () => {
+    await seed();
+    await schedule({ vendor: "Gym" });
+    await budget("vendor", "Gym");
+    const before = await names();
+    const schedules = await provider.getScheduledTransactions(LEDGER);
+
+    const dry = await provider.removeUnusedEntities(LEDGER, {
+      now: NOW,
+      dryRun: true,
+    });
+
+    expect(await names()).toEqual(before);
+    expect(await provider.getScheduledTransactions(LEDGER)).toEqual(schedules);
+    expect(await provider.getBudgetsWithSpending(LEDGER)).toHaveLength(1);
+    expect(await provider.removeUnusedEntities(LEDGER, { now: NOW })).toEqual(
+      dry,
+    );
   });
 });

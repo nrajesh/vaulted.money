@@ -1,3 +1,12 @@
+/** What a tidy-up removed (or would remove, on a dry run). */
+export interface TidyUpResult {
+  vendors: string[];
+  categories: string[];
+  sub_categories: string[];
+  schedules_ended: number;
+  budgets_removed: number;
+}
+
 export interface Transaction {
   id: string;
   user_id: string;
@@ -218,6 +227,16 @@ export interface DataProvider {
   clearTransactions(ledgerId: string): Promise<void>;
   clearBudgets(ledgerId: string): Promise<void>;
   clearScheduledTransactions(ledgerId: string): Promise<void>;
+
+  /**
+   * Removes payees, categories and sub-categories that have no transactions in
+   * the ledger. Recurring transactions that used one are kept but ended, and
+   * budgets for one are deleted. Accounts are never removed.
+   */
+  removeUnusedEntities(
+    ledgerId: string,
+    options?: { dryRun?: boolean; now?: Date },
+  ): Promise<TidyUpResult>;
 
   // Scheduled Transactions
   getScheduledTransactions(ledgerId: string): Promise<ScheduledTransaction[]>;

@@ -1,6 +1,9 @@
+import { planTidyUp } from "@/utils/tidyUpPlan";
+import type { Table } from "dexie";
 import {
   DataProvider,
   Transaction,
+  TidyUpResult,
   Budget,
   Vendor,
   Category,
@@ -244,6 +247,56 @@ export class LocalDataProvider implements DataProvider {
 
   async clearScheduledTransactions(ledgerId: string): Promise<void> {
     await db.scheduled_transactions.where("user_id").equals(ledgerId).delete();
+  }
+
+  async removeUnusedEntities(
+    ledgerId: string,
+    options: { dryRun?: boolean; now?: Date } = {},
+  ): Promise<TidyUpResult> {
+    return db.transaction(
+      "rw",
+      [
+        db.transactions,
+        db.vendors,
+        db.categories,
+        db.sub_categories,
+        db.scheduled_transactions,
+        db.budgets,
+      ],
+      async () => {
+        const inThisLedger = <T>(table: Table<T>) =>
+          table.where("user_id").equals(ledgerId).toArray();
+        const plan = planTidyUp(
+          {
+            transactions: await inThisLedger(db.transactions),
+            vendors: await inThisLedger(db.vendors),
+            categories: await inThisLedger(db.categories),
+            subCategories: await inThisLedger(db.sub_categories),
+            scheduled: await inThisLedger(db.scheduled_transactions),
+            budgets: await inThisLedger(db.budgets),
+          },
+          options.now ?? new Date(),
+        );
+
+        if (!options.dryRun) {
+          await db.vendors.bulkDelete(plan.vendors.map((v) => v.id));
+          await db.categories.bulkDelete(plan.categories.map((c) => c.id));
+          await db.sub_categories.bulkDelete(
+            plan.subCategories.map((s) => s.id),
+          );
+          await db.scheduled_transactions.bulkPut(plan.endedSchedules);
+          await db.budgets.bulkDelete(plan.budgets.map((b) => b.id));
+        }
+
+        return {
+          vendors: plan.vendors.map((v) => v.name).sort(),
+          categories: plan.categories.map((c) => c.name).sort(),
+          sub_categories: plan.subCategories.map((s) => s.name).sort(),
+          schedules_ended: plan.endedSchedules.length,
+          budgets_removed: plan.budgets.length,
+        };
+      },
+    );
   }
 
   // Scheduled Transactions
