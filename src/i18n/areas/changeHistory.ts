@@ -1,0 +1,62 @@
+import type { AreaTranslations } from "./types";
+
+/**
+ * Change history of bulk actions, and the categorize messages added with it.
+ * Machine-written for es, zh, nl and ta: ask a native speaker to review.
+ */
+export const changeHistory: AreaTranslations = {
+  en: {
+    transactions: {
+      toasts: {
+        categorizationFailed: {
+          historyApplied:
+            "Categorized {{count}} transactions from your history.",
+          retry: "Retry",
+        },
+      },
+    },
+  },
+  es: {
+    transactions: {
+      toasts: {
+        categorizationFailed: {
+          historyApplied:
+            "Se categorizaron {{count}} transacciones a partir de tu historial.",
+          retry: "Reintentar",
+        },
+      },
+    },
+  },
+  zh: {
+    transactions: {
+      toasts: {
+        categorizationFailed: {
+          historyApplied: "已根据历史记录分类 {{count}} 笔交易。",
+          retry: "重试",
+        },
+      },
+    },
+  },
+  nl: {
+    transactions: {
+      toasts: {
+        categorizationFailed: {
+          historyApplied:
+            "{{count}} transacties gecategoriseerd op basis van je geschiedenis.",
+          retry: "Opnieuw proberen",
+        },
+      },
+    },
+  },
+  ta: {
+    transactions: {
+      toasts: {
+        categorizationFailed: {
+          historyApplied:
+            "உங்கள் வரலாற்றிலிருந்து {{count}} பரிவர்த்தனைகள் வகைப்படுத்தப்பட்டன.",
+          retry: "மீண்டும் முயல்",
+        },
+      },
+    },
+  },
+};

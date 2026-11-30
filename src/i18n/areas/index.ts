@@ -34,6 +34,7 @@ import { mergeMissing } from "./merge";
 import { safetyBackups } from "./safetyBackups";
 import { cardGestures } from "./cardGestures";
 import { importOptions } from "./importOptions";
+import { changeHistory } from "./changeHistory";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -71,6 +72,7 @@ export const areaTranslations: AreaTranslations[] = [
   safetyBackups,
   cardGestures,
   importOptions,
+  changeHistory,
 ];
 
 /**

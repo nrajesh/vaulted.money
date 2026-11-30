@@ -434,6 +434,81 @@ const Transactions = () => {
     }
   };
 
+  // Retry must run against the data as it is by then, not as it was.
+  const categorizeRef = React.useRef(async (): Promise<void> => {});
+
+  const showCategorizeFailure = (error: unknown, historyCount = 0) => {
+    const errorMessage =
+      error instanceof Error ? error.message : "Bulk categorization failed";
+
+    const errorStr = String(errorMessage || "");
+
+    const isApiKeyIssue =
+      errorStr.toLowerCase().includes("unauthorized") ||
+      errorStr.toLowerCase().includes("invalid") ||
+      errorStr.toLowerCase().includes("401") ||
+      errorStr.toLowerCase().includes("403") ||
+      errorStr.toLowerCase().includes("key") ||
+      errorStr.toLowerCase().includes("configured") ||
+      errorStr.toLowerCase().includes("failed to fetch");
+
+    const errorHint = isApiKeyIssue
+      ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
+          defaultValue: "Please check your API key or endpoint configuration.",
+        })
+      : t("transactions.toasts.categorizationFailed.genericHint", {
+          defaultValue: "An unexpected error occurred during categorization.",
+        });
+
+    toast({
+      title: t("transactions.toasts.categorizationFailed.title", {
+        defaultValue: "Categorization Failed",
+      }),
+      description: (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <span className="font-semibold text-sm">{errorStr}</span>
+            <span className="text-xs opacity-90 italic">{errorHint}</span>
+            {historyCount > 0 && (
+              <span className="text-xs">
+                {t("transactions.toasts.categorizationFailed.historyApplied", {
+                  count: historyCount,
+                  defaultValue:
+                    "Categorized {{count}} transactions from your history.",
+                })}
+              </span>
+            )}
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-fit mt-1"
+            onClick={() => void categorizeRef.current()}
+          >
+            {t("transactions.toasts.categorizationFailed.retry", {
+              defaultValue: "Retry",
+            })}
+          </Button>
+          {(isApiKeyIssue || errorStr.length > 0) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              asChild
+              className="w-fit mt-1"
+            >
+              <Link to="/settings">
+                {t("transactions.toasts.aiNotConfigured.action", {
+                  defaultValue: "Go to AI Settings",
+                })}
+              </Link>
+            </Button>
+          )}
+        </div>
+      ),
+      variant: "destructive",
+    });
+  };
+
   const handleBulkCategorize = async () => {
     try {
       const uncategorizedItems = allTransactions.filter(
@@ -514,6 +589,7 @@ const Transactions = () => {
       }
 
       let aiMappings: BulkCategorizeResult = {};
+      let aiError: unknown = null;
 
       if (unknownVendors.length > 0) {
         // Ask before the progress dialog opens, so the question isn't hidden.
@@ -545,7 +621,8 @@ const Transactions = () => {
           if (Object.keys(localMappings).length === 0) {
             throw e;
           }
-          // If we have some local mappings, we ignore the AI error and let it proceed
+          // History matches are still applied; the failure is reported after.
+          aiError = e;
         }
       } else {
         setIsBulkCategorizing(true);
@@ -590,6 +667,11 @@ const Transactions = () => {
           },
         );
         warnSafetyCopy(backedUp);
+        invalidateAllData();
+        if (aiError) {
+          showCategorizeFailure(aiError, updates.length);
+          return;
+        }
         toast({
           title: t("transactions.toasts.bulkCategorization.title", {
             defaultValue: "Bulk Categorization",
@@ -599,7 +681,8 @@ const Transactions = () => {
             defaultValue: "Categorized {{count}} transactions successfully.",
           }),
         });
-        invalidateAllData();
+      } else if (aiError) {
+        showCategorizeFailure(aiError);
       } else {
         toast({
           title: t("transactions.toasts.noChanges.title", {
@@ -613,62 +696,15 @@ const Transactions = () => {
       }
     } catch (e) {
       console.error("Bulk categorization error:", e);
-      const errorMessage =
-        e instanceof Error ? e.message : "Bulk categorization failed";
-
-      const errorStr = String(errorMessage || "");
-
-      const isApiKeyIssue =
-        errorStr.toLowerCase().includes("unauthorized") ||
-        errorStr.toLowerCase().includes("invalid") ||
-        errorStr.toLowerCase().includes("401") ||
-        errorStr.toLowerCase().includes("403") ||
-        errorStr.toLowerCase().includes("key") ||
-        errorStr.toLowerCase().includes("configured") ||
-        errorStr.toLowerCase().includes("failed to fetch");
-
-      const errorHint = isApiKeyIssue
-        ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
-            defaultValue:
-              "Please check your API key or endpoint configuration.",
-          })
-        : t("transactions.toasts.categorizationFailed.genericHint", {
-            defaultValue: "An unexpected error occurred during categorization.",
-          });
-
-      toast({
-        title: t("transactions.toasts.categorizationFailed.title", {
-          defaultValue: "Categorization Failed",
-        }),
-        description: (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-1">
-              <span className="font-semibold text-sm">{errorStr}</span>
-              <span className="text-xs opacity-90 italic">{errorHint}</span>
-            </div>
-            {(isApiKeyIssue || errorStr.length > 0) && (
-              <Button
-                variant="secondary"
-                size="sm"
-                asChild
-                className="w-fit mt-1"
-              >
-                <Link to="/settings">
-                  {t("transactions.toasts.aiNotConfigured.action", {
-                    defaultValue: "Go to AI Settings",
-                  })}
-                </Link>
-              </Button>
-            )}
-          </div>
-        ),
-        variant: "destructive",
-      });
+      showCategorizeFailure(e);
     } finally {
       setOperationProgress(null);
       setIsBulkCategorizing(false);
     }
   };
+  React.useEffect(() => {
+    categorizeRef.current = handleBulkCategorize;
+  });
 
   const handleUnlinkTransaction = React.useCallback((transferId: string) => {
     setUnlinkTransferId(transferId);
