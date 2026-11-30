@@ -22,6 +22,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useToast } from "@/components/ui/use-toast";
 import { calculateAccountStats } from "@/utils/accountUtils";
 import { ToastAction } from "@/components/ui/toast";
+import { recordChanges, type ChangeMeta } from "@/utils/changeHistory";
 import { SafetyBackupFailedError } from "@/utils/safetyBackup";
 
 interface TransactionToDelete {
@@ -76,6 +77,7 @@ interface TransactionsContextType {
   /** Bulk deletes multiple transactions */
   deleteMultipleTransactions: (
     transactionsToDelete: TransactionToDelete[],
+    options?: { record?: ChangeMeta },
   ) => void;
   /** Wipes ALL data for the ledger */
   clearAllTransactions: () => void;
@@ -141,7 +143,9 @@ interface TransactionsContextType {
     batch?: Transaction[],
   ) => [Transaction, Transaction][];
   /** Links the given pairs as transfers; returns how many were linked. */
-  linkTransferPairs: (pairs: [Transaction, Transaction][]) => Promise<number>;
+  linkTransferPairs: (
+    pairs: [Transaction, Transaction][],
+  ) => Promise<{ count: number; runId: string | null }>;
   /** Unlinks a transfer pair using the transfer ID */
   unlinkTransaction: (transferId: string) => Promise<void>;
   /** Manually links two transactions as a transfer */
@@ -735,6 +739,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         recurrence_id?: string;
         date?: string;
       }[],
+      options?: { record?: ChangeMeta },
     ) => {
       // Separate real and projected items
       const realItems = [];
@@ -776,12 +781,20 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         // 2. Schedule Permanent Delete
         const timeoutId = setTimeout(async () => {
           // Perform actual delete
-          if (typeof dataProvider.deleteMultipleTransactions === "function") {
-            await dataProvider.deleteMultipleTransactions(finalIds);
-          } else {
-            for (const id of finalIds) {
-              await dataProvider.deleteTransaction(id);
+          const remove = async () => {
+            if (typeof dataProvider.deleteMultipleTransactions === "function") {
+              await dataProvider.deleteMultipleTransactions(finalIds);
+            } else {
+              for (const id of finalIds) {
+                await dataProvider.deleteTransaction(id);
+              }
             }
+          };
+          // Recorded now, not on the click: an undone delete never happened.
+          if (options?.record) {
+            await recordChanges(dataProvider, options.record, remove);
+          } else {
+            await remove();
           }
 
           // Clean up stack reference for this action (optional optimization)
@@ -1291,6 +1304,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       // Log removed
       await deleteMultipleTransactions(
         duplicatesToDelete.map((id) => ({ id })),
+        { record: { ledgerId, action: "cleanup_duplicates" } },
       );
       // toast is shown by deleteMultipleTransactions usually?
       // deleteMultipleTransactions shows "X transactions deleted" toast.
@@ -1299,7 +1313,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     return duplicatesToDelete.length;
-  }, [transactions, deleteMultipleTransactions]);
+  }, [transactions, deleteMultipleTransactions, ledgerId]);
 
   const findTransferSuggestions = React.useCallback(
     (batch?: Transaction[]) => {
@@ -1313,16 +1327,21 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const linkTransferPairs = React.useCallback(
     async (pairs: [Transaction, Transaction][]) => {
-      for (const [t1, t2] of pairs) {
-        await dataProvider.linkTransactionsAsTransfer(t1.id, t2.id);
-      }
-      if (pairs.length > 0) {
-        await invalidateAllData();
-        triggerExport();
-      }
-      return pairs.length;
+      if (pairs.length === 0) return { count: 0, runId: null };
+      const { runId } = await recordChanges(
+        dataProvider,
+        { ledgerId, action: "link_transfers" },
+        async () => {
+          for (const [t1, t2] of pairs) {
+            await dataProvider.linkTransactionsAsTransfer(t1.id, t2.id);
+          }
+        },
+      );
+      await invalidateAllData();
+      triggerExport();
+      return { count: pairs.length, runId };
     },
-    [dataProvider, invalidateAllData, triggerExport],
+    [dataProvider, invalidateAllData, triggerExport, ledgerId],
   );
 
   const unlinkTransaction = React.useCallback(

@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { requestAiConsent } from "@/utils/aiConsent";
 import { useLocation } from "react-router-dom";
+import { recordChanges, recordOutcome } from "@/utils/changeHistory";
+import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useToast } from "@/components/ui/use-toast";
 import TransactionTable from "@/components/transactions/TransactionTable";
 import { TransactionDetailPane } from "@/components/transactions/TransactionDetailPane";
@@ -406,6 +408,9 @@ const Transactions = () => {
             count,
             defaultValue: "Removed {{count}} duplicate transactions.",
           }),
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+          ),
         });
         invalidateAllData();
       } else {
@@ -510,6 +515,12 @@ const Transactions = () => {
   };
 
   const handleBulkCategorize = async () => {
+    // Set once there is something to categorize, so the run can be recorded.
+    let attempt: {
+      ledgerId: string;
+      action: "categorize";
+      provider?: string;
+    } | null = null;
     try {
       const uncategorizedItems = allTransactions.filter(
         (t) =>
@@ -571,6 +582,14 @@ const Transactions = () => {
         return;
       }
 
+      if (activeLedger) {
+        attempt = {
+          ledgerId: activeLedger.id,
+          action: "categorize",
+          provider: config.provider.name,
+        };
+      }
+
       const localMappings: Record<string, CategorizeResult> = {};
       const unknownVendors: string[] = [];
 
@@ -593,8 +612,12 @@ const Transactions = () => {
 
       if (unknownVendors.length > 0) {
         // Ask before the progress dialog opens, so the question isn't hidden.
-        if (!(await requestAiConsent(config.provider, unknownVendors.length)))
+        if (!(await requestAiConsent(config.provider, unknownVendors.length))) {
+          if (attempt) {
+            await recordOutcome(dataProvider, attempt, "cancelled");
+          }
           return;
+        }
         setIsBulkCategorizing(true);
         // Say exactly what leaves the device on every run, not only the
         // first time: how many payee names, and to whom.
@@ -637,6 +660,7 @@ const Transactions = () => {
 
       const combinedMappings = { ...localMappings, ...aiMappings };
       const updates: typeof uncategorizedItems = [];
+      const sources: Record<string, "history" | "ai"> = {};
 
       for (const t of uncategorizedItems) {
         if (!t.vendor) continue;
@@ -646,6 +670,7 @@ const Transactions = () => {
         const suggestion = vendorKey ? combinedMappings[vendorKey] : null;
 
         if (suggestion && suggestion.categoryName) {
+          sources[t.id] = vendorKey! in localMappings ? "history" : "ai";
           updates.push({
             ...t,
             category: suggestion.categoryName,
@@ -654,16 +679,35 @@ const Transactions = () => {
         }
       }
 
+      const answered = new Set(
+        Object.entries(combinedMappings)
+          .filter(([, m]) => m?.categoryName)
+          .map(([name]) => name.toLowerCase()),
+      );
+      const unanswered = unknownVendors.filter(
+        (v): v is string => !!v && !answered.has(v.toLowerCase()),
+      );
+      const aiMessage = aiError instanceof Error ? aiError.message : undefined;
+
       if (updates.length > 0) {
+        let runId: string | null = null;
         // Safety copy only now, after the AI answered and before anything
         // is written, so a cancelled or failed AI call makes no copy.
         const { backedUp } = await withSafetyBackup(
           dataProvider,
           { reason: "ai_categorize" },
           async () => {
-            for (let i = 0; i < updates.length; i++) {
-              await updateTransaction(updates[i]);
-            }
+            const write = async () => {
+              for (let i = 0; i < updates.length; i++) {
+                await updateTransaction(updates[i]);
+              }
+            };
+            if (!attempt) return write();
+            ({ runId } = await recordChanges(
+              dataProvider,
+              { ...attempt, sources, unanswered },
+              write,
+            ));
           },
         );
         warnSafetyCopy(backedUp);
@@ -680,10 +724,24 @@ const Transactions = () => {
             count: updates.length,
             defaultValue: "Categorized {{count}} transactions successfully.",
           }),
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+            runId,
+          ),
         });
       } else if (aiError) {
+        if (attempt) {
+          await recordOutcome(dataProvider, attempt, "failed", aiMessage);
+        }
         showCategorizeFailure(aiError);
       } else {
+        if (attempt) {
+          await recordOutcome(
+            dataProvider,
+            { ...attempt, unanswered },
+            "no_changes",
+          );
+        }
         toast({
           title: t("transactions.toasts.noChanges.title", {
             defaultValue: "No changes",
@@ -696,6 +754,14 @@ const Transactions = () => {
       }
     } catch (e) {
       console.error("Bulk categorization error:", e);
+      if (attempt) {
+        await recordOutcome(
+          dataProvider,
+          attempt,
+          "failed",
+          e instanceof Error ? e.message : String(e),
+        );
+      }
       showCategorizeFailure(e);
     } finally {
       setOperationProgress(null);

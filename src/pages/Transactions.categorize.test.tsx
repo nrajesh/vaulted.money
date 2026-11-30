@@ -9,6 +9,7 @@ import { clearAiConsent } from "@/utils/aiConsent";
 const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   updateTransaction: vi.fn(),
+  saveChangeRun: vi.fn(),
   transactions: [] as Record<string, unknown>[],
   provider: {
     id: "p1",
@@ -135,9 +136,21 @@ describe("Categorize Missing", () => {
     localStorage.setItem("vaulted.aiFeatures", "on");
     mocks.toast.mockReset();
     mocks.updateTransaction.mockReset();
+    mocks.saveChangeRun.mockReset();
+    mocks.saveChangeRun.mockResolvedValue({ id: "run-1" });
     mocks.transactions = [tx("1", "Alpha")];
     mocks.dataProvider = {
       getAIProviders: async () => [mocks.provider],
+      // The stored copy follows the writes, as the history compares the two.
+      getTransactions: vi.fn(async () =>
+        mocks.transactions.map((row) => {
+          const write = mocks.updateTransaction.mock.calls.find(
+            ([updated]) => updated.id === row.id,
+          );
+          return write ? write[0] : row;
+        }),
+      ),
+      saveChangeRun: mocks.saveChangeRun,
     };
   });
 
@@ -154,6 +167,26 @@ describe("Categorize Missing", () => {
       ),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.saveChangeRun).toHaveBeenCalledTimes(1);
+    expect(mocks.saveChangeRun.mock.calls[0][0]).toMatchObject({
+      ledger_id: "l1",
+      action: "categorize",
+      outcome: "changed",
+      provider: "thinkingmachines",
+      rows: [{ transaction_id: "1", source: "ai" }],
+    });
+  });
+
+  it("records a declined consent as cancelled", async () => {
+    await categorizeMissing();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Not now" }),
+    );
+    await waitFor(() =>
+      expect(mocks.saveChangeRun).toHaveBeenCalledWith(
+        expect.objectContaining({ outcome: "cancelled", rows: [] }),
+      ),
+    );
   });
 
   it.each([

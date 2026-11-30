@@ -7,13 +7,15 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { parseRobustDate, parseRobustAmount } from "@/utils/importUtils";
-import { showError, showSuccess } from "@/utils/toast";
+import { showError } from "@/utils/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { slugify } from "@/lib/utils";
 import { Transaction, AccountType, Ledger } from "@/types/dataProvider";
 import { saveFile } from "@/utils/backupUtils";
 import { sanitizeCSVField } from "@/utils/csvUtils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges } from "@/utils/changeHistory";
+import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 
 export interface ImportConfig {
@@ -645,14 +647,23 @@ export const useTransactionPageActions = (
             totalStages: 4,
           });
 
-          const { tidied, tidyFailed } = await writeCsvImport(
+          const mode = config?.importMode ?? "append";
+          const removeUnused = config?.removeUnused ?? false;
+          const {
+            result: { tidied, tidyFailed },
+            runId,
+          } = await recordChanges(
             dataProvider,
-            ledgerId,
-            transactionsToInsert,
             {
-              mode: config?.importMode ?? "append",
-              removeUnused: config?.removeUnused ?? false,
+              ledgerId,
+              action: "csv_import",
+              countRemovalsOnly: mode === "replace" || removeUnused,
             },
+            () =>
+              writeCsvImport(dataProvider, ledgerId, transactionsToInsert, {
+                mode,
+                removeUnused,
+              }),
           );
 
           let desc = `Imported ${transactionsToInsert.length} transactions.`;
@@ -685,6 +696,10 @@ export const useTransactionPageActions = (
             title: "Import Successful",
             description: desc,
             duration: 5000,
+            action: viewChangesAction(
+              t("changeHistory.view", { defaultValue: "View changes" }),
+              runId,
+            ),
           });
 
           invalidateAllData();
@@ -799,8 +814,19 @@ export const useTransactionPageActions = (
   const handleLinkSuggestedTransfers = async (
     selected: [Transaction, Transaction][],
   ) => {
-    const count = await linkTransferPairs(selected);
-    if (count > 0) showSuccess(`Linked ${count} transfer pairs.`);
+    const { count, runId } = await linkTransferPairs(selected);
+    if (count > 0) {
+      toast({
+        description: t("changeHistory.linked", {
+          count,
+          defaultValue: "Linked {{count}} transfer pairs.",
+        }),
+        action: viewChangesAction(
+          t("changeHistory.view", { defaultValue: "View changes" }),
+          runId,
+        ),
+      });
+    }
   };
 
   return {

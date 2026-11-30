@@ -6,6 +6,10 @@ import type { AreaTranslations } from "./types";
  */
 export const changeHistory: AreaTranslations = {
   en: {
+    changeHistory: {
+      view: "View changes",
+      linked: "Linked {{count}} transfer pairs.",
+    },
     transactions: {
       toasts: {
         categorizationFailed: {
@@ -17,6 +21,10 @@ export const changeHistory: AreaTranslations = {
     },
   },
   es: {
+    changeHistory: {
+      view: "Ver cambios",
+      linked: "Se vincularon {{count}} pares de transferencias.",
+    },
     transactions: {
       toasts: {
         categorizationFailed: {
@@ -28,6 +36,10 @@ export const changeHistory: AreaTranslations = {
     },
   },
   zh: {
+    changeHistory: {
+      view: "查看更改",
+      linked: "已关联 {{count}} 对转账。",
+    },
     transactions: {
       toasts: {
         categorizationFailed: {
@@ -38,6 +50,10 @@ export const changeHistory: AreaTranslations = {
     },
   },
   nl: {
+    changeHistory: {
+      view: "Wijzigingen bekijken",
+      linked: "{{count}} overboekingsparen gekoppeld.",
+    },
     transactions: {
       toasts: {
         categorizationFailed: {
@@ -49,6 +65,10 @@ export const changeHistory: AreaTranslations = {
     },
   },
   ta: {
+    changeHistory: {
+      view: "மாற்றங்களைக் காண்க",
+      linked: "{{count}} பரிமாற்ற இணைகள் இணைக்கப்பட்டன.",
+    },
     transactions: {
       toasts: {
         categorizationFailed: {

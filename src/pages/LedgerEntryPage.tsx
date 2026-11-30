@@ -35,6 +35,7 @@ import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges } from "@/utils/changeHistory";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { showSuccess, showError } from "@/utils/toast";
@@ -220,10 +221,22 @@ const LedgerEntryPage = () => {
               })
             ).id;
           try {
-            return await writeCsvImport(dataProvider, ledgerId, transactions, {
-              mode: config.importMode,
-              removeUnused: config.removeUnused ?? false,
-            });
+            const removeUnused = config.removeUnused ?? false;
+            const recorded = await recordChanges(
+              dataProvider,
+              {
+                ledgerId,
+                action: "csv_import",
+                countRemovalsOnly:
+                  config.importMode === "replace" || removeUnused,
+              },
+              () =>
+                writeCsvImport(dataProvider, ledgerId, transactions, {
+                  mode: config.importMode,
+                  removeUnused,
+                }),
+            );
+            return recorded.result;
           } catch (error) {
             if (!existingId) await dataProvider.deleteLedger(ledgerId);
             throw error;
