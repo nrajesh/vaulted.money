@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
@@ -29,6 +29,7 @@ const ChangeHistoryPage = () => {
   const { toast } = useToast();
   const { triggerExport } = useContinuitySync();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const ledgerId = activeLedger?.id ?? "";
@@ -61,6 +62,12 @@ const ChangeHistoryPage = () => {
       csv_import: t("transactions.header.importCsv", {
         defaultValue: "Import CSV",
       }),
+      generate_schedules: t("changeHistory.generatedSchedules", {
+        defaultValue: "Suggested schedules",
+      }),
+      generate_budgets: t("changeHistory.generatedBudgets", {
+        defaultValue: "Suggested budgets",
+      }),
     })[run.action];
 
   const outcomeName = (run: ChangeRun) =>
@@ -87,10 +94,20 @@ const ChangeHistoryPage = () => {
     const listed = run.rows.length;
     const removed = run.undoable ? 0 : run.removed_count;
     return [
-      t("changeHistory.transactions", {
-        count: listed,
-        defaultValue: "Transactions: {{count}}",
-      }),
+      run.action === "generate_schedules"
+        ? t("changeHistory.schedules", {
+            count: listed,
+            defaultValue: "Schedules: {{count}}",
+          })
+        : run.action === "generate_budgets"
+          ? t("changeHistory.budgets", {
+              count: listed,
+              defaultValue: "Budgets: {{count}}",
+            })
+          : t("changeHistory.transactions", {
+              count: listed,
+              defaultValue: "Transactions: {{count}}",
+            }),
       removed > 0 &&
         t("changeHistory.removed", {
           count: removed,
@@ -121,6 +138,11 @@ const ChangeHistoryPage = () => {
   };
 
   const openTransaction = async (id: string) => {
+    const item = selected?.rows.find((row) => row.transaction_id === id)?.item;
+    if (item) {
+      navigate(item === "budget" ? "/budgets" : "/scheduled");
+      return;
+    }
     const found = await dataProvider.getTransactionById(id);
     if (found) setEditing(found);
     else {
@@ -255,10 +277,17 @@ const ChangeHistoryPage = () => {
         title={t("changeHistory.confirmTitle", {
           defaultValue: "Undo these changes?",
         })}
-        description={t("changeHistory.confirmBody", {
-          defaultValue:
-            "Transactions edited since then are left as they are. A linked pair is undone together.",
-        })}
+        description={
+          selected?.rows.some((row) => row.item)
+            ? t("changeHistory.confirmGenerated", {
+                defaultValue:
+                  "Those you changed since then are left as they are. The rest are removed.",
+              })
+            : t("changeHistory.confirmBody", {
+                defaultValue:
+                  "Transactions edited since then are left as they are. A linked pair is undone together.",
+              })
+        }
         confirmText={t("changeHistory.confirm", {
           defaultValue: "Undo changes",
         })}

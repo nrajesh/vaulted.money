@@ -29,6 +29,12 @@ export const changeHistory: AreaTranslations = {
       useSafetyCopy:
         "This can't be undone here. Use the safety copy made before it.",
       openSafetyCopies: "Open safety copies",
+      generatedSchedules: "Suggested schedules",
+      generatedBudgets: "Suggested budgets",
+      schedules: "Schedules: {{count}}",
+      budgets: "Budgets: {{count}}",
+      confirmGenerated:
+        "Those you changed since then are left as they are. The rest are removed.",
       undoAll: "Undo all",
       undo: "Undo",
       undone: "Undone",
@@ -86,6 +92,12 @@ export const changeHistory: AreaTranslations = {
       useSafetyCopy:
         "No se puede deshacer aquí. Usa la copia de seguridad creada antes.",
       openSafetyCopies: "Abrir copias de seguridad",
+      generatedSchedules: "Programaciones sugeridas",
+      generatedBudgets: "Presupuestos sugeridos",
+      schedules: "Programaciones: {{count}}",
+      budgets: "Presupuestos: {{count}}",
+      confirmGenerated:
+        "Los que hayas cambiado desde entonces se quedan. El resto se elimina.",
       undoAll: "Deshacer todo",
       undo: "Deshacer",
       undone: "Deshecho",
@@ -140,6 +152,11 @@ export const changeHistory: AreaTranslations = {
       unanswered: "未得到答复：{{payees}}",
       useSafetyCopy: "无法在此撤销。请使用操作前创建的安全副本。",
       openSafetyCopies: "打开安全副本",
+      generatedSchedules: "建议的定期交易",
+      generatedBudgets: "建议的预算",
+      schedules: "定期交易：{{count}}",
+      budgets: "预算：{{count}}",
+      confirmGenerated: "此后修改过的会保留，其余将删除。",
       undoAll: "全部撤销",
       undo: "撤销",
       undone: "已撤销",
@@ -195,6 +212,12 @@ export const changeHistory: AreaTranslations = {
       useSafetyCopy:
         "Dit kan hier niet ongedaan worden gemaakt. Gebruik de veiligheidskopie van ervoor.",
       openSafetyCopies: "Veiligheidskopieën openen",
+      generatedSchedules: "Voorgestelde planningen",
+      generatedBudgets: "Voorgestelde budgetten",
+      schedules: "Planningen: {{count}}",
+      budgets: "Budgetten: {{count}}",
+      confirmGenerated:
+        "Wat je daarna hebt aangepast blijft staan. De rest wordt verwijderd.",
       undoAll: "Alles ongedaan maken",
       undo: "Ongedaan maken",
       undone: "Ongedaan gemaakt",
@@ -252,6 +275,11 @@ export const changeHistory: AreaTranslations = {
       useSafetyCopy:
         "இதை இங்கே செயல்தவிர்க்க முடியாது. அதற்கு முன் எடுத்த பாதுகாப்பு நகலைப் பயன்படுத்துங்கள்.",
       openSafetyCopies: "பாதுகாப்பு நகல்களைத் திற",
+      generatedSchedules: "பரிந்துரைத்த அட்டவணைகள்",
+      generatedBudgets: "பரிந்துரைத்த பட்ஜெட்டுகள்",
+      schedules: "அட்டவணைகள்: {{count}}",
+      budgets: "பட்ஜெட்டுகள்: {{count}}",
+      confirmGenerated: "அதன்பின் நீங்கள் மாற்றியவை அப்படியே இருக்கும். மற்றவை நீக்கப்படும்.",
       undoAll: "அனைத்தையும் செயல்தவிர்",
       undo: "செயல்தவிர்",
       undone: "செயல்தவிர்க்கப்பட்டது",

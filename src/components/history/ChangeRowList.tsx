@@ -59,7 +59,9 @@ export const ChangeRowList = ({
                 <span>{formatCurrency(row.amount, row.currency)}</span>
               </span>
               <span className="block text-sm text-muted-foreground break-words">
-                {formatDisplayDate(row.date, i18n.language)} · {row.account}
+                {[formatDisplayDate(row.date, i18n.language), row.account]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
               <span className="block text-sm break-words">{change(row)}</span>
               {source(row) && (

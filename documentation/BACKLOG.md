@@ -71,3 +71,4 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - **Gesture follow-ups:** check card swipes, the long-press haptic tap and the iOS back swipe on a real iPhone and Android phone, which the 2.1 checks could only emulate.
 - **Search in other languages:** plain-English search only understands English phrases. Extend `src/utils/searchParser.ts` to the other app languages.
 - **EU trader address:** switch the App Store and Google Play trader address from the home address to the Zeist postbox, using the KvK extract as proof (a change goes back to review, so do it between releases).
+- Demo data has no sample run for suggested schedules or budgets in Change history.

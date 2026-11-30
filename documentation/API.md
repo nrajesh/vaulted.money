@@ -249,7 +249,7 @@ What bulk actions changed (categorize, transfer linking, duplicate cleanup, tran
 | Endpoint                            | Result                                                                                                                                                   |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /ledgers/{id}/history`         | Newest first: `{items: [{id, action, outcome, created_at, transaction_count, removed_count, undoable, provider?, unanswered?, error?}]}`                 |
-| `GET /ledgers/{id}/history/{runId}` | The same plus `rows`: each transaction with `kind` (`changed`, `added`, `removed`), `before`, `after` and, for categorize, `source` (`history` or `ai`). |
+| `GET /ledgers/{id}/history/{runId}` | The same plus `rows`: each transaction with `kind` (`changed`, `added`, `removed`), `before`, `after` and, for categorize, `source` (`history` or `ai`). Suggested schedules and budgets (`action` `generate_schedules` / `generate_budgets`, app only) list rows with `item` (`schedule` or `budget`), whose `transaction_id` is that item's id. |
 
 ### CSV import and export
 

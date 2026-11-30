@@ -112,11 +112,11 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 ## Change History
 
-**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup and transaction CSV imports changed, newest first. The message after most of these also has **View changes**.
+**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup, transaction CSV imports and suggested schedules and budgets changed, newest first. It is also in the side menu under **More options**. The message after most of these also has **View changes**.
 
 - Open a run to see each transaction before and after. For Categorize Missing it says whether the answer came from your history or the AI, and which payees got no answer.
 - Tap a transaction to open it.
-- **Undo** one row or **Undo all**. Transactions edited since then are left alone, and a linked pair is undone together.
+- **Undo** one row or **Undo all**. Transactions edited since then are left alone, and a linked pair is undone together. Undoing suggested schedules or budgets removes them, except ones you changed since; transactions a schedule already created stay.
 - An import that replaced or tidied up data can't be undone here; use its safety copy.
 - The history stays on this device. It is not in backups, exports or sync, and restoring a backup clears it. The newest 50 runs per ledger are kept, with at most 20,000 transactions.
 

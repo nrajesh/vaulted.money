@@ -4,6 +4,7 @@
  * way. Recording never blocks or fails the action itself.
  */
 import type { DataProvider, Transaction } from "@/types/dataProvider";
+import { undoGenerated } from "@/utils/generatedHistory";
 import type {
   ChangeAction,
   ChangeOutcome,
@@ -191,6 +192,12 @@ export async function undoRun(
 ): Promise<{ undone: number; skipped: number }> {
   const run = await dp.getChangeRun(runId);
   if (!run || !run.undoable) return { undone: 0, skipped: 0 };
+  if (
+    run.action === "generate_schedules" ||
+    run.action === "generate_budgets"
+  ) {
+    return undoGenerated(dp, run, transactionIds);
+  }
 
   const open = run.rows.filter((row) => !row.undone);
   const asked = new Set(transactionIds ?? open.map((r) => r.transaction_id));

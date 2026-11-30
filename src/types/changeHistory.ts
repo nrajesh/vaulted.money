@@ -3,7 +3,12 @@ import type { Transaction } from "./dataProvider";
 /** History of bulk actions. Device-only: never in backups, exports or sync. */
 
 export type ChangeAction =
-  "categorize" | "link_transfers" | "cleanup_duplicates" | "csv_import";
+  | "categorize"
+  | "link_transfers"
+  | "cleanup_duplicates"
+  | "csv_import"
+  | "generate_schedules"
+  | "generate_budgets";
 
 export type ChangeOutcome = "changed" | "no_changes" | "cancelled" | "failed";
 
@@ -14,7 +19,12 @@ export interface ChangeValues {
 }
 
 export interface ChangeRow {
+  /** The transaction's id, or the schedule's or budget's (see `item`). */
   transaction_id: string;
+  /** Absent for transactions. */
+  item?: "schedule" | "budget";
+  /** A generated item as it was made, so undo can tell it was edited since. */
+  snapshot?: string;
   kind: "changed" | "added" | "removed";
   date: string;
   vendor: string;
