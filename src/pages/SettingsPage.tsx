@@ -245,14 +245,14 @@ const SettingsPage = () => {
             <ThemedCardHeader>
               <ThemedCardTitle className="flex items-center gap-2">
                 <Brain className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-                {t("nav.items.aiAssistant", { defaultValue: "AI assistant" })}
+                {t("nav.items.aiAssistant", { defaultValue: "AI & agents" })}
               </ThemedCardTitle>
             </ThemedCardHeader>
             <ThemedCardContent className="flex flex-wrap items-center gap-3">
               <Button asChild>
                 <Link to="/ai-providers">
                   {t("nav.openAiAssistant", {
-                    defaultValue: "Open AI assistant",
+                    defaultValue: "Open AI & agents",
                   })}
                 </Link>
               </Button>

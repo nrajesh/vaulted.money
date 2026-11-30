@@ -64,8 +64,12 @@ describe("AppSidebarNav", () => {
     );
   });
 
-  it("shows Connect other AI apps only with the desktop bridge", () => {
+  it("has a single AI entry, also where agents cannot connect", () => {
     renderNav("/dashboard");
+    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+      "href",
+      "/ai-providers",
+    );
     expect(
       screen.queryByRole("link", { name: "Connect other AI apps" }),
     ).toBeNull();
@@ -77,8 +81,5 @@ describe("AppSidebarNav", () => {
       "aria-current",
       "page",
     );
-    expect(
-      screen.getByRole("link", { name: "Connect other AI apps" }),
-    ).toHaveAttribute("href", "/connect-agent");
   });
 });

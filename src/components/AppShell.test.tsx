@@ -44,7 +44,7 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("link", { name: "Back to ledgers" }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(screen.getByRole("link", { name: "AI assistant" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
       "href",
       "/ai-providers",
     );

@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import {
   BarChart3,
-  Bot,
   Brain,
   BookOpen,
   Calendar,
@@ -47,7 +46,6 @@ export type NavItemId =
   | "categories"
   | "payees"
   | "aiAssistant"
-  | "connectApps"
   | "currencies"
   | "yourData"
   | "backup"
@@ -211,15 +209,9 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/ai-providers",
         icon: Brain,
         labelKey: "nav.items.aiAssistant",
-        defaultLabel: "AI assistant",
-      },
-      {
-        id: "connectApps",
-        to: "/connect-agent",
-        icon: Bot,
-        labelKey: "nav.items.connectApps",
-        defaultLabel: "Connect other AI apps",
-        availability: "desktopBridge",
+        defaultLabel: "AI & agents",
+        // Old links and the phone menu shortcut still use this address.
+        alsoActiveOn: ["/connect-agent"],
       },
     ],
   },
