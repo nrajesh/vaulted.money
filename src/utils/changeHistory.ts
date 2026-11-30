@@ -1,0 +1,236 @@
+/**
+ * Records what a bulk action did by reading the ledger's transactions before
+ * and after it, so every caller (screens and the Local API) records the same
+ * way. Recording never blocks or fails the action itself.
+ */
+import type { DataProvider, Transaction } from "@/types/dataProvider";
+import type {
+  ChangeAction,
+  ChangeOutcome,
+  ChangeRow,
+  ChangeRun,
+  ChangeValues,
+} from "@/types/changeHistory";
+
+export interface ChangeMeta {
+  ledgerId: string;
+  action: ChangeAction;
+  provider?: string;
+  unanswered?: string[];
+  /** Where each categorised transaction's answer came from, by id. */
+  sources?: Record<string, "history" | "ai">;
+  /** For imports that replace or tidy up: too many removals to keep. */
+  countRemovalsOnly?: boolean;
+  safetyBackupId?: string;
+}
+
+const valuesOf = (t: Transaction): ChangeValues => ({
+  category: t.category ?? "",
+  sub_category: t.sub_category ?? "",
+  transfer_id: t.transfer_id || null,
+});
+
+const sameValues = (a: ChangeValues, b: ChangeValues) =>
+  a.category === b.category &&
+  a.sub_category === b.sub_category &&
+  a.transfer_id === b.transfer_id;
+
+export const toChangeRow = (
+  t: Transaction,
+  kind: ChangeRow["kind"],
+): ChangeRow => ({
+  transaction_id: t.id,
+  kind,
+  date: t.date,
+  vendor: t.vendor,
+  account: t.account,
+  amount: t.amount,
+  currency: t.currency,
+});
+
+const diff = (
+  before: Transaction[],
+  after: Transaction[],
+  meta: ChangeMeta,
+): ChangeRow[] => {
+  const earlier = new Map(before.map((t) => [t.id, t]));
+  const rows: ChangeRow[] = [];
+  for (const now of after) {
+    const was = earlier.get(now.id);
+    earlier.delete(now.id);
+    if (!was) {
+      rows.push({ ...toChangeRow(now, "added"), after: valuesOf(now) });
+    } else if (!sameValues(valuesOf(was), valuesOf(now))) {
+      rows.push({
+        ...toChangeRow(now, "changed"),
+        before: valuesOf(was),
+        after: valuesOf(now),
+        ...(meta.sources?.[now.id] && { source: meta.sources[now.id] }),
+      });
+    }
+  }
+  for (const gone of earlier.values()) {
+    rows.push({ ...toChangeRow(gone, "removed"), removed: gone });
+  }
+  return rows;
+};
+
+const message = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+const save = async (
+  dp: DataProvider,
+  meta: ChangeMeta,
+  outcome: ChangeOutcome,
+  rows: ChangeRow[],
+  error?: string,
+): Promise<string | null> => {
+  const kept = meta.countRemovalsOnly
+    ? rows.filter((row) => row.kind !== "removed")
+    : rows;
+  try {
+    const run = await dp.saveChangeRun({
+      ledger_id: meta.ledgerId,
+      action: meta.action,
+      outcome,
+      rows: kept,
+      removed_count: rows.filter((row) => row.kind === "removed").length,
+      undoable: !meta.countRemovalsOnly && kept.length > 0,
+      ...(meta.provider && { provider: meta.provider }),
+      ...(meta.unanswered?.length && { unanswered: meta.unanswered }),
+      ...(meta.safetyBackupId && { safety_backup_id: meta.safetyBackupId }),
+      ...(error && { error }),
+    });
+    return run.id;
+  } catch (failure) {
+    console.error("Could not save the change history", failure);
+    return null;
+  }
+};
+
+const snapshot = async (dp: DataProvider, ledgerId: string) => {
+  try {
+    return await dp.getTransactions(ledgerId);
+  } catch (error) {
+    console.error("Could not read transactions for the history", error);
+    return null;
+  }
+};
+
+export async function recordChanges<T>(
+  dp: DataProvider,
+  meta: ChangeMeta,
+  run: () => Promise<T>,
+): Promise<{ result: T; runId: string | null }> {
+  const before = await snapshot(dp, meta.ledgerId);
+  const finish = async (failure?: string) => {
+    const after = before && (await snapshot(dp, meta.ledgerId));
+    if (!before || !after) return null;
+    const rows = diff(before, after, meta);
+    const outcome = failure ? "failed" : rows.length ? "changed" : "no_changes";
+    return save(dp, meta, outcome, rows, failure);
+  };
+  let result: T;
+  try {
+    result = await run();
+  } catch (error) {
+    await finish(message(error));
+    throw error;
+  }
+  return { result, runId: await finish() };
+}
+
+/** A run that ended without writing anything. */
+export const recordOutcome = (
+  dp: DataProvider,
+  meta: ChangeMeta,
+  outcome: Exclude<ChangeOutcome, "changed">,
+  error?: string,
+) => save(dp, meta, outcome, [], error);
+
+/** Whether the transaction is still as the run left it. */
+const unchangedSince = (row: ChangeRow, now: Transaction) =>
+  now.date === row.date &&
+  now.vendor === row.vendor &&
+  now.account === row.account &&
+  now.amount === row.amount &&
+  !!row.after &&
+  sameValues(valuesOf(now), row.after);
+
+/**
+ * Reverses a run, or the rows asked for. Rows edited since the run are
+ * skipped, and a removed row is not put back if its account is gone.
+ */
+export async function undoRun(
+  dp: DataProvider,
+  runId: string,
+  transactionIds?: string[],
+): Promise<{ undone: number; skipped: number }> {
+  const run = await dp.getChangeRun(runId);
+  if (!run || !run.undoable) return { undone: 0, skipped: 0 };
+
+  const open = run.rows.filter((row) => !row.undone);
+  const asked = new Set(transactionIds ?? open.map((r) => r.transaction_id));
+  // The two legs of a transfer are undone together.
+  const linkOf = (row: ChangeRow) =>
+    row.kind === "changed" && row.after?.transfer_id !== row.before?.transfer_id
+      ? row.after?.transfer_id
+      : null;
+  const links = new Set(
+    open.filter((r) => asked.has(r.transaction_id)).map(linkOf),
+  );
+  const rows = open.filter((row) => {
+    const link = linkOf(row);
+    return asked.has(row.transaction_id) || (!!link && links.has(link));
+  });
+
+  const current = new Map(
+    (await dp.getTransactions(run.ledger_id)).map((t) => [t.id, t]),
+  );
+  const accounts = new Set(
+    (await dp.getAllVendors(run.ledger_id))
+      .filter((v) => v.is_account)
+      .map((v) => v.name),
+  );
+  const canUndo = (row: ChangeRow) => {
+    const now = current.get(row.transaction_id);
+    if (row.kind === "removed") {
+      return !now && !!row.removed && accounts.has(row.removed.account);
+    }
+    return !!now && unchangedSince(row, now);
+  };
+  const brokenLinks = new Set(
+    rows.filter((r) => linkOf(r) && !canUndo(r)).map(linkOf),
+  );
+
+  const done = new Set<string>();
+  const deletions: string[] = [];
+  for (const row of rows) {
+    const link = linkOf(row);
+    if (!canUndo(row) || (link && brokenLinks.has(link))) continue;
+    if (row.kind === "added") {
+      deletions.push(row.transaction_id);
+    } else if (row.kind === "removed") {
+      await dp.updateTransaction(row.removed!);
+    } else {
+      await dp.updateTransaction({
+        ...current.get(row.transaction_id)!,
+        ...row.before!,
+        transfer_id: row.before!.transfer_id ?? undefined,
+      });
+    }
+    done.add(row.transaction_id);
+  }
+  if (deletions.length) await dp.deleteMultipleTransactions(deletions);
+
+  if (done.size) {
+    const updated: ChangeRun = {
+      ...run,
+      rows: run.rows.map((row) =>
+        done.has(row.transaction_id) ? { ...row, undone: true } : row,
+      ),
+    };
+    await dp.updateChangeRun(updated);
+  }
+  return { undone: done.size, skipped: rows.length - done.size };
+}
