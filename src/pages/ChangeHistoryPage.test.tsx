@@ -120,8 +120,11 @@ describe("Change history", () => {
         "Uncategorized",
       ),
     );
-    expect(toast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "Undone: 1. Skipped: 0." }),
+    // The data is written before the screen reports it, so wait for the report.
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "Undone: 1. Skipped: 0." }),
+      ),
     );
     expect(await screen.findByText("Undone")).toBeInTheDocument();
     expect(triggerExport).toHaveBeenCalled();
