@@ -10,6 +10,11 @@ import ChangeHistoryPage from "./ChangeHistoryPage";
 
 const provider = new LocalDataProvider();
 const toast = vi.fn();
+const triggerExport = vi.fn();
+
+vi.mock("@/hooks/useContinuitySync", () => ({
+  useContinuitySync: () => ({ triggerExport }),
+}));
 
 vi.mock("@/context/DataProviderContext", () => ({
   useDataProvider: () => provider,
@@ -119,6 +124,7 @@ describe("Change history", () => {
       expect.objectContaining({ description: "Undone: 1. Skipped: 0." }),
     );
     expect(await screen.findByText("Undone")).toBeInTheDocument();
+    expect(triggerExport).toHaveBeenCalled();
   });
 
   it("undoes the whole run", async () => {
@@ -135,6 +141,31 @@ describe("Change history", () => {
         "Uncategorized",
       ),
     );
+  });
+
+  it("points a tidy-up import, with nothing removed, to safety copies", async () => {
+    const run = await provider.saveChangeRun({
+      ledger_id: "l1",
+      action: "csv_import",
+      outcome: "changed",
+      rows: [
+        {
+          transaction_id: "x",
+          kind: "added",
+          date: "2026-01-15",
+          vendor: "Alpha",
+          account: "Checking",
+          amount: -1,
+          currency: "EUR",
+        },
+      ],
+      removed_count: 0,
+      undoable: false,
+    });
+    open(`/change-history?run=${run.id}`);
+    expect(
+      await screen.findByRole("link", { name: "Open safety copies" }),
+    ).toBeInTheDocument();
   });
 
   it("points to safety copies when a run cannot be undone", async () => {

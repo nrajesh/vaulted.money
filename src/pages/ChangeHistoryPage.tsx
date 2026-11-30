@@ -11,6 +11,7 @@ import { ChangeRowList } from "@/components/history/ChangeRowList";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
+import { useContinuitySync } from "@/hooks/useContinuitySync";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import { undoRun } from "@/utils/changeHistory";
 import type { ChangeRun } from "@/types/changeHistory";
@@ -26,6 +27,7 @@ const ChangeHistoryPage = () => {
   const { activeLedger } = useLedger();
   const { invalidateAllData } = useTransactions();
   const { toast } = useToast();
+  const { triggerExport } = useContinuitySync();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
 
@@ -108,6 +110,7 @@ const ChangeHistoryPage = () => {
     );
     await queryClient.invalidateQueries({ queryKey });
     await invalidateAllData();
+    if (undone > 0) triggerExport();
     toast({
       description: t("changeHistory.undoResult", {
         undone,
@@ -185,19 +188,22 @@ const ChangeHistoryPage = () => {
                   })}
                 </p>
               )}
-              {!selected.undoable && selected.removed_count > 0 && (
-                <p className="text-sm">
-                  {t("changeHistory.useSafetyCopy", {
-                    defaultValue:
-                      "This can't be undone here. Use the safety copy made before it.",
-                  })}{" "}
-                  <Link className="underline" to="/backup">
-                    {t("changeHistory.openSafetyCopies", {
-                      defaultValue: "Open safety copies",
-                    })}
-                  </Link>
-                </p>
-              )}
+              {!selected.undoable &&
+                (selected.removed_count > 0 ||
+                  (selected.action === "csv_import" &&
+                    selected.rows.length > 0)) && (
+                  <p className="text-sm">
+                    {t("changeHistory.useSafetyCopy", {
+                      defaultValue:
+                        "This can't be undone here. Use the safety copy made before it.",
+                    })}{" "}
+                    <Link className="underline" to="/backup">
+                      {t("changeHistory.openSafetyCopies", {
+                        defaultValue: "Open safety copies",
+                      })}
+                    </Link>
+                  </p>
+                )}
             </div>
             {canUndo && (
               <Button variant="outline" onClick={() => setPendingUndo("all")}>

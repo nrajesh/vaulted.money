@@ -56,6 +56,15 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - Report records skipped because their ledger is not in the file.
 - Show progress during a backup import and block a second run.
 
+## Change history follow-ups (review of the change history)
+
+- A categorize write that fails partway also saves a second, empty "Failed" run.
+- Undo: show an error if it fails, disable the buttons while it runs, and write large runs in bulk.
+- Link "Open safety copies" to the copy made before the run (`safety_backup_id` is never filled in).
+- Record linked transfers under the pairs' ledger if the ledger changed while the review window was open.
+- Stop Retry from starting a second Categorize Missing while one runs.
+- Move the `SafetyCompareDialog` import in `SafetyBackups.tsx` up with the others.
+
 ## Later
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)

@@ -706,7 +706,22 @@ const Transactions = () => {
             if (!attempt) return write();
             ({ runId } = await recordChanges(
               dataProvider,
-              { ...attempt, sources, unanswered },
+              {
+                ...attempt,
+                sources,
+                unanswered,
+                kinds: ["changed"],
+                // Editing one leg of a transfer also updates the other.
+                ids: allTransactions
+                  .filter((row) =>
+                    updates.some(
+                      (u) =>
+                        u.id === row.id ||
+                        (!!u.transfer_id && u.transfer_id === row.transfer_id),
+                    ),
+                  )
+                  .map((row) => row.id),
+              },
               write,
             ));
           },

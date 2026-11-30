@@ -23,6 +23,8 @@ export interface ChangeRow {
   currency: string;
   before?: ChangeValues;
   after?: ChangeValues;
+  /** Kept for added rows, so undo can tell they were edited since. */
+  remarks?: string;
   /** The full record, kept for removed rows so undo can put it back. */
   removed?: Transaction;
   source?: "history" | "ai";

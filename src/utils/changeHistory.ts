@@ -22,6 +22,13 @@ export interface ChangeMeta {
   /** For imports that replace or tidy up: too many removals to keep. */
   countRemovalsOnly?: boolean;
   safetyBackupId?: string;
+  /*
+   * What the action can touch. The ledger is compared before and after, so
+   * without these a delete, sync or script running at the same time would be
+   * recorded as part of this run, and undoing the run would reverse it.
+   */
+  ids?: string[];
+  kinds?: ChangeRow["kind"][];
 }
 
 const valuesOf = (t: Transaction): ChangeValues => ({
@@ -59,7 +66,11 @@ const diff = (
     const was = earlier.get(now.id);
     earlier.delete(now.id);
     if (!was) {
-      rows.push({ ...toChangeRow(now, "added"), after: valuesOf(now) });
+      rows.push({
+        ...toChangeRow(now, "added"),
+        after: valuesOf(now),
+        remarks: now.remarks ?? "",
+      });
     } else if (!sameValues(valuesOf(was), valuesOf(now))) {
       rows.push({
         ...toChangeRow(now, "changed"),
@@ -72,7 +83,18 @@ const diff = (
   for (const gone of earlier.values()) {
     rows.push({ ...toChangeRow(gone, "removed"), removed: gone });
   }
-  return rows;
+  const ids = meta.ids && new Set(meta.ids);
+  return rows.filter((row) => {
+    if (ids && !ids.has(row.transaction_id)) return false;
+    if (meta.kinds && !meta.kinds.includes(row.kind)) return false;
+    // An import only adds, replaces and links; any other difference in an
+    // existing row was made by someone else.
+    if (meta.action !== "csv_import") return true;
+    if (row.kind === "removed") return !!meta.countRemovalsOnly;
+    return (
+      row.kind === "added" || row.before?.transfer_id !== row.after?.transfer_id
+    );
+  });
 };
 
 const message = (error: unknown) =>
@@ -154,6 +176,7 @@ const unchangedSince = (row: ChangeRow, now: Transaction) =>
   now.vendor === row.vendor &&
   now.account === row.account &&
   now.amount === row.amount &&
+  (row.remarks === undefined || (now.remarks ?? "") === row.remarks) &&
   !!row.after &&
   sameValues(valuesOf(now), row.after);
 
@@ -172,10 +195,13 @@ export async function undoRun(
   const open = run.rows.filter((row) => !row.undone);
   const asked = new Set(transactionIds ?? open.map((r) => r.transaction_id));
   // The two legs of a transfer are undone together.
-  const linkOf = (row: ChangeRow) =>
-    row.kind === "changed" && row.after?.transfer_id !== row.before?.transfer_id
+  const linkOf = (row: ChangeRow) => {
+    if (row.kind === "added") return row.after?.transfer_id;
+    if (row.kind === "removed") return row.removed?.transfer_id;
+    return row.after?.transfer_id !== row.before?.transfer_id
       ? row.after?.transfer_id
       : null;
+  };
   const links = new Set(
     open.filter((r) => asked.has(r.transaction_id)).map(linkOf),
   );
@@ -199,15 +225,24 @@ export async function undoRun(
     }
     return !!now && unchangedSince(row, now);
   };
+  const undoing = new Set(rows.map((r) => r.transaction_id));
+  // Deleting one added leg must not leave its partner pointing at nothing.
+  const hasPartnerElsewhere = (row: ChangeRow) =>
+    row.kind === "added" &&
+    !!linkOf(row) &&
+    [...current.values()].some(
+      (t) => t.transfer_id === linkOf(row) && !undoing.has(t.id),
+    );
+  const blocked = (row: ChangeRow) => !canUndo(row) || hasPartnerElsewhere(row);
   const brokenLinks = new Set(
-    rows.filter((r) => linkOf(r) && !canUndo(r)).map(linkOf),
+    rows.filter((r) => linkOf(r) && blocked(r)).map(linkOf),
   );
 
   const done = new Set<string>();
   const deletions: string[] = [];
   for (const row of rows) {
     const link = linkOf(row);
-    if (!canUndo(row) || (link && brokenLinks.has(link))) continue;
+    if (blocked(row) || (link && brokenLinks.has(link))) continue;
     if (row.kind === "added") {
       deletions.push(row.transaction_id);
     } else if (row.kind === "removed") {

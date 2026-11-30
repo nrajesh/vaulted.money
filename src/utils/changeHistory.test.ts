@@ -170,3 +170,87 @@ describe("undoRun", () => {
     expect(await get(added)).toBeUndefined();
   });
 });
+
+describe("what a run counts as its own", () => {
+  it("ignores writes by others while it runs", async () => {
+    const mine = await add();
+    const other = await add();
+    const { runId } = await recordChanges(
+      dp,
+      { ...meta, ids: [mine.id], kinds: ["changed"] },
+      async () => {
+        await categorize(mine);
+        await dp.deleteTransaction(other.id);
+        await add({ vendor: "Synced in" });
+      },
+    );
+    const run = (await dp.getChangeRun(runId!))!;
+    expect(run.rows.map((r) => r.transaction_id)).toEqual([mine.id]);
+    expect(run.removed_count).toBe(0);
+  });
+
+  it("counts only transfer-link changes to existing rows of an import", async () => {
+    const edited = await add();
+    const { runId } = await recordChanges(
+      dp,
+      { ...meta, action: "csv_import" },
+      async () => {
+        await categorize(edited);
+        await add({ vendor: "Imported" });
+      },
+    );
+    const run = (await dp.getChangeRun(runId!))!;
+    expect(run.rows.map((r) => r.kind)).toEqual(["added"]);
+  });
+});
+
+describe("undoing transfers", () => {
+  const leg = (amount: number, account: string) =>
+    add({ amount, account, transfer_id: "split-1", category: "Transfer" });
+  const run = async (action: () => Promise<unknown>) =>
+    (await recordChanges(dp, meta, action)).runId!;
+
+  it("removes both imported legs even when one is asked for", async () => {
+    let first = "";
+    const id = await run(async () => {
+      first = (await leg(-5, "Checking")).id;
+      await leg(5, "Savings");
+    });
+    expect(await undoRun(dp, id, [first])).toEqual({ undone: 2, skipped: 0 });
+    expect(await dp.getTransactions(LEDGER)).toEqual([]);
+  });
+
+  it("restores both deleted legs even when one is asked for", async () => {
+    const a = await leg(-5, "Checking");
+    const b = await leg(5, "Savings");
+    const id = await run(() => dp.deleteMultipleTransactions([a.id, b.id]));
+    expect(await undoRun(dp, id, [a.id])).toEqual({ undone: 2, skipped: 0 });
+    expect(await dp.getTransactions(LEDGER)).toHaveLength(2);
+  });
+
+  it("keeps an added leg whose partner is outside the run", async () => {
+    const old = await add({ amount: 5, account: "Savings" });
+    let added = "";
+    const id = (
+      await recordChanges(
+        dp,
+        { ...meta, ids: undefined, kinds: ["added"] },
+        async () => {
+          added = (await add({ amount: -5 })).id;
+          await dp.linkTransactionsAsTransfer(added, old.id);
+        },
+      )
+    ).runId!;
+    expect(await undoRun(dp, id)).toEqual({ undone: 0, skipped: 1 });
+    expect(await get(added)).toBeDefined();
+  });
+
+  it("keeps an imported row whose notes were edited since", async () => {
+    let added = "";
+    const id = await run(async () => {
+      added = (await add()).id;
+    });
+    await dp.updateTransaction({ ...(await get(added))!, remarks: "mine" });
+    expect(await undoRun(dp, id)).toEqual({ undone: 0, skipped: 1 });
+  });
+});

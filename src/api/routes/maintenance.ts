@@ -88,7 +88,12 @@ async function detectTransfers(ctx: RouteContext) {
   if (!dry_run && pairs.length > 0) {
     await recordChanges(
       dp,
-      { ledgerId: ctx.params.ledgerId, action: "link_transfers" },
+      {
+        ledgerId: ctx.params.ledgerId,
+        action: "link_transfers",
+        kinds: ["changed"],
+        ids: pairs.flat().map((t) => t.id),
+      },
       async () => {
         for (const [a, b] of pairs) {
           await dp.linkTransactionsAsTransfer(a.id, b.id);
@@ -120,7 +125,12 @@ async function cleanupDuplicateTransactions(ctx: RouteContext) {
     requireConfirmation(confirm_delete);
     await recordChanges(
       dp,
-      { ledgerId: ctx.params.ledgerId, action: "cleanup_duplicates" },
+      {
+        ledgerId: ctx.params.ledgerId,
+        action: "cleanup_duplicates",
+        kinds: ["removed"],
+        ids,
+      },
       () => dp.deleteMultipleTransactions(ids),
     );
   }
@@ -248,6 +258,8 @@ async function categorizeMissing(ctx: RouteContext) {
         changes.map((c) => [c.transaction_id, c.source]),
       ),
       unanswered: use_ai ? unknown.filter((v) => !mapping[v]) : undefined,
+      kinds: ["changed" as const],
+      ids: updated.map((t) => t.id),
     };
     const apply = async () => {
       for (const t of updated) {

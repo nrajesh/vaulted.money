@@ -792,7 +792,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           };
           // Recorded now, not on the click: an undone delete never happened.
           if (options?.record) {
-            await recordChanges(dataProvider, options.record, remove);
+            await recordChanges(
+              dataProvider,
+              { ...options.record, ids: finalIds, kinds: ["removed"] },
+              remove,
+            );
           } else {
             await remove();
           }
@@ -1330,7 +1334,12 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       if (pairs.length === 0) return { count: 0, runId: null };
       const { runId } = await recordChanges(
         dataProvider,
-        { ledgerId, action: "link_transfers" },
+        {
+          ledgerId,
+          action: "link_transfers",
+          kinds: ["changed"],
+          ids: pairs.flat().map((t) => t.id),
+        },
         async () => {
           for (const [t1, t2] of pairs) {
             await dataProvider.linkTransactionsAsTransfer(t1.id, t2.id);
