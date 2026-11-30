@@ -11,6 +11,7 @@ import {
   type CSVRow,
 } from "@/utils/csvUtils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges } from "@/utils/changeHistory";
 import { findTransferPairs } from "@/utils/transactionMaintenance";
 import { toCsv } from "../csv";
 import { badRequest, fileResponse, json, parse } from "../http";
@@ -172,9 +173,18 @@ async function importTransactions(ctx: RouteContext) {
     );
   }
 
-  return importWithSafetyCopy(ctx, false, "transactions", () =>
-    writeTransactionImport(ctx, ledger, input, rows),
-  );
+  return importWithSafetyCopy(ctx, false, "transactions", async () => {
+    const { result } = await recordChanges(
+      ctx.services.dataProvider,
+      {
+        ledgerId: ledger.id,
+        action: "csv_import",
+        countRemovalsOnly: replace || input.remove_unused,
+      },
+      () => writeTransactionImport(ctx, ledger, input, rows),
+    );
+    return result;
+  });
 }
 
 /** The writes of a (non dry run) transaction import, after validation. */

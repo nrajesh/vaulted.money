@@ -6,6 +6,7 @@ import { backupRoutes } from "./backups";
 import { budgetRoutes } from "./budgets";
 import { categoryRoutes } from "./categories";
 import { csvRoutes } from "./csvTransfer";
+import { historyRoutes } from "./history";
 import { currencyRoutes } from "./currencies";
 import { insightsReportRoutes } from "./insightsReports";
 import { languageRoutes } from "./languages";
@@ -26,6 +27,7 @@ const resourceRoutes: RouteDef[] = [
   ...searchRoutes,
   ...maintenanceRoutes,
   ...csvRoutes,
+  ...historyRoutes,
   ...scheduledTransactionRoutes,
   ...budgetRoutes,
   ...currencyRoutes,

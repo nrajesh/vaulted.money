@@ -241,6 +241,15 @@ How each behaves:
 - **Merging** keeps the target and moves past transactions onto it. The merged-away names' recurring transactions and budgets are deleted, not moved: with duplicates there is no telling which schedule or budget you still want. Re-create any you need on the target.
 - **Unused** is stricter than the app: a vendor or category counts as unused only if no transaction, recurring transaction or budget refers to it, so cleanup never silently deletes schedules or budgets. `Others` and `Transfer` are never listed. `ids` may only name currently-unused entries.
 
+### Change history
+
+What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
+
+| Endpoint                            | Result                                                                                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /ledgers/{id}/history`         | Newest first: `{items: [{id, action, outcome, created_at, transaction_count, removed_count, undoable, provider?, unanswered?, error?}]}`                 |
+| `GET /ledgers/{id}/history/{runId}` | The same plus `rows`: each transaction with `kind` (`changed`, `added`, `removed`), `before`, `after` and, for categorize, `source` (`history` or `ai`). |
+
 ### CSV import and export
 
 Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files move freely between the app and the API.

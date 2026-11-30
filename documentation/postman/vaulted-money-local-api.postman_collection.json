@@ -13103,6 +13103,81 @@
           ]
         },
         {
+          "name": "List change history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Lists the bulk changes\", () => {",
+                  "    const items = pm.response.json().items;",
+                  "    pm.expect(items.map((run) => run.action)).to.include(\"categorize\");",
+                  "    pm.expect(items[0]).to.not.have.property(\"rows\");",
+                  "    pm.collectionVariables.set(\"historyRunId\", items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "history"
+              ]
+            },
+            "description": "What bulk actions changed, newest first. Mirrors Transactions > Actions > Change history."
+          },
+          "response": []
+        },
+        {
+          "name": "Get change history run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Lists the transactions of the run\", () => {",
+                  "    const run = pm.response.json();",
+                  "    pm.expect(run.rows.length).to.equal(run.transaction_count);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/history/{{historyRunId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "history",
+                "{{historyRunId}}"
+              ]
+            },
+            "description": "One run with each transaction before and after. Undo is only in the app."
+          },
+          "response": []
+        },
+        {
           "name": "Reconcile: read current balance",
           "event": [
             {

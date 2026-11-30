@@ -2767,3 +2767,101 @@ describe("import options", () => {
     expect(unconfirmed.status).toBe(400);
   });
 });
+
+describe("change history", () => {
+  beforeEach(clearAll);
+
+  interface Run {
+    id: string;
+    action: string;
+    outcome: string;
+    rows?: unknown[];
+    transaction_count: number;
+  }
+  const history = async (ledgerId: string) =>
+    (await ok<{ items: Run[] }>(call("GET", `/ledgers/${ledgerId}/history`)))
+      .items;
+
+  const add = (ledgerId: string, body: Record<string, unknown>) =>
+    ok(
+      call("POST", `/ledgers/${ledgerId}/transactions`, {
+        date: "2020-04-06",
+        account: "Bank",
+        vendor: "Shop",
+        category: "Uncategorized",
+        amount: -7,
+        ...body,
+      }),
+      201,
+    );
+
+  it("records bulk changes, and nothing on a dry run", async () => {
+    const ledger = await createLedger();
+    await add(ledger.id, { vendor: "Starbucks", category: "Coffee" });
+    await add(ledger.id, { vendor: "Starbucks" });
+    await add(ledger.id, { amount: -5 });
+    await add(ledger.id, { amount: 5, account: "Savings" });
+    const base = `/ledgers/${ledger.id}/transactions`;
+
+    await ok(call("POST", `${base}/categorize-missing`, { dry_run: true }));
+    await ok(call("POST", `${base}/detect-transfers`, { dry_run: true }));
+    expect(await history(ledger.id)).toEqual([]);
+
+    await ok(call("POST", `${base}/categorize-missing`, {}));
+    await ok(call("POST", `${base}/detect-transfers`, {}));
+    for (let copy = 0; copy < 2; copy++) {
+      await dataProvider.addTransaction({
+        user_id: ledger.id,
+        date: "2020-05-01",
+        amount: -9,
+        currency: "USD",
+        account: "Bank",
+        vendor: "Twice",
+        category: "Food",
+        recurrence_id: "r1",
+      });
+    }
+    await ok(
+      call("POST", `${base}/cleanup-duplicates`, { confirm_delete: true }),
+    );
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, {
+        csv: "Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;Frequency;End Date\n01/04/2020;Bank;New;Food;;-3;;USD;;\n",
+      }),
+      201,
+    );
+
+    const items = await history(ledger.id);
+    expect(items.map((run) => run.action)).toEqual([
+      "csv_import",
+      "cleanup_duplicates",
+      "link_transfers",
+      "categorize",
+    ]);
+    expect(items.every((run) => run.outcome === "changed")).toBe(true);
+    expect(items[0].transaction_count).toBeGreaterThan(0);
+    expect(items[0]).not.toHaveProperty("rows");
+
+    const run = await ok<Run>(
+      call("GET", `/ledgers/${ledger.id}/history/${items[3].id}`),
+    );
+    expect(run.rows).toHaveLength(1);
+  });
+
+  it("answers 404 for an unknown ledger or another ledger's run", async () => {
+    const ledger = await createLedger();
+    const other = await createLedger();
+    const run = await dataProvider.saveChangeRun({
+      ledger_id: ledger.id,
+      action: "categorize",
+      outcome: "changed",
+      rows: [],
+      removed_count: 0,
+      undoable: false,
+    });
+    expect((await call("GET", "/ledgers/nope/history")).status).toBe(404);
+    expect(
+      (await call("GET", `/ledgers/${other.id}/history/${run.id}`)).status,
+    ).toBe(404);
+  });
+});
