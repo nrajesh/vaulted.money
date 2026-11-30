@@ -193,7 +193,8 @@ async function createStage({
     const metrics = await ctx.newCDPSession(desktopPage);
     await metrics.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: false });
   } else {
-    browser = await chromium.launch();
+    // CHROME picks an installed Chromium, as the screenshot tool does.
+    browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
     ctx = await browser.newContext({
       viewport: { width, height },
       // Frames are captured at twice the pixels (see the screencast below) so the

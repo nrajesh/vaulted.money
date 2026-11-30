@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import CSVMappingDialog from "./CSVMappingDialog";
@@ -59,5 +59,44 @@ describe("CSVMappingDialog import choices", () => {
     renderDialog({ destination: destination("a") });
     await user.click(mode()!);
     expect(mode()).toBeChecked();
+  });
+});
+
+describe("CSVMappingDialog amount sign", () => {
+  // jsdom lacks what the Radix dropdown calls when it opens.
+  beforeAll(() => {
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.scrollIntoView ??= () => {};
+  });
+
+  const signList = () =>
+    screen.getByRole("combobox", { name: "Amount Sign Convention" });
+
+  it("starts on Negative for a file with negative amounts, but can be changed", async () => {
+    const user = userEvent.setup();
+    const file = new File(["Date,Amount\n2026-01-01,-1"], "t.csv");
+    const view = renderDialog({ file });
+    await waitFor(() => expect(signList()).toHaveTextContent("Negative is"));
+    expect(signList()).toBeEnabled();
+    expect(screen.queryByText(/enforced|entered as/i)).toBeNull();
+
+    await user.click(signList());
+    await user.click(
+      screen.getByRole("option", { name: "Positive is Expense (100)" }),
+    );
+
+    // Re-reading the file (a parent re-render hands over new props) must not
+    // undo the person's choice.
+    view.rerender(
+      <CSVMappingDialog
+        isOpen
+        onClose={vi.fn()}
+        file={file}
+        requiredHeaders={["Date", "Amount"]}
+        onConfirm={vi.fn()}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(signList()).toHaveTextContent("Positive is Expense (100)");
   });
 });

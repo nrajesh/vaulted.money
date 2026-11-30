@@ -67,9 +67,22 @@ Names match singular and plural ("grocery" finds Groceries) and tolerate small t
 
 The Accounts list has its own search with the same reading: `negative`, `savings`, `over 1000`, `between 100 and 500`, or part of a name.
 
+## Renaming A Ledger And Importing A Backup
+
+On the ledger screen, the pencil on a ledger renames it.
+
+Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset Current Data** only if the file should replace everything.
+
 ## CSV Import
 
 Use CSV import when you already have bank history. The app lets you map CSV columns to fields like date, amount, account, payee, category, and notes.
+
+Before mapping, choose:
+
+- **Into**: an existing ledger or a new one (asked on the ledger screen).
+- **Add** or **Replace transactions**. Replace swaps the transactions only; scheduled payments and budgets stay.
+- **Remove unused payees & categories** (off by default): tidies up after the import. Scheduled payments that use a removed item are ended.
+- **Amount Sign Convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 

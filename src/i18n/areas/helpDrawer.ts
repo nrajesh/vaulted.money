@@ -49,7 +49,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "Copy question: {{question}}",
         copied: "Question copied",
         copyFailed: "Couldn't copy. Select the text instead.",
-        setUp: "Set up the AI assistant",
+        setUp: "Set up AI & agents",
         privacyNote:
           "What an AI app reads is sent to the company that makes it. Nothing is sent until you switch it on.",
         q1: "What did I spend on eating out last month?",
@@ -120,7 +120,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Bring in your bank history",
-          body: "Actions, then Import CSV, reads a file exported from your bank.",
+          body: "Actions, then Import CSV, reads a bank file. Add its rows or replace your transactions.",
         },
         accounts: {
           title: "Where your money lives",
@@ -188,7 +188,7 @@ export const helpDrawer: AreaTranslations = {
         },
         ledgers: {
           title: "One ledger per set of books",
-          body: "Keep Home, Business or Travel apart. Each ledger has its own accounts and budgets.",
+          body: "Keep Home, Business or Travel apart. The pencil renames one; importing a backup adds to them.",
         },
         privacy: {
           title: "Your data stays here",
@@ -240,7 +240,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "Copiar pregunta: {{question}}",
         copied: "Pregunta copiada",
         copyFailed: "No se pudo copiar. Selecciona el texto.",
-        setUp: "Configurar el asistente de IA",
+        setUp: "Configurar IA y agentes",
         privacyNote:
           "Lo que lee una app de IA se envía a la empresa que la crea. No se envía nada hasta que lo actives.",
         q1: "¿Cuánto gasté en restaurantes el mes pasado?",
@@ -311,7 +311,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Trae tu historial bancario",
-          body: "Acciones y luego Importar CSV lee un archivo exportado de tu banco.",
+          body: "Acciones y luego Importar CSV lee un archivo del banco. Añade sus filas o reemplaza tus transacciones.",
         },
         accounts: {
           title: "Dónde está tu dinero",
@@ -379,7 +379,7 @@ export const helpDrawer: AreaTranslations = {
         },
         ledgers: {
           title: "Un libro por cada conjunto de cuentas",
-          body: "Separa Casa, Negocio o Viajes. Cada libro tiene sus propias cuentas y presupuestos.",
+          body: "Separa Casa, Negocio o Viajes. El lápiz cambia el nombre; importar una copia añade libros.",
         },
         privacy: {
           title: "Tus datos se quedan aquí",
@@ -430,7 +430,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "复制问题：{{question}}",
         copied: "问题已复制",
         copyFailed: "无法复制，请手动选择文本。",
-        setUp: "设置 AI 助手",
+        setUp: "设置 AI 与智能体",
         privacyNote:
           "AI 应用读取的内容会发送给其开发公司。在你开启之前不会发送任何内容。",
         q1: "我上个月外出就餐花了多少钱？",
@@ -501,7 +501,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "导入银行记录",
-          body: "“操作”中的“导入 CSV”可读取从银行导出的文件。",
+          body: "“操作”中的“导入 CSV”可读取银行文件。可追加记录或替换现有交易。",
         },
         accounts: {
           title: "钱存放在哪里",
@@ -569,7 +569,7 @@ export const helpDrawer: AreaTranslations = {
         },
         ledgers: {
           title: "每套账目一个账本",
-          body: "把家庭、业务或旅行分开。每个账本都有自己的账户和预算。",
+          body: "把家庭、业务或旅行分开。点铅笔可重命名；导入备份会新增账本。",
         },
         privacy: {
           title: "你的数据留在这里",
@@ -621,7 +621,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "Vraag kopiëren: {{question}}",
         copied: "Vraag gekopieerd",
         copyFailed: "Kopiëren mislukt. Selecteer de tekst.",
-        setUp: "AI-assistent instellen",
+        setUp: "AI en agents instellen",
         privacyNote:
           "Wat een AI-app leest, gaat naar het bedrijf dat hem maakt. Er wordt niets verstuurd tot je het aanzet.",
         q1: "Hoeveel gaf ik vorige maand uit aan uit eten?",
@@ -692,7 +692,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Haal je bankgeschiedenis binnen",
-          body: "Acties, dan CSV importeren, leest een bestand van je bank.",
+          body: "Acties, dan CSV importeren, leest een bankbestand. Voeg de regels toe of vervang je transacties.",
         },
         accounts: {
           title: "Waar je geld staat",
@@ -760,7 +760,7 @@ export const helpDrawer: AreaTranslations = {
         },
         ledgers: {
           title: "Eén grootboek per boekhouding",
-          body: "Houd Thuis, Zaak of Reizen gescheiden. Elk grootboek heeft eigen rekeningen en budgetten.",
+          body: "Houd Thuis, Zaak of Reizen gescheiden. Het potlood hernoemt; een back-up importeren voegt toe.",
         },
         privacy: {
           title: "Je gegevens blijven hier",
@@ -812,7 +812,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "கேள்வியை நகலெடு: {{question}}",
         copied: "கேள்வி நகலெடுக்கப்பட்டது",
         copyFailed: "நகலெடுக்க முடியவில்லை. உரையைத் தேர்ந்தெடுக்கவும்.",
-        setUp: "AI உதவியாளரை அமைக்கவும்",
+        setUp: "AI மற்றும் முகவர்களை அமைக்கவும்",
         privacyNote:
           "AI பயன்பாடு படிப்பது அதை உருவாக்கிய நிறுவனத்துக்குச் செல்லும். நீங்கள் இயக்கும் வரை எதுவும் அனுப்பப்படாது.",
         q1: "கடந்த மாதம் வெளியே சாப்பிட எவ்வளவு செலவழித்தேன்?",
@@ -883,7 +883,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "உங்கள் வங்கி வரலாற்றைக் கொண்டுவாருங்கள்",
-          body: "செயல்கள், பின் CSV இறக்குமதி, வங்கியிலிருந்து எடுத்த கோப்பைப் படிக்கும்.",
+          body: "செயல்கள், பின் CSV இறக்குமதி, வங்கிக் கோப்பைப் படிக்கும். வரிசைகளைச் சேர்க்கலாம் அல்லது பரிவர்த்தனைகளை மாற்றலாம்.",
         },
         accounts: {
           title: "உங்கள் பணம் இருக்கும் இடம்",
@@ -951,7 +951,7 @@ export const helpDrawer: AreaTranslations = {
         },
         ledgers: {
           title: "ஒவ்வொரு கணக்குப் புத்தகத்துக்கும் ஒரு பேரேடு",
-          body: "வீடு, தொழில், பயணம் ஆகியவற்றைத் தனியாக வையுங்கள். ஒவ்வொரு பேரேட்டுக்கும் தனிக் கணக்குகளும் பட்ஜெட்டுகளும் உண்டு.",
+          body: "வீடு, தொழில், பயணம் ஆகியவற்றைத் தனியாக வையுங்கள். பென்சில் பெயரை மாற்றும்; காப்புப்பிரதி இறக்குமதி பேரேடுகளைச் சேர்க்கும்.",
         },
         privacy: {
           title: "உங்கள் தரவு இங்கேயே இருக்கும்",

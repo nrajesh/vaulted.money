@@ -99,7 +99,7 @@ export const HELP_CARDS = {
   importBank: {
     guide: "csv",
     title: "Bring in your bank history",
-    body: "Actions, then Import CSV, reads a file exported from your bank.",
+    body: "Actions, then Import CSV, reads a bank file. Add its rows or replace your transactions.",
   },
   accounts: {
     guide: "core",
@@ -184,7 +184,7 @@ export const HELP_CARDS = {
   ledgers: {
     guide: "core",
     title: "One ledger per set of books",
-    body: "Keep Home, Business or Travel apart. Each ledger has its own accounts and budgets.",
+    body: "Keep Home, Business or Travel apart. The pencil renames one; importing a backup adds to them.",
   },
   privacy: {
     guide: "privacy",

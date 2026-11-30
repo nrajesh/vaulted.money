@@ -169,7 +169,7 @@
    "do": "click",
    "target": {
     "role": "option",
-    "name": "[Ss]earch",
+    "name": "“apples”",
     "in": "phone"
    }
   },

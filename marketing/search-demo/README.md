@@ -131,7 +131,9 @@ python3 lib/compose.py --dir out --speed 1.5 --out final/vaulted-money-search.mp
 
 Needs Node 22, ffmpeg (libx264, aac), and Chromium through Playwright
 (`PLAYWRIGHT_MODULE=/path/to/playwright` if it is not resolvable). Everything
-under `out/` is generated and git-ignored. `BASE_URL` points at another server.
+under `out/` is generated and git-ignored. `BASE_URL` points at another server
+(start it with `pnpm dev`, so the app knows its version; desktop sync needs it).
+`CHROME` points at an installed Chromium-based browser.
 
 ## How it fits together
 
