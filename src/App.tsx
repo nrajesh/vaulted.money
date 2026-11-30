@@ -149,9 +149,7 @@ function App() {
                               />
                               <Route
                                 path="/connect-agent"
-                                element={
-                                  <AiHubPage focus="agents" only="agents" />
-                                }
+                                element={<AiHubPage focus="agents" />}
                               />
                               <Route
                                 path="/language"
@@ -168,7 +166,7 @@ function App() {
                               />
                               <Route
                                 path="/ai-providers"
-                                element={<AiHubPage only="inApp" />}
+                                element={<AiHubPage />}
                               />
                               {!Capacitor.isNativePlatform() && (
                                 <Route

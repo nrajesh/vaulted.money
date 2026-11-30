@@ -33,7 +33,6 @@ describe("navConfig", () => {
         "/calendar",
         "/currencies",
         "/ai-providers",
-        "/connect-agent",
         "/reports/essential",
         "/reports/advanced",
       ]),
@@ -63,13 +62,14 @@ describe("navConfig", () => {
   });
 
   it("hides desktop-only and store-restricted items", () => {
-    const connect = findNavItem("connectApps")!;
+    const ai = findNavItem("aiAssistant")!;
     const donate = findNavItem("donate")!;
     const phone = { isNative: true, hasDesktopBridge: false };
     const desktop = { isNative: false, hasDesktopBridge: true };
-    expect(isNavItemVisible(connect, phone)).toBe(false);
+    // One AI entry for everyone; it also marks the old agent address.
+    expect(isNavItemVisible(ai, phone)).toBe(true);
+    expect(isNavItemActive(ai, "/connect-agent")).toBe(true);
     expect(isNavItemVisible(donate, phone)).toBe(false);
-    expect(isNavItemVisible(connect, desktop)).toBe(true);
     expect(isNavItemVisible(donate, desktop)).toBe(true);
   });
 });

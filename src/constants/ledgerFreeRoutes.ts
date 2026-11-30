@@ -17,7 +17,7 @@ export const ledgerFreeNav: {
   {
     to: "/ai-providers",
     labelKey: "nav.items.aiAssistant",
-    defaultLabel: "AI assistant",
+    defaultLabel: "AI & agents",
     alsoActive: ["/connect-agent"],
   },
   {

@@ -66,7 +66,7 @@ describe("AiHubPage", () => {
   it("locks the agent part outside the desktop app instead of offering a bar to open", () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { level: 1, name: "AI assistant" }),
+      screen.getByRole("heading", { level: 1, name: "AI & agents" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -227,31 +227,18 @@ describe("AiHubPage", () => {
     }
   });
 
-  it("shows one half per menu item", async () => {
-    const view = render(
+  it("shows both parts when arriving at the agent address", async () => {
+    render(
       <MemoryRouter>
-        <AiHubPage only="inApp" />
+        <AiHubPage focus="agents" />
       </MemoryRouter>,
     );
     expect(await screen.findByText("AI inside the app")).toBeInTheDocument();
     expect(
-      screen.queryByText("Chat with your money using an external AI agent"),
-    ).not.toBeInTheDocument();
-    view.unmount();
-
-    render(
-      <MemoryRouter>
-        <AiHubPage only="agents" />
-      </MemoryRouter>,
-    );
-    expect(
-      await screen.findByText(
-        "Chat with your money using an external AI agent",
-      ),
+      screen.getByText("Chat with your money using an external AI agent"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("AI inside the app")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Connect other AI apps" }),
+      screen.getByRole("heading", { level: 1, name: "AI & agents" }),
     ).toBeInTheDocument();
   });
 

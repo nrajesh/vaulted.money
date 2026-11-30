@@ -173,7 +173,7 @@ No login or sample files are needed.
 - Calendar: tap a day to see money in, money out and scheduled payments.
 - Accounts and Reports: from the menu.
 - Backup: Menu > Backup to export or restore a file.
-- AI (optional, off by default): Menu > AI assistant > "Turn on AI" > "Add AI Provider" with your own API key. Before anything is sent, the app asks for permission and lists what is sent (payee and category names only).
+- AI (optional, off by default): Menu > AI & agents > "Turn on AI" > "Add AI Provider" with your own API key. Before anything is sent, the app asks for permission and lists what is sent (payee and category names only).
 People can also add transactions by hand or import a CSV file exported from their bank.
 
 4. EXTERNAL SERVICES
@@ -207,7 +207,7 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 | Apple Watch                              | Leave empty (no Watch app)                                                               |                                                   |
 | Header and Search Results tab: Universal | `store-screenshots/out/appStoreHeader/universal.png` or `universal-swap.png` (5244×2950) | `node marketing/store-screenshots/header.mjs`     |
 
-- **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI assistant, 05 Budgets, then on iPad and the open Duo 06 list and details side by side, and last the Calendar (06 on iPhone, 07 on iPad and Duo).
+- **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad and the open Duo 06 list and details side by side, and last the Calendar (06 on iPhone, 07 on iPad and Duo).
 - **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI Provider form → brand close. A short chapter card covers each cut.
 - **iPhone Duo:** optional. Without it, Apple shows the iPhone images on Duo. Inner and outer images share one slot of 10: upload the open (`duoInner`) set 01–07 first, then the closed (`duoOuter`) 01–03. No Duo preview video or half-open (tabletop) images are needed.
 - **Header and search results:** one universal image covers both: the app icon, name and subtitle in Apple's safe area, with app screens either side that may be cropped. Run `pnpm marketing:screenshots` first (it makes the captures), then `CHROME=… node marketing/store-screenshots/header.mjs`. Apple reviews these images separately; they show on iOS 27 and later.
