@@ -144,6 +144,7 @@ Some actions change a lot of your data at once. Just before one of them, the app
 - an AI change, such as **Categorize Missing**
 - a sync that brings in changes from another device (a sync that changes nothing makes no copy)
 - **Generate Demo Data**
+- **Reset All Data**
 - restoring a backup file or a safety copy
 
 The copies are listed under **Automatic safety copies** on the **Backup** screen, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
@@ -155,7 +156,7 @@ The copies are listed under **Automatic safety copies** on the **Backup** screen
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset All Data** deletes the safety copies too. **Generate Demo Data** keeps them, so you can return to your own data afterwards.
+- **Reset All Data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate Demo Data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
 - If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate Demo Data** replaces everything, so the app asks before going on without a copy.
 

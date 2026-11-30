@@ -280,7 +280,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     const sortedHistory = [...allTransactions].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
-    const cached = getHistoricalMapping(vendorValue, sortedHistory);
+    const cached = getHistoricalMapping(
+      vendorValue,
+      sortedHistory,
+      transactionToEdit?.id as string | undefined,
+    );
 
     if (cached) {
       let updated = false;
@@ -299,8 +303,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
       if (updated) {
         toast({
-          title: "Categorized from History",
-          description: `Automatically mapped to ${cached.categoryName}`,
+          title: t("categorySource.copiedTitle", {
+            defaultValue: "Copied from an earlier transaction",
+          }),
+          description: t("categorySource.copiedBody", {
+            category: cached.categoryName,
+            defaultValue: "Same payee. Category: {{category}}",
+          }),
         });
         return; // Break early so we don't hit the AI
       }

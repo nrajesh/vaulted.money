@@ -80,7 +80,9 @@ interface TransactionsContextType {
     options?: { record?: ChangeMeta },
   ) => void;
   /** Wipes ALL data for the ledger */
-  clearAllTransactions: () => void;
+  clearAllTransactions: (options?: {
+    keepSafetyBackups?: boolean;
+  }) => Promise<void>;
   /** Generates random demo data for testing */
   /**
    * Replaces all data with demo data. Rejects with SafetyBackupFailedError
@@ -895,32 +897,35 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     [transactions, deleteMultipleTransactions],
   );
-  const clearAllTransactions = React.useCallback(async () => {
-    try {
-      setOperationProgress({
-        title: "Resetting Data",
-        description: "Clearing existing data...",
-        stage: "Clearing existing data...",
-        progress: 5,
-        totalStages: 100,
-      });
+  const clearAllTransactions = React.useCallback(
+    async (options?: { keepSafetyBackups?: boolean }) => {
+      try {
+        setOperationProgress({
+          title: "Resetting Data",
+          description: "Clearing existing data...",
+          stage: "Clearing existing data...",
+          progress: 5,
+          totalStages: 100,
+        });
 
-      // Cancel in-flight queries before destructive DB reset to avoid lock contention.
-      await queryClient.cancelQueries();
-      await new Promise((r) => setTimeout(r, 250));
+        // Cancel in-flight queries before destructive DB reset to avoid lock contention.
+        await queryClient.cancelQueries();
+        await new Promise((r) => setTimeout(r, 250));
 
-      await dataProvider.clearAllData();
+        await dataProvider.clearAllData(options);
 
-      setHiddenTransactionIds(new Set());
-      setHiddenScheduledIds(new Set());
-      setHiddenBudgetIds(new Set());
-      setHiddenEntityIds(new Map());
+        setHiddenTransactionIds(new Set());
+        setHiddenScheduledIds(new Set());
+        setHiddenBudgetIds(new Set());
+        setHiddenEntityIds(new Map());
 
-      await invalidateAllData();
-    } finally {
-      setOperationProgress(null);
-    }
-  }, [dataProvider, invalidateAllData, queryClient]);
+        await invalidateAllData();
+      } finally {
+        setOperationProgress(null);
+      }
+    },
+    [dataProvider, invalidateAllData, queryClient],
+  );
 
   const addScheduledTransaction = React.useCallback(
     async (transaction: Omit<ScheduledTransaction, "id" | "created_at">) => {

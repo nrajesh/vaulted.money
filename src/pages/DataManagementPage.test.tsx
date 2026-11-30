@@ -16,6 +16,7 @@ vi.mock("react-router-dom", () => ({
 vi.mock("@/context/DataProviderContext", () => ({
   useDataProvider: () => ({
     clearAllData: mockClearAllData,
+    getLedgers: async () => [],
   }),
 }));
 
@@ -59,6 +60,14 @@ vi.mock("@/components/dialogs/ConfirmationDialog", () => ({
   }) => (
     <button onClick={onConfirm} data-testid={`confirm-${confirmText || title}`}>
       {confirmText || title}
+    </button>
+  ),
+}));
+
+vi.mock("@/components/dialogs/ResetDataDialog", () => ({
+  default: ({ onConfirm }: { onConfirm: (keep: boolean) => void }) => (
+    <button onClick={() => onConfirm(true)} data-testid="confirm-Reset Data">
+      Reset Data
     </button>
   ),
 }));

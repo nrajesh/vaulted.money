@@ -61,6 +61,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import RestoreAfterReset from "@/components/backup/RestoreAfterReset";
 import EraseAllDataDialog from "@/components/dialogs/EraseAllDataDialog";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
@@ -969,6 +970,11 @@ const LedgerEntryPage = () => {
               </ThemedCardContent>
             </ThemedCard>
           </div>
+
+          {ledgers.length === 0 && (
+            // Everything was replaced, so reload to rebuild every context.
+            <RestoreAfterReset onRestored={() => window.location.reload()} />
+          )}
 
           <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/40">
             <div className="mb-3">

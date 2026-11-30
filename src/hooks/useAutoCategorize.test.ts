@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { categorizeVendorsBulk } from "./useAutoCategorize";
+import { categorizeVendorsBulk, historicalMapping } from "./useAutoCategorize";
 import type { AIProvider } from "@/types/dataProvider";
 
 const anthropic: AIProvider = {
@@ -40,5 +40,18 @@ describe("bulk categorize with Anthropic", () => {
       "anthropic-version": "2023-06-01",
       "anthropic-dangerous-direct-browser-access": "true",
     });
+  });
+});
+
+describe("copying a category from the same payee", () => {
+  const row = (id: string, category: string) =>
+    ({ id, vendor: "Alpha", category }) as never;
+
+  it("never copies from the transaction being edited", () => {
+    const rows = [row("editing", "Wrong"), row("older", "Food")];
+    expect(historicalMapping("alpha", rows, "editing")?.categoryName).toBe(
+      "Food",
+    );
+    expect(historicalMapping("alpha", [rows[0]], "editing")).toBeNull();
   });
 });

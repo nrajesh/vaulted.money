@@ -324,31 +324,34 @@ export const categorizeVendorsBulk = async (
   }
 };
 
+/** The category last used with this payee, ignoring the one being edited. */
+export const historicalMapping = (
+  vendorName: string,
+  transactions: Transaction[],
+  excludeId?: string,
+): CategorizeResult | null => {
+  if (!vendorName || !vendorName.trim()) return null;
+
+  // Find the most recent transaction with this vendor that has a category
+  const match = transactions.find(
+    (t) =>
+      t.id !== excludeId &&
+      t.vendor?.toLowerCase() === vendorName.toLowerCase() &&
+      t.category &&
+      t.category.toLowerCase() !== "uncategorized",
+  );
+
+  if (match) {
+    return {
+      categoryName: match.category,
+      subCategoryName: match.sub_category || "",
+    };
+  }
+  return null;
+};
+
 export const useAutoCategorize = () => {
   const { config } = useAIConfig();
-
-  const getHistoricalMapping = (
-    vendorName: string,
-    transactions: Transaction[],
-  ): CategorizeResult | null => {
-    if (!vendorName || !vendorName.trim()) return null;
-
-    // Find the most recent transaction with this vendor that has a category
-    const match = transactions.find(
-      (t) =>
-        t.vendor?.toLowerCase() === vendorName.toLowerCase() &&
-        t.category &&
-        t.category.toLowerCase() !== "uncategorized",
-    );
-
-    if (match) {
-      return {
-        categoryName: match.category,
-        subCategoryName: match.sub_category || "",
-      };
-    }
-    return null;
-  };
 
   const autoCategorize = async (
     vendorName: string,
@@ -521,5 +524,9 @@ export const useAutoCategorize = () => {
     );
   };
 
-  return { autoCategorize, autoCategorizeBulk, getHistoricalMapping };
+  return {
+    autoCategorize,
+    autoCategorizeBulk,
+    getHistoricalMapping: historicalMapping,
+  };
 };

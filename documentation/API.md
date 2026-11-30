@@ -209,6 +209,7 @@ The app keeps the last 5 automatic safety copies of all data, made just before s
 | `restore_safety_copy` | restoring a safety copy (the undo copy)                                                                        | `POST /backups/safety/{id}/restore`                                   |
 | `sync`                | applying changes from another device                                                                           | app only                                                              |
 | `demo_data`           | Generate demo data                                                                                             | app only                                                              |
+| `reset`               | Reset All Data (when a safety copy is kept)                                                                    | app only                                                              |
 
 `entity` is `null` except for CSV imports. Copies hold everything, including other ledgers, but never AI provider keys. Each new copy removes the oldest beyond 5, so imports made through the API can push out older copies.
 

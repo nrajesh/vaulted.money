@@ -10,6 +10,7 @@ import {
   DatabaseZap,
   FolderTree,
   Heart,
+  History,
   LayoutGrid,
   Lightbulb,
   Newspaper,
@@ -48,6 +49,7 @@ export type NavItemId =
   | "aiAssistant"
   | "currencies"
   | "yourData"
+  | "changeHistory"
   | "backup"
   | "language"
   | "settings"
@@ -234,6 +236,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: DatabaseZap,
         labelKey: "nav.items.yourData",
         defaultLabel: "Your data",
+      },
+      {
+        id: "changeHistory",
+        to: "/change-history",
+        icon: History,
+        labelKey: "nav.items.changeHistory",
+        defaultLabel: "Change history",
       },
       {
         id: "backup",
