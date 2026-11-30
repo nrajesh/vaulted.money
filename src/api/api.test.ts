@@ -2558,6 +2558,51 @@ describe("transfer legs", () => {
     });
   });
 
+  it("keeps the other leg's account when the payee is not an account", async () => {
+    const base = await setup();
+    const ledgerId = base.split("/")[2];
+    const ids: string[] = [];
+    for (const [account, amount] of [
+      ["Checking", -5],
+      ["Savings", 5],
+    ] as const) {
+      const added = await dataProvider.addTransaction({
+        user_id: ledgerId,
+        date: "2026-03-03",
+        amount,
+        currency: "USD",
+        account,
+        vendor: "Rent",
+        category: "Home",
+      });
+      ids.push(added.id);
+    }
+    await dataProvider.linkTransactionsAsTransfer(ids[0], ids[1]);
+    await ok(
+      call("PATCH", `${base}/transactions/${ids[0]}`, { remarks: "note" }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/transactions/${ids[1]}`)),
+    ).toMatchObject({ account: "Savings", vendor: "Rent", amount: 5 });
+  });
+
+  it("moves the other leg when the payee changes to another account", async () => {
+    const base = await setup();
+    await ok(
+      call("POST", `${base}/accounts`, { name: "Cash", currency: "USD" }),
+      201,
+    );
+    const t = await transfer(base);
+    await ok(
+      call("PATCH", `${base}/transactions/${t.outgoing.id}`, {
+        vendor: "Cash",
+      }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/transactions/${t.incoming.id}`)),
+    ).toMatchObject({ account: "Cash", vendor: "Checking" });
+  });
+
   it("leaves the other leg's amount alone when the currencies differ", async () => {
     const base = await setup("EUR");
     const t = await transfer(base, { to_amount: 37 });

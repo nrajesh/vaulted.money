@@ -120,6 +120,8 @@ If some uncategorized transactions look like money moved between your own accoun
 
 Both windows have **Keep my categories**, on to start with: linked rows keep the category you gave them, and reports still count them there (blank ones become **Transfer**). Switch it off to set both sides to **Transfer**, which reports leave out.
 
+Saving one side of a transfer changes the other only where you changed something, so it stays in its own account.
+
 Linking two selected transactions by hand also keeps their categories, as does editing a transfer later: the category changes only if you change it or pick a different account as the payee.
 
 ## Change History

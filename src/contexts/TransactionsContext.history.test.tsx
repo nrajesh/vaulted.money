@@ -147,3 +147,45 @@ describe("categories on linked transfers", () => {
     expect(await both()).toEqual(["Rent", "Rent"]);
   });
 });
+
+describe("saving one side of a linked pair", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+  });
+
+  // The payee is not the other account's name, as with imported pairs.
+  const linked = async () => {
+    const out = await add("Checking", -5);
+    const back = await add("Savings", 5);
+    await provider.linkTransactionsAsTransfer(out.id, back.id);
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.transactions).toHaveLength(2));
+    const edit = (changes: object) =>
+      act(async () => {
+        await result.current.updateTransaction({
+          ...result.current.transactions.find((t) => t.id === out.id)!,
+          ...changes,
+        });
+      });
+    const other = async () => (await provider.getTransactionById(back.id))!;
+    return { edit, other };
+  };
+
+  it("leaves the other side's account and payee alone", async () => {
+    const { edit, other } = await linked();
+    await edit({ remarks: "note" });
+    expect(await other()).toMatchObject({
+      account: "Savings",
+      vendor: "Rent",
+      amount: 5,
+      remarks: "note",
+    });
+  });
+
+  it("still mirrors a changed amount", async () => {
+    const { edit, other } = await linked();
+    await edit({ amount: -8 });
+    expect(await other()).toMatchObject({ account: "Savings", amount: 8 });
+  });
+});

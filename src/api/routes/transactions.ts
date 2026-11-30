@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { syncTransferLeg } from "@/utils/transferSync";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
 import type { Transaction } from "@/types/dataProvider";
@@ -356,7 +357,7 @@ export const transactionRoutes: RouteDef[] = [
     method: "PATCH",
     path: "/ledgers/:ledgerId/transactions/:transactionId",
     summary:
-      "Update a transaction (editing one leg of a transfer updates the other, like the app)",
+      "Update a transaction (on a linked transfer the other leg follows what you changed, like the app)",
     body: patchSchema,
     handler: async ({ params, body, services }) => {
       await requireLedger(services, params.ledgerId);
@@ -389,27 +390,22 @@ export const transactionRoutes: RouteDef[] = [
       };
       await dp.updateTransaction(updated);
 
-      // Same rules as editing a transfer in the app: the other leg follows the
-      // shared fields and swaps account and vendor. Its amount mirrors this one
-      // only when both legs use the same currency; across currencies the two
-      // amounts are independent and the other leg keeps its own.
+      // Same rules as editing a transfer in the app (see syncTransferLeg).
       const otherLeg = (
         await transferLegs(services, params.ledgerId, existing)
       ).find((leg) => leg.id !== existing.id);
       if (otherLeg) {
-        await dp.updateTransaction({
-          ...otherLeg,
-          date: updated.date,
-          category: updated.category,
-          sub_category: updated.sub_category,
-          remarks: updated.remarks,
-          account: updated.vendor,
-          vendor: updated.account,
-          amount:
-            otherLeg.currency === updated.currency
-              ? -updated.amount
-              : otherLeg.amount,
-        });
+        const accounts = (await dp.getAllVendors(params.ledgerId)).filter(
+          (vendor) => vendor.is_account,
+        );
+        await dp.updateTransaction(
+          syncTransferLeg(
+            existing,
+            updated,
+            otherLeg,
+            new Set(accounts.map((account) => account.name)),
+          ),
+        );
       }
       return json(updated);
     },

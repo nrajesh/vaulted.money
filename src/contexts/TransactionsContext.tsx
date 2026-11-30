@@ -1,4 +1,5 @@
 import * as React from "react";
+import { syncTransferLeg } from "@/utils/transferSync";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 import {
   findDuplicateRecurringInstances,
@@ -689,57 +690,41 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         receivingAmount?: number;
       },
     ) => {
-      const previous = transactions.find((t) => t.id === transaction.id);
+      // Read before saving: the other side only follows what changes.
+      const previous = await dataProvider.getTransactionById(transaction.id);
 
       // 1. Update the primary transaction
       await dataProvider.updateTransaction(transaction);
 
       // 2. Check for transfer pair to sync updates
-      if (transaction.transfer_id) {
-        const pair = transactions.find(
-          (t) =>
-            t.transfer_id === transaction.transfer_id &&
-            t.id !== transaction.id,
+      if (previous && transaction.transfer_id) {
+        const pair = (
+          await dataProvider.getTransactionsByTransferId(
+            transaction.transfer_id,
+          )
+        ).find(
+          (t) => t.id !== transaction.id && t.user_id === previous.user_id,
         );
         if (pair) {
-          // Calculate pair amount
-          // If receivingAmount is specified (cross-currency or explicit), use its magnitude
-          // forcing the sign to be opposite of the primary transaction
-          const magnitude = transaction.receivingAmount
-            ? Math.abs(transaction.receivingAmount)
-            : Math.abs(transaction.amount);
-
-          const pairAmount = transaction.amount < 0 ? magnitude : -magnitude;
-
-          const pairUpdate = {
-            ...pair,
-            date: transaction.date,
-            // Linked legs may have kept their own categories, so copy one
-            // across only when this edit changed it.
-            ...((!previous || previous.category !== transaction.category) && {
-              category: transaction.category,
-            }),
-            ...((!previous ||
-              (previous.sub_category || "") !==
-                (transaction.sub_category || "")) && {
-              sub_category: transaction.sub_category,
-            }),
-            // Swap account and vendor
-            account: transaction.vendor,
-            vendor: transaction.account,
-            amount: pairAmount,
-            remarks: transaction.remarks,
+          const synced = syncTransferLeg(
+            previous,
+            transaction,
+            pair,
+            new Set(accounts.map((account) => account.name)),
+            transaction.receivingAmount,
+          );
+          await dataProvider.updateTransaction({
+            ...synced,
             recurrence_frequency: transaction.recurrence_frequency,
             recurrence_end_date: transaction.recurrence_end_date,
-          };
-          await dataProvider.updateTransaction(pairUpdate);
+          });
         }
       }
 
       await invalidateAllData();
       triggerExport();
     },
-    [dataProvider, invalidateAllData, transactions, triggerExport],
+    [accounts, dataProvider, invalidateAllData, triggerExport],
   );
 
   const deleteMultipleTransactions = React.useCallback(

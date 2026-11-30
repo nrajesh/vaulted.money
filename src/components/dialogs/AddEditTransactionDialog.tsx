@@ -416,6 +416,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     }
   };
 
+  // Read during render so the form tracks which fields were typed in.
+  const receivingAmountTyped = !!form.formState.dirtyFields.receivingAmount;
+
   const handleTransactionSave = async (
     values: AddEditTransactionFormValues,
     updateFuture: boolean = false,
@@ -434,7 +437,16 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       sub_category: values.sub_category,
       amount: finalAmount,
       remarks: values.remarks,
-      receivingAmount: values.receivingAmount,
+      // When editing, the received amount is only passed on if it was typed or
+      // the transfer itself changed; the window fills it in by itself.
+      receivingAmount:
+        !transactionToEdit ||
+        receivingAmountTyped ||
+        finalAmount !== transactionToEdit.amount ||
+        values.account !== transactionToEdit.account ||
+        values.vendor !== transactionToEdit.vendor
+          ? values.receivingAmount
+          : undefined,
       recurrence_frequency: values.recurrenceFrequency,
       recurrence_end_date: values.recurrenceEndDate,
       currency: activeAccountCurrencyCode,
