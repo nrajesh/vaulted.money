@@ -35,6 +35,7 @@ const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
 const Analytics = lazy(() => import("@/pages/Analytics"));
 const CalendarView = lazy(() => import("@/pages/CalendarView"));
 const Transactions = lazy(() => import("@/pages/Transactions"));
+const ChangeHistoryPage = lazy(() => import("@/pages/ChangeHistoryPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const LanguagePage = lazy(() => import("@/pages/LanguagePage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -118,6 +119,10 @@ function App() {
                               <Route
                                 path="/transactions"
                                 element={<Transactions />}
+                              />
+                              <Route
+                                path="/change-history"
+                                element={<ChangeHistoryPage />}
                               />
                               <Route path="/vendors" element={<Vendors />} />
                               <Route path="/accounts" element={<Accounts />} />

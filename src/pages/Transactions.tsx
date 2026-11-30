@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { requestAiConsent } from "@/utils/aiConsent";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useToast } from "@/components/ui/use-toast";
@@ -109,6 +109,7 @@ const Transactions = () => {
   } = useTransactionFilters();
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     if (location.state) {
@@ -868,6 +869,7 @@ const Transactions = () => {
             }}
             onCleanUpDuplicates={() => setIsCleanupConfirmOpen(true)}
             onBulkCategorize={handleBulkCategorize}
+            onShowHistory={() => navigate("/change-history")}
             isBulkCategorizeEnabled={!isBulkCategorizing}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}
