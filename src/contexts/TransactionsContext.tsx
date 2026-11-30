@@ -147,6 +147,7 @@ interface TransactionsContextType {
   /** Links the given pairs as transfers; returns how many were linked. */
   linkTransferPairs: (
     pairs: [Transaction, Transaction][],
+    options?: { keepCategories?: boolean },
   ) => Promise<{ count: number; runId: string | null }>;
   /** Unlinks a transfer pair using the transfer ID */
   unlinkTransaction: (transferId: string) => Promise<void>;
@@ -688,6 +689,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         receivingAmount?: number;
       },
     ) => {
+      const previous = transactions.find((t) => t.id === transaction.id);
+
       // 1. Update the primary transaction
       await dataProvider.updateTransaction(transaction);
 
@@ -711,9 +714,16 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           const pairUpdate = {
             ...pair,
             date: transaction.date,
-            // Sync category if it's transfer, usually yes
-            category: transaction.category,
-            sub_category: transaction.sub_category,
+            // Linked legs may have kept their own categories, so copy one
+            // across only when this edit changed it.
+            ...((!previous || previous.category !== transaction.category) && {
+              category: transaction.category,
+            }),
+            ...((!previous ||
+              (previous.sub_category || "") !==
+                (transaction.sub_category || "")) && {
+              sub_category: transaction.sub_category,
+            }),
             // Swap account and vendor
             account: transaction.vendor,
             vendor: transaction.account,
@@ -1335,7 +1345,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const linkTransferPairs = React.useCallback(
-    async (pairs: [Transaction, Transaction][]) => {
+    async (
+      pairs: [Transaction, Transaction][],
+      options?: { keepCategories?: boolean },
+    ) => {
       if (pairs.length === 0) return { count: 0, runId: null };
       const { runId } = await recordChanges(
         dataProvider,
@@ -1347,7 +1360,12 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         },
         async () => {
           for (const [t1, t2] of pairs) {
-            await dataProvider.linkTransactionsAsTransfer(t1.id, t2.id);
+            await dataProvider.linkTransactionsAsTransfer(
+              t1.id,
+              t2.id,
+              undefined,
+              options,
+            );
           }
         },
       );
@@ -1382,7 +1400,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   const linkTransactions = React.useCallback(
     async (id1: string, id2: string) => {
       const transferId = uuidv4();
-      await dataProvider.linkTransactionsAsTransfer(id1, id2, transferId);
+      await dataProvider.linkTransactionsAsTransfer(id1, id2, transferId, {
+        keepCategories: true,
+      });
       await invalidateAllData();
       triggerExport();
     },

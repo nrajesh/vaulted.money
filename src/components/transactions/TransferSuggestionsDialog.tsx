@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Transaction } from "@/types/dataProvider";
 
@@ -19,7 +20,10 @@ interface TransferSuggestionsDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   pairs: Pair[];
-  onLink: (selected: Pair[]) => Promise<void> | void;
+  onLink: (
+    selected: Pair[],
+    options: { keepCategories: boolean },
+  ) => Promise<void> | void;
   /** Set when linking is a first step: the "no" button then carries on. */
   onSkip?: () => void;
 }
@@ -40,9 +44,13 @@ export const TransferSuggestionsDialog = ({
   const { formatCurrency } = useCurrency();
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
   const [isLinking, setIsLinking] = React.useState(false);
+  // On unless switched off: replacing a category can't be spotted afterwards.
+  const [keepCategories, setKeepCategories] = React.useState(true);
 
   React.useEffect(() => {
-    if (isOpen) setSelected(new Set());
+    if (!isOpen) return;
+    setSelected(new Set());
+    setKeepCategories(true);
   }, [isOpen, pairs]);
 
   const allSelected = pairs.length > 0 && selected.size === pairs.length;
@@ -58,7 +66,10 @@ export const TransferSuggestionsDialog = ({
   const handleLink = async () => {
     setIsLinking(true);
     try {
-      await onLink(pairs.filter((_, index) => selected.has(index)));
+      await onLink(
+        pairs.filter((_, index) => selected.has(index)),
+        { keepCategories },
+      );
       onOpenChange(false);
     } finally {
       setIsLinking(false);
@@ -67,7 +78,7 @@ export const TransferSuggestionsDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-hidden">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Possible transfers</DialogTitle>
           <DialogDescription>
@@ -132,6 +143,30 @@ export const TransferSuggestionsDialog = ({
             </li>
           ))}
         </ul>
+
+        <div className="flex items-start gap-3 border-t pt-3">
+          <Switch
+            id="keep-transfer-categories"
+            checked={keepCategories}
+            onCheckedChange={setKeepCategories}
+          />
+          <div className="min-w-0 space-y-1 text-sm">
+            <label htmlFor="keep-transfer-categories" className="font-medium">
+              {t("transferKeep.keep", { defaultValue: "Keep my categories" })}
+            </label>
+            <p className="text-muted-foreground">
+              {keepCategories
+                ? t("transferKeep.keepOn", {
+                    defaultValue:
+                      "Reports still count them under those categories. Blank ones become Transfer.",
+                  })
+                : t("transferKeep.keepOff", {
+                    defaultValue:
+                      "Both sides become Transfer and reports leave them out.",
+                  })}
+            </p>
+          </div>
+        </div>
 
         <DialogFooter>
           <Button

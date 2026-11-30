@@ -113,6 +113,17 @@ export const useTransactionFormLogic = ({
     [allAccounts, vendorValue],
   );
 
+  // A saved transfer keeps the category it already has (see "Keep my
+  // categories"). Only a newly chosen destination account forces "Transfer".
+  const savedCategory = transactionToEdit?.category?.trim();
+  const keptCategory =
+    savedCategory &&
+    !["transfer", "uncategorized"].includes(savedCategory.toLowerCase()) &&
+    vendorValue === transactionToEdit?.vendor
+      ? savedCategory
+      : null;
+  const isCategoryLocked = isTransfer && !keptCategory;
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
@@ -248,19 +259,24 @@ export const useTransactionFormLogic = ({
   // Auto set Category to Transfer
   useEffect(() => {
     if (isTransfer) {
-      if (getValues("category") !== "Transfer") {
-        setValue("category", "Transfer");
+      const current = getValues("category");
+      if (!keptCategory) {
+        if (current !== "Transfer") setValue("category", "Transfer");
+      } else if (current === "Transfer") {
+        // Back to the saved destination after trying another one.
+        setValue("category", keptCategory);
       }
     } else if (getValues("category") === "Transfer") {
       setValue("category", "");
     }
-  }, [isTransfer, setValue, getValues]);
+  }, [isTransfer, keptCategory, setValue, getValues]);
 
   return {
     form,
     transactionType,
     setTransactionType,
     isTransfer,
+    isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
     destinationAccountCurrency,

@@ -257,6 +257,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     transactionType,
     setTransactionType,
     isTransfer,
+    isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
     destinationAccountCurrency,
@@ -819,15 +820,17 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 defaultValue: "Category",
                               },
                             )}
-                            value={isTransfer ? "Transfer" : categoryValue}
+                            value={
+                              isCategoryLocked ? "Transfer" : categoryValue
+                            }
                             placeholder={t(
                               "dialogs.addEditTransaction.placeholders.selectCategory",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("category")}
-                            disabled={isTransfer}
+                            disabled={isCategoryLocked}
                           />
-                          {!isTransfer && (
+                          {!isCategoryLocked && (
                             <>
                               <div className="border-t" />
                               <MobileSelectionRow
@@ -1291,7 +1294,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   "dialogs.addEditTransaction.placeholders.noCategoryFound",
                                   { defaultValue: "No category found." },
                                 )}
-                                disabled={isTransfer}
+                                disabled={isCategoryLocked}
                               />
                               <FormMessage />
                             </FormItem>
@@ -1327,7 +1330,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
                                   { defaultValue: "No sub-category found." },
                                 )}
-                                disabled={isTransfer}
+                                disabled={isCategoryLocked}
                               />
                               <FormMessage />
                             </FormItem>

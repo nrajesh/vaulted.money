@@ -1151,8 +1151,8 @@ const Transactions = () => {
         isOpen={transfersFirst.length > 0}
         onOpenChange={(isOpen) => !isOpen && setTransfersFirst([])}
         pairs={transfersFirst}
-        onLink={async (selected) => {
-          await handleLinkSuggestedTransfers(selected);
+        onLink={async (selected, options) => {
+          await handleLinkSuggestedTransfers(selected, options);
           void handleBulkCategorize(new Set(selected.flat().map((t) => t.id)));
         }}
         onSkip={() => void handleBulkCategorize()}

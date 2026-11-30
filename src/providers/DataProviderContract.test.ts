@@ -304,6 +304,27 @@ describe("DataProvider contract", () => {
       ).toBe("transfer-1");
     });
 
+    it("keeps categories on request, still naming blank ones Transfer", async () => {
+      const outgoing = await provider.addTransaction(
+        newTransaction({ amount: -25, category: "Loans" }),
+      );
+      const incoming = await provider.addTransaction(
+        newTransaction({ amount: 25, category: "Uncategorized" }),
+      );
+
+      await provider.linkTransactionsAsTransfer(
+        outgoing.id,
+        incoming.id,
+        undefined,
+        { keepCategories: true },
+      );
+
+      const out = await provider.getTransactionById(outgoing.id);
+      const back = await provider.getTransactionById(incoming.id);
+      expect([out?.category, back?.category]).toEqual(["Loans", "Transfer"]);
+      expect(out?.transfer_id).toBe(back?.transfer_id);
+    });
+
     it("generates a shared transfer id when the caller supplies none", async () => {
       const outgoing = await provider.addTransaction(newTransaction());
       const incoming = await provider.addTransaction(

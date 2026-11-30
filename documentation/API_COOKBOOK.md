@@ -62,7 +62,7 @@ curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/categorize-m
 curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/detect-transfers -d '{}'
 ```
 
-Imports do not link transfers unless you pass `"detect_transfers": true`. Linking replaces both categories with `Transfer`, so check the pairs first with `{"dry_run": true}`.
+Imports do not link transfers unless you pass `"detect_transfers": true`. Linked rows keep their categories unless you send `"keep_categories": false`. Check the pairs first with `{"dry_run": true}`.
 
 ### Month-end routine
 

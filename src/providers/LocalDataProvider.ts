@@ -1227,6 +1227,7 @@ export class LocalDataProvider implements DataProvider {
     id1: string,
     id2: string,
     requestedTransferId?: string,
+    options?: { keepCategories?: boolean },
   ): Promise<void> {
     const transferId = requestedTransferId ?? uuidv4();
     await db.transaction("rw", [db.transactions, db.categories], async () => {
@@ -1238,14 +1239,17 @@ export class LocalDataProvider implements DataProvider {
       const ledgerId = t1.user_id || t2.user_id || "local-user";
       await this.ensureCategoryExists("Transfer", ledgerId);
 
-      await db.transactions.update(id1, {
-        transfer_id: transferId,
-        category: "Transfer",
-      });
-      await db.transactions.update(id2, {
-        transfer_id: transferId,
-        category: "Transfer",
-      });
+      for (const leg of [t1, t2]) {
+        const category = leg.category?.trim();
+        const keep =
+          options?.keepCategories &&
+          category &&
+          category.toLowerCase() !== "uncategorized";
+        await db.transactions.update(leg.id, {
+          transfer_id: transferId,
+          ...(!keep && { category: "Transfer" }),
+        });
+      }
     });
   }
 

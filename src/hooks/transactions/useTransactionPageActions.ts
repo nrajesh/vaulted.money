@@ -889,8 +889,9 @@ export const useTransactionPageActions = (
 
   const handleLinkSuggestedTransfers = async (
     selected: [Transaction, Transaction][],
+    options?: { keepCategories?: boolean },
   ) => {
-    const { count, runId } = await linkTransferPairs(selected);
+    const { count, runId } = await linkTransferPairs(selected, options);
     if (count > 0) {
       toast({
         description: t("changeHistory.linked", {

@@ -94,3 +94,56 @@ describe("history of linking and duplicate cleanup", () => {
     );
   });
 });
+
+describe("categories on linked transfers", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+  });
+
+  const both = async () =>
+    (await provider.getTransactions("home"))
+      .sort((x, y) => x.amount - y.amount)
+      .map((t) => t.category);
+
+  const pair = async () => {
+    const out = await add("Checking", -5);
+    const back = await add("Savings", 5);
+    await provider.updateTransaction({ ...back, category: "Savings goal" });
+    return [out.id, back.id] as const;
+  };
+
+  const setup = async () => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.transactions).toHaveLength(2));
+    return result;
+  };
+
+  it("keeps both categories when linked by hand", async () => {
+    const [outId, backId] = await pair();
+    const result = await setup();
+    await act(async () => {
+      await result.current.linkTransactions(outId, backId);
+    });
+    expect(await both()).toEqual(["Home", "Savings goal"]);
+  });
+
+  it("copies a category to the other side only when it was changed", async () => {
+    const [outId, backId] = await pair();
+    await provider.linkTransactionsAsTransfer(outId, backId, undefined, {
+      keepCategories: true,
+    });
+    const result = await setup();
+    const out = () => result.current.transactions.find((t) => t.id === outId)!;
+
+    await act(async () => {
+      await result.current.updateTransaction({ ...out(), remarks: "note" });
+    });
+    expect(await both()).toEqual(["Home", "Savings goal"]);
+
+    await act(async () => {
+      await result.current.updateTransaction({ ...out(), category: "Rent" });
+    });
+    expect(await both()).toEqual(["Rent", "Rent"]);
+  });
+});

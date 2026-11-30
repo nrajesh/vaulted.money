@@ -1706,7 +1706,9 @@ describe("maintenance: transfers, duplicates, categorize, reconcile", () => {
     );
     expect(untouched.data.every((t) => !t.transfer_id)).toBe(true);
 
-    const result = await ok<{ linked: number }>(call("POST", base, {}));
+    const result = await ok<{ linked: number }>(
+      call("POST", base, { keep_categories: false }),
+    );
     expect(result.linked).toBe(1);
     const after = await ok<{ data: Entity[] }>(
       call("GET", `/ledgers/${ledger.id}/transactions`, undefined, {
@@ -2980,8 +2982,50 @@ describe("transaction import and transfer linking", () => {
   });
 
   it("links pairs when asked", async () => {
-    const { result, categories } = await imported({ detect_transfers: true });
+    const { result, categories } = await imported({
+      detect_transfers: true,
+      keep_categories: false,
+    });
     expect(result).toMatchObject({ linked_transfers: 1 });
     expect(categories).toEqual(["Transfer", "Transfer"]);
+  });
+});
+
+describe("keeping categories when linking", () => {
+  beforeEach(clearAll);
+
+  const linked = async (body: Record<string, unknown>) => {
+    const ledger = await createLedger();
+    for (const [amount, account, vendor] of [
+      [-50, "Checking", "Savings"],
+      [50, "Savings", "Checking"],
+    ] as const) {
+      await dataProvider.addTransaction({
+        user_id: ledger.id,
+        date: "2020-01-10",
+        amount,
+        currency: "USD",
+        account,
+        vendor,
+        category: "Loans",
+      });
+    }
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/detect-transfers`, body),
+    );
+    return (await dataProvider.getTransactions(ledger.id)).map(
+      (t) => [Boolean(t.transfer_id), t.category] as const,
+    );
+  };
+
+  it("keeps them by default and replaces them when asked", async () => {
+    expect(await linked({})).toEqual([
+      [true, "Loans"],
+      [true, "Loans"],
+    ]);
+    expect(await linked({ keep_categories: false })).toEqual([
+      [true, "Transfer"],
+      [true, "Transfer"],
+    ]);
   });
 });

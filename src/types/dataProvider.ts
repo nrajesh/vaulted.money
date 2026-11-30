@@ -369,6 +369,8 @@ export interface DataProvider {
     id1: string,
     id2: string,
     transferId?: string,
+    /** Keep each leg's own category; blank ones still become "Transfer". */
+    options?: { keepCategories?: boolean },
   ): Promise<void>;
   unlinkTransactions(transferId: string): Promise<void>;
   clearAllData(options?: { keepSafetyBackups?: boolean }): Promise<void>;

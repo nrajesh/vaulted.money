@@ -36,10 +36,11 @@ const transactionImportSchema = importSchema.extend({
   /** Transaction CSVs use ";" in the app. Use "," or "\t" if yours differs. */
   delimiter: z.enum([";", ",", "\t"]).default(";"),
   /**
-   * Link matching transfer legs afterwards. Off by default, as in the app:
-   * linking replaces both categories with "Transfer".
+   * Link matching transfer legs afterwards. Off by default, as in the app.
    */
   detect_transfers: z.boolean().default(false),
+  /** With detect_transfers: keep each leg's category (blank ones: Transfer). */
+  keep_categories: z.boolean().default(true),
   /** "replace" removes the ledger's transactions first; schedules and budgets stay. */
   mode: z.enum(["append", "replace"]).default("append"),
   /** Tidy away unused payees and categories afterwards. */
@@ -278,7 +279,10 @@ async function writeTransactionImport(
   let linked = 0;
   if (input.detect_transfers) {
     const pairs = findTransferPairs(await dp.getTransactions(ledger.id));
-    for (const [a, b] of pairs) await dp.linkTransactionsAsTransfer(a.id, b.id);
+    for (const [a, b] of pairs)
+      await dp.linkTransactionsAsTransfer(a.id, b.id, undefined, {
+        keepCategories: input.keep_categories,
+      });
     linked = pairs.length;
   }
   const tidied = input.remove_unused
@@ -351,7 +355,7 @@ export const csvRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/import",
     summary:
-      "Import transactions from CSV text, same format as Import CSV in the app: append to or replace the ledger's transactions, and optionally remove unused payees and categories. Body: {csv, delimiter?, detect_transfers?, mode?, remove_unused?, skip_duplicates?, confirm_delete?, dry_run?}",
+      "Import transactions from CSV text, same format as Import CSV in the app: append to or replace the ledger's transactions, and optionally remove unused payees and categories. Body: {csv, delimiter?, detect_transfers?, keep_categories?, mode?, remove_unused?, skip_duplicates?, confirm_delete?, dry_run?}",
     body: transactionImportSchema,
     handler: importTransactions,
   },

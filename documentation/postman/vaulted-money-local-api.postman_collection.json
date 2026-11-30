@@ -12344,7 +12344,7 @@
                 }
               }
             },
-            "description": "Links every pair found (sets a shared `transfer_id` and the `Transfer` category). Safe to repeat: linked transactions are skipped."
+            "description": "Links every pair found (sets a shared `transfer_id`). Categories are kept and blank ones become `Transfer`; send `keep_categories: false` to set `Transfer` on both. Safe to repeat: linked transactions are skipped."
           },
           "response": [
             {
@@ -12378,7 +12378,7 @@
                     }
                   }
                 },
-                "description": "Links every pair found (sets a shared `transfer_id` and the `Transfer` category). Safe to repeat: linked transactions are skipped."
+                "description": "Links every pair found (sets a shared `transfer_id`). Categories are kept and blank ones become `Transfer`; send `keep_categories: false` to set `Transfer` on both. Safe to repeat: linked transactions are skipped."
               },
               "status": "OK",
               "code": 200,

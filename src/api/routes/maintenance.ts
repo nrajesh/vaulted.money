@@ -34,6 +34,10 @@ import { accountBalance, loadAccountResources, requireLedger } from "./shared";
  */
 
 const dryRunSchema = z.object({ dry_run: z.boolean().default(false) });
+const detectSchema = dryRunSchema.extend({
+  /** Keep each leg's category; blank ones still become "Transfer". */
+  keep_categories: z.boolean().default(true),
+});
 const deleteSchema = dryRunSchema.extend({
   confirm_delete: z.boolean().default(false),
 });
@@ -81,7 +85,7 @@ const requireConfirmation = (confirmed: boolean) => {
 
 async function detectTransfers(ctx: RouteContext) {
   await requireLedger(ctx.services, ctx.params.ledgerId);
-  const { dry_run } = parse(dryRunSchema, ctx.body);
+  const { dry_run, keep_categories } = parse(detectSchema, ctx.body);
   const dp = ctx.services.dataProvider;
   const transactions = await dp.getTransactions(ctx.params.ledgerId);
   const pairs = findTransferPairs(transactions);
@@ -96,7 +100,9 @@ async function detectTransfers(ctx: RouteContext) {
       },
       async () => {
         for (const [a, b] of pairs) {
-          await dp.linkTransactionsAsTransfer(a.id, b.id);
+          await dp.linkTransactionsAsTransfer(a.id, b.id, undefined, {
+            keepCategories: keep_categories,
+          });
         }
       },
     );
@@ -491,8 +497,8 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/detect-transfers",
     summary:
-      'Find and link transfer pairs ("Detect Transfers"). Body: {dry_run?}',
-    body: dryRunSchema,
+      'Find and link transfer pairs ("Detect Transfers"), keeping their categories unless keep_categories is false. Body: {dry_run?, keep_categories?}',
+    body: detectSchema,
     handler: detectTransfers,
   },
   {
