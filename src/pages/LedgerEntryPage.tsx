@@ -650,6 +650,11 @@ const LedgerEntryPage = () => {
             </p>
           </div>
 
+          {ledgers.length === 0 && (
+            // Everything was replaced, so reload to rebuild every context.
+            <RestoreAfterReset onRestored={() => window.location.reload()} />
+          )}
+
           <div className="sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-20 rounded-2xl border border-slate-200/80 bg-white/90 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/85">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -970,11 +975,6 @@ const LedgerEntryPage = () => {
               </ThemedCardContent>
             </ThemedCard>
           </div>
-
-          {ledgers.length === 0 && (
-            // Everything was replaced, so reload to rebuild every context.
-            <RestoreAfterReset onRestored={() => window.location.reload()} />
-          )}
 
           <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/40">
             <div className="mb-3">
