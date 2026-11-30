@@ -110,6 +110,10 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
+## Categorize Missing
+
+If some uncategorized transactions look like money moved between your own accounts, **Categorize Missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect Transfers**.
+
 ## Change History
 
 **Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup, transaction CSV imports and suggested schedules and budgets changed, newest first. It is also in the side menu under **More options**. The message after most of these also has **View changes**.

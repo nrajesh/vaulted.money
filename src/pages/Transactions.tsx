@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { requestAiConsent } from "@/utils/aiConsent";
 import { useLocation, useNavigate } from "react-router-dom";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
+import { findTransferPairs } from "@/utils/transactionMaintenance";
 import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useToast } from "@/components/ui/use-toast";
 import TransactionTable from "@/components/transactions/TransactionTable";
@@ -56,6 +57,9 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+
+const isUncategorized = (t: { category?: string | null }) =>
+  !t.category?.trim() || t.category.toLowerCase() === "uncategorized";
 
 const Transactions = () => {
   const { t } = useTranslation();
@@ -515,7 +519,8 @@ const Transactions = () => {
     });
   };
 
-  const handleBulkCategorize = async () => {
+  /** `linked` holds the legs just paired as transfers: they need no category. */
+  const handleBulkCategorize = async (linked = new Set<string>()) => {
     // Set once there is something to categorize, so the run can be recorded.
     let attempt: {
       ledgerId: string;
@@ -524,10 +529,7 @@ const Transactions = () => {
     } | null = null;
     try {
       const uncategorizedItems = allTransactions.filter(
-        (t) =>
-          !t.category ||
-          t.category.toLowerCase() === "uncategorized" ||
-          t.category.trim() === "",
+        (t) => !linked.has(t.id) && isUncategorized(t),
       );
 
       const allUniqueVendors = Array.from(
@@ -594,9 +596,11 @@ const Transactions = () => {
       const localMappings: Record<string, CategorizeResult> = {};
       const unknownVendors: string[] = [];
 
-      const sortedHistory = [...allTransactions].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
+      const sortedHistory = allTransactions
+        .filter((t) => !linked.has(t.id))
+        .sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+        );
 
       for (const vendor of allUniqueVendors) {
         if (!vendor) continue;
@@ -785,8 +789,22 @@ const Transactions = () => {
     }
   };
   React.useEffect(() => {
-    categorizeRef.current = handleBulkCategorize;
+    categorizeRef.current = () => handleBulkCategorize();
   });
+
+  /** Likely transfers waiting to be confirmed before categorizing. */
+  const [transfersFirst, setTransfersFirst] = React.useState<
+    [Transaction, Transaction][]
+  >([]);
+
+  const startCategorize = () => {
+    // Only pairs that categorizing would touch; the rest is Detect Transfers.
+    const pairs = findTransferPairs(allTransactions).filter((pair) =>
+      pair.some(isUncategorized),
+    );
+    if (pairs.length > 0) setTransfersFirst(pairs);
+    else void handleBulkCategorize();
+  };
 
   const handleUnlinkTransaction = React.useCallback((transferId: string) => {
     setUnlinkTransferId(transferId);
@@ -883,7 +901,7 @@ const Transactions = () => {
               setIsDialogOpen(true);
             }}
             onCleanUpDuplicates={() => setIsCleanupConfirmOpen(true)}
-            onBulkCategorize={handleBulkCategorize}
+            onBulkCategorize={startCategorize}
             onShowHistory={() => navigate("/change-history")}
             isBulkCategorizeEnabled={!isBulkCategorizing}
             fileInputRef={fileInputRef}
@@ -1116,6 +1134,16 @@ const Transactions = () => {
         }
         pairs={transferReview.pairs}
         onLink={handleLinkSuggestedTransfers}
+      />
+      <TransferSuggestionsDialog
+        isOpen={transfersFirst.length > 0}
+        onOpenChange={(isOpen) => !isOpen && setTransfersFirst([])}
+        pairs={transfersFirst}
+        onLink={async (selected) => {
+          await handleLinkSuggestedTransfers(selected);
+          void handleBulkCategorize(new Set(selected.flat().map((t) => t.id)));
+        }}
+        onSkip={() => void handleBulkCategorize()}
       />
       <MissingCurrencyDialog
         isOpen={missingCurrencyAccounts.length > 0}

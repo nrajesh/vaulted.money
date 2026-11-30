@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,8 @@ interface TransferSuggestionsDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   pairs: Pair[];
   onLink: (selected: Pair[]) => Promise<void> | void;
+  /** Set when linking is a first step: the "no" button then carries on. */
+  onSkip?: () => void;
 }
 
 /**
@@ -31,7 +34,9 @@ export const TransferSuggestionsDialog = ({
   onOpenChange,
   pairs,
   onLink,
+  onSkip,
 }: TransferSuggestionsDialogProps) => {
+  const { t } = useTranslation();
   const { formatCurrency } = useCurrency();
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
   const [isLinking, setIsLinking] = React.useState(false);
@@ -70,6 +75,14 @@ export const TransferSuggestionsDialog = ({
             the ones that really are transfers; a purchase and its refund can
             look the same.
           </DialogDescription>
+          {onSkip && (
+            <p className="text-sm font-medium">
+              {t("transferStep.intro", {
+                defaultValue:
+                  "Sort these out first, so transfers aren't given a spending category.",
+              })}
+            </p>
+          )}
         </DialogHeader>
 
         <div className="flex items-center gap-2 border-b pb-2">
@@ -121,8 +134,19 @@ export const TransferSuggestionsDialog = ({
         </ul>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Not now
+          <Button
+            variant="outline"
+            className="h-auto whitespace-normal"
+            onClick={() => {
+              onOpenChange(false);
+              onSkip?.();
+            }}
+          >
+            {onSkip
+              ? t("transferStep.skip", {
+                  defaultValue: "Continue without linking",
+                })
+              : "Not now"}
           </Button>
           <Button
             onClick={handleLink}

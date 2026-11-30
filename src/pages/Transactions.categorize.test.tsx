@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
     isDefault: true,
   },
   dataProvider: {} as Record<string, unknown>,
+  link: vi.fn(),
 }));
 
 vi.mock("@/components/ui/use-toast", () => ({
@@ -67,6 +68,7 @@ vi.mock("@/hooks/transactions/useTransactionPageActions", () => ({
     fileInputRef: { current: null },
     mappingDialogState: { isOpen: false, file: null },
     transferReview: { isOpen: false, pairs: [] },
+    handleLinkSuggestedTransfers: mocks.link,
     missingCurrencyAccounts: [],
   }),
 }));
@@ -239,5 +241,67 @@ describe("Categorize Missing", () => {
     expect(screen.getByText(/Server Error/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  /** Money moved to savings, entered twice, and one ordinary purchase. */
+  const withATransfer = () => {
+    mocks.transactions = [
+      { ...tx("1", "Savings"), amount: -50 },
+      { ...tx("2", "Checking"), account: "Savings", amount: 50 },
+      tx("3", "Alpha"),
+    ];
+  };
+  const sentNames = (fetchMock: ReturnType<typeof aiReplies>) =>
+    String(fetchMock.mock.calls[0][1].body);
+
+  it("offers likely transfers first, and leaves linked ones out", async () => {
+    withATransfer();
+    const fetchMock = aiReplies({ Alpha: { categoryName: "Food" } });
+    vi.stubGlobal("fetch", fetchMock);
+    await categorizeMissing();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: /^Link / }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Link 1 selected" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Send payee names" }),
+    );
+    await waitFor(() => expect(mocks.updateTransaction).toHaveBeenCalled());
+    expect(mocks.link).toHaveBeenCalledTimes(1);
+    expect(sentNames(fetchMock)).toContain("Alpha");
+    expect(sentNames(fetchMock)).not.toContain("Savings");
+    expect(mocks.updateTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("categorizes everything when the transfers are skipped", async () => {
+    withATransfer();
+    const fetchMock = aiReplies({ Alpha: { categoryName: "Food" } });
+    vi.stubGlobal("fetch", fetchMock);
+    await categorizeMissing();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Continue without linking" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Send payee names" }),
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(mocks.link).not.toHaveBeenCalled();
+    expect(sentNames(fetchMock)).toContain("Savings");
+  });
+
+  it("does nothing when the transfer window is just closed", async () => {
+    withATransfer();
+    const fetchMock = aiReplies({});
+    vi.stubGlobal("fetch", fetchMock);
+    await categorizeMissing();
+    await screen.findByRole("button", { name: "Continue without linking" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

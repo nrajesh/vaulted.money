@@ -6,6 +6,11 @@ import type { AreaTranslations } from "./types";
  */
 export const changeHistory: AreaTranslations = {
   en: {
+    transferStep: {
+      intro:
+        "Sort these out first, so transfers aren't given a spending category.",
+      skip: "Continue without linking",
+    },
     changeHistory: {
       compare: {
         open: "See what changed",
@@ -69,6 +74,11 @@ export const changeHistory: AreaTranslations = {
     },
   },
   es: {
+    transferStep: {
+      intro:
+        "Revisa estas primero, para que las transferencias no reciban una categoría de gasto.",
+      skip: "Continuar sin vincular",
+    },
     changeHistory: {
       compare: {
         open: "Ver qué cambió",
@@ -132,6 +142,10 @@ export const changeHistory: AreaTranslations = {
     },
   },
   zh: {
+    transferStep: {
+      intro: "请先处理这些，以免转账被归入支出类别。",
+      skip: "不关联，继续",
+    },
     changeHistory: {
       compare: {
         open: "查看更改内容",
@@ -189,6 +203,11 @@ export const changeHistory: AreaTranslations = {
     },
   },
   nl: {
+    transferStep: {
+      intro:
+        "Regel deze eerst, zodat overboekingen geen uitgavencategorie krijgen.",
+      skip: "Doorgaan zonder koppelen",
+    },
     changeHistory: {
       compare: {
         open: "Bekijk wat is gewijzigd",
@@ -252,6 +271,11 @@ export const changeHistory: AreaTranslations = {
     },
   },
   ta: {
+    transferStep: {
+      intro:
+        "பணப் பரிமாற்றங்களுக்குச் செலவு வகை கிடைக்காதபடி முதலில் இவற்றைச் சரிசெய்யுங்கள்.",
+      skip: "இணைக்காமல் தொடர்",
+    },
     changeHistory: {
       compare: {
         open: "என்ன மாறியது என்று பார்",
