@@ -7,6 +7,14 @@ import type { AreaTranslations } from "./types";
 export const changeHistory: AreaTranslations = {
   en: {
     changeHistory: {
+      compare: {
+        open: "See what changed",
+        title: "Changed since this copy",
+        about:
+          "Categories in {{ledger}} that differ from this copy, including your own later edits.",
+        openLedger: "Open a ledger first.",
+        none: "No category differences.",
+      },
       title: "Change history",
       menuAbout: "See and undo what bulk actions changed",
       about:
@@ -56,6 +64,14 @@ export const changeHistory: AreaTranslations = {
   },
   es: {
     changeHistory: {
+      compare: {
+        open: "Ver qué cambió",
+        title: "Cambios desde esta copia",
+        about:
+          "Categorías de {{ledger}} distintas de esta copia, incluidas tus ediciones posteriores.",
+        openLedger: "Abre primero un libro.",
+        none: "No hay diferencias de categoría.",
+      },
       title: "Historial de cambios",
       menuAbout: "Ver y deshacer lo que cambiaron las acciones masivas",
       about:
@@ -105,6 +121,13 @@ export const changeHistory: AreaTranslations = {
   },
   zh: {
     changeHistory: {
+      compare: {
+        open: "查看更改内容",
+        title: "自此副本以来的更改",
+        about: "{{ledger}} 中与此副本不同的分类，包括您之后的手动编辑。",
+        openLedger: "请先打开一个账本。",
+        none: "分类没有差异。",
+      },
       title: "更改历史",
       menuAbout: "查看并撤销批量操作所做的更改",
       about: "批量操作所做的更改。仅保存在本设备上，不包含在备份或同步中。",
@@ -150,6 +173,14 @@ export const changeHistory: AreaTranslations = {
   },
   nl: {
     changeHistory: {
+      compare: {
+        open: "Bekijk wat is gewijzigd",
+        title: "Gewijzigd sinds deze kopie",
+        about:
+          "Categorieën in {{ledger}} die afwijken van deze kopie, inclusief je latere bewerkingen.",
+        openLedger: "Open eerst een grootboek.",
+        none: "Geen verschillen in categorieën.",
+      },
       title: "Wijzigingsgeschiedenis",
       menuAbout: "Bekijk en herstel wat bulkacties wijzigden",
       about:
@@ -199,6 +230,14 @@ export const changeHistory: AreaTranslations = {
   },
   ta: {
     changeHistory: {
+      compare: {
+        open: "என்ன மாறியது என்று பார்",
+        title: "இந்த நகலுக்குப் பிறகு மாறியவை",
+        about:
+          "{{ledger}}-இல் இந்த நகலிலிருந்து வேறுபடும் வகைகள், உங்கள் பிந்தைய திருத்தங்கள் உட்பட.",
+        openLedger: "முதலில் ஒரு பேரேட்டைத் திறக்கவும்.",
+        none: "வகைகளில் வேறுபாடு இல்லை.",
+      },
       title: "மாற்ற வரலாறு",
       menuAbout: "மொத்தச் செயல்கள் மாற்றியதைப் பார்த்து செயல்தவிர்",
       about:
