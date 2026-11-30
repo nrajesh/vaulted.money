@@ -1,5 +1,6 @@
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import * as React from "react";
+import { useIgnoreDoubleClickClose } from "@/hooks/useIgnoreDoubleClickClose";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -244,6 +245,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     React.useState<AddEditTransactionFormValues | null>(null);
   const [mobilePicker, setMobilePicker] =
     React.useState<MobilePickerKind | null>(null);
+  const ignoreDoubleClickClose = useIgnoreDoubleClickClose(isOpen);
   const mobileDateInputRef = React.useRef<HTMLInputElement>(null);
   const mobileRecurrenceEndDateInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -688,7 +690,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0">
+        <DialogContent
+          className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
+          onPointerDownOutside={ignoreDoubleClickClose}
+        >
           {mobilePickerConfig ? (
             <MobilePickerView
               {...mobilePickerConfig}

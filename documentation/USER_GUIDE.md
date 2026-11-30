@@ -75,6 +75,10 @@ Importing a backup file **adds** its ledgers and keeps yours; a name already in 
 
 ## CSV Import
 
+When you add a file to a ledger that already has some of its rows (same date, account, payee and amount), the app asks first: **Skip those**, **Import all** or **Cancel**.
+
+Dates such as 12/11/2026 are read as day then month, unless some date in the file can only be month first.
+
 Use CSV import when you already have bank history. The app lets you map CSV columns to fields like date, amount, account, payee, category, and notes.
 
 Before mapping, choose:

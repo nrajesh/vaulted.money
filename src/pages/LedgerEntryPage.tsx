@@ -32,6 +32,7 @@ import { ImportConfig, MAPPABLE_CSV_HEADERS } from "@/utils/csvUtils";
 import { ManageLedgerDialog } from "@/components/dialogs/ManageLedgerDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
+import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
@@ -160,6 +161,8 @@ const LedgerEntryPage = () => {
     setSearchParams(nextSearchParams, { replace: true });
   }, [isLedgerLoading, searchParams, setSearchParams]);
 
+  const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
+
   const handleImportCSVClick = () => {
     csvFileInputRef.current?.click();
   };
@@ -187,6 +190,31 @@ const LedgerEntryPage = () => {
       defaultValue: "Inserting transactions...",
     });
     try {
+      // Before anything is written: ask about rows the ledger already has.
+      let chosen: Awaited<ReturnType<typeof csvTransactions>> | null = null;
+      if (existingId && config.importMode !== "replace") {
+        const parsed = await csvTransactions(
+          dataProvider,
+          existingId,
+          mappedData,
+          config,
+          target.currency,
+        );
+        chosen = await checkDuplicates(
+          parsed,
+          parsed,
+          await dataProvider.getTransactions(existingId),
+        );
+        if (!chosen) return;
+        if (parsed.length > 0 && chosen.length === 0) {
+          showSuccess(
+            t("importDuplicates.nothingNew", {
+              defaultValue: "Nothing new to import.",
+            }),
+          );
+          return;
+        }
+      }
       setOperationProgress({
         title,
         description,
@@ -201,13 +229,15 @@ const LedgerEntryPage = () => {
         dataProvider,
         { reason: "csv_import", entity: "transactions" },
         async () => {
-          const transactions = await csvTransactions(
-            dataProvider,
-            existingId,
-            mappedData,
-            config,
-            target.currency,
-          );
+          const transactions =
+            chosen ??
+            (await csvTransactions(
+              dataProvider,
+              existingId,
+              mappedData,
+              config,
+              target.currency,
+            ));
           // Checked first, so an unusable file never leaves an empty ledger.
           if (transactions.length === 0) return null;
 
@@ -1098,6 +1128,8 @@ const LedgerEntryPage = () => {
         onConfirm={handleLedgerDetailsConfirmed}
         submitLabel={t("ledgerEntry.next", { defaultValue: "Next" })}
       />
+
+      {duplicateDialog}
 
       {/* CSV Mapping Dialog */}
       <CSVMappingDialog

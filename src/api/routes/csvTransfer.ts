@@ -12,6 +12,7 @@ import {
 } from "@/utils/csvUtils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
+import { findLikelyDuplicates } from "@/utils/likelyDuplicates";
 import { findTransferPairs } from "@/utils/transactionMaintenance";
 import { toCsv } from "../csv";
 import { badRequest, fileResponse, json, parse } from "../http";
@@ -42,6 +43,8 @@ const transactionImportSchema = importSchema.extend({
   remove_unused: z.boolean().default(false),
   /** Required with mode "replace" or remove_unused, unless dry_run. */
   confirm_delete: z.boolean().default(false),
+  /** Leave out rows the ledger already has (same day, account, payee, amount). */
+  skip_duplicates: z.boolean().default(false),
 });
 
 /**
@@ -149,6 +152,15 @@ async function importTransactions(ctx: RouteContext) {
       rows: rows.length,
       preview: rows.slice(0, 5),
       imported: 0,
+      // Replacing removes what is there, so only appending can double rows.
+      ...(!replace && {
+        possible_duplicates: findLikelyDuplicates(
+          rows.flatMap(
+            (row) => parseCSVRow(row, ledger.currency, new Map()) ?? [],
+          ),
+          await dp.getTransactions(ledger.id),
+        ).size,
+      }),
       ...(replace && {
         would_remove_transactions: (await dp.getTransactions(ledger.id)).length,
       }),
@@ -248,11 +260,16 @@ async function writeTransactionImport(
       { skipped },
     );
   }
+  const duplicates =
+    input.skip_duplicates && input.mode !== "replace"
+      ? findLikelyDuplicates(toInsert, await dp.getTransactions(ledger.id))
+      : new Set<number>();
+  const chosen = toInsert.filter((_, index) => !duplicates.has(index));
   // Only now that there is something to put in their place.
   if (input.mode === "replace") {
-    await dp.replaceTransactions(ledger.id, toInsert);
+    await dp.replaceTransactions(ledger.id, chosen);
   } else {
-    await dp.addMultipleTransactions(toInsert);
+    await dp.addMultipleTransactions(chosen);
   }
 
   let linked = 0;
@@ -268,7 +285,8 @@ async function writeTransactionImport(
     {
       dry_run: false,
       rows: rows.length,
-      imported: toInsert.length,
+      imported: chosen.length,
+      ...(input.skip_duplicates && { skipped_duplicates: duplicates.size }),
       skipped: skipped.length,
       skipped_rows: skipped.map((s) => s.row),
       linked_transfers: linked,
@@ -330,7 +348,7 @@ export const csvRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/import",
     summary:
-      "Import transactions from CSV text, same format as Import CSV in the app: append to or replace the ledger's transactions, and optionally remove unused payees and categories. Body: {csv, delimiter?, detect_transfers?, mode?, remove_unused?, confirm_delete?, dry_run?}",
+      "Import transactions from CSV text, same format as Import CSV in the app: append to or replace the ledger's transactions, and optionally remove unused payees and categories. Body: {csv, delimiter?, detect_transfers?, mode?, remove_unused?, skip_duplicates?, confirm_delete?, dry_run?}",
     body: transactionImportSchema,
     handler: importTransactions,
   },

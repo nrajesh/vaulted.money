@@ -2878,3 +2878,79 @@ describe("change history", () => {
     ).toBe(404);
   });
 });
+
+describe("duplicates on import and clearing transactions", () => {
+  beforeEach(clearAll);
+
+  const csv =
+    "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date\n12/11/2026;Checking;Shop;Food;-5;;USD;;\n13/11/2026;Checking;Cafe;Food;-3;;USD;;\n";
+  const total = async (ledgerId: string) =>
+    (
+      await ok<{ total: number }>(
+        call("GET", `/ledgers/${ledgerId}/transactions`),
+      )
+    ).total;
+  const seeded = async () => {
+    const ledger = await createLedger();
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, { csv }),
+      201,
+    );
+    return ledger;
+  };
+
+  it("reports and skips rows the ledger already has", async () => {
+    const ledger = await seeded();
+    const url = `/ledgers/${ledger.id}/transactions/import`;
+    const more = `${csv}14/11/2026;Checking;Bakery;Food;-2;;USD;;\n`;
+
+    expect(
+      await ok(call("POST", url, { csv: more, dry_run: true })),
+    ).toMatchObject({ possible_duplicates: 2 });
+    expect(
+      await ok(call("POST", url, { csv: more, skip_duplicates: true }), 201),
+    ).toMatchObject({ imported: 1, skipped_duplicates: 2 });
+    expect(await total(ledger.id)).toBe(3);
+  });
+
+  it("previews, then clears only with confirmation", async () => {
+    const ledger = await seeded();
+    const url = `/ledgers/${ledger.id}/transactions/clear`;
+
+    expect(await ok(call("POST", url, { dry_run: true }))).toMatchObject({
+      dry_run: true,
+      would_delete: 2,
+    });
+    expect((await call("POST", url, {})).status).toBe(400);
+    expect((await call("POST", url, { confirm_delet: true })).status).toBe(400);
+    expect(await total(ledger.id)).toBe(2);
+
+    expect(await ok(call("POST", url, { confirm_delete: true }))).toMatchObject(
+      {
+        deleted: 2,
+      },
+    );
+    expect(await total(ledger.id)).toBe(0);
+    const copies = await dataProvider.listSafetyBackups();
+    expect(copies[0].reason).toBe("delete_all");
+    const history = await dataProvider.listChangeRuns(ledger.id);
+    expect(history[0]).toMatchObject({
+      action: "delete_all",
+      removed_count: 2,
+    });
+  });
+
+  it("leaves other ledgers alone and 404s an unknown one", async () => {
+    const first = await seeded();
+    const second = await seeded();
+    await ok(
+      call("POST", `/ledgers/${first.id}/transactions/clear`, {
+        confirm_delete: true,
+      }),
+    );
+    expect(await total(second.id)).toBe(2);
+    expect(
+      (await call("POST", "/ledgers/nope/transactions/clear", {})).status,
+    ).toBe(404);
+  });
+});

@@ -32,7 +32,6 @@ const renderPane = (transaction: Transaction | null = selected) => {
     onEdit: vi.fn(),
     onDuplicate: vi.fn(),
     onDelete: vi.fn(),
-    onSelect: vi.fn(),
   };
   render(
     <TransactionDetailPane
@@ -65,15 +64,20 @@ describe("TransactionDetailPane", () => {
     }
   });
 
-  it("lists earlier real payments to the same payee, newest first", async () => {
-    const { onSelect } = renderPane();
-    const history = screen.getAllByRole("button", {
-      name: /Open the transaction from/,
-    });
+  it("lists earlier real payments to the same payee, newest first", () => {
+    renderPane();
     // t2 and t3 only: not the selection, another payee or a projection.
-    expect(history).toHaveLength(2);
-    await userEvent.click(history[0]);
-    expect(onSelect).toHaveBeenCalledWith("t2");
+    expect(
+      screen.getAllByRole("button", { name: /Open the transaction from/ }),
+    ).toHaveLength(2);
+  });
+
+  it("opens an earlier transaction in its window", async () => {
+    const { onEdit } = renderPane();
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /Open the transaction from/ })[0],
+    );
+    expect(onEdit).toHaveBeenCalledWith(earlier[0]);
   });
 
   it("edits and duplicates the selection", async () => {

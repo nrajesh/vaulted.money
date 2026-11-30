@@ -90,7 +90,8 @@ const diff = (
     if (meta.kinds && !meta.kinds.includes(row.kind)) return false;
     // An import only adds, replaces and links; any other difference in an
     // existing row was made by someone else.
-    if (meta.action !== "csv_import") return true;
+    if (meta.action !== "csv_import" && meta.action !== "delete_all")
+      return true;
     if (row.kind === "removed") return !!meta.countRemovalsOnly;
     return (
       row.kind === "added" || row.before?.transfer_id !== row.after?.transfer_id

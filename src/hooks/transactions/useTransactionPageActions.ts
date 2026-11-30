@@ -6,7 +6,11 @@ import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
-import { parseRobustDate, parseRobustAmount } from "@/utils/importUtils";
+import {
+  parseRobustDate,
+  parseRobustAmount,
+  resolveDateFormat,
+} from "@/utils/importUtils";
 import { showError } from "@/utils/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { slugify } from "@/lib/utils";
@@ -17,6 +21,8 @@ import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
 import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
+import type { DuplicateCandidate } from "@/utils/likelyDuplicates";
 
 export interface ImportConfig {
   importMode?: "replace" | "append";
@@ -485,6 +491,11 @@ export const useTransactionPageActions = (
           >[] = [];
           let skippedCount = 0;
 
+          const dateFormat = resolveDateFormat(
+            data.map((r) => String(r.Date ?? "")),
+            config?.dateFormat ?? "auto",
+          );
+
           for (const row of data) {
             const amountRaw = row.Amount;
             const dateRaw = row.Date;
@@ -498,7 +509,7 @@ export const useTransactionPageActions = (
               amountRaw as string,
               config?.decimalSeparator,
             );
-            const date = parseRobustDate(dateRaw as string, config?.dateFormat);
+            const date = parseRobustDate(dateRaw as string, dateFormat);
 
             // Apply Expense Sign Logic
             if (config?.expenseSign === "positive") {
@@ -573,7 +584,7 @@ export const useTransactionPageActions = (
               recurrence_end_date:
                 parseRobustDate(
                   row["End Date"] || row["end date"] || "",
-                  config?.dateFormat,
+                  dateFormat,
                 ) || null,
               transfer_id:
                 (row["Transfer ID"] || row["transfer id"] || "").trim() || null,
@@ -789,12 +800,77 @@ export const useTransactionPageActions = (
     }
   };
 
-  const handleMappingConfirm = (
+  const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
+
+  /** What a mapped row would be stored as, to compare with the ledger. */
+  const candidates = (
+    rows: ImportRow[],
+    config: ImportConfig,
+  ): (DuplicateCandidate | null)[] => {
+    const dateFormat = resolveDateFormat(
+      rows.map((r) => String(r.Date ?? "")),
+      config.dateFormat ?? "auto",
+    );
+    const text = (...values: unknown[]) =>
+      String(values.find(Boolean) ?? "").trim();
+    return rows.map((row) => {
+      const date =
+        row.Date && row.Amount
+          ? parseRobustDate(String(row.Date), dateFormat)
+          : null;
+      if (!date) return null;
+      const amount = parseRobustAmount(
+        String(row.Amount),
+        config.decimalSeparator,
+      );
+      const account = text(row.Account, row.account, "Uncategorized Account");
+      const to = text(row["Transfer Account"], row["transfer account"]);
+      return {
+        date,
+        account,
+        amount: config.expenseSign === "positive" ? -amount : amount,
+        vendor:
+          to && to.toLowerCase() !== account.toLowerCase()
+            ? `Transfer to ${to}`
+            : text(
+                row.Payee,
+                row.Vendor,
+                row.Counterparty,
+                row.Transfer,
+                row.payee,
+                row.vendor,
+                row.counterparty,
+                row.transfer,
+              ),
+      };
+    });
+  };
+
+  const handleMappingConfirm = async (
     data: Record<string, unknown>[],
     config: ImportConfig,
   ) => {
-    startImport(data as ImportRow[], config);
     setMappingDialogState((prev) => ({ ...prev, isOpen: false }));
+    let rows = data as ImportRow[];
+    // Replacing removes what is there, so only adding can double anything.
+    if (config.importMode !== "replace" && activeLedger) {
+      const kept = await checkDuplicates(
+        rows,
+        candidates(rows, config),
+        await dataProvider.getTransactions(activeLedger.id),
+      );
+      if (!kept) return;
+      if (kept.length === 0) {
+        toast({
+          description: t("importDuplicates.nothingNew", {
+            defaultValue: "Nothing new to import.",
+          }),
+        });
+        return;
+      }
+      rows = kept;
+    }
+    startImport(rows, config);
   };
 
   /** Looks for transfer pairs and lets the user choose which to link. */
@@ -840,6 +916,7 @@ export const useTransactionPageActions = (
     mappingDialogState,
     setMappingDialogState,
     handleMappingConfirm,
+    duplicateDialog,
     handleDetectTransfers,
     transferReview,
     setTransferReview,

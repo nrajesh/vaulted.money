@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges } from "@/utils/changeHistory";
 import type { Transaction } from "@/types/dataProvider";
 import {
   badRequest,
@@ -33,6 +35,16 @@ const txSchema = z.object({
   currency: currencyCodeSchema.optional(),
 });
 const patchSchema = txSchema.partial();
+const clearSchema = z
+  .object({
+    /** Only count what would go; change nothing. */
+    dry_run: z.boolean().default(false),
+    /** Required unless dry_run. */
+    confirm_delete: z.boolean().default(false),
+  })
+  // A misspelt field must not be ignored on a call that deletes everything.
+  .strict();
+
 const bulkSchema = z.object({
   transactions: z.array(txSchema).min(1).max(MAX_PAGE),
 });
@@ -188,6 +200,44 @@ export const transactionRoutes: RouteDef[] = [
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
       const input = parse(txSchema, ctx.body);
       return json(await createTransaction(ctx, input, ledger.currency), 201);
+    },
+  },
+  {
+    method: "POST",
+    path: "/ledgers/:ledgerId/transactions/clear",
+    summary:
+      "Delete all transactions of a ledger (clear or empty it). Accounts, payees, categories, schedules and budgets stay. A safety copy is kept first. Body: {dry_run?, confirm_delete?}",
+    body: clearSchema,
+    handler: async (ctx) => {
+      const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
+      const input = parse(clearSchema, ctx.body);
+      const dp = ctx.services.dataProvider;
+      const count = (await dp.getTransactions(ledger.id)).length;
+      if (input.dry_run) {
+        return json({ dry_run: true, would_delete: count });
+      }
+      if (!input.confirm_delete) {
+        throw badRequest(
+          'This deletes data. Preview with "dry_run": true, then repeat with "confirm_delete": true.',
+        );
+      }
+      if (count === 0) return json({ dry_run: false, deleted: 0 });
+      await withSafetyBackup(
+        dp,
+        { reason: "delete_all", required: true },
+        async () => {
+          await recordChanges(
+            dp,
+            {
+              ledgerId: ledger.id,
+              action: "delete_all",
+              countRemovalsOnly: true,
+            },
+            () => dp.clearTransactions(ledger.id),
+          );
+        },
+      );
+      return json({ dry_run: false, deleted: count });
     },
   },
   {

@@ -33,10 +33,10 @@ interface TransactionDetailPaneProps {
   allTransactions: Transaction[];
   /** Currency of the transaction's account (falls back to the app's). */
   currencyFor: (transaction: Transaction) => string;
+  /** Opens the transaction's window: the selection or an earlier payment. */
   onEdit: (transaction: Transaction) => void;
   onDuplicate: (transaction: Transaction) => void;
   onDelete: (transaction: Transaction) => void;
-  onSelect: (transactionId: string) => void;
   className?: string;
 }
 
@@ -66,7 +66,6 @@ export function TransactionDetailPane({
   onEdit,
   onDuplicate,
   onDelete,
-  onSelect,
   className,
 }: TransactionDetailPaneProps) {
   const { t, i18n } = useTranslation();
@@ -233,7 +232,7 @@ export function TransactionDetailPane({
               <li key={item.id}>
                 <button
                   type="button"
-                  onClick={() => onSelect(item.id)}
+                  onClick={() => onEdit(item)}
                   className="flex w-full items-center justify-between gap-3 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm hover:bg-accent"
                   aria-label={t("transactionsTable.details.openEarlier", {
                     date: formatDisplayDate(item.date, i18n.language),

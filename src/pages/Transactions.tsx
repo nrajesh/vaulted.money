@@ -392,6 +392,7 @@ const Transactions = () => {
     mappingDialogState,
     setMappingDialogState,
     handleMappingConfirm,
+    duplicateDialog,
     handleDetectTransfers,
     transferReview,
     setTransferReview,
@@ -664,6 +665,13 @@ const Transactions = () => {
       }
 
       const combinedMappings = { ...localMappings, ...aiMappings };
+      // Say how many payees were copied and how many the AI was asked about.
+      const sourcesSummary = t("categorizeSources.summary", {
+        copied: Object.keys(localMappings).length,
+        asked: unknownVendors.length,
+        defaultValue:
+          "Payees copied from your history: {{copied}}. Sent to AI: {{asked}}.",
+      });
       const updates: typeof uncategorizedItems = [];
       const sources: Record<string, "history" | "ai"> = {};
 
@@ -740,10 +748,13 @@ const Transactions = () => {
           title: t("transactions.toasts.bulkCategorization.title", {
             defaultValue: "Bulk Categorization",
           }),
-          description: t("transactions.toasts.bulkCategorization.description", {
-            count: updates.length,
-            defaultValue: "Categorized {{count}} transactions successfully.",
-          }),
+          description: `${t(
+            "transactions.toasts.bulkCategorization.description",
+            {
+              count: updates.length,
+              defaultValue: "Categorized {{count}} transactions successfully.",
+            },
+          )} ${sourcesSummary}`,
           action: viewChangesAction(
             t("changeHistory.view", { defaultValue: "View changes" }),
             runId,
@@ -995,7 +1006,6 @@ const Transactions = () => {
                   },
                 ]);
               }}
-              onSelect={setDetailId}
             />
           )}
         </div>
@@ -1126,6 +1136,8 @@ const Transactions = () => {
           onConfirm={handleMappingConfirm}
         />
       )}
+
+      {duplicateDialog}
 
       <TransferSuggestionsDialog
         isOpen={transferReview.isOpen}

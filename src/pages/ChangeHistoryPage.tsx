@@ -65,6 +65,9 @@ const ChangeHistoryPage = () => {
       generate_schedules: t("changeHistory.generatedSchedules", {
         defaultValue: "Suggested schedules",
       }),
+      delete_all: t("changeHistory.deletedAll", {
+        defaultValue: "Delete all transactions",
+      }),
       generate_budgets: t("changeHistory.generatedBudgets", {
         defaultValue: "Suggested budgets",
       }),

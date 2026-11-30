@@ -210,6 +210,7 @@ The app keeps the last 5 automatic safety copies of all data, made just before s
 | `sync`                | applying changes from another device                                                                           | app only                                                              |
 | `demo_data`           | Generate demo data                                                                                             | app only                                                              |
 | `reset`               | Reset All Data (when a safety copy is kept)                                                                    | app only                                                              |
+| `delete_all`          | deleting all transactions of a ledger                                                                          | `POST …/transactions/clear`, except with `dry_run: true`              |
 
 `entity` is `null` except for CSV imports. Copies hold everything, including other ledgers, but never AI provider keys. Each new copy removes the oldest beyond 5, so imports made through the API can push out older copies.
 
@@ -244,11 +245,11 @@ How each behaves:
 
 ### Change history
 
-What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
+What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
 
-| Endpoint                            | Result                                                                                                                                                   |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /ledgers/{id}/history`         | Newest first: `{items: [{id, action, outcome, created_at, transaction_count, removed_count, undoable, provider?, unanswered?, error?}]}`                 |
+| Endpoint                            | Result                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /ledgers/{id}/history`         | Newest first: `{items: [{id, action, outcome, created_at, transaction_count, removed_count, undoable, provider?, unanswered?, error?}]}`                                                                                                                                                                                                          |
 | `GET /ledgers/{id}/history/{runId}` | The same plus `rows`: each transaction with `kind` (`changed`, `added`, `removed`), `before`, `after` and, for categorize, `source` (`history` or `ai`). Suggested schedules and budgets (`action` `generate_schedules` / `generate_budgets`, app only) list rows with `item` (`schedule` or `budget`), whose `transaction_id` is that item's id. |
 
 ### CSV import and export
@@ -265,6 +266,12 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 - Transaction files use `;` as the delimiter and `DD/MM/YYYY` dates, with the columns `Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date`. `Sub Category` is optional on import; missing sub-categories are created under their category. Accounts are `Account Name,Currency,Starting Balance,Remarks`; vendors `Vendor Name`; categories `Category Name,Sub Category Name`.
 - Imports create missing accounts, vendors and categories, never overwrite existing ones, and report `imported`/`created`, `already_existed` and skipped row numbers. Use `dry_run` to validate a file first.
 - Transaction imports take `mode: "append"` (default) or `"replace"`. Replace removes the ledger's transactions only (recurring transactions and budgets stay), and only once the file has at least one valid row. `mode: "replace"` and `remove_unused: true` need `confirm_delete: true`. With `dry_run: true` the response adds `would_remove_transactions` and `would_tidy`; `would_tidy` is judged on the ledger as it will be once the rows are imported.
+
+- **Duplicates:** an appending `dry_run` reports `possible_duplicates`: rows with the same day, account, vendor and amount as a transaction already in the ledger (each stored one counts once). Send `skip_duplicates: true` to leave them out; the response then adds `skipped_duplicates`. Without it every row is imported.
+
+#### Deleting all transactions
+
+`POST /ledgers/{id}/transactions/clear` removes every transaction of one ledger. Accounts, payees, categories, recurring transactions and budgets stay. Preview with `{"dry_run": true}` (`would_delete`), then send `{"confirm_delete": true}` (`deleted`). Unknown fields are refused. A safety copy (reason `delete_all`) is kept first; if it cannot be made, nothing is deleted and the answer is `409 safety_copy_failed`. The run appears in the change history as `delete_all`.
 
 #### Tidy-up after an import
 

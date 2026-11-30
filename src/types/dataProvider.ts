@@ -148,7 +148,8 @@ export type SafetyBackupReason =
   | "demo_data"
   | "restore_file"
   | "restore_safety_copy"
-  | "reset";
+  | "reset"
+  | "delete_all";
 
 export interface SafetyBackupSummary {
   id: string;

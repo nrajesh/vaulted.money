@@ -8,7 +8,8 @@ export type ChangeAction =
   | "cleanup_duplicates"
   | "csv_import"
   | "generate_schedules"
-  | "generate_budgets";
+  | "generate_budgets"
+  | "delete_all";
 
 export type ChangeOutcome = "changed" | "no_changes" | "cancelled" | "failed";
 

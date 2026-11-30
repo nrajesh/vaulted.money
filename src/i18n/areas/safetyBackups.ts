@@ -20,6 +20,7 @@ export const safetyBackups: AreaTranslations = {
         "No safety copies yet. One is made automatically before an import, an AI change or a sync.",
       loadFailed: "Couldn't load the safety copies.",
       reasons: {
+        delete_all: "Before deleting all transactions",
         reset: "Before a reset",
         ai_categorize: "Before an AI change",
         csv_import: "Before CSV import",
@@ -83,6 +84,7 @@ export const safetyBackups: AreaTranslations = {
         "Aún no hay copias de seguridad. Se hace una automáticamente antes de una importación, un cambio de la IA o una sincronización.",
       loadFailed: "No se pudieron cargar las copias de seguridad.",
       reasons: {
+        delete_all: "Antes de eliminar todas las transacciones",
         reset: "Antes de un restablecimiento",
         ai_categorize: "Antes de un cambio de la IA",
         csv_import: "Antes de importar un CSV",
@@ -143,6 +145,7 @@ export const safetyBackups: AreaTranslations = {
       empty: "还没有安全副本。在导入、AI 更改或同步之前会自动创建一个。",
       loadFailed: "无法加载安全副本。",
       reasons: {
+        delete_all: "删除所有交易之前",
         reset: "重置之前",
         ai_categorize: "AI 更改之前",
         csv_import: "CSV 导入之前",
@@ -204,6 +207,7 @@ export const safetyBackups: AreaTranslations = {
         "Nog geen veiligheidskopieën. Er wordt er automatisch een gemaakt vóór een import, een AI-wijziging of een synchronisatie.",
       loadFailed: "De veiligheidskopieën konden niet worden geladen.",
       reasons: {
+        delete_all: "Voor het verwijderen van alle transacties",
         reset: "Vóór een reset",
         ai_categorize: "Vóór een AI-wijziging",
         csv_import: "Vóór CSV-import",
@@ -267,6 +271,7 @@ export const safetyBackups: AreaTranslations = {
         "இன்னும் பாதுகாப்பு நகல்கள் இல்லை. இறக்குமதி, AI மாற்றம் அல்லது ஒத்திசைவுக்கு முன் ஒன்று தானாக உருவாக்கப்படும்.",
       loadFailed: "பாதுகாப்பு நகல்களை ஏற்ற முடியவில்லை.",
       reasons: {
+        delete_all: "அனைத்து பரிவர்த்தனைகளையும் நீக்கும் முன்",
         reset: "மீட்டமைப்புக்கு முன்",
         ai_categorize: "AI மாற்றத்துக்கு முன்",
         csv_import: "CSV இறக்குமதிக்கு முன்",

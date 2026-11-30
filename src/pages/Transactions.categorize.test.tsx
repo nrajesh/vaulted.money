@@ -169,6 +169,11 @@ describe("Categorize Missing", () => {
       ),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining("Sent to AI: 1."),
+      }),
+    );
     expect(mocks.saveChangeRun).toHaveBeenCalledTimes(1);
     expect(mocks.saveChangeRun.mock.calls[0][0]).toMatchObject({
       ledger_id: "l1",
