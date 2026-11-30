@@ -5604,6 +5604,49 @@
           ]
         },
         {
+          "name": "Search: interpret an exact amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reads = as an exact amount\", () => {",
+                  "    const f = pm.response.json().filters;",
+                  "    pm.expect(f.min_amount).to.equal(801);",
+                  "    pm.expect(f.max_amount).to.equal(801);",
+                  "    pm.expect(f.text).to.equal(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "\"=801\" in the search box: that amount and no other.",
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/search/interpret?q==801",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "search",
+                "interpret"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "=801"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Search: interpret without q -> 400",
           "event": [
             {

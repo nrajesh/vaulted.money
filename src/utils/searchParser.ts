@@ -942,10 +942,15 @@ export const parseSearchQuery = (
 
   // --- 3. Amount Parsing ---
   // "over 50", "> $1,000", "under 20k", "at least 100", "between 50 and 100".
-  const AMOUNT = String.raw`(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s?(k)\b)?`;
+  // Both "1,250.50" and "1.250,50"; a comma before one or two digits is a decimal.
+  const AMOUNT = String.raw`(\d{1,3}(?:\.\d{3})+,\d{1,2}|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+,\d{1,2}(?!\d)|\d+(?:\.\d{1,2})?)(?:\s?(k)\b)?`;
   const CURRENCY = String.raw`[$€£₹]?\s*`;
   const toAmount = (digits: string, thousands?: string) =>
-    parseFloat(digits.replace(/,/g, "")) * (thousands ? 1000 : 1);
+    parseFloat(
+      /,\d{1,2}$/.test(digits)
+        ? digits.replace(/\./g, "").replace(",", ".")
+        : digits.replace(/,/g, ""),
+    ) * (thousands ? 1000 : 1);
 
   const amountBetweenMatch = remainingQuery.match(
     new RegExp(
@@ -963,6 +968,7 @@ export const parseSearchQuery = (
     const minOperators = [
       ">",
       ">=",
+      "≥",
       "over",
       "above",
       "more than",
@@ -971,21 +977,39 @@ export const parseSearchQuery = (
       "at least",
       "no less than",
     ];
-    const amountMatch = remainingQuery.match(
+    const SUBJECT = String.raw`(?:amount|spending|cost|value|transfers)?\s*`;
+    // "=801", "exactly 801": that amount and no other.
+    const exactMatch = remainingQuery.match(
       new RegExp(
-        String.raw`(?:amount|spending|cost|value|transfers)?\s*(>=|<=|>|<|over|under|above|below|more than|less than|greater than|exceeding|at least|at most|no more than|no less than)\s*${CURRENCY}${AMOUNT}`,
+        String.raw`${SUBJECT}(?:(?<![<>!=])==?|\bexactly\b|\bequals?(?:\s+to)?\b)\s*${CURRENCY}${AMOUNT}`,
         "i",
       ),
     );
-    if (amountMatch) {
-      const value = toAmount(amountMatch[2], amountMatch[3]);
-      if (minOperators.includes(amountMatch[1].toLowerCase())) {
-        result.minAmount = value;
-      } else {
-        result.maxAmount = value;
-      }
+    if (exactMatch) {
+      const exact = toAmount(exactMatch[1], exactMatch[2]);
+      result.minAmount = exact;
+      result.maxAmount = exact;
+      remainingQuery = remainingQuery.replace(exactMatch[0], "").trim();
+    }
+
+    const limit = new RegExp(
+      String.raw`${SUBJECT}(>=|<=|≥|≤|>|<|over|under|above|below|more than|less than|greater than|exceeding|at least|at most|no more than|no less than)\s*${CURRENCY}${AMOUNT}`,
+      "i",
+    );
+    // Up to one lower and one upper limit: "over 100 and under 200".
+    while (!exactMatch) {
+      const amountMatch = remainingQuery.match(limit);
+      if (!amountMatch) break;
+      const side = minOperators.includes(amountMatch[1].toLowerCase())
+        ? "minAmount"
+        : "maxAmount";
+      if (result[side] !== undefined) break;
+      result[side] = toAmount(amountMatch[2], amountMatch[3]);
       // Remove amount part from query to prevent it being used as text search
-      remainingQuery = remainingQuery.replace(amountMatch[0], "").trim();
+      remainingQuery = remainingQuery
+        .replace(amountMatch[0], "")
+        .replace(/^\s*and\b|\band\s*$/i, "")
+        .trim();
     }
   }
 

@@ -678,6 +678,19 @@ describe("search interpretation", () => {
     return { ledger, interpret };
   };
 
+  it("reads comparison signs as amounts", async () => {
+    const { interpret } = await setup();
+    expect((await interpret("=801,50")).filters).toMatchObject({
+      min_amount: 801.5,
+      max_amount: 801.5,
+      text: "",
+    });
+    expect((await interpret(">=100 <=200")).filters).toMatchObject({
+      min_amount: 100,
+      max_amount: 200,
+    });
+  });
+
   it("reads a phrase like the search box: typos, plurals, dates and amounts", async () => {
     const { interpret } = await setup();
     const body = await interpret(
