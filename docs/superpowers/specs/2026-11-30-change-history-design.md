@@ -63,8 +63,8 @@ ones out, and transfer linking and duplicate cleanup make no copy.
 - Per ledger, newest 50 runs and at most 20,000 rows, oldest runs dropped first.
   The latest run is always kept. Deleted with its ledger.
 - Rows hold only what display and undo need (full record only for deletions).
-- Estimated, not measured: about 0.3 KB a row, so roughly 6 MB per ledger at the
-  cap. Measure during the build.
+- A typical changed row measured about 0.37 KB as text, so roughly 7.5 MB per
+  ledger at the cap. Deleted rows hold the full record and take somewhat more.
 - Names are kept as they were at the time; renames do not rewrite history.
 - Device-only: not in backups, exports or sync (guarded by a
   test). Restoring a backup or safety copy clears
