@@ -54,6 +54,25 @@ beforeAll(async () => {
   home = ledgers.find((l) => l.name === "Home Budget")!.id;
 }, 240_000);
 
+// First: later tests change the demo data and restore backups.
+describe("demo change history", () => {
+  it("has a categorize run that points at real demo transactions", async () => {
+    const [run, ...others] = await dataProvider.listChangeRuns(home);
+    expect(others).toEqual([]);
+    expect(run).toMatchObject({ action: "categorize", outcome: "changed" });
+    expect(run.rows.length).toBeGreaterThanOrEqual(3);
+    for (const row of run.rows) {
+      const now = (await dataProvider.getTransactionById(row.transaction_id))!;
+      expect(row.after!.category).toBe(now.category);
+      expect(row.date).toBe(now.date);
+      expect(row.before!.category).toBe("Uncategorized");
+    }
+    expect(new Set(run.rows.map((r) => r.source))).toEqual(
+      new Set(["history", "ai"]),
+    );
+  });
+});
+
 describe("demo data in the real app", () => {
   it("has budget history to ask about, with missed and skipped budgets", async () => {
     const history = await json<{

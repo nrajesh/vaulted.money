@@ -110,6 +110,18 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
+## Change History
+
+**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup and transaction CSV imports changed, newest first. The message after most of these also has **View changes**.
+
+- Open a run to see each transaction before and after. For Categorize Missing it says whether the answer came from your history or the AI, and which payees got no answer.
+- Tap a transaction to open it.
+- **Undo** one row or **Undo all**. Transactions edited since then are left alone, and a linked pair is undone together.
+- An import that replaced or tidied up data can't be undone here; use its safety copy.
+- The history stays on this device. It is not in backups, exports or sync, and restoring a backup clears it. The newest 50 runs per ledger are kept, with at most 20,000 transactions.
+
+On a "Before an AI change" safety copy (Backup screen), **See what changed** lists the categories in the open ledger that differ from that copy, including your own later edits.
+
 ## Backups
 
 Because Vaulted Money is local-first, backups matter.

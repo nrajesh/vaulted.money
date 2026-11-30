@@ -6,6 +6,7 @@ import type {
 } from "@/types/dataProvider";
 import { buildDemoPlan, type DemoLedgerPlan } from "./demoDataPlan";
 import { withSafetyBackup } from "./safetyBackup";
+import { toChangeRow } from "./changeHistory";
 
 export interface ProgressCallback {
   (progress: { stage: string; progress: number; totalStages: number }): void;
@@ -84,8 +85,9 @@ export const generateDiverseDemoData = async (
       await dataProvider.clearAllData({ keepSafetyBackups: true });
       step("Existing data cleared");
 
-      for (const plan of plans) {
-        await saveLedger(dataProvider, plan, step);
+      for (const [index, plan] of plans.entries()) {
+        const ledgerId = await saveLedger(dataProvider, plan, step);
+        if (index === 0) await saveSampleHistory(dataProvider, ledgerId);
       }
     },
   );
@@ -194,4 +196,37 @@ async function saveLedger(
     } as Omit<Budget, "id" | "spent_amount">);
     step(`${name}: budget ${budget.category_name}`);
   }
+
+  return ledgerId;
+}
+
+/**
+ * One past "Categorize Missing" run on the newest everyday transactions, so
+ * Change history has something to show (and undo).
+ */
+async function saveSampleHistory(dataProvider: DataProvider, ledgerId: string) {
+  const sample = (await dataProvider.getTransactions(ledgerId))
+    .filter((t) => !t.transfer_id && t.category !== "Transfer" && t.amount < 0)
+    .slice(0, 4);
+  await dataProvider.saveChangeRun({
+    ledger_id: ledgerId,
+    action: "categorize",
+    outcome: "changed",
+    rows: sample.map((t, index) => ({
+      ...toChangeRow(t, "changed"),
+      before: {
+        category: "Uncategorized",
+        sub_category: "",
+        transfer_id: null,
+      },
+      after: {
+        category: t.category,
+        sub_category: t.sub_category ?? "",
+        transfer_id: null,
+      },
+      source: index % 2 ? "ai" : "history",
+    })),
+    removed_count: 0,
+    undoable: true,
+  });
 }
