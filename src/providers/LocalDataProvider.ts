@@ -21,6 +21,11 @@ import {
   AccountDetailsChanges,
   NameConflictError,
 } from "../types/dataProvider";
+import {
+  CHANGE_ROW_LIMIT,
+  CHANGE_RUN_LIMIT,
+  type ChangeRun,
+} from "@/types/changeHistory";
 import { db } from "@/lib/dexieDB";
 import { v4 as uuidv4 } from "uuid";
 
@@ -157,6 +162,7 @@ export class LocalDataProvider implements DataProvider {
     await db.accounts.where("user_id").equals(id).delete();
     await db.categories.where("user_id").equals(id).delete();
     await db.sub_categories.where("user_id").equals(id).delete();
+    await db.change_runs.where("ledger_id").equals(id).delete();
 
     // 2. Delete the ledger itself last
     await db.ledgers.delete(id);
@@ -1644,6 +1650,60 @@ export class LocalDataProvider implements DataProvider {
 
   async deleteBackupConfig(id: string): Promise<void> {
     await db.backup_configs.delete(id);
+  }
+
+  // Change history
+  async saveChangeRun(
+    run: Omit<ChangeRun, "id" | "created_at">,
+  ): Promise<ChangeRun> {
+    return db.transaction("rw", db.change_runs, async () => {
+      const runs = await this.listChangeRuns(run.ledger_id);
+      // Later than every stored run, so runs saved within a millisecond keep
+      // their order.
+      const latest = runs[0] ? Date.parse(runs[0].created_at) + 1 : 0;
+      const saved: ChangeRun = {
+        ...run,
+        id: uuidv4(),
+        created_at: new Date(Math.max(Date.now(), latest)).toISOString(),
+      };
+      await db.change_runs.add(saved);
+      let rows = saved.rows.length;
+      let kept = 1;
+      const surplus: string[] = [];
+      for (const older of runs) {
+        rows += older.rows.length;
+        kept += 1;
+        if (kept > CHANGE_RUN_LIMIT || rows > CHANGE_ROW_LIMIT) {
+          surplus.push(older.id);
+        }
+      }
+      if (surplus.length > 0) await db.change_runs.bulkDelete(surplus);
+      return saved;
+    });
+  }
+
+  async listChangeRuns(ledgerId: string): Promise<ChangeRun[]> {
+    const runs = await db.change_runs
+      .where("ledger_id")
+      .equals(ledgerId)
+      .toArray();
+    return runs.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  async getChangeRun(id: string): Promise<ChangeRun | undefined> {
+    return db.change_runs.get(id);
+  }
+
+  async updateChangeRun(run: ChangeRun): Promise<void> {
+    await db.change_runs.put(run);
+  }
+
+  async clearChangeRuns(ledgerId?: string): Promise<void> {
+    if (ledgerId) {
+      await db.change_runs.where("ledger_id").equals(ledgerId).delete();
+    } else {
+      await db.change_runs.clear();
+    }
   }
 
   async saveSafetyBackup(

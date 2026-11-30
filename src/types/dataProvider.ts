@@ -1,3 +1,4 @@
+import type { ChangeRun } from "./changeHistory";
 /** The names a not-yet-imported transaction will use. */
 export type IncomingTransaction = Pick<
   Transaction,
@@ -379,6 +380,15 @@ export interface DataProvider {
   getSafetyBackup(id: string): Promise<SafetyBackup | undefined>;
   /** Returns how many copies were deleted. */
   deleteSafetyBackups(ids: string[]): Promise<number>;
+  // Change history of bulk actions (see types/changeHistory.ts)
+  /** Stores a run and prunes the ledger's history to its limits. */
+  saveChangeRun(run: Omit<ChangeRun, "id" | "created_at">): Promise<ChangeRun>;
+  /** Newest first. */
+  listChangeRuns(ledgerId: string): Promise<ChangeRun[]>;
+  getChangeRun(id: string): Promise<ChangeRun | undefined>;
+  updateChangeRun(run: ChangeRun): Promise<void>;
+  /** One ledger's history, or all of it. */
+  clearChangeRuns(ledgerId?: string): Promise<void>;
   exportData(ledgerId?: string): Promise<unknown>;
   importData(data: unknown, ledgerId?: string): Promise<void>;
   /**

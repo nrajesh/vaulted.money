@@ -8,7 +8,8 @@ import {
   type Transaction,
 } from "@/types/dataProvider";
 import { LocalDataProvider } from "./LocalDataProvider";
-import { importBackup } from "@/utils/backupUtils";
+import { generateBackupData, importBackup } from "@/utils/backupUtils";
+import { restoreSafetyBackup } from "@/utils/safetyBackup";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 
 /*
@@ -1328,5 +1329,104 @@ describe("replaceTransactions", () => {
     ).rejects.toThrow();
     expect(await vendors(LEDGER)).toEqual(["Old"]);
     failure.mockRestore();
+  });
+});
+
+describe("DataProvider contract: change history", () => {
+  const provider = createProvider();
+
+  beforeEach(async () => {
+    vi.stubGlobal("__APP_VERSION__", "0.0.0");
+    await resetStorage();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const row = (id: string) => ({
+    transaction_id: id,
+    kind: "changed" as const,
+    date: "2026-01-15",
+    vendor: "Bakery",
+    account: "Checking",
+    amount: -10,
+    currency: "EUR",
+  });
+
+  const save = (ledgerId: string, rows = 1, provider_ = "") =>
+    provider.saveChangeRun({
+      ledger_id: ledgerId,
+      action: "categorize",
+      outcome: "changed",
+      rows: Array.from({ length: rows }, (_, i) => row(String(i))),
+      removed_count: 0,
+      undoable: true,
+      provider: provider_,
+    });
+
+  it("lists a ledger's own runs, newest first", async () => {
+    await save(LEDGER, 1, "first");
+    await save(OTHER_LEDGER, 1, "other");
+    const second = await save(LEDGER, 1, "second");
+    const runs = await provider.listChangeRuns(LEDGER);
+    expect(runs.map((r) => r.provider)).toEqual(["second", "first"]);
+    expect(await provider.getChangeRun(second.id)).toEqual(second);
+  });
+
+  it("saves changes made to a run", async () => {
+    const run = await save(LEDGER);
+    await provider.updateChangeRun({
+      ...run,
+      rows: [{ ...run.rows[0], undone: true }],
+    });
+    expect((await provider.getChangeRun(run.id))!.rows[0].undone).toBe(true);
+  });
+
+  it("keeps the newest 50 runs", async () => {
+    for (let i = 0; i < 51; i++) await save(LEDGER, 1, String(i));
+    const runs = await provider.listChangeRuns(LEDGER);
+    expect(runs).toHaveLength(50);
+    expect(runs.at(-1)!.provider).toBe("1");
+  });
+
+  it("drops the oldest runs beyond 20,000 rows, never the latest", async () => {
+    await save(LEDGER, 9_000, "a");
+    await save(LEDGER, 9_000, "b");
+    await save(LEDGER, 9_000, "c");
+    expect(
+      (await provider.listChangeRuns(LEDGER)).map((r) => r.provider),
+    ).toEqual(["c", "b"]);
+    await save(LEDGER, 20_001, "huge");
+    expect(
+      (await provider.listChangeRuns(LEDGER)).map((r) => r.provider),
+    ).toEqual(["huge"]);
+  });
+
+  it("clears a ledger's runs, and removes them with the ledger", async () => {
+    const ledger = await provider.addLedger({ name: "A", currency: "EUR" });
+    await save(ledger.id);
+    await save(OTHER_LEDGER);
+    await provider.deleteLedger(ledger.id);
+    expect(await provider.listChangeRuns(ledger.id)).toEqual([]);
+    expect(await provider.listChangeRuns(OTHER_LEDGER)).toHaveLength(1);
+    await provider.clearChangeRuns();
+    expect(await provider.listChangeRuns(OTHER_LEDGER)).toEqual([]);
+  });
+
+  it("leaves the history out of exports, and clears it on a restore", async () => {
+    await provider.addLedger({ name: "A", currency: "EUR" });
+    await save(LEDGER, 1, "secret-marker");
+    const exported = await provider.exportData();
+    const backup = await generateBackupData(provider);
+    expect(JSON.stringify([exported, backup])).not.toContain("secret-marker");
+
+    await importBackup(exported, provider, {
+      reset: true,
+      removeUnused: false,
+    });
+    expect(await provider.listChangeRuns(LEDGER)).toEqual([]);
+
+    await save(LEDGER);
+    const [copy] = await provider.listSafetyBackups();
+    await restoreSafetyBackup(provider, copy.id);
+    expect(await provider.listChangeRuns(LEDGER)).toEqual([]);
   });
 });
