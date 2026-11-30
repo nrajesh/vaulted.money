@@ -35,8 +35,11 @@ const importSchema = z.object({
 const transactionImportSchema = importSchema.extend({
   /** Transaction CSVs use ";" in the app. Use "," or "\t" if yours differs. */
   delimiter: z.enum([";", ",", "\t"]).default(";"),
-  /** Link matching transfer legs afterwards, as the UI does. */
-  detect_transfers: z.boolean().default(true),
+  /**
+   * Link matching transfer legs afterwards. Off by default, as in the app:
+   * linking replaces both categories with "Transfer".
+   */
+  detect_transfers: z.boolean().default(false),
   /** "replace" removes the ledger's transactions first; schedules and budgets stay. */
   mode: z.enum(["append", "replace"]).default("append"),
   /** Tidy away unused payees and categories afterwards. */

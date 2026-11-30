@@ -54,13 +54,15 @@ curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/import \
 curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/import \
   -d "{\"csv\": $CSV}"
 ```
+
 3. Tidy up what the import brought in:
 
 ```bash
 curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/categorize-missing -d '{}'
 curl -H "$AUTH" -H "$JSON" -X POST $VM/ledgers/$LEDGER/transactions/detect-transfers -d '{}'
 ```
-(`detect-transfers` already runs after an import unless you pass `"detect_transfers": false`.)
+
+Imports do not link transfers unless you pass `"detect_transfers": true`. Linking replaces both categories with `Transfer`, so check the pairs first with `{"dry_run": true}`.
 
 ### Month-end routine
 
@@ -141,7 +143,10 @@ print(r.json()["duplicates_found"], "duplicates")
 
 ```ts
 const base = "http://127.0.0.1:47821/api/v1";
-const headers = { Authorization: `Bearer ${process.env.VM_TOKEN}`, "Content-Type": "application/json" };
+const headers = {
+  Authorization: `Bearer ${process.env.VM_TOKEN}`,
+  "Content-Type": "application/json",
+};
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(base + path, { headers, ...init });
@@ -166,6 +171,7 @@ The API is meant to be a complete foundation:
    npx openapi-typescript vaulted-money.openapi.json -o api-types.ts      # TypeScript types
    npx @openapitools/openapi-generator-cli generate -i vaulted-money.openapi.json -g python -o client-py
    ```
+
 2. **Explore it** by importing the same file into Postman, Insomnia or Swagger UI.
 3. **Use the same building blocks as the app.** Lists are paged (`limit`/`offset`), reports and exports are plain GETs, and the maintenance tools report what they will do before they do it, which maps neatly to a "preview, then confirm" screen.
 4. **Handle the errors uniformly** (every 4xx/5xx shares the shape `{error:{code,message}}`) and treat `503 ui_not_ready` as "retry in a moment".
@@ -175,4 +181,4 @@ The API is meant to be a complete foundation:
 
 Import the [collection and environment](postman/README.md) for a click-through of every endpoint, with a description, an example body and a saved example response on each request.
 
-**Postman Flows** (the visual canvas) is stored in Postman's cloud and cannot be shipped as a file, so no Flow is bundled. To build one: in a new Flow, add *HTTP Request* blocks and choose requests from this collection (or import `openapi.json` first). Wire the output of one block to the next, for example *Create ledger* → `id` → *Create account*, or *Detect transfers (dry run)* → *Select* `pairs_found` → *If* `> 0` → *Detect transfers*. The collection's folders are ordered as a ready-made sequence you can follow, and its pre-request scripts show which values pass between steps.
+**Postman Flows** (the visual canvas) is stored in Postman's cloud and cannot be shipped as a file, so no Flow is bundled. To build one: in a new Flow, add _HTTP Request_ blocks and choose requests from this collection (or import `openapi.json` first). Wire the output of one block to the next, for example _Create ledger_ → `id` → _Create account_, or _Detect transfers (dry run)_ → _Select_ `pairs_found` → _If_ `> 0` → _Detect transfers_. The collection's folders are ordered as a ready-made sequence you can follow, and its pre-request scripts show which values pass between steps.

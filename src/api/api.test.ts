@@ -2954,3 +2954,34 @@ describe("duplicates on import and clearing transactions", () => {
     ).toBe(404);
   });
 });
+
+describe("transaction import and transfer linking", () => {
+  beforeEach(clearAll);
+
+  const csv =
+    "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date\n12/11/2026;Checking;Savings;Loans;-50;;USD;;\n12/11/2026;Savings;Checking;Loans;50;;USD;;\n";
+  const imported = async (extra: Record<string, unknown>) => {
+    const ledger = await createLedger();
+    const result = await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, {
+        csv,
+        ...extra,
+      }),
+      201,
+    );
+    const rows = await dataProvider.getTransactions(ledger.id);
+    return { result, categories: rows.map((r) => r.category) };
+  };
+
+  it("keeps the file's categories unless linking is asked for", async () => {
+    const { result, categories } = await imported({});
+    expect(result).toMatchObject({ linked_transfers: 0 });
+    expect(categories).toEqual(["Loans", "Loans"]);
+  });
+
+  it("links pairs when asked", async () => {
+    const { result, categories } = await imported({ detect_transfers: true });
+    expect(result).toMatchObject({ linked_transfers: 1 });
+    expect(categories).toEqual(["Transfer", "Transfer"]);
+  });
+});
