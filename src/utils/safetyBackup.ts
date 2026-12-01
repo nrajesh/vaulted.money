@@ -140,6 +140,8 @@ export async function restoreSafetyBackup(
       for (const provider of deviceProviders) {
         await dp.updateAIProvider(provider);
       }
+      // The restored data may not match the history of bulk actions.
+      await dp.clearChangeRuns();
     },
   );
 }

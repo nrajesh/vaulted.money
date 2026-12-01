@@ -67,9 +67,26 @@ Names match singular and plural ("grocery" finds Groceries) and tolerate small t
 
 The Accounts list has its own search with the same reading: `negative`, `savings`, `over 1000`, `between 100 and 500`, or part of a name.
 
+## Renaming A Ledger And Importing A Backup
+
+On the ledger screen, the pencil on a ledger renames it.
+
+Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset Current Data** only if the file should replace everything.
+
 ## CSV Import
 
+When you add a file to a ledger that already has some of its rows (same date, account, payee and amount), the app asks first: **Skip those**, **Import all** or **Cancel**.
+
+Dates such as 12/11/2026 are read as day then month, unless some date in the file can only be month first.
+
 Use CSV import when you already have bank history. The app lets you map CSV columns to fields like date, amount, account, payee, category, and notes.
+
+Before mapping, choose:
+
+- **Into**: an existing ledger or a new one (asked on the ledger screen).
+- **Add** or **Replace transactions**. Replace swaps the transactions only; scheduled payments and budgets stay.
+- **Remove unused payees & categories** (off by default): tidies up after the import. Scheduled payments that use a removed item are ended.
+- **Amount Sign Convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 
@@ -97,6 +114,28 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
+## Categorize Missing
+
+If some uncategorized transactions look like money moved between your own accounts, **Categorize Missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect Transfers**.
+
+Both windows have **Keep my categories**, on to start with: linked rows keep the category you gave them, and reports still count them there (blank ones become **Transfer**). Switch it off to set both sides to **Transfer**, which reports leave out.
+
+Saving one side of a transfer changes the other only where you changed something, so it stays in its own account.
+
+Linking two selected transactions by hand also keeps their categories, as does editing a transfer later: the category changes only if you change it or pick a different account as the payee.
+
+## Change History
+
+**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup, transaction CSV imports and suggested schedules and budgets changed, newest first. It is also in the side menu under **More options**. The message after most of these also has **View changes**.
+
+- Open a run to see each transaction before and after. For Categorize Missing it says whether the answer came from your history or the AI, and which payees got no answer.
+- Tap a transaction to open it.
+- **Undo** one row or **Undo all**. Transactions edited since then are left alone, and a linked pair is undone together. Undoing suggested schedules or budgets removes them, except ones you changed since; transactions a schedule already created stay.
+- An import that replaced or tidied up data can't be undone here; use its safety copy.
+- The history stays on this device. It is not in backups, exports or sync, and restoring a backup clears it. The newest 50 runs per ledger are kept, with at most 20,000 transactions.
+
+On a "Before an AI change" safety copy (Backup screen), **See what changed** lists the categories in the open ledger that differ from that copy, including your own later edits.
+
 ## Backups
 
 Because Vaulted Money is local-first, backups matter.
@@ -119,6 +158,7 @@ Some actions change a lot of your data at once. Just before one of them, the app
 - an AI change, such as **Categorize Missing**
 - a sync that brings in changes from another device (a sync that changes nothing makes no copy)
 - **Generate Demo Data**
+- **Reset All Data**
 - restoring a backup file or a safety copy
 
 The copies are listed under **Automatic safety copies** on the **Backup** screen, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
@@ -130,7 +170,7 @@ The copies are listed under **Automatic safety copies** on the **Backup** screen
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset All Data** deletes the safety copies too. **Generate Demo Data** keeps them, so you can return to your own data afterwards.
+- **Reset All Data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate Demo Data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
 - If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate Demo Data** replaces everything, so the app asks before going on without a copy.
 

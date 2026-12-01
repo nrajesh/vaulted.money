@@ -24,6 +24,13 @@ describe("navConfig", () => {
     expect(NAV_GROUPS.find((g) => g.id === "more")?.collapsible).toBe(true);
   });
 
+  it("offers Change history beside Backup", () => {
+    const more = NAV_GROUPS.find((g) => g.id === "more")!.items;
+    const ids = more.map((item) => item.id);
+    expect(ids[ids.indexOf("backup") - 1]).toBe("changeHistory");
+    expect(findNavItem("changeHistory")?.to).toBe("/change-history");
+  });
+
   it("lists every page once", () => {
     const routes = allItems.flatMap((item) => (item.to ? [item.to] : []));
     expect(new Set(routes).size).toBe(routes.length);

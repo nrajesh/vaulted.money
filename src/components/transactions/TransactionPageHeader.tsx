@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Download,
+  History,
   Plus,
   Upload,
   RefreshCw,
@@ -21,6 +22,7 @@ interface TransactionPageHeaderProps {
   onDetectTransfers: () => void;
   onAddTransaction: () => void;
   onCleanUpDuplicates: () => void;
+  onShowHistory?: () => void;
   onBulkCategorize?: () => void;
   isBulkCategorizeEnabled?: boolean;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
@@ -33,6 +35,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
   onDetectTransfers,
   onAddTransaction,
   onCleanUpDuplicates,
+  onShowHistory,
   onBulkCategorize,
   isBulkCategorizeEnabled,
   fileInputRef,
@@ -77,6 +80,21 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
             }),
             onSelect: onBulkCategorize,
             disabled: !isBulkCategorizeEnabled,
+          },
+        ]
+      : []),
+    ...(onShowHistory
+      ? [
+          {
+            id: "change-history",
+            icon: History,
+            label: t("changeHistory.title", {
+              defaultValue: "Change history",
+            }),
+            description: t("changeHistory.menuAbout", {
+              defaultValue: "See and undo what bulk actions changed",
+            }),
+            onSelect: onShowHistory,
           },
         ]
       : []),

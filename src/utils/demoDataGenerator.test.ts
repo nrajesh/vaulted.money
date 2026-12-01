@@ -62,6 +62,7 @@ function createMockProvider(): DataProvider {
     linkTransactionsAsTransfer: vi.fn().mockResolvedValue(undefined),
     unlinkTransactions: vi.fn().mockResolvedValue(undefined),
     clearAllData: vi.fn().mockResolvedValue(undefined),
+    saveChangeRun: vi.fn().mockResolvedValue({ id: "run-1" }),
     saveSafetyBackup: vi.fn().mockResolvedValue({ id: "copy-1" }),
     exportData: vi.fn().mockResolvedValue({}),
     importData: vi.fn().mockResolvedValue(undefined),

@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import { parseDateFromDDMMYYYY } from "@/lib/utils";
+import { parseRobustDate, resolveDateFormat } from "./importUtils";
 import { parse } from "date-fns";
 
 export interface CSVRow {
@@ -146,6 +147,10 @@ export function parseImportedData(
   config: ImportConfig,
   defaultCurrency: string = "USD",
 ): ParsedTransaction[] {
+  const dateFormat = resolveDateFormat(
+    mappedData.map((row) => String(row["Date"] || "")),
+    config.dateFormat,
+  );
   return mappedData
     .map((row) => {
       try {
@@ -153,16 +158,19 @@ export function parseImportedData(
         const dateStr = String(row["Date"] || "");
         let dateObj: Date;
 
-        if (config.dateFormat === "auto") {
-          // Fallback to our utility or standard Date parse
-          // Try parseDateFromDDMMYYYY first if it looks like DD/MM/YYYY
-          if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateStr)) {
-            dateObj = parseDateFromDDMMYYYY(dateStr);
-          } else {
-            dateObj = new Date(dateStr);
-          }
+        if (dateFormat === "auto") {
+          const read = parseRobustDate(dateStr, "auto");
+          dateObj = new Date(read ?? NaN);
         } else {
-          dateObj = parse(dateStr, config.dateFormat, new Date());
+          dateObj = parse(
+            dateStr.replace(/[.-]/g, "/"),
+            dateFormat,
+            new Date(),
+          );
+          // Formats written with dashes or dots are matched as chosen.
+          if (isNaN(dateObj.getTime())) {
+            dateObj = parse(dateStr, dateFormat, new Date());
+          }
         }
 
         if (isNaN(dateObj.getTime())) {

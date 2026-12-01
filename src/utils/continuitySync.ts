@@ -215,6 +215,11 @@ export const conflictFileName = (now: Date) => {
   )}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.json`;
 };
 
+const hasNoBooks = (data: unknown) => {
+  const books = data as { ledgers?: unknown[]; transactions?: unknown[] };
+  return !books.ledgers?.length && !books.transactions?.length;
+};
+
 // --- The engine -----------------------------------------------------------
 
 export type SyncStatus =
@@ -399,11 +404,13 @@ export const createContinuitySync = ({
     const fileHash =
       decoded.kind === "ok" ? await fingerprintBooks(decoded.data) : null;
     if (isStale() || !settings) return;
-    const decision = decideSync({
-      localHash,
-      fileHash,
-      lastHash: memory.getLastHash(),
-    });
+    const lastHash = memory.getLastHash();
+    // A device that never synced and has no ledger or transaction has nothing
+    // to lose: load the folder's copy instead of asking which to keep.
+    const decision =
+      fileHash !== null && lastHash === null && hasNoBooks(localEnvelope.data)
+        ? "pull"
+        : decideSync({ localHash, fileHash, lastHash });
 
     if (decision === "in-sync") {
       // Write the file again when the passphrase was set, changed or removed.

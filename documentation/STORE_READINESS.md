@@ -2,7 +2,7 @@
 
 The pre-submission audit for the Apple App Store (iOS and macOS) and Google Play (Android), written after the November 2026 UX polish. Use the checklist in section 3 on a real device before each submission.
 
-Version checked: 2.0.0 (iOS `MARKETING_VERSION` 2.0.0, build 5; Android `versionCode` 20000, `targetSdkVersion` 36).
+Version checked: 2.2.0 (iOS `MARKETING_VERSION` 2.2.0, build 7; Android `versionCode` 20200, `targetSdkVersion` 36).
 
 ## 1. The five biggest friction points, and what changed
 
@@ -72,7 +72,7 @@ Start from a fresh install with demo data generated. Each row should take a newc
 | Reports                     | Open Reports > Simple; on desktop open Export                               | The report renders; Export offers PDF and CSV only                                                            | ☐   | ☐     | n/a export |
 | Help drawer                 | Tap ? in the top bar                                                        | Tips for the current screen; "Read more" opens a preview; Escape or swipe closes it                           | ☐   | ☐     | ☐          |
 | Display settings            | In the drawer set Larger, High contrast, Reduce motion                      | Text grows without clipping; the logo stays round; nothing animates; settings survive a restart               | ☐   | ☐     | ☐          |
-| Ask AI                      | Open the Ask AI tab, copy a question                                        | Status rows are accurate; the copy confirms; "Set up the AI assistant" opens setup                            | ☐   | ☐     | ☐          |
+| Ask AI                      | Open the Ask AI tab, copy a question                                        | Status rows are accurate; the copy confirms; "Set up AI & agents" opens setup                                 | ☐   | ☐     | ☐          |
 | AI permission               | Set up a provider, then use Categorize Missing                              | The first use asks "Send payee names to …?"; Not now sends nothing; after allowing, it is not asked again     | ☐   | ☐     | ☐          |
 | Connect other AI apps       | AI & agents > agent section                                                 | Mac: the steps open. iOS/Android: says Mac app only                                                           | ☐   | ☐     | ☐          |
 | Backup                      | Your data > Export JSON, then import it                                     | The file saves through the system picker and restores                                                         | ☐   | ☐     | ☐          |

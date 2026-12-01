@@ -159,4 +159,30 @@ describe("useTransactionFormLogic", () => {
       expect(result.current.form.getValues("receivingAmount")).toBe(90);
     });
   });
+
+  it("keeps the saved category of a transfer until the payee changes", async () => {
+    const transactionToEdit = {
+      account: "Account 1",
+      vendor: "Account 2",
+      category: "Loans",
+      amount: -50,
+    };
+    const { result } = renderHook(() =>
+      useTransactionFormLogic({ transactionToEdit, isOpen: true }),
+    );
+    await waitFor(() => expect(result.current.isTransfer).toBe(true));
+    expect(result.current.form.getValues("category")).toBe("Loans");
+    expect(result.current.isCategoryLocked).toBe(false);
+
+    act(() => result.current.form.setValue("vendor", "Account 1"));
+    await waitFor(() =>
+      expect(result.current.form.getValues("category")).toBe("Transfer"),
+    );
+    expect(result.current.isCategoryLocked).toBe(true);
+
+    act(() => result.current.form.setValue("vendor", "Account 2"));
+    await waitFor(() =>
+      expect(result.current.form.getValues("category")).toBe("Loans"),
+    );
+  });
 });

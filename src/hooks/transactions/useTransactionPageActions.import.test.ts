@@ -107,3 +107,28 @@ describe("Transactions page CSV import", () => {
     expect(await payees()).toEqual(["Old shop"]);
   });
 });
+
+describe("Transactions page CSV import history", () => {
+  it("records a replacing import without undo", async () => {
+    await runImport([
+      {
+        Date: "2026-03-01",
+        Account: "Checking",
+        Payee: "New shop",
+        Category: "Food",
+        Amount: "-5",
+      },
+    ]);
+
+    await waitFor(async () =>
+      expect(await provider.listChangeRuns("a")).toMatchObject([
+        {
+          action: "csv_import",
+          outcome: "changed",
+          removed_count: 1,
+          undoable: false,
+        },
+      ]),
+    );
+  });
+});

@@ -17,6 +17,8 @@ import { Loader2, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslation } from "react-i18next";
 import { Transaction } from "@/data/finance-data";
+import { recordGenerated } from "@/utils/generatedHistory";
+import { viewChangesAction } from "@/components/ViewChangesAction";
 
 interface SmartBudgetDialogProps {
   isOpen: boolean;
@@ -174,58 +176,72 @@ export function SmartBudgetDialog({
       let createdCount = 0;
       let skippedCount = 0;
 
-      for (const item of selectedItems) {
-        // Duplicate check: same category + sub_category + frequency + is_goal
-        const isDuplicate = existingBudgets.some(
-          (b) =>
-            b.category_name === item.category &&
-            (b.sub_category_name ?? null) === (item.subCategory ?? null) &&
-            b.frequency === "Monthly" &&
-            !b.is_goal,
-        );
-
-        if (isDuplicate) {
-          skippedCount++;
-          continue;
-        }
-
-        const catId = await dataProvider.ensureCategoryExists(
-          item.category,
+      const runId = await recordGenerated(
+        dataProvider,
+        {
           ledgerId,
-        );
+          action: "generate_budgets",
+          created: selectedItems.map((item) =>
+            [item.category, item.subCategory].filter(Boolean).join(" / "),
+          ),
+        },
+        async () => {
+          for (const item of selectedItems) {
+            // Duplicate check: same category + sub_category + frequency + is_goal
+            const isDuplicate = existingBudgets.some(
+              (b) =>
+                b.category_name === item.category &&
+                (b.sub_category_name ?? null) === (item.subCategory ?? null) &&
+                b.frequency === "Monthly" &&
+                !b.is_goal,
+            );
 
-        if (!catId) {
-          throw new Error(`Failed to ensure category exists: ${item.category}`);
-        }
+            if (isDuplicate) {
+              skippedCount++;
+              continue;
+            }
 
-        let subCatId = null;
-        if (item.subCategory) {
-          subCatId = await dataProvider.ensureSubCategoryExists(
-            item.subCategory as string,
-            catId,
-            ledgerId,
-          );
-        }
+            const catId = await dataProvider.ensureCategoryExists(
+              item.category,
+              ledgerId,
+            );
 
-        const newBudget: Omit<
-          import("@/types/dataProvider").Budget,
-          "id" | "spent_amount"
-        > = {
-          user_id: ledgerId,
-          category_id: catId,
-          category_name: item.category,
-          sub_category_id: subCatId,
-          sub_category_name: item.subCategory,
-          target_amount: item.proposedAmount,
-          currency: activeLedger?.currency || "USD",
-          start_date: new Date().toISOString().substring(0, 10),
-          end_date: null,
-          frequency: "Monthly",
-        };
+            if (!catId) {
+              throw new Error(
+                `Failed to ensure category exists: ${item.category}`,
+              );
+            }
 
-        await dataProvider.addBudget(newBudget);
-        createdCount++;
-      }
+            let subCatId = null;
+            if (item.subCategory) {
+              subCatId = await dataProvider.ensureSubCategoryExists(
+                item.subCategory as string,
+                catId,
+                ledgerId,
+              );
+            }
+
+            const newBudget: Omit<
+              import("@/types/dataProvider").Budget,
+              "id" | "spent_amount"
+            > = {
+              user_id: ledgerId,
+              category_id: catId,
+              category_name: item.category,
+              sub_category_id: subCatId,
+              sub_category_name: item.subCategory,
+              target_amount: item.proposedAmount,
+              currency: activeLedger?.currency || "USD",
+              start_date: new Date().toISOString().substring(0, 10),
+              end_date: null,
+              frequency: "Monthly",
+            };
+
+            await dataProvider.addBudget(newBudget);
+            createdCount++;
+          }
+        },
+      );
 
       const parts: string[] = [];
       if (createdCount > 0)
@@ -251,6 +267,12 @@ export function SmartBudgetDialog({
               })
             : t("budgets.smart.toastNone", { defaultValue: "No new budgets" }),
         description: parts.join(" "),
+        ...(runId && {
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+            runId,
+          ),
+        }),
       });
       onSave();
       onClose();

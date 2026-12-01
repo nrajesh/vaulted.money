@@ -37,10 +37,6 @@ export const csvImportScreen: AreaTranslations = {
         label: "Amount Sign Convention",
         negative: "Negative is Expense (-100)",
         positive: "Positive is Expense (100)",
-        enforced:
-          "Negative values detected in CSV. 'Negative is Expense' setting enforced.",
-        positiveHint: "Expenses entered as positive numbers",
-        negativeHint: "Expenses entered as negative numbers",
       },
       preview: {
         title: "Available Data Preview (First 3 rows)",
@@ -112,10 +108,6 @@ export const csvImportScreen: AreaTranslations = {
         label: "Convención de signo del importe",
         negative: "Negativo es gasto (-100)",
         positive: "Positivo es gasto (100)",
-        enforced:
-          "Se detectaron valores negativos en el CSV. Se aplica la opción «Negativo es gasto».",
-        positiveHint: "Los gastos se indican con números positivos",
-        negativeHint: "Los gastos se indican con números negativos",
       },
       preview: {
         title: "Vista previa de los datos (primeras 3 filas)",
@@ -186,9 +178,6 @@ export const csvImportScreen: AreaTranslations = {
         label: "金额符号约定",
         negative: "负数为支出 (-100)",
         positive: "正数为支出 (100)",
-        enforced: "在 CSV 中检测到负值，已强制使用“负数为支出”。",
-        positiveHint: "支出以正数表示",
-        negativeHint: "支出以负数表示",
       },
       preview: {
         title: "可用数据预览（前 3 行）",
@@ -259,10 +248,6 @@ export const csvImportScreen: AreaTranslations = {
         label: "Tekenconventie voor bedragen",
         negative: "Negatief is uitgave (-100)",
         positive: "Positief is uitgave (100)",
-        enforced:
-          "Negatieve waarden gevonden in de CSV. De instelling 'Negatief is uitgave' wordt afgedwongen.",
-        positiveHint: "Uitgaven worden als positieve getallen ingevoerd",
-        negativeHint: "Uitgaven worden als negatieve getallen ingevoerd",
       },
       preview: {
         title: "Voorbeeld van beschikbare gegevens (eerste 3 rijen)",
@@ -335,10 +320,6 @@ export const csvImportScreen: AreaTranslations = {
         label: "தொகை குறி மரபு",
         negative: "எதிர்மறை என்பது செலவு (-100)",
         positive: "நேர்மறை என்பது செலவு (100)",
-        enforced:
-          "CSV இல் எதிர்மறை மதிப்புகள் கண்டறியப்பட்டன. 'எதிர்மறை என்பது செலவு' அமைப்பு கட்டாயமாக்கப்பட்டது.",
-        positiveHint: "செலவுகள் நேர்மறை எண்களாக உள்ளிடப்படுகின்றன",
-        negativeHint: "செலவுகள் எதிர்மறை எண்களாக உள்ளிடப்படுகின்றன",
       },
       preview: {
         title: "கிடைக்கும் தரவு முன்னோட்டம் (முதல் 3 வரிசைகள்)",

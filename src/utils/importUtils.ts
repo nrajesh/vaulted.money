@@ -32,15 +32,9 @@ const ymdFormats = [
   "yyyy.MM.dd",
 ];
 
-const autoFormats = [
-  "yyyy-MM-dd",
-  "yyyy/MM/dd",
-  "d/M/yyyy",
-  "M/d/yyyy", // Ambiguous ones are risk, usually prefer local or consistent.
-  // If auto, we really rely on date-fns/js parsing or list.
-  "d-M-yyyy",
-  "d.M.yyyy",
-];
+// Day first, as the app's own exports are written. Month first is only used
+// for a date that cannot be day first.
+const autoFormats = [...ymdFormats, ...dmyFormats, ...mdyFormats];
 
 /**
  * Helper to try parsing a list of formats.
@@ -98,8 +92,14 @@ export function parseRobustDate(
     return null;
   }
 
-  // Heuristics (Auto)
-  // Try ISO first
+  // Heuristics (Auto). The numeric formats come before `new Date`, which
+  // reads "12/11/2026" as 11 December.
+  const numeric = tryFormats(dateString, autoFormats);
+  if (numeric && /^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}$/.test(dateString)) {
+    return numeric;
+  }
+
+  // Anything else, such as an ISO timestamp or "12 Nov 2026".
   const isoTry = new Date(dateString);
   if (!isNaN(isoTry.getTime())) {
     // Set to noon to avoid timezone shifts
@@ -107,8 +107,25 @@ export function parseRobustDate(
     return isoTry.toISOString();
   }
 
-  // Try common ones
-  return tryFormats(dateString, autoFormats);
+  return null;
+}
+
+/**
+ * The date format to read a whole file with. "auto" stays day first unless
+ * some date in the file can only be month first, so one file is never read
+ * two ways.
+ */
+export function resolveDateFormat(values: string[], format: string): string {
+  if (format !== "auto") return format;
+  let dayFirstImpossible = false;
+  for (const value of values) {
+    const match = value.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{4}$/);
+    if (!match) continue;
+    // A first number over 12 proves day first.
+    if (Number(match[1]) > 12) return "auto";
+    if (Number(match[2]) > 12) dayFirstImpossible = true;
+  }
+  return dayFirstImpossible ? "M/d/yyyy" : "auto";
 }
 
 export function parseRobustAmount(

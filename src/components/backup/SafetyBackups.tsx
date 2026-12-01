@@ -28,6 +28,7 @@ import {
 import { showError, showSuccess } from "@/utils/toast";
 
 const SAFETY_BACKUPS_QUERY_KEY = ["safetyBackups"] as const;
+import { SafetyCompareDialog } from "@/components/history/SafetyCompareDialog";
 
 /** "Before CSV import: transactions", "Before sync", ... */
 const describeReason = (copy: SafetyBackupSummary, t: TFunction): string => {
@@ -75,6 +76,7 @@ const SafetyBackups = () => {
     () => new Set(),
   );
   const [restoreId, setRestoreId] = React.useState<string | null>(null);
+  const [compareId, setCompareId] = React.useState<string | null>(null);
   // Ids waiting for the delete confirmation (one from a menu, or the selection).
   const [pendingDeleteIds, setPendingDeleteIds] = React.useState<
     string[] | null
@@ -365,6 +367,18 @@ const SafetyBackups = () => {
                                 defaultValue: "Save as file",
                               })}
                             </Button>
+                            {copy.reason === "ai_categorize" && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-auto min-h-9 whitespace-normal"
+                                onClick={() => setCompareId(copy.id)}
+                              >
+                                {t("changeHistory.compare.open", {
+                                  defaultValue: "See what changed",
+                                })}
+                              </Button>
+                            )}
                             {menuButton}
                           </div>
                         )}
@@ -415,6 +429,13 @@ const SafetyBackups = () => {
         })}
         confirmText={t("safetyBackups.delete", { defaultValue: "Delete" })}
       />
+
+      {compareId && (
+        <SafetyCompareDialog
+          copyId={compareId}
+          onClose={() => setCompareId(null)}
+        />
+      )}
 
       {continueWithoutCopyDialog}
     </Card>

@@ -59,7 +59,7 @@ describe("TransferSuggestionsDialog", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /Link 1 selected/ }),
     );
-    expect(onLink).toHaveBeenCalledWith([pairs[1]]);
+    expect(onLink).toHaveBeenCalledWith([pairs[1]], { keepCategories: true });
   });
 
   it("can select every suggestion at once", async () => {
@@ -68,6 +68,25 @@ describe("TransferSuggestionsDialog", () => {
     await userEvent.click(
       screen.getByRole("button", { name: /Link 2 selected/ }),
     );
-    expect(onLink).toHaveBeenCalledWith(pairs);
+    expect(onLink).toHaveBeenCalledWith(pairs, { keepCategories: true });
+  });
+});
+
+describe("keeping categories", () => {
+  it.each([
+    ["is on to start with", false, true],
+    ["can be switched off", true, false],
+  ])("%s", async (_name, switchOff, keepCategories) => {
+    const onLink = renderDialog();
+    const keep = screen.getByRole("switch", { name: "Keep my categories" });
+    expect(keep).toBeChecked();
+    if (switchOff) await userEvent.click(keep);
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /Link Visa and Checking/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: /Link 1 selected/ }),
+    );
+    expect(onLink).toHaveBeenCalledWith([pairs[1]], { keepCategories });
   });
 });

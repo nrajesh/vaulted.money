@@ -4,6 +4,7 @@ import { readAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
 import { categorizeVendorsBulk } from "@/hooks/useAutoCategorize";
 import { isAiReady } from "@/utils/aiModels";
 import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import {
   findDuplicateRecurringInstances,
   findTransferPairs,
@@ -33,6 +34,10 @@ import { accountBalance, loadAccountResources, requireLedger } from "./shared";
  */
 
 const dryRunSchema = z.object({ dry_run: z.boolean().default(false) });
+const detectSchema = dryRunSchema.extend({
+  /** Keep each leg's category; blank ones still become "Transfer". */
+  keep_categories: z.boolean().default(true),
+});
 const deleteSchema = dryRunSchema.extend({
   confirm_delete: z.boolean().default(false),
 });
@@ -80,12 +85,27 @@ const requireConfirmation = (confirmed: boolean) => {
 
 async function detectTransfers(ctx: RouteContext) {
   await requireLedger(ctx.services, ctx.params.ledgerId);
-  const { dry_run } = parse(dryRunSchema, ctx.body);
+  const { dry_run, keep_categories } = parse(detectSchema, ctx.body);
   const dp = ctx.services.dataProvider;
   const transactions = await dp.getTransactions(ctx.params.ledgerId);
   const pairs = findTransferPairs(transactions);
-  if (!dry_run) {
-    for (const [a, b] of pairs) await dp.linkTransactionsAsTransfer(a.id, b.id);
+  if (!dry_run && pairs.length > 0) {
+    await recordChanges(
+      dp,
+      {
+        ledgerId: ctx.params.ledgerId,
+        action: "link_transfers",
+        kinds: ["changed"],
+        ids: pairs.flat().map((t) => t.id),
+      },
+      async () => {
+        for (const [a, b] of pairs) {
+          await dp.linkTransactionsAsTransfer(a.id, b.id, undefined, {
+            keepCategories: keep_categories,
+          });
+        }
+      },
+    );
   }
   return json({
     dry_run,
@@ -109,7 +129,16 @@ async function cleanupDuplicateTransactions(ctx: RouteContext) {
   const ids = findDuplicateRecurringInstances(transactions);
   if (!dry_run && ids.length > 0) {
     requireConfirmation(confirm_delete);
-    await dp.deleteMultipleTransactions(ids);
+    await recordChanges(
+      dp,
+      {
+        ledgerId: ctx.params.ledgerId,
+        action: "cleanup_duplicates",
+        kinds: ["removed"],
+        ids,
+      },
+      () => dp.deleteMultipleTransactions(ids),
+    );
   }
   return json({
     dry_run,
@@ -149,6 +178,9 @@ async function categorizeMissing(ctx: RouteContext) {
     else unknown.push(vendor);
   }
 
+  const attempt = { ledgerId: ledger.id, action: "categorize" as const };
+  let providerName: string | undefined;
+
   // 2. AI (opt-in) for vendors with no history.
   if (use_ai && unknown.length > 0) {
     const providers = await dp.getAIProviders();
@@ -161,6 +193,7 @@ async function categorizeMissing(ctx: RouteContext) {
         "No default AI provider is configured, or it has no API key (only custom OpenAI-compatible providers, such as a local model, work without one). Set one via /ai-providers, or call with use_ai=false.",
       );
     }
+    providerName = provider.name;
     try {
       const ai = await categorizeVendorsBulk(
         provider,
@@ -179,6 +212,14 @@ async function categorizeMissing(ctx: RouteContext) {
         }
       }
     } catch (error) {
+      if (!dry_run) {
+        await recordOutcome(
+          dp,
+          { ...attempt, provider: providerName },
+          "failed",
+          error instanceof Error ? error.message : String(error),
+        );
+      }
       throw new ApiError(
         502,
         "ai_failed",
@@ -215,8 +256,18 @@ async function categorizeMissing(ctx: RouteContext) {
     });
   }
 
-  if (!dry_run) {
-    const write = async () => {
+  if (!dry_run && uncategorized.length > 0) {
+    const meta = {
+      ...attempt,
+      provider: providerName,
+      sources: Object.fromEntries(
+        changes.map((c) => [c.transaction_id, c.source]),
+      ),
+      unanswered: use_ai ? unknown.filter((v) => !mapping[v]) : undefined,
+      kinds: ["changed" as const],
+      ids: updated.map((t) => t.id),
+    };
+    const apply = async () => {
       for (const t of updated) {
         const catId = await dp.ensureCategoryExists(t.category, ledger.id);
         if (t.sub_category && catId) {
@@ -225,9 +276,16 @@ async function categorizeMissing(ctx: RouteContext) {
         await dp.updateTransaction(t);
       }
     };
+    const write = async () => {
+      if (updated.length === 0) {
+        await recordOutcome(dp, meta, "no_changes");
+      } else {
+        await recordChanges(dp, meta, apply);
+      }
+    };
     // Writing AI suggestions is an AI change, so keep a safety copy first, as
     // Categorize Missing in the app does. A failed copy never stops the write.
-    if (use_ai) {
+    if (use_ai && updated.length > 0) {
       await withSafetyBackup(dp, { reason: "ai_categorize" }, write);
     } else {
       await write();
@@ -439,8 +497,8 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/detect-transfers",
     summary:
-      'Find and link transfer pairs ("Detect Transfers"). Body: {dry_run?}',
-    body: dryRunSchema,
+      'Find and link transfer pairs ("Detect Transfers"), keeping their categories unless keep_categories is false. Body: {dry_run?, keep_categories?}',
+    body: detectSchema,
     handler: detectTransfers,
   },
   {

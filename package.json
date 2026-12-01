@@ -1,7 +1,7 @@
 {
   "name": "vite_react_shadcn_ts",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.2.0",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -39,7 +39,7 @@
     "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never"
   },
   "dependencies": {
-    "@capacitor/core": "^8.6.2",
+    "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/haptics": "^8.0.2",
     "@capawesome/capacitor-file-picker": "^8.1.1",

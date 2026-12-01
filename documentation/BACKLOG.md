@@ -47,6 +47,11 @@ Why it was not done for 2.0: the sandbox work, Apple's 15–30% fee against Pola
 
 Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction and other list rows or cells: show it on hover, keyboard focus or a light press. Hover must never be the only route on touch or keyboard.
 
+## Imported dates
+
+- CSV import stores a date at local midnight, so the Local API can report it a day earlier east of UTC. Store noon, as other writes do.
+- Dates imported on the Transactions screen before this fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.
+
 ## Account currency lookup
 
 `getAccountCurrency` searches an account's remarks for its name, so it nearly always answers `USD`. CSV import now resolves the currency through the payee record; fix the method and its other callers.
@@ -56,9 +61,19 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - Report records skipped because their ledger is not in the file.
 - Show progress during a backup import and block a second run.
 
+## Change history follow-ups (review of the change history)
+
+- A categorize write that fails partway also saves a second, empty "Failed" run.
+- Undo: show an error if it fails, disable the buttons while it runs, and write large runs in bulk.
+- Link "Open safety copies" to the copy made before the run (`safety_backup_id` is never filled in).
+- Record linked transfers under the pairs' ledger if the ledger changed while the review window was open.
+- Stop Retry from starting a second Categorize Missing while one runs.
+- Move the `SafetyCompareDialog` import in `SafetyBackups.tsx` up with the others.
+
 ## Later
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)
 - **Gesture follow-ups:** check card swipes, the long-press haptic tap and the iOS back swipe on a real iPhone and Android phone, which the 2.1 checks could only emulate.
 - **Search in other languages:** plain-English search only understands English phrases. Extend `src/utils/searchParser.ts` to the other app languages.
 - **EU trader address:** switch the App Store and Google Play trader address from the home address to the Zeist postbox, using the KvK extract as proof (a change goes back to review, so do it between releases).
+- Demo data has no sample run for suggested schedules or budgets in Change history.

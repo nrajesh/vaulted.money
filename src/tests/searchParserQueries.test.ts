@@ -87,6 +87,21 @@ describe("search parser: amounts and type", () => {
     ["between 50 and 100", 50, 100],
     ["between $100 and $50", 50, 100],
     ["between 1000 and 1500", 1000, 1500],
+    ["=801", 801, 801],
+    ["= 801", 801, 801],
+    ["== 801", 801, 801],
+    ["amount = 801", 801, 801],
+    ["exactly 801", 801, 801],
+    ["equal to $1,250.50", 1250.5, 1250.5],
+    ["=801,50", 801.5, 801.5],
+    ["=1.250,50", 1250.5, 1250.5],
+    [">=801", 801, undefined],
+    ["<= 801", undefined, 801],
+    ["≥801", 801, undefined],
+    ["≤801", undefined, 801],
+    [">100,50", 100.5, undefined],
+    [">=100 <=200", 100, 200],
+    ["over 100 and under 200", 100, 200],
   ])("reads %j as min %s, max %s", (query, min, max) => {
     const parsed = parseSearchQuery(query, context);
     expect(parsed.minAmount).toBe(min);

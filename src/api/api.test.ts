@@ -678,6 +678,19 @@ describe("search interpretation", () => {
     return { ledger, interpret };
   };
 
+  it("reads comparison signs as amounts", async () => {
+    const { interpret } = await setup();
+    expect((await interpret("=801,50")).filters).toMatchObject({
+      min_amount: 801.5,
+      max_amount: 801.5,
+      text: "",
+    });
+    expect((await interpret(">=100 <=200")).filters).toMatchObject({
+      min_amount: 100,
+      max_amount: 200,
+    });
+  });
+
   it("reads a phrase like the search box: typos, plurals, dates and amounts", async () => {
     const { interpret } = await setup();
     const body = await interpret(
@@ -1693,7 +1706,9 @@ describe("maintenance: transfers, duplicates, categorize, reconcile", () => {
     );
     expect(untouched.data.every((t) => !t.transfer_id)).toBe(true);
 
-    const result = await ok<{ linked: number }>(call("POST", base, {}));
+    const result = await ok<{ linked: number }>(
+      call("POST", base, { keep_categories: false }),
+    );
     expect(result.linked).toBe(1);
     const after = await ok<{ data: Entity[] }>(
       call("GET", `/ledgers/${ledger.id}/transactions`, undefined, {
@@ -2543,6 +2558,51 @@ describe("transfer legs", () => {
     });
   });
 
+  it("keeps the other leg's account when the payee is not an account", async () => {
+    const base = await setup();
+    const ledgerId = base.split("/")[2];
+    const ids: string[] = [];
+    for (const [account, amount] of [
+      ["Checking", -5],
+      ["Savings", 5],
+    ] as const) {
+      const added = await dataProvider.addTransaction({
+        user_id: ledgerId,
+        date: "2026-03-03",
+        amount,
+        currency: "USD",
+        account,
+        vendor: "Rent",
+        category: "Home",
+      });
+      ids.push(added.id);
+    }
+    await dataProvider.linkTransactionsAsTransfer(ids[0], ids[1]);
+    await ok(
+      call("PATCH", `${base}/transactions/${ids[0]}`, { remarks: "note" }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/transactions/${ids[1]}`)),
+    ).toMatchObject({ account: "Savings", vendor: "Rent", amount: 5 });
+  });
+
+  it("moves the other leg when the payee changes to another account", async () => {
+    const base = await setup();
+    await ok(
+      call("POST", `${base}/accounts`, { name: "Cash", currency: "USD" }),
+      201,
+    );
+    const t = await transfer(base);
+    await ok(
+      call("PATCH", `${base}/transactions/${t.outgoing.id}`, {
+        vendor: "Cash",
+      }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/transactions/${t.incoming.id}`)),
+    ).toMatchObject({ account: "Cash", vendor: "Checking" });
+  });
+
   it("leaves the other leg's amount alone when the currencies differ", async () => {
     const base = await setup("EUR");
     const t = await transfer(base, { to_amount: 37 });
@@ -2765,5 +2825,252 @@ describe("import options", () => {
       mode: "replace",
     });
     expect(unconfirmed.status).toBe(400);
+  });
+});
+
+describe("change history", () => {
+  beforeEach(clearAll);
+
+  interface Run {
+    id: string;
+    action: string;
+    outcome: string;
+    rows?: unknown[];
+    transaction_count: number;
+  }
+  const history = async (ledgerId: string) =>
+    (await ok<{ items: Run[] }>(call("GET", `/ledgers/${ledgerId}/history`)))
+      .items;
+
+  const add = (ledgerId: string, body: Record<string, unknown>) =>
+    ok(
+      call("POST", `/ledgers/${ledgerId}/transactions`, {
+        date: "2020-04-06",
+        account: "Bank",
+        vendor: "Shop",
+        category: "Uncategorized",
+        amount: -7,
+        ...body,
+      }),
+      201,
+    );
+
+  it("records bulk changes, and nothing on a dry run", async () => {
+    const ledger = await createLedger();
+    await add(ledger.id, { vendor: "Starbucks", category: "Coffee" });
+    await add(ledger.id, { vendor: "Starbucks" });
+    await add(ledger.id, { amount: -5 });
+    await add(ledger.id, { amount: 5, account: "Savings" });
+    const base = `/ledgers/${ledger.id}/transactions`;
+
+    await ok(call("POST", `${base}/categorize-missing`, { dry_run: true }));
+    await ok(call("POST", `${base}/detect-transfers`, { dry_run: true }));
+    expect(await history(ledger.id)).toEqual([]);
+
+    await ok(call("POST", `${base}/categorize-missing`, {}));
+    await ok(call("POST", `${base}/detect-transfers`, {}));
+    for (let copy = 0; copy < 2; copy++) {
+      await dataProvider.addTransaction({
+        user_id: ledger.id,
+        date: "2020-05-01",
+        amount: -9,
+        currency: "USD",
+        account: "Bank",
+        vendor: "Twice",
+        category: "Food",
+        recurrence_id: "r1",
+      });
+    }
+    await ok(
+      call("POST", `${base}/cleanup-duplicates`, { confirm_delete: true }),
+    );
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, {
+        csv: "Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;Frequency;End Date\n01/04/2020;Bank;New;Food;;-3;;USD;;\n",
+      }),
+      201,
+    );
+
+    const items = await history(ledger.id);
+    expect(items.map((run) => run.action)).toEqual([
+      "csv_import",
+      "cleanup_duplicates",
+      "link_transfers",
+      "categorize",
+    ]);
+    expect(items.every((run) => run.outcome === "changed")).toBe(true);
+    expect(items[0].transaction_count).toBeGreaterThan(0);
+    expect(items[0]).not.toHaveProperty("rows");
+
+    const run = await ok<Run>(
+      call("GET", `/ledgers/${ledger.id}/history/${items[3].id}`),
+    );
+    expect(run.rows).toHaveLength(1);
+  });
+
+  it("answers 404 for an unknown ledger or another ledger's run", async () => {
+    const ledger = await createLedger();
+    const other = await createLedger();
+    const run = await dataProvider.saveChangeRun({
+      ledger_id: ledger.id,
+      action: "categorize",
+      outcome: "changed",
+      rows: [],
+      removed_count: 0,
+      undoable: false,
+    });
+    expect((await call("GET", "/ledgers/nope/history")).status).toBe(404);
+    expect(
+      (await call("GET", `/ledgers/${other.id}/history/${run.id}`)).status,
+    ).toBe(404);
+  });
+});
+
+describe("duplicates on import and clearing transactions", () => {
+  beforeEach(clearAll);
+
+  const csv =
+    "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date\n12/11/2026;Checking;Shop;Food;-5;;USD;;\n13/11/2026;Checking;Cafe;Food;-3;;USD;;\n";
+  const total = async (ledgerId: string) =>
+    (
+      await ok<{ total: number }>(
+        call("GET", `/ledgers/${ledgerId}/transactions`),
+      )
+    ).total;
+  const seeded = async () => {
+    const ledger = await createLedger();
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, { csv }),
+      201,
+    );
+    return ledger;
+  };
+
+  it("reports and skips rows the ledger already has", async () => {
+    const ledger = await seeded();
+    const url = `/ledgers/${ledger.id}/transactions/import`;
+    const more = `${csv}14/11/2026;Checking;Bakery;Food;-2;;USD;;\n`;
+
+    expect(
+      await ok(call("POST", url, { csv: more, dry_run: true })),
+    ).toMatchObject({ possible_duplicates: 2 });
+    expect(
+      await ok(call("POST", url, { csv: more, skip_duplicates: true }), 201),
+    ).toMatchObject({ imported: 1, skipped_duplicates: 2 });
+    expect(await total(ledger.id)).toBe(3);
+  });
+
+  it("previews, then clears only with confirmation", async () => {
+    const ledger = await seeded();
+    const url = `/ledgers/${ledger.id}/transactions/clear`;
+
+    expect(await ok(call("POST", url, { dry_run: true }))).toMatchObject({
+      dry_run: true,
+      would_delete: 2,
+    });
+    expect((await call("POST", url, {})).status).toBe(400);
+    expect((await call("POST", url, { confirm_delet: true })).status).toBe(400);
+    expect(await total(ledger.id)).toBe(2);
+
+    expect(await ok(call("POST", url, { confirm_delete: true }))).toMatchObject(
+      {
+        deleted: 2,
+      },
+    );
+    expect(await total(ledger.id)).toBe(0);
+    const copies = await dataProvider.listSafetyBackups();
+    expect(copies[0].reason).toBe("delete_all");
+    const history = await dataProvider.listChangeRuns(ledger.id);
+    expect(history[0]).toMatchObject({
+      action: "delete_all",
+      removed_count: 2,
+    });
+  });
+
+  it("leaves other ledgers alone and 404s an unknown one", async () => {
+    const first = await seeded();
+    const second = await seeded();
+    await ok(
+      call("POST", `/ledgers/${first.id}/transactions/clear`, {
+        confirm_delete: true,
+      }),
+    );
+    expect(await total(second.id)).toBe(2);
+    expect(
+      (await call("POST", "/ledgers/nope/transactions/clear", {})).status,
+    ).toBe(404);
+  });
+});
+
+describe("transaction import and transfer linking", () => {
+  beforeEach(clearAll);
+
+  const csv =
+    "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date\n12/11/2026;Checking;Savings;Loans;-50;;USD;;\n12/11/2026;Savings;Checking;Loans;50;;USD;;\n";
+  const imported = async (extra: Record<string, unknown>) => {
+    const ledger = await createLedger();
+    const result = await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/import`, {
+        csv,
+        ...extra,
+      }),
+      201,
+    );
+    const rows = await dataProvider.getTransactions(ledger.id);
+    return { result, categories: rows.map((r) => r.category) };
+  };
+
+  it("keeps the file's categories unless linking is asked for", async () => {
+    const { result, categories } = await imported({});
+    expect(result).toMatchObject({ linked_transfers: 0 });
+    expect(categories).toEqual(["Loans", "Loans"]);
+  });
+
+  it("links pairs when asked", async () => {
+    const { result, categories } = await imported({
+      detect_transfers: true,
+      keep_categories: false,
+    });
+    expect(result).toMatchObject({ linked_transfers: 1 });
+    expect(categories).toEqual(["Transfer", "Transfer"]);
+  });
+});
+
+describe("keeping categories when linking", () => {
+  beforeEach(clearAll);
+
+  const linked = async (body: Record<string, unknown>) => {
+    const ledger = await createLedger();
+    for (const [amount, account, vendor] of [
+      [-50, "Checking", "Savings"],
+      [50, "Savings", "Checking"],
+    ] as const) {
+      await dataProvider.addTransaction({
+        user_id: ledger.id,
+        date: "2020-01-10",
+        amount,
+        currency: "USD",
+        account,
+        vendor,
+        category: "Loans",
+      });
+    }
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions/detect-transfers`, body),
+    );
+    return (await dataProvider.getTransactions(ledger.id)).map(
+      (t) => [Boolean(t.transfer_id), t.category] as const,
+    );
+  };
+
+  it("keeps them by default and replaces them when asked", async () => {
+    expect(await linked({})).toEqual([
+      [true, "Loans"],
+      [true, "Loans"],
+    ]);
+    expect(await linked({ keep_categories: false })).toEqual([
+      [true, "Transfer"],
+      [true, "Transfer"],
+    ]);
   });
 });

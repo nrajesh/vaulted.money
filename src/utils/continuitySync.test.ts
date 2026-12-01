@@ -422,6 +422,48 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     expect(folder.files.get(SYNC_FILE_NAME)).toContain("t1");
   });
 
+  it("loads the folder's copy on a device with nothing on it, without asking", async () => {
+    const folder = makeFolder();
+    const books = {
+      ledgers: [{ id: "l1", name: "Home" }],
+      transactions: [coffee],
+    };
+    const desktop = makeDevice(books);
+    await startSync(desktop, folder).engine.syncNow();
+    const written = folder.files.get(SYNC_FILE_NAME);
+
+    // A new install: settings may exist, but no ledger and no transactions.
+    const phone = makeDevice({ ledgers: [], transactions: [] });
+    const { engine, onLoaded } = startSync(phone, folder);
+    await engine.syncNow();
+
+    expect(engine.getStatus().state).not.toBe("conflict");
+    expect(phone.books).toEqual(books);
+    expect(onLoaded).toHaveBeenCalled();
+    expect(folder.files.get(SYNC_FILE_NAME)).toBe(written);
+  });
+
+  it("still asks when a device that synced before has since been emptied", async () => {
+    const folder = makeFolder();
+    const books = {
+      ledgers: [{ id: "l1", name: "Home" }],
+      transactions: [coffee],
+    };
+    const desktop = makeDevice(books);
+    const phone = makeDevice(books);
+    await startSync(desktop, folder).engine.syncNow();
+    const phoneSync = startSync(phone, folder);
+    await phoneSync.engine.syncNow();
+
+    // Both change: the phone deletes everything, the desktop adds to it.
+    phone.edit(() => ({ ledgers: [], transactions: [] }));
+    desktop.edit((current) => ({ ...current, transactions: [coffee, rent] }));
+    await startSync(desktop, folder).engine.syncNow();
+    await phoneSync.engine.syncNow();
+
+    expect(phoneSync.engine.getStatus().state).toBe("conflict");
+  });
+
   it("batches a burst of changes into one write", async () => {
     const folder = makeFolder();
     const write = vi.spyOn(folder.io, "write");

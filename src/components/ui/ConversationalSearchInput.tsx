@@ -98,7 +98,10 @@ export function ConversationalSearchInput({
   // pick (or ignore). Typo matching is on here because the user confirms the
   // result; nothing is applied until they choose it.
   const interpretation = React.useMemo(() => {
-    if (step !== "ROOT" || input.trim().length <= 2) return null;
+    // "=5" and ">5" are complete searches although they are short.
+    const typed = input.trim();
+    const tooShort = typed.length <= 2 && !/^[<>=≤≥]=?\s*\d/.test(typed);
+    if (step !== "ROOT" || tooShort) return null;
     return interpretQuery(
       input,
       { categories, subCategories, accounts, vendors },

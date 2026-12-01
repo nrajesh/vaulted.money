@@ -1,5 +1,6 @@
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import * as React from "react";
+import { useIgnoreDoubleClickClose } from "@/hooks/useIgnoreDoubleClickClose";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -244,6 +245,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     React.useState<AddEditTransactionFormValues | null>(null);
   const [mobilePicker, setMobilePicker] =
     React.useState<MobilePickerKind | null>(null);
+  const ignoreDoubleClickClose = useIgnoreDoubleClickClose(isOpen);
   const mobileDateInputRef = React.useRef<HTMLInputElement>(null);
   const mobileRecurrenceEndDateInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -255,6 +257,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     transactionType,
     setTransactionType,
     isTransfer,
+    isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
     destinationAccountCurrency,
@@ -280,7 +283,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     const sortedHistory = [...allTransactions].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
-    const cached = getHistoricalMapping(vendorValue, sortedHistory);
+    const cached = getHistoricalMapping(
+      vendorValue,
+      sortedHistory,
+      transactionToEdit?.id as string | undefined,
+    );
 
     if (cached) {
       let updated = false;
@@ -299,8 +306,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
       if (updated) {
         toast({
-          title: "Categorized from History",
-          description: `Automatically mapped to ${cached.categoryName}`,
+          title: t("categorySource.copiedTitle", {
+            defaultValue: "Copied from an earlier transaction",
+          }),
+          description: t("categorySource.copiedBody", {
+            category: cached.categoryName,
+            defaultValue: "Same payee. Category: {{category}}",
+          }),
         });
         return; // Break early so we don't hit the AI
       }
@@ -404,6 +416,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     }
   };
 
+  // Read during render so the form tracks which fields were typed in.
+  const receivingAmountTyped = !!form.formState.dirtyFields.receivingAmount;
+
   const handleTransactionSave = async (
     values: AddEditTransactionFormValues,
     updateFuture: boolean = false,
@@ -422,7 +437,16 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       sub_category: values.sub_category,
       amount: finalAmount,
       remarks: values.remarks,
-      receivingAmount: values.receivingAmount,
+      // When editing, the received amount is only passed on if it was typed or
+      // the transfer itself changed; the window fills it in by itself.
+      receivingAmount:
+        !transactionToEdit ||
+        receivingAmountTyped ||
+        finalAmount !== transactionToEdit.amount ||
+        values.account !== transactionToEdit.account ||
+        values.vendor !== transactionToEdit.vendor
+          ? values.receivingAmount
+          : undefined,
       recurrence_frequency: values.recurrenceFrequency,
       recurrence_end_date: values.recurrenceEndDate,
       currency: activeAccountCurrencyCode,
@@ -679,7 +703,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
-        <DialogContent className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0">
+        <DialogContent
+          className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
+          onPointerDownOutside={ignoreDoubleClickClose}
+        >
           {mobilePickerConfig ? (
             <MobilePickerView
               {...mobilePickerConfig}
@@ -805,15 +832,17 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 defaultValue: "Category",
                               },
                             )}
-                            value={isTransfer ? "Transfer" : categoryValue}
+                            value={
+                              isCategoryLocked ? "Transfer" : categoryValue
+                            }
                             placeholder={t(
                               "dialogs.addEditTransaction.placeholders.selectCategory",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("category")}
-                            disabled={isTransfer}
+                            disabled={isCategoryLocked}
                           />
-                          {!isTransfer && (
+                          {!isCategoryLocked && (
                             <>
                               <div className="border-t" />
                               <MobileSelectionRow
@@ -1277,7 +1306,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   "dialogs.addEditTransaction.placeholders.noCategoryFound",
                                   { defaultValue: "No category found." },
                                 )}
-                                disabled={isTransfer}
+                                disabled={isCategoryLocked}
                               />
                               <FormMessage />
                             </FormItem>
@@ -1313,7 +1342,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
                                   { defaultValue: "No sub-category found." },
                                 )}
-                                disabled={isTransfer}
+                                disabled={isCategoryLocked}
                               />
                               <FormMessage />
                             </FormItem>

@@ -2,7 +2,10 @@
 
 import React, { useState } from "react";
 import { requestAiConsent } from "@/utils/aiConsent";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { recordChanges, recordOutcome } from "@/utils/changeHistory";
+import { findTransferPairs } from "@/utils/transactionMaintenance";
+import { viewChangesAction } from "@/components/ViewChangesAction";
 import { useToast } from "@/components/ui/use-toast";
 import TransactionTable from "@/components/transactions/TransactionTable";
 import { TransactionDetailPane } from "@/components/transactions/TransactionDetailPane";
@@ -54,6 +57,9 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+
+const isUncategorized = (t: { category?: string | null }) =>
+  !t.category?.trim() || t.category.toLowerCase() === "uncategorized";
 
 const Transactions = () => {
   const { t } = useTranslation();
@@ -107,6 +113,7 @@ const Transactions = () => {
   } = useTransactionFilters();
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     if (location.state) {
@@ -385,6 +392,7 @@ const Transactions = () => {
     mappingDialogState,
     setMappingDialogState,
     handleMappingConfirm,
+    duplicateDialog,
     handleDetectTransfers,
     transferReview,
     setTransferReview,
@@ -406,6 +414,9 @@ const Transactions = () => {
             count,
             defaultValue: "Removed {{count}} duplicate transactions.",
           }),
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+          ),
         });
         invalidateAllData();
       } else {
@@ -434,13 +445,92 @@ const Transactions = () => {
     }
   };
 
-  const handleBulkCategorize = async () => {
+  // Retry must run against the data as it is by then, not as it was.
+  const categorizeRef = React.useRef(async (): Promise<void> => {});
+
+  const showCategorizeFailure = (error: unknown, historyCount = 0) => {
+    const errorMessage =
+      error instanceof Error ? error.message : "Bulk categorization failed";
+
+    const errorStr = String(errorMessage || "");
+
+    const isApiKeyIssue =
+      errorStr.toLowerCase().includes("unauthorized") ||
+      errorStr.toLowerCase().includes("invalid") ||
+      errorStr.toLowerCase().includes("401") ||
+      errorStr.toLowerCase().includes("403") ||
+      errorStr.toLowerCase().includes("key") ||
+      errorStr.toLowerCase().includes("configured") ||
+      errorStr.toLowerCase().includes("failed to fetch");
+
+    const errorHint = isApiKeyIssue
+      ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
+          defaultValue: "Please check your API key or endpoint configuration.",
+        })
+      : t("transactions.toasts.categorizationFailed.genericHint", {
+          defaultValue: "An unexpected error occurred during categorization.",
+        });
+
+    toast({
+      title: t("transactions.toasts.categorizationFailed.title", {
+        defaultValue: "Categorization Failed",
+      }),
+      description: (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
+            <span className="font-semibold text-sm">{errorStr}</span>
+            <span className="text-xs opacity-90 italic">{errorHint}</span>
+            {historyCount > 0 && (
+              <span className="text-xs">
+                {t("transactions.toasts.categorizationFailed.historyApplied", {
+                  count: historyCount,
+                  defaultValue:
+                    "Categorized {{count}} transactions from your history.",
+                })}
+              </span>
+            )}
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-fit mt-1"
+            onClick={() => void categorizeRef.current()}
+          >
+            {t("transactions.toasts.categorizationFailed.retry", {
+              defaultValue: "Retry",
+            })}
+          </Button>
+          {(isApiKeyIssue || errorStr.length > 0) && (
+            <Button
+              variant="secondary"
+              size="sm"
+              asChild
+              className="w-fit mt-1"
+            >
+              <Link to="/settings">
+                {t("transactions.toasts.aiNotConfigured.action", {
+                  defaultValue: "Go to AI Settings",
+                })}
+              </Link>
+            </Button>
+          )}
+        </div>
+      ),
+      variant: "destructive",
+    });
+  };
+
+  /** `linked` holds the legs just paired as transfers: they need no category. */
+  const handleBulkCategorize = async (linked = new Set<string>()) => {
+    // Set once there is something to categorize, so the run can be recorded.
+    let attempt: {
+      ledgerId: string;
+      action: "categorize";
+      provider?: string;
+    } | null = null;
     try {
       const uncategorizedItems = allTransactions.filter(
-        (t) =>
-          !t.category ||
-          t.category.toLowerCase() === "uncategorized" ||
-          t.category.trim() === "",
+        (t) => !linked.has(t.id) && isUncategorized(t),
       );
 
       const allUniqueVendors = Array.from(
@@ -496,12 +586,22 @@ const Transactions = () => {
         return;
       }
 
+      if (activeLedger) {
+        attempt = {
+          ledgerId: activeLedger.id,
+          action: "categorize",
+          provider: config.provider.name,
+        };
+      }
+
       const localMappings: Record<string, CategorizeResult> = {};
       const unknownVendors: string[] = [];
 
-      const sortedHistory = [...allTransactions].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
+      const sortedHistory = allTransactions
+        .filter((t) => !linked.has(t.id))
+        .sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+        );
 
       for (const vendor of allUniqueVendors) {
         if (!vendor) continue;
@@ -514,11 +614,16 @@ const Transactions = () => {
       }
 
       let aiMappings: BulkCategorizeResult = {};
+      let aiError: unknown = null;
 
       if (unknownVendors.length > 0) {
         // Ask before the progress dialog opens, so the question isn't hidden.
-        if (!(await requestAiConsent(config.provider, unknownVendors.length)))
+        if (!(await requestAiConsent(config.provider, unknownVendors.length))) {
+          if (attempt) {
+            await recordOutcome(dataProvider, attempt, "cancelled");
+          }
           return;
+        }
         setIsBulkCategorizing(true);
         // Say exactly what leaves the device on every run, not only the
         // first time: how many payee names, and to whom.
@@ -545,7 +650,8 @@ const Transactions = () => {
           if (Object.keys(localMappings).length === 0) {
             throw e;
           }
-          // If we have some local mappings, we ignore the AI error and let it proceed
+          // History matches are still applied; the failure is reported after.
+          aiError = e;
         }
       } else {
         setIsBulkCategorizing(true);
@@ -559,7 +665,15 @@ const Transactions = () => {
       }
 
       const combinedMappings = { ...localMappings, ...aiMappings };
+      // Say how many payees were copied and how many the AI was asked about.
+      const sourcesSummary = t("categorizeSources.summary", {
+        copied: Object.keys(localMappings).length,
+        asked: unknownVendors.length,
+        defaultValue:
+          "Payees copied from your history: {{copied}}. Sent to AI: {{asked}}.",
+      });
       const updates: typeof uncategorizedItems = [];
+      const sources: Record<string, "history" | "ai"> = {};
 
       for (const t of uncategorizedItems) {
         if (!t.vendor) continue;
@@ -569,6 +683,7 @@ const Transactions = () => {
         const suggestion = vendorKey ? combinedMappings[vendorKey] : null;
 
         if (suggestion && suggestion.categoryName) {
+          sources[t.id] = vendorKey! in localMappings ? "history" : "ai";
           updates.push({
             ...t,
             category: suggestion.categoryName,
@@ -577,30 +692,87 @@ const Transactions = () => {
         }
       }
 
+      const answered = new Set(
+        Object.entries(combinedMappings)
+          .filter(([, m]) => m?.categoryName)
+          .map(([name]) => name.toLowerCase()),
+      );
+      const unanswered = unknownVendors.filter(
+        (v): v is string => !!v && !answered.has(v.toLowerCase()),
+      );
+      const aiMessage = aiError instanceof Error ? aiError.message : undefined;
+
       if (updates.length > 0) {
+        let runId: string | null = null;
         // Safety copy only now, after the AI answered and before anything
         // is written, so a cancelled or failed AI call makes no copy.
         const { backedUp } = await withSafetyBackup(
           dataProvider,
           { reason: "ai_categorize" },
           async () => {
-            for (let i = 0; i < updates.length; i++) {
-              await updateTransaction(updates[i]);
-            }
+            const write = async () => {
+              for (let i = 0; i < updates.length; i++) {
+                await updateTransaction(updates[i]);
+              }
+            };
+            if (!attempt) return write();
+            ({ runId } = await recordChanges(
+              dataProvider,
+              {
+                ...attempt,
+                sources,
+                unanswered,
+                kinds: ["changed"],
+                // Editing one leg of a transfer also updates the other.
+                ids: allTransactions
+                  .filter((row) =>
+                    updates.some(
+                      (u) =>
+                        u.id === row.id ||
+                        (!!u.transfer_id && u.transfer_id === row.transfer_id),
+                    ),
+                  )
+                  .map((row) => row.id),
+              },
+              write,
+            ));
           },
         );
         warnSafetyCopy(backedUp);
+        invalidateAllData();
+        if (aiError) {
+          showCategorizeFailure(aiError, updates.length);
+          return;
+        }
         toast({
           title: t("transactions.toasts.bulkCategorization.title", {
             defaultValue: "Bulk Categorization",
           }),
-          description: t("transactions.toasts.bulkCategorization.description", {
-            count: updates.length,
-            defaultValue: "Categorized {{count}} transactions successfully.",
-          }),
+          description: `${t(
+            "transactions.toasts.bulkCategorization.description",
+            {
+              count: updates.length,
+              defaultValue: "Categorized {{count}} transactions successfully.",
+            },
+          )} ${sourcesSummary}`,
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+            runId,
+          ),
         });
-        invalidateAllData();
+      } else if (aiError) {
+        if (attempt) {
+          await recordOutcome(dataProvider, attempt, "failed", aiMessage);
+        }
+        showCategorizeFailure(aiError);
       } else {
+        if (attempt) {
+          await recordOutcome(
+            dataProvider,
+            { ...attempt, unanswered },
+            "no_changes",
+          );
+        }
         toast({
           title: t("transactions.toasts.noChanges.title", {
             defaultValue: "No changes",
@@ -613,61 +785,36 @@ const Transactions = () => {
       }
     } catch (e) {
       console.error("Bulk categorization error:", e);
-      const errorMessage =
-        e instanceof Error ? e.message : "Bulk categorization failed";
-
-      const errorStr = String(errorMessage || "");
-
-      const isApiKeyIssue =
-        errorStr.toLowerCase().includes("unauthorized") ||
-        errorStr.toLowerCase().includes("invalid") ||
-        errorStr.toLowerCase().includes("401") ||
-        errorStr.toLowerCase().includes("403") ||
-        errorStr.toLowerCase().includes("key") ||
-        errorStr.toLowerCase().includes("configured") ||
-        errorStr.toLowerCase().includes("failed to fetch");
-
-      const errorHint = isApiKeyIssue
-        ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
-            defaultValue:
-              "Please check your API key or endpoint configuration.",
-          })
-        : t("transactions.toasts.categorizationFailed.genericHint", {
-            defaultValue: "An unexpected error occurred during categorization.",
-          });
-
-      toast({
-        title: t("transactions.toasts.categorizationFailed.title", {
-          defaultValue: "Categorization Failed",
-        }),
-        description: (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-col gap-1">
-              <span className="font-semibold text-sm">{errorStr}</span>
-              <span className="text-xs opacity-90 italic">{errorHint}</span>
-            </div>
-            {(isApiKeyIssue || errorStr.length > 0) && (
-              <Button
-                variant="secondary"
-                size="sm"
-                asChild
-                className="w-fit mt-1"
-              >
-                <Link to="/settings">
-                  {t("transactions.toasts.aiNotConfigured.action", {
-                    defaultValue: "Go to AI Settings",
-                  })}
-                </Link>
-              </Button>
-            )}
-          </div>
-        ),
-        variant: "destructive",
-      });
+      if (attempt) {
+        await recordOutcome(
+          dataProvider,
+          attempt,
+          "failed",
+          e instanceof Error ? e.message : String(e),
+        );
+      }
+      showCategorizeFailure(e);
     } finally {
       setOperationProgress(null);
       setIsBulkCategorizing(false);
     }
+  };
+  React.useEffect(() => {
+    categorizeRef.current = () => handleBulkCategorize();
+  });
+
+  /** Likely transfers waiting to be confirmed before categorizing. */
+  const [transfersFirst, setTransfersFirst] = React.useState<
+    [Transaction, Transaction][]
+  >([]);
+
+  const startCategorize = () => {
+    // Only pairs that categorizing would touch; the rest is Detect Transfers.
+    const pairs = findTransferPairs(allTransactions).filter((pair) =>
+      pair.some(isUncategorized),
+    );
+    if (pairs.length > 0) setTransfersFirst(pairs);
+    else void handleBulkCategorize();
   };
 
   const handleUnlinkTransaction = React.useCallback((transferId: string) => {
@@ -765,7 +912,8 @@ const Transactions = () => {
               setIsDialogOpen(true);
             }}
             onCleanUpDuplicates={() => setIsCleanupConfirmOpen(true)}
-            onBulkCategorize={handleBulkCategorize}
+            onBulkCategorize={startCategorize}
+            onShowHistory={() => navigate("/change-history")}
             isBulkCategorizeEnabled={!isBulkCategorizing}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}
@@ -858,7 +1006,6 @@ const Transactions = () => {
                   },
                 ]);
               }}
-              onSelect={setDetailId}
             />
           )}
         </div>
@@ -990,6 +1137,8 @@ const Transactions = () => {
         />
       )}
 
+      {duplicateDialog}
+
       <TransferSuggestionsDialog
         isOpen={transferReview.isOpen}
         onOpenChange={(isOpen) =>
@@ -997,6 +1146,16 @@ const Transactions = () => {
         }
         pairs={transferReview.pairs}
         onLink={handleLinkSuggestedTransfers}
+      />
+      <TransferSuggestionsDialog
+        isOpen={transfersFirst.length > 0}
+        onOpenChange={(isOpen) => !isOpen && setTransfersFirst([])}
+        pairs={transfersFirst}
+        onLink={async (selected, options) => {
+          await handleLinkSuggestedTransfers(selected, options);
+          void handleBulkCategorize(new Set(selected.flat().map((t) => t.id)));
+        }}
+        onSkip={() => void handleBulkCategorize()}
       />
       <MissingCurrencyDialog
         isOpen={missingCurrencyAccounts.length > 0}

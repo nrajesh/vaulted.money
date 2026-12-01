@@ -94,6 +94,8 @@ const ALIASES = {
   Vendor: ["vendor", "payee", "description", "merchant", "name", "counterparty", "details"],
   Amount: ["amount", "value", "sum"],
   Category: ["category"],
+  "Sub Category": ["sub category", "sub-category", "subcategory", "sub_category"],
+  Transfer: ["transfer", "transfer account"],
   Currency: ["currency"],
   Account: ["account", "account name"],
   Remarks: ["remarks", "notes", "memo", "reference", "note"],
@@ -160,13 +162,13 @@ export function normalizeBankCsv(input, { account, currency, delimiter } = {}) {
   }
   if (index.Account === undefined && !account) problems.push("The file has no account column: pass `account`.");
   if (problems.length) return { problems };
-  const out = ["Date;Account;Vendor;Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date"];
+  const out = ["Date;Account;Vendor;Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date;Sub Category"];
   for (const r of body) {
     const get = (k) => (index[k] !== undefined ? (r[index[k]] ?? "").trim() : "");
     const amount = get("Amount").replace(/\s/g, "").replace(/[€$£]/g, "");
     // "1.234,56" (European) and "1,234.56" both become "1234.56".
     const normalized = /,\d{1,2}$/.test(amount) ? amount.replace(/\./g, "").replace(",", ".") : amount.replace(/,/g, "");
-    out.push([toAppDate(get("Date")), get("Account") || account, get("Vendor"), get("Category"), normalized, get("Remarks"), get("Currency") || currency || "", "", "", "", ""].map(csvCell).join(";"));
+    out.push([toAppDate(get("Date")), get("Account") || account, get("Vendor") || get("Transfer"), get("Category"), normalized, get("Remarks"), get("Currency") || currency || "", "", "", "", "", get("Sub Category")].map(csvCell).join(";"));
   }
   return { csv: out.join("\n") + "\n", rows: body.length, mapped: Object.fromEntries(Object.entries(index).map(([k, v]) => [k, header[v]])), problems };
 }
@@ -541,7 +543,7 @@ export function createServer({
     {
       name: "import_csv",
       description: "Import a bank/statement CSV from a file on this computer. Columns are mapped automatically (date, description/payee, amount, ...). The default is a PREVIEW (dry_run true); repeat with dry_run false to import. The whole file is not sent to the chat: only the matched column mapping and a short preview of rows come back.",
-      inputSchema: { type: "object", properties: { ...ledgerProp, path: { type: "string", description: "Absolute path to the .csv file" }, account: { type: "string", description: "Account name, if the file has no account column" }, currency: { type: "string" }, delimiter: { type: "string", enum: DELIMITERS, description: "Optional: , ; tab or |. Detected automatically if omitted." }, mode: { type: "string", enum: ["append", "replace"], description: "replace removes the ledger's transactions first" }, remove_unused: { type: "boolean", description: "Also delete unused payees and categories" }, confirm_delete: { type: "boolean", description: "Needed to replace or remove_unused, after the user agrees" }, dry_run: { type: "boolean", description: "Default true" } }, required: ["path"] },
+      inputSchema: { type: "object", properties: { ...ledgerProp, path: { type: "string", description: "Absolute path to the .csv file" }, account: { type: "string", description: "Account name, if the file has no account column" }, currency: { type: "string" }, delimiter: { type: "string", enum: DELIMITERS, description: "Optional: , ; tab or |. Detected automatically if omitted." }, mode: { type: "string", enum: ["append", "replace"], description: "replace removes the ledger's transactions first" }, remove_unused: { type: "boolean", description: "Also delete unused payees and categories" }, confirm_delete: { type: "boolean", description: "Needed to replace or remove_unused, after the user agrees" }, detect_transfers: { type: "boolean", description: "Also link matching transfer pairs. Their categories are kept. Only when the user asks. Default false" }, skip_duplicates: { type: "boolean", description: "Leave out rows the ledger already has (same day, account, payee and amount)" }, dry_run: { type: "boolean", description: "Default true" } }, required: ["path"] },
       annotations: { destructiveHint: true, openWorldHint: false },
       async run(a) {
         if (a.delimiter !== undefined && !DELIMITERS.includes(a.delimiter)) return fail("The delimiter must be one of: comma, semicolon, tab or | (pipe).");
@@ -554,9 +556,9 @@ export function createServer({
         const n = normalizeBankCsv(input, { account: a.account, currency: a.currency ?? l.currency, delimiter: a.delimiter });
         if (n.problems?.length) return fail(n.problems.join(" "));
         const dry = a.dry_run !== false;
-        const r = await api("POST", `/ledgers/${l.id}/transactions/import`, { body: clean({ csv: n.csv, dry_run: dry, mode: a.mode, remove_unused: a.remove_unused, confirm_delete: a.confirm_delete }) });
+        const r = await api("POST", `/ledgers/${l.id}/transactions/import`, { body: clean({ csv: n.csv, dry_run: dry, mode: a.mode, remove_unused: a.remove_unused, confirm_delete: a.confirm_delete, skip_duplicates: a.skip_duplicates, detect_transfers: a.detect_transfers === true }) });
         if (!r.ok) return apiError(r);
-        return text({ ledger: l.name, dry_run: dry, rows_in_file: n.rows, column_mapping: n.mapped, result: dry ? { rows: r.json.rows, preview: r.json.preview, would_remove_transactions: r.json.would_remove_transactions, would_tidy: r.json.would_tidy, note: "Nothing imported yet. Repeat with dry_run:false to import." } : r.json });
+        return text({ ledger: l.name, dry_run: dry, rows_in_file: n.rows, column_mapping: n.mapped, result: dry ? { rows: r.json.rows, preview: r.json.preview, possible_duplicates: r.json.possible_duplicates, would_remove_transactions: r.json.would_remove_transactions, would_tidy: r.json.would_tidy, note: "Nothing imported yet. If possible_duplicates is above 0, ask whether to skip them (skip_duplicates:true). Repeat with dry_run:false to import." } : r.json });
       },
     },
     {

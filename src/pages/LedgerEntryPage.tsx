@@ -32,9 +32,11 @@ import { ImportConfig, MAPPABLE_CSV_HEADERS } from "@/utils/csvUtils";
 import { ManageLedgerDialog } from "@/components/dialogs/ManageLedgerDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
+import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
+import { recordChanges } from "@/utils/changeHistory";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { showSuccess, showError } from "@/utils/toast";
@@ -60,6 +62,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import RestoreAfterReset from "@/components/backup/RestoreAfterReset";
 import EraseAllDataDialog from "@/components/dialogs/EraseAllDataDialog";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
@@ -158,6 +161,8 @@ const LedgerEntryPage = () => {
     setSearchParams(nextSearchParams, { replace: true });
   }, [isLedgerLoading, searchParams, setSearchParams]);
 
+  const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
+
   const handleImportCSVClick = () => {
     csvFileInputRef.current?.click();
   };
@@ -185,6 +190,31 @@ const LedgerEntryPage = () => {
       defaultValue: "Inserting transactions...",
     });
     try {
+      // Before anything is written: ask about rows the ledger already has.
+      let chosen: Awaited<ReturnType<typeof csvTransactions>> | null = null;
+      if (existingId && config.importMode !== "replace") {
+        const parsed = await csvTransactions(
+          dataProvider,
+          existingId,
+          mappedData,
+          config,
+          target.currency,
+        );
+        chosen = await checkDuplicates(
+          parsed,
+          parsed,
+          await dataProvider.getTransactions(existingId),
+        );
+        if (!chosen) return;
+        if (parsed.length > 0 && chosen.length === 0) {
+          showSuccess(
+            t("importDuplicates.nothingNew", {
+              defaultValue: "Nothing new to import.",
+            }),
+          );
+          return;
+        }
+      }
       setOperationProgress({
         title,
         description,
@@ -199,13 +229,15 @@ const LedgerEntryPage = () => {
         dataProvider,
         { reason: "csv_import", entity: "transactions" },
         async () => {
-          const transactions = await csvTransactions(
-            dataProvider,
-            existingId,
-            mappedData,
-            config,
-            target.currency,
-          );
+          const transactions =
+            chosen ??
+            (await csvTransactions(
+              dataProvider,
+              existingId,
+              mappedData,
+              config,
+              target.currency,
+            ));
           // Checked first, so an unusable file never leaves an empty ledger.
           if (transactions.length === 0) return null;
 
@@ -220,10 +252,22 @@ const LedgerEntryPage = () => {
               })
             ).id;
           try {
-            return await writeCsvImport(dataProvider, ledgerId, transactions, {
-              mode: config.importMode,
-              removeUnused: config.removeUnused ?? false,
-            });
+            const removeUnused = config.removeUnused ?? false;
+            const recorded = await recordChanges(
+              dataProvider,
+              {
+                ledgerId,
+                action: "csv_import",
+                countRemovalsOnly:
+                  config.importMode === "replace" || removeUnused,
+              },
+              () =>
+                writeCsvImport(dataProvider, ledgerId, transactions, {
+                  mode: config.importMode,
+                  removeUnused,
+                }),
+            );
+            return recorded.result;
           } catch (error) {
             if (!existingId) await dataProvider.deleteLedger(ledgerId);
             throw error;
@@ -635,6 +679,11 @@ const LedgerEntryPage = () => {
               <FeatureHint id="ledger" />
             </p>
           </div>
+
+          {ledgers.length === 0 && (
+            // Everything was replaced, so reload to rebuild every context.
+            <RestoreAfterReset onRestored={() => window.location.reload()} />
+          )}
 
           <div className="sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-20 rounded-2xl border border-slate-200/80 bg-white/90 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/85">
             <div className="relative">
@@ -1079,6 +1128,8 @@ const LedgerEntryPage = () => {
         onConfirm={handleLedgerDetailsConfirmed}
         submitLabel={t("ledgerEntry.next", { defaultValue: "Next" })}
       />
+
+      {duplicateDialog}
 
       {/* CSV Mapping Dialog */}
       <CSVMappingDialog

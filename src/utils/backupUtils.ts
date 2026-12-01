@@ -152,7 +152,11 @@ export const restoreWithSafetyCopy = async (
       required: true,
       continueWithoutCopy: options.continueWithoutCopy,
     },
-    () => dataProvider.importData(data),
+    async () => {
+      await dataProvider.importData(data);
+      // The restored data may not match the history of bulk actions.
+      await dataProvider.clearChangeRuns();
+    },
   );
 };
 

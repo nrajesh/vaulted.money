@@ -11,6 +11,7 @@ import {
   SafetyBackup,
   AIProvider,
 } from "@/types/dataProvider";
+import type { ChangeRun } from "@/types/changeHistory";
 
 // Extend the interfaces to include Dexie-specific keys (optional, but good for TS)
 // We reuse the DataProvider interfaces which already have 'id'.
@@ -40,6 +41,7 @@ export class FinanceDatabase extends Dexie {
   backup_configs!: Table<BackupConfig>;
   ai_providers!: Table<AIProvider>;
   safety_backups!: Table<SafetyBackup>;
+  change_runs!: Table<ChangeRun>;
 
   constructor() {
     super("FinanceTrackerDB");
@@ -63,6 +65,11 @@ export class FinanceDatabase extends Dexie {
     // Automatic safety copies taken before bulk changes
     this.version(11).stores({
       safety_backups: "id, created_at",
+    });
+
+    // History of bulk actions
+    this.version(12).stores({
+      change_runs: "id, ledger_id, created_at",
     });
   }
 }

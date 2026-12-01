@@ -18,6 +18,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { useTranslation } from "react-i18next";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { detectRecurringPatterns } from "@/utils/smartScheduler";
+import { recordGenerated } from "@/utils/generatedHistory";
+import { viewChangesAction } from "@/components/ViewChangesAction";
 
 interface SmartScheduleDialogProps {
   isOpen: boolean;
@@ -149,31 +151,41 @@ export function SmartScheduleDialog({
       let createdCount = 0;
       let skippedCount = 0;
 
-      for (const item of selectedItems) {
-        // Duplicate check: same vendor + account + category + sub_category + frequency
-        const isDuplicate = scheduledTransactions.some(
-          (s) =>
-            s.vendor === item.vendor &&
-            s.account === item.account &&
-            s.category === item.category &&
-            (s.sub_category ?? null) === (item.sub_category ?? null) &&
-            s.frequency === item.frequency,
-        );
+      const runId = await recordGenerated(
+        dataProvider,
+        {
+          ledgerId: userId,
+          action: "generate_schedules",
+          created: selectedItems.map((item) => item.vendor),
+        },
+        async () => {
+          for (const item of selectedItems) {
+            // Duplicate check: same vendor + account + category + sub_category + frequency
+            const isDuplicate = scheduledTransactions.some(
+              (s) =>
+                s.vendor === item.vendor &&
+                s.account === item.account &&
+                s.category === item.category &&
+                (s.sub_category ?? null) === (item.sub_category ?? null) &&
+                s.frequency === item.frequency,
+            );
 
-        if (isDuplicate) {
-          skippedCount++;
-          continue;
-        }
+            if (isDuplicate) {
+              skippedCount++;
+              continue;
+            }
 
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { isSelected, linkedWith, isPaired, id, ...payload } = item;
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { isSelected, linkedWith, isPaired, id, ...payload } = item;
 
-        await dataProvider.addScheduledTransaction({
-          ...payload,
-          user_id: userId,
-        });
-        createdCount++;
-      }
+            await dataProvider.addScheduledTransaction({
+              ...payload,
+              user_id: userId,
+            });
+            createdCount++;
+          }
+        },
+      );
 
       const parts: string[] = [];
       if (createdCount > 0)
@@ -201,6 +213,12 @@ export function SmartScheduleDialog({
                 defaultValue: "No new schedules",
               }),
         description: parts.join(" "),
+        ...(runId && {
+          action: viewChangesAction(
+            t("changeHistory.view", { defaultValue: "View changes" }),
+            runId,
+          ),
+        }),
       });
       // Await onSave so the context refreshes before dialog closes
       await onSave();

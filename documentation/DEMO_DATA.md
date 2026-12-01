@@ -8,23 +8,27 @@
 
 ## The four ledgers
 
-| Ledger | Years | Currency | What it shows |
-|---|---|---|---|
-| Home Budget | ~5 | EUR | Two salaries with yearly raises, paid in the first days of the month (so the month in view always has income beside its spending), a rent contract that ends and a mortgage that starts, a credit card paid in full each month (the payment equals last month's card spending), cash withdrawals, a USD brokerage fed by an EUR→USD transfer, a GBP pension account, summer trips, December gifts, a returned jacket, refunds |
-| Child Budget | ~3 | EUR | Weekly allowance, saving for a console, birthday money, chores, a savings goal |
-| Offshore | ~4 | EUR + INR | A rented flat in INR, a two-month vacancy, quarterly EUR→INR remittances with a different amount on each leg, fixed-deposit interest, property tax |
-| Freelance Studio | ~3 | USD | Irregular client invoices (some paid late), a retainer, quarterly "set aside 25%" transfers and estimated tax, an owner's draw, a chargeback, a business card |
+| Ledger           | Years | Currency  | What it shows                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ----- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home Budget      | ~5    | EUR       | Two salaries with yearly raises, paid in the first days of the month (so the month in view always has income beside its spending), a rent contract that ends and a mortgage that starts, a credit card paid in full each month (the payment equals last month's card spending), cash withdrawals, a USD brokerage fed by an EUR→USD transfer, a GBP pension account, summer trips, December gifts, a returned jacket, refunds |
+| Child Budget     | ~3    | EUR       | Weekly allowance, saving for a console, birthday money, chores, a savings goal                                                                                                                                                                                                                                                                                                                                                |
+| Offshore         | ~4    | EUR + INR | A rented flat in INR, a two-month vacancy, quarterly EUR→INR remittances with a different amount on each leg, fixed-deposit interest, property tax                                                                                                                                                                                                                                                                            |
+| Freelance Studio | ~3    | USD       | Irregular client invoices (some paid late), a retainer, quarterly "set aside 25%" transfers and estimated tax, an owner's draw, a chargeback, a business card                                                                                                                                                                                                                                                                 |
 
 ## Features each part is there to show
 
 - **Account types**: Checking, Savings, Credit Card (with a limit), Investment, Other.
 - **Currencies**: EUR, USD, GBP, INR; cross-currency transfers.
-- **Transfers**: linked pairs, scheduled transfer pairs, and a refund that *looks* like a transfer but is not (so **Detect Transfers** has a decision to make).
+- **Transfers**: linked pairs, scheduled transfer pairs, and a refund that _looks_ like a transfer but is not (so **Detect Transfers** has a decision to make).
 - **Budgets**: category, sub-category, vendor, account and account-type scopes; Monthly, Quarterly, Yearly and One-time (one finished, one running); over budget, near the limit and untouched; an inactive budget; savings goals with and without a target date.
 - **Schedules**: Weekly, Monthly, `2w`, `3m`, Yearly, One-time (upcoming), an ended schedule, a skipped occurrence, income and transfers.
 - **Clean-up tools**: uncategorised imports (**Categorize Missing**), a double-posted scheduled charge (**Cleanup Duplicates**), vendors that differ only by case or punctuation (**De-duplicate**), an unused category and vendors (**Cleanup Unused**).
 - **Safety copies**: generating the demo saves a "Before generating demo data" copy first and keeps it through the wipe, so **Backup → Automatic safety copies** is never empty (asserted in `src/api/demoData.test.ts`).
 - **Text handling**: emoji, accented names (Café, Bäckerei, TÜV), `&`, quotes, `<angle brackets>`, `%`, currency symbols, and remarks that start with `=`, `+`, `-` or `@` (the CSV export must neutralise those).
+
+## Change history
+
+Home Budget has one sample "Categorize Missing" run over its newest everyday expenses, so **Actions → Change history** shows rows from both history and AI, with undo. `src/api/demoData.test.ts` checks it.
 
 ## Keeping it meaningful
 

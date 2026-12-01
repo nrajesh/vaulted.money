@@ -29,6 +29,11 @@ import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilter
 import { useLedger } from "@/contexts/LedgerContext";
 import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
 import { useTranslation } from "react-i18next";
+import ResetDataDialog from "@/components/dialogs/ResetDataDialog";
+import {
+  SafetyBackupFailedError,
+  withSafetyBackup,
+} from "@/utils/safetyBackup";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 
 const DataManagementPage = () => {
@@ -150,9 +155,23 @@ const DataManagementPage = () => {
     if (file) void importFile(file);
   };
 
-  const handleResetData = async () => {
+  const resetData = async (
+    keepSafetyCopy: boolean,
+    options: { continueWithoutCopy?: boolean },
+  ) => {
     try {
-      await clearAllTransactions();
+      const reset = () =>
+        clearAllTransactions({ keepSafetyBackups: keepSafetyCopy });
+      // An empty app has nothing to copy, and a copy would push out a real one.
+      if (keepSafetyCopy && (await dataProvider.getLedgers()).length > 0) {
+        await withSafetyBackup(
+          dataProvider,
+          { reason: "reset", required: true, ...options },
+          reset,
+        );
+      } else {
+        await reset();
+      }
       // Refresh ledgers to ensure context is aware of the wipe
       await refreshLedgers();
 
@@ -171,16 +190,19 @@ const DataManagementPage = () => {
 
       navigate("/ledgers");
     } catch (error: unknown) {
+      // Let the hook ask whether to go on without a safety copy.
+      if (error instanceof SafetyBackupFailedError) throw error;
       showError(
         t("dataManagement.reset.failed", {
           message: (error as Error).message,
           defaultValue: "Reset failed: {{message}}",
         }),
       );
-    } finally {
-      setIsResetConfirmOpen(false);
     }
   };
+
+  const handleResetData = (keepSafetyCopy: boolean) =>
+    runRequired((options) => resetData(keepSafetyCopy, options));
 
   const handleGenerateDemoData = async () => {
     try {
@@ -330,20 +352,11 @@ const DataManagementPage = () => {
       </div>
 
       {/* Dialogs */}
-      <ConfirmationDialog
+      <ResetDataDialog
         isOpen={isResetConfirmOpen}
         onOpenChange={setIsResetConfirmOpen}
-        onConfirm={handleResetData}
-        title={t("dataManagement.reset.confirmTitle", {
-          defaultValue: "Are you sure you want to reset all data?",
-        })}
-        description={t("dataManagement.reset.confirmDescription", {
-          defaultValue:
-            "This action cannot be undone. All your transaction, payee, and account data for ALL ledgers will be permanently deleted.",
-        })}
-        confirmText={t("dataManagement.reset.confirmButton", {
-          defaultValue: "Reset Data",
-        })}
+        onConfirm={(keep) => void handleResetData(keep)}
+        onSaveBackup={() => void handleExportPlain()}
       />
 
       <ConfirmationDialog

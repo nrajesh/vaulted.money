@@ -92,14 +92,14 @@ Under `/ledgers/{ledgerId}/categories`.
 
 Under `/ledgers/{ledgerId}/transactions`.
 
-|                                     |                                                                                                                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`                               | Filters: `from`, `to` (`YYYY-MM-DD`), `account`, `vendor`, `category`, `sub_category`, `min_amount`, `max_amount`, `type=income\|expense`, `search`, `exclude_transfers`, `limit` (default 100, max 1000), `offset`       |
-| `POST`                              | `{date, amount, account, vendor, category, sub_category?, remarks?, currency?}`. Negative amounts are expenses. `currency` defaults to the account's. Unknown accounts, vendors and categories are created, as in the UI. |
-| `POST /bulk`                        | `{transactions: [...]}` (up to 1000)                                                                                                                                                                                      |
-| `POST /transfer`                    | `{from_account, to_account, amount, date, to_amount?, remarks?}`: two linked legs. `to_amount` is required when the currencies differ and rejected (`400`) when they match and the amounts differ.                        |
-| `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                          |
-| `GET/PATCH/DELETE /{transactionId}` | Editing one leg of a transfer updates the other (date, category, remarks, swapped account and vendor, and the amount when both legs share a currency). Deleting one leg deletes both. Both match the app.                 |
+|                                     |                                                                                                                                                                                                                                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`                               | Filters: `from`, `to` (`YYYY-MM-DD`), `account`, `vendor`, `category`, `sub_category`, `min_amount`, `max_amount`, `type=income\|expense`, `search`, `exclude_transfers`, `limit` (default 100, max 1000), `offset`                                                                    |
+| `POST`                              | `{date, amount, account, vendor, category, sub_category?, remarks?, currency?}`. Negative amounts are expenses. `currency` defaults to the account's. Unknown accounts, vendors and categories are created, as in the UI.                                                              |
+| `POST /bulk`                        | `{transactions: [...]}` (up to 1000)                                                                                                                                                                                                                                                   |
+| `POST /transfer`                    | `{from_account, to_account, amount, date, to_amount?, remarks?}`: two linked legs. `to_amount` is required when the currencies differ and rejected (`400`) when they match and the amounts differ.                                                                                     |
+| `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
+| `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
 ### Search (natural-language phrases)
 
@@ -115,7 +115,7 @@ The response has three parts:
 - `params`: the query for `GET /transactions` that gives the same result, where that endpoint can express it. Amounts are converted to its signed `min_amount` / `max_amount` when the phrase says income or expense.
 - `unmapped`: filters `GET /transactions` cannot express, each with the reason: several values of one kind (it takes one), a size without income or expense, and "top N".
 
-It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "starbuks" finds `Starbucks`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100"), income and expense words, account types ("savings") and "top 5".
+It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "starbuks" finds `Starbucks`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100", "=801" for exactly that amount, ">=100 <=200"; `≥` and `≤` work too, ">" and "<" include the number itself, and "801,50" is read as 801.50), income and expense words, account types ("savings") and "top 5".
 
 ### Recurring (scheduled) transactions
 
@@ -209,6 +209,8 @@ The app keeps the last 5 automatic safety copies of all data, made just before s
 | `restore_safety_copy` | restoring a safety copy (the undo copy)                                                                        | `POST /backups/safety/{id}/restore`                                   |
 | `sync`                | applying changes from another device                                                                           | app only                                                              |
 | `demo_data`           | Generate demo data                                                                                             | app only                                                              |
+| `reset`               | Reset All Data (when a safety copy is kept)                                                                    | app only                                                              |
+| `delete_all`          | deleting all transactions of a ledger                                                                          | `POST …/transactions/clear`, except with `dry_run: true`              |
 
 `entity` is `null` except for CSV imports. Copies hold everything, including other ledgers, but never AI provider keys. Each new copy removes the oldest beyond 5, so imports made through the API can push out older copies.
 
@@ -224,7 +226,7 @@ API versions of the maintenance buttons in the app. **Every operation that chang
 
 | App button                                         | Endpoint                                                                                                                              | Body                                                         |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Transactions → **Detect Transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?}`                                                 |
+| Transactions → **Detect Transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                               |
 | Transactions → **Cleanup Duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                |
 | Transactions → **Categorize Missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                        |
 | Accounts → **Reconcile Balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}` |
@@ -235,26 +237,42 @@ How each behaves:
 
 - **Detect Transfers** pairs transactions on different accounts, at most one day apart, that cancel out in the same currency or look like a transfer (swapped account/vendor, both `Transfer`, or both vendors mentioning transfer). It links them with a shared `transfer_id`. The same code runs behind the app's button.
 - **Cleanup Duplicates** removes extra copies of a recurring transaction created twice on the same day, keeping the oldest.
-- **Categorize Missing** gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
+- **Categorize Missing** (the app first offers to link likely transfers; the API does not, so call `detect-transfers` first) gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
+- **Detect Transfers** keeps each side's category by default (blank ones become `Transfer`), so reports still count them there. Send `keep_categories: false` to set both to `Transfer`, which reports leave out.
 - **Reconcile Balance** compares the real balance you give with the app's balance (as of `date`, default today) and creates one `Balance Adjustment` transaction (category `Adjustment`) for the difference. Accounts that already match are left alone.
 - **Duplicate suggestions** group names that are identical after ignoring case, accents, punctuation and spacing, and suggest which to keep. (The app makes you pick duplicates by hand; the merge itself is the same.)
 - **Merging** keeps the target and moves past transactions onto it. The merged-away names' recurring transactions and budgets are deleted, not moved: with duplicates there is no telling which schedule or budget you still want. Re-create any you need on the target.
 - **Unused** is stricter than the app: a vendor or category counts as unused only if no transaction, recurring transaction or budget refers to it, so cleanup never silently deletes schedules or budgets. `Others` and `Transfer` are never listed. `ids` may only name currently-unused entries.
 
+### Change history
+
+What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
+
+| Endpoint                            | Result                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /ledgers/{id}/history`         | Newest first: `{items: [{id, action, outcome, created_at, transaction_count, removed_count, undoable, provider?, unanswered?, error?}]}`                                                                                                                                                                                                          |
+| `GET /ledgers/{id}/history/{runId}` | The same plus `rows`: each transaction with `kind` (`changed`, `added`, `removed`), `before`, `after` and, for categorize, `source` (`history` or `ai`). Suggested schedules and budgets (`action` `generate_schedules` / `generate_budgets`, app only) list rows with `item` (`schedule` or `budget`), whose `transaction_id` is that item's id. |
+
 ### CSV import and export
 
 Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files move freely between the app and the API.
 
-|              | Export                                                                             | Import (body `{csv, dry_run?}`)                                                                                                           |
-| ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Transactions | `GET /ledgers/{id}/transactions/export` (same filters as the list; `?delimiter=,`) | `POST …/transactions/import` also takes `delimiter?`, `detect_transfers?` (default true), `mode?`, `remove_unused?` and `confirm_delete?` |
-| Accounts     | `GET …/accounts/export`                                                            | `POST …/accounts/import`                                                                                                                  |
-| Vendors      | `GET …/vendors/export`                                                             | `POST …/vendors/import`                                                                                                                   |
-| Categories   | `GET …/categories/export`                                                          | `POST …/categories/import`                                                                                                                |
+|              | Export                                                                             | Import (body `{csv, dry_run?}`)                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transactions | `GET /ledgers/{id}/transactions/export` (same filters as the list; `?delimiter=,`) | `POST …/transactions/import` also takes `delimiter?`, `detect_transfers?` (default false), `keep_categories?` (default true), `mode?`, `remove_unused?` and `confirm_delete?` |
+| Accounts     | `GET …/accounts/export`                                                            | `POST …/accounts/import`                                                                                                                                                      |
+| Vendors      | `GET …/vendors/export`                                                             | `POST …/vendors/import`                                                                                                                                                       |
+| Categories   | `GET …/categories/export`                                                          | `POST …/categories/import`                                                                                                                                                    |
 
 - Transaction files use `;` as the delimiter and `DD/MM/YYYY` dates, with the columns `Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date`. `Sub Category` is optional on import; missing sub-categories are created under their category. Accounts are `Account Name,Currency,Starting Balance,Remarks`; vendors `Vendor Name`; categories `Category Name,Sub Category Name`.
 - Imports create missing accounts, vendors and categories, never overwrite existing ones, and report `imported`/`created`, `already_existed` and skipped row numbers. Use `dry_run` to validate a file first.
 - Transaction imports take `mode: "append"` (default) or `"replace"`. Replace removes the ledger's transactions only (recurring transactions and budgets stay), and only once the file has at least one valid row. `mode: "replace"` and `remove_unused: true` need `confirm_delete: true`. With `dry_run: true` the response adds `would_remove_transactions` and `would_tidy`; `would_tidy` is judged on the ledger as it will be once the rows are imported.
+
+- **Duplicates:** an appending `dry_run` reports `possible_duplicates`: rows with the same day, account, vendor and amount as a transaction already in the ledger (each stored one counts once). Send `skip_duplicates: true` to leave them out; the response then adds `skipped_duplicates`. Without it every row is imported.
+
+#### Deleting all transactions
+
+`POST /ledgers/{id}/transactions/clear` removes every transaction of one ledger. Accounts, payees, categories, recurring transactions and budgets stay. Preview with `{"dry_run": true}` (`would_delete`), then send `{"confirm_delete": true}` (`deleted`). Unknown fields are refused. A safety copy (reason `delete_all`) is kept first; if it cannot be made, nothing is deleted and the answer is `409 safety_copy_failed`. The run appears in the change history as `delete_all`.
 
 #### Tidy-up after an import
 

@@ -298,7 +298,10 @@ export const backupRoutes: RouteDef[] = [
           await withSafetyBackup(
             dp,
             { reason: "restore_file", required: true, ...copyOptions },
-            () => dp.importData(data, ledgerId),
+            async () => {
+              await dp.importData(data, ledgerId);
+              await dp.clearChangeRuns(ledgerId);
+            },
           );
           return { type: "success" as const };
         }

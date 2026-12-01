@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Papa from "papaparse";
 import {
   Dialog,
@@ -63,7 +63,9 @@ const CSVMappingDialog = ({
   const [csvData, setCsvData] = useState<Record<string, unknown>[]>([]);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [hasNegativeValues, setHasNegativeValues] = useState(false);
+  // The file whose amount sign the person picked themselves: re-reading it
+  // must not put the detected sign back.
+  const signChosenFor = useRef<File | null>(null);
 
   const handleParse = useCallback(
     (shouldAdvanceStart: boolean = false) => {
@@ -157,10 +159,11 @@ const CSVMappingDialog = ({
                 const normalized = val.replace(/[\u2013\u2014\u2212]/g, "-");
                 return normalized.includes("-") || normalized.includes("(");
               });
-              if (hasNegative) {
+              // Negative amounts suggest the usual convention; it is only
+              // a starting point.
+              if (hasNegative && signChosenFor.current !== file) {
                 setConfig((prev) => ({ ...prev, expenseSign: "negative" }));
               }
-              setHasNegativeValues(hasNegative);
             }
 
             if (shouldAdvanceStart) {
@@ -467,22 +470,22 @@ const CSVMappingDialog = ({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label>
+                  <Label htmlFor="csv-amount-sign">
                     {t("csvImport.sign.label", {
                       defaultValue: "Amount Sign Convention",
                     })}
                   </Label>
                   <Select
                     value={config.expenseSign}
-                    onValueChange={(val) =>
+                    onValueChange={(val) => {
+                      signChosenFor.current = file;
                       setConfig((prev) => ({
                         ...prev,
                         expenseSign: val as "negative" | "positive",
-                      }))
-                    }
-                    disabled={hasNegativeValues}
+                      }));
+                    }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="csv-amount-sign">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -498,22 +501,6 @@ const CSVMappingDialog = ({
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">
-                    {hasNegativeValues
-                      ? t("csvImport.sign.enforced", {
-                          defaultValue:
-                            "Negative values detected in CSV. 'Negative is Expense' setting enforced.",
-                        })
-                      : config.expenseSign === "positive"
-                        ? t("csvImport.sign.positiveHint", {
-                            defaultValue:
-                              "Expenses entered as positive numbers",
-                          })
-                        : t("csvImport.sign.negativeHint", {
-                            defaultValue:
-                              "Expenses entered as negative numbers",
-                          })}
-                  </p>
                 </div>
               </div>
 
