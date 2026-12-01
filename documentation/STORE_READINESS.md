@@ -2,7 +2,7 @@
 
 The pre-submission audit for the Apple App Store (iOS and macOS) and Google Play (Android), written after the November 2026 UX polish. Use the checklist in section 3 on a real device before each submission.
 
-Version checked: 2.1.0 (iOS `MARKETING_VERSION` 2.1.0, build 6; Android `versionCode` 20100, `targetSdkVersion` 36).
+Version checked: 2.2.0 (iOS `MARKETING_VERSION` 2.2.0, build 7; Android `versionCode` 20200, `targetSdkVersion` 36).
 
 ## 1. The five biggest friction points, and what changed
 
