@@ -20,6 +20,23 @@ const BackupManager = () => {
         if (!backup.isActive || (!backup.directoryHandle && !backup.path))
           continue;
 
+        // An encrypted schedule without its password (for example after a
+        // restore from another device, which never carries the password) must
+        // not fall back to writing an unencrypted backup. Pause it instead.
+        if (backup.encrypted && !backup.passwordHash) {
+          showError(
+            t("backup.run.passwordMissing", {
+              id: backup.id,
+              defaultValue:
+                "The password for encrypted backup {{id}} is not on this device. Backup paused: set the schedule up again to resume.",
+            }),
+          );
+          await dataProvider.updateBackupConfig(backup.id, {
+            isActive: false,
+          });
+          continue;
+        }
+
         let isSuccess = false;
         try {
           console.log(`[BackupManager] Running backup for config ${backup.id}`);

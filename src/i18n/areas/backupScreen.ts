@@ -77,6 +77,8 @@ export const backupScreen: AreaTranslations = {
           "Backup folder not found for config {{id}}. Backup disabled.",
         permissionDenied:
           "Permission denied for backup config {{id}}. Backup disabled.",
+        passwordMissing:
+          "The password for encrypted backup {{id}} is not on this device. Backup paused: set the schedule up again to resume.",
       },
     },
   },
@@ -155,6 +157,8 @@ export const backupScreen: AreaTranslations = {
           "No se encontró la carpeta de copias de la configuración {{id}}. Copia desactivada.",
         permissionDenied:
           "Permiso denegado para la configuración de copia {{id}}. Copia desactivada.",
+        passwordMissing:
+          "La contraseña de la copia cifrada {{id}} no está en este dispositivo. Copia en pausa: vuelve a crear la programación para reanudarla.",
       },
     },
   },
@@ -226,6 +230,8 @@ export const backupScreen: AreaTranslations = {
         completed: "定期备份已完成（{{filename}}）",
         folderMissing: "找不到配置 {{id}} 的备份文件夹，备份已停用。",
         permissionDenied: "备份配置 {{id}} 的权限被拒绝，备份已停用。",
+        passwordMissing:
+          "此设备上没有加密备份 {{id}} 的密码。备份已暂停：请重新设置该计划以恢复。",
       },
     },
   },
@@ -304,6 +310,8 @@ export const backupScreen: AreaTranslations = {
           "Back-upmap voor config {{id}} niet gevonden. Back-up uitgeschakeld.",
         permissionDenied:
           "Toestemming geweigerd voor back-upconfig {{id}}. Back-up uitgeschakeld.",
+        passwordMissing:
+          "Het wachtwoord voor versleutelde back-up {{id}} staat niet op dit apparaat. Back-up gepauzeerd: stel de planning opnieuw in om verder te gaan.",
       },
     },
   },
@@ -380,6 +388,8 @@ export const backupScreen: AreaTranslations = {
           "கட்டமைப்பு {{id}} க்கான காப்புப் பிரதி கோப்புறை கிடைக்கவில்லை. காப்புப் பிரதி முடக்கப்பட்டது.",
         permissionDenied:
           "காப்புப் பிரதி கட்டமைப்பு {{id}} க்கு அனுமதி மறுக்கப்பட்டது. காப்புப் பிரதி முடக்கப்பட்டது.",
+        passwordMissing:
+          "மறையாக்கப்பட்ட காப்புப் பிரதி {{id}} க்கான கடவுச்சொல் இந்தச் சாதனத்தில் இல்லை. காப்புப் பிரதி இடைநிறுத்தப்பட்டது: தொடர அட்டவணையை மீண்டும் அமைக்கவும்.",
       },
     },
   },

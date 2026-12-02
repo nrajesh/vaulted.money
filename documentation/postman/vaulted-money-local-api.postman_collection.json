@@ -10663,6 +10663,10 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json).to.have.property(\"data\");",
                   "    pm.expect(json.data).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"The backup password never leaves the device\", () => {",
+                  "    pm.expect(pm.response.text()).to.not.include(\"passwordHash\");",
                   "});"
                 ]
               }

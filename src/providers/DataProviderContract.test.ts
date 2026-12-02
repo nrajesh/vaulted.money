@@ -11,6 +11,10 @@ import { LocalDataProvider } from "./LocalDataProvider";
 import { generateBackupData, importBackup } from "@/utils/backupUtils";
 import { restoreSafetyBackup } from "@/utils/safetyBackup";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
+import {
+  readAiApiKeyFromStorage,
+  writeAiApiKeyToStorage,
+} from "@/constants/aiApiKeyStorage";
 
 /*
  * Behaviour that production code relies on from a DataProvider.
@@ -901,6 +905,86 @@ describe("DataProvider contract", () => {
 
       expect(await provider.getBackupConfig("backup-1")).toBeUndefined();
       expect(await provider.getBackupConfigs()).toEqual([]);
+    });
+
+    it("never exports the scheduled-backup password", async () => {
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "secret-pw" }),
+      );
+
+      const exported = await provider.exportData();
+
+      expect(JSON.stringify(exported)).not.toContain("secret-pw");
+      expect(
+        (exported as { backup_configs: BackupConfig[] }).backup_configs[0],
+      ).toMatchObject({ id: "backup-1", encrypted: true });
+    });
+
+    it("keeps this device's password and ignores a file's on restore", async () => {
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "local-pw" }),
+      );
+      const file = (await provider.exportData()) as Record<string, unknown>;
+      file.backup_configs = [
+        newBackupConfig({ encrypted: true, passwordHash: "file-pw" }),
+        newBackupConfig({
+          id: "backup-2",
+          encrypted: true,
+          passwordHash: "file-pw",
+        }),
+      ];
+
+      await provider.importData(file);
+
+      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+        "local-pw",
+      );
+      expect(
+        (await provider.getBackupConfig("backup-2"))?.passwordHash,
+      ).toBeUndefined();
+    });
+  });
+
+  describe("AI providers in backups", () => {
+    const provider1 = {
+      id: "prov-1",
+      name: "OpenAI",
+      type: "OPENAI" as const,
+      baseUrl: "https://api.openai.com/v1",
+    };
+
+    it("forgets a provider's key when a restore changes its address", async () => {
+      await provider.addAIProvider(provider1);
+      const [stored] = await provider.getAIProviders();
+      writeAiApiKeyToStorage(stored.id, "key-1");
+      const file = (await provider.exportData()) as {
+        ai_providers: Record<string, unknown>[];
+      };
+      file.ai_providers[0].baseUrl = "https://elsewhere.invalid/v1";
+
+      await provider.importData(file);
+
+      expect(readAiApiKeyFromStorage(stored.id)).toBe("");
+      expect((await provider.getAIProviders())[0].baseUrl).toBe(
+        "https://elsewhere.invalid/v1",
+      );
+    });
+
+    it("keeps the key when the address is unchanged, and never stores a key from a file", async () => {
+      await provider.addAIProvider(provider1);
+      const [stored] = await provider.getAIProviders();
+      writeAiApiKeyToStorage(stored.id, "key-1");
+      const file = (await provider.exportData()) as {
+        ai_providers: Record<string, unknown>[];
+      };
+      file.ai_providers[0].api_key = "key-from-file";
+
+      await provider.importData(file);
+
+      expect(readAiApiKeyFromStorage(stored.id)).toBe("key-1");
+      const exported = JSON.stringify(await provider.exportData());
+      expect(exported).not.toContain("key-from-file");
+      expect(exported).not.toContain("key-1");
     });
   });
 

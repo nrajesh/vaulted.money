@@ -1159,6 +1159,11 @@ describe("backups", () => {
     });
     const list = await call("GET", "/backups/schedules");
     expect(JSON.stringify(list.body)).not.toContain("super-secret-hash");
+    // Full backups must not carry the schedule's password either.
+    const exported = await call("GET", "/backups/export");
+    expect(exported.status).toBe(200);
+    expect(JSON.stringify(exported)).not.toContain("super-secret-hash");
+    expect(JSON.stringify(exported)).not.toContain("passwordHash");
     expect(list.body).toMatchObject({
       data: [{ id: "sched-1", is_active: true, encrypted: true }],
     });
