@@ -2,28 +2,46 @@
 
 ## Reporting a vulnerability
 
-Please report security problems **privately**, not in a public issue.
+Report security problems **privately** through GitHub:
 
-1. Open the **Security** tab of this repository on GitHub.
-2. Choose **Report a vulnerability**.
-3. Describe what you found and how to reproduce it.
+**[Report a vulnerability](https://github.com/nrajesh/vaulted.money/security/advisories/new)**
 
-Only the maintainer can see your report. You will get a reply there, and the fix is released before details are made public.
+Please do not use public issues, pull requests or Discussions for security problems. Only the maintainer can see a private report. You will get a reply there, and the fix is released before the details are made public.
 
-## What to include
+Include:
 
-- The app and version (for example, desktop 2.1 on macOS).
-- The steps that show the problem.
-- What you expected, and what happened.
+- the app and version (for example, desktop 2.2 on macOS, or the website);
+- the steps that show the problem;
+- what you expected, and what happened.
+
+This covers the website (vaulted.money), the web, desktop, Android and iOS apps, the desktop Local API and the MCP server in this repository.
 
 ## Supported versions
 
-Security fixes go into the latest release of the app and the website.
+Security fixes go into the latest release of the app and the website. Older releases are not patched.
 
-## Privacy by design
+## How your data is handled
 
-Vaulted Money keeps data on your device and never sends it anywhere unless you export it. If you think you have found a way for data to leave a device without your say-so, please report it the same way.
+Vaulted Money keeps your data on your device. Nothing is sent anywhere unless you:
 
-## Policy
+- export a backup or a CSV file;
+- turn on continuity sync, which writes a file to a folder you choose (encrypted when you set a sync passphrase; with a passphrase set, an unencrypted file in that folder is never loaded);
+- use an AI feature, which sends payee names to the AI provider you set up, after asking you first; or
+- turn on the desktop Local API, which is off by default and listens only on this computer (127.0.0.1) with a token.
 
-This project does not offer a bug bounty program. We appreciate your responsible disclosure and will acknowledge your contribution if you like.
+What is stored on the device, and how:
+
+- Your books are stored **unencrypted** in the app's storage (IndexedDB). They are protected by your device's own security (your account password, disk encryption), not by the app. Other software running as you, such as a browser extension with access to the site, can read them.
+- AI provider keys, the sync passphrase and the scheduled-backup password are also stored on the device, unencrypted.
+- Backups, exports, sync files and Local API responses **never contain** AI keys, the sync passphrase or the scheduled-backup password. Restoring a file never brings one in: a restored AI provider whose address changed loses its stored key, and an encrypted backup schedule restored on another device pauses until you set its password again.
+- A backup is plain JSON unless you choose to encrypt it.
+
+## Downloads and the website
+
+- Download the apps only from the [GitHub Releases page](https://github.com/nrajesh/vaulted.money/releases), the App Store or Google Play.
+- The Windows and Linux builds are not code-signed.
+- The website is served over HTTPS only. Its DNS is signed (DNSSEC) and traffic between the CDN and the site's origin is encrypted and certificate-checked.
+
+## Bug bounty
+
+There is no bug bounty. We appreciate responsible disclosure and will credit you if you would like.
