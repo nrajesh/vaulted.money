@@ -3,7 +3,10 @@ import { ExternalLink, Globe, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
-import { GITHUB_LATEST_RELEASE_URL } from "@/utils/feedbackLinks";
+import {
+  GITHUB_LATEST_RELEASE_URL,
+  TESTFLIGHT_BETA_URL,
+} from "@/utils/feedbackLinks";
 import { cn } from "@/lib/utils";
 
 /**
@@ -87,9 +90,9 @@ const FREE_ROUTES: {
     titleKey: "supportPage.stores.appStore",
     titleDefault: "iPhone and iPad",
     actionKey: "home.stores.freeIosAction",
-    actionDefault: "Build it yourself",
-    href: "#install",
-    kind: "anchor",
+    actionDefault: "Join the beta on TestFlight",
+    href: TESTFLIGHT_BETA_URL,
+    kind: "external",
   },
 ];
 
