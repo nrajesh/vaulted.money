@@ -280,6 +280,25 @@ One-time setup:
 
 **Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS job runs: it builds, signs, notarizes and checks the apps, uploads nothing, and writes "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
 
+### Time limits on release jobs
+
+Each job in the release workflow stops itself if it runs far longer than usual, so a stalled download fails in minutes instead of hanging for GitHub's default of 6 hours. A job that hits its limit fails with "The job has exceeded the maximum execution time"; run it again (**Re-run failed jobs**).
+
+| Job                      | Usual time | Limit  |
+| ------------------------ | ---------- | ------ |
+| Electron DMG (macOS)     | 9 min      | 90 min |
+| Electron Windows         | 5 min      | 30 min |
+| Electron Linux           | 3 min      | 20 min |
+| Android APK              | 3 min      | 20 min |
+| iOS Simulator App        | 4–5 min    | 30 min |
+| Claude Desktop extension | under 1    | 10 min |
+| Store screenshots        | 10–11 min  | 45 min |
+| Checksums                | under 1    | 10 min |
+
+The macOS limit is the most generous because the job builds, signs and notarizes two apps (Apple silicon and Intel) one after the other, and each waits for Apple's notarization, which is usually quick but can take much longer when Apple is busy. If it keeps timing out at notarization, check [Apple's system status](https://developer.apple.com/system-status/) before raising the limit.
+
+Every "Install dependencies" step also has its own 10-minute limit; installs normally take under a minute. When you change a limit, change it in `.github/workflows/release.yml` and in this table.
+
 ## Troubleshooting
 
 If `pnpm install` fails:

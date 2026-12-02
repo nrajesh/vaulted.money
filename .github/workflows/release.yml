@@ -28,6 +28,10 @@ jobs:
   electron-dmg:
     name: Electron DMG
     runs-on: macos-latest
+    # Stops a hung job. Longest of all: it signs and notarizes two apps (Apple
+    # silicon and Intel) one after the other, and Apple's notarization queue
+    # can be slow (see documentation/SETUP.md).
+    timeout-minutes: 90
     # The signing secrets live in the protected "release" environment, so this
     # job waits for the owner's approval and other jobs never see them.
     environment: release
@@ -50,6 +54,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Check a release tag was given
@@ -133,6 +138,8 @@ jobs:
       attestations: write
     # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
     runs-on: windows-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -148,6 +155,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build installers (x64 and Arm)
@@ -176,6 +184,8 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -191,6 +201,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build AppImage and .deb (x64 and arm64)
@@ -220,6 +231,8 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -241,6 +254,7 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build Android release APK
@@ -272,6 +286,8 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: macos-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -287,6 +303,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Prepare Xcode
@@ -320,6 +337,8 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -353,6 +372,8 @@ jobs:
       contents: write # upload to the release
     # macOS: the app uses the system font, which Linux runners lack.
     runs-on: macos-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -368,6 +389,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: |
           pnpm install --frozen-lockfile
           npm ci --prefix marketing
@@ -401,6 +423,8 @@ jobs:
       - claude-desktop-extension
       - store-screenshots
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 10
     permissions:
       contents: write
 
