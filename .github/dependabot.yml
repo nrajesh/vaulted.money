@@ -29,3 +29,18 @@ updates:
         update-types:
           - "version-update:semver-major"
           - "version-update:semver-minor"
+
+  # Keep the release workflow's actions (checkout, setup-node, pnpm, upload)
+  # on current versions so security fixes in them reach the release pipeline.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "pre-prod"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "Etc/UTC"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
