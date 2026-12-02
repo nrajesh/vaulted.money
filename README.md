@@ -237,7 +237,7 @@ Vaulted Money is free and open-source under the MIT license. If you find it usef
 
 **Check your download (optional).** Every GitHub release lists a SHA-256 checksum for each file in `SHA256SUMS.txt`, and each file carries a GitHub build attestation proving this repository's release workflow built it. Put `SHA256SUMS.txt` in the same folder as your download, then:
 
-- **macOS:** `grep mac-arm64.dmg SHA256SUMS.txt | shasum -a 256 -c -` should print `OK` (use the part of your file's name after the version). From 2.3.0 the DMGs are also signed and notarized: `spctl -a -vv -t install Vaulted-Money-2.3.0-mac-arm64.dmg` should say `source=Notarized Developer ID`.
+- **macOS:** `grep mac-arm64.dmg SHA256SUMS.txt | shasum -a 256 -c -` should print `OK` (use the part of your file's name after the version). From 2.3.0 the app inside the DMG is also signed and notarized: after dragging it to Applications, `spctl -a -vv "/Applications/Vaulted Money.app"` should say `source=Notarized Developer ID`.
 - **Linux:** `sha256sum -c --ignore-missing SHA256SUMS.txt` should print `OK` for your file.
 - **Windows (PowerShell):** `(Get-FileHash .\Vaulted-Money-2.3.0-win-x64.exe).Hash` should match the line for that file in `SHA256SUMS.txt` (ignore upper or lower case).
 - **Build attestation (any system, needs the [GitHub CLI](https://cli.github.com/) signed in):** `gh attestation verify <file> -R nrajesh/vaulted.money` should end with `Verification succeeded!`.
