@@ -111,3 +111,8 @@ export const buildFeedbackDiagnostics = ({
  */
 export const DESKTOP_CHECKOUT_URL =
   "https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB";
+
+/** Latest GitHub release: the free desktop downloads (signed macOS DMGs,
+ *  Windows and Linux installers) and their checksums. */
+export const GITHUB_LATEST_RELEASE_URL =
+  "https://github.com/nrajesh/vaulted.money/releases/latest";

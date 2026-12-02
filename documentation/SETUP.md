@@ -235,7 +235,7 @@ gh attestation verify <downloaded-file> -R nrajesh/vaulted.money
 
 ### Signing the macOS DMGs in CI
 
-The DMG job runs in the protected `release` environment and stops if a signing secret is missing, so an unsigned DMG is never published. After the build it checks that each app is signed, notarized and stapled.
+The DMG job runs in the protected `release` environment and stops if a signing secret is missing, so an unsigned DMG is never published. electron-builder signs and notarizes each app and signs each DMG (`"dmg": { "sign": true }`); `scripts/notarize-dmg.cjs` then notarizes the DMGs and staples Apple's ticket to them, so a downloaded DMG passes Gatekeeper even offline. After the build the job checks that both apps and both DMGs are signed, notarized and stapled.
 
 One-time setup:
 
@@ -278,7 +278,7 @@ One-time setup:
 >
 > When the macOS job fails, the other platforms are still published, but the release has no macOS download and no `SHA256SUMS.txt` (that job waits for every platform). Nothing unsigned is ever uploaded. After fixing the secret, run **Release Assets** again with the release's tag to add the missing files.
 
-**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS and Android jobs run: they build and sign (macOS also notarizes and checks the apps), upload nothing, and write "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
+**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS and Android jobs run: they build and sign (macOS also notarizes and checks the apps and DMGs), upload nothing, and write "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
 
 ### Signing the Android APK in CI
 
@@ -340,7 +340,7 @@ Each job in the release workflow stops itself if it runs far longer than usual, 
 | Store screenshots        | 10–11 min  | 45 min |
 | Checksums                | under 1    | 10 min |
 
-The macOS limit is the most generous because the job builds, signs and notarizes two apps (Apple silicon and Intel) one after the other, and each waits for Apple's notarization, which is usually quick but can take much longer when Apple is busy. If it keeps timing out at notarization, check [Apple's system status](https://developer.apple.com/system-status/) before raising the limit.
+The macOS limit is the most generous because the job builds, signs and notarizes two apps (Apple silicon and Intel) and then their two DMGs, one after the other, and each waits for Apple's notarization, which is usually quick but can take much longer when Apple is busy. If it keeps timing out at notarization, check [Apple's system status](https://developer.apple.com/system-status/) before raising the limit.
 
 Every "Install dependencies" step also has its own 10-minute limit; installs normally take under a minute. When you change a limit, change it in `.github/workflows/release.yml` and in this table.
 
