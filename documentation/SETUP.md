@@ -237,25 +237,46 @@ gh attestation verify <downloaded-file> -R nrajesh/vaulted.money
 
 The DMG job runs in the protected `release` environment and stops if a signing secret is missing, so an unsigned DMG is never published. After the build it checks that each app is signed, notarized and stapled.
 
-One-time setup, in GitHub → Settings → Environments → `release`:
+One-time setup:
 
-- **Required reviewers:** the owner, so the job waits for approval and nothing else can use the secrets.
-- **Deployment branches and tags:** a **branch** rule for `main` (manual runs) and a **tag** rule for `v*` (releases run on their tag). A `v*` rule added as a branch does not match tags, and the release job is then refused.
-- **Secrets:**
+1. In Keychain Access → **My Certificates**, right-click **Developer ID Application: …** → **Export**, and save it as `certificate.p12` with a password.
+2. Copy the certificate as text. A `.p12` is a binary file, and GitHub secrets only take text, so convert it with base64 (this puts the text on the clipboard):
 
-  | Secret             | Value                                                                                                                                              |
-  | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `CSC_LINK`         | The "Developer ID Application" certificate exported from Keychain Access as a `.p12`, converted to text with `base64 -i certificate.p12 \| pbcopy` |
-  | `CSC_KEY_PASSWORD` | The password chosen when exporting the `.p12`                                                                                                      |
-  | `APPLE_API_KEY`    | The whole text of the App Store Connect API key file (`AuthKey_….p8`, role Developer)                                                              |
-  | `APPLE_API_KEY_ID` | That key's Key ID                                                                                                                                  |
-  | `APPLE_API_ISSUER` | The Issuer ID shown above the keys list                                                                                                            |
+   > [!TIP]
+   > In Terminal, in the folder where you saved the certificate:
+   >
+   > ```bash
+   > base64 -i certificate.p12 | pbcopy
+   > ```
+   >
+   > Paste the result as the `CSC_LINK` secret. The `.p8` key file is already text: open it in a text editor and paste all of it as `APPLE_API_KEY`.
 
-Delete the exported `.p12` and the `.p8` from your Mac once they are saved as secrets (keep the `.p8` somewhere safe if you want a copy; Apple lets you download it only once). **What expires:**
+3. In App Store Connect → Users and Access → Integrations → App Store Connect API, generate a **team key** with the **Developer** role. Download the `.p8` straight away (Apple offers it only once), and note its Key ID and the Issuer ID.
+4. In GitHub → Settings → Environments → `release`:
+   - **Required reviewers:** the owner, so the job waits for approval and nothing else can use the secrets.
+   - **Deployment branches and tags:** a **branch** rule for `main` (manual runs) and a **tag** rule for `v*` (releases run on their tag). A `v*` rule added as a branch does not match tags, and the release job is then refused.
+   - **Secrets:**
 
-- The Developer ID certificate, after five years: renew it in your Apple Developer account, then replace `CSC_LINK` and `CSC_KEY_PASSWORD`.
-- The Apple Developer Program membership, every year: if it lapses, notarization stops working.
-- The App Store Connect API key does not expire. Replace it only if it leaks, by revoking it in App Store Connect and updating the three `APPLE_API_*` secrets.
+     | Secret             | Value                                               |
+     | ------------------ | --------------------------------------------------- |
+     | `CSC_LINK`         | The certificate as text, from step 2                |
+     | `CSC_KEY_PASSWORD` | The password chosen when exporting the `.p12`       |
+     | `APPLE_API_KEY`    | The whole text of the API key file (`AuthKey_….p8`) |
+     | `APPLE_API_KEY_ID` | That key's Key ID                                   |
+     | `APPLE_API_ISSUER` | The Issuer ID shown above the keys list             |
+
+5. Delete `certificate.p12` from your Mac. Keep the `.p8` somewhere safe if you want a copy.
+
+> [!NOTE]
+> **What expires, and what happens if it is not renewed**
+>
+> | Item                               | Renew         | What to do                                                                                          | If it is not renewed                                                                                                                                        |
+> | ---------------------------------- | ------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | Developer ID certificate           | Every 5 years | Create a new one in your Apple Developer account, then replace `CSC_LINK` and `CSC_KEY_PASSWORD`    | Signing fails, so the release's macOS job errors and no DMG is published. Apps people already installed keep working.                                       |
+> | Apple Developer Program membership | Every year    | Keep the membership paid                                                                            | Apple rejects notarization, so the macOS job errors and no DMG is published. The iPhone app is also removed from sale on the App Store until it is renewed. |
+> | App Store Connect API key          | Never expires | Replace only if it leaks: revoke it in App Store Connect and update the three `APPLE_API_*` secrets | Nothing while it stays valid. A revoked key makes notarization fail, as above.                                                                              |
+>
+> When the macOS job fails, the other platforms are still published, but the release has no macOS download and no `SHA256SUMS.txt` (that job waits for every platform). Nothing unsigned is ever uploaded. After fixing the secret, run **Release Assets** again with the release's tag to add the missing files.
 
 **Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS job runs: it builds, signs, notarizes and checks the apps, uploads nothing, and writes "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
 
