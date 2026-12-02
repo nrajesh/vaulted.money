@@ -4,11 +4,11 @@ This page collects the full setup, run, build, mobile, and release commands. To 
 
 ## Prerequisites
 
-| Requirement | Version | Install |
-| --- | --- | --- |
-| Node.js | 18+ | [Download Node.js](https://nodejs.org/) or use `nvm install 18`. |
-| pnpm | 8+ | `npm install -g pnpm` |
-| Git | Any recent version | [Download Git](https://git-scm.com/) |
+| Requirement | Version            | Install                                                          |
+| ----------- | ------------------ | ---------------------------------------------------------------- |
+| Node.js     | 18+                | [Download Node.js](https://nodejs.org/) or use `nvm install 18`. |
+| pnpm        | 8+                 | `npm install -g pnpm`                                            |
+| Git         | Any recent version | [Download Git](https://git-scm.com/)                             |
 
 The project uses `pnpm-lock.yaml`, so pnpm is the expected package manager.
 
@@ -137,20 +137,20 @@ Two shortcuts chain several of these together:
 
 ## Build Commands
 
-| Goal | Command | Output |
-| --- | --- | --- |
-| Web production build | `pnpm build` | `dist/` |
-| Web local preview | `pnpm build` then `pnpm preview` | Local preview server |
-| Electron packages | `pnpm run electron:build` | `release/` |
-| Electron dev | `pnpm run electron:dev` | Local desktop window |
-| Windows installers | `pnpm run electron:build:win` | `release/*.exe` (build on Windows) |
-| Linux packages | `pnpm run electron:build:linux` | `release/*.AppImage`, `release/*.deb` (build on Linux) |
-| Sync mobile shells | `pnpm run mobile:sync` | Copies web build to native shells |
-| Refresh both mobile apps | `pnpm run mobile:refresh` | Builds web and syncs iOS/Android |
-| Android debug APK | `pnpm run android:build:apk` | `android/app/build/outputs/apk/debug/` |
-| Android release APK | `pnpm run android:build:apk:release` | `android/app/build/outputs/apk/release/` |
-| iOS simulator app | `pnpm run ios:build:simulator` | `ios/build/DerivedData/Build/Products/Release-iphonesimulator/` |
-| Full local release sweep | `pnpm run release:local` | Electron package, Android debug APK, iOS simulator build |
+| Goal                     | Command                              | Output                                                          |
+| ------------------------ | ------------------------------------ | --------------------------------------------------------------- |
+| Web production build     | `pnpm build`                         | `dist/`                                                         |
+| Web local preview        | `pnpm build` then `pnpm preview`     | Local preview server                                            |
+| Electron packages        | `pnpm run electron:build`            | `release/`                                                      |
+| Electron dev             | `pnpm run electron:dev`              | Local desktop window                                            |
+| Windows installers       | `pnpm run electron:build:win`        | `release/*.exe` (build on Windows)                              |
+| Linux packages           | `pnpm run electron:build:linux`      | `release/*.AppImage`, `release/*.deb` (build on Linux)          |
+| Sync mobile shells       | `pnpm run mobile:sync`               | Copies web build to native shells                               |
+| Refresh both mobile apps | `pnpm run mobile:refresh`            | Builds web and syncs iOS/Android                                |
+| Android debug APK        | `pnpm run android:build:apk`         | `android/app/build/outputs/apk/debug/`                          |
+| Android release APK      | `pnpm run android:build:apk:release` | `android/app/build/outputs/apk/release/`                        |
+| iOS simulator app        | `pnpm run ios:build:simulator`       | `ios/build/DerivedData/Build/Products/Release-iphonesimulator/` |
+| Full local release sweep | `pnpm run release:local`             | Electron package, Android debug APK, iOS simulator build        |
 
 Electron packaging depends on a fresh web build because the renderer ships from `dist/`.
 
@@ -217,13 +217,41 @@ Use the clean reinstall flow after icon updates. iOS and Android can cache launc
 
 Publishing a GitHub release keeps GitHub's default source ZIP/TAR assets and also uploads:
 
-- macOS Electron DMGs (Apple silicon and Intel; unsigned, as CI has no signing certificate)
+- macOS Electron DMGs (Apple silicon and Intel), signed with the Developer ID and notarized by Apple
 - Windows installers (x64 and Arm; unsigned)
 - Linux AppImage and .deb packages (x64 and arm64)
 - Android release APK
 - unsigned iOS simulator app ZIP
+- the Claude Desktop extension and the store screenshots ZIP
+- `SHA256SUMS.txt`, a checksum for every file above
 
 The iOS artifact is a simulator build. A device-installable IPA requires Apple signing certificates and provisioning profiles.
+
+Every built file also gets a GitHub build attestation, a signed record that this repository's release workflow built it. Anyone can check a download with:
+
+```bash
+gh attestation verify <downloaded-file> -R nrajesh/vaulted.money
+```
+
+### Signing the macOS DMGs in CI
+
+The DMG job runs in the protected `release` environment and stops if a signing secret is missing, so an unsigned DMG is never published. After the build it checks that each app is signed, notarized and stapled.
+
+One-time setup, in GitHub → Settings → Environments → `release`:
+
+- **Required reviewers:** the owner, so the job waits for approval and nothing else can use the secrets.
+- **Deployment branches and tags:** `main` and tags matching `v*`.
+- **Secrets:**
+
+  | Secret             | Value                                                                                                                                              |
+  | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `CSC_LINK`         | The "Developer ID Application" certificate exported from Keychain Access as a `.p12`, converted to text with `base64 -i certificate.p12 \| pbcopy` |
+  | `CSC_KEY_PASSWORD` | The password chosen when exporting the `.p12`                                                                                                      |
+  | `APPLE_API_KEY`    | The whole text of the App Store Connect API key file (`AuthKey_….p8`, role Developer)                                                              |
+  | `APPLE_API_KEY_ID` | That key's Key ID                                                                                                                                  |
+  | `APPLE_API_ISSUER` | The Issuer ID shown above the keys list                                                                                                            |
+
+Delete the exported `.p12` and the `.p8` from your Mac once they are saved as secrets (keep the `.p8` somewhere safe if you want a copy; Apple lets you download it only once). The Developer ID certificate lasts five years; replace `CSC_LINK` and `CSC_KEY_PASSWORD` when it is renewed.
 
 ## Troubleshooting
 

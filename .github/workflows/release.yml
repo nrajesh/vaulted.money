@@ -10,8 +10,9 @@ on:
         required: true
         type: string
 
+# Read-only by default; each job asks only for what it needs.
 permissions:
-  contents: write
+  contents: read
 
 env:
   RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
@@ -20,6 +21,13 @@ jobs:
   electron-dmg:
     name: Electron DMG
     runs-on: macos-latest
+    # The signing secrets live in the protected "release" environment, so this
+    # job waits for the owner's approval and other jobs never see them.
+    environment: release
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
 
     steps:
       - name: Checkout
@@ -37,14 +45,62 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build DMG
-        run: pnpm run electron:build
+      - name: Check signing secrets
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        # Never ship an unsigned DMG by accident: stop if any secret is missing.
+        run: |
+          missing=0
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            if [ -z "${!name}" ]; then echo "::error::Secret for $name is not set in the release environment"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Build, sign and notarize DMG
+        env:
+          # Developer ID certificate (.p12, base64) and its password.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          # App Store Connect API key for notarization. notarytool needs the
+          # .p8 as a file, so it is written to the runner's temp folder.
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          umask 077
+          export APPLE_API_KEY="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY"
+          unset APPLE_API_KEY_P8
+          pnpm run electron:build
+          rm -f "$APPLE_API_KEY"
+
+      - name: Check the apps are signed and notarized
+        run: |
+          found=0
+          while IFS= read -r app; do
+            found=1
+            codesign --verify --deep --strict --verbose=2 "$app"
+            assessment="$(spctl --assess --type execute --verbose=2 "$app" 2>&1)"
+            echo "$assessment"
+            grep -q "Notarized Developer ID" <<< "$assessment"
+            xcrun stapler validate "$app"
+          done < <(find release -maxdepth 2 -type d -name "*.app")
+          test "$found" = 1
 
       - name: Collect DMG
         run: |
           mkdir -p release-assets
           find release -type f -name "*.dmg" -exec cp {} release-assets/ \;
           test -n "$(find release-assets -type f -name "*.dmg" -print -quit)"
+
+      - name: Attest DMG build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/*.dmg
 
       - name: Upload DMG to release
         env:
@@ -53,6 +109,10 @@ jobs:
 
   electron-windows:
     name: Electron Windows installer
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
     # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
     runs-on: windows-latest
 
@@ -75,6 +135,11 @@ jobs:
       - name: Build installers (x64 and Arm)
         run: pnpm run electron:build:win
 
+      - name: Attest installers build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/*.exe
+
       - name: Upload installers to release
         shell: bash
         env:
@@ -87,6 +152,10 @@ jobs:
 
   electron-linux:
     name: Electron Linux packages
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
     runs-on: ubuntu-latest
 
     steps:
@@ -108,6 +177,13 @@ jobs:
       - name: Build AppImage and .deb (x64 and arm64)
         run: pnpm run electron:build:linux
 
+      - name: Attest packages build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/*.AppImage
+            release/*.deb
+
       - name: Upload packages to release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,6 +195,10 @@ jobs:
 
   android-apk:
     name: Android APK
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
     runs-on: ubuntu-latest
 
     steps:
@@ -154,6 +234,11 @@ jobs:
             mv "$apk" "release-assets/vaulted-money-android-${apk##*/}"
           done
 
+      - name: Attest APK build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/*.apk
+
       - name: Upload APK to release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,6 +246,10 @@ jobs:
 
   ios-simulator:
     name: iOS Simulator App
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
     runs-on: macos-latest
 
     steps:
@@ -192,6 +281,11 @@ jobs:
           test -n "$IOS_APP"
           ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" release-assets/vaulted-money-ios-simulator-app.zip
 
+      - name: Attest iOS simulator build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/vaulted-money-ios-simulator-app.zip
+
       - name: Upload iOS image to release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -199,6 +293,10 @@ jobs:
 
   claude-desktop-extension:
     name: Claude Desktop extension
+    permissions:
+      contents: write # upload to the release
+      id-token: write # build attestation
+      attestations: write
     runs-on: ubuntu-latest
 
     steps:
@@ -216,6 +314,11 @@ jobs:
       - name: Verify extension bundle
         run: test -s release/extension/vaulted-money.mcpb
 
+      - name: Attest extension build
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release/extension/vaulted-money.mcpb
+
       - name: Upload extension to release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -223,6 +326,8 @@ jobs:
 
   store-screenshots:
     name: Store screenshots
+    permissions:
+      contents: write # upload to the release
     # macOS: the app uses the system font, which Linux runners lack.
     runs-on: macos-latest
 
@@ -258,3 +363,33 @@ jobs:
           cd marketing/store-screenshots/out
           zip -qr ../vaulted-money-store-screenshots.zip . -x 'captures/*'
           gh release upload "$RELEASE_TAG" ../vaulted-money-store-screenshots.zip --clobber
+
+  checksums:
+    name: Checksums
+    # After every asset is up, publish one SHA256SUMS.txt for the release so
+    # people can check a download is exactly what was published.
+    needs:
+      - electron-dmg
+      - electron-windows
+      - electron-linux
+      - android-apk
+      - ios-simulator
+      - claude-desktop-extension
+      - store-screenshots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Write and upload SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir assets
+          cd assets
+          gh release download "$RELEASE_TAG" --skip-existing
+          rm -f SHA256SUMS.txt
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" SHA256SUMS.txt --clobber
