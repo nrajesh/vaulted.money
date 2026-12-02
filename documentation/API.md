@@ -281,7 +281,7 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 `remove_unused: true` deletes payees, categories and sub-categories that have no transactions in the ledger (never accounts, `Others` or `Transfer`), and budgets that tracked them. Recurring transactions that used one are kept but ended (end date yesterday, or before the next due date if that is past). The result is `{vendors, categories, sub_categories, schedules_ended, budgets_removed}`. Unlike the [clean-up routes](#maintenance-the-clean-up-buttons), it does not keep an item just because a recurring transaction or budget uses it.
 
 - Each import that is not a `dry_run` first keeps a [safety copy](#safety-copies) of all data (reason `csv_import`). A failed copy does not stop the import.
-- Exports escape cells starting with `=`, `+`, `-` or `@` so spreadsheets do not run them as formulas.
+- Exports escape cells starting with `=`, `+`, `-`, `@`, a tab or a carriage return so spreadsheets do not run them as formulas.
 - CSV is for spreadsheets and bank exports. For a complete, lossless copy (budgets, schedules, sub-category tags, settings) use [Backups](#backups).
 
 ### Settings
