@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ExternalLink, Monitor, Smartphone } from "lucide-react";
+import { ExternalLink, Globe, Monitor, Smartphone, Tablet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * "Buy Vaulted Money" section for the website homepage: one card per place
- * the paid app is sold, then one short line with the free routes (web app,
- * desktop downloads on GitHub, building the phone apps) so it is clear every
- * platform also has a free option. A card is a link only once its listing is live
+ * the paid app is sold, then a row with the free route for every platform
+ * (web app, desktop and Android downloads on GitHub, building the iPhone app)
+ * so it is clear that each platform also has a free option. A card is a link only once its listing is live
  * (`active` and `url` in `storeChannels`); until then it is a dashed,
  * non-clickable "Coming soon" card.
  *
@@ -39,8 +39,62 @@ const CHANNEL_DETAILS: Record<
   },
 };
 
-const freeLinkClass =
-  "font-medium text-slate-800 underline underline-offset-4 hover:text-slate-950 dark:text-slate-100 dark:hover:text-white";
+/** The free route for every platform. Desktop and Android files come from
+ *  the latest GitHub release; the iPhone app can only be built from source. */
+const FREE_ROUTES: {
+  key: string;
+  icon: LucideIcon;
+  titleKey: string;
+  titleDefault: string;
+  actionKey: string;
+  actionDefault: string;
+  href: string;
+  kind: "route" | "anchor" | "external";
+}[] = [
+  {
+    key: "web",
+    icon: Globe,
+    titleKey: "home.stores.freeWebTitle",
+    titleDefault: "Web app",
+    actionKey: "home.stores.freeWebAction",
+    actionDefault: "Open in your browser",
+    href: "/ledgers",
+    kind: "route",
+  },
+  {
+    key: "desktop",
+    icon: Monitor,
+    titleKey: "supportPage.stores.polar",
+    titleDefault: "Mac, Windows and Linux",
+    actionKey: "home.stores.freeDesktopAction",
+    actionDefault: "Download from GitHub",
+    href: GITHUB_LATEST_RELEASE_URL,
+    kind: "external",
+  },
+  {
+    key: "android",
+    icon: Smartphone,
+    titleKey: "supportPage.stores.playStore",
+    titleDefault: "Android phones and tablets",
+    actionKey: "home.stores.freeAndroidAction",
+    actionDefault: "Download the APK from GitHub",
+    href: GITHUB_LATEST_RELEASE_URL,
+    kind: "external",
+  },
+  {
+    key: "ios",
+    icon: Tablet,
+    titleKey: "supportPage.stores.appStore",
+    titleDefault: "iPhone and iPad",
+    actionKey: "home.stores.freeIosAction",
+    actionDefault: "Build it yourself",
+    href: "#install",
+    kind: "anchor",
+  },
+];
+
+const freeCardClass =
+  "flex h-full items-center gap-4 rounded-xl border border-slate-300 bg-white/60 px-5 py-4 text-slate-800 transition-colors hover:border-slate-500 hover:bg-white dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-900";
 
 export default function HomeStoreLinks() {
   const { t } = useTranslation();
@@ -125,31 +179,49 @@ export default function HomeStoreLinks() {
             );
           })}
         </ul>
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
-          <span className="font-semibold text-slate-800 dark:text-slate-100">
-            {t("home.stores.freeLabel", { defaultValue: "Or use it free:" })}
-          </span>
-          <Link to="/ledgers" className={freeLinkClass}>
-            {t("home.stores.freeWeb", { defaultValue: "In your browser" })}
-          </Link>
-          <span aria-hidden="true">·</span>
-          <a
-            href={GITHUB_LATEST_RELEASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={freeLinkClass}
-          >
-            {t("home.stores.freeDesktop", {
-              defaultValue: "Desktop download on GitHub",
-            })}
-          </a>
-          <span aria-hidden="true">·</span>
-          <a href="#install" className={freeLinkClass}>
-            {t("home.stores.freePhones", {
-              defaultValue: "Build the phone apps yourself",
-            })}
-          </a>
-        </p>
+        <h3 className="mt-8 mb-3 text-lg font-semibold">
+          {t("home.stores.freeHeading", { defaultValue: "Or get it free" })}
+        </h3>
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FREE_ROUTES.map((route) => {
+            const Icon = route.icon;
+            const body = (
+              <>
+                <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="break-words font-semibold">
+                    {t(route.titleKey, { defaultValue: route.titleDefault })}
+                  </span>
+                  <span className="break-words text-sm underline underline-offset-4">
+                    {t(route.actionKey, { defaultValue: route.actionDefault })}
+                  </span>
+                </span>
+              </>
+            );
+            return (
+              <li key={route.key} className="min-w-0">
+                {route.kind === "route" ? (
+                  <Link to={route.href} className={freeCardClass}>
+                    {body}
+                  </Link>
+                ) : route.kind === "anchor" ? (
+                  <a href={route.href} className={freeCardClass}>
+                    {body}
+                  </a>
+                ) : (
+                  <a
+                    href={route.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={freeCardClass}
+                  >
+                    {body}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

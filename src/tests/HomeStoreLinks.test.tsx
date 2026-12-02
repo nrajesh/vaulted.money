@@ -37,22 +37,29 @@ describe("HomeStoreLinks", () => {
     ).toHaveLength(0);
   });
 
-  it("says it is for buying and names a free route for every platform", () => {
+  it("says it is for buying and offers a free route for every platform", () => {
     render(<HomeStoreLinks />);
     expect(
       screen.getByRole("heading", { name: "Buy Vaulted Money" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "In your browser" }),
+      screen.getByRole("heading", { name: "Or get it free" }),
+    ).toBeInTheDocument();
+    const latestRelease =
+      "https://github.com/nrajesh/vaulted.money/releases/latest";
+    expect(
+      screen.getByRole("link", { name: /web app.*open in your browser/i }),
     ).toHaveAttribute("href", "/ledgers");
     expect(
-      screen.getByRole("link", { name: "Desktop download on GitHub" }),
-    ).toHaveAttribute(
-      "href",
-      "https://github.com/nrajesh/vaulted.money/releases/latest",
-    );
+      screen.getByRole("link", {
+        name: /mac, windows and linux.*download from github/i,
+      }),
+    ).toHaveAttribute("href", latestRelease);
     expect(
-      screen.getByRole("link", { name: "Build the phone apps yourself" }),
+      screen.getByRole("link", { name: /android.*apk from github/i }),
+    ).toHaveAttribute("href", latestRelease);
+    expect(
+      screen.getByRole("link", { name: /iphone and ipad.*build it yourself/i }),
     ).toHaveAttribute("href", "#install");
   });
 });
