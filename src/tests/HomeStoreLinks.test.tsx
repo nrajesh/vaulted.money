@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { MemoryRouter } from "react-router-dom";
 import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
+
+// The free web link is a router link, so render inside a router.
+const render = (ui: ReactElement) =>
+  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe("HomeStoreLinks", () => {
   it("renders a card for each place the app is sold", () => {
@@ -29,5 +35,31 @@ describe("HomeStoreLinks", () => {
     expect(
       screen.queryAllByRole("link", { name: /apple app store|google play/i }),
     ).toHaveLength(0);
+  });
+
+  it("says it is for buying and offers a free route for every platform", () => {
+    render(<HomeStoreLinks />);
+    expect(
+      screen.getByRole("heading", { name: "Buy Vaulted Money" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Or get it free" }),
+    ).toBeInTheDocument();
+    const latestRelease =
+      "https://github.com/nrajesh/vaulted.money/releases/latest";
+    expect(
+      screen.getByRole("link", { name: /web app.*open in your browser/i }),
+    ).toHaveAttribute("href", "/ledgers");
+    expect(
+      screen.getByRole("link", {
+        name: /desktop devices.*download from github/i,
+      }),
+    ).toHaveAttribute("href", latestRelease);
+    expect(
+      screen.getByRole("link", { name: /android devices.*apk from github/i }),
+    ).toHaveAttribute("href", latestRelease);
+    expect(
+      screen.getByRole("link", { name: /iphone and ipad.*build it yourself/i }),
+    ).toHaveAttribute("href", "#install");
   });
 });

@@ -168,6 +168,9 @@
       "entitlements": "electron/entitlements.mac.plist",
       "entitlementsInherit": "electron/entitlements.mac.plist"
     },
+    "dmg": {
+      "sign": true
+    },
     "win": {
       "target": [
         {
