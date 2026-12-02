@@ -192,7 +192,7 @@ Vaulted Money is a personal record-keeping tool. It does not connect to banks, m
 
 ### What's New
 
-Apple does not show this field for a first release. For the next version (2.3.0 or later), paste the Google Play "Release notes for 2.3.0" below; it fits Apple's 4,000-character limit.
+Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.0" in the Google Play section below.
 
 ### Screenshots and preview video
 
@@ -301,16 +301,16 @@ First release on Google Play.
 
 ### Release notes for 2.3.0 [500]
 
-For the first store update after 2.0.0. It sums up 2.1.0 to 2.3.0 for phone users (457 characters).
+Paste the same text into Google Play ("Release notes") and the App Store ("What's New") for the first store update after 2.0.0 (334 characters). Polar has no release-notes field: desktop buyers see the GitHub release notes.
 
 ```
-Safer and easier to use since 2.0.0.
-• Backups never contain your AI keys or passwords, and scheduled backups are always encrypted
-• Safety copies before imports, AI changes, sync and restores, and undo for bulk changes
-• Import CSV files into a new or existing ledger, with likely duplicates flagged
-• Swipe or long press items to edit, duplicate or delete
-• Search amounts with =, ≤, ≥ and ranges
-• Sync refuses unencrypted files once you set a passphrase
+Your money, now even safer.
+• Backups never carry your AI keys or passwords
+• Scheduled backups are always encrypted
+• Undo bulk changes, with a safety copy before every big step
+• Import bank CSV files; likely duplicates are flagged
+• Swipe or long press to edit, copy or delete
+• Search amounts like "over 50" or "between 10 and 20"
 ```
 
 ### Store settings
