@@ -245,7 +245,7 @@ Vaulted Money is free and open-source under the MIT license. If you find it usef
 
 A file that fails either check was not built by this repository's release workflow, or was changed afterwards: delete it and report it through [private vulnerability reporting](https://github.com/nrajesh/vaulted.money/security/advisories/new).
 
-The same app is free: use it in your browser at [vaulted.money](https://vaulted.money), download the desktop files from the [latest release](https://github.com/nrajesh/vaulted.money/releases/latest), or build any version from source. Store purchases exist to make installation simpler for non-technical users and to support continued development.
+The same app is free: use it in your browser at [vaulted.money](https://vaulted.money), download the desktop and Android files from the [latest release](https://github.com/nrajesh/vaulted.money/releases/latest), join the [iPhone and iPad beta on TestFlight](https://testflight.apple.com/join/U96ZgPyY), or build any version from source. Store purchases exist to make installation simpler for non-technical users and to support continued development.
 
 ## Privacy In One Paragraph
 

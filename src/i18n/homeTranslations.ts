@@ -166,7 +166,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       freeAndroidTitle: "Android devices",
       freeDesktopAction: "Download from GitHub",
       freeAndroidAction: "Download the APK from GitHub",
-      freeIosAction: "Build it yourself",
+      freeIosAction: "Join the beta on TestFlight",
     },
   },
 
@@ -343,7 +343,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       freeAndroidTitle: "Dispositivos Android",
       freeDesktopAction: "Descárgala de GitHub",
       freeAndroidAction: "Descarga el APK de GitHub",
-      freeIosAction: "Compílala tú mismo",
+      freeIosAction: "Únete a la beta en TestFlight",
     },
   },
 
@@ -511,7 +511,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       freeAndroidTitle: "Android 设备",
       freeDesktopAction: "从 GitHub 下载",
       freeAndroidAction: "从 GitHub 下载 APK",
-      freeIosAction: "自行构建",
+      freeIosAction: "通过 TestFlight 加入测试版",
     },
   },
 
@@ -687,7 +687,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       freeAndroidTitle: "Android-apparaten",
       freeDesktopAction: "Download via GitHub",
       freeAndroidAction: "Download de APK via GitHub",
-      freeIosAction: "Bouw hem zelf",
+      freeIosAction: "Doe mee aan de bèta via TestFlight",
     },
   },
 
@@ -861,7 +861,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       freeAndroidTitle: "Android சாதனங்கள்",
       freeDesktopAction: "GitHub இலிருந்து பதிவிறக்கவும்",
       freeAndroidAction: "GitHub இலிருந்து APK பதிவிறக்கவும்",
-      freeIosAction: "நீங்களே உருவாக்குங்கள்",
+      freeIosAction: "TestFlight-இல் பீட்டாவில் சேருங்கள்",
     },
   },
 };
