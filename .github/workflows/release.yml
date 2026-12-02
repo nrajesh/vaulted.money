@@ -311,7 +311,9 @@ jobs:
           {
             echo "### Android APK signature"
             echo '```'
-            grep -E "Signer #1 certificate (DN|SHA-256 digest)" apk-signature.txt
+            # apksigner labels these "Signer #1 certificate …" or, with --verbose
+            # on newer build tools, "V2 Signer: certificate …".
+            grep -E "certificate (DN|SHA-256 digest):" apk-signature.txt | head -2
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
