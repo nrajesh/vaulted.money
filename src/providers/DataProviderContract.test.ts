@@ -15,6 +15,22 @@ import {
   readAiApiKeyFromStorage,
   writeAiApiKeyToStorage,
 } from "@/constants/aiApiKeyStorage";
+import {
+  clearAiConsent,
+  hasAiConsent,
+  requestAiConsent,
+} from "@/utils/aiConsent";
+import { categorizeVendorsBulk } from "@/hooks/useAutoCategorize";
+
+/** Grants AI permission the way the dialog's "Send" button does. */
+const ensureAiConsentGranted = async (
+  aiProvider: Parameters<typeof requestAiConsent>[0],
+) => {
+  const answer = requestAiConsent(aiProvider);
+  const { getPendingAiConsent } = await import("@/utils/aiConsent");
+  getPendingAiConsent()?.answer(true);
+  await answer;
+};
 
 /*
  * Behaviour that production code relies on from a DataProvider.
@@ -986,6 +1002,79 @@ describe("DataProvider contract", () => {
       expect(exported).not.toContain("key-from-file");
       expect(exported).not.toContain("key-1");
     });
+
+    // Guards against the security checks blocking genuine use: restoring a
+    // backup of this device must leave AI categorize working, with no new
+    // permission prompt and the same key going to the same address.
+    it.each([
+      ["replacing all data", true],
+      ["adding ledgers", false],
+    ])(
+      "AI categorize still works after a backup and restore (%s)",
+      async (_, reset) => {
+        await provider.addAIProvider({ ...provider1, isDefault: true });
+        const [stored] = await provider.getAIProviders();
+        writeAiApiKeyToStorage(stored.id, "key-1");
+        clearAiConsent();
+        await ensureAiConsentGranted(stored);
+
+        vi.stubGlobal("__APP_VERSION__", "0.0.0-test");
+        const ledger = await provider.addLedger({
+          name: "Household",
+          currency: "EUR",
+        });
+        await seedLedger(provider, ledger.id);
+        // Save a backup file and restore it, as the Backup screen does.
+        const file = JSON.parse(
+          JSON.stringify(await generateBackupData(provider)),
+        );
+        await importBackup(file.data, provider, {
+          reset,
+          removeUnused: false,
+        });
+
+        const active = (await provider.getAIProviders()).find(
+          (p) => p.isDefault,
+        );
+        expect(active).toMatchObject({
+          id: stored.id,
+          baseUrl: provider1.baseUrl,
+        });
+        const apiKey = readAiApiKeyFromStorage(active!.id);
+        expect(apiKey).toBe("key-1");
+        // No new permission prompt: the earlier "yes" still applies.
+        expect(hasAiConsent(active!)).toBe(true);
+
+        const fetchMock = vi.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({
+            choices: [
+              {
+                message: {
+                  content: '{"Corner Bakery":{"categoryName":"Food"}}',
+                },
+              },
+            ],
+          }),
+        });
+        vi.stubGlobal("fetch", fetchMock);
+        try {
+          const result = await categorizeVendorsBulk(
+            active!,
+            apiKey,
+            ["Corner Bakery"],
+            [],
+            [],
+          );
+          expect(result["Corner Bakery"].categoryName).toBe("Food");
+          const [url, init] = fetchMock.mock.calls[0];
+          expect(String(url)).toContain("https://api.openai.com/v1");
+          expect(JSON.stringify(init.headers)).toContain("key-1");
+        } finally {
+          vi.unstubAllGlobals();
+        }
+      },
+    );
   });
 
   describe("safety backups", () => {
