@@ -235,7 +235,16 @@ Vaulted Money is free and open-source under the MIT license. If you find it usef
 - **Windows:** `win-x64.exe` for most PCs, `win-arm64.exe` for Windows on Arm. Windows may warn on first launch: choose More info, then Run anyway.
 - **Linux:** `.deb` for Debian and Ubuntu, `.AppImage` for other systems (`amd64` in the `.deb`, `x86_64` in the `.AppImage` for most PCs; `arm64` for Arm).
 
-The same app is free to build from source, regardless of which channel you choose. Store purchases exist to make installation simpler for non-technical users and to support continued development.
+**Check your download (optional).** Every GitHub release lists a SHA-256 checksum for each file in `SHA256SUMS.txt`, and each file carries a GitHub build attestation proving this repository's release workflow built it. Put `SHA256SUMS.txt` in the same folder as your download, then:
+
+- **macOS:** `grep mac-arm64.dmg SHA256SUMS.txt | shasum -a 256 -c -` should print `OK` (use the part of your file's name after the version). From 2.3.0 the DMGs are also signed and notarized: `spctl -a -vv -t install Vaulted-Money-2.3.0-mac-arm64.dmg` should say `source=Notarized Developer ID`.
+- **Linux:** `sha256sum -c --ignore-missing SHA256SUMS.txt` should print `OK` for your file.
+- **Windows (PowerShell):** `(Get-FileHash .\Vaulted-Money-2.3.0-win-x64.exe).Hash` should match the line for that file in `SHA256SUMS.txt` (ignore upper or lower case).
+- **Build attestation (any system, needs the [GitHub CLI](https://cli.github.com/) signed in):** `gh attestation verify <file> -R nrajesh/vaulted.money` should end with `Verification succeeded!`.
+
+A file that fails either check was not built by this repository's release workflow, or was changed afterwards: delete it and report it through [private vulnerability reporting](https://github.com/nrajesh/vaulted.money/security/advisories/new).
+
+The same app is free: use it in your browser at [vaulted.money](https://vaulted.money), download the desktop files from the [latest release](https://github.com/nrajesh/vaulted.money/releases/latest), or build any version from source. Store purchases exist to make installation simpler for non-technical users and to support continued development.
 
 ## Privacy In One Paragraph
 
