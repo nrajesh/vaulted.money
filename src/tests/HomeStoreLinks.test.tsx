@@ -52,11 +52,11 @@ describe("HomeStoreLinks", () => {
     ).toHaveAttribute("href", "/ledgers");
     expect(
       screen.getByRole("link", {
-        name: /mac, windows and linux.*download from github/i,
+        name: /desktop devices.*download from github/i,
       }),
     ).toHaveAttribute("href", latestRelease);
     expect(
-      screen.getByRole("link", { name: /android.*apk from github/i }),
+      screen.getByRole("link", { name: /android devices.*apk from github/i }),
     ).toHaveAttribute("href", latestRelease);
     expect(
       screen.getByRole("link", { name: /iphone and ipad.*build it yourself/i }),

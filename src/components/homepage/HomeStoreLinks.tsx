@@ -64,8 +64,8 @@ const FREE_ROUTES: {
   {
     key: "desktop",
     icon: Monitor,
-    titleKey: "supportPage.stores.polar",
-    titleDefault: "Mac, Windows and Linux",
+    titleKey: "home.stores.freeDesktopTitle",
+    titleDefault: "Desktop devices",
     actionKey: "home.stores.freeDesktopAction",
     actionDefault: "Download from GitHub",
     href: GITHUB_LATEST_RELEASE_URL,
@@ -74,8 +74,8 @@ const FREE_ROUTES: {
   {
     key: "android",
     icon: Smartphone,
-    titleKey: "supportPage.stores.playStore",
-    titleDefault: "Android phones and tablets",
+    titleKey: "home.stores.freeAndroidTitle",
+    titleDefault: "Android devices",
     actionKey: "home.stores.freeAndroidAction",
     actionDefault: "Download the APK from GitHub",
     href: GITHUB_LATEST_RELEASE_URL,
