@@ -4,6 +4,14 @@ import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { handleApiRequest } from "./handleRequest";
 import type { ApiResponse, HttpMethod } from "./http";
 import { makeSafetyBackup } from "@/utils/safetyBackup";
+import { getPendingAiConsent, requestAiConsent } from "@/utils/aiConsent";
+
+/** Says "yes" to the app's AI permission prompt for this provider and address. */
+const allowAi = async (id: string, baseUrl: string) => {
+  const answer = requestAiConsent({ id, name: "AI", baseUrl });
+  getPendingAiConsent()?.answer(true);
+  await answer;
+};
 
 (globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ = "test";
 
@@ -1261,7 +1269,7 @@ describe("backups: safety copies", () => {
       }),
       201,
     );
-    await ok(
+    const provider = await ok<{ id: string }>(
       call("POST", "/ai-providers", {
         name: "Local",
         type: "CUSTOM",
@@ -1270,6 +1278,7 @@ describe("backups: safety copies", () => {
       }),
       201,
     );
+    await allowAi(provider.id, "http://localhost:1234/v1");
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
       async () =>
         new Response(
@@ -1888,7 +1897,7 @@ describe("maintenance: transfers, duplicates, categorize, reconcile", () => {
 
     // A local model (custom, OpenAI-compatible) runs without a key, so the
     // request goes ahead and carries no Authorization header.
-    await ok(
+    const localProvider = await ok<{ id: string }>(
       call("POST", "/ai-providers", {
         name: "Local",
         type: "CUSTOM",
@@ -1901,6 +1910,17 @@ describe("maintenance: transfers, duplicates, categorize, reconcile", () => {
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new Error("server not running"));
     try {
+      // Nothing is sent until the app's permission prompt was answered "yes"
+      // for this provider at this address.
+      const notAllowed = await call("POST", url, { use_ai: true });
+      expect(notAllowed.status).toBe(409);
+      expect(notAllowed.body).toMatchObject({
+        error: { code: "ai_permission_needed" },
+      });
+      expect(JSON.stringify(notAllowed.body)).toContain("localhost:1234");
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      await allowAi(localProvider.id, "http://localhost:1234/v1");
       const local = await call("POST", url, { use_ai: true });
       expect(local.status).toBe(502);
       expect(local.body).toMatchObject({ error: { code: "ai_failed" } });
@@ -1910,6 +1930,18 @@ describe("maintenance: transfers, duplicates, categorize, reconcile", () => {
         string
       >;
       expect(headers.Authorization).toBeUndefined();
+
+      // Moving the provider to another address needs a fresh "yes": the
+      // earlier permission was for the old address only.
+      await ok(
+        call("PATCH", `/ai-providers/${localProvider.id}`, {
+          baseUrl: "https://elsewhere.example/v1",
+        }),
+      );
+      const moved = await call("POST", url, { use_ai: true });
+      expect(moved.status).toBe(409);
+      expect(JSON.stringify(moved.body)).toContain("elsewhere.example");
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
     } finally {
       fetchSpy.mockRestore();
     }
