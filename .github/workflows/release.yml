@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing GitHub release tag to upload assets to
-        required: true
+        description: Existing GitHub release tag to upload assets to (not needed for a dry run)
+        required: false
         type: string
+      dry_run:
+        description: "Dry run: build, sign and notarize the macOS app only, and upload nothing"
+        required: false
+        type: boolean
+        default: false
 
 # Read-only by default; each job asks only for what it needs.
 permissions:
@@ -16,6 +21,8 @@ permissions:
 
 env:
   RELEASE_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+  # True only for a manual run with "Dry run" ticked; false for real releases.
+  DRY_RUN: ${{ github.event.inputs.dry_run == 'true' }}
 
 jobs:
   electron-dmg:
@@ -44,6 +51,11 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Check a release tag was given
+        if: env.DRY_RUN != 'true'
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then echo "::error::Give a release tag, or tick Dry run"; exit 1; fi
 
       - name: Check signing secrets
         env:
@@ -90,6 +102,9 @@ jobs:
             xcrun stapler validate "$app"
           done < <(find release -maxdepth 2 -type d -name "*.app")
           test "$found" = 1
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run passed: the macOS apps are signed with the Developer ID, notarized and stapled. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Collect DMG
         run: |
@@ -98,17 +113,20 @@ jobs:
           test -n "$(find release-assets -type f -name "*.dmg" -print -quit)"
 
       - name: Attest DMG build
+        if: env.DRY_RUN != 'true'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: release-assets/*.dmg
 
       - name: Upload DMG to release
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$RELEASE_TAG" release-assets/*.dmg --clobber
 
   electron-windows:
     name: Electron Windows installer
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -152,6 +170,7 @@ jobs:
 
   electron-linux:
     name: Electron Linux packages
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -195,6 +214,7 @@ jobs:
 
   android-apk:
     name: Android APK
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -246,6 +266,7 @@ jobs:
 
   ios-simulator:
     name: iOS Simulator App
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -293,6 +314,7 @@ jobs:
 
   claude-desktop-extension:
     name: Claude Desktop extension
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -326,6 +348,7 @@ jobs:
 
   store-screenshots:
     name: Store screenshots
+    if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: write # upload to the release
     # macOS: the app uses the system font, which Linux runners lack.
@@ -366,6 +389,7 @@ jobs:
 
   checksums:
     name: Checksums
+    if: github.event.inputs.dry_run != 'true'
     # After every asset is up, publish one SHA256SUMS.txt for the release so
     # people can check a download is exactly what was published.
     needs:

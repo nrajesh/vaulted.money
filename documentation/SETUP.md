@@ -240,7 +240,7 @@ The DMG job runs in the protected `release` environment and stops if a signing s
 One-time setup, in GitHub → Settings → Environments → `release`:
 
 - **Required reviewers:** the owner, so the job waits for approval and nothing else can use the secrets.
-- **Deployment branches and tags:** `main` and tags matching `v*`.
+- **Deployment branches and tags:** a **branch** rule for `main` (manual runs) and a **tag** rule for `v*` (releases run on their tag). A `v*` rule added as a branch does not match tags, and the release job is then refused.
 - **Secrets:**
 
   | Secret             | Value                                                                                                                                              |
@@ -251,7 +251,13 @@ One-time setup, in GitHub → Settings → Environments → `release`:
   | `APPLE_API_KEY_ID` | That key's Key ID                                                                                                                                  |
   | `APPLE_API_ISSUER` | The Issuer ID shown above the keys list                                                                                                            |
 
-Delete the exported `.p12` and the `.p8` from your Mac once they are saved as secrets (keep the `.p8` somewhere safe if you want a copy; Apple lets you download it only once). The Developer ID certificate lasts five years; replace `CSC_LINK` and `CSC_KEY_PASSWORD` when it is renewed.
+Delete the exported `.p12` and the `.p8` from your Mac once they are saved as secrets (keep the `.p8` somewhere safe if you want a copy; Apple lets you download it only once). **What expires:**
+
+- The Developer ID certificate, after five years: renew it in your Apple Developer account, then replace `CSC_LINK` and `CSC_KEY_PASSWORD`.
+- The Apple Developer Program membership, every year: if it lapses, notarization stops working.
+- The App Store Connect API key does not expire. Replace it only if it leaks, by revoking it in App Store Connect and updating the three `APPLE_API_*` secrets.
+
+**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS job runs: it builds, signs, notarizes and checks the apps, uploads nothing, and writes "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
 
 ## Troubleshooting
 
