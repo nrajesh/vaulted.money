@@ -8,7 +8,11 @@ import {
   nativeTheme,
   shell,
   Tray,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
 } from "electron";
+import { pathToFileURL } from "url";
+import { externalUrlToOpen, isAppUrl } from "./navigationGuard";
 import { buildAppMenuTemplate } from "./appMenu";
 import { buildTrayMenuTemplate, trayIconPath, usesTray } from "./tray";
 import * as path from "path";
@@ -181,6 +185,65 @@ async function applyApiConfig(): Promise<string | null> {
   }
 }
 
+/** The page the app window is meant to show (see navigationGuard.ts). */
+function appEntryUrl() {
+  return (
+    process.env.VITE_DEV_SERVER_URL ??
+    pathToFileURL(path.join(__dirname, "../dist/index.html")).href
+  );
+}
+
+function openOutside(url: string) {
+  const safeUrl = externalUrlToOpen(url);
+  if (safeUrl) void shell.openExternal(safeUrl);
+}
+
+/**
+ * Only the app's own page in the app window may use the privileged IPC
+ * channels. Navigation is already locked down; this is the second wall.
+ */
+function isTrustedSender(event: IpcMainEvent | IpcMainInvokeEvent) {
+  return (
+    event.sender === mainWindow?.webContents &&
+    isAppUrl(event.senderFrame?.url ?? "", appEntryUrl())
+  );
+}
+
+function handleTrusted(
+  channel: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors ipcMain.handle
+  listener: (event: IpcMainInvokeEvent, ...args: any[]) => unknown,
+) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!isTrustedSender(event)) {
+      throw new Error(`Refused "${channel}" from a page that is not the app`);
+    }
+    return listener(event, ...args);
+  });
+}
+
+/**
+ * Keep the app window on the app. Its preload exposes the Local API token
+ * and file access to whatever page it shows, so links, dropped URLs and
+ * redirects to anything else are stopped, and new windows are never made:
+ * web links open in the user's browser instead.
+ */
+function lockWindowToApp(window: BrowserWindow) {
+  const contents = window.webContents;
+  contents.setWindowOpenHandler(({ url }) => {
+    openOutside(url);
+    return { action: "deny" };
+  });
+  contents.on("will-navigate", (event, url) => {
+    if (isAppUrl(url, appEntryUrl())) return;
+    event.preventDefault();
+    openOutside(url);
+  });
+  contents.on("will-redirect", (event, url) => {
+    if (!isAppUrl(url, appEntryUrl())) event.preventDefault();
+  });
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -200,6 +263,7 @@ function createWindow() {
       backgroundThrottling: false,
     },
   });
+  lockWindowToApp(mainWindow);
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(
@@ -258,7 +322,7 @@ app.whenReady().then(() => {
 
   ipcMain.on("api:response", (event, id: string, response: RelayResponse) => {
     // Only our own window may answer relayed requests.
-    if (event.sender !== mainWindow?.webContents) return;
+    if (!isTrustedSender(event)) return;
     const pending = pendingApiRequests.get(id);
     if (!pending) return;
     clearTimeout(pending.timer);
@@ -266,9 +330,9 @@ app.whenReady().then(() => {
     pending.resolve(response);
   });
 
-  ipcMain.handle("api:get-config", () => apiStatus());
+  handleTrusted("api:get-config", () => apiStatus());
 
-  ipcMain.handle(
+  handleTrusted(
     "api:set-config",
     async (_event, update: { enabled?: boolean; port?: number }) => {
       const previous = { ...apiConfig };
@@ -294,7 +358,7 @@ app.whenReady().then(() => {
     },
   );
 
-  ipcMain.handle("api:regenerate-token", () => {
+  handleTrusted("api:regenerate-token", () => {
     apiConfig.token = generateToken();
     apiServer.setToken(apiConfig.token);
     saveApiConfig();
@@ -303,7 +367,7 @@ app.whenReady().then(() => {
 
   // Where the bundled MCP server lives, for the "Connect to agent" panel.
   // Takes no arguments: the path is computed here, never supplied by the renderer.
-  ipcMain.handle("api:get-connect-info", () => ({
+  handleTrusted("api:get-connect-info", () => ({
     serverPath: app.isPackaged
       ? path.join(process.resourcesPath, "mcp", "server.mjs")
       : path.join(app.getAppPath(), "mcp", "server.mjs"),
@@ -311,15 +375,15 @@ app.whenReady().then(() => {
 
   // Looks for Claude on this computer and sets up the Claude Code plugin.
   // Neither takes arguments, and only a short result code goes back.
-  ipcMain.handle("claude:detect", () => detectClaude(realClaudeCodeDeps()));
-  ipcMain.handle("claude:setup-code-plugin", () =>
+  handleTrusted("claude:detect", () => detectClaude(realClaudeCodeDeps()));
+  handleTrusted("claude:setup-code-plugin", () =>
     setupClaudeCodePlugin(realClaudeCodeDeps()),
   );
 
   // Same for Codex. The server is copied to a stable place in the app's data
   // folder so an app update or move never leaves Codex pointing at a missing file.
-  ipcMain.handle("codex:detect", () => detectCodex(realClaudeCodeDeps()));
-  ipcMain.handle("codex:setup", () =>
+  handleTrusted("codex:detect", () => detectCodex(realClaudeCodeDeps()));
+  handleTrusted("codex:setup", () =>
     setupCodex(
       realClaudeCodeDeps(),
       {
@@ -332,14 +396,14 @@ app.whenReady().then(() => {
     ),
   );
 
-  ipcMain.handle("path-join", (_event, ...segments: unknown[]) => {
+  handleTrusted("path-join", (_event, ...segments: unknown[]) => {
     if (!segments.every((segment) => typeof segment === "string")) {
       throw new Error("path-join expects string segments");
     }
     return path.join(...(segments as string[]));
   });
 
-  ipcMain.handle("select-folder", async () => {
+  handleTrusted("select-folder", async () => {
     const result = await dialog.showOpenDialog(mainWindow!, {
       properties: ["openDirectory", "createDirectory"],
     });
@@ -353,7 +417,7 @@ app.whenReady().then(() => {
     return selectedPath;
   });
 
-  ipcMain.handle(
+  handleTrusted(
     "write-backup-file",
     async (_event, folder: string, filename: string, content: string) => {
       try {
@@ -410,7 +474,7 @@ app.whenReady().then(() => {
     },
   );
 
-  ipcMain.handle("select-directory", async () => {
+  handleTrusted("select-directory", async () => {
     const result = await dialog.showOpenDialog(mainWindow!, {
       properties: ["openDirectory", "createDirectory"],
     });
@@ -422,7 +486,7 @@ app.whenReady().then(() => {
     return selectedPath;
   });
 
-  ipcMain.handle("check-directory-access", async (_event, dirPath: string) => {
+  handleTrusted("check-directory-access", async (_event, dirPath: string) => {
     try {
       await fs.promises.access(dirPath, fs.constants.R_OK | fs.constants.W_OK);
       return true;
@@ -431,7 +495,7 @@ app.whenReady().then(() => {
     }
   });
 
-  ipcMain.handle("read-file", async (_event, filePath: string) => {
+  handleTrusted("read-file", async (_event, filePath: string) => {
     const dir = path.dirname(filePath);
     if (!Security.isFolderAuthorized(dir, authorizedBackupFolders)) {
       throw new Error("Unauthorized file path");
@@ -439,7 +503,7 @@ app.whenReady().then(() => {
     return await fs.promises.readFile(filePath, "utf-8");
   });
 
-  ipcMain.handle(
+  handleTrusted(
     "write-file",
     async (_event, filePath: string, content: string) => {
       const filename = path.basename(filePath);
