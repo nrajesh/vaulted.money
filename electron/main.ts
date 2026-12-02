@@ -211,14 +211,14 @@ function isTrustedSender(event: IpcMainEvent | IpcMainInvokeEvent) {
 
 function handleTrusted(
   channel: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors ipcMain.handle
-  listener: (event: IpcMainInvokeEvent, ...args: any[]) => unknown,
+  // `never[]` accepts handlers with any typed parameters, like ipcMain.handle.
+  listener: (event: IpcMainInvokeEvent, ...args: never[]) => unknown,
 ) {
   ipcMain.handle(channel, (event, ...args) => {
     if (!isTrustedSender(event)) {
       throw new Error(`Refused "${channel}" from a page that is not the app`);
     }
-    return listener(event, ...args);
+    return listener(event, ...(args as never[]));
   });
 }
 
