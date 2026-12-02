@@ -268,7 +268,9 @@ export function sanitizeCSVField(
     return "";
   }
   const str = String(value);
-  if (/^[=+\-@]/.test(str)) {
+  // Spreadsheets treat a leading tab or carriage return like the formula
+  // characters (OWASP CSV injection), so those are escaped too.
+  if (/^[=+\-@\t\r]/.test(str)) {
     // Check if it's a valid number
     // Allow signs at the start for numbers
     if (/^[+-]?\d+(\.\d+)?$/.test(str)) {

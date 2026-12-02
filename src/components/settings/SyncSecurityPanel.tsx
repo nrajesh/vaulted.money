@@ -69,6 +69,11 @@ export const SyncSecurityPanel = () => {
           defaultValue:
             "The passphrase does not open the sync file. Enter the one you set on your other device.",
         });
+      case "unprotected-file":
+        return t("settings.sync.status.unprotectedFile", {
+          defaultValue:
+            "The file in the sync folder is not encrypted, so it was not loaded. Set the same passphrase on your other devices, then sync there first.",
+        });
       case "newer-version":
         return t("settings.sync.status.newerVersion", {
           defaultValue:
@@ -90,6 +95,7 @@ export const SyncSecurityPanel = () => {
   const isProblem =
     status.state === "locked" ||
     status.state === "wrong-passphrase" ||
+    status.state === "unprotected-file" ||
     status.state === "newer-version" ||
     status.state === "error";
 

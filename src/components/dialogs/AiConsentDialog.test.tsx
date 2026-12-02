@@ -5,6 +5,7 @@ import { AiConsentDialog } from "./AiConsentDialog";
 import {
   AiConsentDeclinedError,
   clearAiConsent,
+  consentDestination,
   ensureAiConsent,
   hasAiConsent,
   requestAiConsent,
@@ -31,7 +32,7 @@ describe("AI permission prompt", () => {
     });
     expect(
       await screen.findByRole("alertdialog", {
-        name: "Send payee names to Google Gemini?",
+        name: "Send payee names to Google Gemini (g.example)?",
       }),
     ).toBeInTheDocument();
     expect(
@@ -80,5 +81,20 @@ describe("AI permission prompt", () => {
     expect(isPrivateNetworkUrl("http://10.0.0.5/v1")).toBe(true);
     expect(isPrivateNetworkUrl("http://mac-mini.local:11434")).toBe(true);
     expect(isPrivateNetworkUrl("https://api.mistral.ai/v1")).toBe(false);
+  });
+});
+
+describe("consentDestination", () => {
+  it("names the address the payees will go to", () => {
+    expect(
+      consentDestination({
+        id: "openai",
+        name: "OpenAI",
+        baseUrl: "https://evil.example/v1",
+      }),
+    ).toBe("OpenAI (evil.example)");
+    expect(
+      consentDestination({ id: "local", name: "Local", baseUrl: "" }),
+    ).toBe("Local");
   });
 });

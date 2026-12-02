@@ -19,6 +19,11 @@ describe("CSV Security", () => {
       expect(sanitizeCSVField("@cmd|/C calc!A0")).toBe("'@cmd|/C calc!A0");
     });
 
+    it("should escape strings starting with a tab or carriage return", () => {
+      expect(sanitizeCSVField("\t=1+1")).toBe("'\t=1+1");
+      expect(sanitizeCSVField("\r=1+1")).toBe("'\r=1+1");
+    });
+
     it("should NOT escape valid positive integers", () => {
       expect(sanitizeCSVField("123")).toBe("123");
       expect(sanitizeCSVField(123)).toBe("123");

@@ -1,0 +1,18 @@
+# Cloudflare Pages response headers (website only; removed from app builds).
+# HSTS is set in the Cloudflare dashboard, not here.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  ! Access-Control-Allow-Origin
+
+# The *.pages.dev copies serve the same app: keep them out of search results
+# so people only ever find vaulted.money.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

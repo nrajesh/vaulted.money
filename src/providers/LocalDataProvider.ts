@@ -27,6 +27,13 @@ import {
   type ChangeRun,
 } from "@/types/changeHistory";
 import { db } from "@/lib/dexieDB";
+import { removeAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
+import {
+  backupConfigsForRestore,
+  providersWithChangedAddress,
+  withoutAiKeyFields,
+  withoutBackupPassword,
+} from "@/utils/backupSecrets";
 import { v4 as uuidv4 } from "uuid";
 
 /** Matches rows whose `user_id` (the ledger id) is `ledgerId`. */
@@ -1321,9 +1328,11 @@ export class LocalDataProvider implements DataProvider {
 
     const backupConfigs = await db.backup_configs.toArray();
     const cleanBackupConfigs = backupConfigs.map((config) => {
+      // The folder handle cannot be serialised, and the backup password must
+      // never leave this device (see utils/backupSecrets.ts).
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { directoryHandle, ...rest } = config;
-      return rest;
+      return withoutBackupPassword(rest);
     });
 
     let parsedActiveCurrencies = [];
@@ -1358,7 +1367,9 @@ export class LocalDataProvider implements DataProvider {
       backup_configs: cleanBackupConfigs,
       active_currencies: parsedActiveCurrencies,
       currency_exchange_rates: parsedExchangeRates,
-      ai_providers: await db.ai_providers.toArray(),
+      ai_providers: (await db.ai_providers.toArray()).map((provider) =>
+        withoutAiKeyFields(provider as unknown as Record<string, unknown>),
+      ),
       theme: localStorage.getItem("theme") || "system",
       version: 2,
       exportedAt: new Date().toISOString(),
@@ -1484,6 +1495,19 @@ export class LocalDataProvider implements DataProvider {
           await db.categories.bulkPut(categories);
           await db.sub_categories.bulkPut(subCategories);
         } else {
+          // Secrets are never taken from a file: keep this device's backup
+          // passwords, and forget the API key of any provider whose address
+          // the file changes (see utils/backupSecrets.ts).
+          const existingConfigs = await db.backup_configs.toArray();
+          const existingProviders = await db.ai_providers.toArray();
+          const incomingProviders = (
+            (importData.ai_providers as Record<string, unknown>[]) || []
+          ).map((provider) => withoutAiKeyFields(provider));
+          providersWithChangedAddress(
+            incomingProviders as Partial<AIProvider>[],
+            existingProviders,
+          ).forEach((id) => removeAiApiKeyFromStorage(id));
+
           await db.transactions.clear();
           await db.scheduled_transactions.clear();
           await db.budgets.clear();
@@ -1499,11 +1523,14 @@ export class LocalDataProvider implements DataProvider {
             await db.ledgers.bulkAdd(importData.ledgers as Ledger[]);
           if (importData.backup_configs)
             await db.backup_configs.bulkAdd(
-              importData.backup_configs as BackupConfig[],
+              backupConfigsForRestore(
+                importData.backup_configs as Partial<BackupConfig>[],
+                existingConfigs,
+              ),
             );
           if (importData.ai_providers)
             await db.ai_providers.bulkAdd(
-              importData.ai_providers as AIProvider[],
+              incomingProviders as unknown as AIProvider[],
             );
 
           if (importData.transactions)
