@@ -107,7 +107,7 @@ export default function HomeStoreLinks() {
         <h2 className="app-gradient-title text-2xl font-semibold mb-2">
           {t("home.stores.heading", { defaultValue: "Buy Vaulted Money" })}
         </h2>
-        <p className="mb-6 max-w-3xl text-slate-600 dark:text-slate-300">
+        <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
               "The desktop app is on sale now; the phone apps are coming soon. Buying supports continued development.",
