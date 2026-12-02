@@ -192,7 +192,7 @@ Vaulted Money is a personal record-keeping tool. It does not connect to banks, m
 
 ### What's New
 
-Apple does not show this field for a first release. Use the Google Play release notes below for later versions.
+Apple does not show this field for a first release. For the next version (2.3.0 or later), paste the Google Play "Release notes for 2.3.0" below; it fits Apple's 4,000-character limit.
 
 ### Screenshots and preview video
 
@@ -297,6 +297,20 @@ First release on Google Play.
 • Encrypted sync through your own cloud folder; you choose which copy to keep if two devices changed
 • Optional AI sorts payees with your own key, and asks before sending anything
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
+```
+
+### Release notes for 2.3.0 [500]
+
+For the first store update after 2.0.0. It sums up 2.1.0 to 2.3.0 for phone users (457 characters).
+
+```
+Safer and easier to use since 2.0.0.
+• Backups never contain your AI keys or passwords, and scheduled backups are always encrypted
+• Safety copies before imports, AI changes, sync and restores, and undo for bulk changes
+• Import CSV files into a new or existing ledger, with likely duplicates flagged
+• Swipe or long press items to edit, duplicate or delete
+• Search amounts with =, ≤, ≥ and ranges
+• Sync refuses unencrypted files once you set a passphrase
 ```
 
 ### Store settings
@@ -425,16 +439,17 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 
 ### Status
 
-| Step                                                                              | Status                                                                                                                             |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Sandbox product, file downloads and test purchase                                 | Done (22 Nov 2026)                                                                                                                 |
-| Installers from `main` (2.0.0, App Store build 5)                                 | Done: Mac signed and notarised, Windows and Linux built on GitHub's machines (Windows unsigned, SmartScreen warns on first launch) |
-| Live product and checkout link                                                    | Created, price €9.99 tax included                                                                                                  |
-| Live file downloads (8 installers)                                                | Uploaded                                                                                                                           |
-| Polar organisation review                                                         | Approved (22 Nov 2026)                                                                                                             |
-| README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                              |
-| Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                           |
-| In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                       |
+| Step                                                                              | Status                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sandbox product, file downloads and test purchase                                 | Done (22 Nov 2026)                                                                                                                                                                       |
+| Installers from `main` (2.0.0, App Store build 5)                                 | Done: Mac signed and notarised, Windows and Linux built on GitHub's machines (Windows unsigned, SmartScreen warns on first launch)                                                       |
+| Live product and checkout link                                                    | Created, price €9.99 tax included                                                                                                                                                        |
+| Live file downloads (8 installers)                                                | Uploaded                                                                                                                                                                                 |
+| Polar organisation review                                                         | Approved (22 Nov 2026)                                                                                                                                                                   |
+| README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                                                                                    |
+| Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                                                                                 |
+| In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                                                                             |
+| Polar files for 2.3.0                                                             | **To do:** replace the 8 installers with the 2.3.0 files from the GitHub release (the Mac DMGs are signed and notarized in CI), and check each against `SHA256SUMS.txt` before uploading |
 
 GitHub releases 2.1.0, 2.2.0, 2.2.1, 2.2.2 and 2.3.0 are published (1–2 December 2026); from 2.3.0 the macOS DMGs are signed and notarized. The App Store, Google Play and Polar still offer 2.0.0.
 
