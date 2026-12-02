@@ -20,6 +20,8 @@ const WEB_ONLY_PUBLIC_FILES = [
   "robots.txt",
   "sitemap.xml",
   "_redirects",
+  "_headers",
+  ".well-known",
   ".DS_Store",
 ];
 
@@ -42,7 +44,10 @@ export default defineConfig(() => ({
       apply: (_config, env) => env.command === "build" && env.mode === "app",
       closeBundle() {
         for (const file of WEB_ONLY_PUBLIC_FILES) {
-          fs.rmSync(path.resolve(__dirname, "dist", file), { force: true });
+          fs.rmSync(path.resolve(__dirname, "dist", file), {
+            force: true,
+            recursive: true,
+          });
         }
       },
     },
@@ -58,7 +63,6 @@ export default defineConfig(() => ({
           "https:",
           "http://localhost:*",
           "http://127.0.0.1:*",
-          "wss://ws-us3.pusher.com",
         ].join(" ");
 
         return html.replace(
