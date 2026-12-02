@@ -38,8 +38,8 @@ What is stored on the device, and how:
 
 ## Downloads and the website
 
-- Download the apps only from the [GitHub Releases page](https://github.com/nrajesh/vaulted.money/releases), the App Store or Google Play.
-- The Windows and Linux builds are not code-signed.
+- Download the apps only from the [GitHub Releases page](https://github.com/nrajesh/vaulted.money/releases) or the app's official App Store and Google Play listings.
+- The desktop builds on the Releases page are not code-signed at the moment, so your system may warn when you open them. The Releases page shows a SHA-256 checksum for each file; compare it with your download.
 - The website is served over HTTPS only. Its DNS is signed (DNSSEC) and traffic between the CDN and the site's origin is encrypted and certificate-checked.
 
 ## Bug bounty
