@@ -150,6 +150,8 @@ Use backup exports before:
 
 Encrypted backups are recommended when the file may live in cloud storage or on a shared computer.
 
+**Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
+
 ### Safety copies
 
 Some actions change a lot of your data at once. Just before one of them, the app quietly saves a full copy of your data, so you can go back if the result isn't what you wanted. A copy is made before:

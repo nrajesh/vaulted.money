@@ -1182,6 +1182,10 @@ describe("backups", () => {
       (await call("PATCH", "/backups/schedules/sched-1", { frequency_ms: 5 }))
         .status,
     ).toBe(400);
+    expect(
+      (await call("PATCH", "/backups/schedules/sched-1", { is_active: true }))
+        .status,
+    ).toBe(200);
     expect((await call("DELETE", "/backups/schedules/sched-1")).status).toBe(
       204,
     );
@@ -1331,6 +1335,40 @@ describe("backups: safety copies", () => {
     expect(
       items.find((item) => item.reason === "restore_safety_copy"),
     ).toMatchObject({ ledger_count: 2 });
+  });
+
+  it("refuses to enable a schedule that is unencrypted or has no password", async () => {
+    await db.backup_configs.bulkAdd([
+      {
+        id: "plain",
+        frequency: 3_600_000,
+        isActive: false,
+        nextBackup: new Date().toISOString(),
+        path: "/tmp/backups",
+        encrypted: false,
+      },
+      {
+        id: "no-password",
+        frequency: 3_600_000,
+        isActive: false,
+        nextBackup: new Date().toISOString(),
+        path: "/tmp/backups",
+        encrypted: true,
+      },
+    ]);
+    for (const id of ["plain", "no-password"]) {
+      expect(
+        (await call("PATCH", `/backups/schedules/${id}`, { is_active: true }))
+          .status,
+      ).toBe(409);
+      expect(
+        (await call("PATCH", `/backups/schedules/${id}`, { is_active: false }))
+          .status,
+      ).toBe(200);
+    }
+    expect(await db.backup_configs.get("plain")).toMatchObject({
+      isActive: false,
+    });
   });
 
   it("keeps this device's backup schedules when restoring a copy", async () => {

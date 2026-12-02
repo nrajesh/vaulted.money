@@ -36,6 +36,8 @@ export const backupScreen: AreaTranslations = {
           "Please enter a valid frequency (e.g., '1h', '1 day'). Minimum 1 minute.",
         needFolder: "Please select a folder for backups.",
         needPassword: "Please enter a password for encryption.",
+        alwaysEncrypted:
+          "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
       },
       active: {
         title: "Active Schedules",
@@ -79,6 +81,8 @@ export const backupScreen: AreaTranslations = {
           "Permission denied for backup config {{id}}. Backup disabled.",
         passwordMissing:
           "The password for encrypted backup {{id}} is not on this device. Backup paused: set the schedule up again to resume.",
+        unencryptedPaused:
+          "Scheduled backup {{id}} is not encrypted, so it was paused. Scheduled backups must be encrypted: delete it and create it again with a password.",
       },
     },
   },
@@ -116,6 +120,8 @@ export const backupScreen: AreaTranslations = {
           "Introduce una frecuencia válida (p. ej., '1h', '1 day'). Mínimo 1 minuto.",
         needFolder: "Selecciona una carpeta para las copias.",
         needPassword: "Introduce una contraseña para el cifrado.",
+        alwaysEncrypted:
+          "Las copias programadas siempre se cifran. Guarda bien esta contraseña: la necesitarás para restaurar una copia.",
       },
       active: {
         title: "Programaciones activas",
@@ -159,6 +165,8 @@ export const backupScreen: AreaTranslations = {
           "Permiso denegado para la configuración de copia {{id}}. Copia desactivada.",
         passwordMissing:
           "La contraseña de la copia cifrada {{id}} no está en este dispositivo. Copia en pausa: vuelve a crear la programación para reanudarla.",
+        unencryptedPaused:
+          "La copia programada {{id}} no está cifrada, así que se ha pausado. Las copias programadas deben estar cifradas: elimínala y vuelve a crearla con una contraseña.",
       },
     },
   },
@@ -192,6 +200,8 @@ export const backupScreen: AreaTranslations = {
         needFrequency: "请输入有效的频率（例如 '1h'、'1 day'）。最少 1 分钟。",
         needFolder: "请选择备份文件夹。",
         needPassword: "请输入加密密码。",
+        alwaysEncrypted:
+          "计划备份始终会加密。请妥善保管此密码：恢复备份时需要它。",
       },
       active: {
         title: "进行中的计划",
@@ -232,6 +242,8 @@ export const backupScreen: AreaTranslations = {
         permissionDenied: "备份配置 {{id}} 的权限被拒绝，备份已停用。",
         passwordMissing:
           "此设备上没有加密备份 {{id}} 的密码。备份已暂停：请重新设置该计划以恢复。",
+        unencryptedPaused:
+          "计划备份 {{id}} 未加密，因此已暂停。计划备份必须加密：请删除它并设置密码重新创建。",
       },
     },
   },
@@ -268,6 +280,8 @@ export const backupScreen: AreaTranslations = {
           "Voer een geldige frequentie in (bijv. '1h', '1 day'). Minimaal 1 minuut.",
         needFolder: "Kies een map voor de back-ups.",
         needPassword: "Voer een wachtwoord voor de versleuteling in.",
+        alwaysEncrypted:
+          "Geplande back-ups worden altijd versleuteld. Bewaar dit wachtwoord goed: je hebt het nodig om een back-up terug te zetten.",
       },
       active: {
         title: "Actieve planningen",
@@ -312,6 +326,8 @@ export const backupScreen: AreaTranslations = {
           "Toestemming geweigerd voor back-upconfig {{id}}. Back-up uitgeschakeld.",
         passwordMissing:
           "Het wachtwoord voor versleutelde back-up {{id}} staat niet op dit apparaat. Back-up gepauzeerd: stel de planning opnieuw in om verder te gaan.",
+        unencryptedPaused:
+          "Geplande back-up {{id}} is niet versleuteld en is daarom gepauzeerd. Geplande back-ups moeten versleuteld zijn: verwijder hem en maak hem opnieuw aan met een wachtwoord.",
       },
     },
   },
@@ -347,6 +363,8 @@ export const backupScreen: AreaTranslations = {
           "சரியான அடிக்கடி மதிப்பை உள்ளிடவும் (எ.கா. '1h', '1 day'). குறைந்தது 1 நிமிடம்.",
         needFolder: "காப்புப் பிரதிகளுக்கான கோப்புறையைத் தேர்ந்தெடுக்கவும்.",
         needPassword: "குறியாக்கத்திற்கான கடவுச்சொல்லை உள்ளிடவும்.",
+        alwaysEncrypted:
+          "திட்டமிட்ட காப்புப் பிரதிகள் எப்போதும் மறையாக்கப்படும். இந்தக் கடவுச்சொல்லைப் பாதுகாப்பாக வைத்திருங்கள்: காப்புப் பிரதியை மீட்டெடுக்க இது தேவை.",
       },
       active: {
         title: "செயலில் உள்ள அட்டவணைகள்",
@@ -390,6 +408,8 @@ export const backupScreen: AreaTranslations = {
           "காப்புப் பிரதி கட்டமைப்பு {{id}} க்கு அனுமதி மறுக்கப்பட்டது. காப்புப் பிரதி முடக்கப்பட்டது.",
         passwordMissing:
           "மறையாக்கப்பட்ட காப்புப் பிரதி {{id}} க்கான கடவுச்சொல் இந்தச் சாதனத்தில் இல்லை. காப்புப் பிரதி இடைநிறுத்தப்பட்டது: தொடர அட்டவணையை மீண்டும் அமைக்கவும்.",
+        unencryptedPaused:
+          "திட்டமிட்ட காப்புப் பிரதி {{id}} மறையாக்கப்படவில்லை, எனவே இடைநிறுத்தப்பட்டது. திட்டமிட்ட காப்புப் பிரதிகள் மறையாக்கப்பட வேண்டும்: அதை நீக்கி, கடவுச்சொல்லுடன் மீண்டும் உருவாக்கவும்.",
       },
     },
   },

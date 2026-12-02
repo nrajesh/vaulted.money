@@ -401,13 +401,26 @@ export const backupRoutes: RouteDef[] = [
   {
     method: "PATCH",
     path: "/backups/schedules/:scheduleId",
-    summary: "Enable/disable a scheduled backup or change its frequency",
+    summary:
+      "Enable/disable a scheduled backup or change its frequency (only encrypted schedules can be enabled)",
     body: schedulePatchSchema,
     handler: async ({ params, body, services }) => {
       const patch = parse(schedulePatchSchema, body);
       const dataProvider = services.dataProvider;
       const existing = await dataProvider.getBackupConfig(params.scheduleId);
       if (!existing) throw notFound(`Backup schedule "${params.scheduleId}"`);
+      // Scheduled backups must be encrypted with a password kept on this
+      // device; the app pauses any that are not, so they cannot be resumed.
+      if (
+        patch.is_active === true &&
+        !(existing.encrypted && existing.passwordHash)
+      ) {
+        throw conflict(
+          existing.encrypted
+            ? "This schedule's password is not on this device; set the schedule up again in the app"
+            : "This schedule is not encrypted; scheduled backups must be encrypted, so delete it and create it again in the app with a password",
+        );
+      }
       const update: Partial<Omit<BackupConfig, "id">> = {};
       if (patch.is_active !== undefined) update.isActive = patch.is_active;
       if (patch.frequency_ms !== undefined) {

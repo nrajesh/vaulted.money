@@ -20,10 +20,26 @@ const BackupManager = () => {
         if (!backup.isActive || (!backup.directoryHandle && !backup.path))
           continue;
 
+        // Scheduled backups are always encrypted. A plain schedule (created
+        // before that rule) is paused rather than run.
+        if (!backup.encrypted) {
+          showError(
+            t("backup.run.unencryptedPaused", {
+              id: backup.id,
+              defaultValue:
+                "Scheduled backup {{id}} is not encrypted, so it was paused. Scheduled backups must be encrypted: delete it and create it again with a password.",
+            }),
+          );
+          await dataProvider.updateBackupConfig(backup.id, {
+            isActive: false,
+          });
+          continue;
+        }
+
         // An encrypted schedule without its password (for example after a
         // restore from another device, which never carries the password) must
         // not fall back to writing an unencrypted backup. Pause it instead.
-        if (backup.encrypted && !backup.passwordHash) {
+        if (!backup.passwordHash) {
           showError(
             t("backup.run.passwordMissing", {
               id: backup.id,
@@ -46,11 +62,9 @@ const BackupManager = () => {
           let content = JSON.stringify(data, null, 2);
           let filename = `backup_${backup.id.substring(0, 8)}_${now.toISOString().replace(/[:.]/g, "-")}.json`;
 
-          // 2. Encrypt if needed
-          if (backup.encrypted && backup.passwordHash) {
-            content = await encryptData(content, backup.passwordHash);
-            filename = filename.replace(".json", ".lock");
-          }
+          // 2. Encrypt (always; checked above)
+          content = await encryptData(content, backup.passwordHash);
+          filename = filename.replace(".json", ".lock");
 
           // 3. Write to File System using Adapter
           const handleOrPath = backup.path || backup.directoryHandle;

@@ -186,6 +186,8 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 | `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.               |
 | `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                              |
 
+Scheduled backups are always encrypted. `PATCH /backups/schedules/{id}` with `is_active: true` returns `409` for a schedule that is not encrypted (made before this rule) or whose password is not on this device (for example after a restore); the app pauses such schedules too.
+
 Backups never contain secrets: AI keys and the scheduled-backup password stay on the device. Importing or restoring a backup never takes a password or an AI key from the file; if it changes an AI provider's address, that provider's stored key is removed and must be entered again.
 
 `mode` chooses what a backup does:
