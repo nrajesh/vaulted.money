@@ -116,3 +116,6 @@ export const DESKTOP_CHECKOUT_URL =
  *  Windows and Linux installers) and their checksums. */
 export const GITHUB_LATEST_RELEASE_URL =
   "https://github.com/nrajesh/vaulted.money/releases/latest";
+
+/** Public TestFlight link: anyone can join the iPhone and iPad beta free. */
+export const TESTFLIGHT_BETA_URL = "https://testflight.apple.com/join/U96ZgPyY";

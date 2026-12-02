@@ -59,7 +59,7 @@ describe("HomeStoreLinks", () => {
       screen.getByRole("link", { name: /android devices.*apk from github/i }),
     ).toHaveAttribute("href", latestRelease);
     expect(
-      screen.getByRole("link", { name: /iphone and ipad.*build it yourself/i }),
-    ).toHaveAttribute("href", "#install");
+      screen.getByRole("link", { name: /iphone and ipad.*testflight/i }),
+    ).toHaveAttribute("href", "https://testflight.apple.com/join/U96ZgPyY");
   });
 });
