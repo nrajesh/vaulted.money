@@ -127,7 +127,7 @@ Cloud AI is labelled as cloud everywhere it appears. Before each run the app say
 
 You need three tools first:
 
-- [Node.js](https://nodejs.org/) 18 or newer
+- [Node.js](https://nodejs.org/) 24 or newer
 - [pnpm](https://pnpm.io/) 8 or newer
 - [Git](https://git-scm.com/)
 
