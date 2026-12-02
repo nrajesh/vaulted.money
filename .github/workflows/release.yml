@@ -10,7 +10,7 @@ on:
         required: false
         type: string
       dry_run:
-        description: "Dry run: build, sign and notarize the macOS app only, and upload nothing"
+        description: "Dry run: build and sign the macOS app (notarized) and the Android APK only, and upload nothing"
         required: false
         type: boolean
         default: false
@@ -225,7 +225,10 @@ jobs:
 
   android-apk:
     name: Android APK
-    if: github.event.inputs.dry_run != 'true'
+    # The signing key lives in the protected "release" environment, like the
+    # macOS secrets, so this job waits for the same approval. A dry run builds
+    # and signs the APK too, and uploads nothing.
+    environment: release
     permissions:
       contents: write # upload to the release
       id-token: write # build attestation
@@ -257,23 +260,71 @@ jobs:
         timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
-      - name: Build Android release APK
+      - name: Check a release tag was given
+        if: env.DRY_RUN != 'true'
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then echo "::error::Give a release tag, or tick Dry run"; exit 1; fi
+
+      - name: Unpack the signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # Never ship an unsigned APK by accident: stop if any secret is missing.
+        run: |
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Secret for $name is not set in the release environment"; missing=1; fi
+          done
+          [ "$missing" = 0 ] || exit 1
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/github-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/github-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build and sign Android release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: pnpm run android:build:apk:release
+
+      - name: Check the APK is signed
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$apk" ]; then echo "::error::No signed APK (app-release.apk) was built"; ls android/app/build/outputs/apk/release/; exit 1; fi
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --verbose --print-certs "$apk" | tee apk-signature.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature.txt
+          {
+            echo "### Android APK signature"
+            echo '```'
+            grep -E "Signer #1 certificate (DN|SHA-256 digest)" apk-signature.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/github-release.jks"
 
       - name: Collect APK
         run: |
+          version=$(node -p "require('./package.json').version")
           mkdir -p release-assets
-          cp android/app/build/outputs/apk/release/*.apk release-assets/
-          for apk in release-assets/*.apk; do
-            mv "$apk" "release-assets/vaulted-money-android-${apk##*/}"
-          done
+          cp android/app/build/outputs/apk/release/app-release.apk "release-assets/Vaulted-Money-$version-android.apk"
+
+      - name: Dry run summary
+        if: env.DRY_RUN == 'true'
+        run: |
+          echo "Dry run passed: the Android APK was built and signed. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Attest APK build
+        if: env.DRY_RUN != 'true'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/*.apk
 
       - name: Upload APK to release
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$RELEASE_TAG" release-assets/*.apk --clobber

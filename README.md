@@ -234,6 +234,7 @@ Vaulted Money is free and open-source under the MIT license. If you find it usef
 - **Mac with an Apple chip (M1 or newer):** `mac-arm64.dmg`. **Mac with an Intel chip:** `mac-x64.dmg`.
 - **Windows:** `win-x64.exe` for most PCs, `win-arm64.exe` for Windows on Arm. Windows may warn on first launch: choose More info, then Run anyway.
 - **Linux:** `.deb` for Debian and Ubuntu, `.AppImage` for other systems (`amd64` in the `.deb`, `x86_64` in the `.AppImage` for most PCs; `arm64` for Arm).
+- **Android (free, from GitHub releases):** `android.apk`. It installs as its own app, next to a copy from Google Play, so make a backup before switching between them.
 
 **Check your download (optional).** Every GitHub release lists a SHA-256 checksum for each file in `SHA256SUMS.txt`, and each file carries a GitHub build attestation proving this repository's release workflow built it. Put `SHA256SUMS.txt` in the same folder as your download, then:
 

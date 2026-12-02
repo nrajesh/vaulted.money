@@ -220,7 +220,7 @@ Publishing a GitHub release keeps GitHub's default source ZIP/TAR assets and als
 - macOS Electron DMGs (Apple silicon and Intel), signed with the Developer ID and notarized by Apple
 - Windows installers (x64 and Arm; unsigned)
 - Linux AppImage and .deb packages (x64 and arm64)
-- Android release APK
+- Android APK, signed with the GitHub release key (installs next to the Google Play copy)
 - unsigned iOS simulator app ZIP
 - the Claude Desktop extension and the store screenshots ZIP
 - `SHA256SUMS.txt`, a checksum for every file above
@@ -278,7 +278,52 @@ One-time setup:
 >
 > When the macOS job fails, the other platforms are still published, but the release has no macOS download and no `SHA256SUMS.txt` (that job waits for every platform). Nothing unsigned is ever uploaded. After fixing the secret, run **Release Assets** again with the release's tag to add the missing files.
 
-**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS job runs: it builds, signs, notarizes and checks the apps, uploads nothing, and writes "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
+**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS and Android jobs run: they build and sign (macOS also notarizes and checks the apps), upload nothing, and write "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
+
+### Signing the Android APK in CI
+
+Google Play signs the copies it delivers (Play App Signing), so the APK attached to GitHub releases needs a key of its own. The Android job signs it with a **GitHub release key** kept in the protected `release` environment, and stops if a secret is missing, so an unsigned APK is never published. It checks the signature and shows the key's fingerprint in the run summary.
+
+The GitHub copy installs as its own app (`com.vaultedmoney.android.github`), next to a copy from Google Play. The two keep separate data; to move, make a backup in one and restore it in the other. Local builds and the Play bundle are unchanged.
+
+One-time setup (about 10 minutes):
+
+1. Create the key. In Terminal, in a folder outside the repository:
+
+   ```bash
+   "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -genkeypair -v -keystore vaulted-money-github-release.jks -alias github-release -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+   It asks for a password (use a long one) and for your name and organisation, which anyone can read in the APK.
+
+2. Copy the key as text:
+
+   > [!TIP]
+   >
+   > ```bash
+   > base64 -i vaulted-money-github-release.jks | pbcopy
+   > ```
+   >
+   > Paste the result as the `ANDROID_KEYSTORE_BASE64` secret.
+
+3. In GitHub → Settings → Environments → `release` → **Secrets**, add:
+
+   | Secret                      | Value                          |
+   | --------------------------- | ------------------------------ |
+   | `ANDROID_KEYSTORE_BASE64`   | The key as text, from step 2   |
+   | `ANDROID_KEYSTORE_PASSWORD` | The password from step 1       |
+   | `ANDROID_KEY_ALIAS`         | `github-release`               |
+   | `ANDROID_KEY_PASSWORD`      | The same password as in step 1 |
+
+4. Back up `vaulted-money-github-release.jks` and its password offline (for example in your password manager), then delete the file from the folder. **If the key is lost, people who installed the GitHub APK can't update it:** they would have to back up, uninstall and reinstall.
+5. Run the dry run above. The Android job's summary shows the key's SHA-256 fingerprint; add it to the release notes so people can check their APK.
+
+> [!NOTE]
+> Google is introducing **developer verification** for apps installed outside Google Play on certified Android devices (from 2026 in some countries, then worldwide). If it applies, register `com.vaultedmoney.android.github` and this key's fingerprint under your verified developer account in the Android Developer Console. _(To check when it reaches the Netherlands and your buyers' countries.)_
+
+| Item               | Renew                   | If it is lost or expires                                                                                                   |
+| ------------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| GitHub release key | Never (valid ~27 years) | The Android job fails and no APK is published. With a new key, existing GitHub installs can't update: they must reinstall. |
 
 ### Time limits on release jobs
 
