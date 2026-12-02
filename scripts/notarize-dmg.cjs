@@ -1,14 +1,21 @@
 /**
- * electron-builder `afterAllArtifactBuild` hook: signs and notarizes each
- * macOS .dmg, then staples Apple's ticket to it.
+ * electron-builder `afterAllArtifactBuild` hook: notarizes each macOS .dmg
+ * and staples Apple's ticket to it, signing it first if it isn't signed yet.
  *
  * electron-builder already signs, notarizes and staples the app inside the
  * DMG. Doing the same for the DMG lets Gatekeeper approve the download as
  * soon as it is opened, even offline.
  *
- * Skips quietly when it can't do the work, so unsigned builds (CI, forks,
+ * In CI, electron-builder signs the DMG itself ("dmg": { "sign": true }):
+ * it imports the certificate from CSC_LINK into a temporary keychain and
+ * deletes that keychain before this hook runs, so the hook cannot sign
+ * there. On a Mac with the certificate in the login keychain, the hook
+ * signs any DMG that is still unsigned.
+ *
+ * Skips quietly when it can't do the work, so unsigned builds (forks,
  * Windows/Linux) still finish:
- * - no "Developer ID Application" certificate in the keychain: no signing;
+ * - DMG unsigned and no "Developer ID Application" certificate in the
+ *   keychain: left unsigned;
  * - no Apple credentials in the environment: signed, but not notarized.
  *
  * Credentials (the same ones electron-builder uses for the app), one of:
@@ -77,6 +84,18 @@ function notaryCredentials() {
   return null;
 }
 
+/** True when the DMG already carries a valid code signature. */
+function isSigned(dmg) {
+  try {
+    execFileSync("codesign", ["--verify", "--strict", dmg], {
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function notarizeDmgs(buildResult) {
   if (process.platform !== "darwin") return [];
   const dmgs = (buildResult.artifactPaths || []).filter((file) =>
@@ -84,20 +103,25 @@ async function notarizeDmgs(buildResult) {
   );
   if (dmgs.length === 0) return [];
 
-  const identity = findDeveloperIdIdentity();
-  if (!identity) {
-    log("no Developer ID Application certificate; DMGs left unsigned");
-    return [];
-  }
   const credentials = notaryCredentials();
+  let identity;
 
   for (const dmg of dmgs) {
-    log(`signing ${dmg}`);
-    execFileSync(
-      "codesign",
-      ["--force", "--timestamp", "--sign", identity.hash, dmg],
-      { stdio: "inherit" },
-    );
+    if (isSigned(dmg)) {
+      log(`${dmg} is already signed`);
+    } else {
+      if (identity === undefined) identity = findDeveloperIdIdentity();
+      if (!identity) {
+        log(`no Developer ID Application certificate; ${dmg} left unsigned`);
+        continue;
+      }
+      log(`signing ${dmg}`);
+      execFileSync(
+        "codesign",
+        ["--force", "--timestamp", "--sign", identity.hash, dmg],
+        { stdio: "inherit" },
+      );
+    }
 
     if (!credentials) {
       log("no Apple credentials set; DMG signed but not notarized");

@@ -77,7 +77,7 @@ jobs:
           done
           exit $missing
 
-      - name: Build, sign and notarize DMG
+      - name: Build, sign and notarize app and DMG
         env:
           # Developer ID certificate (.p12, base64) and its password.
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -90,12 +90,15 @@ jobs:
         run: |
           umask 077
           export APPLE_API_KEY="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          trap 'rm -f "$APPLE_API_KEY"' EXIT
           printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY"
           unset APPLE_API_KEY_P8
+          # electron-builder signs and notarizes each app, then signs each DMG
+          # ("dmg": { "sign": true } in package.json). scripts/notarize-dmg.cjs
+          # then notarizes the DMGs and staples Apple's ticket to them.
           pnpm run electron:build
-          rm -f "$APPLE_API_KEY"
 
-      - name: Check the apps are signed and notarized
+      - name: Check the apps and DMGs are signed and notarized
         run: |
           found=0
           while IFS= read -r app; do
@@ -107,8 +110,18 @@ jobs:
             xcrun stapler validate "$app"
           done < <(find release -maxdepth 2 -type d -name "*.app")
           test "$found" = 1
+          dmgs=0
+          while IFS= read -r dmg; do
+            dmgs=$((dmgs + 1))
+            codesign --verify --strict --verbose=2 "$dmg"
+            assessment="$(spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" 2>&1)"
+            echo "$assessment"
+            grep -q "Notarized Developer ID" <<< "$assessment"
+            xcrun stapler validate "$dmg"
+          done < <(find release -maxdepth 1 -type f -name "*.dmg")
+          test "$dmgs" = 2
           if [ "$DRY_RUN" = "true" ]; then
-            echo "Dry run passed: the macOS apps are signed with the Developer ID, notarized and stapled. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
+            echo "Dry run passed: the macOS apps and both DMGs are signed with the Developer ID, notarized and stapled. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Collect DMG
