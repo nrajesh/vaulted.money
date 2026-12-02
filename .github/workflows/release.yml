@@ -28,6 +28,10 @@ jobs:
   electron-dmg:
     name: Electron DMG
     runs-on: macos-latest
+    # Stops a hung job. Longest of all: it signs and notarizes two apps (Apple
+    # silicon and Intel) one after the other, and Apple's notarization queue
+    # can be slow (see documentation/SETUP.md).
+    timeout-minutes: 90
     # The signing secrets live in the protected "release" environment, so this
     # job waits for the owner's approval and other jobs never see them.
     environment: release
@@ -38,18 +42,19 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Check a release tag was given
@@ -114,7 +119,7 @@ jobs:
 
       - name: Attest DMG build
         if: env.DRY_RUN != 'true'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/*.dmg
 
@@ -133,28 +138,31 @@ jobs:
       attestations: write
     # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
     runs-on: windows-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build installers (x64 and Arm)
         run: pnpm run electron:build:win
 
       - name: Attest installers build
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release/*.exe
 
@@ -176,28 +184,31 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build AppImage and .deb (x64 and arm64)
         run: pnpm run electron:build:linux
 
       - name: Attest packages build
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             release/*.AppImage
@@ -220,27 +231,30 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Build Android release APK
@@ -255,7 +269,7 @@ jobs:
           done
 
       - name: Attest APK build
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/*.apk
 
@@ -272,21 +286,24 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: macos-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: pnpm install --frozen-lockfile
 
       - name: Prepare Xcode
@@ -303,7 +320,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" release-assets/vaulted-money-ios-simulator-app.zip
 
       - name: Attest iOS simulator build
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/vaulted-money-ios-simulator-app.zip
 
@@ -320,13 +337,15 @@ jobs:
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
@@ -337,7 +356,7 @@ jobs:
         run: test -s release/extension/vaulted-money.mcpb
 
       - name: Attest extension build
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release/extension/vaulted-money.mcpb
 
@@ -353,21 +372,24 @@ jobs:
       contents: write # upload to the release
     # macOS: the app uses the system font, which Linux runners lack.
     runs-on: macos-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: |
           pnpm install --frozen-lockfile
           npm ci --prefix marketing
@@ -401,6 +423,8 @@ jobs:
       - claude-desktop-extension
       - store-screenshots
     runs-on: ubuntu-latest
+    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
+    timeout-minutes: 10
     permissions:
       contents: write
 
