@@ -412,6 +412,33 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     expect(phone.books.transactions).toEqual([coffee]);
   });
 
+  it("does not offer a plain file as a conflict choice either", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const { engine } = startSync(phone, folder, "correct horse");
+    await engine.syncNow();
+
+    // Both sides changed since the last sync: normally the user is asked.
+    folder.files.set(
+      SYNC_FILE_NAME,
+      await encodeSyncFile(
+        {
+          appVersion: "0.0.0-test",
+          schemaVersion: 8,
+          data: { transactions: [rent] },
+        },
+        null,
+      ),
+    );
+    phone.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+    await engine.syncNow();
+
+    expect(engine.getStatus()).toEqual({ state: "unprotected-file" });
+    await engine.resolveConflict("sync-folder");
+    expect(phone.dataProvider.importData).not.toHaveBeenCalled();
+    expect(phone.books.transactions).toEqual([coffee, salary]);
+  });
+
   it("still upgrades a plain file after a passphrase is set", async () => {
     const folder = makeFolder();
     const phone = makeDevice({ transactions: [coffee] });
