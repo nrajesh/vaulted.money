@@ -6,7 +6,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -82,7 +81,6 @@ const ScheduledBackups = () => {
   const { t } = useTranslation();
   const dataProvider = useDataProvider();
   const [frequencyInput, setFrequencyInput] = React.useState("");
-  const [isEncrypted, setIsEncrypted] = React.useState(false);
   const [password, setPassword] = React.useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [dirHandle, setDirHandle] = React.useState<any>(null); // FileSystemDirectoryHandle
@@ -201,7 +199,7 @@ const ScheduledBackups = () => {
       );
       return;
     }
-    if (isEncrypted && !password) {
+    if (!password) {
       showError(
         t("backup.create.needPassword", {
           defaultValue: "Please enter a password for encryption.",
@@ -218,14 +216,10 @@ const ScheduledBackups = () => {
         nextBackup: new Date(Date.now() + parsedFreq).toISOString(),
         directoryHandle: dirHandle || undefined,
         path: backupPath || undefined,
-        encrypted: isEncrypted,
-        // For now, we store the password in the config to allow fully automated background backups.
-        // In a real production app, we might want to store a derived key or handle this more securely,
-        // but for this local-first requirement where users want "set and forget", this is the tradeoff.
-        // We'll store a hash or the raw password?
-        // The requirement says "checkbox... enable a password field".
-        // To run in background without prompting, we effectively need the secret.
-        passwordHash: isEncrypted ? password : undefined,
+        // Scheduled backups are always encrypted. The password is kept on
+        // this device (never exported) so backups can run unattended.
+        encrypted: true,
+        passwordHash: password,
       };
 
       await dataProvider.addBackupConfig(newBackup);
@@ -238,7 +232,6 @@ const ScheduledBackups = () => {
       // Reset form
       setFrequencyInput("");
       setPassword("");
-      setIsEncrypted(false);
       setDirHandle(null);
       setBackupPath(null);
     } catch (e: unknown) {
@@ -467,54 +460,41 @@ const ScheduledBackups = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="encrypt"
-              checked={isEncrypted}
-              onCheckedChange={(c: boolean | string) =>
-                setIsEncrypted(c === true)
-              }
+          <div className="space-y-2">
+            <Label htmlFor="password">
+              {t("backup.create.password", {
+                defaultValue: "Backup Password",
+              })}
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t("backup.create.passwordPlaceholder", {
+                defaultValue: "Enter encryption password",
+              })}
               disabled={
                 !Capacitor.isNativePlatform() &&
                 !("showDirectoryPicker" in window) &&
                 !getElectronAPI()
               }
+              aria-describedby="password-hint"
             />
-            <Label htmlFor="encrypt">
-              {t("backup.create.encrypt", { defaultValue: "Encrypt Backup" })}
-            </Label>
+            <p id="password-hint" className="text-sm text-muted-foreground">
+              {t("backup.create.alwaysEncrypted", {
+                defaultValue:
+                  "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
+              })}
+            </p>
           </div>
-
-          {isEncrypted && (
-            <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-              <Label htmlFor="password">
-                {t("backup.create.password", {
-                  defaultValue: "Backup Password",
-                })}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("backup.create.passwordPlaceholder", {
-                  defaultValue: "Enter encryption password",
-                })}
-                disabled={
-                  !Capacitor.isNativePlatform() &&
-                  !("showDirectoryPicker" in window) &&
-                  !getElectronAPI()
-                }
-              />
-            </div>
-          )}
 
           <Button
             onClick={handleCreateBackup}
             disabled={
               !parsedFreq ||
               (!dirHandle && !backupPath) ||
-              (isEncrypted && !password) ||
+              !password ||
               (!Capacitor.isNativePlatform() &&
                 !("showDirectoryPicker" in window) &&
                 !getElectronAPI())

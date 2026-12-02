@@ -1,0 +1,5 @@
+Contact: https://github.com/nrajesh/vaulted.money/security/advisories/new
+Expires: 2027-11-30T23:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/nrajesh/vaulted.money/blob/main/.github/SECURITY.md
+Canonical: https://vaulted.money/.well-known/security.txt

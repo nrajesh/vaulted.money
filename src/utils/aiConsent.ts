@@ -44,6 +44,21 @@ const writeGranted = (keys: string[]) => {
   }
 };
 
+/**
+ * The name shown in the consent dialog, with the address it will reach, so a
+ * provider whose address was changed (for example by a restored file) cannot
+ * pass as the service its name suggests: "OpenAI (api.openai.com)".
+ */
+export const consentDestination = (provider: ConsentProvider) => {
+  let host: string;
+  try {
+    host = new URL(provider.baseUrl ?? "").host;
+  } catch {
+    host = provider.baseUrl ?? "";
+  }
+  return host ? `${provider.name} (${host})` : provider.name;
+};
+
 export const hasAiConsent = (provider: ConsentProvider) =>
   readGranted().includes(consentKey(provider));
 
@@ -92,7 +107,7 @@ export const requestAiConsent = (
   return new Promise((resolve) => {
     let answered = false;
     pending = {
-      providerName: provider.name,
+      providerName: consentDestination(provider),
       payeeCount,
       answer: (allowed) => {
         // The dialog's button and its close event can both answer.

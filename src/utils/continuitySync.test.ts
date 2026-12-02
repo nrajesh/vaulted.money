@@ -386,6 +386,102 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     });
   });
 
+  it("never loads a plain file when this device has a passphrase", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const { engine, onLoaded } = startSync(phone, folder, "correct horse");
+    await engine.syncNow();
+
+    // Someone with access to the folder swaps in an unencrypted file.
+    folder.files.set(
+      SYNC_FILE_NAME,
+      await encodeSyncFile(
+        {
+          appVersion: "0.0.0-test",
+          schemaVersion: 8,
+          data: { transactions: [rent] },
+        },
+        null,
+      ),
+    );
+    await engine.syncNow();
+
+    expect(engine.getStatus()).toEqual({ state: "unprotected-file" });
+    expect(phone.dataProvider.importData).not.toHaveBeenCalled();
+    expect(onLoaded).not.toHaveBeenCalled();
+    expect(phone.books.transactions).toEqual([coffee]);
+  });
+
+  it("does not offer a plain file as a conflict choice either", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const { engine } = startSync(phone, folder, "correct horse");
+    await engine.syncNow();
+
+    // Both sides changed since the last sync: normally the user is asked.
+    folder.files.set(
+      SYNC_FILE_NAME,
+      await encodeSyncFile(
+        {
+          appVersion: "0.0.0-test",
+          schemaVersion: 8,
+          data: { transactions: [rent] },
+        },
+        null,
+      ),
+    );
+    phone.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+    await engine.syncNow();
+
+    expect(engine.getStatus()).toEqual({ state: "unprotected-file" });
+    await engine.resolveConflict("sync-folder");
+    expect(phone.dataProvider.importData).not.toHaveBeenCalled();
+    expect(phone.books.transactions).toEqual([coffee, salary]);
+  });
+
+  it("still upgrades a plain file after a passphrase is set", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const { engine, onLoaded } = startSync(phone, folder);
+    await engine.syncNow();
+
+    engine.configure({
+      dataProvider: phone.dataProvider,
+      folder: "shared",
+      passphrase: "new passphrase",
+      onLoaded,
+    });
+    await engine.syncNow();
+    expect(
+      await decodeSyncFile(folder.files.get(SYNC_FILE_NAME)!, [
+        "new passphrase",
+      ]),
+    ).toMatchObject({ kind: "ok", usedPassphrase: "new passphrase" });
+
+    // A device with local changes since its last sync also overwrites it.
+    folder.files.set(
+      SYNC_FILE_NAME,
+      await encodeSyncFile(
+        {
+          appVersion: "0.0.0-test",
+          schemaVersion: 8,
+          data: { transactions: [coffee] },
+        },
+        null,
+      ),
+    );
+    phone.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+    await engine.syncNow();
+    expect(
+      await decodeSyncFile(folder.files.get(SYNC_FILE_NAME)!, [
+        "new passphrase",
+      ]),
+    ).toMatchObject({
+      kind: "ok",
+      data: { transactions: [coffee, salary] },
+    });
+  });
+
   it("re-encrypts the file when the passphrase is set or changed", async () => {
     const folder = makeFolder();
     const phone = makeDevice({ transactions: [coffee] });

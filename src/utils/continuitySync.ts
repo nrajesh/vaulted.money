@@ -228,6 +228,7 @@ export type SyncStatus =
   | { state: "syncing"; loading: boolean }
   | { state: "locked" }
   | { state: "wrong-passphrase" }
+  | { state: "unprotected-file" }
   | { state: "newer-version" }
   | { state: "conflict"; conflictFile: string }
   | { state: "error"; message: string };
@@ -427,6 +428,20 @@ export const createContinuitySync = ({
       await writeFile(SYNC_FILE_NAME, localEnvelope);
       if (isStale()) return;
       return markSynced(localHash);
+    }
+    /*
+     * With a passphrase set, a plain (unencrypted) file in the folder is never
+     * loaded: anyone who can write to the folder could otherwise replace this
+     * device's books, AI providers and backup schedules by dropping one there.
+     * Writing over it is still allowed, so a device that has just set a
+     * passphrase upgrades the file (in-sync and push above).
+     */
+    if (
+      decoded.kind === "ok" &&
+      decoded.usedPassphrase === null &&
+      settings.passphrase
+    ) {
+      return setStatus({ state: "unprotected-file" });
     }
     if (decision === "pull" && decoded.kind === "ok") {
       return load(decoded.data, fileHash as string, isStale);

@@ -3,6 +3,7 @@ import type { Transaction } from "@/types/dataProvider";
 import { readAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
 import { categorizeVendorsBulk } from "@/hooks/useAutoCategorize";
 import { isAiReady } from "@/utils/aiModels";
+import { consentDestination, hasAiConsent } from "@/utils/aiConsent";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import {
@@ -191,6 +192,17 @@ async function categorizeMissing(ctx: RouteContext) {
         400,
         "ai_not_configured",
         "No default AI provider is configured, or it has no API key (only custom OpenAI-compatible providers, such as a local model, work without one). Set one via /ai-providers, or call with use_ai=false.",
+      );
+    }
+    // The same per-address permission the app asks for before anything is
+    // sent. It is remembered per provider id and address, so a provider whose
+    // address changed (for example through a restored or synced file) needs a
+    // fresh "yes" in the app before vendor names can go to the new address.
+    if (!hasAiConsent(provider)) {
+      throw new ApiError(
+        409,
+        "ai_permission_needed",
+        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize Missing with AI once and choose to send, then try again.`,
       );
     }
     providerName = provider.name;

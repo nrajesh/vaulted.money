@@ -28,6 +28,8 @@ export const syncAndPlatforms: AreaTranslations = {
             "The sync file is encrypted. Enter the passphrase you set on your other device.",
           wrongPassphrase:
             "The passphrase does not open the sync file. Enter the one you set on your other device.",
+          unprotectedFile:
+            "The file in the sync folder is not encrypted, so it was not loaded. Set the same passphrase on your other devices, then sync there first.",
           newerVersion:
             "The sync file was written by a newer version of Vaulted Money. Update this app to keep syncing.",
           conflict: "Waiting for you to choose which copy to keep.",
@@ -118,6 +120,8 @@ export const syncAndPlatforms: AreaTranslations = {
             "El archivo de sincronización está cifrado. Introduce la frase de contraseña que definiste en tu otro dispositivo.",
           wrongPassphrase:
             "La frase de contraseña no abre el archivo de sincronización. Introduce la que definiste en tu otro dispositivo.",
+          unprotectedFile:
+            "El archivo de la carpeta de sincronización no está cifrado, así que no se cargó. Pon la misma frase de contraseña en tus otros dispositivos y sincroniza allí primero.",
           newerVersion:
             "El archivo de sincronización lo escribió una versión más reciente de Vaulted Money. Actualiza esta app para seguir sincronizando.",
           conflict: "Esperando a que elijas qué copia conservar.",
@@ -207,6 +211,8 @@ export const syncAndPlatforms: AreaTranslations = {
           locked: "同步文件已加密。请输入你在另一台设备上设置的密码短语。",
           wrongPassphrase:
             "该密码短语无法打开同步文件。请输入你在另一台设备上设置的密码短语。",
+          unprotectedFile:
+            "同步文件夹中的文件未加密，因此未加载。请在其他设备上设置相同的密码短语，并先在那里同步。",
           newerVersion:
             "同步文件由更新版本的 Vaulted Money 写入。请更新此应用以继续同步。",
           conflict: "正在等待你选择保留哪一份。",
@@ -297,6 +303,8 @@ export const syncAndPlatforms: AreaTranslations = {
             "Het synchronisatiebestand is versleuteld. Voer de wachtzin in die je op je andere apparaat hebt ingesteld.",
           wrongPassphrase:
             "Deze wachtzin opent het synchronisatiebestand niet. Voer de wachtzin in die je op je andere apparaat hebt ingesteld.",
+          unprotectedFile:
+            "Het bestand in de synchronisatiemap is niet versleuteld en is daarom niet geladen. Stel op je andere apparaten dezelfde wachtzin in en synchroniseer daar eerst.",
           newerVersion:
             "Het synchronisatiebestand is geschreven door een nieuwere versie van Vaulted Money. Werk deze app bij om te blijven synchroniseren.",
           conflict: "Wachten tot je kiest welke kopie je bewaart.",
@@ -387,6 +395,8 @@ export const syncAndPlatforms: AreaTranslations = {
             "ஒத்திசைவுக் கோப்பு மறையாக்கப்பட்டுள்ளது. உங்கள் மற்ற சாதனத்தில் அமைத்த கடவுச்சொற்றொடரை உள்ளிடவும்.",
           wrongPassphrase:
             "இந்தக் கடவுச்சொற்றொடர் ஒத்திசைவுக் கோப்பைத் திறக்கவில்லை. உங்கள் மற்ற சாதனத்தில் அமைத்ததை உள்ளிடவும்.",
+          unprotectedFile:
+            "ஒத்திசைவு கோப்புறையில் உள்ள கோப்பு மறையாக்கப்படவில்லை, எனவே அது ஏற்றப்படவில்லை. உங்கள் மற்ற சாதனங்களில் அதே கடவுச்சொற்றொடரை அமைத்து, முதலில் அங்கு ஒத்திசைக்கவும்.",
           newerVersion:
             "ஒத்திசைவுக் கோப்பு Vaulted Money-இன் புதிய பதிப்பால் எழுதப்பட்டது. ஒத்திசைவைத் தொடர இந்தப் பயன்பாட்டைப் புதுப்பிக்கவும்.",
           conflict: "எந்த நகலை வைத்திருப்பது என்று நீங்கள் தேர்வுசெய்யக் காத்திருக்கிறது.",

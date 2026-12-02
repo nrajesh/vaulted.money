@@ -186,6 +186,10 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 | `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.               |
 | `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                              |
 
+Scheduled backups are always encrypted. `PATCH /backups/schedules/{id}` with `is_active: true` returns `409` for a schedule that is not encrypted (made before this rule) or whose password is not on this device (for example after a restore); the app pauses such schedules too.
+
+Backups never contain secrets: AI keys and the scheduled-backup password stay on the device. Importing or restoring a backup never takes a password or an AI key from the file; if it changes an AI provider's address, that provider's stored key is removed and must be entered again.
+
 `mode` chooses what a backup does:
 
 - `"replace"` (default) restores: it **replaces** existing data (everything, or the target ledger with `ledger_id`), so `confirm_replace: true` is required.
@@ -237,7 +241,7 @@ How each behaves:
 
 - **Detect Transfers** pairs transactions on different accounts, at most one day apart, that cancel out in the same currency or look like a transfer (swapped account/vendor, both `Transfer`, or both vendors mentioning transfer). It links them with a shared `transfer_id`. The same code runs behind the app's button.
 - **Cleanup Duplicates** removes extra copies of a recurring transaction created twice on the same day, keeping the oldest.
-- **Categorize Missing** (the app first offers to link likely transfers; the API does not, so call `detect-transfers` first) gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
+- **Categorize Missing** (the app first offers to link likely transfers; the API does not, so call `detect-transfers` first) gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. It also needs the app's one-time permission for that provider at its current address: until someone has answered "Send" to the app's AI prompt (Transactions → Categorize Missing with AI), it fails with `409 ai_permission_needed` and sends nothing. The permission is per address, so changing a provider's `baseUrl` (or restoring a file that does) asks again. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
 - **Detect Transfers** keeps each side's category by default (blank ones become `Transfer`), so reports still count them there. Send `keep_categories: false` to set both to `Transfer`, which reports leave out.
 - **Reconcile Balance** compares the real balance you give with the app's balance (as of `date`, default today) and creates one `Balance Adjustment` transaction (category `Adjustment`) for the difference. Accounts that already match are left alone.
 - **Duplicate suggestions** group names that are identical after ignoring case, accents, punctuation and spacing, and suggest which to keep. (The app makes you pick duplicates by hand; the merge itself is the same.)
@@ -279,7 +283,7 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 `remove_unused: true` deletes payees, categories and sub-categories that have no transactions in the ledger (never accounts, `Others` or `Transfer`), and budgets that tracked them. Recurring transactions that used one are kept but ended (end date yesterday, or before the next due date if that is past). The result is `{vendors, categories, sub_categories, schedules_ended, budgets_removed}`. Unlike the [clean-up routes](#maintenance-the-clean-up-buttons), it does not keep an item just because a recurring transaction or budget uses it.
 
 - Each import that is not a `dry_run` first keeps a [safety copy](#safety-copies) of all data (reason `csv_import`). A failed copy does not stop the import.
-- Exports escape cells starting with `=`, `+`, `-` or `@` so spreadsheets do not run them as formulas.
+- Exports escape cells starting with `=`, `+`, `-`, `@`, a tab or a carriage return so spreadsheets do not run them as formulas.
 - CSV is for spreadsheets and bank exports. For a complete, lossless copy (budgets, schedules, sub-category tags, settings) use [Backups](#backups).
 
 ### Settings
