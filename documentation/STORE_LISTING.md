@@ -436,7 +436,7 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 | Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                           |
 | In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                       |
 
-GitHub releases 2.1.0, 2.2.0 and 2.2.1 are published (1 December 2026). The App Store, Google Play and Polar still offer 2.0.0.
+GitHub releases 2.1.0, 2.2.0, 2.2.1, 2.2.2 and 2.3.0 are published (1–2 December 2026); from 2.3.0 the macOS DMGs are signed and notarized. The App Store, Google Play and Polar still offer 2.0.0.
 
 ### Desktop file names (from 2.1)
 
