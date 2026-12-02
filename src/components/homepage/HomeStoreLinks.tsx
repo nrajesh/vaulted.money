@@ -1,12 +1,16 @@
 import type { LucideIcon } from "lucide-react";
 import { ExternalLink, Monitor, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
+import { GITHUB_LATEST_RELEASE_URL } from "@/utils/feedbackLinks";
 import { cn } from "@/lib/utils";
 
 /**
- * "Get Vaulted Money" section for the website homepage: one card per place
- * the paid app is sold. A card is a link only once its listing is live
+ * "Buy Vaulted Money" section for the website homepage: one card per place
+ * the paid app is sold, then one short line with the free routes (web app,
+ * desktop downloads on GitHub, building the phone apps) so it is clear every
+ * platform also has a free option. A card is a link only once its listing is live
  * (`active` and `url` in `storeChannels`); until then it is a dashed,
  * non-clickable "Coming soon" card.
  *
@@ -35,31 +39,24 @@ const CHANNEL_DETAILS: Record<
   },
 };
 
+const freeLinkClass =
+  "font-medium text-slate-800 underline underline-offset-4 hover:text-slate-950 dark:text-slate-100 dark:hover:text-white";
+
 export default function HomeStoreLinks() {
   const { t } = useTranslation();
   return (
     <section
-      id="get"
-      className="border-b border-slate-200 px-4 py-10 dark:border-border sm:py-12"
+      id="buy"
+      className="scroll-mt-24 border-b border-slate-200 px-4 py-10 dark:border-border sm:scroll-mt-28 sm:py-12"
     >
       <div className="mx-auto max-w-7xl">
         <h2 className="app-gradient-title text-2xl font-semibold mb-2">
-          {t("home.stores.heading", { defaultValue: "Get Vaulted Money" })}
+          {t("home.stores.heading", { defaultValue: "Buy Vaulted Money" })}
         </h2>
         <p className="mb-6 max-w-3xl text-slate-600 dark:text-slate-300">
-          {t("home.stores.descBefore", {
+          {t("home.stores.lead", {
             defaultValue:
-              "The desktop app is on sale now. The phone apps are coming soon. The same app is free on",
-          })}{" "}
-          <a
-            href="https://github.com/nrajesh/vaulted.money"
-            className="underline"
-          >
-            GitHub
-          </a>
-          {t("home.stores.descAfter", {
-            defaultValue:
-              ". Buying through a store supports continued development.",
+              "The desktop app is on sale now; the phone apps are coming soon. Buying supports continued development.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -128,6 +125,31 @@ export default function HomeStoreLinks() {
             );
           })}
         </ul>
+        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            {t("home.stores.freeLabel", { defaultValue: "Or use it free:" })}
+          </span>
+          <Link to="/ledgers" className={freeLinkClass}>
+            {t("home.stores.freeWeb", { defaultValue: "In your browser" })}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <a
+            href={GITHUB_LATEST_RELEASE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={freeLinkClass}
+          >
+            {t("home.stores.freeDesktop", {
+              defaultValue: "Desktop download on GitHub",
+            })}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="#install" className={freeLinkClass}>
+            {t("home.stores.freePhones", {
+              defaultValue: "Build the phone apps yourself",
+            })}
+          </a>
+        </p>
       </div>
     </section>
   );

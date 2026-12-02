@@ -154,13 +154,15 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       },
     },
     stores: {
-      heading: "Get Vaulted Money",
-      descBefore:
-        "The desktop app is on sale now. The phone apps are coming soon. The same app is free on",
-      descAfter: ". Buying through a store supports continued development.",
+      heading: "Buy Vaulted Money",
+      lead: "The desktop app is on sale now; the phone apps are coming soon. Buying supports continued development.",
       openStore: "Open store →",
       comingSoon: "Coming Soon",
       desktopPrice: "€9.99 one-time",
+      freeLabel: "Or use it free:",
+      freeWeb: "In your browser",
+      freeDesktop: "Desktop download on GitHub",
+      freePhones: "Build the phone apps yourself",
     },
   },
 
@@ -325,13 +327,15 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       },
     },
     stores: {
-      heading: "Obtén Vaulted Money",
-      descBefore:
-        "La app de escritorio ya está a la venta. Las apps para móvil llegan pronto. La misma app es gratuita en",
-      descAfter: ". Comprar en una tienda apoya el desarrollo continuo.",
+      heading: "Compra Vaulted Money",
+      lead: "La app de escritorio ya está a la venta; las apps para móvil llegan pronto. Comprar apoya el desarrollo continuo.",
       openStore: "Abrir tienda →",
       comingSoon: "Próximamente",
       desktopPrice: "9,99 € pago único",
+      freeLabel: "O úsala gratis:",
+      freeWeb: "En tu navegador",
+      freeDesktop: "Descarga de escritorio en GitHub",
+      freePhones: "Compila tú mismo las apps móviles",
     },
   },
 
@@ -487,12 +491,15 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       },
     },
     stores: {
-      heading: "获取 Vaulted Money",
-      descBefore: "桌面版现已发售，手机版即将推出。同款应用在",
-      descAfter: "上免费提供。通过商店购买支持持续开发。",
+      heading: "购买 Vaulted Money",
+      lead: "桌面版现已发售，手机版即将推出。购买支持持续开发。",
       openStore: "打开商店 →",
       comingSoon: "即将推出",
       desktopPrice: "€9.99 一次性购买",
+      freeLabel: "或免费使用：",
+      freeWeb: "在浏览器中使用",
+      freeDesktop: "在 GitHub 下载桌面版",
+      freePhones: "自行构建手机版",
     },
   },
 
@@ -656,13 +663,15 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       },
     },
     stores: {
-      heading: "Verkrijg Vaulted Money",
-      descBefore:
-        "De desktop-app is nu te koop. De telefoon-apps komen binnenkort. Dezelfde app is gratis op",
-      descAfter: ". Kopen via een winkel ondersteunt verdere ontwikkeling.",
+      heading: "Koop Vaulted Money",
+      lead: "De desktop-app is nu te koop; de telefoon-apps komen binnenkort. Kopen steunt verdere ontwikkeling.",
       openStore: "Winkel openen →",
       comingSoon: "Binnenkort",
       desktopPrice: "€9,99 eenmalig",
+      freeLabel: "Of gebruik hem gratis:",
+      freeWeb: "In je browser",
+      freeDesktop: "Desktop-download op GitHub",
+      freePhones: "Bouw de telefoon-apps zelf",
     },
   },
 
@@ -824,14 +833,15 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       },
     },
     stores: {
-      heading: "Vaulted Money பெறுங்கள்",
-      descBefore:
-        "டெஸ்க்டாப் செயலி இப்போது விற்பனையில் உள்ளது. தொலைபேசி செயலிகள் விரைவில் வரும். அதே பயன்பாடு",
-      descAfter:
-        " இல் இலவசமாக கிடைக்கிறது. கடையில் வாங்குவது தொடர்ந்த மேம்பாட்டை ஆதரிக்கிறது.",
+      heading: "Vaulted Money வாங்குங்கள்",
+      lead: "டெஸ்க்டாப் செயலி இப்போது விற்பனையில் உள்ளது; தொலைபேசி செயலிகள் விரைவில் வரும். வாங்குவது தொடர்ந்த மேம்பாட்டை ஆதரிக்கிறது.",
       openStore: "கடையைத் திற →",
       comingSoon: "விரைவில்",
       desktopPrice: "€9.99 ஒருமுறை",
+      freeLabel: "அல்லது இலவசமாகப் பயன்படுத்துங்கள்:",
+      freeWeb: "உங்கள் உலாவியில்",
+      freeDesktop: "GitHub இல் டெஸ்க்டாப் பதிவிறக்கம்",
+      freePhones: "தொலைபேசி செயலிகளை நீங்களே உருவாக்குங்கள்",
     },
   },
 };
