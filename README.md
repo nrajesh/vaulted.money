@@ -70,7 +70,7 @@ The app is free everywhere. Buying it makes installing easier and funds developm
 
 ## Privacy
 
-Your ledger stays in your browser or app storage, and there is no Vaulted Money server to send it to. Data leaves your device only through features you turn on: AI suggestions, exchange-rate refresh, sync to your own cloud folder, an AI agent, or an export. [Where your data goes](documentation/DATA_FLOWS.md) lists each one.
+Your ledger stays in your browser or app storage, and there is no Vaulted Money server to send it to. Your records leave your device only through features you turn on: AI suggestions, sync to your own cloud folder, an AI agent, or an export. The currency screens also fetch exchange rates, which sends no ledger data. [Where your data goes](documentation/DATA_FLOWS.md) lists each one.
 
 ## License
 

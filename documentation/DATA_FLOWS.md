@@ -1,6 +1,6 @@
 # Where your data goes
 
-Your ledger stays on your device. There is no Vaulted Money server and no account. This page lists every way anything can leave your device. Apart from the website itself, each one is off until you start it.
+Your ledger stays on your device. There is no Vaulted Money server and no account. This page lists every way anything can leave your device. Apart from the website itself, each one happens only when you use that feature.
 
 ```mermaid
 flowchart LR
@@ -19,14 +19,14 @@ flowchart LR
 
     You --> Ledger
     Ledger -. "payee and category names,<br/>after you allow it" .-> AI
-    Ledger -. "one currency code" .-> FX
+    Ledger -. "no ledger data:<br/>a request for USD rates" .-> FX
     Ledger -. "encrypted sync file" .-> Cloud
     Ledger -. "what the agent asks for" .-> Agent
     Ledger -. "backups, CSV reports" .-> Files
     Host -- "app files only" --> Device
 ```
 
-Dashed arrows are off until you turn them on. The solid arrow runs on every visit to the website and carries no ledger data.
+Dashed arrows happen only when you use that feature. The solid arrow runs on every visit to the website and carries no ledger data.
 
 ## Your AI provider
 
@@ -45,8 +45,8 @@ The in-app privacy policy has the full wording.
 
 ## Exchange rates (Frankfurter)
 
-- **What is sent:** your base currency code (for example `EUR`). No ledger data.
-- **When:** only when you press refresh on the currency screens, or when a script asks the desktop Local API to refresh rates.
+- **What is sent:** no ledger data. The app asks for the list of currencies and for today's rates against the US dollar (`base=USD`, whatever your own currency is). Like any web service, Frankfurter sees your IP address.
+- **When:** the currency list is fetched when you open the Currencies screen or the currency conversion dialog. Rates are fetched when you pick a currency to add, when you press refresh, or when a script asks the desktop Local API to refresh rates.
 - **Who receives it:** [Frankfurter](https://frankfurter.dev), a free, open exchange-rate service (`api.frankfurter.dev`).
 
 ## Your own cloud folder
