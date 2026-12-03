@@ -90,7 +90,8 @@ try {
   # Start it as Windows would from the Start menu, and wait for the settings
   # file in the package's private AppData copy (the MCP server looks there).
   $roaming = Join-Path $env:LOCALAPPDATA "Packages\$expectedFamily\LocalCache\Roaming"
-  $configs = @("vite_react_shadcn_ts", "Vaulted Money") | ForEach-Object { Join-Path $roaming "$_\api-config.json" }
+  # From 2.3.3 the data folder is "Vaulted Money" (see electron/appName.ts).
+  $configs = @(Join-Path $roaming "Vaulted Money\api-config.json")
   Start-Process "shell:AppsFolder\$expectedFamily!VaultedMoney"
   $started = $false
   foreach ($second in 1..90) {
