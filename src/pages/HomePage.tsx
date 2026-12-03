@@ -343,7 +343,7 @@ const HomePage = () => {
           "One switch controls AI features. Connect Claude Code, Claude Desktop, or Codex through MCP on desktop.",
       }),
       label: t("home.milestones.agentLabel", {
-        defaultValue: "AI & agents",
+        defaultValue: "AI & Agents",
       }),
       status: t("home.status.released", { defaultValue: "Released" }),
       accent: "violet",

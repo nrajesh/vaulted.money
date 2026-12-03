@@ -48,7 +48,7 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("link", { name: "Back to ledgers" }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
       "href",
       "/ai-providers",
     );
@@ -107,7 +107,7 @@ describe("AppShell", () => {
       "/currencies",
       "/backup",
     ]);
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -122,7 +122,7 @@ describe("AppShell", () => {
         <AppSettingsTabs />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
       "aria-current",
       "page",
     );

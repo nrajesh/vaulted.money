@@ -15,7 +15,7 @@ export const navigation: AreaTranslations = {
         dark: "Dark",
       },
       menuTitle: "Menu",
-      openAiAssistant: "Open AI & agents",
+      openAiAssistant: "Open AI & Agents",
       groups: {
         everyday: "Everyday",
         plan: "Plan & understand",
@@ -37,7 +37,7 @@ export const navigation: AreaTranslations = {
         charts: "Charts",
         categories: "Categories",
         payees: "Payees",
-        aiAssistant: "AI & agents",
+        aiAssistant: "AI & Agents",
         currencies: "Currencies",
         yourData: "Your data",
         changeHistory: "Change history",

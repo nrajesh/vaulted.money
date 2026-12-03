@@ -83,7 +83,7 @@ export const homeLanding: AreaTranslations = {
       },
       milestones: {
         recent: "Recent release",
-        agentLabel: "AI & agents",
+        agentLabel: "AI & Agents",
         search: {
           title: "Natural-language search",
           summary:

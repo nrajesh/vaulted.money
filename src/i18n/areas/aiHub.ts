@@ -1,7 +1,7 @@
 import type { AreaTranslations } from "./types";
 
 /**
- * The single "AI & agents" page, the API key and model picker in the provider
+ * The single "AI & Agents" page, the API key and model picker in the provider
  * dialog, and the Settings page that also opens without a ledger.
  * Machine-written: ask a native speaker to review.
  */
@@ -70,7 +70,7 @@ export const aiHub: AreaTranslations = {
       ai: {
         description:
           "Providers, API keys, local models and AI agents are all set up on one page.",
-        open: "Open AI & agents",
+        open: "Open AI & Agents",
         inUse: "In use: {{name}}",
         notSetUp: "No AI provider is in use.",
       },

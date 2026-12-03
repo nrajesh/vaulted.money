@@ -416,7 +416,7 @@ const AskTab = ({ onNavigate }: { onNavigate: (to: string) => void }) => {
       >
         <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
         {t("helpDrawer.ask.setUp", {
-          defaultValue: "Set up AI & agents",
+          defaultValue: "Set up AI & Agents",
         })}
       </Button>
       <p className="text-xs leading-relaxed text-muted-foreground">

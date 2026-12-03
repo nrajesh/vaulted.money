@@ -17,7 +17,7 @@ export const connectAgent: AreaTranslations = {
         aiProvidersHint: "Use your own AI key to categorise transactions",
         connectAgentHint:
           "Analyze, chat or debate with your data using an AI agent",
-        aiAndAgents: "AI & agents",
+        aiAndAgents: "AI & Agents",
         connectAgentShort: "Connect agent",
         connectAgentDesktopOnly:
           "Connect an agent is available in the desktop app",

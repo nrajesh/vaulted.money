@@ -20,7 +20,7 @@ export const aiPermission: AreaTranslations = {
       sendKey: "Your API key and a test message, when you test or load models.",
       never: "Never sent: amounts, dates, accounts, notes.",
       policy:
-        "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & agents.",
+        "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & Agents.",
       deny: "Don't allow",
       allow: "Allow",
       statusAllowed: "Allowed for {{destination}}.",
