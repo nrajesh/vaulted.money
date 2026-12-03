@@ -174,6 +174,10 @@ jobs:
       - name: Build installers (x64 and Arm)
         run: pnpm run electron:build:win
 
+      - name: Check the app starts
+        shell: pwsh
+        run: ./scripts/check-windows-start.ps1
+
       - name: Attest installers build
         uses: actions/attest-build-provenance@v4
         with:
@@ -222,7 +226,11 @@ jobs:
       - name: Build Store packages (x64 and Arm)
         run: pnpm run electron:build:store
 
-      - name: Check the package identity and that it installs
+      - name: Check the app starts
+        shell: pwsh
+        run: ./scripts/check-windows-start.ps1
+
+      - name: Check the package identity and that it installs and starts
         shell: pwsh
         run: ./scripts/check-store-package.ps1
 

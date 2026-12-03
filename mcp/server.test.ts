@@ -1414,17 +1414,19 @@ describe("MCP connection discovery", () => {
         "vite_react_shadcn_ts",
         "api-config.json",
       ),
-      // The Microsoft Store version's private copy, when it has no normal folder.
-      join(
-        "C:\\Users\\Jane Doe",
-        "AppData",
-        "Local",
-        "Packages",
-        "Imaginest.VaultedMoney_nkgx02g7emyvc",
-        "LocalCache",
-        "Roaming",
-        "Vaulted Money",
-        "api-config.json",
+      // The Microsoft Store version's private copies, when it has no normal folder.
+      ...["Vaulted Money", "vite_react_shadcn_ts"].map((name) =>
+        join(
+          "C:\\Users\\Jane Doe",
+          "AppData",
+          "Local",
+          "Packages",
+          "Imaginest.VaultedMoney_nkgx02g7emyvc",
+          "LocalCache",
+          "Roaming",
+          name,
+          "api-config.json",
+        ),
       ),
     ]);
     expect(
@@ -1440,7 +1442,7 @@ describe("MCP connection discovery", () => {
         "Imaginest.VaultedMoney_nkgx02g7emyvc",
         "LocalCache",
         "Roaming",
-        "Vaulted Money",
+        "vite_react_shadcn_ts",
         "api-config.json",
       ),
     );
