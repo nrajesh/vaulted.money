@@ -40,6 +40,7 @@
     "electron:build:store": "pnpm run build:app && pnpm run electron:compile && electron-builder --win appx --x64 --arm64 --publish never"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.0",
     "@capacitor/core": "^9.0.0",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",

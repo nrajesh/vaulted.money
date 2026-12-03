@@ -3,6 +3,7 @@
 	"appName": "Vaulted Money",
 	"webDir": "dist",
 	"packageClassList": [
+		"AppPlugin",
 		"FilesystemPlugin",
 		"HapticsPlugin",
 		"FilePickerPlugin"
