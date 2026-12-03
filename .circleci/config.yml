@@ -151,6 +151,17 @@ jobs:
           path: stats.html
           destination: bundle-analysis
 
+  # Docs site (docs-site/): the build fails on any broken link
+  docs-site:
+    executor: node-executor
+    steps:
+      - checkout
+      - run:
+          name: Build the docs site
+          command: |
+            npm ci --prefix docs-site --no-audit --no-fund
+            npm run build --prefix docs-site
+
   # Security audit
   security-audit:
     executor: node-executor
@@ -165,6 +176,7 @@ workflows:
     jobs:
       - lint-and-typecheck
       - security-audit
+      - docs-site
       - test:
           requires:
             - lint-and-typecheck
