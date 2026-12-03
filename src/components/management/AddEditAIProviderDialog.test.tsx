@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AddEditAIProviderDialog from "./AddEditAIProviderDialog";
+import userEvent from "@testing-library/user-event";
+import { AiConsentDialog } from "@/components/dialogs/AiConsentDialog";
 import { readAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
+import { clearAiConsent, hasAiConsent } from "@/utils/aiConsent";
 import { showError } from "@/utils/toast";
 import type { AIProvider } from "@/types/dataProvider";
 
@@ -47,11 +50,16 @@ const renderDialog = (provider: AIProvider | null, isFirstProvider = false) =>
     />,
   );
 
+/** Records an earlier "yes" for an address, as the permission screen would. */
+const allowSending = (address: string) =>
+  localStorage.setItem("vm.aiConsent", JSON.stringify([address]));
+
 describe("AddEditAIProviderDialog", () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
     localStorage.clear();
+    clearAiConsent();
     device.local = true;
     vi.mocked(showError).mockClear();
     dataProvider.addAIProvider.mockReset();
@@ -68,6 +76,7 @@ describe("AddEditAIProviderDialog", () => {
       statusText: "OK",
       json: () => Promise.resolve({ data: [{ id: "qwen" }, { id: "llama3" }] }),
     });
+    allowSending("http://localhost:1234");
     renderDialog(localProvider);
     // Before loading, the field explains what to do.
     expect(
@@ -113,6 +122,7 @@ describe("AddEditAIProviderDialog", () => {
       statusText: "OK",
       json: () => Promise.resolve({ data: [{ id: "gpt-x" }] }),
     });
+    allowSending("https://api.openai.com");
     renderDialog({
       ...localProvider,
       id: "hosted-1",
@@ -217,6 +227,7 @@ describe("AddEditAIProviderDialog", () => {
 
   it("explains an unreachable server instead of saying Failed to fetch", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    allowSending("http://localhost:1234");
     renderDialog(localProvider);
     fireEvent.click(screen.getByRole("button", { name: "Load models" }));
     await waitFor(() =>
@@ -224,5 +235,111 @@ describe("AddEditAIProviderDialog", () => {
         expect.stringContaining("nothing answered at http://localhost:1234/v1"),
       ),
     );
+  });
+  describe("permission before anything is sent", () => {
+    const hostedProvider: AIProvider = {
+      ...localProvider,
+      id: "hosted-1",
+      name: "OpenAI",
+      type: "OPENAI",
+      baseUrl: "https://api.openai.com/v1",
+    };
+
+    const renderWithPrompt = (provider: AIProvider) =>
+      render(
+        <>
+          <AiConsentDialog />
+          <AddEditAIProviderDialog
+            isOpen
+            onOpenChange={vi.fn()}
+            provider={provider}
+          />
+        </>,
+      );
+
+    it("shows who would receive data, and that nothing is allowed yet", () => {
+      renderDialog(hostedProvider);
+      expect(
+        screen.getByRole("group", { name: "Data sharing" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Not allowed yet. Nothing is sent to OpenAI (api.openai.com) until you allow it.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("asks before loading models and sends nothing when declined", async () => {
+      renderWithPrompt(hostedProvider);
+      fireEvent.change(screen.getByLabelText("API key"), {
+        target: { value: "sk-typed" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Load models" }));
+
+      const prompt = await screen.findByRole("alertdialog", {
+        name: "Allow Vaulted Money to send data to OpenAI (api.openai.com)?",
+      });
+      expect(prompt).toBeInTheDocument();
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Don't allow" }),
+      );
+      await waitFor(() =>
+        expect(showError).toHaveBeenCalledWith(
+          "Nothing was sent. Allow sending to try this.",
+        ),
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(hasAiConsent(hostedProvider)).toBe(false);
+    });
+
+    it("asks before testing the connection and sends only after Allow", async () => {
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        json: () => Promise.resolve({}),
+      });
+      renderWithPrompt(hostedProvider);
+      fireEvent.change(screen.getByLabelText("API key"), {
+        target: { value: "sk-typed" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Test Connection" }));
+
+      await screen.findByRole("alertdialog");
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Allow sending" }),
+      );
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+      expect(hasAiConsent(hostedProvider)).toBe(true);
+    });
+
+    it("lets the permission screen be opened without a key, and withdrawn again", async () => {
+      renderWithPrompt(hostedProvider);
+      fireEvent.click(
+        screen.getByRole("button", { name: "Review and allow sending" }),
+      );
+      await screen.findByRole("alertdialog");
+      expect(fetchMock).not.toHaveBeenCalled();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Allow sending" }),
+      );
+      expect(
+        await screen.findByText(
+          "Allowed: OpenAI (api.openai.com) may receive this data.",
+        ),
+      ).toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Withdraw permission" }),
+      );
+      expect(hasAiConsent(hostedProvider)).toBe(false);
+      expect(
+        await screen.findByRole("button", { name: "Review and allow sending" }),
+      ).toBeInTheDocument();
+    });
   });
 });

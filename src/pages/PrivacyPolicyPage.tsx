@@ -41,19 +41,27 @@ const policySections = [
     ],
   },
   {
+    icon: Database,
+    title: "What Vaulted Money collects, and how",
+    body: [
+      "The developer of Vaulted Money collects nothing. The app has no analytics, advertising or tracking code, no Vaulted Money account and no server of ours that receives your data.",
+      "The information the app works with is what you type or import: ledgers, accounts, transactions, payees, categories, budgets, scheduled transactions and your settings. It is stored only on your device and is used only to show you your books, reports and budgets.",
+      'Data leaves your device only through the features listed under "When data may leave your device", each of which you start yourself. The only exchange with a third party that involves your records is the optional AI feature, which needs your permission first.',
+    ],
+  },
+  {
     icon: Brain,
     title: "Optional AI categorization",
     body: [
-      "AI-powered categorization is optional and disabled unless you configure it yourself. If you add an API key and select a provider such as OpenAI, Gemini, Anthropic, Mistral, Perplexity, or a custom OpenAI-compatible endpoint, the app sends requests directly from your device to that provider.",
-      "To help the provider suggest categories faster, the request may include financial context such as vendor or payee names and your existing category and sub-category lists. This can reveal spending-related information to the provider you choose. Review that provider's privacy terms before enabling the feature.",
-      "Your AI provider API keys are stored locally on your device so the app can reuse them. We do not operate the AI endpoint and we do not receive a copy of those AI requests through a Vaulted Money server.",
+      "AI features are off until you turn them on, and nothing is sent to any AI service until you have added a provider and allowed it on a screen that names the provider and lists exactly what would be sent.",
+      'Vaulted Money has no AI service of its own and no server that receives your data. Requests go straight from your device to the provider you chose. The full details are in "Third-party AI services" below.',
     ],
   },
   {
     icon: Globe,
     title: "When data may leave your device",
     body: [
-      "Your data can leave your device when you choose features that require external communication, such as AI categorization, refreshing exchange rates from Frankfurter, exporting backups, or using a cloud-synced folder that you control for continuity.",
+      "Your data can leave your device when you choose features that require external communication: AI category suggestions (only after you allow them, see below), refreshing exchange rates from Frankfurter (this sends no ledger data, only the base currency code), exporting backups, or using a cloud-synced folder that you control for continuity.",
       "If you open GitHub links for support, bug reports, or security disclosures, any information you submit there is governed by GitHub and whatever details you choose to share.",
     ],
   },
@@ -70,8 +78,54 @@ const policySections = [
     title: "Security and your choices",
     body: [
       "No software can promise perfect security. Local-first storage reduces server exposure, but your data can still be affected by device compromise, shared-device access, browser resets, or deletion of local storage.",
-      "You can limit data sharing by keeping AI features disabled, removing stored API keys, deleting ledgers you no longer need, clearing local app data, and removing exported backup files under your control.",
+      "You can limit data sharing by keeping AI features disabled, withdrawing your permission for any AI provider, removing stored API keys, deleting ledgers you no longer need, clearing local app data, and removing exported backup files under your control.",
     ],
+  },
+];
+
+const aiDataFlows = [
+  {
+    when: "You ask for category suggestions",
+    what: "Payee names (for example “Starbucks”) and the names of your categories and sub-categories. In the list you are told how many names are sent.",
+    who: "The AI provider you chose and allowed, at the address shown on the permission screen.",
+  },
+  {
+    when: "You test a connection",
+    what: "Your API key and a short test message (“Say Success if you can read this”).",
+    who: "The same provider.",
+  },
+  {
+    when: "You load a provider's list of models",
+    what: "Your API key.",
+    who: "The same provider.",
+  },
+];
+
+const aiProviders = [
+  {
+    name: "OpenAI",
+    address: "api.openai.com",
+    policyUrl: "https://openai.com/policies/privacy-policy",
+  },
+  {
+    name: "Google Gemini",
+    address: "generativelanguage.googleapis.com",
+    policyUrl: "https://policies.google.com/privacy",
+  },
+  {
+    name: "Anthropic",
+    address: "api.anthropic.com",
+    policyUrl: "https://www.anthropic.com/legal/privacy",
+  },
+  {
+    name: "Mistral",
+    address: "api.mistral.ai",
+    policyUrl: "https://legal.mistral.ai/terms/privacy-policy",
+  },
+  {
+    name: "Perplexity",
+    address: "api.perplexity.ai",
+    policyUrl: "https://www.perplexity.ai/hub/legal/privacy-policy",
   },
 ];
 
@@ -134,15 +188,17 @@ const PrivacyPolicyPage = () => {
               How Vaulted Money handles your data
             </h1>
             <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-              Last updated on May 15, 2026. This policy is based on the current
-              behavior of Vaulted Money as a local-first budgeting and finance
-              app.
+              Last updated on December 3, 2026. This policy is based on the
+              current behavior of Vaulted Money as a local-first budgeting and
+              finance app.
             </p>
             <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
               The short version: your financial records stay local by default.
-              If you optionally enable third-party AI providers to speed up
-              categorization, some financial context can be sent directly from
-              your device to the provider you choose.
+              If you optionally enable a third-party AI provider to suggest
+              categories, the payee names and category names involved can be
+              sent directly from your device to that provider, but only after
+              you allow it on a screen that names the provider and says what
+              would be sent.
             </p>
             <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 shadow-sm dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-50">
               <div className="flex items-start gap-3">
@@ -195,6 +251,167 @@ const PrivacyPolicyPage = () => {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section
+        id="third-party-ai"
+        className="px-4 pb-10 sm:pb-12"
+        aria-labelledby="third-party-ai-title"
+      >
+        <div className="mx-auto max-w-6xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+              <Brain className="h-5 w-5 text-slate-800 dark:text-slate-100" />
+            </div>
+            <h2
+              id="third-party-ai-title"
+              className="app-gradient-title text-2xl font-bold"
+            >
+              Third-party AI services
+            </h2>
+          </div>
+          <div className="space-y-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+            <p>
+              This section is about the one place where Vaulted Money can send
+              part of your records to a company other than you. It is optional,
+              off by default, and never starts on its own.
+            </p>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              What is sent, and to whom
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[34rem] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-900 dark:border-slate-700 dark:text-slate-100">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      When
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      What is sent
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Who receives it
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {aiDataFlows.map((flow) => (
+                    <tr
+                      key={flow.when}
+                      className="border-b border-slate-100 align-top dark:border-slate-800"
+                    >
+                      <th scope="row" className="py-2 pr-4 font-medium">
+                        {flow.when}
+                      </th>
+                      <td className="py-2 pr-4">{flow.what}</td>
+                      <td className="py-2">{flow.who}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              <strong>Never sent:</strong> amounts, dates, balances, account
+              names, notes, or any other part of your ledger.
+            </p>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              The providers you can choose
+            </h3>
+            <p>
+              The app sends requests only to the address of the provider you
+              added. Its name and address are shown on the permission screen.
+            </p>
+            <ul className="space-y-1">
+              {aiProviders.map((provider) => (
+                <li key={provider.name}>
+                  <strong>{provider.name}</strong>{" "}
+                  <span className="font-mono text-xs">{provider.address}</span>{" "}
+                  <a
+                    href={provider.policyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    privacy policy
+                  </a>
+                </li>
+              ))}
+              <li>
+                <strong>A custom address</strong> that you type in, for a model
+                you run yourself or a service of your choice. Whoever runs that
+                address receives the data. A model on your own computer or home
+                network is available in the desktop app only.
+              </li>
+            </ul>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Your permission comes first
+            </h3>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                AI features are off until you turn them on under AI &amp;
+                agents, and you also need to add a provider yourself, with your
+                own API key.
+              </li>
+              <li>
+                Before anything is sent to an address, a screen names the
+                provider and its address, lists what would be sent, and asks you
+                to choose Allow sending or Don&apos;t allow. If you do not allow
+                it, nothing is sent.
+              </li>
+              <li>
+                Your answer is kept on your device only. It applies to that
+                address, so pointing a provider at a different address asks
+                again.
+              </li>
+              <li>
+                You can withdraw it at any time: under AI &amp; agents, choose
+                Withdraw permission on the provider, or turn AI features off,
+                which forgets every permission. Removing a provider withdraws
+                its permission too.
+              </li>
+              <li>
+                Each time you start category suggestions, the app tells you how
+                many payee names it is sending and to whom.
+              </li>
+            </ul>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              How the provider protects the data
+            </h3>
+            <p>
+              We do not run these services and cannot control what they do with
+              data after they receive it. We only include providers that publish
+              their own privacy terms, linked above, and we expect any provider
+              we send data to protect it at least as well as this policy does:
+              keep it confidential, use it only to answer your request, and not
+              sell it.
+            </p>
+            <p>
+              Providers&apos; terms can differ by plan. For example, Google
+              states that data sent through its free Gemini API use may be used
+              to improve its products, while data sent through paid use is not,
+              and Mistral describes a similar difference for its free plan.
+              Check the plan you use before you allow sending. For the most
+              control, use a model on your own computer (desktop app), which
+              sends nothing to a third party.
+            </p>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Connecting an AI agent (desktop app only)
+            </h3>
+            <p>
+              The desktop app can run a local interface that an AI agent on the
+              same computer, such as Claude or Codex, can use if you turn it on.
+              Vaulted Money does not send anything to that agent. The agent app
+              reads what you ask it to read, and then sends it to its own AI
+              provider under that provider&apos;s terms. This is not available
+              in the iPhone, iPad or Android apps.
+            </p>
+          </div>
         </div>
       </section>
 

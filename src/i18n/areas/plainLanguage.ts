@@ -67,7 +67,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Pair money moved between your own accounts",
         cleanupDuplicates: "Find and remove entries entered twice",
         categorizeMissing:
-          "Let AI suggest categories (only payee names are sent)",
+          "Let AI suggest categories (only payee and category names are sent)",
         importBankCsv: "Add a file exported from your bank",
         exportView: "Save what you see as a CSV file",
         reconcile: "Match the app's balance to your bank's",
@@ -127,15 +127,6 @@ export const plainLanguage: AreaTranslations = {
         pdf: "A document to print or share",
         csv: "Opens in Excel, Numbers or Sheets",
       },
-    },
-    aiConsent: {
-      title: "Send payee names to {{provider}}?",
-      what: 'To suggest categories, Vaulted Money sends {{provider}} the payee names you are categorising, such as "Starbucks", and the names of your categories.',
-      notSent: "Amounts, dates, accounts and notes are never sent.",
-      policy:
-        "{{provider}} handles them under its own privacy policy. You'll only be asked once for this provider.",
-      decline: "Not now",
-      allow: "Send payee names",
     },
     aiHub: {
       dialog: {
@@ -207,7 +198,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Empareja dinero movido entre tus cuentas",
         cleanupDuplicates: "Busca y quita entradas repetidas",
         categorizeMissing:
-          "La IA sugiere categorías (solo se envían nombres de beneficiarios)",
+          "La IA sugiere categorías (solo se envían nombres de beneficiarios y de categorías)",
         importBankCsv: "Añade un archivo exportado de tu banco",
         exportView: "Guarda lo que ves como archivo CSV",
         reconcile: "Iguala el saldo de la app al de tu banco",
@@ -267,15 +258,6 @@ export const plainLanguage: AreaTranslations = {
         pdf: "Un documento para imprimir o compartir",
         csv: "Se abre en Excel, Numbers o Sheets",
       },
-    },
-    aiConsent: {
-      title: "¿Enviar nombres de beneficiarios a {{provider}}?",
-      what: 'Para sugerir categorías, Vaulted Money envía a {{provider}} los nombres de los beneficiarios que estás categorizando, como "Starbucks", y los nombres de tus categorías.',
-      notSent: "Nunca se envían importes, fechas, cuentas ni notas.",
-      policy:
-        "{{provider}} los trata según su propia política de privacidad. Solo se te preguntará una vez por este proveedor.",
-      decline: "Ahora no",
-      allow: "Enviar nombres",
     },
     aiHub: {
       dialog: {
@@ -345,7 +327,7 @@ export const plainLanguage: AreaTranslations = {
       descriptions: {
         detectTransfers: "配对你自己账户之间的转账",
         cleanupDuplicates: "查找并删除重复录入的条目",
-        categorizeMissing: "让 AI 建议类别（只发送收款方名称）",
+        categorizeMissing: "让 AI 建议类别（只发送收款方和类别名称）",
         importBankCsv: "添加从银行导出的文件",
         exportView: "将当前视图保存为 CSV 文件",
         reconcile: "让应用余额与银行余额一致",
@@ -405,15 +387,6 @@ export const plainLanguage: AreaTranslations = {
         pdf: "可打印或分享的文档",
         csv: "可在 Excel、Numbers 或 Sheets 中打开",
       },
-    },
-    aiConsent: {
-      title: "要将收款方名称发送给 {{provider}} 吗？",
-      what: "为了建议类别，Vaulted Money 会把你正在分类的收款方名称（例如“Starbucks”）以及你的类别名称发送给 {{provider}}。",
-      notSent: "金额、日期、账户和备注绝不会发送。",
-      policy:
-        "{{provider}} 将按照其自身的隐私政策处理这些信息。对于此提供商，你只会被询问一次。",
-      decline: "暂不",
-      allow: "发送收款方名称",
     },
     aiHub: {
       dialog: {
@@ -484,7 +457,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Koppel geld tussen je eigen rekeningen",
         cleanupDuplicates: "Vind en verwijder dubbel ingevoerde regels",
         categorizeMissing:
-          "Laat AI categorieën voorstellen (alleen namen van begunstigden)",
+          "Laat AI categorieën voorstellen (alleen namen van begunstigden en categorieën)",
         importBankCsv: "Voeg een bestand van je bank toe",
         exportView: "Bewaar wat je ziet als CSV-bestand",
         reconcile: "Laat het saldo gelijk zijn aan dat van je bank",
@@ -544,16 +517,6 @@ export const plainLanguage: AreaTranslations = {
         pdf: "Een document om te printen of te delen",
         csv: "Opent in Excel, Numbers of Sheets",
       },
-    },
-    aiConsent: {
-      title: "Namen van begunstigden naar {{provider}} sturen?",
-      what: 'Om categorieën voor te stellen stuurt Vaulted Money {{provider}} de namen van de begunstigden die je categoriseert, zoals "Starbucks", en de namen van je categorieën.',
-      notSent:
-        "Bedragen, datums, rekeningen en notities worden nooit verstuurd.",
-      policy:
-        "{{provider}} verwerkt ze volgens zijn eigen privacybeleid. Je krijgt deze vraag maar één keer voor deze aanbieder.",
-      decline: "Niet nu",
-      allow: "Namen versturen",
     },
     aiHub: {
       dialog: {
@@ -623,7 +586,8 @@ export const plainLanguage: AreaTranslations = {
       descriptions: {
         detectTransfers: "உங்கள் கணக்குகளுக்கு இடையிலான பணத்தை இணைக்கவும்",
         cleanupDuplicates: "இருமுறை பதிந்தவற்றைக் கண்டு நீக்கவும்",
-        categorizeMissing: "AI வகைகளைப் பரிந்துரைக்கும் (பெறுநர் பெயர்கள் மட்டும்)",
+        categorizeMissing:
+          "AI வகைகளைப் பரிந்துரைக்கும் (பெறுநர் மற்றும் வகை பெயர்கள் மட்டும்)",
         importBankCsv: "உங்கள் வங்கியிலிருந்து எடுத்த கோப்பைச் சேர்க்கவும்",
         exportView: "காண்பதை CSV கோப்பாகச் சேமிக்கவும்",
         reconcile: "பயன்பாட்டு இருப்பை வங்கியுடன் பொருத்தவும்",
@@ -683,15 +647,6 @@ export const plainLanguage: AreaTranslations = {
         pdf: "அச்சிட அல்லது பகிர ஒரு ஆவணம்",
         csv: "Excel, Numbers அல்லது Sheets-இல் திறக்கும்",
       },
-    },
-    aiConsent: {
-      title: "பெறுநர் பெயர்களை {{provider}}-க்கு அனுப்பவா?",
-      what: 'வகைகளைப் பரிந்துரைக்க, நீங்கள் வகைப்படுத்தும் பெறுநர் பெயர்களையும் (எ.கா. "Starbucks") உங்கள் வகைப் பெயர்களையும் Vaulted Money {{provider}}-க்கு அனுப்பும்.',
-      notSent: "தொகைகள், தேதிகள், கணக்குகள், குறிப்புகள் ஒருபோதும் அனுப்பப்படாது.",
-      policy:
-        "{{provider}} அவற்றைத் தன் சொந்தத் தனியுரிமைக் கொள்கையின்படி கையாளும். இந்த வழங்குநருக்கு ஒருமுறை மட்டுமே கேட்கப்படும்.",
-      decline: "இப்போது வேண்டாம்",
-      allow: "பெயர்களை அனுப்பு",
     },
     aiHub: {
       dialog: {

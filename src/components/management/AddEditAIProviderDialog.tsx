@@ -55,6 +55,8 @@ import {
 } from "@/utils/localModels";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { AiSharingNotice } from "@/components/ai/AiSharingNotice";
+import { requestAiConsent, type ConsentProvider } from "@/utils/aiConsent";
 
 const buildFormSchema = (t: TFunction) =>
   z.object({
@@ -83,6 +85,16 @@ const buildFormSchema = (t: TFunction) =>
   });
 
 type FormSchema = ReturnType<typeof buildFormSchema>;
+
+/** Used as the receiver's name when the form's name field is still empty. */
+const PROVIDER_LABELS: Record<AIProvider["type"], string> = {
+  OPENAI: "OpenAI",
+  GEMINI: "Google Gemini",
+  ANTHROPIC: "Anthropic",
+  MISTRAL: "Mistral",
+  PERPLEXITY: "Perplexity",
+  CUSTOM: "",
+};
 
 const PROVIDER_DOCS: Record<string, { url: string; endpoint: string }> = {
   OPENAI: {
@@ -212,6 +224,8 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
   const handleLoadModels = async () => {
     const values = form.getValues();
     if (!hasUsableKey(values)) return;
+    // The key goes to the provider, so ask before the request is made.
+    if (!(await askBeforeSending(values))) return;
     setIsLoadingModels(true);
     try {
       const found = await fetchProviderModels(values, apiKey);
@@ -248,6 +262,8 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
   const handleTestConnection = async () => {
     const values = form.getValues();
     if (!hasUsableKey(values)) return;
+    // The key and a test message go to the provider, so ask first.
+    if (!(await askBeforeSending(values))) return;
 
     setIsTesting(true);
     try {
@@ -408,6 +424,41 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
 
   const watchedType = form.watch("type");
   const watchedModel = form.watch("model");
+  const watchedName = form.watch("name");
+  const watchedBaseUrl = form.watch("baseUrl");
+
+  const providerLabel = (type: AIProvider["type"]) =>
+    PROVIDER_LABELS[type] ||
+    t("aiProviders.dialog.customOption", {
+      defaultValue: "Custom (OpenAI Compatible)",
+    });
+
+  // Who would receive data: what is typed in the form right now, so the person
+  // is asked about the address they are about to use, saved or not.
+  const consentProvider: ConsentProvider = {
+    id: provider?.id ?? "new",
+    name: watchedName?.trim() || providerLabel(watchedType),
+    baseUrl: watchedBaseUrl ?? "",
+    type: watchedType,
+  };
+
+  /** Asks first; resolves false (and sends nothing) when the person declines. */
+  const askBeforeSending = async (values: z.infer<FormSchema>) => {
+    const allowed = await requestAiConsent({
+      id: provider?.id ?? "new",
+      name: values.name.trim() || providerLabel(values.type),
+      baseUrl: values.baseUrl,
+      type: values.type,
+    });
+    if (!allowed) {
+      showError(
+        t("aiPermission.declined", {
+          defaultValue: "Nothing was sent. Allow sending to try this.",
+        }),
+      );
+    }
+    return allowed;
+  };
   // Where no local model can exist, a custom provider is a hosted service
   // and is worded like one.
   const keyNeeded = providerNeedsApiKey({ type: watchedType }) || !localOk;
@@ -749,6 +800,10 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                     })}
                   </p>
                 )}
+              </section>
+
+              <section className="space-y-4 border-t pt-5">
+                <AiSharingNotice provider={consentProvider} />
               </section>
 
               <section className="space-y-4 border-t pt-5">

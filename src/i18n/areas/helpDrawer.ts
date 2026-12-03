@@ -87,7 +87,7 @@ export const helpDrawer: AreaTranslations = {
         ai: {
           title: "Optional AI",
           summary:
-            "AI can suggest categories using a service you choose and your own key. Only payee names are sent. Your key stays on this device and is never in backups.",
+            "AI can suggest categories using a service you choose and your own key. Only payee and category names are sent. Your key stays on this device and is never in backups.",
         },
         backups: {
           title: "Backups",
@@ -278,7 +278,7 @@ export const helpDrawer: AreaTranslations = {
         ai: {
           title: "IA opcional",
           summary:
-            "La IA puede sugerir categorías con un servicio que elijas y tu propia clave. Solo se envían nombres de beneficiarios. Tu clave se queda en este dispositivo y nunca va en las copias.",
+            "La IA puede sugerir categorías con un servicio que elijas y tu propia clave. Solo se envían nombres de beneficiarios y de categorías. Tu clave se queda en este dispositivo y nunca va en las copias.",
         },
         backups: {
           title: "Copias de seguridad",
@@ -468,7 +468,7 @@ export const helpDrawer: AreaTranslations = {
         ai: {
           title: "可选 AI",
           summary:
-            "AI 可以使用你选择的服务和你自己的密钥来建议类别。只发送收款方名称。你的密钥只保存在本设备，不会进入备份。",
+            "AI 可以使用你选择的服务和你自己的密钥来建议类别。只发送收款方和类别名称。你的密钥只保存在本设备，不会进入备份。",
         },
         backups: {
           title: "备份",
@@ -659,7 +659,7 @@ export const helpDrawer: AreaTranslations = {
         ai: {
           title: "Optionele AI",
           summary:
-            "AI kan categorieën voorstellen met een dienst die jij kiest en je eigen sleutel. Alleen namen van begunstigden worden verstuurd. Je sleutel blijft op dit apparaat en zit nooit in back-ups.",
+            "AI kan categorieën voorstellen met een dienst die jij kiest en je eigen sleutel. Alleen namen van begunstigden en categorieën worden verstuurd. Je sleutel blijft op dit apparaat en zit nooit in back-ups.",
         },
         backups: {
           title: "Back-ups",
@@ -850,7 +850,7 @@ export const helpDrawer: AreaTranslations = {
         ai: {
           title: "விருப்ப AI",
           summary:
-            "நீங்கள் தேர்ந்தெடுக்கும் சேவையும் உங்கள் விசையும் கொண்டு AI வகைகளைப் பரிந்துரைக்கும். பெறுநர் பெயர்கள் மட்டுமே அனுப்பப்படும். விசை இந்தச் சாதனத்திலேயே இருக்கும்; காப்புப்பிரதியில் சேராது.",
+            "நீங்கள் தேர்ந்தெடுக்கும் சேவையும் உங்கள் விசையும் கொண்டு AI வகைகளைப் பரிந்துரைக்கும். பெறுநர் மற்றும் வகை பெயர்கள் மட்டுமே அனுப்பப்படும். விசை இந்தச் சாதனத்திலேயே இருக்கும்; காப்புப்பிரதியில் சேராது.",
         },
         backups: {
           title: "காப்புப்பிரதிகள்",

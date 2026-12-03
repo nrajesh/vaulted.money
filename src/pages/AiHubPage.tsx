@@ -16,6 +16,7 @@ import {
   Unlink,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { FeatureHint } from "@/components/help/FeatureHint";
 import AIProviderManagement from "@/components/management/AIProviderManagement";
 import ApiAccessCard from "@/components/settings/ApiAccessCard";
@@ -423,7 +424,8 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               [
                 <Store className={FACT_ICON} aria-hidden />,
                 t("aiHub.facts.vendorNamesOnly", {
-                  defaultValue: "Sends payee names only, never amounts",
+                  defaultValue:
+                    "Sends payee and category names only, never amounts",
                 }),
               ],
               [
@@ -435,7 +437,28 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
             ],
             // The list brings its own full-height page frame; here it is one
             // part of a longer page.
-            <div className="[&_.page-container]:min-h-0">
+            <div className="space-y-4 [&_.page-container]:min-h-0">
+              <div className="space-y-1 rounded-lg border bg-muted/30 px-4 py-3 text-sm">
+                <h3 className="font-semibold">
+                  {t("aiPermission.hubTitle", {
+                    defaultValue: "What is shared, and with whom",
+                  })}
+                </h3>
+                <p className="text-muted-foreground">
+                  {t("aiPermission.hubBody", {
+                    defaultValue:
+                      "With AI on, a provider receives data only after you allow it, and only what is listed here. Each provider below shows its status and lets you withdraw permission.",
+                  })}
+                </p>
+                <Link
+                  to="/privacy"
+                  className="inline-block underline underline-offset-4 hover:text-foreground"
+                >
+                  {t("aiPermission.hubPolicy", {
+                    defaultValue: "Read the privacy policy",
+                  })}
+                </Link>
+              </div>
               <AIProviderManagement
                 onProvidersChange={setProviders}
                 hideHeading

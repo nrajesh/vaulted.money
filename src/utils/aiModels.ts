@@ -1,4 +1,5 @@
 import type { AIProvider } from "@/types/dataProvider";
+import { AiConsentDeclinedError, hasAiConsent } from "@/utils/aiConsent";
 
 /**
  * Whether a provider refuses requests without an API key. Hosted providers
@@ -61,6 +62,10 @@ export const fetchProviderModels = async (
       headers = bearerHeader(apiKey);
   }
 
+  // This sends the API key, so it refuses an address nobody has allowed.
+  if (!hasAiConsent({ id: "", name: "", baseUrl: provider.baseUrl })) {
+    throw new AiConsentDeclinedError();
+  }
   const response = await fetchFn(url, { headers });
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`.trim());

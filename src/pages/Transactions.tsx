@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { requestAiConsent } from "@/utils/aiConsent";
+import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
 import { useLocation, useNavigate } from "react-router-dom";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import { findTransferPairs } from "@/utils/transactionMaintenance";
@@ -631,7 +631,7 @@ const Transactions = () => {
           title: "Auto-Categorizing",
           description: t("aiConsent.sendingSummary", {
             count: unknownVendors.length,
-            provider: config.provider.name,
+            provider: consentDestination(config.provider),
             defaultValue:
               "Sending {{count}} payee names to {{provider}}. Amounts, dates and notes stay on this device.",
           }),

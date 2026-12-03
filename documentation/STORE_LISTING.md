@@ -113,7 +113,7 @@ budget,expense tracker,personal finance,spending,ledger,bills,savings,cash flow,
 
 ### App Privacy
 
-Choose **"No, we do not collect data from this app."** Everything stays on the device. Payee names sent to an AI provider go directly from the device to a provider the user picks, with the user's own key, after the user agrees; the developer never receives them.
+Choose **"No, we do not collect data from this app."** Everything stays on the device. Payee names sent to an AI provider go directly from the device to a provider the user picks, with the user's own key, after the user agrees; the developer never receives them. After the 2.0.0 (5) rejection under 5.1.2(i), re-check this answer: Apple may count payee and category names sent to a third-party AI as collected data. If so, declare Financial Info → Other Financial Info, not linked to the user, not used for tracking, purpose App Functionality. See `documentation/APP_REVIEW_AI_CONSENT.md`.
 
 ### Age rating
 
@@ -159,35 +159,37 @@ Apple lets you publish these only after a version is live: open App Accessibilit
 
 ```
 1. SCREEN RECORDING
-Attached: recorded on a physical iPhone running the latest iOS with build 2.0.0 (5), with spoken commentary, starting from launching the app. It shows generating demo data, the dashboard, plain-English search, adding a transaction, budgets, the calendar, exporting a CSV file to the Files app, and the optional AI setup. The app has no account registration, login or account deletion, no user-generated content shared with others, and no in-app purchases: it is a one-time paid download, so every feature is available from the first launch.
+Attached: recorded on a physical iPhone, with spoken commentary, from launch. It shows demo data, the dashboard, plain-English search, adding a transaction, budgets, the calendar, a CSV export, and the AI permission screen (see 7). There is no account, login, user-generated content or in-app purchase: it is a one-time paid download.
 
 2. PURPOSE AND AUDIENCE
-Vaulted Money is a private personal money manager for adults who want to track their spending, accounts and budgets without handing their financial data to a company. Most budgeting apps need an account and store bank data on a server; Vaulted Money keeps everything on the device. It covers transactions, accounts, budgets, recurring payments, a cash-flow calendar, reports and plain-English search (for example "groceries in checking last month over 25").
+Vaulted Money is a private personal money manager for adults. It keeps transactions, accounts, budgets, recurring payments, a cash-flow calendar and reports on the device, with no account and no server.
 
 3. HOW TO ACCESS THE MAIN FEATURES
-No login or sample files are needed.
-- Open the app and choose "Generate demo data" on the first screen. This creates a sample ledger with a year of transactions; open it.
-- Overview: the dashboard.
+No login or files are needed. Open the app, choose "Generate demo data", then open the ledger.
 - Transactions: tap the search box, type "groceries in checking last month over 25", tap "Apply all", then "Done".
-- Budgets: tap a budget to see the transactions behind it.
-- Calendar: tap a day to see money in, money out and scheduled payments.
-- Accounts and Reports: from the menu.
-- Backup: Menu > Backup to export or restore a file.
-- AI (optional, off by default): Menu > AI & agents > "Turn on AI" > "Add AI Provider" with your own API key. Before anything is sent, the app asks for permission and lists what is sent (payee and category names only).
-People can also add transactions by hand or import a CSV file exported from their bank.
+- Budgets, Calendar, Accounts, Reports, Backup: from the tabs and the menu.
 
 4. EXTERNAL SERVICES
-None are needed for the core features, which work fully offline. Optional, used only when the person chooses:
-- An AI provider the person picks and pays for with their own API key (OpenAI, Anthropic, Google Gemini, Mistral or Perplexity), to suggest categories for payees. Only payee and category names are sent, after the person agrees.
-- Frankfurter (api.frankfurter.dev), a free public exchange-rate service: the currency list and rates, when the person opens Currencies or refreshes rates. No personal data is sent.
-- The person's own cloud folder (for example iCloud Drive through Files) for optional sync between their own devices. The file is encrypted on the device first.
-There is no developer server, authentication service, analytics, advertising or payment processor.
+None are needed; the core features work offline. Optional, only when the person chooses:
+- An AI provider the person picks, with their own API key (OpenAI, Anthropic, Google Gemini, Mistral, Perplexity or a custom address), to suggest categories. See 7.
+- Frankfurter (api.frankfurter.dev): exchange rates. No personal data is sent.
+- The person's own cloud folder for sync, encrypted on the device first.
+There is no developer server, analytics, advertising or payment processor.
 
 5. REGIONAL DIFFERENCES
-The app works the same in every region where it is offered. The interface is available in English, Spanish, Chinese, Dutch and Tamil and follows the device language. Plain-English search understands English phrases in all regions. The app is not offered in China mainland.
+None. Available in English, Spanish, Chinese, Dutch and Tamil. Not offered in China mainland.
 
 6. REGULATED INDUSTRY
-Vaulted Money is a personal record-keeping tool. It does not connect to banks, move or hold money, process payments, or give financial or investment advice, so no financial licence applies. It contains no protected third-party material. Developer: Imaginest (sole trader, Netherlands, Chamber of Commerce no. 42086797).
+A personal record-keeping tool. It does not connect to banks, hold or move money, or give advice, so no financial licence applies. Developer: Imaginest (sole trader, Netherlands, Chamber of Commerce no. 42086797).
+
+7. AI DATA SHARING (Guidelines 5.1.1(i), 5.1.2(i))
+AI is optional and off by default. Nothing is sent to any AI service until the person has added a provider and tapped "Allow sending" on a permission screen. That screen names the provider and its address, lists what would be sent (payee names, category and sub-category names; the API key and a short test message) and says amounts, dates, accounts and notes are never sent.
+To see it, no API key is needed:
+a) Generate demo data and open the ledger.
+b) More > "AI & agents" > "Turn on AI" > "Add AI Provider".
+c) The form shows "Data sharing: Not allowed yet" for OpenAI (api.openai.com). Tap "Review and allow sending" to see the permission screen. "Don't allow" sends nothing.
+d) Or type any text as the API key and tap "Test Connection": the screen appears before any request.
+Permission can be withdrawn on each provider card ("Withdraw permission"), by removing the provider, or by turning AI off. The privacy policy (https://vaulted.money/privacy, "Third-party AI services") lists the data, the receivers and their policies.
 ```
 
 ### What's New

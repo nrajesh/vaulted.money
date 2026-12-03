@@ -161,7 +161,7 @@ describe("Categorize Missing", () => {
     vi.stubGlobal("fetch", fetchMock);
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
+      await screen.findByRole("button", { name: "Allow sending" }),
     );
     await waitFor(() =>
       expect(mocks.updateTransaction).toHaveBeenCalledWith(
@@ -187,7 +187,7 @@ describe("Categorize Missing", () => {
   it("records a declined consent as cancelled", async () => {
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Not now" }),
+      await screen.findByRole("button", { name: "Don't allow" }),
     );
     await waitFor(() =>
       expect(mocks.saveChangeRun).toHaveBeenCalledWith(
@@ -204,7 +204,7 @@ describe("Categorize Missing", () => {
     vi.stubGlobal("fetch", aiReplies(content));
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
+      await screen.findByRole("button", { name: "Allow sending" }),
     );
     await waitFor(() => expect(toastTitles().length).toBeGreaterThan(0));
     if (_label === "an empty answer") {
@@ -229,7 +229,7 @@ describe("Categorize Missing", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
+      await screen.findByRole("button", { name: "Allow sending" }),
     );
     await waitFor(() =>
       expect(mocks.updateTransaction).toHaveBeenCalledWith(
@@ -272,7 +272,7 @@ describe("Categorize Missing", () => {
       screen.getByRole("button", { name: "Link 1 selected" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
+      await screen.findByRole("button", { name: "Allow sending" }),
     );
     await waitFor(() => expect(mocks.updateTransaction).toHaveBeenCalled());
     expect(mocks.link).toHaveBeenCalledTimes(1);
@@ -290,7 +290,7 @@ describe("Categorize Missing", () => {
       await screen.findByRole("button", { name: "Continue without linking" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
+      await screen.findByRole("button", { name: "Allow sending" }),
     );
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(mocks.link).not.toHaveBeenCalled();

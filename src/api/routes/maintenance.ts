@@ -195,14 +195,14 @@ async function categorizeMissing(ctx: RouteContext) {
       );
     }
     // The same per-address permission the app asks for before anything is
-    // sent. It is remembered per provider id and address, so a provider whose
-    // address changed (for example through a restored or synced file) needs a
-    // fresh "yes" in the app before vendor names can go to the new address.
+    // sent. It belongs to the address, so a provider whose address changed
+    // (for example through a restored or synced file) needs a fresh "yes" in
+    // the app before vendor names can go to the new address.
     if (!hasAiConsent(provider)) {
       throw new ApiError(
         409,
         "ai_permission_needed",
-        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize Missing with AI once and choose to send, then try again.`,
+        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, open AI & agents, choose "Review and allow sending" under that provider and allow it (or run Transactions → Categorize Missing with AI once), then try again. You can withdraw the permission in the same place.`,
       );
     }
     providerName = provider.name;

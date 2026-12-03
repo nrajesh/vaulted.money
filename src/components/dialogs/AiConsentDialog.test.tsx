@@ -9,6 +9,7 @@ import {
   ensureAiConsent,
   hasAiConsent,
   requestAiConsent,
+  revokeAiConsent,
 } from "@/utils/aiConsent";
 import { isPrivateNetworkUrl } from "@/utils/localModels";
 
@@ -24,22 +25,39 @@ describe("AI permission prompt", () => {
     clearAiConsent();
   });
 
-  it("asks once per provider and remembers a yes", async () => {
+  it("names what is sent and who receives it, then remembers a yes", async () => {
     render(<AiConsentDialog />);
     let answer: Promise<boolean> = Promise.resolve(false);
     act(() => {
-      answer = requestAiConsent(gemini);
+      answer = requestAiConsent(gemini, 3);
     });
     expect(
       await screen.findByRole("alertdialog", {
-        name: "Send payee names to Google Gemini (g.example)?",
+        name: "Allow Vaulted Money to send data to Google Gemini (g.example)?",
       }),
     ).toBeInTheDocument();
+    // Who, what, how much, what never, and how to take it back.
     expect(
-      screen.getByText("Amounts, dates, accounts and notes are never sent."),
+      screen.getByText(/Google Gemini \(g\.example\) is an outside AI service/),
+    ).toBeVisible();
+    expect(screen.getByText(/Payee names, such as "Starbucks"/)).toBeVisible();
+    expect(
+      screen.getByText(/names of your categories and sub-categories/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Your API key and a short test message/),
+    ).toBeVisible();
+    expect(screen.getByText("This time: 3 payee names.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Never sent: amounts, dates, accounts, notes or any other part of your ledger.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/take your permission back any time/),
     ).toBeVisible();
     await userEvent.click(
-      screen.getByRole("button", { name: "Send payee names" }),
+      screen.getByRole("button", { name: "Allow sending" }),
     );
     await expect(answer).resolves.toBe(true);
     expect(hasAiConsent(gemini)).toBe(true);
@@ -48,7 +66,25 @@ describe("AI permission prompt", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
-  it("sends nothing on Not now and asks again next time", async () => {
+  it("warns that a custom address could be any computer", async () => {
+    render(<AiConsentDialog />);
+    act(() => {
+      void requestAiConsent({
+        id: "c",
+        name: "My server",
+        baseUrl: "https://llm.example.org/v1",
+        type: "CUSTOM",
+      });
+    });
+    expect(
+      await screen.findByText(
+        /My server \(llm\.example\.org\) is an address you entered\. Whoever runs it receives this data/,
+      ),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Don't allow" }));
+  });
+
+  it("sends nothing on Don't allow and asks again next time", async () => {
     render(<AiConsentDialog />);
     let outcome: Promise<unknown> = Promise.resolve();
     act(() => {
@@ -59,21 +95,46 @@ describe("AI permission prompt", () => {
       );
     });
     await userEvent.click(
-      await screen.findByRole("button", { name: "Not now" }),
+      await screen.findByRole("button", { name: "Don't allow" }),
     );
     expect(await outcome).toBeInstanceOf(AiConsentDeclinedError);
     expect(hasAiConsent(gemini)).toBe(false);
   });
 
-  it("asks again when the provider's address changes", () => {
+  it("belongs to the address, so a draft provider and a saved one share it", () => {
+    localStorage.setItem("vm.aiConsent", JSON.stringify(["https://g.example"]));
+    expect(hasAiConsent(gemini)).toBe(true);
+    // Another name or id at the same address is covered; another address is not.
+    expect(hasAiConsent({ ...gemini, id: "new", name: "Draft" })).toBe(true);
+    expect(hasAiConsent({ ...gemini, baseUrl: "https://other.example" })).toBe(
+      false,
+    );
+  });
+
+  it("ignores answers saved by older versions, so the fuller question is asked once more", () => {
     localStorage.setItem(
       "vm.aiConsent",
       JSON.stringify(["p1|https://g.example"]),
     );
-    expect(hasAiConsent(gemini)).toBe(true);
-    expect(hasAiConsent({ ...gemini, baseUrl: "https://other.example" })).toBe(
-      false,
-    );
+    expect(hasAiConsent(gemini)).toBe(false);
+  });
+
+  it("can be withdrawn for one address without touching another", async () => {
+    render(<AiConsentDialog />);
+    const other = { id: "o", name: "Other", baseUrl: "https://o.example/v1" };
+    for (const provider of [gemini, other]) {
+      let answer: Promise<boolean> = Promise.resolve(false);
+      act(() => {
+        answer = requestAiConsent(provider);
+      });
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Allow sending" }),
+      );
+      await answer;
+    }
+    revokeAiConsent(gemini);
+    expect(hasAiConsent(gemini)).toBe(false);
+    expect(hasAiConsent(other)).toBe(true);
   });
 
   it("recognises home-network addresses that phones can't reach", () => {

@@ -23,6 +23,8 @@ import {
 import { looksLikeEmbeddingModel, providerNeedsApiKey } from "@/utils/aiModels";
 import { cn } from "@/lib/utils";
 import { canUseLocalModels, providerLocation } from "@/utils/localModels";
+import { AiSharingNotice } from "@/components/ai/AiSharingNotice";
+import { revokeAiConsent } from "@/utils/aiConsent";
 
 const TYPE_LABELS: Record<AIProvider["type"], string> = {
   OPENAI: "OpenAI",
@@ -78,9 +80,12 @@ const AIProviderManagement = ({
 
   const deleteSelected = async () => {
     const id = selectedProvider?.id;
+    const removed = selectedProvider;
     await confirmDelete();
-    // The key is useless without its provider; do not leave it behind.
+    // The key is useless without its provider; do not leave it behind. The
+    // permission to send to its address goes too, so adding it back asks again.
     if (id) removeAiApiKeyFromStorage(id);
+    if (removed) revokeAiConsent(removed);
   };
 
   const fact = (label: string, value: React.ReactNode) => (
@@ -115,7 +120,8 @@ const AIProviderManagement = ({
               </li>
               <li>
                 {t("aiHub.providers.point2", {
-                  defaultValue: "Only payee names are sent, never amounts.",
+                  defaultValue:
+                    "Only payee and category names are sent, never amounts.",
                 })}
               </li>
             </ul>
@@ -234,6 +240,8 @@ const AIProviderManagement = ({
                       </dd>
                     </div>
                   </dl>
+
+                  <AiSharingNotice provider={item} />
 
                   {(needsKey || wrongModel) && (
                     <p className="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">

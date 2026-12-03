@@ -1485,6 +1485,26 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Imported from bank CSV – needs a category",
     );
   }
+  // A payee that has never been categorised and has no history to copy from:
+  // the only kind "Categorize Missing" has to ask an AI provider about, so
+  // someone trying the AI permission screen has a real run to start. Invented
+  // name, no real brand.
+  // Fixed amounts: drawing from the random generator here would shift every
+  // later draw and change unrelated ledgers.
+  for (const [monthsAgo, amount] of [
+    [1, -31.5],
+    [3, -47.2],
+  ]) {
+    sim.add(
+      addMonthsClamped(now, -monthsAgo, 9),
+      CARD,
+      "Quillfeather Studio",
+      "Uncategorized",
+      null,
+      amount,
+      "Imported from bank CSV – needs a category",
+    );
+  }
   // Double-posted by a flaky bank feed: the schedule already produced this
   // month's charge, and the same occurrence arrives a second time.
   sim.add(
