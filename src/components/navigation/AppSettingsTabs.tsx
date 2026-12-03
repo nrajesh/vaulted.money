@@ -5,7 +5,7 @@ import { isNavItemActive } from "./navConfig";
 import { cn } from "@/lib/utils";
 
 /**
- * The bar of app-wide settings pages (Settings, AI & agents, Language,
+ * The bar of app-wide settings pages (Settings, AI & Agents, Language,
  * Currencies, Backup). One component for both frames, so it looks and behaves
  * the same with or without a ledger open: the slim frame with no ledger, and
  * the top of each of these pages when a ledger is open. Items come from
