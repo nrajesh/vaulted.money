@@ -64,8 +64,10 @@ flowchart LR
 
 | Page | What you get |
 | --- | --- |
-| [README](../README.md) | What the app is, a quick setup, and how to connect an AI agent. |
-| [Getting Started](GETTING_STARTED.md) | A non-technical first run and first ledger. |
+| [README](../README.md) | What the app is, where to get it, and how to support it. |
+| [Install and check your download](INSTALL.md) | Which file to pick, which features work where, checksums and attestations, updates. |
+| [Where your data goes](DATA_FLOWS.md) | Every way data can leave your device, and when. |
+| [Getting Started](GETTING_STARTED.md) | What it can do, then a first run from source. |
 | [User Guide](USER_GUIDE.md) | The main workflows, screen by screen. |
 | [Why Vaulted Money Exists](WHY_VAULTED_MONEY.md) | Motivation and privacy stance. |
 | [Support](SUPPORT.md) | How to get help. |
@@ -88,7 +90,6 @@ flowchart LR
 | [Developer Guide](DEVELOPER_GUIDE.md) | Project structure, quality checks, state and data conventions, deployment. |
 | [Architecture](ARCHITECTURE.md) | Diagrams of the web, desktop and phone apps, search, the Local API and AI. |
 | [Contributing](../CONTRIBUTING.md) | How to propose a change. |
-| [Code Review](CODE_REVIEW.md) | What reviewers look for. |
 | [Code of Conduct](../CODE_OF_CONDUCT.md) | How we treat each other. |
 | [Security policy](../.github/SECURITY.md) | How to report a vulnerability. |
 
@@ -102,7 +103,6 @@ flowchart LR
 | [Translations](I18N.md) | How text is translated into the five shipped languages. |
 | [Demo Data](DEMO_DATA.md) | What "Generate demo data" creates and how to extend it. |
 | [iOS rules](IOS_RULES.md) and [Android rules](ANDROID_RULES.md) | Platform-specific constraints. |
-| [Migration Specs](MIGRATION_SPECS.md) | Notes for data migrations. |
 
 ### Behind the scenes
 
@@ -112,6 +112,20 @@ flowchart LR
 | [API demo video](../marketing/api-demo/README.md) | How the Local API video is rendered. |
 | [Launch kit](../marketing/LAUNCH_KIT.md) | Ready-to-post announcement copy and listing sites. |
 | [`specs/`](../specs) | One folder per feature: the original spec and plan, kept as a history of decisions. |
+
+### Internal (not user documentation)
+
+Working notes for the maintainer and the stores. They stay here for the record and are left out of the docs site.
+
+| Page | What it is |
+| --- | --- |
+| [Backlog](BACKLOG.md) | Deferred fixes and ideas. |
+| [Store Listing](STORE_LISTING.md) | Text and assets submitted to the app stores. |
+| [Store Readiness](STORE_READINESS.md) | Checklist before a store submission. |
+| [App Review: AI consent](APP_REVIEW_AI_CONSENT.md) | How the app meets Apple's AI data-sharing rules. |
+| [Microsoft Store](MICROSOFT_STORE.md) | Packaging and submitting the Windows app. |
+| [Migration Specs](MIGRATION_SPECS.md) | The old Supabase-to-local migration. |
+| [Code Review report](CODE_REVIEW.md) | A past review and refactoring report. |
 
 ## Which page links to which
 

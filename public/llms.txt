@@ -12,8 +12,10 @@ Vaulted Money tracks income, spending, accounts, categories and budgets across s
 
 ## Documentation
 
-- [README](https://github.com/nrajesh/vaulted.money/blob/main/README.md): what it is and quick setup
-- [Getting started](https://github.com/nrajesh/vaulted.money/blob/main/documentation/GETTING_STARTED.md): first run and first ledger
+- [README](https://github.com/nrajesh/vaulted.money/blob/main/README.md): what it is and where to get it
+- [Install and check your download](https://github.com/nrajesh/vaulted.money/blob/main/documentation/INSTALL.md): which file to pick, which features work where, checksums and attestations
+- [Where your data goes](https://github.com/nrajesh/vaulted.money/blob/main/documentation/DATA_FLOWS.md): every way data can leave the device
+- [Getting started](https://github.com/nrajesh/vaulted.money/blob/main/documentation/GETTING_STARTED.md): what it can do, and a first run from source
 - [User guide](https://github.com/nrajesh/vaulted.money/blob/main/documentation/USER_GUIDE.md): main workflows
 - [Local API](https://github.com/nrajesh/vaulted.money/blob/main/documentation/API.md): desktop REST API reference
 - [API cookbook](https://github.com/nrajesh/vaulted.money/blob/main/documentation/API_COOKBOOK.md): recipes for scripting the app
