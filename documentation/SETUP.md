@@ -240,6 +240,8 @@ Every built file also gets a GitHub build attestation, a signed record that this
 gh attestation verify <downloaded-file> -R nrajesh/vaulted.money
 ```
 
+The user-facing steps for every system are in [Check your download](INSTALL.md#check-your-download).
+
 ### Signing the macOS DMGs in CI
 
 The DMG job runs in the protected `release` environment and stops if a signing secret is missing, so an unsigned DMG is never published. electron-builder signs and notarizes each app and signs each DMG (`"dmg": { "sign": true }`); `scripts/notarize-dmg.cjs` then notarizes the DMGs and staples Apple's ticket to them, so a downloaded DMG passes Gatekeeper even offline. After the build the job checks that both apps and both DMGs are signed, notarized and stapled.
