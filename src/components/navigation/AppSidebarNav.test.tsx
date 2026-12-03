@@ -66,7 +66,7 @@ describe("AppSidebarNav", () => {
 
   it("has a single AI entry, also where agents cannot connect", () => {
     renderNav("/dashboard");
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
       "href",
       "/ai-providers",
     );

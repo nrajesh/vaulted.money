@@ -364,7 +364,7 @@ const PrivacyPolicyPage = () => {
                 Your answer stays on your device and applies to that address.
               </li>
               <li>
-                Withdraw it any time under AI &amp; agents (Withdraw permission
+                Withdraw it any time under AI &amp; Agents (Withdraw permission
                 on the provider). Removing the provider or turning AI off
                 withdraws it too.
               </li>

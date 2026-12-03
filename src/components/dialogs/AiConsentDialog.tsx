@@ -96,7 +96,7 @@ export const AiConsentDialog = () => {
                 {t("aiPermission.policy", {
                   destination,
                   defaultValue:
-                    "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & agents.",
+                    "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & Agents.",
                 })}
               </p>
             </div>

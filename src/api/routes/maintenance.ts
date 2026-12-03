@@ -202,7 +202,7 @@ async function categorizeMissing(ctx: RouteContext) {
       throw new ApiError(
         409,
         "ai_permission_needed",
-        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize Missing (or tap Test Connection under AI & agents) and choose "Allow", then try again. You can withdraw the permission under AI & agents.`,
+        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize Missing (or tap Test Connection under AI & Agents) and choose "Allow", then try again. You can withdraw the permission under AI & Agents.`,
       );
     }
     providerName = provider.name;

@@ -10,7 +10,7 @@ How Vaulted Money is put together, starting with the picture a non-developer nee
 | How one codebase becomes a web, desktop and phone app | [One app, three shells](#one-app-three-shells) |
 | What happens when I add a transaction | [Data flow](#data-flow) |
 | How search understands a sentence | [Search](#search) |
-| How scripts and AI agents talk to the app | [Local API](#local-api-desktop-only) and [AI & agents hub](#ai--agents-hub) |
+| How scripts and AI agents talk to the app | [Local API](#local-api-desktop-only) and [AI & Agents hub](#ai--agents-hub) |
 | Why it was built this way | [Architectural decisions](#architectural-decisions) |
 
 **Colour key used in every diagram**
@@ -382,11 +382,11 @@ Key points:
 
 ---
 
-## AI & agents hub
+## AI & Agents hub
 
 > **In plain words:** AI is a single switch, and it starts off. Switching it off also shuts the door that agents use.
 
-One sidebar entry, **AI & agents**, opens one page (`src/pages/AiHubPage.tsx`) with two sections: **AI inside the app** (bring-your-own-key or local-model categorization) and **Chat with your data from an AI agent** (Claude, Codex or a local model, plus the Local API controls). `/ai-providers` and `/connect-agent` both show it; the second scrolls to the agent section. The page reads the Local API status once (`useLocalApi`) and shares it with both the agent steps and the Local API card.
+One sidebar entry, **AI & Agents**, opens one page (`src/pages/AiHubPage.tsx`) with two sections: **AI inside the app** (bring-your-own-key or local-model categorization) and **Chat with your data from an AI agent** (Claude, Codex or a local model, plus the Local API controls). `/ai-providers` and `/connect-agent` both show it; the second scrolls to the agent section. The page reads the Local API status once (`useLocalApi`) and shares it with both the agent steps and the Local API card.
 
 ```mermaid
 flowchart TB

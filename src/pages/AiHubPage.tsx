@@ -363,7 +363,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
         <div>
           <div className="flex items-center gap-1">
             <h1 className="app-gradient-title app-page-title">
-              {t("nav.items.aiAssistant", { defaultValue: "AI & agents" })}
+              {t("nav.items.aiAssistant", { defaultValue: "AI & Agents" })}
             </h1>
             <FeatureHint id="connectApps" />
           </div>
@@ -438,7 +438,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
             // The list brings its own full-height page frame; here it is one
             // part of a longer page.
             <div className="space-y-4 [&_.page-container]:min-h-0">
-              <p className="text-sm text-muted-foreground">
+              <p className="px-3 text-sm text-muted-foreground sm:px-6">
                 {t("aiPermission.hubBody", {
                   defaultValue:
                     "Nothing is sent until you allow it for a provider.",

@@ -317,6 +317,11 @@ html[data-reduce-motion="true"] *::after {
 
   .app-gradient-title {
     @apply inline-block bg-clip-text text-transparent;
+    /* The gradient is painted inside the box only, so a tight line height
+       clipped the tail of g, y and p. Extra room below, taken back with a
+       negative margin so nothing moves. */
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em;
     background-image: linear-gradient(
       90deg,
       hsl(var(--brand-title-from)),

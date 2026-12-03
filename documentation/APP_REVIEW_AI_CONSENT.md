@@ -37,12 +37,12 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 - One permission screen per address, naming the receiver and the data. "Allow" or "Don't allow".
 - Asked before the connection test, the model list and every category run.
 - One status line in the provider form and on every provider card ("Allowed for …" / "Not allowed. Nothing is sent to …"). **Withdraw permission** appears once allowed. No other buttons: "Allow" is on the permission screen, which any key text and **Test Connection** will open.
-- The AI & agents page has one sentence ("Nothing is sent until you allow it for a provider.") and a privacy-policy link.
+- The AI & Agents page has one sentence ("Nothing is sent until you allow it for a provider.") and a privacy-policy link.
 - Removing a provider withdraws its permission.
 - Answers saved by older versions are ignored, so everyone sees the fuller question once.
 - The privacy policy has a "Third-party AI services" section. On-screen text is kept short on purpose.
 - Demo data has "Quillfeather Studio", an uncategorised payee with no history.
-- The Local API's `ai_permission_needed` message now points to AI & agents.
+- The Local API's `ai_permission_needed` message now points to AI & Agents.
 
 ## Draft reply to Apple (not sent)
 
@@ -61,7 +61,7 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 > **To see it (no API key needed):**
 >
 > 1. "Generate demo data", open "Home Budget".
-> 2. More, "AI & agents", "Turn on AI", "Add AI Provider".
+> 2. More, "AI & Agents", "Turn on AI", "Add AI Provider".
 > 3. In the form, type any text as the API key and tap "Test Connection". The permission screen appears before any request.
 >
 > **Privacy policy:** https://vaulted.money/privacy, "Third-party AI services". A screen recording from a physical iPhone is attached.
@@ -75,7 +75,7 @@ The new notes are in `documentation/STORE_LISTING.md`, "App Review Information" 
 ## Screen recording (about 90 seconds, physical iPhone, voice-over)
 
 1. Launch the app. Say: "No account, no sign-in." Choose **Generate demo data**, open **Home Budget**.
-2. Tap **More**, then **AI & agents**. Say: "AI is off until the person turns it on." Show **AI is off**, tap **Turn on AI**.
+2. Tap **More**, then **AI & Agents**. Say: "AI is off until the person turns it on." Show **AI is off**, tap **Turn on AI**.
 3. Read the one-line note and tap **Add AI Provider**.
 4. In the form, show the provider and its address, then the status line: "Not allowed. Nothing is sent to …".
 5. Type any text as the API key, tap **Test Connection**. Pause on the permission screen. Read the receiver and its address, the data, and "Never sent".
