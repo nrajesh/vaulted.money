@@ -249,7 +249,7 @@ The same app is free: use it in your browser at [vaulted.money](https://vaulted.
 
 ## Privacy In One Paragraph
 
-Vaulted Money stores financial data in your browser or local app storage. Nothing is sent to a Vaulted Money server because there is no Vaulted Money server. If you enable optional AI categorization, only the data needed for that action is sent to the provider you configure with your own API key. If you connect an AI agent, what the agent reads is sent to that agent's provider (see [Use with an AI agent](#use-with-an-ai-agent)). Because the app is local-first, backups are your responsibility.
+Your ledger stays in your browser or app storage, and there is no Vaulted Money server to send it to. Data leaves your device only through features you turn on: AI suggestions, exchange-rate refresh, sync to your own cloud folder, an AI agent, or an export. [Where your data goes](documentation/DATA_FLOWS.md) lists each one.
 
 ## License
 
