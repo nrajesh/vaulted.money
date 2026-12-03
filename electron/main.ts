@@ -15,7 +15,7 @@ import { pathToFileURL } from "url";
 import { externalUrlToOpen, isAppUrl } from "./navigationGuard";
 import { buildAppMenuTemplate } from "./appMenu";
 import { buildTrayMenuTemplate, trayIconPath, usesTray } from "./tray";
-import { APP_DISPLAY_NAME } from "./appName";
+import { APP_DISPLAY_NAME, chooseDataFolder } from "./appName";
 import * as path from "path";
 import * as fs from "fs";
 import * as Security from "./security";
@@ -37,6 +37,19 @@ let mainWindow: BrowserWindow | null = null;
 // Kept in a module variable so the tray icon is not garbage-collected.
 let tray: Tray | null = null;
 let isQuitting = false;
+
+// Name the app and its data folder before anything reads them (the
+// single-instance lock below already does). See appName.ts.
+app.setName(APP_DISPLAY_NAME);
+app.setPath(
+  "userData",
+  chooseDataFolder({
+    appData: app.getPath("appData"),
+    windowsStore: process.windowsStore === true,
+    exists: (folder) => fs.existsSync(folder),
+    rename: (from, to) => fs.renameSync(from, to),
+  }),
+);
 
 // One copy of the app at a time: two windows writing the same IndexedDB
 // would trip over each other. Opening the app again (from the Start menu,
