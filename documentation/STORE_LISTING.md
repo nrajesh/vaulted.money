@@ -192,7 +192,7 @@ Vaulted Money is a personal record-keeping tool. It does not connect to banks, m
 
 ### What's New
 
-Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.2" in the Google Play section below.
+Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.3" in the Google Play section below.
 
 ### Screenshots and preview video
 
@@ -299,9 +299,9 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
-### Release notes for 2.3.2 [500]
+### Release notes for 2.3.3 [500]
 
-Paste the same text into Google Play ("Release notes") and the App Store ("What's New") for the first store update after 2.0.0 (334 characters). Polar has no release-notes field: desktop buyers see the GitHub release notes.
+Paste the same text into Google Play ("Release notes") and the App Store ("What's New") for the first store update after 2.0.0 (415 characters). Polar has no release-notes field: desktop buyers see the GitHub release notes.
 
 ```
 Your money, now even safer.
@@ -311,6 +311,7 @@ Your money, now even safer.
 • Import bank CSV files; likely duplicates are flagged
 • Swipe or long press to edit, copy or delete
 • Search amounts like "over 50" or "between 10 and 20"
+• AI asks first: a short screen names who gets your data before anything is sent
 ```
 
 ### Store settings
@@ -464,9 +465,9 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 | README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                                                                                                                                   |
 | Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                                                                                                                                |
 | In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                                                                                                                            |
-| Polar files for 2.3.2                                                             | **To do:** replace the 8 installers with the 2.3.2 files from the GitHub release, and check each against `SHA256SUMS.txt` before uploading. The Windows installers from 2.0.0 to 2.3.1 crash at start, so the Windows files matter most |
+| Polar files for 2.3.3                                                             | **To do:** replace the 8 installers with the 2.3.3 files from the GitHub release, and check each against `SHA256SUMS.txt` before uploading. The Windows installers from 2.0.0 to 2.3.1 crash at start, so the Windows files matter most |
 
-GitHub releases 2.1.0 to 2.3.2 are published (1–3 December 2026). From 2.3.0 the Mac apps are notarized; from 2.3.1 the DMGs are too, and the Android APK is signed with the GitHub release key. 2.3.2 fixes the Windows app, which crashed at start in every earlier release. The App Store, Google Play and Polar still offer 2.0.0.
+GitHub releases 2.1.0 to 2.3.3 are published (1–3 December 2026). From 2.3.0 the Mac apps are notarized; from 2.3.1 the DMGs are too, and the Android APK is signed with the GitHub release key. 2.3.2 fixes the Windows app, which crashed at start in every earlier release. 2.3.3 adds the AI permission screen for App Review and renames the desktop app and its data folder to "Vaulted Money". The App Store, Google Play and Polar still offer 2.0.0.
 
 ### Desktop file names (from 2.1)
 
