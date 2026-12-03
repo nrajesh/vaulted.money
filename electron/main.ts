@@ -25,7 +25,12 @@ import {
   realClaudeCodeDeps,
   setupClaudeCodePlugin,
 } from "./claudeCode";
-import { copyServerFile, detectCodex, setupCodex } from "./codex";
+import {
+  codexServerTarget,
+  copyServerFile,
+  detectCodex,
+  setupCodex,
+} from "./codex";
 
 let mainWindow: BrowserWindow | null = null;
 // Kept in a module variable so the tray icon is not garbage-collected.
@@ -390,7 +395,11 @@ app.whenReady().then(() => {
         source: app.isPackaged
           ? path.join(process.resourcesPath, "mcp", "server.mjs")
           : path.join(app.getAppPath(), "mcp", "server.mjs"),
-        target: path.join(app.getPath("userData"), "mcp", "server.mjs"),
+        target: codexServerTarget({
+          windowsStore: process.windowsStore === true,
+          home: app.getPath("home"),
+          userData: app.getPath("userData"),
+        }),
       },
       copyServerFile,
     ),

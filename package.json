@@ -1,7 +1,7 @@
 {
   "name": "vite_react_shadcn_ts",
   "private": true,
-  "version": "2.3.1",
+  "version": "2.3.2",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -18,7 +18,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "validate": "tsc --noEmit && eslint . --max-warnings 0 && prettier --check \"src/**/*.{ts,tsx,css}\"",
-    "electron:compile": "tsc --ignoreConfig electron/main.ts electron/preload.ts --outDir dist-electron --module commonjs --target es6 --esModuleInterop --skipLibCheck && echo '{\"type\": \"commonjs\"}' > dist-electron/package.json",
+    "electron:compile": "tsc --ignoreConfig electron/main.ts electron/preload.ts --outDir dist-electron --module commonjs --target es6 --esModuleInterop --skipLibCheck && node scripts/mark-electron-commonjs.mjs",
     "electron:run": "wait-on tcp:8081 && pnpm run electron:compile && cross-env VITE_DEV_SERVER_URL=http://localhost:8081 electron .",
     "electron": "node scripts/electron-dev-runner.mjs",
     "electron:build": "pnpm run build:app && pnpm run electron:compile && electron-builder --publish never",
@@ -36,7 +36,8 @@
     "showreel:finals": "node marketing/showreel/finals.mjs",
     "marketing:preview": "node marketing/app-preview/record.mjs && node marketing/app-preview/compose.mjs",
     "electron:build:win": "pnpm run build:app && pnpm run electron:compile && electron-builder --win --publish never",
-    "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never"
+    "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never",
+    "electron:build:store": "pnpm run build:app && pnpm run electron:compile && electron-builder --win appx --x64 --arm64 --publish never"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.3",
@@ -182,6 +183,22 @@
         }
       ],
       "icon": "assets/brand/mac-icon.png"
+    },
+    "appx": {
+      "identityName": "Imaginest.VaultedMoney",
+      "publisher": "CN=0CBBB59C-D7E2-4DB3-A52F-96BEF0A09D81",
+      "publisherDisplayName": "Imaginest",
+      "applicationId": "VaultedMoney",
+      "displayName": "Vaulted Money",
+      "backgroundColor": "#17325B",
+      "languages": [
+        "en-US",
+        "es-ES",
+        "nl-NL",
+        "zh-CN",
+        "ta-IN"
+      ],
+      "artifactName": "Vaulted-Money-${version}-store-${arch}.${ext}"
     },
     "linux": {
       "artifactName": "Vaulted-Money-${version}-${arch}.${ext}",

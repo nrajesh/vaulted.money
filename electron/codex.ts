@@ -119,6 +119,25 @@ export const setupCodex = async (
 };
 
 /** Copies the bundled server to its stable place. Returns false on any error. */
+/**
+ * Where to keep the copy of the MCP server that Codex runs.
+ *
+ * Normally the app's data folder. A Microsoft Store (MSIX) install is the
+ * exception: Windows moves new files the app creates under AppData into a
+ * private package folder, so Codex, which runs outside the package, would
+ * never find the copy. The home folder is not redirected, so the Store app
+ * keeps the copy there instead (checked on Windows: a file written from inside
+ * the package under %USERPROFILE% lands there for real).
+ */
+export const codexServerTarget = (options: {
+  windowsStore: boolean;
+  home: string;
+  userData: string;
+}): string =>
+  options.windowsStore
+    ? path.join(options.home, ".vaulted-money", "mcp", "server.mjs")
+    : path.join(options.userData, "mcp", "server.mjs");
+
 export const copyServerFile = (paths: CodexServerPaths): boolean => {
   try {
     fs.mkdirSync(path.dirname(paths.target), { recursive: true });

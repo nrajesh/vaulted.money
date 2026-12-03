@@ -742,12 +742,32 @@ const DEFAULT_BASE_URL = "http://127.0.0.1:47821/api/v1";
 // Electron's userData folder: the app can use either name (product name or package name), so both are tried.
 const APP_FOLDER_NAMES = ["Vaulted Money", "vite_react_shadcn_ts"];
 
-/** Where the desktop app keeps api-config.json (token, port, enabled), most likely first. */
+/**
+ * The Microsoft Store version's package family name (Partner Center product
+ * identity; scripts/check-store-package.ps1 fails the release if it changes).
+ */
+const STORE_PACKAGE_FAMILY = "Imaginest.VaultedMoney_nkgx02g7emyvc";
+
+/**
+ * Where the desktop app keeps api-config.json (token, port, enabled), most likely first.
+ *
+ * On Windows the Microsoft Store version writes to the normal AppData folder
+ * when that folder already exists (left by the .exe version), and otherwise to
+ * a private copy inside its package folder, which other programs only see at
+ * the package path. So the normal folder comes first, then the package one.
+ */
 export function appConfigCandidates(env = process.env, platform = process.platform, home = homedir()) {
   const root = platform === "darwin" ? join(home, "Library", "Application Support")
     : platform === "win32" ? (env.APPDATA || join(home, "AppData", "Roaming"))
     : (env.XDG_CONFIG_HOME || join(home, ".config"));
-  return APP_FOLDER_NAMES.map((name) => join(root, name, "api-config.json"));
+  const candidates = APP_FOLDER_NAMES.map((name) => join(root, name, "api-config.json"));
+  if (platform === "win32") {
+    const local = env.LOCALAPPDATA || join(home, "AppData", "Local");
+    for (const name of APP_FOLDER_NAMES) {
+      candidates.push(join(local, "Packages", STORE_PACKAGE_FAMILY, "LocalCache", "Roaming", name, "api-config.json"));
+    }
+  }
+  return candidates;
 }
 
 /**
