@@ -13,7 +13,7 @@ import type { AIProvider } from "@/types/dataProvider";
  * It covers everything the app can send there: the API key and a short test
  * message (connection test, model list) and payee, category and sub-category
  * names (category suggestions). Remembered per device in localStorage
- * (guarded; if storage is blocked the question is simply asked again).
+ * (guarded; if storage is blocked the answer holds for this session only).
  * Answers saved by older versions used a different key format, so they are
  * ignored and the question is asked once more with the fuller wording.
  */
@@ -67,11 +67,20 @@ const readGranted = (): string[] => {
   }
 };
 
+/**
+ * Answers that could not be saved (storage blocked or full). They hold for
+ * this session only, so an "Allow" the person just gave still counts for the
+ * request it was given for, and they are asked again after a restart.
+ */
+const unsavedGrants = new Set<string>();
+
 const writeGranted = (keys: string[]) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
   } catch {
-    // Not remembered; the person is asked again next time.
+    // Not remembered beyond this session.
+    unsavedGrants.clear();
+    keys.forEach((key) => unsavedGrants.add(key));
   }
   notifyChanged();
 };
@@ -91,15 +100,21 @@ export const consentDestination = (provider: ConsentProvider) => {
   return host ? `${provider.name} (${host})` : provider.name;
 };
 
-export const hasAiConsent = (provider: ConsentProvider) =>
-  readGranted().includes(consentKey(provider));
+export const hasAiConsent = (provider: ConsentProvider) => {
+  const key = consentKey(provider);
+  return readGranted().includes(key) || unsavedGrants.has(key);
+};
 
 /** Forgets every answer (used when the AI features switch is turned off). */
-export const clearAiConsent = () => writeGranted([]);
+export const clearAiConsent = () => {
+  unsavedGrants.clear();
+  writeGranted([]);
+};
 
 /** Takes back the permission for this provider's address. */
 export const revokeAiConsent = (provider: ConsentProvider) => {
   const key = consentKey(provider);
+  unsavedGrants.delete(key);
   writeGranted(readGranted().filter((granted) => granted !== key));
 };
 
@@ -156,7 +171,13 @@ export const requestAiConsent = (
         if (answered) return;
         answered = true;
         if (allowed && !hasAiConsent(provider)) {
-          writeGranted([...readGranted(), consentKey(provider)]);
+          writeGranted([
+            ...new Set([
+              ...readGranted(),
+              ...unsavedGrants,
+              consentKey(provider),
+            ]),
+          ]);
         }
         pending = null;
         notify();

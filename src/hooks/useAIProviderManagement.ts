@@ -48,14 +48,17 @@ export const useAIProviderManagement = () => {
     setIsConfirmOpen(true);
   };
 
-  const confirmDelete = async () => {
-    if (!selectedProvider) return;
+  /** Resolves true only when the provider was really deleted. */
+  const confirmDelete = async (): Promise<boolean> => {
+    if (!selectedProvider) return false;
     try {
       await dataProvider.deleteAIProvider(selectedProvider.id);
       showSuccess("Provider deleted successfully");
       fetchProviders();
+      return true;
     } catch (_error) {
       showError("Failed to delete provider");
+      return false;
     } finally {
       setIsConfirmOpen(false);
     }

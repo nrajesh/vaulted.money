@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AiConsentDialog } from "./AiConsentDialog";
@@ -23,6 +23,29 @@ describe("AI permission prompt", () => {
   beforeEach(() => {
     localStorage.clear();
     clearAiConsent();
+  });
+
+  describe("when the answer cannot be saved", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it("still honours an Allow for this session, and withdraws it", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("storage blocked");
+      });
+      render(<AiConsentDialog />);
+      let answer: Promise<boolean> = Promise.resolve(false);
+      act(() => {
+        answer = requestAiConsent(gemini);
+      });
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Allow" }),
+      );
+      expect(await answer).toBe(true);
+      expect(hasAiConsent(gemini)).toBe(true);
+
+      revokeAiConsent(gemini);
+      expect(hasAiConsent(gemini)).toBe(false);
+    });
   });
 
   it("names what is sent and who receives it, then remembers a yes", async () => {

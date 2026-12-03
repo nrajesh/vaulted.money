@@ -81,9 +81,11 @@ const AIProviderManagement = ({
   const deleteSelected = async () => {
     const id = selectedProvider?.id;
     const removed = selectedProvider;
-    await confirmDelete();
-    // The key is useless without its provider; do not leave it behind. The
-    // permission to send to its address goes too, so adding it back asks again.
+    const deleted = await confirmDelete();
+    // Only after the provider is really gone: the key is useless without it, so
+    // do not leave it behind, and the permission to send to its address goes
+    // too, so adding it back asks again. A failed delete keeps both.
+    if (!deleted) return;
     if (id) removeAiApiKeyFromStorage(id);
     if (removed) revokeAiConsent(removed);
   };

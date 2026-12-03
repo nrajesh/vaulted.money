@@ -352,8 +352,8 @@ const PrivacyPolicyPage = () => {
             </h3>
             <ul className="list-disc space-y-1 pl-5">
               <li>
-                AI is off until you turn it on and add a provider with your own
-                API key.
+                AI is off until you turn it on and add a provider. Hosted
+                providers need your own API key.
               </li>
               <li>
                 Before anything is sent, a screen names the provider and its
@@ -402,10 +402,12 @@ const PrivacyPolicyPage = () => {
             </h3>
             <p>
               Once data reaches a provider, that provider&apos;s own terms apply
-              (linked above). Vaulted Money does not run these services and does
-              not control, and is not responsible for, how a provider stores,
-              uses (including to improve its products) or shares the data. Terms
-              can differ by plan, so check yours before you allow sending.
+              (linked above for the listed providers; for a custom address, ask
+              whoever runs it). Vaulted Money does not run these services and
+              does not control, and is not responsible for, how a provider
+              stores, uses (including to improve its products) or shares the
+              data. Terms can differ by plan, so check yours before you allow
+              sending.
             </p>
             <p>
               For full control, use a model on your own computer (desktop app).

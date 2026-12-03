@@ -75,6 +75,19 @@ describe("Privacy policy: third-party AI services", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not require a key for every provider, and qualifies custom addresses", () => {
+    renderPage();
+    const section = screen.getByRole("region", {
+      name: "Third-party AI services",
+    });
+    expect(
+      within(section).getByText(/Hosted providers need your own API key/),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/for a custom address, ask whoever runs it/),
+    ).toBeInTheDocument();
+  });
+
   it("says how data is protected, without promising what providers do", () => {
     renderPage();
     const section = screen.getByRole("region", {
