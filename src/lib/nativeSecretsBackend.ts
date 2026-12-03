@@ -136,6 +136,9 @@ export const createNativeSecretsBackend = (
     },
     unlock: (reason) => load(true, reason),
     lock() {
+      void plugin.lock().catch((error) => {
+        console.error("Locking the phone's secure store failed", error);
+      });
       cache.clear();
       state = "locked";
       notify();

@@ -37,6 +37,7 @@ const setup = (
     read: vi.fn(async () => ({ value: "" })),
     write: vi.fn(async () => {}),
     remove: vi.fn(async () => {}),
+    lock: vi.fn(async () => {}),
     setLockRequired: vi.fn(async ({ required }) => {
       if (options.cancelPrompts) return { ok: false, cancelled: true };
       status.lockRequired = required;

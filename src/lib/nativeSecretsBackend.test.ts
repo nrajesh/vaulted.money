@@ -29,6 +29,7 @@ const fakePlugin = (
     read: vi.fn(async ({ name }) => ({ value: stored.get(name) ?? "" })),
     write: vi.fn(async ({ name, value }) => void stored.set(name, value)),
     remove: vi.fn(async ({ name }) => void stored.delete(name)),
+    lock: vi.fn(async () => {}),
     setLockRequired: vi.fn(async ({ required }) => {
       lockOn = required;
       return { ok: true };

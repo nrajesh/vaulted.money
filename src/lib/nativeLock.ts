@@ -55,6 +55,8 @@ export interface VaultedLockPlugin {
    * code re-keys safely: write the new copy, read it back, then remove the
    * old one. Asks for authentication when turning it on.
    */
+  /** Drops the authenticated session; the next read asks again. */
+  lock(): Promise<void>;
   setLockRequired(options: {
     required: boolean;
     reason: string;

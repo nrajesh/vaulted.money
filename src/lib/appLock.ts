@@ -126,6 +126,8 @@ export class AppLockController {
       });
       status = { ...status, lockRequired: false };
       dropped = true;
+      // Reload the (now empty) store so reads are trusted again.
+      await this.deps.backend.unlock("");
     }
     this.update({
       loaded: true,
@@ -133,7 +135,7 @@ export class AppLockController {
       locked: status.lockRequired && this.deps.backend.state() !== "ready",
       hasPasscode: status.hasPasscode,
       biometry: status.biometry,
-      secretsLost: this.deps.backend.secretsWereLost(),
+      secretsLost: dropped || this.deps.backend.secretsWereLost(),
       droppedBecauseNoPasscode: dropped,
     });
   }
