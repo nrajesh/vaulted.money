@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
-import { getSecret } from "@/lib/secureSecrets";
+import {
+  localStorageBackend,
+  setSecretsBackend,
+  type SecretsBackend,
+} from "@/lib/secureSecrets";
 import {
   NameConflictError,
   type BackupConfig,
@@ -961,71 +965,159 @@ describe("DataProvider contract", () => {
       ).toBeUndefined();
     });
 
-    it("keeps the password out of the database row but hands it back on read", async () => {
-      await provider.addBackupConfig(
-        newBackupConfig({ encrypted: true, passwordHash: "secure-pw" }),
-      );
-      await provider.updateBackupConfig("backup-1", { isActive: false });
+    describe("with a secure secrets backend (phones)", () => {
+      let store: Map<string, string>;
+      let unlocked: boolean;
+      const secureBackend: SecretsBackend = {
+        secure: true,
+        available: () => unlocked,
+        get: (name) => store.get(name) ?? "",
+        set: (name, value) => void store.set(name, value),
+        remove: (name) => void store.delete(name),
+      };
 
-      expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
-        "secure-pw",
-      );
-      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
-        "secure-pw",
-      );
-      expect((await provider.getBackupConfigs())[0].passwordHash).toBe(
-        "secure-pw",
-      );
-    });
+      beforeEach(() => {
+        store = new Map();
+        unlocked = true;
+        setSecretsBackend(secureBackend);
+      });
+      afterEach(() => setSecretsBackend(localStorageBackend));
 
-    it("changes and clears the password through an update", async () => {
-      await provider.addBackupConfig(
-        newBackupConfig({ encrypted: true, passwordHash: "one" }),
-      );
+      it("keeps the password out of the database row but hands it back on read", async () => {
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "secure-pw" }),
+        );
+        await provider.updateBackupConfig("backup-1", { isActive: false });
 
-      await provider.updateBackupConfig("backup-1", { passwordHash: "two" });
-      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
-        "two",
-      );
+        expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
+          "secure-pw",
+        );
+        expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+          "secure-pw",
+        );
+        expect((await provider.getBackupConfigs())[0].passwordHash).toBe(
+          "secure-pw",
+        );
+      });
 
-      await provider.updateBackupConfig("backup-1", { passwordHash: "" });
-      expect(
-        (await provider.getBackupConfig("backup-1"))?.passwordHash,
-      ).toBeUndefined();
-    });
+      it("changes and clears the password through an update", async () => {
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "one" }),
+        );
 
-    it("moves a password an older version left in the row, and keeps it usable", async () => {
-      await db.backup_configs.add(
-        newBackupConfig({ encrypted: true, passwordHash: "legacy-pw" }),
-      );
+        await provider.updateBackupConfig("backup-1", { passwordHash: "two" });
+        expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+          "two",
+        );
 
-      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
-        "legacy-pw",
-      );
-      expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
-        "legacy-pw",
-      );
-      // A fresh provider (a new session) still finds it.
-      expect(
-        (await createProvider().getBackupConfig("backup-1"))?.passwordHash,
-      ).toBe("legacy-pw");
-    });
+        await provider.updateBackupConfig("backup-1", { passwordHash: "" });
+        expect(
+          (await provider.getBackupConfig("backup-1"))?.passwordHash,
+        ).toBeUndefined();
+      });
 
-    it("forgets the password when a schedule is deleted or a restore drops it", async () => {
-      await provider.addBackupConfig(
-        newBackupConfig({ encrypted: true, passwordHash: "gone-pw" }),
-      );
-      await provider.deleteBackupConfig("backup-1");
-      expect(getSecret("backup.password.backup-1")).toBe("");
+      it("moves a password left in the row, and removes it from the row only once stored", async () => {
+        await db.backup_configs.add(
+          newBackupConfig({ encrypted: true, passwordHash: "legacy-pw" }),
+        );
 
-      await provider.addBackupConfig(
-        newBackupConfig({ encrypted: true, passwordHash: "dropped-pw" }),
-      );
-      const file = (await provider.exportData()) as Record<string, unknown>;
-      file.backup_configs = [];
-      await provider.importData(file);
+        expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+          "legacy-pw",
+        );
+        expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
+          "legacy-pw",
+        );
+        expect(store.get("backup.password.backup-1")).toBe("legacy-pw");
+      });
 
-      expect(getSecret("backup.password.backup-1")).toBe("");
+      it("keeps the password in the row when the store cannot prove it saved it", async () => {
+        setSecretsBackend({
+          ...secureBackend,
+          writeVerified: async () => false,
+        });
+        await db.backup_configs.add(
+          newBackupConfig({ encrypted: true, passwordHash: "legacy-pw" }),
+        );
+
+        await provider.getBackupConfigs();
+
+        expect((await db.backup_configs.get("backup-1"))?.passwordHash).toBe(
+          "legacy-pw",
+        );
+      });
+
+      it("moves nothing while the store is locked, then moves it after unlock", async () => {
+        unlocked = false;
+        await db.backup_configs.add(
+          newBackupConfig({ encrypted: true, passwordHash: "legacy-pw" }),
+        );
+
+        await provider.getBackupConfigs();
+        expect((await db.backup_configs.get("backup-1"))?.passwordHash).toBe(
+          "legacy-pw",
+        );
+        expect(store.size).toBe(0);
+
+        unlocked = true;
+        await provider.getBackupConfigs();
+        expect(store.get("backup.password.backup-1")).toBe("legacy-pw");
+        expect(
+          (await db.backup_configs.get("backup-1"))?.passwordHash,
+        ).toBeUndefined();
+      });
+
+      it("refuses to change a password while the store is locked", async () => {
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "pw" }),
+        );
+        unlocked = false;
+
+        await expect(
+          provider.updateBackupConfig("backup-1", { passwordHash: "other" }),
+        ).rejects.toThrow(/locked/);
+        unlocked = true;
+        expect(store.get("backup.password.backup-1")).toBe("pw");
+      });
+
+      it("forgets the password when a schedule is deleted or a restore drops it", async () => {
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "gone-pw" }),
+        );
+        await provider.deleteBackupConfig("backup-1");
+        expect(store.has("backup.password.backup-1")).toBe(false);
+
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "dropped-pw" }),
+        );
+        const file = (await provider.exportData()) as Record<string, unknown>;
+        file.backup_configs = [];
+        await provider.importData(file);
+
+        expect(store.has("backup.password.backup-1")).toBe(false);
+      });
+
+      it("keeps every password when a restore fails midway", async () => {
+        await provider.addBackupConfig(
+          newBackupConfig({ encrypted: true, passwordHash: "kept-pw" }),
+        );
+        const file = (await provider.exportData()) as Record<string, unknown>;
+        file.backup_configs = [];
+        // Two transactions with the same id make the bulk add throw after the
+        // schedules were already replaced.
+        const duplicate = {
+          ...newTransaction(),
+          id: "same",
+          created_at: "2026-01-15T00:00:00.000Z",
+        };
+        file.transactions = [duplicate, duplicate];
+
+        await expect(provider.importData(file)).rejects.toBeDefined();
+
+        expect(store.get("backup.password.backup-1")).toBe("kept-pw");
+        expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+          "kept-pw",
+        );
+      });
     });
   });
 

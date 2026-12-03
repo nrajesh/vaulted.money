@@ -27,7 +27,12 @@ import {
   type ChangeRun,
 } from "@/types/changeHistory";
 import { db } from "@/lib/dexieDB";
-import { getSecret, secretsReady, setSecret } from "@/lib/secureSecrets";
+import {
+  secretsAreSecure,
+  secretsAvailable,
+  secretsReady,
+  setSecretVerified,
+} from "@/lib/secureSecrets";
 import { removeAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
 import {
   backupConfigsForRestore,
@@ -35,6 +40,7 @@ import {
   forgetBackupPassword,
   providersWithChangedAddress,
   storeBackupPassword,
+  withoutBackupPasswordIfSecure,
   withStoredBackupPassword,
   withoutAiKeyFields,
   withoutBackupPassword,
@@ -1437,6 +1443,10 @@ export class LocalDataProvider implements DataProvider {
         return { ...rest, user_id: finalId };
       });
 
+    // Changes to stored passwords wait until the transaction has committed:
+    // if a later step throws, the rows roll back and the passwords must
+    // not have moved.
+    let applyPasswordChanges: (() => void) | undefined;
     await db.transaction(
       "rw",
       [
@@ -1528,15 +1538,29 @@ export class LocalDataProvider implements DataProvider {
 
           if (importData.ledgers)
             await db.ledgers.bulkAdd(importData.ledgers as Ledger[]);
-          // Schedules the file does not have lose their password too.
-          existingConfigs.forEach((config) => forgetBackupPassword(config.id));
-          if (importData.backup_configs)
-            await db.backup_configs.bulkAdd(
-              backupConfigsForRestore(
+          const restoredConfigs = importData.backup_configs
+            ? backupConfigsForRestore(
                 importData.backup_configs as Partial<BackupConfig>[],
                 existingConfigs,
-              ).map((config) => storeBackupPassword(config, config.id)),
+              )
+            : [];
+          if (importData.backup_configs)
+            await db.backup_configs.bulkAdd(
+              restoredConfigs.map(
+                (config) =>
+                  withoutBackupPasswordIfSecure(config) as BackupConfig,
+              ),
             );
+          // Schedules the file does not have lose their password too.
+          applyPasswordChanges = () => {
+            const kept = new Set(restoredConfigs.map((config) => config.id));
+            existingConfigs
+              .filter((config) => !kept.has(config.id))
+              .forEach((config) => forgetBackupPassword(config.id));
+            restoredConfigs.forEach((config) =>
+              storeBackupPassword(config, config.id),
+            );
+          };
           if (importData.ai_providers)
             await db.ai_providers.bulkAdd(
               incomingProviders as unknown as AIProvider[],
@@ -1628,6 +1652,7 @@ export class LocalDataProvider implements DataProvider {
         }
       },
     );
+    applyPasswordChanges?.();
   }
 
   // AI Provider Management
@@ -1668,14 +1693,24 @@ export class LocalDataProvider implements DataProvider {
    */
   private migrateBackupPasswords?: Promise<void>;
   private ensureBackupPasswordsMoved(): Promise<void> {
+    if (!secretsAreSecure()) return Promise.resolve();
     this.migrateBackupPasswords ??= (async () => {
       await secretsReady();
+      // Locked or still loading: an empty read means "not known", so wait
+      // for a later read rather than moving anything now.
+      if (!secretsAvailable()) {
+        this.migrateBackupPasswords = undefined;
+        return;
+      }
       const rows = await db.backup_configs.toArray();
       for (const row of rows) {
         if (!row.passwordHash) continue;
-        const name = backupPasswordSecret(row.id);
-        if (!getSecret(name)) setSecret(name, row.passwordHash);
-        if (getSecret(name) === row.passwordHash) {
+        const stored = await setSecretVerified(
+          backupPasswordSecret(row.id),
+          row.passwordHash,
+        );
+        // Only a password proven to be in the real store leaves the row.
+        if (stored) {
           await db.backup_configs.update(row.id, { passwordHash: undefined });
         }
       }

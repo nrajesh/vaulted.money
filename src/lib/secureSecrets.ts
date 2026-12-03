@@ -22,6 +22,25 @@ export interface SecretsBackend {
   remove(name: string): void;
   /** Resolves once the backend can answer reads (phones load at start). */
   ready?: Promise<void>;
+  /**
+   * True for the phone's Keychain or Keystore (and later the desktop's
+   * safeStorage). Only then do secrets that used to sit in a database row
+   * (the backup password) move out of it. Web and desktop keep today's
+   * storage until their own secure backend exists.
+   */
+  secure?: boolean;
+  /**
+   * False while the store is still loading or is locked. An empty read then
+   * means "not known", not "no secret", so callers must not act on it (for
+   * example, pausing a backup because its password looks missing).
+   */
+  available?(): boolean;
+  /**
+   * Writes through to the real store, reads the value back from there and
+   * resolves true only if it matches. The synchronous `get` answers from
+   * memory on phones, so it cannot prove a migration worked; this can.
+   */
+  writeVerified?(name: string, value: string): Promise<boolean>;
 }
 
 /** Secret names. One function per kind, so a name is spelled in one place. */
@@ -106,3 +125,22 @@ export const setSecret = (name: string, value: string) => {
 };
 
 export const removeSecret = (name: string) => backend.remove(name);
+
+/** True when secrets sit in a secure store rather than app storage. */
+export const secretsAreSecure = (): boolean => backend.secure === true;
+
+/** False while the store is loading or locked; see `SecretsBackend.available`. */
+export const secretsAvailable = (): boolean => backend.available?.() ?? true;
+
+/**
+ * Stores a value and proves it is in the real store. Used by migrations,
+ * which may remove the old copy only after this returns true.
+ */
+export const setSecretVerified = async (
+  name: string,
+  value: string,
+): Promise<boolean> => {
+  if (backend.writeVerified) return backend.writeVerified(name, value);
+  backend.set(name, value);
+  return backend.get(name) === value;
+};
