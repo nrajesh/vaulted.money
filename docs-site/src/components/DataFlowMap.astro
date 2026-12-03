@@ -1,0 +1,277 @@
+---
+/**
+ * Clickable map of every way data can leave the device, shown at the top of
+ * "Where your data goes". Pick a box: its arrow lights up and the panel says
+ * what it receives and when. It replaces the page's Mermaid picture there;
+ * without JavaScript the boxes still show, and the sections below have it all.
+ */
+import { FLOWS, headingAnchor } from "../data/flows.mjs";
+---
+
+<section class="flow-map not-content" aria-labelledby="flow-map-title">
+  <h2 id="flow-map-title" class="sr-only">Map of where data can go</h2>
+  <div class="flow-grid">
+    <div class="device">
+      <span class="device-you">You</span>
+      <span class="device-box">
+        <strong>Your device</strong>
+        <span>Your ledger lives here</span>
+      </span>
+    </div>
+    <ul class="flows">
+      {
+        FLOWS.map((flow) => (
+          <li class:list={["flow", { off: flow.offByDefault, inbound: !flow.offByDefault }]} data-flow={flow.id}>
+            <span class="arrow" aria-hidden="true">
+              <span class="arrow-label">{flow.arrow}</span>
+            </span>
+            <button type="button" class="box" aria-pressed="false" aria-controls="flow-panel" data-flow={flow.id}>
+              {flow.box}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div id="flow-panel" class="panel" aria-live="polite">
+    <p class="panel-hint" data-flow-hint>Pick a box to see what it receives and when.</p>
+    {
+      FLOWS.map((flow) => (
+        <div class="detail" data-flow-detail={flow.id} hidden>
+          <p class="detail-title">{flow.box}</p>
+          <p>
+            <strong>Receives:</strong> {flow.sends}
+          </p>
+          <p>
+            <strong>When:</strong> {flow.when}
+          </p>
+          <a href={`#${headingAnchor(flow.heading)}`}>More about this</a>
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="legend">
+    <span class="legend-line off" aria-hidden="true"></span> only when you use that feature
+    <span class="legend-line on" aria-hidden="true"></span> on every visit to the website, no ledger data
+  </p>
+</section>
+
+<style>
+  .flow-map {
+    container-type: inline-size;
+    margin-block: 1.5rem 2rem;
+    --line: var(--sl-color-gray-4);
+    --line-active: var(--sl-color-accent);
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: minmax(9rem, 12rem) 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+  .device {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .device-you {
+    align-self: flex-start;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    font-size: var(--sl-text-sm);
+  }
+  .device-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem;
+    border: 2px solid var(--sl-color-accent);
+    border-radius: 0.75rem;
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+  .device-box span {
+    font-size: var(--sl-text-sm);
+  }
+  .flows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr minmax(9rem, 11rem);
+    align-items: center;
+  }
+  .arrow {
+    position: relative;
+    height: 2.75rem;
+    margin-inline: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .arrow::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    border-top: 2px dashed var(--line);
+  }
+  .flow.inbound .arrow::before {
+    border-top-style: solid;
+  }
+  .arrow::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    inset-inline-end: -1px;
+    border: 5px solid transparent;
+    border-inline-start: 8px solid var(--line);
+    border-inline-end: 0;
+  }
+  .flow.inbound .arrow::after {
+    inset-inline-end: auto;
+    inset-inline-start: -1px;
+    border-inline-start: 0;
+    border-inline-end: 8px solid var(--line);
+  }
+  .arrow-label {
+    position: relative;
+    padding: 0 0.4rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    white-space: nowrap;
+  }
+  .box {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+  .box:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .box:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  .box[aria-pressed="true"] {
+    border: 2px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+  }
+  /* A picked flow lights its arrow; the other arrows go quiet (lines only, never text). */
+  .flow-map.has-pick .flow:not(.picked) .arrow::before,
+  .flow-map.has-pick .flow:not(.picked) .arrow::after {
+    opacity: 0.35;
+  }
+  .flow.picked {
+    --line: var(--line-active);
+  }
+  .flow.picked .arrow::before {
+    border-top-width: 3px;
+  }
+  .panel {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    min-height: 7rem;
+  }
+  .panel p {
+    margin: 0 0 0.5rem;
+  }
+  .panel-hint {
+    color: var(--sl-color-gray-2);
+  }
+  .detail-title {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .legend {
+    margin-top: 0.75rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .legend-line {
+    display: inline-block;
+    width: 2rem;
+    border-top: 2px dashed var(--sl-color-gray-4);
+  }
+  .legend-line.on {
+    border-top-style: solid;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Narrow column (phones, or Larger text): a plain list of buttons, no arrows. */
+  @container (max-width: 34rem) {
+    .flow-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .flow {
+      grid-template-columns: 1fr;
+    }
+    .arrow {
+      display: none;
+    }
+    .box {
+      width: 100%;
+    }
+  }
+
+  /* This page's Mermaid picture says the same thing as the map, so the map replaces it. */
+  :global(.sl-markdown-content pre.mermaid) {
+    display: none;
+  }
+</style>
+
+<script>
+  const map = document.querySelector<HTMLElement>(".flow-map");
+  if (map) {
+    const buttons = [...map.querySelectorAll<HTMLButtonElement>("button[data-flow]")];
+    const details = [...map.querySelectorAll<HTMLElement>("[data-flow-detail]")];
+    const hint = map.querySelector<HTMLElement>("[data-flow-hint]");
+
+    const pick = (id: string | null) => {
+      map.classList.toggle("has-pick", id !== null);
+      for (const button of buttons) {
+        const on = button.dataset.flow === id;
+        button.setAttribute("aria-pressed", String(on));
+        button.closest(".flow")?.classList.toggle("picked", on);
+      }
+      for (const detail of details) detail.hidden = detail.dataset.flowDetail !== id;
+      if (hint) hint.hidden = id !== null;
+    };
+
+    for (const button of buttons) {
+      button.addEventListener("click", () =>
+        pick(button.getAttribute("aria-pressed") === "true" ? null : (button.dataset.flow ?? null)),
+      );
+    }
+  }
+</script>
