@@ -27,8 +27,14 @@ const sidebar = GROUPS.map((group) => ({
 export default defineConfig({
   site: "https://docs.vaulted.money",
   markdown: { remarkPlugins: [remarkMermaid] },
-  // The diagram library is one large chunk, loaded only on pages with a diagram.
-  vite: { build: { chunkSizeWarningLimit: 3000 } },
+  vite: {
+    // The diagram library is one large chunk, loaded only on pages with a diagram.
+    build: { chunkSizeWarningLimit: 3000 },
+    // An inline (empty) PostCSS config stops Vite searching up the folders and
+    // loading the app's postcss.config.js, whose Tailwind plugin the docs
+    // build does not install.
+    css: { postcss: {} },
+  },
   integrations: [
     starlight({
       title: "Vaulted Money docs",
