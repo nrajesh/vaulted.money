@@ -224,10 +224,24 @@ The **?** button at the top of every screen opens the help drawer.
 
 The small ⓘ buttons beside some page titles explain a feature in place. **Got it, hide this tip** hides one on this device; **Show hidden tips again** in the help drawer brings them back.
 
+## App Lock (iPhone And Android)
+
+App lock asks for Face ID, a fingerprint or your phone's passcode before the app shows anything. It is off until you turn it on.
+
+- Turn it on in **Settings → App lock**. The phone asks you to confirm.
+- Choose how long you can be away before it locks again: 2, 5, 15 or 30 minutes. The default is 2.
+- The phone's own passcode always works if Face ID or the fingerprint fails. There is no separate app PIN.
+- You need a passcode on your phone. Without one the switch is unavailable.
+- If you remove your phone's passcode later, App lock turns itself off and the phone clears your saved AI keys, sync passphrase and backup passwords. Enter them again.
+- It stops someone using your unlocked phone. It does not encrypt your books.
+- The app is also hidden in the app switcher, whether App lock is on or off.
+
 ## Privacy Model
 
 By default, Vaulted Money stores data locally in browser storage or the Electron app's local storage. There is no hosted Vaulted Money account and no central Vaulted Money server.
 
 The Local API (desktop app, off by default) listens only on your own computer.
+
+On iPhone and Android, your AI keys, sync passphrase and backup passwords are kept in the phone's secure store (Keychain or Keystore), not in the app's own storage.
 
 The main exception is optional AI categorization. If you configure and use it, relevant categorization data is sent to your selected AI provider.

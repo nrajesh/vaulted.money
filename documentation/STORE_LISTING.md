@@ -191,6 +191,10 @@ c) Type any text as the API key and tap "Test Connection". The permission screen
 Permission can be withdrawn on the provider's card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
 ```
 
+### App lock (not in 2.3.3)
+
+When App lock ships, add this to the App Review notes: "App lock (Settings, off by default) uses Face ID, a fingerprint or the device passcode through LocalAuthentication. Face ID is used only to unlock the app and the saved secrets on the device; nothing is sent anywhere. Turn it on in Settings → App lock." App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
+
 ### What's New
 
 Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.3" in the Google Play section below.

@@ -51,7 +51,7 @@ The in-app privacy policy has the full wording.
 
 ## Your own cloud folder
 
-- **What is sent:** one sync file with your books. With a sync passphrase it is encrypted, and the cloud service can't read it. Without one, it can.
+- **What is sent:** one sync file with your books. With a sync passphrase it is encrypted, and the cloud service can't read it. Without one, it can. The passphrase itself is never in the file; on iPhone and Android it is kept in the phone's Keychain or Keystore.
 - **When:** only if you turn on sync and pick a folder.
 - **Who receives it:** whichever service keeps that folder in step, such as iCloud Drive, Google Drive, Dropbox or Nextcloud. Vaulted Money only writes the file. Your cloud app moves it.
 

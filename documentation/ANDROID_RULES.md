@@ -134,6 +134,14 @@ These rules are **normative**. The AI agent that designs and implements the Andr
 
 ---
 
+### 3.6 App lock and secure secrets (this app)
+
+- Secrets go through `src/lib/secureSecrets.ts`; on Android they are encrypted with Keystore keys by the in-repo `VaultedLock` plugin (`SecretVault.java`). Never call the plugin from feature code.
+- Lock off: one AES key, no authentication. Lock on: an RSA key pair that needs authentication to decrypt, valid for 30 seconds after the person authenticates; encrypting uses the public half, so saving never prompts. A new fingerprint does not invalidate it (`setInvalidatedByBiometricEnrollment(false)`); removing the screen lock does.
+- No `CryptoObject`: Android 10 and older cannot combine one with the screen lock, and `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` is unsupported on API 28 and 29. API 30+ uses `BiometricPrompt`; API 26 to 29 use the system "confirm your screen lock" screen.
+- `USE_BIOMETRIC` is declared. Android 13+ hides the recents thumbnail with `setRecentsScreenshotEnabled(false)`; earlier versions use `FLAG_SECURE` only while the lock is on.
+- Check on a real phone before release: fingerprint, screen-lock fallback, removing the screen lock, adding a fingerprint, an Android 8 to 10 device if one is available.
+
 ## 4. Performance & Resource Management
 
 ### 4.1 Main Thread & Concurrency

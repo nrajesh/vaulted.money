@@ -1,6 +1,6 @@
 # App lock and encrypted data (iOS and Android): plan
 
-**Status:** draft, updated with the owner's answers, 2026-12-02. Nothing built yet.
+**Status:** phase 1 for phones is built on branch `feat/app-lock` (draft PR 382), compile-checked on the iOS simulator and with Gradle, not yet tried on a real phone (2026-12-04). Quick hide for desktop and the website is the next PR. Phase 2 waits for a spike.
 
 **Goal:** someone holding an unlocked phone cannot open Vaulted Money without Face ID, a fingerprint or the phone's passcode. The app's secrets (AI keys, backup password, sync passphrase) live in the phone's secure storage (iOS Keychain, Android Keystore) instead of app storage. A later, separate phase may encrypt the books themselves.
 
@@ -64,6 +64,13 @@ These were checked against Apple's SDK headers and Google's Android documentatio
 - **Toggling the lock** changes the key, not the secrets: the app decrypts with the old key, encrypts with the new one, reads it back, and only then removes the old one. A crash in between leaves the old copy, so the next start repeats it.
 
 In phase 1 the worst case is re-entering AI keys, the backup password and the sync passphrase. The books are not affected. The app detects missing secrets and says what to re-enter.
+
+### Built (phones), and where it differs from the plan
+
+- Lock off on iOS stores items as `WhenUnlockedThisDeviceOnly`, not "only while a passcode is set": the stricter flag would only lose secrets when the passcode is removed, with nothing gained while the lock is off. Lock on uses `.userPresence` with `WhenPasscodeSetThisDeviceOnly`.
+- Android uses the validity-window design above, with a 30 second window.
+- The backup password moves into the secure store only on phones. On web and desktop it stays where it is until their own secure backend (Electron `safeStorage`) exists.
+- Not done yet: the in-app privacy policy and `.github/SECURITY.md` wording, and a screenshot for the store listing.
 
 ### Work
 
