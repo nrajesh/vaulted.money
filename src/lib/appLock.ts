@@ -39,6 +39,8 @@ export interface AppLockSnapshot {
   /** The lock was switched off because the phone's passcode was removed. */
   droppedBecauseNoPasscode: boolean;
   busy: boolean;
+  /** The last unlock attempt failed (not cancelled): say so on the lock screen. */
+  failedToUnlock: boolean;
 }
 
 const unsupported: AppLockSnapshot = {
@@ -52,6 +54,7 @@ const unsupported: AppLockSnapshot = {
   secretsLost: false,
   droppedBecauseNoPasscode: false,
   busy: false,
+  failedToUnlock: false,
 };
 
 export interface AppLockDeps {
@@ -176,6 +179,7 @@ export class AppLockController {
       const result = await this.deps.backend.unlock(reason);
       this.update({
         locked: result === "cancelled" || result === "failed",
+        failedToUnlock: result === "failed",
         secretsLost: this.deps.backend.secretsWereLost(),
       });
       return result;
