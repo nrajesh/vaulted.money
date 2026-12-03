@@ -70,6 +70,20 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - Stop Retry from starting a second Categorize Missing while one runs.
 - Move the `SafetyCompareDialog` import in `SafetyBackups.tsx` up with the others.
 
+## UX and accessibility review (2026-12-03)
+
+A quick pass over all 23 in-app screens at desktop width and at 360px with Larger text, against Vercel's Web Interface Guidelines. No page scrolls sideways at Larger text. One clickable `div` was found (item 9). Title Case for headings, from those guidelines, is not adopted: the app uses sentence case on purpose. Ordered by value:
+
+1. **Landmarks and skipping.** Every in-app page has a `<main>` inside a `<main>`: the one in `Layout.tsx` sits inside `SidebarInset` (`ui/sidebar.tsx`), which is also a `<main>`. The pages add none. Make `SidebarInset` a `div` (or give it `asChild`) so one landmark is left. There is no "Skip to main content" link; add one first in the tab order.
+2. **Page titles.** `document.title` is the same on every screen. Set it per route ("Transactions – Vaulted Money"); it also helps the Windows and Mac window lists and history.
+3. **Headings.** No `<h1>` on Accounts, Categories, Payees and both Reports pages. Heading levels skip on Overview, Budgets, Currencies, Your data (twice), Backup, Support and Acknowledgments.
+4. **Fields with only a placeholder.** The filter box on Transactions, the search boxes on Accounts, Categories, Payees and Budgets, nine inputs on Currencies, and the field and text area on Language have no label. Give each an `aria-label`.
+5. **Repeated button names.** A screen reader hears the same name many times: "Delete Ledger" on every ledger, "Remove currency" ×9, "Edit/Delete budget" ×4, "Select card" ×10, "Open menu" ×10, "Go to Scheduled Transaction" ×20, "Unlink Transfer" ×8, "Show license text" ×86. Add the item name. One button on Spending insights has no name at all.
+6. **Small tap targets.** Many controls under 24px: Upcoming bills (47), Transactions (17), Accounts, Categories, Payees and Budgets (9 to 13 each). Raise to 24px at least, 44px on phones where the row allows.
+7. **Code rules.** 25 uses of `transition-all` (list the properties); 8 `outline-none` (check each has a focus replacement: popover, command, combobox, multi-select); no `touch-action: manipulation` outside the swipe cards; `toLocaleDateString()` without the app language in 4 places and `toFixed(2)` in `TransactionDetailPane.tsx` (use the shared date and money formatters); no warning before leaving a form with unsaved changes.
+8. **Look and feel.** Check the gradient page titles for contrast in dark mode (they look faint on Transactions). The filter chips row clips at phone width ("Account:" is cut off): let it wrap. Three small clips at Larger text on 360px: a card on Spending insights, a link on Detailed reports, a label on Acknowledgments.
+9. **Clickable `div`.** The account name in `Accounts.tsx` (the name cell, around line 56) is a `<div onClick>`: keyboard and screen-reader users cannot open it. Make it a `<button>`, as the other table cells are (see Accessibility in `documentation/CLAUDE.md`).
+
 ## Later
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)
