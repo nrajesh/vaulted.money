@@ -171,7 +171,7 @@ No login or files are needed. Open the app, choose "Generate demo data", then op
 
 4. EXTERNAL SERVICES
 None are needed; the core features work offline. Optional, only when the person chooses:
-- An AI provider the person picks, with their own API key (OpenAI, Anthropic, Google Gemini, Mistral, Perplexity or a custom address), to suggest categories. See 7.
+- An AI provider the person picks, with their own API key (a hosted AI provider or a custom address), to suggest categories. See 7.
 - Frankfurter (api.frankfurter.dev): exchange rates. No personal data is sent.
 - The person's own cloud folder for sync, encrypted on the device first.
 There is no developer server, analytics, advertising or payment processor.
@@ -183,13 +183,12 @@ None. Available in English, Spanish, Chinese, Dutch and Tamil. Not offered in Ch
 A personal record-keeping tool. It does not connect to banks, hold or move money, or give advice, so no financial licence applies. Developer: Imaginest (sole trader, Netherlands, Chamber of Commerce no. 42086797).
 
 7. AI DATA SHARING (Guidelines 5.1.1(i), 5.1.2(i))
-AI is optional and off by default. Nothing is sent to an AI service until the person adds a provider and taps "Allow" on a short permission screen. It names the provider and its address ("Send data to OpenAI (api.openai.com)?"), lists what is sent (payee, category and sub-category names; the API key and a test message) and says amounts, dates, accounts and notes are never sent.
+AI is optional and off by default. Nothing is sent to an AI service until the person adds a provider and taps "Allow" on a short permission screen. It names the provider they picked and its address, lists what is sent (payee, category and sub-category names; the API key and a test message) and says amounts, dates, accounts and notes are never sent.
 To see it, no API key is needed:
 a) Generate demo data and open the ledger.
 b) More > "AI & agents" > "Turn on AI" > "Add AI Provider".
-c) The form shows "Data sharing: Not allowed. Nothing is sent to OpenAI (api.openai.com)." Tap "Review and allow" to see the screen. "Don't allow" sends nothing.
-d) Or type any text as the API key and tap "Test Connection": the screen appears before any request.
-Permission can be withdrawn on each provider card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
+c) Type any text as the API key and tap "Test Connection". The permission screen appears before any request. "Don't allow" sends nothing.
+Permission can be withdrawn on the provider's card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
 ```
 
 ### What's New

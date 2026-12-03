@@ -260,13 +260,13 @@ describe("AddEditAIProviderDialog", () => {
     it("shows who would receive data, and that nothing is allowed yet", () => {
       renderDialog(hostedProvider);
       expect(
-        screen.getByRole("group", { name: "Data sharing" }),
-      ).toBeInTheDocument();
-      expect(
         screen.getByText(
           "Not allowed. Nothing is sent to OpenAI (api.openai.com).",
         ),
       ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Withdraw permission" }),
+      ).not.toBeInTheDocument();
     });
 
     it("asks before loading models and sends nothing when declined", async () => {
@@ -313,11 +313,19 @@ describe("AddEditAIProviderDialog", () => {
       expect(hasAiConsent(hostedProvider)).toBe(true);
     });
 
-    it("lets the permission screen be opened without a key, and withdrawn again", async () => {
+    it("shows Withdraw only once allowed, and withdrawing takes it back", async () => {
       renderWithPrompt(hostedProvider);
-      fireEvent.click(screen.getByRole("button", { name: "Review and allow" }));
+      fireEvent.change(screen.getByLabelText("API key"), {
+        target: { value: "sk-typed" },
+      });
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        statusText: "OK",
+        json: () => Promise.resolve({}),
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Test Connection" }));
       await screen.findByRole("alertdialog");
-      expect(fetchMock).not.toHaveBeenCalled();
       await userEvent.click(screen.getByRole("button", { name: "Allow" }));
       expect(
         await screen.findByText("Allowed for OpenAI (api.openai.com)."),
@@ -328,7 +336,9 @@ describe("AddEditAIProviderDialog", () => {
       );
       expect(hasAiConsent(hostedProvider)).toBe(false);
       expect(
-        await screen.findByRole("button", { name: "Review and allow" }),
+        await screen.findByText(
+          "Not allowed. Nothing is sent to OpenAI (api.openai.com).",
+        ),
       ).toBeInTheDocument();
     });
   });

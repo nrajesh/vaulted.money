@@ -75,6 +75,29 @@ describe("Privacy policy: third-party AI services", () => {
     ).toBeInTheDocument();
   });
 
+  it("says how data is protected, without promising what providers do", () => {
+    renderPage();
+    const section = screen.getByRole("region", {
+      name: "Third-party AI services",
+    });
+    expect(
+      within(section).getByRole("heading", {
+        name: "How your data is protected",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/No Vaulted Money\s+server is in between/),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(
+        /We expect each provider to give this data the same or equal protection/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/We cannot verify or control this/),
+    ).toBeInTheDocument();
+  });
+
   it("says what the app collects and how", () => {
     renderPage();
     expect(

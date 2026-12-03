@@ -36,8 +36,8 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 
 - One permission screen per address, naming the receiver and the data. "Allow" or "Don't allow".
 - Asked before the connection test, the model list and every category run.
-- A "Data sharing" notice in the provider form and on every provider card, with a **Review and allow** button that works without any API key, and **Withdraw permission**.
-- The AI & agents page explains what is shared and links to the privacy policy.
+- One status line in the provider form and on every provider card ("Allowed for …" / "Not allowed. Nothing is sent to …"). **Withdraw permission** appears once allowed. No other buttons: "Allow" is on the permission screen, which any key text and **Test Connection** will open.
+- The AI & agents page has one sentence ("Nothing is sent until you allow it for a provider.") and a privacy-policy link.
 - Removing a provider withdraws its permission.
 - Answers saved by older versions are ignored, so everyone sees the fuller question once.
 - The privacy policy has a "Third-party AI services" section. On-screen text is kept short on purpose.
@@ -54,13 +54,15 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 >
 > **Who gets it.** Only the provider the person chose. The permission screen shows its name and address.
 >
+> **Protection.** Data goes straight from the device to that provider over HTTPS. We have no server in between. The privacy policy says we expect the provider to give it the same or equal protection as the policy, and lists each provider's own privacy terms.
+>
 > **Permission first.** A short screen asks "Send data to <provider (address)>?", lists what is sent, and offers "Allow" or "Don't allow". It can be withdrawn on each provider card, by removing the provider, or by turning AI off.
 >
 > **To see it (no API key needed):**
 >
 > 1. "Generate demo data", open "Home Budget".
 > 2. More, "AI & agents", "Turn on AI", "Add AI Provider".
-> 3. Tap "Review and allow". Or type any text as the API key and tap "Test Connection": the screen appears before any request.
+> 3. In the form, type any text as the API key and tap "Test Connection". The permission screen appears before any request.
 >
 > **Privacy policy:** https://vaulted.money/privacy, "Third-party AI services". A screen recording from a physical iPhone is attached.
 
@@ -74,13 +76,12 @@ The new notes are in `documentation/STORE_LISTING.md`, "App Review Information" 
 
 1. Launch the app. Say: "No account, no sign-in." Choose **Generate demo data**, open **Home Budget**.
 2. Tap **More**, then **AI & agents**. Say: "AI is off until the person turns it on." Show **AI is off**, tap **Turn on AI**.
-3. Scroll to **What is shared, and with whom**. Read it aloud. Tap **Add AI Provider**.
-4. In the form, show the provider (OpenAI) and the address. Scroll to **Data sharing**: "Not allowed. Nothing is sent to OpenAI (api.openai.com)."
-5. Tap **Review and allow**. Pause on the permission screen. Read the receiver (OpenAI, api.openai.com), the data, and "Never sent".
+3. Read the one-line note and tap **Add AI Provider**.
+4. In the form, show the provider and its address, then the status line: "Not allowed. Nothing is sent to …".
+5. Type any text as the API key, tap **Test Connection**. Pause on the permission screen. Read the receiver and its address, the data, and "Never sent".
 6. Tap **Don't allow**. Say: "Nothing was sent."
-7. Type any text as the API key, tap **Test Connection**: the screen appears again before any request. Tap **Don't allow**.
-8. Close the form. Open the privacy policy from the link on this page. Scroll to **Third-party AI services**.
-9. Optional, only if a real key is available: add the provider, tap **Allow**, run **Transactions → Categorize Missing**, point out "Sending 1 payee names to …", then open the card and tap **Withdraw permission**.
+7. Close the form. Open the privacy policy from the link on this page. Scroll to **Third-party AI services**.
+8. Optional, only if a real key is available: add the provider, tap **Allow**, run **Transactions → Categorize Missing**, point out "Sending 1 payee names to …", then open the card and tap **Withdraw permission**.
 
 ## Release steps
 
@@ -102,6 +103,7 @@ Order:
 
 ## Needs the owner's decision
 
-- **No promise about provider protection.** The policy says that once data reaches a provider its own terms apply, and Vaulted Money does not control, and is not responsible for, how it stores, uses (including to improve its products) or shares it. Apple's message also asks the policy to confirm that the third party gives the same or equal protection. This wording does not confirm that, so Apple may push back. If it does, the answer is that the person picks the provider and uses their own key, and a model on their own computer (desktop) sends nothing to a third party.
-- **English-only policy.** The new policy text is English only, like the rest of that page, so `hardcodedTextBaseline.json` allows 23 hard-coded strings instead of 11. A machine translation of legal text could change its meaning.
+- **"Same or equal protection".** Apple asks the policy to confirm it. The policy says "We expect each provider to give this data the same or equal protection as this policy… We cannot verify or control this", and keeps the line that Vaulted Money is not responsible for how a provider stores, uses (including to improve its products) or shares data. "Expect" is deliberate: a flat "they give" would be a promise we cannot keep (some free plans may use data to improve products). If Apple pushes back, the answer is that the person picks the provider and uses their own key, and a model on their own computer (desktop) sends nothing to a third party.
+- **Provider names in the policy.** Apple needs the receivers named, so the policy lists the five providers and their addresses. Everywhere else (App Review notes, Apple reply, recording) the text says "the provider the person picked"; the permission screen names the one selected.
+- **English-only policy.** The new policy text is English only, like the rest of that page, so `hardcodedTextBaseline.json` allows 26 hard-coded strings instead of 11. A machine translation of legal text could change its meaning.
 - **Machine-written translations** of the permission screen (es, zh, nl, ta) need a native speaker's review before they are relied on.

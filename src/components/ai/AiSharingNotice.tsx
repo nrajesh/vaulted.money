@@ -5,16 +5,15 @@ import { cn } from "@/lib/utils";
 import { useAiConsentGranted } from "@/hooks/useAiConsentGranted";
 import {
   consentDestination,
-  requestAiConsent,
   revokeAiConsent,
   type ConsentProvider,
 } from "@/utils/aiConsent";
 
 /**
- * Says, next to a provider, what it may receive, who it is, and whether the
- * person has allowed it, with a button to allow or to take that back. It is
- * shown in the provider form (before anything is tested or saved) and on every
- * provider card, so the permission is easy to find and easy to withdraw.
+ * One line next to a provider: is sending allowed or not, and to which
+ * address. The only control is "Withdraw permission", shown once it has been
+ * allowed. Allowing happens on the permission screen, which appears the first
+ * time anything would be sent. Kept to one line on purpose: people skip blocks.
  */
 export const AiSharingNotice = ({
   provider,
@@ -26,41 +25,19 @@ export const AiSharingNotice = ({
   const { t } = useTranslation();
   const allowed = useAiConsentGranted(provider);
   const destination = consentDestination(provider);
-  const hasAddress = (() => {
-    try {
-      return !!new URL(provider.baseUrl).host;
-    } catch {
-      return false;
-    }
-  })();
 
   return (
     <div
-      role="group"
-      aria-label={t("aiPermission.noticeLabel", {
-        defaultValue: "Data sharing",
-      })}
       className={cn(
-        "space-y-2 rounded-md border bg-muted/30 px-3 py-2 text-xs",
+        "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs",
+        allowed
+          ? "text-green-700 dark:text-green-400"
+          : "text-amber-800 dark:text-amber-300",
         className,
       )}
     >
-      <p className="font-medium text-foreground">
-        {t("aiPermission.noticeTitle", { defaultValue: "Data sharing" })}
-      </p>
-      <p className="text-muted-foreground">
-        {t("aiPermission.noticeBody", {
-          defaultValue:
-            "If allowed, it gets payee and category names and your API key. Never amounts, dates, accounts or notes.",
-        })}
-      </p>
       <p
-        className={cn(
-          "flex items-start gap-2 font-medium",
-          allowed
-            ? "text-green-700 dark:text-green-400"
-            : "text-amber-800 dark:text-amber-300",
-        )}
+        className="flex min-w-0 items-start gap-2 font-medium"
         aria-live="polite"
       >
         {allowed ? (
@@ -81,22 +58,17 @@ export const AiSharingNotice = ({
               })}
         </span>
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="h-auto min-h-9 whitespace-normal text-left"
-        disabled={!allowed && !hasAddress}
-        onClick={() =>
-          allowed ? revokeAiConsent(provider) : void requestAiConsent(provider)
-        }
-      >
-        {allowed
-          ? t("aiPermission.withdraw", { defaultValue: "Withdraw permission" })
-          : t("aiPermission.review", {
-              defaultValue: "Review and allow",
-            })}
-      </Button>
+      {allowed && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-auto min-h-9 whitespace-normal text-left"
+          onClick={() => revokeAiConsent(provider)}
+        >
+          {t("aiPermission.withdraw", { defaultValue: "Withdraw permission" })}
+        </Button>
+      )}
     </div>
   );
 };

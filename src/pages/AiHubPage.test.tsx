@@ -231,9 +231,6 @@ describe("AiHubPage", () => {
     win.electron = bridge();
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "What is shared" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByText(/Nothing is sent until you allow it for a provider/),
     ).toBeInTheDocument();
     expect(

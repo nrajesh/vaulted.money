@@ -438,27 +438,20 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
             // The list brings its own full-height page frame; here it is one
             // part of a longer page.
             <div className="space-y-4 [&_.page-container]:min-h-0">
-              <div className="space-y-1 rounded-lg border bg-muted/30 px-4 py-3 text-sm">
-                <h3 className="font-semibold">
-                  {t("aiPermission.hubTitle", {
-                    defaultValue: "What is shared",
-                  })}
-                </h3>
-                <p className="text-muted-foreground">
-                  {t("aiPermission.hubBody", {
-                    defaultValue:
-                      "Nothing is sent until you allow it for a provider. Withdraw it on each card.",
-                  })}
-                </p>
+              <p className="text-sm text-muted-foreground">
+                {t("aiPermission.hubBody", {
+                  defaultValue:
+                    "Nothing is sent until you allow it for a provider.",
+                })}{" "}
                 <Link
                   to="/privacy"
-                  className="inline-block underline underline-offset-4 hover:text-foreground"
+                  className="underline underline-offset-4 hover:text-foreground"
                 >
                   {t("aiPermission.hubPolicy", {
                     defaultValue: "Privacy policy",
                   })}
                 </Link>
-              </div>
+              </p>
               <AIProviderManagement
                 onProvidersChange={setProviders}
                 hideHeading

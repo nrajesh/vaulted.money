@@ -802,9 +802,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                 )}
               </section>
 
-              <section className="space-y-4 border-t pt-5">
-                <AiSharingNotice provider={consentProvider} />
-              </section>
+              <AiSharingNotice provider={consentProvider} />
 
               <section className="space-y-4 border-t pt-5">
                 <h3 className={sectionTitle}>

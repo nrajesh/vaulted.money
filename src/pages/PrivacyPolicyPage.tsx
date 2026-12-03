@@ -375,6 +375,29 @@ const PrivacyPolicyPage = () => {
             </ul>
 
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              How your data is protected
+            </h3>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                Only the data listed above is sent, only with your permission.
+              </li>
+              <li>
+                It goes straight from your device to the provider&apos;s
+                address, over HTTPS for the providers listed. No Vaulted Money
+                server is in between.
+              </li>
+              <li>
+                Your API key stays on your device and is left out of exports.
+              </li>
+              <li>
+                We expect each provider to give this data the same or equal
+                protection as this policy: keep it confidential, use it only to
+                answer your request, and not sell it. We cannot verify or
+                control this.
+              </li>
+            </ul>
+
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               After it is sent
             </h3>
             <p>
