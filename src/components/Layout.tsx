@@ -70,6 +70,8 @@ import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AppSidebarNav } from "@/components/navigation/AppSidebarNav";
+import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
+import { isSettingsTabPath } from "@/constants/ledgerFreeRoutes";
 import BrandLockup from "@/components/BrandLockup";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -740,6 +742,11 @@ const Layout = () => {
             isHomepageMobilePreview && "h-full overscroll-none",
           )}
         >
+          {isSettingsTabPath(location.pathname) && (
+            <div className="px-3 pt-3 sm:px-6 sm:pt-6">
+              <AppSettingsTabs />
+            </div>
+          )}
           <Outlet />
         </main>
         {!isHomepageMobilePreview && <SiteFooter />}
