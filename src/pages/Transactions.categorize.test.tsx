@@ -160,9 +160,7 @@ describe("Categorize Missing", () => {
     const fetchMock = aiReplies({ Alpha: { categoryName: "Food" } });
     vi.stubGlobal("fetch", fetchMock);
     await categorizeMissing();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
     await waitFor(() =>
       expect(mocks.updateTransaction).toHaveBeenCalledWith(
         expect.objectContaining({ id: "1", category: "Food" }),
@@ -187,7 +185,7 @@ describe("Categorize Missing", () => {
   it("records a declined consent as cancelled", async () => {
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Not now" }),
+      await screen.findByRole("button", { name: "Don't allow" }),
     );
     await waitFor(() =>
       expect(mocks.saveChangeRun).toHaveBeenCalledWith(
@@ -203,9 +201,7 @@ describe("Categorize Missing", () => {
   ])("copes with %s", async (_label, content) => {
     vi.stubGlobal("fetch", aiReplies(content));
     await categorizeMissing();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
     await waitFor(() => expect(toastTitles().length).toBeGreaterThan(0));
     if (_label === "an empty answer") {
       expect(toastTitles()).toContain("No changes");
@@ -228,9 +224,7 @@ describe("Categorize Missing", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
     await categorizeMissing();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
     await waitFor(() =>
       expect(mocks.updateTransaction).toHaveBeenCalledWith(
         expect.objectContaining({ id: "2", category: "Fuel" }),
@@ -271,9 +265,7 @@ describe("Categorize Missing", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Link 1 selected" }),
     );
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
     await waitFor(() => expect(mocks.updateTransaction).toHaveBeenCalled());
     expect(mocks.link).toHaveBeenCalledTimes(1);
     expect(sentNames(fetchMock)).toContain("Alpha");
@@ -289,9 +281,7 @@ describe("Categorize Missing", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Continue without linking" }),
     );
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Send payee names" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(mocks.link).not.toHaveBeenCalled();
     expect(sentNames(fetchMock)).toContain("Savings");

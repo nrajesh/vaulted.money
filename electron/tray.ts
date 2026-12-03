@@ -34,17 +34,24 @@ export function buildTrayMenuTemplate({
 /**
  * Where the tray image is. Installed apps ship it as an extra resource (see
  * "extraResources" in package.json); in development it is read from the repo.
+ *
+ * Windows gets an .ico holding every size from 16 to 256 pixels, so it can
+ * pick a sharp one for each display scale. A single PNG was shrunk to a
+ * blurry dot there. Linux reads tray.png (and tray@2x.png on sharp screens).
  */
 export function trayIconPath({
+  platform,
   isPackaged,
   resourcesPath,
   appPath,
 }: {
+  platform: NodeJS.Platform;
   isPackaged: boolean;
   resourcesPath: string;
   appPath: string;
 }): string {
+  const file = platform === "win32" ? "tray.ico" : "tray.png";
   return isPackaged
-    ? path.join(resourcesPath, "tray", "tray.png")
-    : path.join(appPath, "assets", "tray", "tray.png");
+    ? path.join(resourcesPath, "tray", file)
+    : path.join(appPath, "assets", "tray", file);
 }
