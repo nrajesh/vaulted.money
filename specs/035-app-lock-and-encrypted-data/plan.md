@@ -53,7 +53,7 @@
 
 These must be **confirmed against Apple's and Google's documentation, and on real devices,** before building:
 
-- iOS: Keychain items saved as "only while a passcode is set" are deleted by the system when the passcode is removed. _(to confirm)_
+- iOS: Keychain items saved as "only while a passcode is set" become permanently unreadable when the passcode is removed (Apple discards their keys; the item may remain but cannot be read). The app detects this by a failed read, not by the item being gone. Apple documents this; what happens when biometrics change is still _(to confirm on a real iPhone)_.
 - Android: keys that require user authentication become permanently unusable when the screen lock is removed. _(to confirm)_
 - Allowing the passcode as a fallback (rather than "current biometrics only") should mean adding a new fingerprint or face does not wipe the secrets. _(to confirm)_
 

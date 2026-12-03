@@ -1,0 +1,108 @@
+/*
+ * The one place secrets are stored: AI keys and the sync passphrase (the
+ * scheduled-backup password joins them when the phone backend lands).
+ *
+ * Callers read and write synchronously. Which store sits behind that is the
+ * backend's business:
+ *   - web and desktop: localStorage, under the same keys as before this
+ *     module existed, so nothing moves and nothing needs migrating;
+ *   - iPhone and Android (a later change): the Keychain or Keystore. That
+ *     backend loads every secret into memory when the app starts, answers
+ *     reads from memory, and writes through to the phone's secure store.
+ *
+ * Secrets never go into a backup, sync file or Local API export; see
+ * `src/utils/backupSecrets.ts`.
+ */
+
+export interface SecretsBackend {
+  /** The secret's value, or "" when there is none. Never throws. */
+  get(name: string): string;
+  /** Stores a value. Never throws; a blocked store keeps nothing. */
+  set(name: string, value: string): void;
+  remove(name: string): void;
+  /** Resolves once the backend can answer reads (phones load at start). */
+  ready?: Promise<void>;
+}
+
+/** Secret names. One function per kind, so a name is spelled in one place. */
+export const aiApiKeySecret = (providerId: string) => `ai.apiKey.${providerId}`;
+export const SYNC_PASSPHRASE_SECRET = "sync.passphrase";
+
+const AI_API_KEY_PREFIX = "vaultedmoney_ai_apiKey_";
+// Keys saved before the rename from Budget It. This must differ from the
+// current prefix: writing removes the legacy key, so identical prefixes would
+// delete every key the moment it is saved.
+const LEGACY_AI_API_KEY_PREFIX = "budgetit_ai_apiKey_";
+const AI_SECRET_PREFIX = "ai.apiKey.";
+
+/** The localStorage key a secret has always lived under. */
+const storageKeyFor = (name: string): string => {
+  if (name.startsWith(AI_SECRET_PREFIX)) {
+    return `${AI_API_KEY_PREFIX}${name.slice(AI_SECRET_PREFIX.length)}`;
+  }
+  if (name === SYNC_PASSPHRASE_SECRET) return "vm.sync.passphrase";
+  return `vaultedmoney_secret_${name}`;
+};
+
+const legacyStorageKeyFor = (name: string): string | null =>
+  name.startsWith(AI_SECRET_PREFIX)
+    ? `${LEGACY_AI_API_KEY_PREFIX}${name.slice(AI_SECRET_PREFIX.length)}`
+    : null;
+
+export const localStorageBackend: SecretsBackend = {
+  get(name) {
+    try {
+      const key = storageKeyFor(name);
+      const value = localStorage.getItem(key);
+      if (value) return value;
+      const legacyKey = legacyStorageKeyFor(name);
+      const legacy = legacyKey ? localStorage.getItem(legacyKey) : null;
+      if (legacyKey && legacy) {
+        localStorage.setItem(key, legacy);
+        localStorage.removeItem(legacyKey);
+        return legacy;
+      }
+    } catch {
+      // Storage blocked: there is no secret to read.
+    }
+    return "";
+  },
+  set(name, value) {
+    try {
+      localStorage.setItem(storageKeyFor(name), value);
+      const legacyKey = legacyStorageKeyFor(name);
+      if (legacyKey) localStorage.removeItem(legacyKey);
+    } catch {
+      // Storage blocked: the secret lasts until the app is closed.
+    }
+  },
+  remove(name) {
+    try {
+      localStorage.removeItem(storageKeyFor(name));
+      const legacyKey = legacyStorageKeyFor(name);
+      if (legacyKey) localStorage.removeItem(legacyKey);
+    } catch {
+      // Nothing to remove.
+    }
+  },
+};
+
+let backend: SecretsBackend = localStorageBackend;
+
+/** Chooses where secrets live. Called once at start-up on phones. */
+export const setSecretsBackend = (next: SecretsBackend) => {
+  backend = next;
+};
+
+/** Resolves when secrets can be read (immediately on web and desktop). */
+export const secretsReady = (): Promise<void> =>
+  backend.ready ?? Promise.resolve();
+
+export const getSecret = (name: string): string => backend.get(name);
+
+export const setSecret = (name: string, value: string) => {
+  if (value) backend.set(name, value);
+  else backend.remove(name);
+};
+
+export const removeSecret = (name: string) => backend.remove(name);

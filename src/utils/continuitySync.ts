@@ -1,4 +1,9 @@
 import type { DataProvider } from "@/types/dataProvider";
+import {
+  getSecret,
+  setSecret,
+  SYNC_PASSPHRASE_SECRET,
+} from "@/lib/secureSecrets";
 import { decryptData, encryptData } from "./crypto";
 import { generateBackupData, SYNC_SCHEMA_VERSION } from "./backupUtils";
 import { readSyncFile, writeSyncFile } from "./fs-adapter";
@@ -555,7 +560,6 @@ export const continuitySync = createContinuitySync();
 
 // --- Sync passphrase --------------------------------------------------------
 
-const PASSPHRASE_KEY = "vm.sync.passphrase";
 const passphraseListeners = new Set<() => void>();
 
 /**
@@ -563,21 +567,11 @@ const passphraseListeners = new Set<() => void>();
  * AI keys: it is never written into a backup or the sync file itself, and
  * every device that shares the folder needs the same one.
  */
-export const getSyncPassphrase = (): string | null => {
-  try {
-    return localStorage.getItem(PASSPHRASE_KEY) || null;
-  } catch {
-    return null;
-  }
-};
+export const getSyncPassphrase = (): string | null =>
+  getSecret(SYNC_PASSPHRASE_SECRET) || null;
 
 export const setSyncPassphrase = (passphrase: string | null) => {
-  try {
-    if (passphrase) localStorage.setItem(PASSPHRASE_KEY, passphrase);
-    else localStorage.removeItem(PASSPHRASE_KEY);
-  } catch {
-    // Storage blocked: the passphrase lasts until the app is closed.
-  }
+  setSecret(SYNC_PASSPHRASE_SECRET, passphrase ?? "");
   passphraseListeners.forEach((listener) => listener());
 };
 
