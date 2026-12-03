@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import path from "node:path";
 import type { ClaudeCodeDeps, RunResult } from "./claudeCode";
-import { detectCodex, findCodex, setupCodex } from "./codex";
+import { codexServerTarget, detectCodex, findCodex, setupCodex } from "./codex";
 
 const makeDeps = (over: Partial<ClaudeCodeDeps> = {}): ClaudeCodeDeps => ({
   platform: "darwin",
@@ -129,5 +130,24 @@ describe("setupCodex", () => {
   it("fails when Codex does not list the server afterwards", async () => {
     const run = fakeTool({ "mcp list": { ok: true, stdout: "other" } });
     expect(await setupCodex(withTools(run), paths, () => true)).toBe("failed");
+  });
+});
+
+describe("codexServerTarget", () => {
+  const folders = {
+    home: "C:\\Users\\ana",
+    userData: "C:\\Users\\ana\\AppData\\Roaming\\Vaulted Money",
+  };
+
+  it("keeps the copy in the app's data folder normally", () => {
+    expect(codexServerTarget({ windowsStore: false, ...folders })).toBe(
+      path.join(folders.userData, "mcp", "server.mjs"),
+    );
+  });
+
+  it("uses the home folder for a Microsoft Store install, which Windows does not redirect", () => {
+    expect(codexServerTarget({ windowsStore: true, ...folders })).toBe(
+      path.join(folders.home, ".vaulted-money", "mcp", "server.mjs"),
+    );
   });
 });

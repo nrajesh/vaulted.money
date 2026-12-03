@@ -278,7 +278,7 @@ One-time setup:
 >
 > When the macOS job fails, the other platforms are still published, but the release has no macOS download and no `SHA256SUMS.txt` (that job waits for every platform). Nothing unsigned is ever uploaded. After fixing the secret, run **Release Assets** again with the release's tag to add the missing files.
 
-**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS and Android jobs run: they build and sign (macOS also notarizes and checks the apps and DMGs), upload nothing, and write "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
+**Checking the setup without a release:** Actions → Release Assets → Run workflow, choose `main`, tick **Dry run** and leave the tag empty. Only the macOS, Android and Microsoft Store jobs run: macOS and Android build and sign (macOS also notarizes and checks the apps and DMGs), the Store job builds and checks its packages (see `MICROSOFT_STORE.md`), nothing is uploaded to a release, and the macOS and Android jobs write "Dry run passed" in the run summary. Run it after setting up the secrets, after replacing any of them, and whenever a release fails at signing.
 
 ### Signing the Android APK in CI
 

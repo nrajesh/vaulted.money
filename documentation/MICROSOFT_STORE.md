@@ -1,0 +1,55 @@
+# Microsoft Store
+
+Windows users can install Vaulted Money from the Microsoft Store as well as from the GitHub `.exe`. Microsoft signs Store packages itself, so the Store version opens without the SmartScreen "unknown publisher" warning and is updated by the Store. The `.exe` on GitHub stays unsigned (SignPath Foundation declined free signing on 3 December 2026 because the project is still young; reapply once it has more public adoption).
+
+## Account
+
+| Item                   | Value                                                                      |
+| ---------------------- | -------------------------------------------------------------------------- |
+| Partner Center account | Company account, publisher **Imaginest** (verified 3 December 2026)        |
+| Reserved name          | Vaulted Money                                                              |
+| Package name           | `Imaginest.VaultedMoney`                                                   |
+| Publisher              | `CN=0CBBB59C-D7E2-4DB3-A52F-96BEF0A09D81`                                  |
+| Publisher display name | Imaginest                                                                  |
+| Package family name    | `Imaginest.VaultedMoney_nkgx02g7emyvc` (Windows derives it from the above) |
+
+These values are on Partner Center → Apps and games → Vaulted Money → Product identity. They are public: every Store package carries them. They live in `package.json` under `build.appx`.
+
+## How the package is made
+
+The release workflow's **Microsoft Store package** job (`.github/workflows/release.yml`) runs on every published release and on dry runs:
+
+1. `scripts/make-store-tiles.ps1` draws the Start menu and Store tiles from `assets/brand/mac-icon.png` into `build/appx/` (generated, so git-ignored).
+2. `pnpm run electron:build:store` builds two packages, `Vaulted-Money-<version>-store-x64.appx` and `-store-arm64.appx`. The version gets `.0` on the end (2.3.1 → 2.3.1.0), as the Store requires.
+3. `scripts/check-store-package.ps1` checks each manifest carries the identity above and the right version, then installs the x64 package with a throwaway self-signed certificate, checks the package family name, and removes it.
+4. The packages are kept as the workflow artifact **microsoft-store-packages** for 90 days. They are not release downloads: an unsigned Store package cannot be installed directly.
+
+The packages only build on Windows (they need the Windows SDK), which is why they have their own script instead of being a target in `build.win`.
+
+## Uploading a new version
+
+1. Open the release run under Actions → Release Assets, scroll to **Artifacts** and download **microsoft-store-packages**. Unzip it.
+2. Partner Center → Vaulted Money → **Start update** (or the first submission).
+3. **Packages:** upload both `.appx` files. Tick Windows 10/11 desktop.
+4. Check the other sections (below), then **Submit for certification**. Certification usually takes a few hours to three business days.
+
+A new submission needs a higher version than the last one, so upload the packages from a new release, never an older run.
+
+## First submission
+
+| Section                  | What to enter                                                                                                                                                                                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pricing and availability | All markets. Price is the owner's choice: Polar sells the desktop app for €9.99 tax included, and the Store takes 15% of app sales                                                                                                                                                                 |
+| Properties               | Category **Personal finance**. Privacy policy `https://vaulted.money/privacy`. Website `https://vaulted.money`. Support: the GitHub issues page                                                                                                                                                    |
+| Age ratings              | Fill in the IARC questionnaire: no violence, no user-to-user communication, no purchases inside the app. It should come out as the lowest rating (3+ / PEGI 3)                                                                                                                                     |
+| Store listing            | Reuse the Google Play text in `STORE_LISTING.md` (description and short description). Add the warning under "Things to know" to the description                                                                                                                                                    |
+| Screenshots              | At least one desktop screenshot, 1366×768 or larger. The Mac set from `pnpm marketing:screenshots` (2880×1800) is accepted; Windows-window screenshots would look more at home                                                                                                                     |
+| Submission options       | **Restricted capabilities:** the package declares `runFullTrust`, which every desktop (Win32) app packaged for the Store needs. Explain: "Vaulted Money is an Electron desktop app. It runs as a full-trust desktop process, like any packaged Win32 app, and stores its data only on the device." |
+| Notes for certification  | No account or sign-in is needed. On the Ledgers screen, "Generate demo data" fills the app with sample data.                                                                                                                                                                                       |
+
+## Things to know
+
+- **Uninstalling can delete the data.** On a PC that never had the `.exe` version, Windows keeps the Store version's data in a private package folder (`%LOCALAPPDATA%\Packages\Imaginest.VaultedMoney_nkgx02g7emyvc\LocalCache\Roaming\Vaulted Money`) and removes it when the app is uninstalled. Vaulted Money's data lives only on the device, so the Store description tells users to make a backup (Backup in the menu) before uninstalling or moving PCs.
+- **Shared with the `.exe` version when it was there first.** If `%APPDATA%\Vaulted Money` already exists, because the `.exe` version ran on that PC, Windows lets the Store version read and write that folder directly. Both versions then use the same data and settings, and that data is not removed when the Store version is uninstalled. Checked on a GitHub Windows machine on 3 December 2026 with a test install of the package. Because the app allows one running copy per data folder, starting the second version should bring the first to the front (not checked).
+- **Claude and Codex.** The MCP server that Claude and Codex run finds the app's settings (`api-config.json`) in the normal AppData folder and, for the Store version, in the package's own folder (`%LOCALAPPDATA%\Packages\Imaginest.VaultedMoney_nkgx02g7emyvc\LocalCache\Roaming\Vaulted Money`). Codex's copy of the server is kept in `%USERPROFILE%\.vaulted-money\mcp\` for the Store version, because Windows hides new files the app writes under AppData from other programs. Both changes must be in a published release before the Store version goes live, so that users' Claude extension and plugin can find it.
+- **Not checked on a real PC yet.** The app does not start on GitHub's Windows machines (the plain `.exe` build does not either), so the release check proves the package installs but not that the app runs. Before the first submission, install the package on a Windows PC (Partner Center can also hand out a private Store link for testing) and check that it opens, that a backup works, and that Claude can connect.

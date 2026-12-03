@@ -409,6 +409,21 @@ Upload screenshots in headline order: 1 "Your money never leaves your device", 2
 
 ---
 
+## Microsoft Store
+
+Windows packages for the Microsoft Store, published by Imaginest. Account, package identity, how the package is built and how to submit it: `MICROSOFT_STORE.md`.
+
+| Field          | Value                                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name           | Vaulted Money (reserved 3 Dec 2026)                                                                                                                  |
+| Category       | Personal finance                                                                                                                                     |
+| Description    | The Google Play full description, plus the backup note below                                                                                         |
+| Privacy policy | https://vaulted.money/privacy                                                                                                                        |
+| Price          | Not decided. Polar sells the desktop app for €9.99 tax included; the Store takes 15%                                                                 |
+| Status         | **To do:** install the package on a Windows PC and check it, then make the first submission. No Store link on the website or README until it is live |
+
+Backup note for the end of the description: "Your data is stored only on this PC. Make a backup (Backup in the menu) before you uninstall the app or move to a new PC, because uninstalling removes the app's data."
+
 ## Desktop app on Polar
 
 The desktop app (macOS, Windows, Linux) is sold only through Polar, not the Mac App Store. The Mac App Store is planned for 2.1. Polar is the merchant of record and handles EU VAT. Seller: Imaginest (eenmanszaak, Netherlands), support apps@imaginest.nl.

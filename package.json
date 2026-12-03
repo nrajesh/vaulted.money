@@ -36,7 +36,8 @@
     "showreel:finals": "node marketing/showreel/finals.mjs",
     "marketing:preview": "node marketing/app-preview/record.mjs && node marketing/app-preview/compose.mjs",
     "electron:build:win": "pnpm run build:app && pnpm run electron:compile && electron-builder --win --publish never",
-    "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never"
+    "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never",
+    "electron:build:store": "pnpm run build:app && pnpm run electron:compile && electron-builder --win appx --x64 --arm64 --publish never"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.3",
@@ -182,6 +183,22 @@
         }
       ],
       "icon": "assets/brand/mac-icon.png"
+    },
+    "appx": {
+      "identityName": "Imaginest.VaultedMoney",
+      "publisher": "CN=0CBBB59C-D7E2-4DB3-A52F-96BEF0A09D81",
+      "publisherDisplayName": "Imaginest",
+      "applicationId": "VaultedMoney",
+      "displayName": "Vaulted Money",
+      "backgroundColor": "#17325B",
+      "languages": [
+        "en-US",
+        "es-ES",
+        "nl-NL",
+        "zh-CN",
+        "ta-IN"
+      ],
+      "artifactName": "Vaulted-Money-${version}-store-${arch}.${ext}"
     },
     "linux": {
       "artifactName": "Vaulted-Money-${version}-${arch}.${ext}",

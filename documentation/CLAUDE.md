@@ -17,6 +17,7 @@ Generated outputs that must stay out of git:
 | `release/`                                              | `pnpm electron:build`                                          |
 | `coverage/`                                             | `pnpm test:coverage`                                           |
 | `marketing/node_modules/`                               | `npm ci --prefix marketing`                                    |
+| `build/appx/`                                           | `scripts/make-store-tiles.ps1` (Windows)                       |
 | `marketing/store-screenshots/out/`                      | `pnpm marketing:screenshots`                                   |
 | `marketing/app-preview/out/`, `marketing/showreel/out/` | `pnpm marketing:preview`, `pnpm showreel`                      |
 | `marketing/showreel/vault/out/`                         | `node marketing/showreel/vault/capture.mjs`, then `render.mjs` |

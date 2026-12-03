@@ -1414,7 +1414,36 @@ describe("MCP connection discovery", () => {
         "vite_react_shadcn_ts",
         "api-config.json",
       ),
+      // The Microsoft Store version's private copy, when it has no normal folder.
+      join(
+        "C:\\Users\\Jane Doe",
+        "AppData",
+        "Local",
+        "Packages",
+        "Imaginest.VaultedMoney_nkgx02g7emyvc",
+        "LocalCache",
+        "Roaming",
+        "Vaulted Money",
+        "api-config.json",
+      ),
     ]);
+    expect(
+      appConfigCandidates(
+        { APPDATA: "D:\\Roaming", LOCALAPPDATA: "D:\\Local" },
+        "win32",
+        "C:\\Users\\Jane Doe",
+      ).at(-1),
+    ).toBe(
+      join(
+        "D:\\Local",
+        "Packages",
+        "Imaginest.VaultedMoney_nkgx02g7emyvc",
+        "LocalCache",
+        "Roaming",
+        "Vaulted Money",
+        "api-config.json",
+      ),
+    );
     expect(
       appConfigCandidates({ XDG_CONFIG_HOME: "/x/cfg" }, "linux", home),
     ).toEqual([

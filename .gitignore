@@ -65,3 +65,6 @@ marketing/store-screenshots/out/
 marketing/app-preview/out/
 marketing/showreel/out/
 marketing/showreel/vault/out/
+
+# Microsoft Store tile images, made by scripts/make-store-tiles.ps1
+build/appx/
