@@ -49,7 +49,7 @@ export const helpDrawer: AreaTranslations = {
         copyQuestion: "Copy question: {{question}}",
         copied: "Question copied",
         copyFailed: "Couldn't copy. Select the text instead.",
-        setUp: "Set up AI & Agents",
+        setUp: "Set up AI & agents",
         privacyNote:
           "What an AI app reads is sent to the company that makes it. Nothing is sent until you switch it on.",
         q1: "What did I spend on eating out last month?",

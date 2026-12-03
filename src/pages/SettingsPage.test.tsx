@@ -45,7 +45,7 @@ describe("SettingsPage", () => {
     ledger.active = null;
     renderPage();
     expect(
-      screen.getByRole("link", { name: "Open AI & Agents" }),
+      screen.getByRole("link", { name: "Open AI & agents" }),
     ).toHaveAttribute("href", "/ai-providers");
     expect(screen.getByText("No AI provider is in use.")).toBeInTheDocument();
     expect(screen.queryByLabelText(/API Key/i)).toBeNull();

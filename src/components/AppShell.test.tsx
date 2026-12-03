@@ -8,6 +8,10 @@ import {
   isSettingsTabPath,
 } from "@/constants/ledgerFreeRoutes";
 import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
+import { findNavItem } from "@/components/navigation/navConfig";
+
+// Read from the menu config, so a label change cannot silently break these.
+const aiLabel = findNavItem("aiAssistant")!.defaultLabel;
 
 const ledger = vi.hoisted(() => ({
   active: null as { id: string } | null,
@@ -48,7 +52,7 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("link", { name: "Back to ledgers" }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "href",
       "/ai-providers",
     );
@@ -107,7 +111,7 @@ describe("AppShell", () => {
       "/currencies",
       "/backup",
     ]);
-    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -122,7 +126,7 @@ describe("AppShell", () => {
         <AppSettingsTabs />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "aria-current",
       "page",
     );

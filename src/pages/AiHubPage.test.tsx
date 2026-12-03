@@ -66,7 +66,7 @@ describe("AiHubPage", () => {
   it("locks the agent part outside the desktop app instead of offering a bar to open", () => {
     renderPage();
     expect(
-      screen.getByRole("heading", { level: 1, name: "AI & Agents" }),
+      screen.getByRole("heading", { level: 1, name: "AI & agents" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -249,7 +249,7 @@ describe("AiHubPage", () => {
       screen.getByText("Chat with your money using an external AI agent"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 1, name: "AI & Agents" }),
+      screen.getByRole("heading", { level: 1, name: "AI & agents" }),
     ).toBeInTheDocument();
   });
 
