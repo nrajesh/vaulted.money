@@ -441,13 +441,13 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               <div className="space-y-1 rounded-lg border bg-muted/30 px-4 py-3 text-sm">
                 <h3 className="font-semibold">
                   {t("aiPermission.hubTitle", {
-                    defaultValue: "What is shared, and with whom",
+                    defaultValue: "What is shared",
                   })}
                 </h3>
                 <p className="text-muted-foreground">
                   {t("aiPermission.hubBody", {
                     defaultValue:
-                      "With AI on, a provider receives data only after you allow it, and only what is listed here. Each provider below shows its status and lets you withdraw permission.",
+                      "Nothing is sent until you allow it for a provider. Withdraw it on each card.",
                   })}
                 </p>
                 <Link
@@ -455,7 +455,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
                   className="inline-block underline underline-offset-4 hover:text-foreground"
                 >
                   {t("aiPermission.hubPolicy", {
-                    defaultValue: "Read the privacy policy",
+                    defaultValue: "Privacy policy",
                   })}
                 </Link>
               </div>

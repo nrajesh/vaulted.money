@@ -61,13 +61,17 @@ describe("Privacy policy: third-party AI services", () => {
       name: "Third-party AI services",
     });
     expect(
-      within(section).getByText(/Before anything is sent to an address/),
+      within(section).getByText(
+        /Before anything is sent, a screen names the provider/,
+      ),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(/Withdraw permission/),
     ).toBeInTheDocument();
     expect(
-      within(section).getByText(/protect it at least as well as this/),
+      within(section).getByText(
+        /is not responsible for, how a provider stores/,
+      ),
     ).toBeInTheDocument();
   });
 

@@ -264,7 +264,7 @@ describe("AddEditAIProviderDialog", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText(
-          "Not allowed yet. Nothing is sent to OpenAI (api.openai.com) until you allow it.",
+          "Not allowed. Nothing is sent to OpenAI (api.openai.com).",
         ),
       ).toBeInTheDocument();
     });
@@ -277,7 +277,7 @@ describe("AddEditAIProviderDialog", () => {
       fireEvent.click(screen.getByRole("button", { name: "Load models" }));
 
       const prompt = await screen.findByRole("alertdialog", {
-        name: "Allow Vaulted Money to send data to OpenAI (api.openai.com)?",
+        name: "Send data to OpenAI (api.openai.com)?",
       });
       expect(prompt).toBeInTheDocument();
       expect(fetchMock).not.toHaveBeenCalled();
@@ -286,9 +286,7 @@ describe("AddEditAIProviderDialog", () => {
         screen.getByRole("button", { name: "Don't allow" }),
       );
       await waitFor(() =>
-        expect(showError).toHaveBeenCalledWith(
-          "Nothing was sent. Allow sending to try this.",
-        ),
+        expect(showError).toHaveBeenCalledWith("Nothing was sent."),
       );
       expect(fetchMock).not.toHaveBeenCalled();
       expect(hasAiConsent(hostedProvider)).toBe(false);
@@ -310,27 +308,19 @@ describe("AddEditAIProviderDialog", () => {
       await screen.findByRole("alertdialog");
       expect(fetchMock).not.toHaveBeenCalled();
 
-      await userEvent.click(
-        screen.getByRole("button", { name: "Allow sending" }),
-      );
+      await userEvent.click(screen.getByRole("button", { name: "Allow" }));
       await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
       expect(hasAiConsent(hostedProvider)).toBe(true);
     });
 
     it("lets the permission screen be opened without a key, and withdrawn again", async () => {
       renderWithPrompt(hostedProvider);
-      fireEvent.click(
-        screen.getByRole("button", { name: "Review and allow sending" }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Review and allow" }));
       await screen.findByRole("alertdialog");
       expect(fetchMock).not.toHaveBeenCalled();
-      await userEvent.click(
-        screen.getByRole("button", { name: "Allow sending" }),
-      );
+      await userEvent.click(screen.getByRole("button", { name: "Allow" }));
       expect(
-        await screen.findByText(
-          "Allowed: OpenAI (api.openai.com) may receive this data.",
-        ),
+        await screen.findByText("Allowed for OpenAI (api.openai.com)."),
       ).toBeInTheDocument();
 
       fireEvent.click(
@@ -338,7 +328,7 @@ describe("AddEditAIProviderDialog", () => {
       );
       expect(hasAiConsent(hostedProvider)).toBe(false);
       expect(
-        await screen.findByRole("button", { name: "Review and allow sending" }),
+        await screen.findByRole("button", { name: "Review and allow" }),
       ).toBeInTheDocument();
     });
   });

@@ -231,13 +231,13 @@ describe("AiHubPage", () => {
     win.electron = bridge();
     renderPage();
     expect(
-      screen.getByRole("heading", { name: "What is shared, and with whom" }),
+      screen.getByRole("heading", { name: "What is shared" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/a provider receives data only after you allow it/),
+      screen.getByText(/Nothing is sent until you allow it for a provider/),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Read the privacy policy" }),
+      screen.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privacy");
   });
 

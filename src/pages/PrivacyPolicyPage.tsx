@@ -352,52 +352,41 @@ const PrivacyPolicyPage = () => {
             </h3>
             <ul className="list-disc space-y-1 pl-5">
               <li>
-                AI features are off until you turn them on under AI &amp;
-                agents, and you also need to add a provider yourself, with your
-                own API key.
+                AI is off until you turn it on and add a provider with your own
+                API key.
               </li>
               <li>
-                Before anything is sent to an address, a screen names the
-                provider and its address, lists what would be sent, and asks you
-                to choose Allow sending or Don&apos;t allow. If you do not allow
-                it, nothing is sent.
+                Before anything is sent, a screen names the provider and its
+                address, lists what would be sent, and asks Allow or Don&apos;t
+                allow. If you don&apos;t allow, nothing is sent.
               </li>
               <li>
-                Your answer is kept on your device only. It applies to that
-                address, so pointing a provider at a different address asks
-                again.
+                Your answer stays on your device and applies to that address.
               </li>
               <li>
-                You can withdraw it at any time: under AI &amp; agents, choose
-                Withdraw permission on the provider, or turn AI features off,
-                which forgets every permission. Removing a provider withdraws
-                its permission too.
+                Withdraw it any time under AI &amp; agents (Withdraw permission
+                on the provider). Removing the provider or turning AI off
+                withdraws it too.
               </li>
               <li>
-                Each time you start category suggestions, the app tells you how
-                many payee names it is sending and to whom.
+                Each category run says how many payee names it sends, and to
+                whom.
               </li>
             </ul>
 
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              How the provider protects the data
+              After it is sent
             </h3>
             <p>
-              We do not run these services and cannot control what they do with
-              data after they receive it. We only include providers that publish
-              their own privacy terms, linked above, and we expect any provider
-              we send data to protect it at least as well as this policy does:
-              keep it confidential, use it only to answer your request, and not
-              sell it.
+              Once data reaches a provider, that provider&apos;s own terms apply
+              (linked above). Vaulted Money does not run these services and does
+              not control, and is not responsible for, how a provider stores,
+              uses (including to improve its products) or shares the data. Terms
+              can differ by plan, so check yours before you allow sending.
             </p>
             <p>
-              Providers&apos; terms can differ by plan. For example, Google
-              states that data sent through its free Gemini API use may be used
-              to improve its products, while data sent through paid use is not,
-              and Mistral describes a similar difference for its free plan.
-              Check the plan you use before you allow sending. For the most
-              control, use a model on your own computer (desktop app), which
-              sends nothing to a third party.
+              For full control, use a model on your own computer (desktop app).
+              It sends nothing to a third party.
             </p>
 
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">

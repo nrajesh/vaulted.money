@@ -33,32 +33,32 @@ describe("AI permission prompt", () => {
     });
     expect(
       await screen.findByRole("alertdialog", {
-        name: "Allow Vaulted Money to send data to Google Gemini (g.example)?",
+        name: "Send data to Google Gemini (g.example)?",
       }),
     ).toBeInTheDocument();
     // Who, what, how much, what never, and how to take it back.
     expect(
-      screen.getByText(/Google Gemini \(g\.example\) is an outside AI service/),
-    ).toBeVisible();
-    expect(screen.getByText(/Payee names, such as "Starbucks"/)).toBeVisible();
-    expect(
-      screen.getByText(/names of your categories and sub-categories/),
-    ).toBeVisible();
-    expect(
-      screen.getByText(/Your API key and a short test message/),
-    ).toBeVisible();
-    expect(screen.getByText("This time: 3 payee names.")).toBeVisible();
-    expect(
       screen.getByText(
-        "Never sent: amounts, dates, accounts, notes or any other part of your ledger.",
+        "Google Gemini (g.example) is a third party, not Vaulted Money. We never see this data.",
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(/take your permission back any time/),
+      screen.getByText(
+        "Payee, category and sub-category names, for category suggestions.",
+      ),
     ).toBeVisible();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Allow sending" }),
-    );
+    expect(
+      screen.getByText(
+        "Your API key and a test message, when you test or load models.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByText("This time: 3 payee names.")).toBeVisible();
+    expect(
+      screen.getByText("Never sent: amounts, dates, accounts, notes."),
+    ).toBeVisible();
+    expect(screen.getByText(/We don't control that/)).toBeVisible();
+    expect(screen.getByText(/Withdraw any time/)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Allow" }));
     await expect(answer).resolves.toBe(true);
     expect(hasAiConsent(gemini)).toBe(true);
     // Already allowed: no dialog the second time.
@@ -78,7 +78,7 @@ describe("AI permission prompt", () => {
     });
     expect(
       await screen.findByText(
-        /My server \(llm\.example\.org\) is an address you entered\. Whoever runs it receives this data/,
+        /My server \(llm\.example\.org\) is an address you entered\. Whoever runs it gets this data/,
       ),
     ).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Don't allow" }));
@@ -128,7 +128,7 @@ describe("AI permission prompt", () => {
         answer = requestAiConsent(provider);
       });
       await userEvent.click(
-        await screen.findByRole("button", { name: "Allow sending" }),
+        await screen.findByRole("button", { name: "Allow" }),
       );
       await answer;
     }

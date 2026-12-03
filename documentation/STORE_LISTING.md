@@ -183,13 +183,13 @@ None. Available in English, Spanish, Chinese, Dutch and Tamil. Not offered in Ch
 A personal record-keeping tool. It does not connect to banks, hold or move money, or give advice, so no financial licence applies. Developer: Imaginest (sole trader, Netherlands, Chamber of Commerce no. 42086797).
 
 7. AI DATA SHARING (Guidelines 5.1.1(i), 5.1.2(i))
-AI is optional and off by default. Nothing is sent to any AI service until the person has added a provider and tapped "Allow sending" on a permission screen. That screen names the provider and its address, lists what would be sent (payee names, category and sub-category names; the API key and a short test message) and says amounts, dates, accounts and notes are never sent.
+AI is optional and off by default. Nothing is sent to an AI service until the person adds a provider and taps "Allow" on a short permission screen. It names the provider and its address ("Send data to OpenAI (api.openai.com)?"), lists what is sent (payee, category and sub-category names; the API key and a test message) and says amounts, dates, accounts and notes are never sent.
 To see it, no API key is needed:
 a) Generate demo data and open the ledger.
 b) More > "AI & agents" > "Turn on AI" > "Add AI Provider".
-c) The form shows "Data sharing: Not allowed yet" for OpenAI (api.openai.com). Tap "Review and allow sending" to see the permission screen. "Don't allow" sends nothing.
+c) The form shows "Data sharing: Not allowed. Nothing is sent to OpenAI (api.openai.com)." Tap "Review and allow" to see the screen. "Don't allow" sends nothing.
 d) Or type any text as the API key and tap "Test Connection": the screen appears before any request.
-Permission can be withdrawn on each provider card ("Withdraw permission"), by removing the provider, or by turning AI off. The privacy policy (https://vaulted.money/privacy, "Third-party AI services") lists the data, the receivers and their policies.
+Permission can be withdrawn on each provider card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
 ```
 
 ### What's New

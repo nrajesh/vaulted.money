@@ -42,42 +42,39 @@ export const AiConsentDialog = () => {
           <AlertDialogTitle>
             {t("aiPermission.title", {
               destination,
-              defaultValue:
-                "Allow Vaulted Money to send data to {{destination}}?",
+              defaultValue: "Send data to {{destination}}?",
             })}
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <p>
                 {pending?.custom
                   ? t("aiPermission.whoCustom", {
                       destination,
                       defaultValue:
-                        "{{destination}} is an address you entered. Whoever runs it receives this data. That may be another computer or a company.",
+                        "{{destination}} is an address you entered. Whoever runs it gets this data.",
                     })
                   : t("aiPermission.who", {
                       destination,
                       defaultValue:
-                        "{{destination}} is an outside AI service, not part of Vaulted Money. Vaulted Money has no server and never sees this data.",
+                        "{{destination}} is a third party, not Vaulted Money. We never see this data.",
                     })}
               </p>
               <div>
                 <p className="font-medium text-foreground">
-                  {t("aiPermission.whatHeading", {
-                    defaultValue: "What would be sent:",
-                  })}
+                  {t("aiPermission.whatHeading", { defaultValue: "Sent:" })}
                 </p>
-                <ul className="mt-1 list-disc space-y-1 pl-5">
+                <ul className="list-disc space-y-1 pl-5">
                   <li>
                     {t("aiPermission.sendNames", {
                       defaultValue:
-                        'Payee names, such as "Starbucks", and the names of your categories and sub-categories, when you ask for category suggestions.',
+                        "Payee, category and sub-category names, for category suggestions.",
                     })}
                   </li>
                   <li>
                     {t("aiPermission.sendKey", {
                       defaultValue:
-                        "Your API key and a short test message, when you test the connection or load the list of models.",
+                        "Your API key and a test message, when you test or load models.",
                     })}
                   </li>
                 </ul>
@@ -90,17 +87,16 @@ export const AiConsentDialog = () => {
                   })}
                 </p>
               ) : null}
-              <p>
+              <p className="font-medium text-foreground">
                 {t("aiPermission.never", {
-                  defaultValue:
-                    "Never sent: amounts, dates, accounts, notes or any other part of your ledger.",
+                  defaultValue: "Never sent: amounts, dates, accounts, notes.",
                 })}
               </p>
               <p>
                 {t("aiPermission.policy", {
                   destination,
                   defaultValue:
-                    "{{destination}} handles this data under its own privacy policy. Nothing is sent unless you allow it, and you can take your permission back any time under AI & agents.",
+                    "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & agents.",
                 })}
               </p>
             </div>
@@ -117,7 +113,7 @@ export const AiConsentDialog = () => {
             className="h-11"
             onClick={() => pending?.answer(true)}
           >
-            {t("aiPermission.allow", { defaultValue: "Allow sending" })}
+            {t("aiPermission.allow", { defaultValue: "Allow" })}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

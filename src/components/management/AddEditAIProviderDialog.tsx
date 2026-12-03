@@ -453,7 +453,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
     if (!allowed) {
       showError(
         t("aiPermission.declined", {
-          defaultValue: "Nothing was sent. Allow sending to try this.",
+          defaultValue: "Nothing was sent.",
         }),
       );
     }

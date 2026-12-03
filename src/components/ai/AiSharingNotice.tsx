@@ -51,7 +51,7 @@ export const AiSharingNotice = ({
       <p className="text-muted-foreground">
         {t("aiPermission.noticeBody", {
           defaultValue:
-            "If you allow it, this provider can receive payee names and the names of your categories and sub-categories, and your API key with a short test message. Amounts, dates, accounts and notes are never sent.",
+            "If allowed, it gets payee and category names and your API key. Never amounts, dates, accounts or notes.",
         })}
       </p>
       <p
@@ -72,12 +72,12 @@ export const AiSharingNotice = ({
           {allowed
             ? t("aiPermission.statusAllowed", {
                 destination,
-                defaultValue: "Allowed: {{destination}} may receive this data.",
+                defaultValue: "Allowed for {{destination}}.",
               })
             : t("aiPermission.statusNotAllowed", {
                 destination,
                 defaultValue:
-                  "Not allowed yet. Nothing is sent to {{destination}} until you allow it.",
+                  "Not allowed. Nothing is sent to {{destination}}.",
               })}
         </span>
       </p>
@@ -94,7 +94,7 @@ export const AiSharingNotice = ({
         {allowed
           ? t("aiPermission.withdraw", { defaultValue: "Withdraw permission" })
           : t("aiPermission.review", {
-              defaultValue: "Review and allow sending",
+              defaultValue: "Review and allow",
             })}
       </Button>
     </div>

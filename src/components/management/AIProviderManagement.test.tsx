@@ -121,13 +121,11 @@ describe("AIProviderManagement", () => {
     );
     render(<AIProviderManagement />);
     expect(
-      await screen.findByText(
-        "Allowed: My OpenAI (api.openai.com) may receive this data.",
-      ),
+      await screen.findByText("Allowed for My OpenAI (api.openai.com)."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Not allowed yet. Nothing is sent to Local Agent (localhost:1234) until you allow it.",
+        "Not allowed. Nothing is sent to Local Agent (localhost:1234).",
       ),
     ).toBeInTheDocument();
 
@@ -137,7 +135,7 @@ describe("AIProviderManagement", () => {
     await waitFor(() => expect(hasAiConsent(hosted)).toBe(false));
     expect(
       await screen.findByText(
-        "Not allowed yet. Nothing is sent to My OpenAI (api.openai.com) until you allow it.",
+        "Not allowed. Nothing is sent to My OpenAI (api.openai.com).",
       ),
     ).toBeInTheDocument();
   });
