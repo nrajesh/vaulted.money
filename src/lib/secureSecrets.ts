@@ -41,6 +41,8 @@ export interface SecretsBackend {
    * memory on phones, so it cannot prove a migration worked; this can.
    */
   writeVerified?(name: string, value: string): Promise<boolean>;
+  /** Every secret name the store holds (used by migrations). */
+  names?(): string[];
 }
 
 /** Secret names. One function per kind, so a name is spelled in one place. */
@@ -68,7 +70,35 @@ const legacyStorageKeyFor = (name: string): string | null =>
     ? `${LEGACY_AI_API_KEY_PREFIX}${name.slice(AI_SECRET_PREFIX.length)}`
     : null;
 
+/** Reverse of `storageKeyFor` for every key this backend can hold. */
+const nameForStorageKey = (key: string): string | null => {
+  if (key.startsWith(AI_API_KEY_PREFIX)) {
+    return `${AI_SECRET_PREFIX}${key.slice(AI_API_KEY_PREFIX.length)}`;
+  }
+  if (key.startsWith(LEGACY_AI_API_KEY_PREFIX)) {
+    return `${AI_SECRET_PREFIX}${key.slice(LEGACY_AI_API_KEY_PREFIX.length)}`;
+  }
+  if (key === "vm.sync.passphrase") return SYNC_PASSPHRASE_SECRET;
+  if (key.startsWith("vaultedmoney_secret_")) {
+    return key.slice("vaultedmoney_secret_".length);
+  }
+  return null;
+};
+
 export const localStorageBackend: SecretsBackend = {
+  names() {
+    const names = new Set<string>();
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        const name = key ? nameForStorageKey(key) : null;
+        if (name) names.add(name);
+      }
+    } catch {
+      // Storage blocked: nothing to list.
+    }
+    return [...names];
+  },
   get(name) {
     try {
       const key = storageKeyFor(name);
