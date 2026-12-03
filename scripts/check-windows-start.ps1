@@ -2,7 +2,7 @@
 # Windows only. Run after `electron-builder --win` (the Store build makes the
 # same folder).
 #
-# It starts the app with a fresh data folder and waits for api-config.json,
+# It starts the app on a machine with no Vaulted Money data and waits for api-config.json,
 # which the app writes once its window is created. A crash at start (such as
 # the "Invalid package config" error every Windows build had until 2.3.2)
 # leaves an error dialog and no file, so the check fails.
@@ -21,7 +21,12 @@ if (-not (Test-Path $exe)) { throw "Not found: $exe" }
 # (vite_react_shadcn_ts), as on macOS; "Vaulted Money" is checked as well.
 $dataDirs = @("vite_react_shadcn_ts", "Vaulted Money") | ForEach-Object { Join-Path $env:APPDATA $_ }
 $configs = $dataDirs | ForEach-Object { Join-Path $_ "api-config.json" }
-$dataDirs | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue }
+# Never touch real data: run only where the app has no data folder yet (as on
+# GitHub's fresh machines), and remove only what this run created.
+$existing = @($dataDirs | Where-Object { Test-Path $_ })
+if ($existing.Count -gt 0) {
+  throw "Refusing to run: app data already exists at $($existing -join ', '). Run this check on a machine without Vaulted Money data."
+}
 
 $process = Start-Process -FilePath $exe -PassThru
 try {

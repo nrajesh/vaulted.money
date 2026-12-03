@@ -50,6 +50,16 @@ foreach ($package in $packages) {
 }
 
 # Install test with a throwaway certificate (never the Store's own signing).
+# It installs, starts and then removes the package, and Windows deletes a
+# package's data on removal, so it refuses to run where the app or its data
+# already exists (GitHub's machines are fresh).
+if (Get-AppxPackage $expectedName) {
+  throw "Refusing to run: $expectedName is already installed here, and removing it would delete its data."
+}
+$existingData = @("vite_react_shadcn_ts", "Vaulted Money") | ForEach-Object { Join-Path $env:APPDATA $_ } | Where-Object { Test-Path $_ }
+if ($existingData.Count -gt 0) {
+  throw "Refusing to run: app data already exists at $($existingData -join ', ')."
+}
 $x64 = $packages | Where-Object Name -like "*-store-x64.appx" | Select-Object -First 1
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) "store-package-check"
 New-Item -ItemType Directory -Force $scratch | Out-Null
