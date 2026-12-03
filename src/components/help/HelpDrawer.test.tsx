@@ -138,7 +138,7 @@ describe("HelpDrawer", () => {
       }),
     ).toBeVisible();
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Set up AI & Agents" }),
+      within(dialog).getByRole("button", { name: "Set up AI & agents" }),
     );
     expect(screen.getByText("ai setup page")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Help" })).toBeNull();

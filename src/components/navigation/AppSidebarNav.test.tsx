@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebarNav } from "./AppSidebarNav";
+import { findNavItem } from "@/components/navigation/navConfig";
+
+// Read from the menu config, so a label change cannot silently break these.
+const aiLabel = findNavItem("aiAssistant")!.defaultLabel;
 
 const renderNav = (
   path: string,
@@ -67,7 +71,7 @@ describe("AppSidebarNav", () => {
 
   it("has a single AI entry, also where agents cannot connect", () => {
     renderNav("/dashboard");
-    expect(screen.getByRole("link", { name: "AI & Agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "href",
       "/ai-providers",
     );

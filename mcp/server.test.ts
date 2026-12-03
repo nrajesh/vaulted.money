@@ -516,7 +516,7 @@ describe("MCP server tools", () => {
       getConnection: () => {
         lookups++;
         throw new Error(
-          "Vaulted Money's Local API is off. Open the app, go to AI & Agents and switch on Allow agents to connect.",
+          "Vaulted Money's Local API is off. Open the app, go to AI & agents and switch on Allow agents to connect.",
         );
       },
       fetchImpl: () => Promise.reject(new TypeError("fetch failed")),
@@ -1371,7 +1371,7 @@ describe("MCP connection discovery", () => {
     expect(() =>
       loadConnection({ VM_CONFIG_FILE, VM_TOKEN_FILE: nowhere }, "linux", dir),
     ).toThrow(
-      "Vaulted Money's Local API is off. Open the app, go to AI & Agents and switch on Allow agents to connect.",
+      "Vaulted Money's Local API is off. Open the app, go to AI & agents and switch on Allow agents to connect.",
     );
   });
 

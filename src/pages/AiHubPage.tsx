@@ -363,7 +363,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
         <div>
           <div className="flex items-center gap-1">
             <h1 className="app-gradient-title app-page-title">
-              {t("nav.items.aiAssistant", { defaultValue: "AI & Agents" })}
+              {t("nav.items.aiAssistant", { defaultValue: "AI & agents" })}
             </h1>
             <FeatureHint id="connectApps" />
           </div>
