@@ -763,7 +763,9 @@ export function appConfigCandidates(env = process.env, platform = process.platfo
   const candidates = APP_FOLDER_NAMES.map((name) => join(root, name, "api-config.json"));
   if (platform === "win32") {
     const local = env.LOCALAPPDATA || join(home, "AppData", "Local");
-    candidates.push(join(local, "Packages", STORE_PACKAGE_FAMILY, "LocalCache", "Roaming", APP_FOLDER_NAMES[0], "api-config.json"));
+    for (const name of APP_FOLDER_NAMES) {
+      candidates.push(join(local, "Packages", STORE_PACKAGE_FAMILY, "LocalCache", "Roaming", name, "api-config.json"));
+    }
   }
   return candidates;
 }

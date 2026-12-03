@@ -4,7 +4,7 @@
 # 1. Each package's manifest carries the identity Partner Center reserved
 #    (Product identity page) and the app version with ".0" on the end, as the
 #    Store requires.
-# 2. The x64 package installs. The Store signs packages itself, so this check
+# 2. The x64 package installs and starts. The Store signs packages itself, so this check
 #    signs a copy with a throwaway self-signed certificate made for the
 #    purpose, installs it, reads the package family name Windows gives it, and
 #    removes it again. The MCP server (mcp/server.mjs) looks for the Store
@@ -76,7 +76,22 @@ try {
     throw "Package family is '$($installed.PackageFamilyName)', expected '$expectedFamily'. Update mcp/server.mjs and plugins/vaulted-money/server.mjs."
   }
   "Installs OK as $($installed.PackageFamilyName)"
+
+  # Start it as Windows would from the Start menu, and wait for the settings
+  # file in the package's private AppData copy (the MCP server looks there).
+  $roaming = Join-Path $env:LOCALAPPDATA "Packages\$expectedFamily\LocalCache\Roaming"
+  $configs = @("vite_react_shadcn_ts", "Vaulted Money") | ForEach-Object { Join-Path $roaming "$_\api-config.json" }
+  Start-Process "shell:AppsFolder\$expectedFamily!VaultedMoney"
+  $started = $false
+  foreach ($second in 1..90) {
+    Start-Sleep 1
+    if ($configs | Where-Object { Test-Path $_ }) { $started = $true; break }
+  }
+  if (-not $started) { throw "The installed Store app did not start: no api-config.json in its package folder after 90 seconds" }
+  "Starts OK and keeps its settings in the package folder (about $second seconds): $(($configs | Where-Object { Test-Path $_ }) -join ', ')"
 } finally {
+  Get-Process | Where-Object ProcessName -eq "Vaulted Money" | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep 2
   Get-AppxPackage $expectedName | Remove-AppxPackage
   Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
   Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Thumbprint -eq $cert.Thumbprint | Remove-Item
