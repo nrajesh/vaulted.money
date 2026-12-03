@@ -5,7 +5,8 @@
 # It starts the app on a machine with no Vaulted Money data and waits for api-config.json,
 # which the app writes once its window is created. A crash at start (such as
 # the "Invalid package config" error every Windows build had until 2.3.2)
-# leaves an error dialog and no file, so the check fails.
+# leaves an error dialog and no file, so the check fails. It also checks the
+# window title.
 #
 #   pwsh -NoProfile -File scripts/check-windows-start.ps1
 param(
@@ -41,6 +42,19 @@ try {
   }
   $count = @(Get-Process | Where-Object ProcessName -eq "Vaulted Money").Count
   "The app started in about $second seconds ($count processes): $(($configs | Where-Object { Test-Path $_ }) -join ', ')"
+
+  # The title bar must say just "Vaulted Money", not the web page's longer
+  # title or Electron's default. The window appears after its first paint.
+  $title = ""
+  foreach ($attempt in 1..30) {
+    $title = (Get-Process | Where-Object { $_.ProcessName -eq "Vaulted Money" -and $_.MainWindowTitle } | Select-Object -First 1).MainWindowTitle
+    if ($title) { break }
+    Start-Sleep 1
+  }
+  if ($title -cne "Vaulted Money") {
+    throw "The window title is '$title', expected 'Vaulted Money'"
+  }
+  "The window title is '$title'"
 } finally {
   Get-Process | Where-Object ProcessName -eq "Vaulted Money" | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 2

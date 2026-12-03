@@ -15,6 +15,7 @@ import { pathToFileURL } from "url";
 import { externalUrlToOpen, isAppUrl } from "./navigationGuard";
 import { buildAppMenuTemplate } from "./appMenu";
 import { buildTrayMenuTemplate, trayIconPath, usesTray } from "./tray";
+import { APP_DISPLAY_NAME } from "./appName";
 import * as path from "path";
 import * as fs from "fs";
 import * as Security from "./security";
@@ -60,17 +61,18 @@ function showMainWindow() {
 function createTray() {
   const image = nativeImage.createFromPath(
     trayIconPath({
+      platform: process.platform,
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
       appPath: app.getAppPath(),
     }),
   );
   tray = new Tray(image);
-  tray.setToolTip(app.name);
+  tray.setToolTip(APP_DISPLAY_NAME);
   tray.setContextMenu(
     Menu.buildFromTemplate(
       buildTrayMenuTemplate({
-        appName: app.name,
+        appName: APP_DISPLAY_NAME,
         open: showMainWindow,
         quit: () => app.quit(),
       }),
@@ -256,6 +258,8 @@ function createWindow() {
     // The layout works down to phone widths; below this it stops making sense.
     minWidth: 420,
     minHeight: 560,
+    // The window is named after the app, not the web page's longer title.
+    title: APP_DISPLAY_NAME,
     // Keep the window hidden until the first paint, and give it the app's
     // background colour, so it never flashes white before the theme loads.
     // The app's default theme is dark, matching the <meta name="theme-color">.
@@ -269,6 +273,9 @@ function createWindow() {
     },
   });
   lockWindowToApp(mainWindow);
+  // Keep that name: by default Electron copies the page's <title> (the
+  // website's "Vaulted Money — private, local-first …") into the title bar.
+  mainWindow.on("page-title-updated", (event) => event.preventDefault());
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(
@@ -303,7 +310,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(
       buildAppMenuTemplate({
-        appName: app.name,
+        appName: APP_DISPLAY_NAME,
         isMac: process.platform === "darwin",
         isDev: Boolean(process.env.VITE_DEV_SERVER_URL),
         openWebsite: () => void shell.openExternal("https://vaulted.money"),
