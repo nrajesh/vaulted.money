@@ -8,8 +8,8 @@ import { useScrollToTopOnNavigate } from "@/hooks/useScrollToTopOnNavigate";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useLedger } from "@/contexts/LedgerContext";
-import { cn } from "@/lib/utils";
-import { ledgerFreeNav, isLedgerFreePath } from "@/constants/ledgerFreeRoutes";
+import { isLedgerFreePath } from "@/constants/ledgerFreeRoutes";
+import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
 
 /**
  * The frame around every in-app page. With a ledger open it is the normal
@@ -30,7 +30,6 @@ const AppShell = () => {
 
 const LedgerFreeShell = () => {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
   const { setTheme, resolvedTheme } = useTheme();
   // This frame scrolls the browser window (not a <main> scroller like
   // Layout), so the hook's window reset is what opens each page at the top.
@@ -50,34 +49,7 @@ const LedgerFreeShell = () => {
                 })}
               </Link>
             </Button>
-            <nav
-              aria-label={t("appSettings.navLabel", {
-                defaultValue: "App settings",
-              })}
-              className="order-last flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto sm:flex-1"
-            >
-              {ledgerFreeNav.map(
-                ({ to, labelKey, defaultLabel, alsoActive }) => {
-                  const active =
-                    pathname === to || (alsoActive ?? []).includes(pathname);
-                  return (
-                    <Link
-                      key={to}
-                      to={to}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        active
-                          ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-muted",
-                      )}
-                    >
-                      {t(labelKey, { defaultValue: defaultLabel })}
-                    </Link>
-                  );
-                },
-              )}
-            </nav>
+            <AppSettingsTabs className="order-last w-full sm:order-none sm:w-auto sm:flex-1" />
             <Button
               variant="ghost"
               size="icon"
