@@ -6,9 +6,16 @@ This page collects the full setup, run, build, mobile, and release commands. To 
 
 | Requirement | Version            | Install                                                          |
 | ----------- | ------------------ | ---------------------------------------------------------------- |
-| Node.js     | 18+                | [Download Node.js](https://nodejs.org/) or use `nvm install 18`. |
+| Node.js     | 24+                | [Download Node.js](https://nodejs.org/) or use `nvm install 24`. |
 | pnpm        | 8+                 | `npm install -g pnpm`                                            |
 | Git         | Any recent version | [Download Git](https://git-scm.com/)                             |
+
+Building the phone apps needs more (Capacitor 9):
+
+| Platform | Needs                                                                                                          | App minimum                     |
+| -------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| iOS      | Xcode 27 or newer                                                                                              | iOS 16                          |
+| Android  | Android Studio 2026.1.4 or newer, a JDK 21 (Android Studio's own works), Gradle 9.8.2 (the wrapper fetches it) | Android 8.0 (API 26), target 37 |
 
 The project uses `pnpm-lock.yaml`, so pnpm is the expected package manager.
 

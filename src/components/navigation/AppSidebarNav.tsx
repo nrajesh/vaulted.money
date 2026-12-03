@@ -104,7 +104,7 @@ const NavGroupSection = ({
   pathname: string;
 }) => {
   const { t } = useTranslation();
-  const { state, isMobile, isHovered } = useSidebar();
+  const { state, isMobile } = useSidebar();
   const label = t(group.labelKey, { defaultValue: group.defaultLabel });
   const containsCurrentPage = items.some((item) =>
     isNavItemActive(item, pathname),
@@ -125,11 +125,13 @@ const NavGroupSection = ({
     </SidebarMenu>
   );
 
-  // In the icon-only desktop rail (collapsed and not hovered) the group label
-  // is hidden, so a folded group would be unreachable: show its icons instead.
-  const isIconRail = state === "collapsed" && !isHovered && !isMobile;
+  // The narrow desktop sidebar (icons only, and the same sidebar while the
+  // pointer is over it) never folds a group: in the icon-only form there is no
+  // group label to unfold it with, and folding it only while hovered made the
+  // same menu show different items depending on the pointer.
+  const isNarrowDesktop = state === "collapsed" && !isMobile;
 
-  if (!group.collapsible || isIconRail) {
+  if (!group.collapsible || isNarrowDesktop) {
     return (
       <SidebarGroup>
         <SidebarGroupLabel>{label}</SidebarGroupLabel>

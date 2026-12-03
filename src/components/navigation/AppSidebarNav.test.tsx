@@ -8,10 +8,11 @@ import { AppSidebarNav } from "./AppSidebarNav";
 const renderNav = (
   path: string,
   env = { isNative: false, hasDesktopBridge: false },
+  defaultOpen = true,
 ) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SidebarProvider defaultOpen>
+      <SidebarProvider defaultOpen={defaultOpen}>
         <AppSidebarNav env={env} />
       </SidebarProvider>
     </MemoryRouter>,
@@ -81,5 +82,25 @@ describe("AppSidebarNav", () => {
       "aria-current",
       "page",
     );
+  });
+
+  it("shows More options the same in the narrow sidebar, hovered or not", async () => {
+    renderNav(
+      "/dashboard",
+      { isNative: false, hasDesktopBridge: false },
+      false,
+    );
+    // Icons only: the group is open and has no fold button.
+    expect(
+      screen.getByRole("link", { name: "Currencies" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    // Pointer over the sidebar (it widens): still open, still no fold button.
+    const sidebar = document.querySelector("[data-sidebar='sidebar']");
+    if (sidebar) await userEvent.hover(sidebar);
+    expect(
+      screen.getByRole("link", { name: "Currencies" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
   });
 });
