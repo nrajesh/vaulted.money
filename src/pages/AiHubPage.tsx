@@ -16,6 +16,7 @@ import {
   Unlink,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { FeatureHint } from "@/components/help/FeatureHint";
 import AIProviderManagement from "@/components/management/AIProviderManagement";
 import ApiAccessCard from "@/components/settings/ApiAccessCard";
@@ -423,7 +424,8 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               [
                 <Store className={FACT_ICON} aria-hidden />,
                 t("aiHub.facts.vendorNamesOnly", {
-                  defaultValue: "Sends payee names only, never amounts",
+                  defaultValue:
+                    "Sends payee and category names only, never amounts",
                 }),
               ],
               [
@@ -435,7 +437,21 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
             ],
             // The list brings its own full-height page frame; here it is one
             // part of a longer page.
-            <div className="[&_.page-container]:min-h-0">
+            <div className="space-y-4 [&_.page-container]:min-h-0">
+              <p className="text-sm text-muted-foreground">
+                {t("aiPermission.hubBody", {
+                  defaultValue:
+                    "Nothing is sent until you allow it for a provider.",
+                })}{" "}
+                <Link
+                  to="/privacy"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  {t("aiPermission.hubPolicy", {
+                    defaultValue: "Privacy policy",
+                  })}
+                </Link>
+              </p>
               <AIProviderManagement
                 onProvidersChange={setProviders}
                 hideHeading

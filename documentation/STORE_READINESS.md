@@ -32,12 +32,14 @@ Version checked: 2.3.2 (iOS `MARKETING_VERSION` 2.3.2, build 12; Android `versio
 
 ### Decided by the owner (November 2026)
 
-1. **AI data sharing (App Review 5.1.2(i)): built.** The first time each AI provider would receive data, the app asks "Send payee names to {provider}?" (`src/utils/aiConsent.ts`, `AiConsentDialog`).
-   - The prompt states that payee and category names are sent, and that amounts, dates, accounts and notes never are.
-   - "Not now" sends nothing, and the question returns next time.
-   - The answer is remembered per provider and address on the device, so pointing a provider at a different service asks again.
-   - Switching AI features off forgets all answers.
-   - This is in addition to AI being off by default, using the person's own key, and starting only from a button.
+1. **AI data sharing (App Review 5.1.1(i) and 5.1.2(i)): built, reworked after the 2.0.0 (5) rejection.** Apple's reviewer did not see the permission question in 2.0.0 (5): it only appeared after adding a provider with a working API key and starting "Categorize Missing", and it named the provider but not its address. Now:
+   - **One permission screen per address** (`src/utils/aiConsent.ts`, `AiConsentDialog`): "Send data to {provider} ({address})?". It lists what would be sent (payee, category and sub-category names; the API key and a short test message), says who receives it (and warns when the address is one the person typed), says amounts, dates, accounts and notes are never sent, and offers **Allow** or **Don't allow**.
+   - **It comes before every send:** test connection and load models in the provider form, category suggestions (one payee or many), and the Local API's `use_ai`. The two functions that send (`categorizeVendorsBulk`, `fetchProviderModels`) also refuse an address that was not allowed.
+   - **Easy to find without a key:** the permission screen appears on **Test Connection** (any text works as the key), **Load models** and the first category run; the provider form and every provider card show one status line ("Allowed for …" or "Not allowed. Nothing is sent to …") and, once allowed, **Withdraw permission**; the AI & agents page has one sentence and a privacy-policy link.
+   - **Withdraw:** the card button, removing the provider, or switching AI features off (forgets all answers). Permission is kept on the device, per address.
+   - The privacy policy (`src/pages/PrivacyPolicyPage.tsx`) has a "Third-party AI services" section with what is sent, to whom, the providers and their policy links, how permission works, and that once data reaches a provider its own terms apply and Vaulted Money is not responsible for how it uses it.
+   - Demo data has an uncategorised payee with no history ("Quillfeather Studio") so "Categorize Missing" always has something to ask a provider about.
+   - AI is still off by default, uses the person's own key, and starts only from a button.
 2. **Export compliance: declared exempt.** `ITSAppUsesNonExemptEncryption` is `NO` in `ios/App/App/Info.plist`. Encrypted backups use the platform's standard encryption (Web Crypto).
 3. **Local network (iOS): not requested.** There is deliberately no `NSLocalNetworkUsageDescription`.
    - The phone and web AI setup says that models on your own computer or home network work in the Mac app only.

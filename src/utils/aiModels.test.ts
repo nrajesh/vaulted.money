@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bearerHeader,
   fetchProviderModels,
@@ -6,6 +6,7 @@ import {
   looksLikeEmbeddingModel,
   providerNeedsApiKey,
 } from "./aiModels";
+import { AiConsentDeclinedError, clearAiConsent } from "./aiConsent";
 
 const reply = (body: unknown, ok = true, status = 200) =>
   vi.fn().mockResolvedValue({
@@ -16,6 +17,33 @@ const reply = (body: unknown, ok = true, status = 200) =>
   });
 
 describe("fetchProviderModels", () => {
+  // The addresses these tests talk to have been allowed, as the permission
+  // screen would have recorded.
+  beforeEach(() => {
+    localStorage.setItem(
+      "vm.aiConsent",
+      JSON.stringify([
+        "https://api.openai.com",
+        "https://api.anthropic.com",
+        "https://generativelanguage.googleapis.com",
+        "http://localhost:1234",
+      ]),
+    );
+  });
+
+  it("refuses to send the key to an address that was not allowed", async () => {
+    clearAiConsent();
+    const fetchFn = reply({ data: [] });
+    await expect(
+      fetchProviderModels(
+        { type: "OPENAI", baseUrl: "https://api.openai.com/v1" },
+        "k",
+        fetchFn,
+      ),
+    ).rejects.toBeInstanceOf(AiConsentDeclinedError);
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
   it("lists OpenAI-style models, sorted and de-duplicated, with a bearer key", async () => {
     const fetchFn = reply({ data: [{ id: "b" }, { id: "a" }, { id: "a" }] });
     const result = await fetchProviderModels(

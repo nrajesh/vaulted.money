@@ -1,4 +1,8 @@
-import { ensureAiConsent } from "@/utils/aiConsent";
+import {
+  AiConsentDeclinedError,
+  ensureAiConsent,
+  hasAiConsent,
+} from "@/utils/aiConsent";
 import { defaultModel } from "@/constants/aiDefaultModels";
 import { useAIConfig } from "./useAIConfig";
 import { bearerHeader, isAiReady } from "@/utils/aiModels";
@@ -191,6 +195,10 @@ export const categorizeVendorsBulk = async (
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     throw new Error("You must be online to use Auto-Categorize.");
   }
+  // Last line of defence: every caller asks first (the Transactions page, the
+  // Local API), but this is the function that sends, so it refuses to send to
+  // an address the person has not allowed rather than trust each caller.
+  if (!hasAiConsent(provider)) throw new AiConsentDeclinedError();
 
   const prompt = buildBulkPrompt(vendorNames, categories, subCategories);
   let resultJson = "";

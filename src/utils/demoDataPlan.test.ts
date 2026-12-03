@@ -310,6 +310,39 @@ describe("demo plan: scenarios", () => {
     expect(home.unusedVendors.length).toBeGreaterThan(0);
   });
 
+  it("has an uncategorised payee with no history, so Categorize Missing has something to ask an AI provider about", () => {
+    const home = byName("Home Budget");
+    const categorisedVendors = new Set(
+      home.transactions
+        .filter((t) => t.category !== "Uncategorized")
+        .map((t) => t.vendor.trim().toLowerCase()),
+    );
+    const unknownPayees = new Set(
+      home.transactions
+        .filter((t) => t.category === "Uncategorized")
+        .map((t) => t.vendor.trim())
+        .filter((vendor) => !categorisedVendors.has(vendor.toLowerCase())),
+    );
+    expect(unknownPayees.size).toBeGreaterThanOrEqual(1);
+    // Every day of the year, not only on the day this was written.
+    for (const now of [
+      new Date(2027, 0, 31, 12),
+      new Date(2028, 1, 29, 12),
+      new Date(2033, 7, 15, 12),
+    ]) {
+      const later = buildDemoPlan(now, 3).find(
+        (p) => p.ledger.name === "Home Budget",
+      )!;
+      expect(
+        later.transactions.some(
+          (t) =>
+            t.vendor === "Quillfeather Studio" &&
+            t.category === "Uncategorized",
+        ),
+      ).toBe(true);
+    }
+  });
+
   it("only uses categories and sub-categories it declares", () => {
     for (const plan of plans) {
       for (const t of plan.transactions) {

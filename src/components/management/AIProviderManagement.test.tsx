@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AIProviderManagement from "./AIProviderManagement";
+import { clearAiConsent, hasAiConsent } from "@/utils/aiConsent";
 import type { AIProvider } from "@/types/dataProvider";
 
 vi.mock("@/utils/toast", () => ({ showError: vi.fn(), showSuccess: vi.fn() }));
@@ -42,6 +43,7 @@ const hosted: AIProvider = {
 describe("AIProviderManagement", () => {
   beforeEach(() => {
     localStorage.clear();
+    clearAiConsent();
     store.providers = [local, hosted];
     dataProvider.getAIProviders.mockReset();
     dataProvider.getAIProviders.mockImplementation(() =>
@@ -110,6 +112,66 @@ describe("AIProviderManagement", () => {
         localStorage.getItem("vaultedmoney_ai_apiKey_hosted-1"),
       ).toBeNull(),
     );
+  });
+
+  it("shows on every card whether sending is allowed, and withdraws it on request", async () => {
+    localStorage.setItem(
+      "vm.aiConsent",
+      JSON.stringify(["https://api.openai.com"]),
+    );
+    render(<AIProviderManagement />);
+    expect(
+      await screen.findByText("Allowed for My OpenAI (api.openai.com)."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Not allowed. Nothing is sent to Local Agent (localhost:1234).",
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Withdraw permission" }),
+    );
+    await waitFor(() => expect(hasAiConsent(hosted)).toBe(false));
+    expect(
+      await screen.findByText(
+        "Not allowed. Nothing is sent to My OpenAI (api.openai.com).",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("withdraws the permission when a provider is removed", async () => {
+    localStorage.setItem(
+      "vm.aiConsent",
+      JSON.stringify(["https://api.openai.com"]),
+    );
+    render(<AIProviderManagement />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Remove My OpenAI" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(hasAiConsent(hosted)).toBe(false));
+  });
+
+  it("keeps the key and the permission when the delete fails", async () => {
+    localStorage.setItem(
+      "vm.aiConsent",
+      JSON.stringify(["https://api.openai.com"]),
+    );
+    localStorage.setItem("vaultedmoney_ai_apiKey_hosted-1", "sk-keep");
+    dataProvider.deleteAIProvider.mockRejectedValue(new Error("disk full"));
+    render(<AIProviderManagement />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Remove My OpenAI" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+    await waitFor(() =>
+      expect(dataProvider.deleteAIProvider).toHaveBeenCalledWith("hosted-1"),
+    );
+    expect(localStorage.getItem("vaultedmoney_ai_apiKey_hosted-1")).toBe(
+      "sk-keep",
+    );
+    expect(hasAiConsent(hosted)).toBe(true);
   });
 
   it("invites the first provider when there is none", async () => {

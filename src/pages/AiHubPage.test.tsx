@@ -216,7 +216,7 @@ describe("AiHubPage", () => {
     renderPage();
     for (const fact of [
       "Powers Auto-categorize",
-      "Sends payee names only, never amounts",
+      "Sends payee and category names only, never amounts",
       "Works without agent access",
       "Reads and updates your data",
       "What it reads is sent to its AI provider",
@@ -225,6 +225,17 @@ describe("AiHubPage", () => {
     ]) {
       expect(screen.getByText(fact)).toBeInTheDocument();
     }
+  });
+
+  it("explains what is shared and with whom, and links to the privacy policy", async () => {
+    win.electron = bridge();
+    renderPage();
+    expect(
+      screen.getByText(/Nothing is sent until you allow it for a provider/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy policy" }),
+    ).toHaveAttribute("href", "/privacy");
   });
 
   it("shows both parts when arriving at the agent address", async () => {
