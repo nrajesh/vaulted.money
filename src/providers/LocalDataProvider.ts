@@ -27,10 +27,15 @@ import {
   type ChangeRun,
 } from "@/types/changeHistory";
 import { db } from "@/lib/dexieDB";
+import { getSecret, secretsReady, setSecret } from "@/lib/secureSecrets";
 import { removeAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
 import {
   backupConfigsForRestore,
+  backupPasswordSecret,
+  forgetBackupPassword,
   providersWithChangedAddress,
+  storeBackupPassword,
+  withStoredBackupPassword,
   withoutAiKeyFields,
   withoutBackupPassword,
 } from "@/utils/backupSecrets";
@@ -1498,7 +1503,9 @@ export class LocalDataProvider implements DataProvider {
           // Secrets are never taken from a file: keep this device's backup
           // passwords, and forget the API key of any provider whose address
           // the file changes (see utils/backupSecrets.ts).
-          const existingConfigs = await db.backup_configs.toArray();
+          const existingConfigs = (await db.backup_configs.toArray()).map(
+            withStoredBackupPassword,
+          );
           const existingProviders = await db.ai_providers.toArray();
           const incomingProviders = (
             (importData.ai_providers as Record<string, unknown>[]) || []
@@ -1521,12 +1528,14 @@ export class LocalDataProvider implements DataProvider {
 
           if (importData.ledgers)
             await db.ledgers.bulkAdd(importData.ledgers as Ledger[]);
+          // Schedules the file does not have lose their password too.
+          existingConfigs.forEach((config) => forgetBackupPassword(config.id));
           if (importData.backup_configs)
             await db.backup_configs.bulkAdd(
               backupConfigsForRestore(
                 importData.backup_configs as Partial<BackupConfig>[],
                 existingConfigs,
-              ),
+              ).map((config) => storeBackupPassword(config, config.id)),
             );
           if (importData.ai_providers)
             await db.ai_providers.bulkAdd(
@@ -1651,36 +1660,71 @@ export class LocalDataProvider implements DataProvider {
   }
 
   // Scheduled backups
+  /**
+   * Moves passwords that older versions kept in the database row into
+   * SecureSecrets, once per session. Order per schedule: copy, read it back,
+   * and only then remove it from the row, so a crash at any point leaves the
+   * password in at least one place.
+   */
+  private migrateBackupPasswords?: Promise<void>;
+  private ensureBackupPasswordsMoved(): Promise<void> {
+    this.migrateBackupPasswords ??= (async () => {
+      await secretsReady();
+      const rows = await db.backup_configs.toArray();
+      for (const row of rows) {
+        if (!row.passwordHash) continue;
+        const name = backupPasswordSecret(row.id);
+        if (!getSecret(name)) setSecret(name, row.passwordHash);
+        if (getSecret(name) === row.passwordHash) {
+          await db.backup_configs.update(row.id, { passwordHash: undefined });
+        }
+      }
+    })().catch((error) => {
+      // Try again on the next read; the rows still hold their passwords.
+      this.migrateBackupPasswords = undefined;
+      console.error("Moving backup passwords failed", error);
+    });
+    return this.migrateBackupPasswords;
+  }
+
   async getBackupConfigs(): Promise<BackupConfig[]> {
-    return await db.backup_configs.toArray();
+    await this.ensureBackupPasswordsMoved();
+    return (await db.backup_configs.toArray()).map(withStoredBackupPassword);
   }
 
   async getDueBackupConfigs(nowIso: string): Promise<BackupConfig[]> {
+    await this.ensureBackupPasswordsMoved();
     // ISO 8601 strings in UTC sort chronologically, so a string range query
     // on the indexed `nextBackup` field finds every schedule that is due.
-    return await db.backup_configs
-      .where("nextBackup")
-      .belowOrEqual(nowIso)
-      .toArray();
+    return (
+      await db.backup_configs.where("nextBackup").belowOrEqual(nowIso).toArray()
+    ).map(withStoredBackupPassword);
   }
 
   async getBackupConfig(id: string): Promise<BackupConfig | undefined> {
-    return await db.backup_configs.get(id);
+    await this.ensureBackupPasswordsMoved();
+    const row = await db.backup_configs.get(id);
+    return row ? withStoredBackupPassword(row) : undefined;
   }
 
   async addBackupConfig(config: BackupConfig): Promise<void> {
-    await db.backup_configs.add(config);
+    // Password first, row second: a crash in between leaves a password with
+    // no schedule (harmless), never a schedule whose password was lost.
+    await db.backup_configs.add(
+      storeBackupPassword(config, config.id) as BackupConfig,
+    );
   }
 
   async updateBackupConfig(
     id: string,
     changes: Partial<Omit<BackupConfig, "id">>,
   ): Promise<void> {
-    await db.backup_configs.update(id, changes);
+    await db.backup_configs.update(id, storeBackupPassword(changes, id));
   }
 
   async deleteBackupConfig(id: string): Promise<void> {
     await db.backup_configs.delete(id);
+    forgetBackupPassword(id);
   }
 
   // Change history

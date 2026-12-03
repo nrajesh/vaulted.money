@@ -1,4 +1,5 @@
 import type { AIProvider, BackupConfig } from "@/types/dataProvider";
+import { getSecret, removeSecret, setSecret } from "@/lib/secureSecrets";
 
 /*
  * Secrets that must never travel inside a backup, sync file, safety copy or
@@ -7,6 +8,10 @@ import type { AIProvider, BackupConfig } from "@/types/dataProvider";
  * - `BackupConfig.passwordHash` holds the scheduled-backup password itself
  *   (the name is historical). It stays on this device only, so an export can
  *   never be used to open the encrypted backups.
+ *   The password is kept in SecureSecrets (the phone's Keychain or Keystore
+ *   once that backend is on), not in the database row. The data provider
+ *   puts it back on a schedule when it hands one out, so callers still see
+ *   `passwordHash`, and the Local API never returns it.
  * - AI keys live in localStorage, keyed by provider id. Provider rows never
  *   carry one in current code, but older files might, so key-like fields are
  *   dropped on the way out and on the way in.
@@ -72,3 +77,42 @@ export const providersWithChangedAddress = (
     )
     .map((p) => p.id as string);
 };
+
+/** SecureSecrets name of the password of one backup schedule. */
+export const backupPasswordSecret = (scheduleId: string) =>
+  `backup.password.${scheduleId}`;
+
+/**
+ * A schedule row as stored in the database (no password) plus the password
+ * that SecureSecrets holds for it. A row written before passwords moved
+ * still carries its own `passwordHash`; that one is used until the row is
+ * migrated.
+ */
+export const withStoredBackupPassword = (
+  config: BackupConfig,
+): BackupConfig => {
+  const password =
+    getSecret(backupPasswordSecret(config.id)) || config.passwordHash;
+  return password ? { ...config, passwordHash: password } : config;
+};
+
+/**
+ * Moves the password of `config` into SecureSecrets and returns the row to
+ * store without it. A config without a `passwordHash` key leaves the stored
+ * password alone; an empty one removes it.
+ */
+export const storeBackupPassword = <T extends Partial<BackupConfig>>(
+  config: T,
+  scheduleId: string,
+): Omit<T, "passwordHash"> => {
+  if ("passwordHash" in config) {
+    const password = config.passwordHash;
+    if (password) setSecret(backupPasswordSecret(scheduleId), password);
+    else removeSecret(backupPasswordSecret(scheduleId));
+  }
+  return withoutBackupPassword(config);
+};
+
+/** Forgets the password of a deleted schedule. */
+export const forgetBackupPassword = (scheduleId: string) =>
+  removeSecret(backupPasswordSecret(scheduleId));

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
+import { getSecret } from "@/lib/secureSecrets";
 import {
   NameConflictError,
   type BackupConfig,
@@ -958,6 +959,73 @@ describe("DataProvider contract", () => {
       expect(
         (await provider.getBackupConfig("backup-2"))?.passwordHash,
       ).toBeUndefined();
+    });
+
+    it("keeps the password out of the database row but hands it back on read", async () => {
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "secure-pw" }),
+      );
+      await provider.updateBackupConfig("backup-1", { isActive: false });
+
+      expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
+        "secure-pw",
+      );
+      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+        "secure-pw",
+      );
+      expect((await provider.getBackupConfigs())[0].passwordHash).toBe(
+        "secure-pw",
+      );
+    });
+
+    it("changes and clears the password through an update", async () => {
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "one" }),
+      );
+
+      await provider.updateBackupConfig("backup-1", { passwordHash: "two" });
+      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+        "two",
+      );
+
+      await provider.updateBackupConfig("backup-1", { passwordHash: "" });
+      expect(
+        (await provider.getBackupConfig("backup-1"))?.passwordHash,
+      ).toBeUndefined();
+    });
+
+    it("moves a password an older version left in the row, and keeps it usable", async () => {
+      await db.backup_configs.add(
+        newBackupConfig({ encrypted: true, passwordHash: "legacy-pw" }),
+      );
+
+      expect((await provider.getBackupConfig("backup-1"))?.passwordHash).toBe(
+        "legacy-pw",
+      );
+      expect(JSON.stringify(await db.backup_configs.toArray())).not.toContain(
+        "legacy-pw",
+      );
+      // A fresh provider (a new session) still finds it.
+      expect(
+        (await createProvider().getBackupConfig("backup-1"))?.passwordHash,
+      ).toBe("legacy-pw");
+    });
+
+    it("forgets the password when a schedule is deleted or a restore drops it", async () => {
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "gone-pw" }),
+      );
+      await provider.deleteBackupConfig("backup-1");
+      expect(getSecret("backup.password.backup-1")).toBe("");
+
+      await provider.addBackupConfig(
+        newBackupConfig({ encrypted: true, passwordHash: "dropped-pw" }),
+      );
+      const file = (await provider.exportData()) as Record<string, unknown>;
+      file.backup_configs = [];
+      await provider.importData(file);
+
+      expect(getSecret("backup.password.backup-1")).toBe("");
     });
   });
 
