@@ -244,8 +244,12 @@ import { FLOWS, headingAnchor } from "../data/flows.mjs";
     }
   }
 
-  /* This page's Mermaid picture says the same thing as the map, so the map replaces it. */
-  :global(.sl-markdown-content pre.mermaid) {
+  /*
+   * On the page that shows the map, its Mermaid picture says the same thing,
+   * so the map replaces it. Scoped with :has(): Astro ships this stylesheet
+   * on every page, so a plain selector would hide every diagram on the site.
+   */
+  :global(.sl-markdown-content:has(.flow-map) pre.mermaid) {
     display: none;
   }
 </style>
