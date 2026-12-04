@@ -12,9 +12,10 @@
  *   way a crash errs on the hidden side.
  * - The state is read before the API server starts, so a restart cannot open
  *   a gap.
- * - The only way to show the app again is `unlock` (which asks for Touch ID
- *   on a Mac that has it) or `unlockWithout` (the way past a method that
- *   stopped working). The renderer can ask to hide, never to show.
+ * - The only way to show the app again is `unlock`, which asks for Touch ID
+ *   on a Mac that has it (the system sheet falls back to the login password:
+ *   Electron asks for "user presence"). There is no way past it. The renderer
+ *   can ask to hide, never to show.
  */
 
 export type DesktopUnlockMethod = "biometric" | "click";
@@ -100,10 +101,5 @@ export class QuickHideState {
     }
     this.set(false);
     return "ok";
-  }
-
-  /** The way past a method that stopped working. */
-  unlockWithout() {
-    this.set(false);
   }
 }

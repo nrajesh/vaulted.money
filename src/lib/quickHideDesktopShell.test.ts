@@ -9,7 +9,6 @@ const bridge = (overrides: Partial<ElectronQuickHide> = {}) => {
     method: vi.fn(async () => "biometric" as const),
     hide: vi.fn(async () => {}),
     unlock: vi.fn(async () => "ok" as const),
-    unlockWithout: vi.fn(async () => {}),
     onChange: (handler) => (
       listeners.add(handler),
       () => listeners.delete(handler)

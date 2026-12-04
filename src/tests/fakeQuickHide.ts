@@ -65,9 +65,6 @@ export const fakeShell = (
       if (outcome === "ok") hidden = false;
       return outcome;
     }),
-    unlockWithout: vi.fn(async () => {
-      hidden = false;
-    }),
     passkey:
       options.passkey === undefined
         ? undefined

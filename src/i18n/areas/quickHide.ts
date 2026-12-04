@@ -44,17 +44,16 @@ export const quickHide: AreaTranslations = {
         failed: "Could not unlock. Try again.",
         unlock: "Unlock",
         unlockReason: "unlock Vaulted Money",
-        without: "Unlock without Touch ID",
         passkeyFailedHelp:
           "The passkey did not work. Try again, or erase this browser's data and start fresh.",
         erase: "Erase and start fresh",
         eraseConfirm:
           "This deletes every book in this browser and cannot be undone. You can restore a backup afterwards.",
-        eraseYes: "Yes, erase everything",
+        eraseSlide: "Slide to erase everything",
+        eraseKeys:
+          "With a keyboard, focus the slider and press the right arrow key until it is full.",
         eraseCancel: "Cancel",
         eraseFailed: "Could not erase. Try again.",
-        withoutNoteBiometric:
-          "Touch ID will ask again the next time you unlock.",
       },
     },
   },
@@ -99,17 +98,16 @@ export const quickHide: AreaTranslations = {
         failed: "No se pudo desbloquear. Inténtalo de nuevo.",
         unlock: "Desbloquear",
         unlockReason: "desbloquear Vaulted Money",
-        without: "Desbloquear sin Touch ID",
         passkeyFailedHelp:
           "La llave de acceso no funcionó. Inténtalo de nuevo o borra los datos de este navegador y empieza de cero.",
         erase: "Borrar y empezar de cero",
         eraseConfirm:
           "Esto elimina todos los libros de este navegador y no se puede deshacer. Después podrás restaurar una copia de seguridad.",
-        eraseYes: "Sí, borrar todo",
+        eraseSlide: "Desliza para borrar todo",
+        eraseKeys:
+          "Con el teclado, enfoca el control y pulsa la flecha derecha hasta llenarlo.",
         eraseCancel: "Cancelar",
         eraseFailed: "No se pudo borrar. Inténtalo de nuevo.",
-        withoutNoteBiometric:
-          "Touch ID volverá a pedirse la próxima vez que desbloquees.",
       },
     },
   },
@@ -148,16 +146,15 @@ export const quickHide: AreaTranslations = {
         failed: "无法解锁，请重试。",
         unlock: "解锁",
         unlockReason: "解锁 Vaulted Money",
-        without: "不使用 Touch ID 解锁",
         passkeyFailedHelp:
           "通行密钥未能使用。请重试，或清除此浏览器中的数据并重新开始。",
         erase: "清除并重新开始",
         eraseConfirm:
           "这会删除此浏览器中的所有账本，且无法撤销。之后可以恢复备份。",
-        eraseYes: "是，全部清除",
+        eraseSlide: "滑动以清除全部",
+        eraseKeys: "使用键盘时，请聚焦滑块并按右方向键直到滑满。",
         eraseCancel: "取消",
         eraseFailed: "无法清除。请重试。",
-        withoutNoteBiometric: "下次解锁时仍会要求使用 Touch ID。",
       },
     },
   },
@@ -200,16 +197,16 @@ export const quickHide: AreaTranslations = {
         failed: "Ontgrendelen is niet gelukt. Probeer het opnieuw.",
         unlock: "Ontgrendelen",
         unlockReason: "Vaulted Money te ontgrendelen",
-        without: "Ontgrendel zonder Touch ID",
         passkeyFailedHelp:
           "De passkey werkte niet. Probeer het opnieuw, of wis de gegevens van deze browser en begin opnieuw.",
         erase: "Wissen en opnieuw beginnen",
         eraseConfirm:
           "Hiermee verwijder je alle boeken in deze browser. Dit kan niet ongedaan worden gemaakt. Daarna kun je een back-up herstellen.",
-        eraseYes: "Ja, alles wissen",
+        eraseSlide: "Schuif om alles te wissen",
+        eraseKeys:
+          "Met een toetsenbord: selecteer de schuif en druk op de pijl-rechts tot hij vol is.",
         eraseCancel: "Annuleren",
         eraseFailed: "Wissen is mislukt. Probeer het opnieuw.",
-        withoutNoteBiometric: "Touch ID wordt de volgende keer weer gevraagd.",
       },
     },
   },
@@ -252,17 +249,16 @@ export const quickHide: AreaTranslations = {
         failed: "திறக்க முடியவில்லை. மீண்டும் முயலவும்.",
         unlock: "திற",
         unlockReason: "Vaulted Money ஐத் திறக்க",
-        without: "Touch ID இல்லாமல் திற",
         passkeyFailedHelp:
           "பாஸ்கீ வேலை செய்யவில்லை. மீண்டும் முயலவும், அல்லது இந்த உலாவியின் தரவை அழித்து புதிதாகத் தொடங்கவும்.",
         erase: "அழித்து புதிதாகத் தொடங்கு",
         eraseConfirm:
           "இது இந்த உலாவியில் உள்ள அனைத்துப் புத்தகங்களையும் நீக்கும்; திரும்பப் பெற முடியாது. பின்னர் காப்புப்பிரதியை மீட்டெடுக்கலாம்.",
-        eraseYes: "ஆம், அனைத்தையும் அழி",
+        eraseSlide: "அனைத்தையும் அழிக்க நகர்த்தவும்",
+        eraseKeys:
+          "விசைப்பலகையில், நகர்த்தியைத் தேர்ந்தெடுத்து அது நிரம்பும் வரை வலது அம்புக்குறியை அழுத்தவும்.",
         eraseCancel: "ரத்துசெய்",
         eraseFailed: "அழிக்க முடியவில்லை. மீண்டும் முயலவும்.",
-        withoutNoteBiometric:
-          "அடுத்த முறை திறக்கும்போது Touch ID மீண்டும் கேட்கப்படும்.",
       },
     },
   },

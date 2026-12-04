@@ -395,9 +395,6 @@ app.whenReady().then(() => {
         : "Show Vaulted Money",
     ),
   );
-  handleTrusted("quickhide:unlock-without", () =>
-    quickHideState?.unlockWithout(),
-  );
 
   // --- Local REST API wiring ---
   apiConfig = loadApiConfig();

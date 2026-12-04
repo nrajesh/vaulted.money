@@ -112,15 +112,16 @@ describe("desktop quick hide state", () => {
     expect(prompt.prompt).not.toHaveBeenCalled();
   });
 
-  it("lets the person past a method that stopped working", () => {
+  it("stays hidden after a failed Touch ID, and has no way past it", async () => {
     const { state } = make({
       stored: true,
       touchId: touchId(async () => {
         throw new Error("locked out");
       }),
     });
-    state.unlockWithout();
-    expect(state.isHidden()).toBe(false);
+    expect(await state.unlock("unlock")).toBe("failed");
+    expect(state.isHidden()).toBe(true);
+    expect("unlockWithout" in state).toBe(false);
   });
 
   it("tells listeners about every change", async () => {

@@ -17,6 +17,5 @@ export const createDesktopShell = (
     if (hidden) void bridge.hide();
   },
   unlock: () => bridge.unlock(unlockReason()),
-  unlockWithout: () => bridge.unlockWithout(),
   onHiddenChange: (listener) => bridge.onChange(listener),
 });

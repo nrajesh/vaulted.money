@@ -70,11 +70,12 @@ describe("electron preload", () => {
       "quickhide:method",
       "quickhide:hide",
       "quickhide:unlock",
-      "quickhide:unlock-without",
     ]) {
       expect(source).toContain(`"${channel}"`);
     }
-    // There is no "set hidden" channel the page could use to show the app.
+    // There is no "set hidden" channel the page could use to show the app, and
+    // no way past Touch ID: the system sheet already falls back to the password.
     expect(source).not.toMatch(/quickhide:set/);
+    expect(source).not.toMatch(/unlock-without/);
   });
 });

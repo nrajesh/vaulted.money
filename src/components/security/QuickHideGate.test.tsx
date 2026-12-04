@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import {
   Dialog,
   DialogContent,
@@ -108,7 +114,7 @@ describe("QuickHideGate", () => {
     expect(screen.getByRole("button", { name: "Unlock" })).toBeEnabled();
   });
 
-  it("erases only after two clicks, and can be called off", async () => {
+  it("erases only when the slider is slid to the end, and can be called off", async () => {
     await startFakeQuickHide({
       hidden: true,
       method: "passkey",
@@ -125,23 +131,63 @@ describe("QuickHideGate", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "This deletes every book in this browser and cannot be undone.",
     );
+    // There is no button that erases; only the slider does.
+    expect(
+      screen.queryByRole("button", { name: /erase everything/i }),
+    ).toBeNull();
     expect(eraseThisBrowser).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(eraseThisBrowser).not.toHaveBeenCalled();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Erase and start fresh" }),
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Yes, erase everything" }),
-    );
-    expect(eraseThisBrowser).toHaveBeenCalledTimes(1);
+    const slider = screen.getByRole("slider", {
+      name: "Slide to erase everything",
+    });
+    // A short slide and a tap do nothing.
+    slider.focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(slider).toHaveAttribute("aria-valuenow", "50");
+    expect(eraseThisBrowser).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await waitFor(() => expect(eraseThisBrowser).toHaveBeenCalledTimes(1));
     expect(eraseThisBrowser).toHaveBeenCalledWith({ clearAllData });
   });
 
-  it("says so when erasing fails, and stays covered", async () => {
+  it("erases when slid with a finger, and springs back when let go early", async () => {
+    await startFakeQuickHide({
+      hidden: true,
+      method: "passkey",
+      outcome: "failed",
+    });
+    renderGate();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Unlock" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Erase and start fresh" }),
+    );
+    const slider = screen.getByRole("slider");
+    const track = slider.parentElement as HTMLElement;
+    // jsdom has no layout: a 300px track with a 48px thumb leaves 252px to slide.
+    track.getBoundingClientRect = () => ({ width: 300 }) as DOMRect;
+    slider.getBoundingClientRect = () => ({ width: 48 }) as DOMRect;
+
+    fireEvent.pointerDown(slider, { clientX: 0, pointerId: 1 });
+    fireEvent.pointerMove(slider, { clientX: 120, pointerId: 1 });
+    fireEvent.pointerUp(slider, { clientX: 120, pointerId: 1 });
+    expect(slider).toHaveAttribute("aria-valuenow", "0");
+    expect(eraseThisBrowser).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(slider, { clientX: 0, pointerId: 1 });
+    fireEvent.pointerMove(slider, { clientX: 400, pointerId: 1 });
+    fireEvent.pointerUp(slider, { clientX: 400, pointerId: 1 });
+    await waitFor(() => expect(eraseThisBrowser).toHaveBeenCalledTimes(1));
+  });
+
+  it("says so when erasing fails, and the slider can be slid again", async () => {
     await startFakeQuickHide({
       hidden: true,
       method: "passkey",
@@ -156,18 +202,23 @@ describe("QuickHideGate", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Erase and start fresh" }),
     );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Yes, erase everything" }),
-    );
+    screen.getByRole("slider").focus();
+    await userEvent.keyboard("{End}");
     expect(
       await screen.findByText("Could not erase. Try again."),
     ).toBeVisible();
     expect(
       screen.getByRole("dialog", { name: "Vaulted Money is hidden" }),
     ).toBeVisible();
+
+    const again = screen.getByRole("slider");
+    expect(again).toHaveAttribute("aria-valuenow", "0");
+    again.focus();
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(eraseThisBrowser).toHaveBeenCalledTimes(2));
   });
 
-  it("offers Unlock without Touch ID after a failed Touch ID, and says it asks again", async () => {
+  it("has no way past a failed Touch ID either: only Unlock again", async () => {
     await startFakeQuickHide({
       hidden: true,
       method: "biometric",
@@ -177,16 +228,12 @@ describe("QuickHideGate", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Unlock" }),
     );
-
-    const way = await screen.findByRole("button", {
-      name: "Unlock without Touch ID",
-    });
     expect(
-      screen.getByText("Touch ID will ask again the next time you unlock."),
+      await screen.findByText("Could not unlock. Try again."),
     ).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Unlock without/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Erase/ })).toBeNull();
-    await userEvent.click(way);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("button", { name: "Unlock" })).toBeEnabled();
   });
 
   it("does not offer a way past when unlocking is only a click", async () => {

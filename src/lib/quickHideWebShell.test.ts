@@ -142,7 +142,7 @@ describe("website quick hide shell", () => {
       const { shell, storage } = make(deps({ check: async () => false }));
       await shell.passkey?.setUp();
       shell.setHidden(true);
-      expect(shell.unlockWithout).toBeUndefined();
+      expect("unlockWithout" in shell).toBe(false);
       expect(await shell.unlock()).toBe("failed");
       expect(await shell.unlock()).toBe("failed");
       expect(loadPasskey(storage)).not.toBeNull();

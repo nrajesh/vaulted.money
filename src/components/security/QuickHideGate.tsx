@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LockCover } from "@/components/security/LockCover";
+import { SlideToConfirm } from "@/components/security/SlideToConfirm";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useQuickHide } from "@/lib/quickHide";
 import { eraseThisBrowser } from "@/lib/quickHideReset";
@@ -19,6 +20,8 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
   const [confirming, setConfirming] = useState(false);
   const [erasing, setErasing] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A new slider after a failed erase, so it can be slid again.
+  const [attempt, setAttempt] = useState(0);
 
   const erase = async () => {
     setErasing(true);
@@ -28,6 +31,7 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
     } catch (error) {
       console.error("Erasing this browser failed", error);
       setFailed(true);
+      setAttempt((count) => count + 1);
       setErasing(false);
     }
   };
@@ -69,26 +73,28 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
               })}
             </p>
           )}
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button
-              variant="destructive"
-              disabled={erasing}
-              onClick={() => void erase()}
-              className="h-auto whitespace-normal"
-            >
-              {t("quickHide.cover.eraseYes", {
-                defaultValue: "Yes, erase everything",
-              })}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={erasing}
-              onClick={() => setConfirming(false)}
-              className="h-auto whitespace-normal"
-            >
-              {t("quickHide.cover.eraseCancel", { defaultValue: "Cancel" })}
-            </Button>
-          </div>
+          <SlideToConfirm
+            key={attempt}
+            label={t("quickHide.cover.eraseSlide", {
+              defaultValue: "Slide to erase everything",
+            })}
+            disabled={erasing}
+            onConfirm={() => void erase()}
+          />
+          <p className="text-xs">
+            {t("quickHide.cover.eraseKeys", {
+              defaultValue:
+                "With a keyboard, focus the slider and press the right arrow key until it is full.",
+            })}
+          </p>
+          <Button
+            variant="outline"
+            disabled={erasing}
+            onClick={() => setConfirming(false)}
+            className="h-auto whitespace-normal"
+          >
+            {t("quickHide.cover.eraseCancel", { defaultValue: "Cancel" })}
+          </Button>
         </div>
       )}
     </div>
@@ -146,26 +152,6 @@ export const QuickHideGate = ({ children }: { children: ReactNode }) => {
         >
           {failedToUnlock && method === "passkey" && (
             <PasskeyFailedOptions busy={busy} />
-          )}
-          {failedToUnlock && method === "biometric" && (
-            <div className="max-w-xs space-y-2">
-              <Button
-                variant="outline"
-                onClick={() => void controller.unlockWithout()}
-                disabled={busy}
-                className="h-auto whitespace-normal"
-              >
-                {t("quickHide.cover.without", {
-                  defaultValue: "Unlock without Touch ID",
-                })}
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                {t("quickHide.cover.withoutNoteBiometric", {
-                  defaultValue:
-                    "Touch ID will ask again the next time you unlock.",
-                })}
-              </p>
-            </div>
           )}
         </LockCover>
       )}

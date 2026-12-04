@@ -43,7 +43,6 @@ contextBridge.exposeInMainWorld("electron", {
     method: () => ipcRenderer.invoke("quickhide:method"),
     hide: () => ipcRenderer.invoke("quickhide:hide"),
     unlock: (reason: string) => ipcRenderer.invoke("quickhide:unlock", reason),
-    unlockWithout: () => ipcRenderer.invoke("quickhide:unlock-without"),
     onChange: (handler: (hidden: boolean) => void): (() => void) => {
       const listener = (_event: Electron.IpcRendererEvent, hidden: boolean) =>
         handler(hidden);

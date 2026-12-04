@@ -117,19 +117,18 @@ describe("quick hide controller", () => {
     expect(controller.getSnapshot().failedToUnlock).toBe(true);
   });
 
-  it("lets the person past a method that stopped working", async () => {
-    const { controller, shell } = await start({
+  it("has no way past a method that failed: the person can only try again", async () => {
+    const { controller } = await start({
       hidden: true,
-      method: "passkey",
+      method: "biometric",
       outcome: "failed",
     });
     await controller.unlock();
-    await controller.unlockWithout();
-    expect(shell.unlockWithout).toHaveBeenCalled();
     expect(controller.getSnapshot()).toMatchObject({
-      hidden: false,
-      failedToUnlock: false,
+      hidden: true,
+      failedToUnlock: true,
     });
+    expect("unlockWithout" in controller).toBe(false);
   });
 
   it("follows a change made elsewhere (menu, tray, another tab)", async () => {
@@ -278,18 +277,6 @@ describe("quick hide controller", () => {
       });
       expect(await controller.setUpPasskey()).toBe(false);
       expect(controller.getSnapshot().passkey).toBe("none");
-    });
-
-    it("forgets the passkey when the person unlocks without it", async () => {
-      const { controller } = await start({
-        hidden: true,
-        passkey: "set",
-        method: "passkey",
-        outcome: "failed",
-      });
-      await controller.unlock();
-      await controller.unlockWithout();
-      expect(controller.getSnapshot().hidden).toBe(false);
     });
   });
 });

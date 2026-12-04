@@ -9,11 +9,14 @@ import { LOCK_TIMEOUT_CHOICES, type LockTimeoutMinutes } from "@/lib/appLock";
  * computer. It does not encrypt the books.
  *
  * What would unlock is decided when the cover is shown, never when hiding.
- * If Touch ID stops working, a failed attempt (not a cancelled one) offers to
- * unlock once without it. The website passkey has no way past it: the browser
- * cannot tell a cancelled prompt from a deleted passkey, so a button that
- * skipped it would let anyone at the screen in. After a failed passkey the
- * cover offers to try again or to erase the browser's data and start fresh.
+ * There is no way past the unlock method, the same as the phone lock. Touch
+ * ID's own sheet falls back to the Mac's login password, and a passkey falls
+ * back to the device PIN. Where the device has neither (no Touch ID or
+ * passkeys, or no screen lock set), unlocking is a click, as the person chose
+ * for the whole device. The browser cannot tell a cancelled passkey prompt from
+ * a deleted passkey, so a skip button would let anyone at the screen in; after
+ * a failed passkey the cover offers to try again or to erase the browser's
+ * data and start fresh.
  *
  * The controller is plain TypeScript with its collaborators passed in, so the
  * rules are tested without a browser or Electron. Each shell (the website,
@@ -38,11 +41,6 @@ export interface QuickHideShell {
   setHidden(hidden: boolean): void;
   /** Asks for the unlock method. On "ok" the shell clears the hidden state. */
   unlock(): Promise<UnlockOutcome>;
-  /**
-   * The way past Touch ID when it stopped working. Clears the hidden state.
-   * Desktop only: the website's passkey has no way past it (see the cover).
-   */
-  unlockWithout?(): Promise<void>;
   /** The hidden state changed somewhere else (menu, tray, another tab). */
   onHiddenChange(listener: (hidden: boolean) => void): () => void;
   /** The website passkey; absent on desktop. */
@@ -265,15 +263,6 @@ export class QuickHideController {
       this.unlocking = false;
       this.update({ busy: false });
     }
-  }
-
-  /** The way past an unlock method that stopped working. */
-  async unlockWithout() {
-    await this.deps.shell.unlockWithout?.();
-    this.lastActivity = this.deps.now();
-    this.update({ hidden: false, failedToUnlock: false });
-    await this.refreshPasskey();
-    await this.refreshMethod();
   }
 
   setHideOnBlur(on: boolean) {

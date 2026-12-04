@@ -42,7 +42,6 @@ export interface ElectronQuickHide {
   method: () => Promise<"biometric" | "click">;
   hide: () => Promise<void>;
   unlock: (reason: string) => Promise<"ok" | "cancelled" | "failed">;
-  unlockWithout: () => Promise<void>;
   onChange: (handler: (hidden: boolean) => void) => () => void;
 }
 
