@@ -236,6 +236,22 @@ App lock asks for Face ID, a fingerprint or your phone's passcode before the app
 - It stops someone using your unlocked phone. It does not encrypt your books.
 - The app is also hidden in the app switcher, whether App lock is on or off.
 
+## Quick Hide (Desktop And Website)
+
+Quick hide covers the whole app with one press, for when someone walks past or you step away. Nothing is closed: backups and the Local API carry on behind the cover.
+
+- Press the eye button in the top bar, choose **View → Quick Hide** (Ctrl or Cmd+Shift+L) or the tray icon's **Quick Hide**, or use **Settings → Quick hide → Hide now**. Hiding is instant and never asks.
+- **Unlocking** depends on the computer:
+  - **Mac with Touch ID:** the Touch ID sheet.
+  - **Website:** a passkey you set up in **Settings → Quick hide**. The browser asks for your fingerprint, face or PIN. The key stays on your device and nothing is sent anywhere.
+  - **Everything else (Windows, Linux, a Mac without Touch ID, a browser without passkeys):** one click on **Unlock**, so anyone at that computer can unlock it. The card says so. Windows Hello is planned.
+- Nothing asks until you press **Unlock**, so a Touch ID sheet never appears over a window you are not looking at.
+- If Touch ID or the passkey stops working, the cover offers **Unlock without it** after a failed try. That turns the passkey off for quick hide. You are never shut out of your own books.
+- Optional: hide when the window loses focus, and after 2, 5, 15 or 30 minutes idle. Choosing a folder or a file never hides the app halfway.
+- It stays hidden after you quit and reopen the app.
+- While hidden, the **Local API answers `423 locked`**, so a script or an AI agent cannot read what the screen hides. Unlock the app and try again.
+- It is a privacy screen for someone looking at an unlocked computer. It does not encrypt your books, and someone with developer tools open on the website can step round it.
+
 ## Privacy Model
 
 By default, Vaulted Money stores data locally in browser storage or the Electron app's local storage. There is no hosted Vaulted Money account and no central Vaulted Money server.

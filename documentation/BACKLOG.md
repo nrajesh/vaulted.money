@@ -100,6 +100,19 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
   6. Translations: every changed string in all five languages in `src/i18n/areas` (en, es, zh, nl, ta); run the i18n coverage guard; machine translations stay flagged for a native speaker.
      Verify: tests updated, lint, typecheck, format check, build; both themes at 4.5:1 text contrast; the dialog at 360px with Larger text and at desktop width; before and after screenshots in the PR. Never merge without the owner's go-ahead.
 
+## Quick hide follow-ups (2026-12-04)
+
+Built on desktop and the website. Nothing here changes data; the first one is needed before release.
+
+- **Check on real machines (blocking release).** A Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock), a Mac without it, Windows and Linux (click unlock), and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey in the system settings, then "Unlock without it"). Also the Touch ID Watch or login-password fallback: Electron's docs do not say whether `promptTouchID` offers it.
+- **Windows Hello.** Try the website passkey inside Electron on Windows first (Chromium hands passkeys to Windows Hello); otherwise a small in-repo helper calling `UserConsentVerifier`.
+- **Toasts and dialogs while hidden.** The cover sits above open dialogs, but a toast (Sonner uses a very high z-index) could show above it, and open dialogs and sheets are outside the inert wrapper, so a keyboard or screen reader could reach them. Close dialogs and hold toasts while hidden. The same applies to the phone lock.
+- **Phone-width website.** The top-bar button is in the desktop-width bar only; at phone width use Settings → Quick hide → Hide now. Add it to the phone header menu.
+- **Global shortcut.** The shortcut works only while the app has focus. A system-wide one would hide it from another app, but can clash with other programs.
+- **Notifications and window title.** Plan says generic text while hidden. The desktop app sends no notifications today and the title and tray tooltip carry no amounts, so nothing to do until notifications exist.
+- **Local API 423 in Postman.** No request can switch quick hide on. Revisit if the API ever gets a way to lock or unlock.
+- **ESLint and `.cache`.** `pnpm lint` fails locally when a `.cache/ios-dd` build exists (it lints Capacitor's generated files). Add `.cache` to the ESLint ignores in a small PR.
+
 ## App lock follow-ups (2026-12-04)
 
 Found while building phase 1 on phones. None of it changes the data; the first two matter before release.
