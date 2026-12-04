@@ -79,11 +79,15 @@ final class SecretStore {
         case errSecInteractionNotAllowed:
             // The phone is locked right now; not the same as lost secrets.
             throw StoreError.failed(status)
-        default:
+        case errSecAuthFailed, errSecDecode:
             // Passcode removed or the key discarded: the items cannot be
             // read again. Clear them so new secrets can be saved.
             deleteAll(in: service)
             return nil
+        default:
+            // Anything else (for example a missing entitlement in an unsigned
+            // build) says nothing about the secrets: report it, delete nothing.
+            throw StoreError.failed(status)
         }
     }
 
