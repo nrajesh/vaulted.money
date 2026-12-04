@@ -35,4 +35,20 @@ contextBridge.exposeInMainWorld("electron", {
   setupClaudeCodePlugin: () => ipcRenderer.invoke("claude:setup-code-plugin"),
   detectCodex: () => ipcRenderer.invoke("codex:detect"),
   setupCodex: () => ipcRenderer.invoke("codex:setup"),
+  // Quick hide. The hidden state lives in the main process (the Local API
+  // answers 423 while it is on); the page can ask to hide, and can show the
+  // app again only through unlock.
+  quickHide: {
+    read: () => ipcRenderer.invoke("quickhide:read"),
+    method: () => ipcRenderer.invoke("quickhide:method"),
+    hide: () => ipcRenderer.invoke("quickhide:hide"),
+    unlock: (reason: string) => ipcRenderer.invoke("quickhide:unlock", reason),
+    unlockWithout: () => ipcRenderer.invoke("quickhide:unlock-without"),
+    onChange: (handler: (hidden: boolean) => void): (() => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, hidden: boolean) =>
+        handler(hidden);
+      ipcRenderer.on("quickhide:changed", listener);
+      return () => ipcRenderer.removeListener("quickhide:changed", listener);
+    },
+  },
 });

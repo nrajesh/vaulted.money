@@ -32,6 +32,18 @@ export interface ElectronAPI {
   setupClaudeCodePlugin?: () => Promise<"ready" | "failed" | "not-found">;
   detectCodex?: () => Promise<{ cli: boolean }>;
   setupCodex?: () => Promise<"ready" | "failed" | "not-found" | "node-missing">;
+  /** Optional: absent in desktop builds older than quick hide. */
+  quickHide?: ElectronQuickHide;
+}
+
+/** Quick hide, desktop side (see electron/quickHide.ts). */
+export interface ElectronQuickHide {
+  read: () => Promise<{ hidden: boolean; method: "biometric" | "click" }>;
+  method: () => Promise<"biometric" | "click">;
+  hide: () => Promise<void>;
+  unlock: (reason: string) => Promise<"ok" | "cancelled" | "failed">;
+  unlockWithout: () => Promise<void>;
+  onChange: (handler: (hidden: boolean) => void) => () => void;
 }
 
 export interface ApiServerStatus {

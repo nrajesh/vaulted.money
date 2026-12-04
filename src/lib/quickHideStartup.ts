@@ -5,6 +5,9 @@ import {
   type QuickHideDeps,
 } from "@/lib/quickHide";
 import { createWebShell } from "@/lib/quickHideWebShell";
+import { createDesktopShell } from "@/lib/quickHideDesktopShell";
+import { getElectronAPI } from "@/utils/electron";
+import i18next from "i18next";
 
 /** The browser events the controller listens to. */
 export const browserEvents = (): Pick<
@@ -61,11 +64,18 @@ export const browserEvents = (): Pick<
  */
 export const startQuickHide = async (): Promise<void> => {
   if (Capacitor.isNativePlatform()) return;
-  const shell = createWebShell(localStorage, (listener) => {
-    const handler = (event: StorageEvent) => listener(event.key);
-    window.addEventListener("storage", handler);
-    return () => window.removeEventListener("storage", handler);
-  });
+  const bridge = getElectronAPI()?.quickHide;
+  const shell = bridge
+    ? createDesktopShell(bridge, () =>
+        i18next.t("quickHide.cover.unlockReason", {
+          defaultValue: "Show Vaulted Money",
+        }),
+      )
+    : createWebShell(localStorage, (listener) => {
+        const handler = (event: StorageEvent) => listener(event.key);
+        window.addEventListener("storage", handler);
+        return () => window.removeEventListener("storage", handler);
+      });
   const controller = new QuickHideController({
     shell,
     storage: localStorage,

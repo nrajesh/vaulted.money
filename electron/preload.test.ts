@@ -63,4 +63,18 @@ describe("electron preload", () => {
       /setupCodex:\s*\(\)\s*=>\s*ipcRenderer\.invoke\("codex:setup"\)/,
     );
   });
+
+  it("lets the page ask to hide and to unlock, with no call that simply shows the app", () => {
+    for (const channel of [
+      "quickhide:read",
+      "quickhide:method",
+      "quickhide:hide",
+      "quickhide:unlock",
+      "quickhide:unlock-without",
+    ]) {
+      expect(source).toContain(`"${channel}"`);
+    }
+    // There is no "set hidden" channel the page could use to show the app.
+    expect(source).not.toMatch(/quickhide:set/);
+  });
 });
