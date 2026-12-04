@@ -197,7 +197,7 @@ const SettingsPage = () => {
             defaultValue: "Every ledger on this device",
           })}
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:items-start">
           <ThemedCard>
             <ThemedCardHeader>
               <ThemedCardTitle>
