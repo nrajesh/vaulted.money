@@ -1,17 +1,12 @@
 import { webcrypto } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  checkRecoveryCode,
   derToRawEcdsa,
   fromBase64Url,
-  hashRecoveryCode,
   loadPasskey,
-  makeRecoveryCode,
-  normaliseRecoveryCode,
   savePasskey,
   toBase64Url,
   verifyAssertion,
-  type PasskeyCredential,
   type PasskeyRecord,
 } from "@/lib/quickHidePasskey";
 
@@ -67,7 +62,7 @@ const makeAuthenticator = async (alg: -7 | -257) => {
   const spki = new Uint8Array(
     await crypto.subtle.exportKey("spki", keys.publicKey),
   );
-  const record: PasskeyCredential = {
+  const record: PasskeyRecord = {
     id: toBase64Url(encoder.encode("credential")),
     publicKey: toBase64Url(spki),
     alg,
@@ -285,12 +280,7 @@ describe("passkey record storage", () => {
 
   it("keeps and forgets a record", () => {
     const storage = memory();
-    const record: PasskeyRecord = {
-      id: "a",
-      publicKey: "b",
-      alg: -7,
-      recovery: { salt: "s", hash: "h" },
-    };
+    const record: PasskeyRecord = { id: "a", publicKey: "b", alg: -7 };
     savePasskey(storage, record);
     expect(loadPasskey(storage)).toEqual(record);
     savePasskey(storage, null);
@@ -308,72 +298,9 @@ describe("passkey record storage", () => {
     expect(loadPasskey(storage)).toBeNull();
   });
 
-  it("ignores a record without a recovery code, so nobody is locked out by it", () => {
-    const storage = memory();
-    storage.setItem(
-      "vm.quickHide.passkey",
-      JSON.stringify({ id: "a", publicKey: "b", alg: -7 }),
-    );
-    expect(loadPasskey(storage)).toBeNull();
-  });
-
   it("converts base64url both ways", () => {
     const bytes = Uint8Array.from([251, 255, 254, 0, 1]);
     expect(toBase64Url(bytes)).not.toMatch(/[+/=]/);
     expect(fromBase64Url(toBase64Url(bytes))).toEqual(bytes);
-  });
-});
-
-describe("recovery code", () => {
-  it("is 20 letters and digits in five groups, with no look-alike characters", () => {
-    for (let i = 0; i < 50; i++) {
-      expect(makeRecoveryCode()).toMatch(
-        /^([A-HJ-NP-Z2-9]{4}-){4}[A-HJ-NP-Z2-9]{4}$/,
-      );
-    }
-  });
-
-  it("is different every time", () => {
-    const codes = new Set(Array.from({ length: 20 }, makeRecoveryCode));
-    expect(codes.size).toBe(20);
-  });
-
-  it("reads the code however it is typed", () => {
-    expect(normaliseRecoveryCode(" abcd efgh-jklm_npqr stuv\n")).toBe(
-      "ABCDEFGHJKLMNPQRSTUV",
-    );
-  });
-
-  it("accepts the right code, in any case or spacing, and nothing else", async () => {
-    const code = makeRecoveryCode();
-    const recovery = await hashRecoveryCode(code);
-    expect(await checkRecoveryCode(recovery, code)).toBe(true);
-    expect(await checkRecoveryCode(recovery, code.toLowerCase())).toBe(true);
-    expect(await checkRecoveryCode(recovery, code.replace(/-/g, " "))).toBe(
-      true,
-    );
-
-    const other = makeRecoveryCode();
-    expect(await checkRecoveryCode(recovery, other)).toBe(false);
-    expect(await checkRecoveryCode(recovery, "")).toBe(false);
-    expect(await checkRecoveryCode(recovery, code.slice(0, -1))).toBe(false);
-    // One character off.
-    const off = code.slice(0, -1) + (code.endsWith("A") ? "B" : "A");
-    expect(await checkRecoveryCode(recovery, off)).toBe(false);
-  });
-
-  it("keeps only a salted hash, never the code", async () => {
-    const code = makeRecoveryCode();
-    const first = await hashRecoveryCode(code);
-    const second = await hashRecoveryCode(code);
-    expect(JSON.stringify(first)).not.toContain(normaliseRecoveryCode(code));
-    // A fresh salt each time: the same code does not give the same hash.
-    expect(first.hash).not.toBe(second.hash);
-  });
-
-  it("treats a damaged hash as a wrong code", async () => {
-    expect(
-      await checkRecoveryCode({ salt: "!!", hash: "!!" }, makeRecoveryCode()),
-    ).toBe(false);
   });
 });

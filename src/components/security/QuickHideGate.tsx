@@ -1,93 +1,97 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { LockCover } from "@/components/security/LockCover";
-import { useQuickHide, type QuickHideController } from "@/lib/quickHide";
-import { showSuccess } from "@/utils/toast";
+import { useDataProvider } from "@/context/DataProviderContext";
+import { useQuickHide } from "@/lib/quickHide";
+import { eraseThisBrowser } from "@/lib/quickHideReset";
 
 /**
- * Shown on the cover when the website passkey did not work. The browser cannot
- * tell a cancelled prompt from a deleted passkey, so the only way past is the
- * recovery code made when the passkey was set up.
+ * Shown on the cover when the website passkey did not work. There is no
+ * button that skips the passkey (the browser cannot tell a cancelled prompt
+ * from a deleted passkey, so it would let anyone at the screen in). The person
+ * can try again, or erase this browser's data and start fresh, then restore a
+ * backup. Erasing asks twice.
  */
-const RecoveryCodeForm = ({
-  controller,
-  busy,
-}: {
-  controller: QuickHideController;
-  busy: boolean;
-}) => {
+const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
   const { t } = useTranslation();
-  const [code, setCode] = useState("");
-  const [wrong, setWrong] = useState(false);
+  const dataProvider = useDataProvider();
+  const [confirming, setConfirming] = useState(false);
+  const [erasing, setErasing] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!code.trim()) return;
-    const ok = await controller.unlockWithRecoveryCode(code);
-    if (ok) {
-      showSuccess(
-        t("quickHide.cover.recoveryDone", {
-          defaultValue: "Passkey turned off. Set it up again in Settings.",
-        }),
-      );
-    } else {
-      setWrong(true);
+  const erase = async () => {
+    setErasing(true);
+    setFailed(false);
+    try {
+      await eraseThisBrowser(dataProvider);
+    } catch (error) {
+      console.error("Erasing this browser failed", error);
+      setFailed(true);
+      setErasing(false);
     }
   };
 
   return (
-    <form onSubmit={submit} className="w-full max-w-xs space-y-2 text-left">
-      <label htmlFor="quick-hide-recovery" className="block text-sm">
-        {t("quickHide.cover.recoveryHelp", {
+    <div className="max-w-xs space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {t("quickHide.cover.passkeyFailedHelp", {
           defaultValue:
-            "The passkey did not work. Enter the recovery code you saved when you set it up.",
-        })}
-      </label>
-      <Input
-        id="quick-hide-recovery"
-        value={code}
-        onChange={(event) => {
-          setCode(event.target.value);
-          setWrong(false);
-        }}
-        placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        className="font-mono"
-        aria-invalid={wrong}
-        aria-describedby={wrong ? "quick-hide-recovery-error" : undefined}
-      />
-      {wrong && (
-        <p
-          id="quick-hide-recovery-error"
-          role="alert"
-          className="text-sm text-destructive"
-        >
-          {t("quickHide.cover.recoveryWrong", {
-            defaultValue: "That code does not match. Check it and try again.",
-          })}
-        </p>
-      )}
-      <Button
-        type="submit"
-        variant="outline"
-        disabled={busy}
-        className="h-auto w-full whitespace-normal"
-      >
-        {t("quickHide.cover.recoveryUnlock", {
-          defaultValue: "Unlock with recovery code",
-        })}
-      </Button>
-      <p className="text-xs text-muted-foreground">
-        {t("quickHide.cover.recoveryNote", {
-          defaultValue:
-            "This turns the passkey off for quick hide. No code? Open the site in a private window and restore a backup.",
+            "The passkey did not work. Try again, or erase this browser's data and start fresh.",
         })}
       </p>
-    </form>
+      {!confirming ? (
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => setConfirming(true)}
+          className="h-auto whitespace-normal"
+        >
+          {t("quickHide.cover.erase", {
+            defaultValue: "Erase and start fresh",
+          })}
+        </Button>
+      ) : (
+        <div
+          role="alert"
+          className="space-y-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500 dark:bg-red-950/40 dark:text-red-200"
+        >
+          <p>
+            {t("quickHide.cover.eraseConfirm", {
+              defaultValue:
+                "This deletes every book in this browser and cannot be undone. You can restore a backup afterwards.",
+            })}
+          </p>
+          {failed && (
+            <p>
+              {t("quickHide.cover.eraseFailed", {
+                defaultValue: "Could not erase. Try again.",
+              })}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button
+              variant="destructive"
+              disabled={erasing}
+              onClick={() => void erase()}
+              className="h-auto whitespace-normal"
+            >
+              {t("quickHide.cover.eraseYes", {
+                defaultValue: "Yes, erase everything",
+              })}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={erasing}
+              onClick={() => setConfirming(false)}
+              className="h-auto whitespace-normal"
+            >
+              {t("quickHide.cover.eraseCancel", { defaultValue: "Cancel" })}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -141,7 +145,7 @@ export const QuickHideGate = ({ children }: { children: ReactNode }) => {
           busy={busy}
         >
           {failedToUnlock && method === "passkey" && (
-            <RecoveryCodeForm controller={controller} busy={busy} />
+            <PasskeyFailedOptions busy={busy} />
           )}
           {failedToUnlock && method === "biometric" && (
             <div className="max-w-xs space-y-2">

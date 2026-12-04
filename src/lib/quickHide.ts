@@ -9,11 +9,11 @@ import { LOCK_TIMEOUT_CHOICES, type LockTimeoutMinutes } from "@/lib/appLock";
  * computer. It does not encrypt the books.
  *
  * What would unlock is decided when the cover is shown, never when hiding.
- * If that method stops working, the person is never shut out of their own
- * data. With Touch ID, a failed attempt (not a cancelled one) offers to unlock
- * without it. With the website passkey, the browser cannot tell a cancelled
- * prompt from a deleted passkey, so the way past is a recovery code made when
- * the passkey was set up: a stranger at the screen has no such code.
+ * If Touch ID stops working, a failed attempt (not a cancelled one) offers to
+ * unlock once without it. The website passkey has no way past it: the browser
+ * cannot tell a cancelled prompt from a deleted passkey, so a button that
+ * skipped it would let anyone at the screen in. After a failed passkey the
+ * cover offers to try again or to erase the browser's data and start fresh.
  *
  * The controller is plain TypeScript with its collaborators passed in, so the
  * rules are tested without a browser or Electron. Each shell (the website,
@@ -39,8 +39,8 @@ export interface QuickHideShell {
   /** Asks for the unlock method. On "ok" the shell clears the hidden state. */
   unlock(): Promise<UnlockOutcome>;
   /**
-   * The way past a method that stopped working. Clears the hidden state.
-   * Desktop only (Touch ID); the website's passkey has `passkey.recover`.
+   * The way past Touch ID when it stopped working. Clears the hidden state.
+   * Desktop only: the website's passkey has no way past it (see the cover).
    */
   unlockWithout?(): Promise<void>;
   /** The hidden state changed somewhere else (menu, tray, another tab). */
@@ -48,17 +48,9 @@ export interface QuickHideShell {
   /** The website passkey; absent on desktop. */
   passkey?: {
     status(): Promise<PasskeyStatus>;
-    /**
-     * Makes the passkey (asks for the fingerprint, face or PIN). Resolves to
-     * the recovery code, which is shown once, or null if nothing was set up.
-     */
-    setUp(): Promise<string | null>;
+    /** Makes the passkey (asks for the fingerprint, face or PIN). */
+    setUp(): Promise<boolean>;
     remove(): Promise<void>;
-    /**
-     * Checks a recovery code. If it is right, turns the passkey off, clears
-     * the hidden state and resolves true.
-     */
-    recover(code: string): Promise<boolean>;
   };
 }
 
@@ -215,20 +207,17 @@ export class QuickHideController {
     }
   }
 
-  /**
-   * Makes the website passkey. Resolves to the recovery code (show it once),
-   * or null when cancelled or not possible.
-   */
-  async setUpPasskey(): Promise<string | null> {
+  /** Makes the website passkey. False when cancelled or not possible. */
+  async setUpPasskey(): Promise<boolean> {
     const passkey = this.deps.shell.passkey;
-    if (!passkey) return null;
+    if (!passkey) return false;
     this.update({ busy: true });
     try {
       // The system prompt takes the focus; that must not hide the app.
-      const code = await this.withoutHidingOnLeave(() => passkey.setUp());
+      const done = await this.withoutHidingOnLeave(() => passkey.setUp());
       await this.refreshPasskey();
       await this.refreshMethod();
-      return code;
+      return done;
     } finally {
       this.update({ busy: false });
     }
@@ -278,29 +267,7 @@ export class QuickHideController {
     }
   }
 
-  /** Unlocks with the recovery code, which also turns the passkey off. */
-  async unlockWithRecoveryCode(code: string): Promise<boolean> {
-    const passkey = this.deps.shell.passkey;
-    if (!passkey || this.unlocking) return false;
-    this.unlocking = true;
-    this.update({ busy: true });
-    try {
-      if (!(await passkey.recover(code))) return false;
-      this.lastActivity = this.deps.now();
-      this.update({ hidden: false, failedToUnlock: false });
-      await this.refreshPasskey();
-      await this.refreshMethod();
-      return true;
-    } catch (error) {
-      console.error("Unlocking with the recovery code failed", error);
-      return false;
-    } finally {
-      this.unlocking = false;
-      this.update({ busy: false });
-    }
-  }
-
-  /** The way past Touch ID when it stopped working (desktop). */
+  /** The way past an unlock method that stopped working. */
   async unlockWithout() {
     await this.deps.shell.unlockWithout?.();
     this.lastActivity = this.deps.now();

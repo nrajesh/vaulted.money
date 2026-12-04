@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QuickHideController } from "@/lib/quickHide";
 import {
-  FAKE_RECOVERY_CODE,
   fakeEnvironment,
   fakeShell,
   memoryStorage,
@@ -73,7 +72,7 @@ describe("quick hide controller", () => {
     controller.setHideOnBlur(true);
     vi.mocked(shell.passkey!.setUp).mockImplementationOnce(async () => {
       environment.leaveWindow();
-      return FAKE_RECOVERY_CODE;
+      return true;
     });
     await controller.setUpPasskey();
     expect(controller.getSnapshot().hidden).toBe(false);
@@ -118,10 +117,10 @@ describe("quick hide controller", () => {
     expect(controller.getSnapshot().failedToUnlock).toBe(true);
   });
 
-  it("lets the person past Touch ID when it stopped working", async () => {
+  it("lets the person past a method that stopped working", async () => {
     const { controller, shell } = await start({
       hidden: true,
-      method: "biometric",
+      method: "passkey",
       outcome: "failed",
     });
     await controller.unlock();
@@ -259,13 +258,13 @@ describe("quick hide controller", () => {
     it("is unavailable where the shell has none (desktop)", async () => {
       const { controller } = await start();
       expect(controller.getSnapshot().passkey).toBe("unavailable");
-      expect(await controller.setUpPasskey()).toBeNull();
+      expect(await controller.setUpPasskey()).toBe(false);
     });
 
     it("sets up and removes a passkey, and the unlock method follows", async () => {
       const { controller, shell } = await start({ passkey: "none" });
       expect(controller.getSnapshot().passkey).toBe("none");
-      expect(await controller.setUpPasskey()).toBe(FAKE_RECOVERY_CODE);
+      expect(await controller.setUpPasskey()).toBe(true);
       expect(controller.getSnapshot().passkey).toBe("set");
       await controller.removePasskey();
       expect(controller.getSnapshot().passkey).toBe("none");
@@ -277,11 +276,11 @@ describe("quick hide controller", () => {
         passkey: "none",
         setUpWorks: false,
       });
-      expect(await controller.setUpPasskey()).toBeNull();
+      expect(await controller.setUpPasskey()).toBe(false);
       expect(controller.getSnapshot().passkey).toBe("none");
     });
 
-    it("unlocks with the recovery code, which turns the passkey off", async () => {
+    it("forgets the passkey when the person unlocks without it", async () => {
       const { controller } = await start({
         hidden: true,
         passkey: "set",
@@ -289,40 +288,8 @@ describe("quick hide controller", () => {
         outcome: "failed",
       });
       await controller.unlock();
-      expect(await controller.unlockWithRecoveryCode(FAKE_RECOVERY_CODE)).toBe(
-        true,
-      );
-      expect(controller.getSnapshot()).toMatchObject({
-        hidden: false,
-        passkey: "none",
-        failedToUnlock: false,
-        busy: false,
-      });
-    });
-
-    it("stays hidden on a wrong recovery code", async () => {
-      const { controller } = await start({
-        hidden: true,
-        passkey: "set",
-        method: "passkey",
-        outcome: "failed",
-      });
-      await controller.unlock();
-      expect(await controller.unlockWithRecoveryCode("WRONG-CODE")).toBe(false);
-      expect(controller.getSnapshot()).toMatchObject({
-        hidden: true,
-        passkey: "set",
-        failedToUnlock: true,
-        busy: false,
-      });
-    });
-
-    it("has no recovery code to take where there is no passkey", async () => {
-      const { controller } = await start({ hidden: true });
-      expect(await controller.unlockWithRecoveryCode(FAKE_RECOVERY_CODE)).toBe(
-        false,
-      );
-      expect(controller.getSnapshot().hidden).toBe(true);
+      await controller.unlockWithout();
+      expect(controller.getSnapshot().hidden).toBe(false);
     });
   });
 });

@@ -24,15 +24,7 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Passkey set up.",
         passkeyRemoved: "Passkey removed.",
         passkeyFailed: "The passkey was not set up.",
-        recoveryHint:
-          "If the passkey stops working, the recovery code you saved is the only way past it.",
-        recoveryTitle: "Save your recovery code",
-        recoveryBody:
-          "If this device's passkey stops working, this code unlocks quick hide. It is shown once. Write it down or keep it in a password manager.",
-        recoveryCopy: "Copy code",
-        recoveryCopied: "Code copied.",
-        recoveryCopyFailed: "Could not copy. Select the code instead.",
-        recoverySaved: "I have saved it",
+        passkeyWarning: "If this passkey is lost, restore a backup.",
         minutes_one: "{{count}} minute",
         minutes_other: "{{count}} minutes",
         methodBiometric: "Unlocking asks for Touch ID.",
@@ -53,13 +45,14 @@ export const quickHide: AreaTranslations = {
         unlock: "Unlock",
         unlockReason: "unlock Vaulted Money",
         without: "Unlock without Touch ID",
-        recoveryHelp:
-          "The passkey did not work. Enter the recovery code you saved when you set it up.",
-        recoveryUnlock: "Unlock with recovery code",
-        recoveryWrong: "That code does not match. Check it and try again.",
-        recoveryNote:
-          "This turns the passkey off for quick hide. No code? Open the site in a private window and restore a backup.",
-        recoveryDone: "Passkey turned off. Set it up again in Settings.",
+        passkeyFailedHelp:
+          "The passkey did not work. Try again, or erase this browser's data and start fresh.",
+        erase: "Erase and start fresh",
+        eraseConfirm:
+          "This deletes every book in this browser and cannot be undone. You can restore a backup afterwards.",
+        eraseYes: "Yes, erase everything",
+        eraseCancel: "Cancel",
+        eraseFailed: "Could not erase. Try again.",
         withoutNoteBiometric:
           "Touch ID will ask again the next time you unlock.",
       },
@@ -83,15 +76,8 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Llave de acceso configurada.",
         passkeyRemoved: "Llave de acceso quitada.",
         passkeyFailed: "No se configuró la llave de acceso.",
-        recoveryHint:
-          "Si la llave de acceso deja de funcionar, el código de recuperación que guardaste es la única forma de superarla.",
-        recoveryTitle: "Guarda tu código de recuperación",
-        recoveryBody:
-          "Si la llave de acceso de este dispositivo deja de funcionar, este código desbloquea Ocultar rápido. Se muestra una sola vez. Anótalo o guárdalo en un gestor de contraseñas.",
-        recoveryCopy: "Copiar código",
-        recoveryCopied: "Código copiado.",
-        recoveryCopyFailed: "No se pudo copiar. Selecciona el código.",
-        recoverySaved: "Ya lo guardé",
+        passkeyWarning:
+          "Si se pierde esta llave de acceso, restaura una copia de seguridad.",
         minutes_one: "{{count}} minuto",
         minutes_other: "{{count}} minutos",
         methodBiometric: "Para desbloquear se pide Touch ID.",
@@ -114,14 +100,14 @@ export const quickHide: AreaTranslations = {
         unlock: "Desbloquear",
         unlockReason: "desbloquear Vaulted Money",
         without: "Desbloquear sin Touch ID",
-        recoveryHelp:
-          "La llave de acceso no funcionó. Escribe el código de recuperación que guardaste al configurarla.",
-        recoveryUnlock: "Desbloquear con código de recuperación",
-        recoveryWrong: "El código no coincide. Revísalo e inténtalo de nuevo.",
-        recoveryNote:
-          "Esto desactiva la llave de acceso para Ocultar rápido. ¿Sin código? Abre el sitio en una ventana privada y restaura una copia de seguridad.",
-        recoveryDone:
-          "Llave de acceso desactivada. Vuelve a configurarla en Ajustes.",
+        passkeyFailedHelp:
+          "La llave de acceso no funcionó. Inténtalo de nuevo o borra los datos de este navegador y empieza de cero.",
+        erase: "Borrar y empezar de cero",
+        eraseConfirm:
+          "Esto elimina todos los libros de este navegador y no se puede deshacer. Después podrás restaurar una copia de seguridad.",
+        eraseYes: "Sí, borrar todo",
+        eraseCancel: "Cancelar",
+        eraseFailed: "No se pudo borrar. Inténtalo de nuevo.",
         withoutNoteBiometric:
           "Touch ID volverá a pedirse la próxima vez que desbloquees.",
       },
@@ -143,14 +129,7 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "通行密钥已设置。",
         passkeyRemoved: "通行密钥已移除。",
         passkeyFailed: "未能设置通行密钥。",
-        recoveryHint: "如果通行密钥无法使用，你保存的恢复码是唯一的解锁办法。",
-        recoveryTitle: "保存你的恢复码",
-        recoveryBody:
-          "如果此设备的通行密钥无法使用，可用此恢复码解除快速隐藏。恢复码只显示一次。请抄写下来，或存入密码管理器。",
-        recoveryCopy: "复制恢复码",
-        recoveryCopied: "恢复码已复制。",
-        recoveryCopyFailed: "无法复制。请手动选中恢复码。",
-        recoverySaved: "我已保存",
+        passkeyWarning: "如果此通行密钥丢失，请恢复备份。",
         minutes_one: "{{count}} 分钟",
         minutes_other: "{{count}} 分钟",
         methodBiometric: "解锁时需要 Touch ID。",
@@ -170,12 +149,14 @@ export const quickHide: AreaTranslations = {
         unlock: "解锁",
         unlockReason: "解锁 Vaulted Money",
         without: "不使用 Touch ID 解锁",
-        recoveryHelp: "通行密钥未能使用。请输入设置时保存的恢复码。",
-        recoveryUnlock: "使用恢复码解锁",
-        recoveryWrong: "恢复码不匹配。请检查后重试。",
-        recoveryNote:
-          "这会关闭快速隐藏的通行密钥。没有恢复码？请在隐私窗口中打开本站，并恢复备份。",
-        recoveryDone: "通行密钥已关闭。可在“设置”中重新设置。",
+        passkeyFailedHelp:
+          "通行密钥未能使用。请重试，或清除此浏览器中的数据并重新开始。",
+        erase: "清除并重新开始",
+        eraseConfirm:
+          "这会删除此浏览器中的所有账本，且无法撤销。之后可以恢复备份。",
+        eraseYes: "是，全部清除",
+        eraseCancel: "取消",
+        eraseFailed: "无法清除。请重试。",
         withoutNoteBiometric: "下次解锁时仍会要求使用 Touch ID。",
       },
     },
@@ -198,15 +179,7 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Passkey ingesteld.",
         passkeyRemoved: "Passkey verwijderd.",
         passkeyFailed: "De passkey is niet ingesteld.",
-        recoveryHint:
-          "Werkt de passkey niet meer, dan is de herstelcode die je hebt bewaard de enige manier om erlangs te komen.",
-        recoveryTitle: "Bewaar je herstelcode",
-        recoveryBody:
-          "Werkt de passkey van dit apparaat niet meer, dan ontgrendelt deze code snel verbergen. De code wordt één keer getoond. Schrijf hem op of bewaar hem in een wachtwoordmanager.",
-        recoveryCopy: "Code kopiëren",
-        recoveryCopied: "Code gekopieerd.",
-        recoveryCopyFailed: "Kopiëren is mislukt. Selecteer de code zelf.",
-        recoverySaved: "Ik heb hem bewaard",
+        passkeyWarning: "Raak je deze passkey kwijt, herstel dan een back-up.",
         minutes_one: "{{count}} minuut",
         minutes_other: "{{count}} minuten",
         methodBiometric: "Ontgrendelen vraagt om Touch ID.",
@@ -228,14 +201,14 @@ export const quickHide: AreaTranslations = {
         unlock: "Ontgrendelen",
         unlockReason: "Vaulted Money te ontgrendelen",
         without: "Ontgrendel zonder Touch ID",
-        recoveryHelp:
-          "De passkey werkte niet. Vul de herstelcode in die je bij het instellen hebt bewaard.",
-        recoveryUnlock: "Ontgrendel met herstelcode",
-        recoveryWrong:
-          "Die code klopt niet. Controleer hem en probeer het opnieuw.",
-        recoveryNote:
-          "Hiermee gaat de passkey voor snel verbergen uit. Geen code? Open de site in een privévenster en herstel een back-up.",
-        recoveryDone: "Passkey uitgezet. Stel hem opnieuw in via Instellingen.",
+        passkeyFailedHelp:
+          "De passkey werkte niet. Probeer het opnieuw, of wis de gegevens van deze browser en begin opnieuw.",
+        erase: "Wissen en opnieuw beginnen",
+        eraseConfirm:
+          "Hiermee verwijder je alle boeken in deze browser. Dit kan niet ongedaan worden gemaakt. Daarna kun je een back-up herstellen.",
+        eraseYes: "Ja, alles wissen",
+        eraseCancel: "Annuleren",
+        eraseFailed: "Wissen is mislukt. Probeer het opnieuw.",
         withoutNoteBiometric: "Touch ID wordt de volgende keer weer gevraagd.",
       },
     },
@@ -258,15 +231,7 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "பாஸ்கீ அமைக்கப்பட்டது.",
         passkeyRemoved: "பாஸ்கீ நீக்கப்பட்டது.",
         passkeyFailed: "பாஸ்கீ அமைக்கப்படவில்லை.",
-        recoveryHint:
-          "பாஸ்கீ வேலை செய்யாவிட்டால், நீங்கள் சேமித்த மீட்புக் குறியீடே ஒரே வழி.",
-        recoveryTitle: "உங்கள் மீட்புக் குறியீட்டைச் சேமிக்கவும்",
-        recoveryBody:
-          "இந்தச் சாதனத்தின் பாஸ்கீ வேலை செய்யாவிட்டால், இந்தக் குறியீடு “விரைவாக மறை” அம்சத்தைத் திறக்கும். இது ஒரு முறை மட்டுமே காட்டப்படும். எழுதி வைக்கவும் அல்லது கடவுச்சொல் மேலாளரில் சேமிக்கவும்.",
-        recoveryCopy: "குறியீட்டை நகலெடு",
-        recoveryCopied: "குறியீடு நகலெடுக்கப்பட்டது.",
-        recoveryCopyFailed: "நகலெடுக்க முடியவில்லை. குறியீட்டைத் தேர்ந்தெடுக்கவும்.",
-        recoverySaved: "சேமித்துவிட்டேன்",
+        passkeyWarning: "இந்த பாஸ்கீ தொலைந்தால், காப்புப்பிரதியை மீட்டெடுக்கவும்.",
         minutes_one: "{{count}} நிமிடம்",
         minutes_other: "{{count}} நிமிடங்கள்",
         methodBiometric: "திறக்க Touch ID கேட்கப்படும்.",
@@ -288,13 +253,14 @@ export const quickHide: AreaTranslations = {
         unlock: "திற",
         unlockReason: "Vaulted Money ஐத் திறக்க",
         without: "Touch ID இல்லாமல் திற",
-        recoveryHelp:
-          "பாஸ்கீ வேலை செய்யவில்லை. அமைக்கும்போது சேமித்த மீட்புக் குறியீட்டை உள்ளிடவும்.",
-        recoveryUnlock: "மீட்புக் குறியீட்டால் திற",
-        recoveryWrong: "குறியீடு பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
-        recoveryNote:
-          "இது “விரைவாக மறை”க்கான பாஸ்கீயை அணைக்கும். குறியீடு இல்லையா? தளத்தை தனிப்பட்ட சாளரத்தில் திறந்து காப்புப்பிரதியை மீட்டெடுக்கவும்.",
-        recoveryDone: "பாஸ்கீ அணைக்கப்பட்டது. அமைப்புகளில் மீண்டும் அமைக்கவும்.",
+        passkeyFailedHelp:
+          "பாஸ்கீ வேலை செய்யவில்லை. மீண்டும் முயலவும், அல்லது இந்த உலாவியின் தரவை அழித்து புதிதாகத் தொடங்கவும்.",
+        erase: "அழித்து புதிதாகத் தொடங்கு",
+        eraseConfirm:
+          "இது இந்த உலாவியில் உள்ள அனைத்துப் புத்தகங்களையும் நீக்கும்; திரும்பப் பெற முடியாது. பின்னர் காப்புப்பிரதியை மீட்டெடுக்கலாம்.",
+        eraseYes: "ஆம், அனைத்தையும் அழி",
+        eraseCancel: "ரத்துசெய்",
+        eraseFailed: "அழிக்க முடியவில்லை. மீண்டும் முயலவும்.",
         withoutNoteBiometric:
           "அடுத்த முறை திறக்கும்போது Touch ID மீண்டும் கேட்கப்படும்.",
       },

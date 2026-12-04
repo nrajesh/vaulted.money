@@ -42,9 +42,6 @@ export const fakeEnvironment = (start = 1_000_000) => {
   };
 };
 
-/** The recovery code the fake shell accepts. */
-export const FAKE_RECOVERY_CODE = "ABCD-EFGH-JKLM-NPQR-STUV";
-
 export const fakeShell = (
   options: {
     hidden?: boolean;
@@ -77,18 +74,12 @@ export const fakeShell = (
         : {
             status: vi.fn(async () => passkeyStatus),
             setUp: vi.fn(async () => {
-              if (options.setUpWorks === false) return null;
+              if (options.setUpWorks === false) return false;
               passkeyStatus = "set";
-              return FAKE_RECOVERY_CODE;
+              return true;
             }),
             remove: vi.fn(async () => {
               passkeyStatus = "none";
-            }),
-            recover: vi.fn(async (code: string) => {
-              if (code.trim() !== FAKE_RECOVERY_CODE) return false;
-              passkeyStatus = "none";
-              hidden = false;
-              return true;
             }),
           },
     onHiddenChange: (listener) => (

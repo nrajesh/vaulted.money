@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import {
   Dialog,
@@ -11,9 +11,21 @@ import { QuickHideGate } from "@/components/security/QuickHideGate";
 import { QuickHideButton } from "@/components/security/QuickHideButton";
 import { QuickHideCard } from "@/components/security/QuickHideCard";
 import { setRunningQuickHide } from "@/lib/quickHide";
-import { FAKE_RECOVERY_CODE, startFakeQuickHide } from "@/tests/fakeQuickHide";
+import { startFakeQuickHide } from "@/tests/fakeQuickHide";
+import { eraseThisBrowser } from "@/lib/quickHideReset";
 
-afterEach(() => setRunningQuickHide(null));
+const clearAllData = vi.fn(async () => {});
+vi.mock("@/context/DataProviderContext", () => ({
+  useDataProvider: () => ({ clearAllData }),
+}));
+vi.mock("@/lib/quickHideReset", () => ({
+  eraseThisBrowser: vi.fn(async () => {}),
+}));
+
+afterEach(() => {
+  setRunningQuickHide(null);
+  vi.mocked(eraseThisBrowser).mockClear();
+});
 
 const renderGate = () =>
   render(
@@ -78,89 +90,81 @@ describe("QuickHideGate", () => {
     ).toBeVisible();
   });
 
-  it("asks for the recovery code after a failed passkey, and has no button that skips it", async () => {
+  it("has no button that skips the passkey after a failure", async () => {
     await startFakeQuickHide({
       hidden: true,
       method: "passkey",
       outcome: "failed",
-      passkey: "set",
     });
     renderGate();
 
-    expect(screen.queryByLabelText(/recovery code/)).toBeNull();
     await userEvent.click(
       await screen.findByRole("button", { name: "Unlock" }),
     );
 
-    expect(await screen.findByLabelText(/recovery code/)).toBeVisible();
+    expect(await screen.findByText(/The passkey did not work/)).toBeVisible();
     expect(screen.queryByRole("button", { name: /Unlock without/ })).toBeNull();
-    expect(
-      screen.getByText(/turns the passkey off for quick hide/),
-    ).toBeVisible();
+    // Unlock stays, so the person can try again.
+    expect(screen.getByRole("button", { name: "Unlock" })).toBeEnabled();
   });
 
-  it("stays covered on a wrong recovery code, and says so", async () => {
+  it("erases only after two clicks, and can be called off", async () => {
     await startFakeQuickHide({
       hidden: true,
       method: "passkey",
       outcome: "failed",
-      passkey: "set",
     });
     renderGate();
     await userEvent.click(
       await screen.findByRole("button", { name: "Unlock" }),
     );
 
-    await userEvent.type(
-      await screen.findByLabelText(/recovery code/),
-      "WRONG-CODE",
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Erase and start fresh" }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This deletes every book in this browser and cannot be undone.",
+    );
+    expect(eraseThisBrowser).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(eraseThisBrowser).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Erase and start fresh" }),
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Unlock with recovery code" }),
+      screen.getByRole("button", { name: "Yes, erase everything" }),
     );
+    expect(eraseThisBrowser).toHaveBeenCalledTimes(1);
+    expect(eraseThisBrowser).toHaveBeenCalledWith({ clearAllData });
+  });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "That code does not match",
+  it("says so when erasing fails, and stays covered", async () => {
+    await startFakeQuickHide({
+      hidden: true,
+      method: "passkey",
+      outcome: "failed",
+    });
+    vi.mocked(eraseThisBrowser).mockRejectedValueOnce(new Error("locked"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    renderGate();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Unlock" }),
     );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Erase and start fresh" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Yes, erase everything" }),
+    );
+    expect(
+      await screen.findByText("Could not erase. Try again."),
+    ).toBeVisible();
     expect(
       screen.getByRole("dialog", { name: "Vaulted Money is hidden" }),
     ).toBeVisible();
-
-    // Typing again clears the message.
-    await userEvent.type(screen.getByLabelText(/recovery code/), "x");
-    expect(screen.queryByRole("alert")).toBeNull();
-  });
-
-  it("opens the app with the right recovery code", async () => {
-    await startFakeQuickHide({
-      hidden: true,
-      method: "passkey",
-      outcome: "failed",
-      passkey: "set",
-    });
-    renderGate();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Unlock" }),
-    );
-
-    await userEvent.type(
-      await screen.findByLabelText(/recovery code/),
-      FAKE_RECOVERY_CODE.toLowerCase(),
-    );
-    // Typing the code and pressing Enter works too.
-    await userEvent.keyboard("{Enter}");
-    // The fake is exact about case; the real shell is not (see its tests).
-    expect(await screen.findByRole("alert")).toBeVisible();
-
-    await userEvent.clear(screen.getByLabelText(/recovery code/));
-    await userEvent.type(
-      screen.getByLabelText(/recovery code/),
-      FAKE_RECOVERY_CODE,
-    );
-    await userEvent.keyboard("{Enter}");
-
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByRole("button", { name: "Budget total" })).toBeVisible();
   });
 
   it("offers Unlock without Touch ID after a failed Touch ID, and says it asks again", async () => {
@@ -180,7 +184,7 @@ describe("QuickHideGate", () => {
     expect(
       screen.getByText("Touch ID will ask again the next time you unlock."),
     ).toBeVisible();
-    expect(screen.queryByLabelText(/recovery code/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Erase/ })).toBeNull();
     await userEvent.click(way);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -286,22 +290,9 @@ describe("QuickHideCard", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Set up passkey" }),
     );
-    // The recovery code is shown once, and only goes away when the person says so.
-    const dialog = await screen.findByRole("dialog", {
-      name: "Save your recovery code",
-    });
-    expect(dialog).toHaveTextContent(FAKE_RECOVERY_CODE);
-    await userEvent.keyboard("{Escape}");
-    expect(screen.getByRole("dialog")).toBeVisible();
-    await userEvent.click(
-      screen.getByRole("button", { name: "I have saved it" }),
-    );
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-
     expect(
       await screen.findByRole("button", { name: "Remove passkey" }),
     ).toBeVisible();
-    expect(screen.getByText(/recovery code you saved/)).toBeVisible();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Remove passkey" }),
@@ -311,15 +302,11 @@ describe("QuickHideCard", () => {
     ).toBeVisible();
   });
 
-  it("shows no recovery code when the passkey set-up is cancelled", async () => {
-    await startFakeQuickHide({ passkey: "none", setUpWorks: false });
+  it("warns, before the passkey is set up, that losing it means a backup", async () => {
+    await startFakeQuickHide({ passkey: "none" });
     render(<QuickHideCard />);
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Set up passkey" }),
-    );
-    expect(screen.queryByRole("dialog")).toBeNull();
     expect(
-      await screen.findByRole("button", { name: "Set up passkey" }),
+      await screen.findByText("If this passkey is lost, restore a backup."),
     ).toBeVisible();
   });
 

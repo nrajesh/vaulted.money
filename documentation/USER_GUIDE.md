@@ -243,11 +243,10 @@ Quick hide covers the whole app with one press, for when someone walks past or y
 - Press the eye button in the top bar, choose **View → Quick Hide** (Ctrl or Cmd+Shift+L) or the tray icon's **Quick Hide**, or use **Settings → Quick hide → Hide now**. Hiding is instant and never asks.
 - **Unlocking** depends on the computer:
   - **Mac with Touch ID:** the Touch ID sheet.
-  - **Website:** a passkey you set up in **Settings → Quick hide**. The browser asks for your fingerprint, face or PIN. The key stays on your device and nothing is sent anywhere. Setting it up shows a **recovery code** once; write it down or keep it in a password manager.
+  - **Website:** a passkey you set up in **Settings → Quick hide**. The browser asks for your fingerprint, face or PIN. The key stays on your device and nothing is sent anywhere. Setting it up shows a yellow warning: if the passkey is lost, restore a backup.
   - **Everything else (Windows, Linux, a Mac without Touch ID, a browser without passkeys):** one click on **Unlock**, so anyone at that computer can unlock it. The card says so. Windows Hello is planned.
 - Nothing asks until you press **Unlock**, so a Touch ID sheet never appears over a window you are not looking at.
-- If the website passkey stops working (a browser cannot tell a cancelled prompt from a deleted passkey), the cover asks for the **recovery code**. A right code unlocks and turns the passkey off; you can set it up again in Settings and get a new code. There is deliberately no button that skips it, because anyone at the screen could press it.
-- Lost the code as well? Open the site in a private window (or another browser profile) and restore a backup file. The books in the original browser stay hidden.
+- **The website passkey has no way past it.** If it does not work (a slow fingerprint, a cancelled prompt), press **Unlock** again; your device then offers its PIN. If the passkey is truly gone, the cover also offers **Erase and start fresh**: it asks twice, deletes every book in that browser and reloads empty, and you restore a backup. A button that skipped the passkey would let anyone at the screen in, so there is none.
 - On a Mac, if Touch ID itself fails (not when you cancel it), the cover offers **Unlock without Touch ID**, which lets you in once. Touch ID asks again next time.
 - Optional: hide when the window loses focus, and after 2, 5, 15 or 30 minutes idle. Choosing a folder or a file never hides the app halfway.
 - It stays hidden after you quit and reopen the app.
