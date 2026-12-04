@@ -157,7 +157,16 @@ final class SecretVault {
             throw new GeneralSecurityException("The copy did not match");
         }
         int old = activeGeneration();
-        meta.edit().putInt("generation", target).putBoolean("required", required).commit();
+        boolean oldRequired = lockRequired();
+        // commit() returns false when the flip did not reach disk. The next start
+        // would then still see the old generation as active and clear this copy
+        // as idle, so the old secrets must stay. commit() has already changed the
+        // in-memory values, so point them back at the old generation too.
+        if (!meta.edit().putInt("generation", target).putBoolean("required", required).commit()) {
+            meta.edit().putInt("generation", old).putBoolean("required", oldRequired).commit();
+            deleteGeneration(target);
+            throw new GeneralSecurityException("Could not switch to the new copy");
+        }
         deleteGeneration(old);
     }
 
