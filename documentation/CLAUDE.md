@@ -197,7 +197,7 @@ Sanitise formula-injection prefixes (`=`, `+`, `-`, `@`) before writing CSV outp
 
 ## Dependency updates — lessons learned
 
-Dependabot opens one grouped PR against `pre-prod` every week. These patterns came from fixing those PRs when CI went red.
+Dependabot opens grouped PRs against `pre-prod` every week: one for the app, one for the docs site (`docs-site/`), one for GitHub Actions. Security fixes are the exception: GitHub always opens them against `main`, so retarget them to `pre-prod` (`gh pr edit <n> --base pre-prod`). These patterns came from fixing those PRs when CI went red.
 
 **Reproduce every CI step before pushing a fix**
 CircleCI runs lint, typecheck, format check, `pnpm test:coverage`, `pnpm build` and `pnpm audit --prod --audit-level=moderate`. `pnpm validate` covers only the first three, so run the rest too (see Quality checks). A new security advisory can fail the audit even when no code changed. Fix it with a patched version in `pnpm.overrides`.
