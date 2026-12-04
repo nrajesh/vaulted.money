@@ -39,7 +39,7 @@ import {
   backupPasswordSecret,
   forgetBackupPassword,
   providersWithChangedAddress,
-  storeBackupPassword,
+  storeBackupPasswordVerified,
   withoutBackupPasswordIfSecure,
   withStoredBackupPassword,
   withoutAiKeyFields,
@@ -1446,7 +1446,7 @@ export class LocalDataProvider implements DataProvider {
     // Changes to stored passwords wait until the transaction has committed:
     // if a later step throws, the rows roll back and the passwords must
     // not have moved.
-    let applyPasswordChanges: (() => void) | undefined;
+    let applyPasswordChanges: (() => Promise<void>) | undefined;
     await db.transaction(
       "rw",
       [
@@ -1552,14 +1552,13 @@ export class LocalDataProvider implements DataProvider {
               ),
             );
           // Schedules the file does not have lose their password too.
-          applyPasswordChanges = () => {
+          applyPasswordChanges = async () => {
             const kept = new Set(restoredConfigs.map((config) => config.id));
             existingConfigs
               .filter((config) => !kept.has(config.id))
               .forEach((config) => forgetBackupPassword(config.id));
-            restoredConfigs.forEach((config) =>
-              storeBackupPassword(config, config.id),
-            );
+            for (const config of restoredConfigs)
+              await storeBackupPasswordVerified(config, config.id);
           };
           if (importData.ai_providers)
             await db.ai_providers.bulkAdd(
@@ -1652,7 +1651,7 @@ export class LocalDataProvider implements DataProvider {
         }
       },
     );
-    applyPasswordChanges?.();
+    await applyPasswordChanges?.();
   }
 
   // AI Provider Management
@@ -1746,7 +1745,7 @@ export class LocalDataProvider implements DataProvider {
     // Password first, row second: a crash in between leaves a password with
     // no schedule (harmless), never a schedule whose password was lost.
     await db.backup_configs.add(
-      storeBackupPassword(config, config.id) as BackupConfig,
+      (await storeBackupPasswordVerified(config, config.id)) as BackupConfig,
     );
   }
 
@@ -1754,7 +1753,10 @@ export class LocalDataProvider implements DataProvider {
     id: string,
     changes: Partial<Omit<BackupConfig, "id">>,
   ): Promise<void> {
-    await db.backup_configs.update(id, storeBackupPassword(changes, id));
+    await db.backup_configs.update(
+      id,
+      await storeBackupPasswordVerified(changes, id),
+    );
   }
 
   async deleteBackupConfig(id: string): Promise<void> {

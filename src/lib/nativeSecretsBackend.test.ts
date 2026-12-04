@@ -68,7 +68,7 @@ describe("native secrets backend", () => {
 
     backend.set("sync.passphrase", "new");
     expect(backend.get("sync.passphrase")).toBe("new");
-    expect(legacy.data.size).toBe(0);
+    await vi.waitFor(() => expect(legacy.data.size).toBe(0));
     backend.remove("sync.passphrase");
     await backend.writeVerified?.("x", "y");
 
@@ -147,5 +147,46 @@ describe("native secrets backend", () => {
     await backend.ready;
 
     expect(backend.available?.()).toBe(false);
+  });
+
+  it("is available again once a later read succeeds", async () => {
+    const { plugin } = fakePlugin({ a: "1" });
+    vi.mocked(plugin.readAll).mockRejectedValueOnce(new Error("no plugin"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const backend = createNativeSecretsBackend(plugin, legacyStore().store);
+    await backend.ready;
+    expect(backend.available?.()).toBe(false);
+
+    await backend.unlock("test");
+
+    expect(backend.available?.()).toBe(true);
+    expect(backend.get("a")).toBe("1");
+  });
+
+  it("keeps the old copy until the phone has stored the new one", async () => {
+    const { plugin } = fakePlugin();
+    const legacy = legacyStore({ a: "old" });
+    const backend = createNativeSecretsBackend(plugin, legacy.store);
+    await backend.ready;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    vi.mocked(plugin.write).mockRejectedValueOnce(new Error("disk full"));
+    backend.set("a", "new");
+    await vi.waitFor(() => expect(plugin.write).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(legacy.data.get("a")).toBe("old");
+
+    backend.set("a", "newer");
+    await vi.waitFor(() => expect(legacy.data.has("a")).toBe(false));
+  });
+
+  it("reports a failed verified write as not saved", async () => {
+    const { plugin } = fakePlugin();
+    const backend = createNativeSecretsBackend(plugin, legacyStore().store);
+    await backend.ready;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(plugin.write).mockRejectedValueOnce(new Error("disk full"));
+
+    expect(await backend.writeVerified("a", "v")).toBe(false);
   });
 });

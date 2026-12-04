@@ -5,6 +5,7 @@ import {
   secretsAreSecure,
   secretsAvailable,
   setSecret,
+  setSecretVerified,
 } from "@/lib/secureSecrets";
 
 /*
@@ -125,6 +126,35 @@ export const storeBackupPassword = <T extends Partial<BackupConfig>>(
     const password = config.passwordHash;
     if (password) setSecret(backupPasswordSecret(scheduleId), password);
     else removeSecret(backupPasswordSecret(scheduleId));
+  }
+  return withoutBackupPassword(config);
+};
+
+/**
+ * Like `storeBackupPassword`, but waits until the phone has stored the
+ * password and throws if it could not, so a row is never saved without the
+ * password it depends on.
+ */
+export const storeBackupPasswordVerified = async <
+  T extends Partial<BackupConfig>,
+>(
+  config: T,
+  scheduleId: string,
+): Promise<T | Omit<T, "passwordHash">> => {
+  if (!secretsAreSecure()) return config;
+  if ("passwordHash" in config) {
+    if (!secretsAvailable()) {
+      throw new Error(
+        "Secrets are locked; unlock the app to change a password",
+      );
+    }
+    const password = config.passwordHash;
+    if (password) {
+      if (
+        !(await setSecretVerified(backupPasswordSecret(scheduleId), password))
+      )
+        throw new Error("The password could not be saved on this phone");
+    } else removeSecret(backupPasswordSecret(scheduleId));
   }
   return withoutBackupPassword(config);
 };

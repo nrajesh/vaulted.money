@@ -54,13 +54,19 @@ export const createNativeSecretsBackend = (
 
   const notify = () => listeners.forEach((listener) => listener());
 
-  const enqueue = (task: () => Promise<unknown>) => {
-    writes = writes.then(task).catch((error) => {
-      // The value stays in memory for this session; the next write retries
-      // nothing, so say so loudly in the log.
-      console.error("Saving a secret to the phone failed", error);
-    });
-    return writes;
+  /** Runs `task` after the earlier ones; resolves true when it succeeded. */
+  const enqueue = (task: () => Promise<unknown>): Promise<boolean> => {
+    const run = writes.then(task).then(
+      () => true,
+      (error) => {
+        // The value stays in memory for this session; the next write retries
+        // nothing, so say so loudly in the log.
+        console.error("Saving a secret to the phone failed", error);
+        return false;
+      },
+    );
+    writes = run;
+    return run;
   };
 
   const load = async (
@@ -83,6 +89,8 @@ export const createNativeSecretsBackend = (
         }
       }
       state = "ready";
+      // A later successful read clears an earlier failure.
+      failed = false;
       notify();
       return lost ? "unreadable" : "ok";
     } catch (error) {
@@ -113,8 +121,11 @@ export const createNativeSecretsBackend = (
         return;
       }
       cache.set(name, value);
-      legacy.remove(name);
-      void enqueue(() => plugin.write({ name, value }));
+      // Keep the old copy until the phone has stored the new one, so a failed
+      // or interrupted write never leaves the secret missing.
+      void enqueue(() => plugin.write({ name, value })).then((stored) => {
+        if (stored) legacy.remove(name);
+      });
     },
     remove(name) {
       cache.delete(name);
@@ -124,7 +135,7 @@ export const createNativeSecretsBackend = (
     async writeVerified(name, value) {
       if (state !== "ready") return false;
       cache.set(name, value);
-      await enqueue(() => plugin.write({ name, value }));
+      if (!(await enqueue(() => plugin.write({ name, value })))) return false;
       try {
         // Read from the phone itself, not from memory.
         const stored = await plugin.read({ name });
