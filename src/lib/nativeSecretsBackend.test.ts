@@ -187,6 +187,6 @@ describe("native secrets backend", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(plugin.write).mockRejectedValueOnce(new Error("disk full"));
 
-    expect(await backend.writeVerified("a", "v")).toBe(false);
+    expect(await backend.writeVerified?.("a", "v")).toBe(false);
   });
 });
