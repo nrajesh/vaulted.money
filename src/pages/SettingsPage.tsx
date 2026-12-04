@@ -1,4 +1,5 @@
 import { AppLockCard } from "@/components/security/AppLockCard";
+import { QuickHideCard } from "@/components/security/QuickHideCard";
 import * as React from "react";
 import {
   ThemedCard,
@@ -242,6 +243,7 @@ const SettingsPage = () => {
           </ThemedCard>
 
           <AppLockCard />
+          <QuickHideCard />
 
           {/* AI lives on its own page; this card says what is set up and links there. */}
           <ThemedCard className="md:col-span-2 lg:col-span-3 border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/10 dark:bg-indigo-950/5">

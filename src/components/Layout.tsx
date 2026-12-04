@@ -1,3 +1,4 @@
+import { QuickHideButton } from "@/components/security/QuickHideButton";
 import * as React from "react";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
@@ -692,6 +693,7 @@ const Layout = () => {
                 {t("layout.toggleTheme", { defaultValue: "Toggle theme" })}
               </span>
             </Button>
+            <QuickHideButton className="h-10 w-10 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur shadow-sm hover:bg-white dark:hover:bg-gray-700 border border-gray-200 dark:border-input" />
             <FeedbackLauncher triggerClassName="h-10 w-10 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur shadow-sm hover:bg-white dark:hover:bg-gray-700 border border-gray-200 dark:border-input" />
             {!isHomepageMobilePreview && (
               <Button
