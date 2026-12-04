@@ -4,6 +4,7 @@ A review of every screen's layout and wording, made before any fixes so the owne
 
 - **Code checked:** `pre-prod` at `22c4bad7`, web build, with "Generate demo data" (Home Budget ledger). The audit branch started from `main`, whose files were identical to `pre-prod` at the time; this report was then moved onto `pre-prod`.
 - **Quick hide:** `feat/quick-hide` at `d41b96ea` ([#392](https://github.com/nrajesh/vaulted.money/pull/392), not in `pre-prod` yet) was checked separately, web build only. See [Quick hide](#quick-hide-392).
+- **Homepage:** reviewed by Impeccable's design reviewer (findings 42 to 48).
 - **Pages:** 25 routes at phone 360px light (default and Larger text), phone 360px dark, tablet 768px light, and desktop 1280px light and dark.
 - **Dialogs, sheets and menus:** 19 tried, in light mode only, at phone 360px with Larger text (18 opened) and desktop 1280px (16 opened). Account, category and ledger details opened as pages, not dialogs.
 - **Rubrics:** `documentation/UI_UX_STANDARDS.md`, WCAG 2.2 AA, Vercel's web interface and writing guidelines, and the rules of [Impeccable](https://github.com/pbakaus/impeccable) (its P0–P3 severity scale, audit dimensions and "refuse" list). Impeccable's scanner was not run at first; later its scanner has been run on the source and on 8 live pages (see [Impeccable critique](#impeccable-critique)).
@@ -19,6 +20,8 @@ The app is in good shape on structure: one menu list, shared page parts, and no 
 - **Wording is long in places**: 89 English texts are over 15 words, 25 descriptions repeat their own heading, and page titles differ from the menu names.
 - **One setting does nothing.** "Future Transactions" in Settings is saved but no screen uses it (finding 35).
 - **The phone footer comes and goes**: it sits at the bottom of short pages and only at the end of long ones (finding 36).
+- **Impeccable's design review found worse than layout:** deleting budgets in bulk asks nothing and loses its Undo (49); the calendar, filter chips and table rows cannot be used with a keyboard (50 to 53); adding a transaction gives no confirmation (55); four screens show four spending totals for the same month (56).
+- **The homepage, which customers see first,** has a headline that doesn't mention money, a film whose captions are covered, buy options led by "Coming soon" cards, and developer wording (42 to 48).
 - **No P0 (blocking) problems were found.**
 
 ## Health score
@@ -27,7 +30,7 @@ Scored on Impeccable's audit dimensions, 0 (broken) to 4 (excellent). This is a 
 
 | Dimension | Score | Why |
 | --- | --- | --- |
-| Accessibility | 2 | Title contrast fails on every page in light mode; small tap targets in tables and dialogs; five pages have no `h1`. |
+| Accessibility | 1 | Title contrast fails on every page in light mode; the calendar, filter chips and table rows cannot be used with a keyboard; focus is lost after dialogs; small tap targets; five pages have no `h1`. |
 | Theming | 2 | Faded (`opacity`) text in several places; the 404 page ignores dark mode; red used for a neutral choice. |
 | Responsive | 2 | No overflow anywhere, but text is cut or split at Larger text, and wide screens leave large empty areas. |
 | Implementation consistency | 3 | Shared components and one menu list, but about 350 hard-coded English strings and mixed date and number formats. |
@@ -35,18 +38,20 @@ Scored on Impeccable's audit dimensions, 0 (broken) to 4 (excellent). This is a 
 
 ## Top ten fixes
 
-Ranked by how many people meet the problem times how bad it looks.
+Ranked after Impeccable's design review: losing data, keyboard dead ends and totals that disagree come before layout polish.
 
-1. **Make page titles readable in light mode.** Darker stops of the same hues (lightness about 40%) pass 3:1; a solid colour passes 6:1. This touches the brand rules in `DESIGN.md`, so it is the owner's call.
-2. **Fix the Add transaction form at Larger text.** Labels run into placeholders ("AccountSelect an acco…"); use "Choose", keep labels from shrinking, drop the filler subtitle, give the close button a 44px target.
-3. **Cut the desktop header to the owner's choice**, in this order: Home, Hide the app (once Quick hide lands), the theme switch if there is room, then "More" holding Settings, Language, Help, Feedback and Switch ledger (today's Log out). Hide must stay one press.
-4. **Stop using all-caps labels and faded text.** Upcoming bills "DATE / FREQ" (10px, 2.7:1), Backup (2.6:1), Simple reports on phones (2.9:1), "LAST OPENED" on Ledgers (11px).
-5. **Keep budget figures whole on phones.** Totals split as "€4,801 / .14", and suggested-budget amounts show as "6.".
-6. **Show Settings as one list.** It fixes the cut-off ledger buttons on phones and the half-empty grid on desktop. Do it after [#392](https://github.com/nrajesh/vaulted.money/pull/392) merges.
-7. **Open the desktop sidebar with labels by default** and remember the user's choice.
-8. **Show the floating add button only where adding a transaction is the main task**, and leave room so it never covers the last card.
-9. **Fill card grids properly**: Accounts in two balanced columns, cards top-aligned on Spending insights and Overview, no cards inside cards.
-10. **One wording pass**: page titles match the menu, sentence case, shorter texts, no descriptions that repeat their heading.
+1. **Confirm bulk deletes and offer one Undo** (49). Deleting 13 budgets asks nothing, and the Undo disappears.
+2. **Remove keyboard dead ends**: calendar days, filter chips, table rows, and focus after closing dialogs (50 to 53).
+3. **Make text readable**: page titles in light mode (the homepage's `--brand-accent-text` already passes and can be reused, still the owner's call under `DESIGN.md`), faded and all-caps labels, and the homepage buttons (1, 4, 42).
+4. **Confirm a saved transaction and show it** (55).
+5. **Make the totals agree**: leave out transfers by default everywhere and label each figure's period (56).
+6. **Fix Larger text on phones**: the Add transaction form, budget figures, and the 16px close button shared by every dialog (2, 7, 8).
+7. **Fix the homepage's first impression**: film captions, buy order, developer wording, the hidden fifth video (43 to 47).
+8. **Build the owner's header**: Home, Hide the app, theme, then More. On phones it replaces the existing "…" menu instead of adding a third menu (3, 32, QH1, QH2).
+9. **Open the desktop sidebar with labels by default** (11).
+10. **Show the floating add button only where adding is the main task**, on desktop too (12).
+
+Next after these: Settings as one list (9, 10), card grids (13, 14), the wording pass, Cmd+Z in text fields (54), and page titles with a skip link (58).
 
 Before/after pictures of nine screens, covering all of these except the sidebar, were made with the fixes injected into the browser only. They were sent in the review session and are not stored in git. A second round, made on the Quick hide branch, shows the owner's header and Settings as one list in light and dark. They are mock-ups. Both rounds rename "Future Transactions", but that setting does nothing today, so no name is right yet (finding 35).
 
@@ -97,6 +102,27 @@ Before/after pictures of nine screens, covering all of these except the sidebar,
 | 39 | "Pace 46%" label is 10px and inherits `opacity-70` from its marker (about 3.5:1) | Budgets | All | P2 | Some | 12px label outside the faded marker (`BudgetCard.tsx` 517, 528) | S |
 | 40 | Heading levels jump from `h1` to `h3`: `CardTitle` always renders an `h3` | Overview, Budgets | All | P3 | Most | Let `CardTitle` take the level, `h2` under the page title | S |
 | 41 | Unused components with off-brand gradients: `MetricCard.tsx`, `Wealthometer.tsx`, `FinancialPulseDashboard.tsx` | None (dead code) | n/a | P3 | None | Delete them | S |
+| 42 | Phone-menu "Try it" button and the Install "Web" tab are white on `--brand-accent` (2.74:1; the tab 2.05:1 in dark). "Buy Vaulted Money" is the only gradient heading (`HomeStoreLinks.tsx` 110), 1.71–2.73:1 at 24px | Homepage | Phone menu; all | P1 | Most | Navy fill like the header button; set the heading in `--brand-accent-text` like the others | S |
+| 43 | The film's overlay title (repeating the main heading) and its "Full screen" button cover the film's own captions at 1, 8 and 14 seconds; unreadable at 390px (`HomePage.tsx` 617–640) | Homepage | All, worst on phone | P2 | All | Drop the overlay title; move the button to a top corner | S |
+| 44 | On a first visit with no ledgers, "Try it with demo data" opens a red "Replaces all your data… can't be undone" warning. With ledgers present, the ERASE guard works well | Homepage, Ledgers | All | P2 | Most | With no ledgers, load the demo straight away | S |
+| 45 | Two dashed "Coming soon" cards come before the only one you can buy, which is titled "Polar" (the payment firm); "Or get it free" links to GitHub releases; the only reason to pay is "supports continued development"; no Buy item in the menu | Homepage | All | P2 | Most | "Desktop app · €9.99 once" first, and say what paying adds | S |
+| 46 | Developer wording: "Go to /ledgers", "Open /ledgers"; Install opens on `git clone` and `pnpm dev`; "Roadmap" lists only shipped releases; the "Snapshot" card is stretched and mostly empty | Homepage | All | P2 | Most | "Open the app"; installs by platform, building from source last; "What's new" | S |
+| 47 | From 1024px the carousel fits exactly four cards (`HomeDemoCards.tsx` 122), so the fifth video (sync) is off-screen with no arrow or peek | Homepage | Desktop | P2 | Most | A grid of five, or a peek with arrows | S |
+| 48 | "See them above" with nothing above; static examples labelled "Search in English" look like a search box; "starbuks" (a real brand); tiles "0 accounts required online" and "Auto backup rhythm"; "How it differs" wraps at 1280px. The main heading "Private Vault, Open Code" never says it is about money | Homepage | All | P3 | Most | Rewrite these lines; invented names; a headline that says what it does | S |
+| 49 | Select All picked 13 budgets, about 9 of them on other pages; "Delete (13)" deleted them all with no confirmation (a single delete asks). Each Undo message was replaced by "Successfully deleted 13 budgets", which has no Undo (one message at a time, `use-toast.ts`; `Budgets.tsx` 204–242) | Budgets | All | P1 | Most | Confirm with the count; one Undo for the whole batch | S |
+| 50 | Calendar days are clickable `div`s (`CalendarGrid.tsx` 193): none of the 35 can take keyboard focus, so a keyboard user cannot pick a day. Day colours and dots have no legend | Calendar | All | P1 | Most | A labelled button per day; a legend | S |
+| 51 | Filter chips are clickable `Badge`s (`ActiveFiltersDisplay.tsx` 68): no focus, no role or name, 22px tall | Overview, Transactions, Reports | All | P1 | All | A button named "Remove filter: …", 44px on phones | S |
+| 52 | Table rows open only on double-click (`TransactionTable.tsx` 173) despite a pointer cursor; a row's only tab stops are the checkbox and its inline links. Chart breakdown rows and sub-category links are clickable `div`s and `span`s | Transactions, Reports, Categories | Desktop | P2 | Most | One click or Enter opens the details | M |
+| 53 | Closing Add transaction, Add account or Help with Escape leaves focus on the page body; Create budget never moves focus into the dialog (`AddEditBudgetDialog.tsx` 578) | Dialogs | All | P2 | All | Return focus to the button that opened it | M |
+| 54 | Cmd/Ctrl+Z is caught for the whole window (`TransactionsContext.tsx` 401–408): in a text field it undoes the last delete instead of the typing | Forms | Desktop | P2 | Most | Ignore it while a text field has focus | S |
+| 55 | No message after adding a transaction (`AddEditTransactionDialog.tsx` 422–487), and page 1 of Transactions is all future scheduled rows, so the new one is not visible | Transactions | All | P2 | All | A message with "Show"; open the list at today | M |
+| 56 | Four spending totals for the same 1–31 December: Overview €2,674.91, Reports €2,723.51, Charts €2,109.86, Budget status €4,169.80. Overview counts transfers between your own accounts and Reports does not (a €520 income gap); Budget status ignores the date chip (`useBudgetStatus.ts`). Other causes not established | Overview, Reports, Budgets | All | P2 | Most | Leave out transfers by default everywhere; label each figure's period | M |
+| 57 | Sub-category colours have no legend (commented out, `StackedCategoryChart.tsx` 167); charts take focus and are read out as their tick labels ("05070910…") | Overview, Reports | All | P2 | Most | A legend; a one-line summary label | S |
+| 58 | Every route has the same browser tab title; two nested `main` areas (`sidebar.tsx` 362, `Layout.tsx` 738); no skip link, so about 27 tab stops before the content | All | All | P2 | All | A title per page; one `main`; a skip link | S |
+| 59 | A payee's usual category is filled in only through the AI button, which shows only when an AI provider is set, though the lookup is local (`AddEditTransactionDialog.tsx` 278–300, 805, 1253) | Add transaction | All | P2 | Most | Fill it from history when the payee is chosen | S |
+| 60 | "Financial Runway" shows a surplus (+€770.86 a month); "Total Savings" equals Net Worth on Reports; labels "Account (Sending)" and "Payee / Account (Receiving)" | Overview, Add transaction | All | P3 | Most | "Saved per month", "Net worth", plain labels | S |
+| 61 | Real brands in the Upcoming bills placeholder ("Netflix") and the help drawer ("Starbucks"); a raw "2w" next to "Weekly" | Upcoming bills, Help | All | P3 | Some | Invented names; "Every 2 weeks" | S |
+| 62 | Create budget's save button is below the dialog's fold at both sizes | Budgets | All | P3 | Some | A footer that stays visible | S |
 
 ## Shared patterns to fix once
 
@@ -110,6 +136,18 @@ Most findings above come from a few shared parts. Fixing these clears many rows 
 - **Larger text**: buttons with long labels wrap (`h-auto whitespace-normal`), amounts never wrap, names wrap instead of truncating (7, 8, 9, 23, 25).
 - **Tap targets**: one 44px hit-area rule for checkboxes, icon buttons, inline links and dialog close buttons (2, 18).
 - **App chrome**: header actions, sidebar default and the floating add button are each one component (3, 11, 12, 32).
+
+## Where the design review disagreed
+
+Impeccable's design reviewer started from this report and challenged it. All of these were accepted.
+
+- **1:** a passing colour already exists: the homepage headings use `--brand-accent-text`. Reuse it rather than invent a new title colour.
+- **2:** understated. The close button is 16 by 16px at default text size in every dialog (`ui/dialog.tsx` 53), so fix it there. "Choose" is already the default text, but `resources.ts` lines 167 and 170 (and `areas/gaps.ts` 202 for Chinese) win, so change those.
+- **3, 32, QH2:** phones already have two overlapping menus, "More actions" at the top and "More" in the tab bar, and the logo opens the same sheet under the untranslated name "Toggle Sidebar". The owner's More should replace "…", not add a third.
+- **12:** understated. At 1280px the add button also covers the "% Spent" column on Reports.
+- **20:** the cause is found. Transactions alone shows four date formats, because the table uses the browser's locale (`toLocaleDateString()`, `TransactionTable.tsx` 151 and 546), not the app's language.
+- **26:** too low. Pagination hides most of the budgets that Select All deletes (49).
+- **Overview's unnamed switch** (from the earlier review) has a name; one unnamed button does sit between the sidebar and the page on desktop.
 
 ## Wording
 
@@ -310,7 +348,7 @@ Options:
 
 ## Impeccable critique
 
-Two parts: Impeccable's own scanner, run by an isolated reviewer, and a usability review. The independent design reviewer did not finish in time for this report, so the usability review below is the earlier reduced one, written by the same reviewer as the rest of the audit.
+Two parts, each run by its own agent: Impeccable's scanner, and its design reviewer. The design reviewer's new findings are 42 to 62 in the table, and its challenges are under "Where the design review disagreed".
 
 ### Scanner results
 
@@ -335,60 +373,43 @@ New findings, added to the table above:
 
 Wrong readings: "Financial Runway" (1.9:1) and "Savings are growing!" (2.2:1) were measured against a hover tint that is invisible at rest. On the white card they pass (4.8 and 5.5:1).
 
-### Usability review (reduced)
+### Design review
 
-⚠️ DEGRADED: single-context (independent design reviewer did not finish in time)
-
-This part is not an independent second opinion: the same reviewer wrote it and the rest of the audit, using Impeccable's critique rubric (Nielsen's ten usability heuristics, cognitive load, personas).
-
-**What it adds beyond findings 1 to 34:** the forecast setting does nothing (35), "ledger" and "books" are both used (37), Home goes to different places on the web and in the apps (finding 3), and an overall usability score.
-
-### Usability score
+Impeccable's design reviewer, run as a separate agent. It reviewed the homepage first, then the app, at 1280px and 390px in light and dark, with demo data, and tried the main tasks: adding a transaction, creating and deleting budgets, search, dialogs and sheets.
 
 | # | Heuristic | Score | Key issue | Next point |
 | --- | --- | --- | --- | --- |
-| 1 | Visibility of system status | 3 | Actions are confirmed, but "where am I" rests on page titles that fail contrast and a sidebar without labels | 1, 11 |
-| 2 | Match with the real world | 3 | Mostly plain; "Freq", "Log out" with no account, "ledger" and "books" mixed | 35, 37 |
-| 3 | User control and freedom | 3 | Cancel and confirmations everywhere; Log out only opens the ledger list | 3 |
-| 4 | Consistency and standards | 2 | Titles differ from menu names, three words for "repeats", mixed dates, Home differs by platform | 16, 20, 34 |
-| 5 | Error prevention | 3 | Deletes confirm and erase needs a slide; a setting that does nothing misleads | 35 |
-| 6 | Recognition rather than recall | 2 | Unlabelled sidebar; icon-only header with a "க" letter and a book for Settings | 11, 3 |
-| 7 | Flexibility and efficiency | 3 | Natural-language search, bulk actions and the Local API; budgets show 3 per page | 26 |
-| 8 | Aesthetic and minimalist design | 2 | Seven or eight header icons, descriptions that repeat headings, cards inside cards | 3, 10, 13 |
-| 9 | Recognising and recovering from errors | 3 | Errors mostly say what to do; Quick hide repeats "try again" | QH4 |
-| 10 | Help and documentation | 3 | Help on every page and a User Guide; moving Help into More costs one press | none |
-| | **Total** | **27/40** | **Acceptable (top of the band; 28 is Good)** | |
+| 1 | Visibility of system status | 2 | Adding a transaction is silent; totals don't say their period | 55, 56 |
+| 2 | Match with the real world | 2 | "/ledgers", "Polar", "Runway", "Sending", "2w", "Log out" | 46, 60, 3 |
+| 3 | User control and freedom | 2 | Bulk delete with no visible Undo; Cmd+Z caught; focus lost | 49, 54, 53 |
+| 4 | Consistency and standards | 2 | Four spending totals, four date formats, two phone menus | 56, 20 |
+| 5 | Error prevention | 2 | Select All reaches other pages; bulk delete not confirmed | 49, 44 |
+| 6 | Recognition rather than recall | 2 | Icon-only sidebar and header; calendar and charts use colour only | 11, 50, 57 |
+| 7 | Flexibility and efficiency | 3 | Strong search and bulk actions; a payee does not fill its category | 59, 52 |
+| 8 | Aesthetic and minimalist design | 2 | As the report, plus the film overlay | 3, 10, 43 |
+| 9 | Recognising and recovering from errors | 3 | Field errors are specific ("Amount cannot be zero") | 49 |
+| 10 | Help and documentation | 3 | Help on every page; the homepage's help is for developers | 46 |
+| | **Total** | **23/40** | **Acceptable** (the earlier reduced review gave 27) | |
 
-### Design specificity
+**Design specificity:** the app is stock shadcn: white cards, grey round icons, navy buttons and an indigo add button. Its only brand moments are the vault logo and the gradient titles, which fail contrast. The homepage has more character (rust headings, the film), but its main button is orange, so the product has three main colours. Use one passing brand colour for the selected menu item, main buttons and the focus ring, and drop the indigo.
 
-The app looks like a careful shadcn and Tailwind app: rounded cards, soft shadows, round icon buttons. The parts that are its own are the faceted vault logo and the gradient titles; the rest could belong to any finance or admin tool. The brand colour lives only in titles that fail contrast, so once they are readable, the title colour is the one place to be bold.
+**Cognitive load:** 4 of 8 checks fail, borderline high: too many choices (7 header icons; 9 fields at once in the desktop Add transaction form), weak hierarchy (pale titles), memory load (which total, period and transfer setting applies, 56), and no progressive disclosure (git commands on the homepage).
 
-### Cognitive load
+**Emotional journey:** a calm homepage, then a red "can't be undone" warning, then a polished Overview. The core task ends in silence, and the worst ending is "Successfully deleted 13 budgets" with no Undo.
 
-Three of eight checks fail, so the load is moderate:
+**Personas** (only what the report did not already say):
 
-- **Too many choices at once:** eight header icons on desktop with Quick hide.
-- **Weak hierarchy in light mode:** page titles are paler than body text.
-- **No progressive disclosure:** the custom-language form and the unusable Backup section are always shown.
-
-### Personas
-
-- **Alex, power user:** search and bulk actions are strong. The sidebar starts collapsed every visit, and budgets show 3 per page.
-- **Sam, screen reader and keyboard:** titles fail contrast, five pages have no `h1`, and checkboxes are 16 to 20px. The erase slider has a keyboard route. The automatic check flagged one button and one switch on Overview with no name; confirm by hand.
-- **Casey, one-handed on a phone:** the footer comes and goes between tabs, the add button covers content and the Quick hide switch, Hide is not on the phone header, and Larger text breaks five places.
-
-There is no `PRODUCT.md`, so no project-specific persona was added.
-
-### Questions for the owner
-
-- Does an app with no accounts need "Log out", or is "Switch ledger" the real action?
-- Should the brand colour sit only on titles, or on one accent (logo and the selected menu item)?
-- Does a phone app need a footer at all?
+- **Jordan, first-timer, homepage:** the headline never mentions money; meets "Polar", "/ledgers" and `pnpm dev`, then a warning about data they don't have.
+- **Riley, stress tester, homepage:** the "Auto" backup tile overclaims (Backup is faded in Brave, finding 5, and the page's own table limits folder features to Chrome and Edge); free versus €9.99 is not explained.
+- **Casey, one-handed phone:** film captions covered at 390px; the menu button at 2.74:1; the page is 8,013px tall and the buyable card comes third; in the app, chips are 22px, the close button 16px, and a new transaction is not on screen.
+- **Alex, power user:** picks the category again for every payee unless AI is set up; Cmd+Z in a field doesn't undo typing; editing needs a double-click.
+- **Sam, screen reader and keyboard:** cannot pick a calendar day, remove a filter chip or open a table row; focus drops to the page body; every page has the same title; charts read as strings of numbers.
 
 ### Run notes
 
 - The engine was downloaded once from the `pbakaus/impeccable` GitHub releases, matched its published checksum, and ran with tracking off (`DO_NOT_TRACK=1`). It scanned the app on this computer only.
 - Not used: the live overlay, hooks, `init`, and saving a critique snapshot. No repository file was changed by the tool.
+- The design reviewer started from this report, which already held the scanner results, so the two were not as separate as Impeccable intends. A first design-review run was stopped early and replaced by this one.
 
 ## Batch plan
 
@@ -402,9 +423,13 @@ Each batch is one PR into `pre-prod`, checked at 360px with Larger text and at 1
 6. **Wording pass** (M): titles from menu labels, one `h1`, sentence case, the tables above, filler. Findings 15, 16, 27, 31, 33, 34, 40.
 7. **Consistency** (M to L, can be split): date and number formats, the phone fallback for the money-flow chart, hard-coded English area by area, the renames below, one word for ledger. Findings 20, 21, 22, 37, and deleting the unused components (41).
 8. **Quick hide polish** (S), on #392 or right after it: 44px buttons, one "try again", a calmer erase box, the keyboard hint, toasts above the tab bar, the long texts. QH3 to QH6, QH8, QH11.
-9. **Public demo names** (S): rename the three brands below and add them to the test's list.
+9. **Public demo names** (S): rename the three brands below and add them to the test's list, with the brands in 48 and 61.
+10. **Safety and feedback** (S): confirm bulk deletes with one Undo, Cmd+Z only outside text fields, a message after adding a transaction. Findings 49, 54, 55.
+11. **Keyboard and screen readers** (M): calendar days, filter chips, table rows, focus after dialogs, chart legends and labels, page titles, one `main`, a skip link. Findings 50 to 53, 57, 58.
+12. **Homepage** (S to M): buttons and heading contrast, the film overlay, the first-visit demo, buy order, wording, the fifth video. Findings 42 to 48.
+13. **Totals and labels** (M): one rule for transfers, periods on every figure, payee fills category, plain labels. Findings 56, 59, 60, 61, 62.
 
-Batches 1 to 3 touch different files and can run in parallel; 4 and 5 both touch card layouts, so run them one after the other.
+Start with 10 and 11, which the top ten ranks first. Batches 1 to 3 touch different files and can run in parallel; 4 and 5 both touch card layouts, so run them one after the other.
 
 ## Not covered
 
