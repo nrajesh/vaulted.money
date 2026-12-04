@@ -71,6 +71,10 @@ The [documentation map](README.md) shows every page, who it is for, and how the 
 | [SUPPORT.md](SUPPORT.md) | How to get help. |
 | [UI_UX_STANDARDS.md](UI_UX_STANDARDS.md) | UI and UX expectations. |
 
+## Phone Security Plugin
+
+The app lock and the Keychain/Keystore store are an in-repo Capacitor plugin named `VaultedLock` (no package). The typed contract is `src/lib/nativeLock.ts`; iOS is `ios/App/App/VaultedLockPlugin.swift` and `SecretStore.swift`, Android is `android/app/src/main/java/com/vaultedmoney/app/VaultedLockPlugin.java` and `SecretVault.java`. Feature code never calls it: use `getSecret`, `setSecret` and `removeSecret` from `src/lib/secureSecrets.ts`. Tests use a fake plugin (`src/tests/fakeLock.ts`); lock behaviour itself can only be verified on a real phone (see `IOS_RULES.md` 3.7 and `ANDROID_RULES.md` 3.6).
+
 ## Local API
 
 The desktop app exposes an opt-in REST API (`src/api/`, `electron/apiServer.ts`). It is a public contract: any change to an API entity must update the route, `src/api/api.test.ts`, [API.md](API.md) and the Postman collection together. `pnpm test` fails if a route has no Postman request or if a Postman assertion fails. The full checklist is in [CLAUDE.md](CLAUDE.md#local-api-changes); the design is in [ARCHITECTURE.md](ARCHITECTURE.md).

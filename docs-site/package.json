@@ -14,12 +14,15 @@
     "@astrojs/markdown-remark": "7.3.5",
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.42.7",
-    "astro": "7.4.4",
+    "astro": "7.4.14",
     "mermaid": "12.2.0",
     "sharp": "0.35.5",
     "starlight-openapi": "0.27.1"
   },
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "form-data": "^4.0.6"
   }
 }

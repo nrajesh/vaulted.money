@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import "@/i18n/config";
 import { Capacitor } from "@capacitor/core";
 import { isElectron } from "@/utils/electron";
+import { startSecureSecrets } from "@/lib/secureSecretsStartup";
 
 // Suppress Recharts ResponsiveContainer annoying warning
 const originalWarn = console.warn;
@@ -35,10 +36,16 @@ if (import.meta.env.VITE_PREVIEW_AUTOPLAY === "1") {
   );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-      <App />
-    </ThemeProvider>
-  </React.StrictMode>,
-);
+// On phones the secure store and the app lock start before the first screen,
+// so locked content is never drawn. Elsewhere this returns at once.
+void startSecureSecrets()
+  .catch((error) => console.error("Secure secrets did not start", error))
+  .then(() => {
+    createRoot(document.getElementById("root")!).render(
+      <React.StrictMode>
+        <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
+          <App />
+        </ThemeProvider>
+      </React.StrictMode>,
+    );
+  });

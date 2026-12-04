@@ -219,6 +219,18 @@ flowchart TB
 
 Native builds use `HashRouter`. Platform rules live in [IOS_RULES.md](IOS_RULES.md) and [ANDROID_RULES.md](ANDROID_RULES.md).
 
+#### App lock and secure secrets (iPhone and Android)
+
+> **In plain words:** the app can ask for Face ID, a fingerprint or your phone's passcode before it shows anything, and your AI keys, sync passphrase and backup passwords live in the phone's own secure store instead of app storage.
+
+- **One interface:** everything that needs a secret calls `getSecret`, `setSecret` and `removeSecret` in `src/lib/secureSecrets.ts`. Web and desktop keep today's storage behind it. On phones, `startSecureSecrets()` (`src/lib/secureSecretsStartup.ts`, run before the first screen) swaps in `src/lib/nativeSecretsBackend.ts`.
+- **In-repo plugin `VaultedLock`:** the typed contract is `src/lib/nativeLock.ts`. iOS uses LocalAuthentication and the Keychain (`SecretStore.swift`, `VaultedLockPlugin.swift`). Android uses `androidx.biometric` and the Keystore (`SecretVault.java`, `VaultedLockPlugin.java`). It is registered in `VaultedBridgeViewController` (iOS) and `MainActivity` (Android), not through `node_modules`.
+- **Reads are synchronous, so secrets sit in memory.** They are loaded when the app starts, or when it is unlocked, and emptied when it locks. Writes update memory first, then go to the phone in order. While the store is loading or locked, `secretsAvailable()` is false and an empty read means "not known", never "no secret" (scheduled backups wait instead of pausing a schedule).
+- **The lock** is `src/lib/appLock.ts` (`AppLockController`): opt-in, locks on launch and after 2, 5, 15 or 30 minutes away (default 2), no app PIN, the phone's passcode is the fallback. `LockGate` covers the app while locked; it stays mounted but hidden and inert, so a half-filled form survives. The Settings card is `AppLockCard`.
+- **Moving secrets:** `src/lib/secretsMigration.ts` copies each secret from localStorage, has the phone prove it can read the same value back from the real store, and only then removes the old copy. The backup password moves out of its database row the same way (`LocalDataProvider`), and only on phones. Switching the lock on or off re-keys the store natively: write everything into the idle copy in the new mode, read it back, flip, delete the old copy.
+- **Android:** the lock-on key can only decrypt for 30 seconds after the person authenticates, and encrypting uses the public half, so saving never prompts. There is no `CryptoObject`, because Android 10 and older cannot combine one with the screen lock; on Android 8 to 10 the system "confirm your screen lock" screen is used instead of the fingerprint prompt.
+- **App switcher:** iOS covers every window when the scene leaves the foreground (`PrivacyCover.swift`, lock on or off). Android 13 and newer hide the recents thumbnail (`setRecentsScreenshotEnabled(false)`); before that `FLAG_SECURE` is used only while the lock is on.
+
 #### Refreshing icons and splash screens
 
 Phones cache launcher icons aggressively, so a changed icon needs a clean reinstall.
@@ -460,6 +472,13 @@ Each entry records why something was built the way it was, and what it cost.
     - **Context**: Different AI models have wildly varying tendencies to wrap requested JSON in markdown or add conversational fluff ("Sure, here is your JSON:").
     - **Decision**: Added a central `parseAIResponse` utility that manually extracts substrings between `{` and `}` if standard `JSON.parse` fails.
     - **Consequences**: Reduces the rate of categorization failures significantly across different LLM providers without needing complex prompt engineering for every single model type.
+
+- **[2026-12] App lock and secure secrets on phones, with the phone's own passcode as the fallback**
+    - **Context**: Someone holding an unlocked phone could open the app, and secrets sat in app storage that a device backup can copy.
+    - **Decision**: An opt-in lock (Face ID, fingerprint or passcode) and secrets in the Keychain or Keystore through one `SecureSecrets` interface, with an in-repo plugin. No app PIN: a short app PIN can be guessed offline, while the phone rate-limits its passcode in hardware. Files that leave the device (backups, the sync file) keep their password or passphrase; the lock only guards that password.
+    - **Consequences**:
+        - **Pros**: Nothing new leaves the device. Few dependencies (only `@capacitor/app` and Google's `androidx.biometric`).
+        - **Cons**: Removing the phone's passcode makes protected secrets unreadable, so they must be entered again. It is a lock, not encryption: the books are not encrypted (that is phase 2). The native code needs a real phone to verify.
 
 <!--
 Template for a new entry:

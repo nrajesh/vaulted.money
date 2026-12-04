@@ -18,6 +18,10 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		2D47ECB107334EB7858E9579 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09BB69352BB147FEAC4B0724 /* App.swift */; };
 		5AB062F9DB3C479E8990B913 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDA4E2EB302405083405C09 /* CapacitorView.swift */; };
+		A1F0C0DE2E00000500ABCDEF /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */; };
+		A1F0C0DE2E00000700ABCDEF /* PrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */; };
+		A1F0C0DE2E00000900ABCDEF /* VaultedLockPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */; };
+		A1F0C0DE2E00000C00ABCDEF /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000B00ABCDEF /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,6 +37,14 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		09BB69352BB147FEAC4B0724 /* App.swift */ = {isa = PBXFileReference; name = "App.swift"; path = "App.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		8DDA4E2EB302405083405C09 /* CapacitorView.swift */ = {isa = PBXFileReference; name = "CapacitorView.swift"; path = "CapacitorView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
+		A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyCover.swift; sourceTree = "<group>"; };
+		A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultedLockPlugin.swift; sourceTree = "<group>"; };
+		A1F0C0DE2E00000D00ABCDEF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1F0C0DE2E00000E00ABCDEF /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1F0C0DE2E00000F00ABCDEF /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh-Hans; path = zh-Hans.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1F0C0DE2E00001000ABCDEF /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1F0C0DE2E00001100ABCDEF /* ta */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ta; path = ta.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +89,10 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				09BB69352BB147FEAC4B0724 /* App.swift */,
 				8DDA4E2EB302405083405C09 /* CapacitorView.swift */,
+				A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */,
+				A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */,
+				A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */,
+				A1F0C0DE2E00000B00ABCDEF /* InfoPlist.strings */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -128,6 +144,10 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
+				"zh-Hans",
+				nl,
+				ta,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -153,6 +173,7 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A1F0C0DE2E00000100ABCDEF /* PrivacyInfo.xcprivacy in Resources */,
+				A1F0C0DE2E00000C00ABCDEF /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -167,6 +188,9 @@
 				A1F0C0DE2E00000300ABCDEF /* SceneDelegate.swift in Sources */,
 				2D47ECB107334EB7858E9579 /* App.swift in Sources */,
 				5AB062F9DB3C479E8990B913 /* CapacitorView.swift in Sources */,
+				A1F0C0DE2E00000500ABCDEF /* SecretStore.swift in Sources */,
+				A1F0C0DE2E00000700ABCDEF /* PrivacyCover.swift in Sources */,
+				A1F0C0DE2E00000900ABCDEF /* VaultedLockPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -179,6 +203,18 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A1F0C0DE2E00000B00ABCDEF /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1F0C0DE2E00000D00ABCDEF /* en */,
+				A1F0C0DE2E00000E00ABCDEF /* es */,
+				A1F0C0DE2E00000F00ABCDEF /* zh-Hans */,
+				A1F0C0DE2E00001000ABCDEF /* nl */,
+				A1F0C0DE2E00001100ABCDEF /* ta */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

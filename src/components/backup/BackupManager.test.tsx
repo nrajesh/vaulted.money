@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import type { BackupConfig } from "@/types/dataProvider";
 import BackupManager from "./BackupManager";
+import { localStorageBackend, setSecretsBackend } from "@/lib/secureSecrets";
 
 const mockGetDue = vi.fn();
 const mockUpdate = vi.fn();
@@ -54,6 +55,22 @@ describe("BackupManager", () => {
     );
     expect(mockShowError).toHaveBeenCalledTimes(1);
     expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it("does nothing while the secure store is locked, so no schedule is paused", async () => {
+    setSecretsBackend({
+      ...localStorageBackend,
+      secure: true,
+      available: () => false,
+    });
+    mockGetDue.mockResolvedValue([schedule({ id: "locked", encrypted: true })]);
+    render(<BackupManager />);
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockGetDue).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockWrite).not.toHaveBeenCalled();
+    setSecretsBackend(localStorageBackend);
   });
 
   it("writes an encrypted .lock file for an encrypted schedule", async () => {

@@ -30,6 +30,23 @@ updates:
           - "version-update:semver-major"
           - "version-update:semver-minor"
 
+  # The docs site (docs-site/) has its own package.json and lock file, so it
+  # needs its own entry. One grouped PR a week, into pre-prod like the app's.
+  # Security fixes still open against main (GitHub always targets the default
+  # branch for those); retarget them to pre-prod by hand.
+  - package-ecosystem: "npm"
+    directory: "/docs-site"
+    target-branch: "pre-prod"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "05:00"
+      timezone: "Etc/UTC"
+    groups:
+      docs-site:
+        patterns:
+          - "*"
+
   # Keep the release workflow's actions (checkout, setup-node, pnpm, upload)
   # on current versions so security fixes in them reach the release pipeline.
   - package-ecosystem: "github-actions"

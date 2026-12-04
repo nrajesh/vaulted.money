@@ -145,6 +145,15 @@ These rules are **normative**. The AI agent that designs and implements the iOS 
 
 ---
 
+### 3.7 App lock and secure secrets (this app)
+
+- Secrets (AI keys, sync passphrase, backup passwords) go through `src/lib/secureSecrets.ts`; on iPhone they live in the Keychain via the in-repo `VaultedLock` plugin (`SecretStore.swift`). Never call the plugin from feature code.
+- With App lock on, items use `.userPresence` and `WhenPasscodeSetThisDeviceOnly`. Do not use `.biometryCurrentSet`: a new finger or a re-enrolled face would make the secrets unreadable. With it off, items are `WhenUnlockedThisDeviceOnly`.
+- Removing the passcode makes lock-on items permanently unreadable. The app detects it by a failed read, drops the lock and tells the person which secrets to enter again.
+- `PrivacyCover.swift` covers every window when the scene deactivates, lock on or off. Screenshots stay allowed.
+- `NSFaceIDUsageDescription` is in `Info.plist` and in `InfoPlist.strings` for en, es, zh-Hans, nl and ta. New Swift files must be added to `project.pbxproj` by hand (the project has no synchronised folders).
+- Check on a real iPhone before release: Face ID, passcode fallback, removing the passcode, re-enrolling Face ID, the app-switcher cover.
+
 ## 4. Performance & Resource Management
 
 ### 4.1 Main Thread & Concurrency
