@@ -68,3 +68,6 @@ marketing/showreel/vault/out/
 
 # Microsoft Store tile images, made by scripts/make-store-tiles.ps1
 build/appx/
+
+# Local iOS build output (pnpm ios:build:simulator, signed test builds)
+ios/build/
