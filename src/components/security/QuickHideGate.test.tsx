@@ -144,4 +144,32 @@ describe("QuickHideCard", () => {
     ).toBeVisible();
     expect(screen.getByText(/does not encrypt your books/)).toBeVisible();
   });
+
+  it("sets up and removes the website passkey from the card", async () => {
+    await startFakeQuickHide({ passkey: "none" });
+    render(<QuickHideCard />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Set up passkey" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Remove passkey" }),
+    ).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Remove passkey" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Set up passkey" }),
+    ).toBeVisible();
+  });
+
+  it("shows no passkey section where the browser has none (desktop)", async () => {
+    await startFakeQuickHide();
+    render(<QuickHideCard />);
+    expect(
+      screen.queryByText(/passkey/i, { selector: "p.font-medium" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /passkey/i })).toBeNull();
+  });
 });

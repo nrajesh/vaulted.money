@@ -26,6 +26,9 @@ export type IdleMinutes = LockTimeoutMinutes;
 export type UnlockMethod = "biometric" | "passkey" | "click";
 export type UnlockOutcome = "ok" | "cancelled" | "failed";
 
+/** Whether the website can offer a passkey, and whether one is set. */
+export type PasskeyStatus = "unavailable" | "none" | "set";
+
 export interface QuickHideShell {
   /** What would unlock right now. Asked when the cover is shown. */
   unlockMethod(): Promise<UnlockMethod>;
@@ -38,6 +41,13 @@ export interface QuickHideShell {
   unlockWithout(): Promise<void>;
   /** The hidden state changed somewhere else (menu, tray, another tab). */
   onHiddenChange(listener: (hidden: boolean) => void): () => void;
+  /** The website passkey; absent on desktop. */
+  passkey?: {
+    status(): Promise<PasskeyStatus>;
+    /** Makes the passkey (asks for the fingerprint, face or PIN). */
+    setUp(): Promise<boolean>;
+    remove(): Promise<void>;
+  };
 }
 
 export interface QuickHideDeps {
@@ -64,6 +74,7 @@ export interface QuickHideSnapshot {
   /** Hide after this many idle minutes; 0 is never. */
   idleMinutes: IdleMinutes | 0;
   method: UnlockMethod;
+  passkey: PasskeyStatus;
   busy: boolean;
   /** The last unlock attempt failed (not cancelled). */
   failedToUnlock: boolean;
@@ -76,6 +87,7 @@ const unsupported: QuickHideSnapshot = {
   hideOnBlur: false,
   idleMinutes: 0,
   method: "click",
+  passkey: "unavailable",
   busy: false,
   failedToUnlock: false,
 };
@@ -135,6 +147,7 @@ export class QuickHideController {
       hideOnBlur: readBlur(deps.storage),
       idleMinutes: readIdle(deps.storage),
       method: "click",
+      passkey: "unavailable",
       busy: false,
       failedToUnlock: false,
     };
@@ -149,6 +162,7 @@ export class QuickHideController {
     );
     this.ready = deps.shell.readHidden().then(async (hidden) => {
       this.update({ hidden, loaded: true });
+      await this.refreshPasskey();
       if (hidden) await this.refreshMethod();
     });
   }
@@ -176,6 +190,36 @@ export class QuickHideController {
     } catch {
       this.update({ method: "click" });
     }
+  }
+
+  private async refreshPasskey() {
+    try {
+      const status = (await this.deps.shell.passkey?.status()) ?? "unavailable";
+      this.update({ passkey: status });
+    } catch {
+      this.update({ passkey: "unavailable" });
+    }
+  }
+
+  /** Makes the website passkey. False when cancelled or not possible. */
+  async setUpPasskey(): Promise<boolean> {
+    const passkey = this.deps.shell.passkey;
+    if (!passkey) return false;
+    this.update({ busy: true });
+    try {
+      const done = await passkey.setUp();
+      await this.refreshPasskey();
+      await this.refreshMethod();
+      return done;
+    } finally {
+      this.update({ busy: false });
+    }
+  }
+
+  async removePasskey() {
+    await this.deps.shell.passkey?.remove();
+    await this.refreshPasskey();
+    await this.refreshMethod();
   }
 
   private setHiddenFromOutside(hidden: boolean) {
@@ -221,6 +265,7 @@ export class QuickHideController {
     await this.deps.shell.unlockWithout();
     this.lastActivity = this.deps.now();
     this.update({ hidden: false, failedToUnlock: false });
+    await this.refreshPasskey();
     await this.refreshMethod();
   }
 

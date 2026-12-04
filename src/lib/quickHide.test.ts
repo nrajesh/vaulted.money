@@ -223,4 +223,43 @@ describe("quick hide controller", () => {
     environment.leaveWindow();
     expect(controller.getSnapshot().hidden).toBe(false);
   });
+
+  describe("passkey (website)", () => {
+    it("is unavailable where the shell has none (desktop)", async () => {
+      const { controller } = await start();
+      expect(controller.getSnapshot().passkey).toBe("unavailable");
+      expect(await controller.setUpPasskey()).toBe(false);
+    });
+
+    it("sets up and removes a passkey, and the unlock method follows", async () => {
+      const { controller, shell } = await start({ passkey: "none" });
+      expect(controller.getSnapshot().passkey).toBe("none");
+      expect(await controller.setUpPasskey()).toBe(true);
+      expect(controller.getSnapshot().passkey).toBe("set");
+      await controller.removePasskey();
+      expect(controller.getSnapshot().passkey).toBe("none");
+      expect(shell.passkey?.remove).toHaveBeenCalled();
+    });
+
+    it("says so when the passkey was not set up", async () => {
+      const { controller } = await start({
+        passkey: "none",
+        setUpWorks: false,
+      });
+      expect(await controller.setUpPasskey()).toBe(false);
+      expect(controller.getSnapshot().passkey).toBe("none");
+    });
+
+    it("forgets the passkey when the person unlocks without it", async () => {
+      const { controller } = await start({
+        hidden: true,
+        passkey: "set",
+        method: "passkey",
+        outcome: "failed",
+      });
+      await controller.unlock();
+      await controller.unlockWithout();
+      expect(controller.getSnapshot().hidden).toBe(false);
+    });
+  });
 });

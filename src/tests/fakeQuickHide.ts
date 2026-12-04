@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import {
   QuickHideController,
   setRunningQuickHide,
+  type PasskeyStatus,
   type QuickHideShell,
   type UnlockMethod,
   type UnlockOutcome,
@@ -46,8 +47,11 @@ export const fakeShell = (
     hidden?: boolean;
     method?: UnlockMethod;
     outcome?: UnlockOutcome;
+    passkey?: PasskeyStatus;
+    setUpWorks?: boolean;
   } = {},
 ) => {
+  let passkeyStatus: PasskeyStatus = options.passkey ?? "unavailable";
   let hidden = options.hidden ?? false;
   const listeners = new Set<(hidden: boolean) => void>();
   const shell: QuickHideShell = {
@@ -64,6 +68,20 @@ export const fakeShell = (
     unlockWithout: vi.fn(async () => {
       hidden = false;
     }),
+    passkey:
+      options.passkey === undefined
+        ? undefined
+        : {
+            status: vi.fn(async () => passkeyStatus),
+            setUp: vi.fn(async () => {
+              if (options.setUpWorks === false) return false;
+              passkeyStatus = "set";
+              return true;
+            }),
+            remove: vi.fn(async () => {
+              passkeyStatus = "none";
+            }),
+          },
     onHiddenChange: (listener) => (
       listeners.add(listener),
       () => listeners.delete(listener)

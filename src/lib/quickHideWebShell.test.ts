@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWebShell, HIDDEN_KEY } from "@/lib/quickHideWebShell";
+import {
+  createWebShell,
+  HIDDEN_KEY,
+  type PasskeyDeps,
+} from "@/lib/quickHideWebShell";
+import { loadPasskey, type PasskeyRecord } from "@/lib/quickHidePasskey";
 
 const makeStorage = () => {
   const data = new Map<string, string>();
@@ -65,5 +70,81 @@ describe("website quick hide shell", () => {
     const shell = createWebShell(blocked, () => () => {});
     expect(await shell.readHidden()).toBe(false);
     expect(() => shell.setHidden(true)).not.toThrow();
+  });
+
+  describe("with a passkey", () => {
+    const record: PasskeyRecord = { id: "id", publicKey: "key", alg: -7 };
+    const deps = (overrides: Partial<PasskeyDeps> = {}): PasskeyDeps => ({
+      supported: async () => true,
+      create: async () => record,
+      check: async () => true,
+      ...overrides,
+    });
+    const make = (passkeys: PasskeyDeps) => {
+      const storage = makeStorage();
+      const shell = createWebShell(storage, () => () => {}, passkeys);
+      return { storage, shell };
+    };
+
+    it("offers a passkey only where the browser supports it", async () => {
+      expect(await make(deps()).shell.passkey?.status()).toBe("none");
+      expect(
+        await make(
+          deps({ supported: async () => false }),
+        ).shell.passkey?.status(),
+      ).toBe("unavailable");
+    });
+
+    it("keeps the passkey it set up, and removes it again", async () => {
+      const { shell, storage } = make(deps());
+      expect(await shell.passkey?.setUp()).toBe(true);
+      expect(loadPasskey(storage)).toEqual(record);
+      expect(await shell.passkey?.status()).toBe("set");
+      await shell.passkey?.remove();
+      expect(loadPasskey(storage)).toBeNull();
+    });
+
+    it("sets up nothing when the person cancels", async () => {
+      const { shell, storage } = make(deps({ create: async () => null }));
+      expect(await shell.passkey?.setUp()).toBe(false);
+      expect(loadPasskey(storage)).toBeNull();
+    });
+
+    it("unlocks only when the passkey checks out", async () => {
+      let good = false;
+      const { shell, storage } = make(deps({ check: async () => good }));
+      await shell.passkey?.setUp();
+      shell.setHidden(true);
+      expect(await shell.unlockMethod()).toBe("passkey");
+
+      expect(await shell.unlock()).toBe("failed");
+      expect(storage.data.get(HIDDEN_KEY)).toBe("1");
+
+      good = true;
+      expect(await shell.unlock()).toBe("ok");
+      expect(storage.data.has(HIDDEN_KEY)).toBe(false);
+    });
+
+    it("never shuts the person out: a passkey the browser cannot use falls back to a click", async () => {
+      let supported = true;
+      const { shell, storage } = make(
+        deps({ supported: async () => supported, check: async () => false }),
+      );
+      await shell.passkey?.setUp();
+      shell.setHidden(true);
+      supported = false;
+      expect(await shell.unlockMethod()).toBe("click");
+      expect(await shell.unlock()).toBe("ok");
+      expect(storage.data.has(HIDDEN_KEY)).toBe(false);
+    });
+
+    it("unlocking without the passkey forgets it", async () => {
+      const { shell, storage } = make(deps({ check: async () => false }));
+      await shell.passkey?.setUp();
+      shell.setHidden(true);
+      await shell.unlockWithout();
+      expect(loadPasskey(storage)).toBeNull();
+      expect(storage.data.has(HIDDEN_KEY)).toBe(false);
+    });
   });
 });

@@ -18,12 +18,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { IDLE_CHOICES, useQuickHide, type IdleMinutes } from "@/lib/quickHide";
+import { showError, showSuccess } from "@/utils/toast";
 
 /** Settings → Quick hide. Desktop and website; the phones have App lock. */
 export const QuickHideCard = () => {
   const { t } = useTranslation();
-  const { supported, hideOnBlur, idleMinutes, method, controller } =
-    useQuickHide();
+  const {
+    supported,
+    hideOnBlur,
+    idleMinutes,
+    method,
+    passkey,
+    busy,
+    controller,
+  } = useQuickHide();
 
   if (!supported || !controller) return null;
 
@@ -113,6 +121,67 @@ export const QuickHideCard = () => {
             </SelectContent>
           </Select>
         </div>
+
+        {passkey !== "unavailable" && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">
+              {t("quickHide.card.passkeyLabel", {
+                defaultValue: "Unlock with this device's passkey",
+              })}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t("quickHide.card.passkeyHelp", {
+                defaultValue:
+                  "Uses your fingerprint, face or PIN. The key stays on this device.",
+              })}
+            </p>
+            {passkey === "none" ? (
+              <Button
+                variant="outline"
+                className="h-auto whitespace-normal"
+                disabled={busy}
+                onClick={async () => {
+                  const done = await controller.setUpPasskey();
+                  if (done) {
+                    showSuccess(
+                      t("quickHide.card.passkeyReady", {
+                        defaultValue: "Passkey set up.",
+                      }),
+                    );
+                  } else {
+                    showError(
+                      t("quickHide.card.passkeyFailed", {
+                        defaultValue: "The passkey was not set up.",
+                      }),
+                    );
+                  }
+                }}
+              >
+                {t("quickHide.card.passkeySetUp", {
+                  defaultValue: "Set up passkey",
+                })}
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="h-auto whitespace-normal"
+                disabled={busy}
+                onClick={async () => {
+                  await controller.removePasskey();
+                  showSuccess(
+                    t("quickHide.card.passkeyRemoved", {
+                      defaultValue: "Passkey removed.",
+                    }),
+                  );
+                }}
+              >
+                {t("quickHide.card.passkeyRemove", {
+                  defaultValue: "Remove passkey",
+                })}
+              </Button>
+            )}
+          </div>
+        )}
 
         <p className="text-sm text-muted-foreground">{methodText}</p>
         <p className="text-sm text-muted-foreground">
