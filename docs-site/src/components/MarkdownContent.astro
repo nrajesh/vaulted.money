@@ -1,0 +1,41 @@
+---
+/**
+ * Wraps Starlight's page body: adds the data-flow map on its page, and draws Mermaid diagrams, in the reader's
+ * light or dark theme, and redraws them when the theme changes.
+ */
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import DataFlowMap from "./DataFlowMap.astro";
+
+// "Where your data goes" opens with the clickable map instead of its Mermaid picture.
+const isDataFlows = Astro.locals.starlightRoute.id === "data-flows";
+---
+
+<Default>
+  {isDataFlows && <DataFlowMap />}
+  <slot />
+</Default>
+
+<script>
+  const blocks = [...document.querySelectorAll<HTMLElement>("pre.mermaid")];
+  for (const block of blocks) block.dataset.source ??= block.textContent ?? "";
+
+  async function draw() {
+    // Loaded only on pages that have a diagram: the library is large.
+    const { default: mermaid } = await import("mermaid");
+    const dark = document.documentElement.dataset.theme === "dark";
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default" });
+    for (const block of blocks) {
+      block.removeAttribute("data-processed");
+      block.textContent = block.dataset.source ?? "";
+    }
+    await mermaid.run({ nodes: blocks });
+  }
+
+  if (blocks.length) {
+    void draw();
+    new MutationObserver(() => void draw()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+  }
+</script>
