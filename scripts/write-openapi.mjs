@@ -5,7 +5,9 @@
  * table the desktop app serves at GET /api/v1/openapi.json (through Vite, which
  * understands the TypeScript and the "@/" imports), so the two cannot differ.
  *
- * Usage: node scripts/write-openapi.mjs <output.json>
+ * Usage: node scripts/write-openapi.mjs <reference.json> [download.json]
+ *   reference.json  the docs copy (short titles) that the reference pages use
+ *   download.json   the spec exactly as the app serves it, offered as a download
  * Needs the app's dependencies (pnpm install) in the repository root.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -29,10 +31,15 @@ export function shortTitle(summary) {
  * The docs site's copy of the spec. Route summaries are long on purpose (the
  * MCP server's search_api matches on them), which makes poor page titles. Here
  * each operation gets a short summary, and the full text moves to its
- * description, shown under the title. The served spec is unchanged.
+ * description, shown under the title. The overview page also links to the
+ * downloadable file. The served spec is unchanged.
  */
+export const DOWNLOAD_NOTE =
+  "Download the whole description as [openapi.json](/openapi.json) to import into Postman, Insomnia or Bruno, generate a client library, or give to an AI coding assistant. It is the same file the app serves at `/api/v1/openapi.json`.";
+
 export function forDocs(spec) {
   const copy = structuredClone(spec);
+  copy.info.description = `${copy.info.description}\n\n${DOWNLOAD_NOTE}`;
   for (const pathItem of Object.values(copy.paths)) {
     for (const operation of Object.values(pathItem)) {
       const full = operation.summary;
@@ -72,13 +79,19 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const output = process.argv[2];
-  if (!output) {
-    console.error("Usage: node scripts/write-openapi.mjs <output.json>");
+  const [reference, download] = process.argv.slice(2);
+  if (!reference) {
+    console.error(
+      "Usage: node scripts/write-openapi.mjs <reference.json> [download.json]",
+    );
     process.exit(1);
   }
-  const spec = forDocs(await buildSpec());
-  mkdirSync(dirname(resolve(output)), { recursive: true });
-  writeFileSync(output, `${JSON.stringify(spec, null, 2)}\n`);
-  console.log(`Wrote ${Object.keys(spec.paths).length} API paths to ${output}`);
+  const write = (file, spec) => {
+    mkdirSync(dirname(resolve(file)), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(spec, null, 2)}\n`);
+    console.log(`Wrote ${Object.keys(spec.paths).length} API paths to ${file}`);
+  };
+  const served = await buildSpec();
+  write(reference, forDocs(served));
+  if (download) write(download, served);
 }

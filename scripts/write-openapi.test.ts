@@ -6,7 +6,12 @@ import { describe, expect, it } from "vitest";
 import { buildOpenApi } from "@/api/openapi";
 import { routes } from "@/api/routes";
 // @ts-expect-error -- plain .mjs script without type declarations
-import { buildSpec, forDocs, shortTitle } from "./write-openapi.mjs";
+import {
+  buildSpec,
+  DOWNLOAD_NOTE,
+  forDocs,
+  shortTitle,
+} from "./write-openapi.mjs";
 
 describe("write-openapi", () => {
   it("builds the same OpenAPI document the app serves", async () => {
@@ -63,6 +68,10 @@ describe("write-openapi", () => {
         }
       }
     }
+    // The overview page links to the downloadable copy of the served spec.
+    expect(docs.info.description).toContain(served.info.description);
+    expect(docs.info.description).toContain(DOWNLOAD_NOTE);
+    expect(DOWNLOAD_NOTE).toContain("(/openapi.json)");
     // The served spec is not touched (the MCP server searches its summaries).
     expect(served).toEqual(buildOpenApi(routes));
   });

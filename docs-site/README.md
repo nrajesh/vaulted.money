@@ -25,7 +25,7 @@ Internal notes (backlog, store paperwork, App Review notes) stay off the site. T
 
 ## What the build checks
 
-`npm run collect` copies the pages into `src/content/docs/` and fixes their links. It stops the build if a page links to a file that doesn't exist. `npm run openapi` writes `src/generated/openapi.json`, which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) turns into the "API reference" pages; `scripts/write-openapi.test.ts` checks it matches what the app serves. The tests in `scripts/*.test.mjs` run with the app's own tests (`pnpm test`), and CircleCI builds the site on every push.
+`npm run collect` copies the pages into `src/content/docs/` and fixes their links. It stops the build if a page links to a file that doesn't exist. `npm run openapi` writes `public/openapi.json` (the spec as the app serves it, offered as a download) and `src/generated/openapi.json`, a copy with short titles, which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) turns into the "API reference" pages; `scripts/write-openapi.test.ts` checks it matches what the app serves. The tests in `scripts/*.test.mjs` run with the app's own tests (`pnpm test`), and CircleCI builds the site on every push.
 
 ## Publishing on Cloudflare Pages
 

@@ -5,7 +5,7 @@
   "description": "Builds the Vaulted Money docs site from the repository's Markdown. See README.md.",
   "scripts": {
     "collect": "node scripts/collect.mjs",
-    "openapi": "node ../scripts/write-openapi.mjs src/generated/openapi.json",
+    "openapi": "node ../scripts/write-openapi.mjs src/generated/openapi.json public/openapi.json",
     "dev": "npm run collect && npm run openapi && astro dev",
     "build": "npm run collect && npm run openapi && astro build",
     "preview": "astro preview"
