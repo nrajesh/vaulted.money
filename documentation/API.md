@@ -28,21 +28,27 @@ Prefer a GUI? A ready-made [Postman collection](postman/README.md) covers every 
 
 ## Conventions
 
-|           |                                                                                               |
-| --------- | --------------------------------------------------------------------------------------------- |
-| Base URL  | `http://127.0.0.1:<port>/api/v1` (default port `47821`)                                       |
-| Auth      | `Authorization: Bearer <token>` on every request                                              |
-| Bodies    | JSON (`Content-Type: application/json`)                                                       |
-| Lists     | `{ "data": [...] }`, transactions add `total`, `limit`, `offset`                              |
-| Errors    | `{ "error": { "code", "message", "details?" } }` with 400/401/403/404/405/409/413/502/503/504 |
-| Deletes   | `204 No Content`                                                                              |
-| Downloads | `Content-Disposition: attachment` (see below)                                                 |
+|           |                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| Base URL  | `http://127.0.0.1:<port>/api/v1` (default port `47821`)                                           |
+| Auth      | `Authorization: Bearer <token>` on every request                                                  |
+| Bodies    | JSON (`Content-Type: application/json`)                                                           |
+| Lists     | `{ "data": [...] }`, transactions add `total`, `limit`, `offset`                                  |
+| Errors    | `{ "error": { "code", "message", "details?" } }` with 400/401/403/404/405/409/413/423/502/503/504 |
+| Deletes   | `204 No Content`                                                                                  |
+| Downloads | `Content-Disposition: attachment` (see below)                                                     |
 
 Dates must be real calendar days, either `YYYY-MM-DD` or a full ISO 8601 timestamp: `2026-02-30`, `03/04/2026` and bare numbers are rejected with `400`, and so is a garbage `from`/`to` filter. Currency codes are three letters (`EUR`; lower case is upper-cased). Custom frequencies and budget intervals need a positive number (`2w`, not `0w`), and a recurring transaction or budget cannot end before it starts.
 
 Ledger data is addressed explicitly (`/ledgers/{ledgerId}/...`); the API never depends on which ledger is open in the UI. The open UI is refreshed after each change made through the API.
 
 Transactions, recurring transactions and budgets refer to accounts, vendors, categories and sub-categories by **name**. Renames and deletes therefore update or remove those records too, but only in the ledger in the path: another ledger that uses the same name is never changed. A rename to a name already in use returns `409` and changes nothing. The app's own edit and delete buttons do exactly the same.
+
+### While the app is hidden
+
+**Quick hide** covers the app on screen. While it is on, every request that carries a valid token is answered `423` with `{ "error": { "code": "locked", "message": "Vaulted Money is hidden. Unlock it in the app, then try again." } }`, and nothing is read or changed. A request with a wrong or missing token still gets `401`. Scripts should stop and ask the person to unlock the app (Touch ID, or a click, depending on the computer), then retry; polling does not help. Scheduled backups keep running, because they write only encrypted files. The MCP server passes this on to the agent, which tells it to ask the person to unlock.
+
+The check lives in the desktop app's server, not in a route, so `423` is not part of the Postman collection (no request can switch quick hide on); it is covered by `electron/apiServer.test.ts`.
 
 ## Endpoints
 
