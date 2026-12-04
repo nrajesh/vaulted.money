@@ -6,6 +6,7 @@ import { generateBackupData } from "@/utils/backupUtils";
 import { encryptData } from "@/utils/crypto";
 import { writeSyncFile } from "@/utils/fs-adapter";
 import { useTranslation } from "react-i18next";
+import { secretsAvailable } from "@/lib/secureSecrets";
 
 const BackupManager = () => {
   const { t } = useTranslation();
@@ -13,6 +14,10 @@ const BackupManager = () => {
 
   useEffect(() => {
     const checkBackups = async () => {
+      // While the secure store is loading or locked, a password reads as
+      // empty. That means "not known yet", so do nothing rather than pause
+      // a schedule whose password is fine.
+      if (!secretsAvailable()) return;
       const now = new Date();
       const backups = await dataProvider.getDueBackupConfigs(now.toISOString());
 

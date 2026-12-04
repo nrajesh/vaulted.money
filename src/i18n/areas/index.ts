@@ -28,6 +28,7 @@ import {
   aiHubReady,
 } from "./aiHub";
 import { aiPermission } from "./aiPermission";
+import { appLock } from "./appLock";
 import { searchSuggestions } from "./searchSuggestions";
 import { homeLanding } from "./homeLanding";
 import { syncAndPlatforms } from "./syncAndPlatforms";
@@ -71,6 +72,7 @@ export const areaTranslations: AreaTranslations[] = [
   aiHubLocked,
   aiHubMobile,
   aiPermission,
+  appLock,
   searchSuggestions,
   homeLanding,
   safetyBackups,

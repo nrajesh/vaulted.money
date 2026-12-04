@@ -1,6 +1,6 @@
 # App lock and encrypted data (iOS and Android): plan
 
-**Status:** draft, updated with the owner's answers, 2026-12-02. Nothing built yet.
+**Status:** phase 1 for phones is built on branch `feat/app-lock` (draft PR 382), compile-checked on the iOS simulator and with Gradle, not yet tried on a real phone (2026-12-04). Quick hide for desktop and the website is the next PR. Phase 2 waits for a spike.
 
 **Goal:** someone holding an unlocked phone cannot open Vaulted Money without Face ID, a fingerprint or the phone's passcode. The app's secrets (AI keys, backup password, sync passphrase) live in the phone's secure storage (iOS Keychain, Android Keystore) instead of app storage. A later, separate phase may encrypt the books themselves.
 
@@ -51,13 +51,26 @@
 
 ### The passcode removed later, or biometrics changed
 
-These must be **confirmed against Apple's and Google's documentation, and on real devices,** before building:
+These were checked against Apple's SDK headers and Google's Android documentation on 2026-12-03. Device behaviour is still to be confirmed on real phones.
 
-- iOS: Keychain items saved as "only while a passcode is set" are deleted by the system when the passcode is removed. _(to confirm)_
-- Android: keys that require user authentication become permanently unusable when the screen lock is removed. _(to confirm)_
-- Allowing the passcode as a fallback (rather than "current biometrics only") should mean adding a new fingerprint or face does not wipe the secrets. _(to confirm)_
+- **iOS (header comments, Security framework):**
+  - Items saved with `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` become permanently unreadable when the passcode is removed. The app detects this by a failed read, not by the item being gone.
+  - Access control `kSecAccessControlUserPresence` (Face ID, Touch ID or the passcode) keeps the item readable when fingers are added or removed or Face ID is re-enrolled. `kSecAccessControlBiometryCurrentSet` would invalidate it, so it is **not used**.
+- **Android (developer.android.com):**
+  - A Keystore key that requires user authentication is irreversibly invalidated once the secure lock screen is disabled.
+  - `DEVICE_CREDENTIAL` alone needs Android 11 (API 30), and `BIOMETRIC_STRONG | DEVICE_CREDENTIAL` is unsupported on API 28-29 (the guide says "Android 10 and lower" for the combinations list). A `CryptoObject` cannot be combined with device credentials in `authenticate()`. The app's minimum is Android 8 (API 26).
+  - Biometric-only keys are invalidated when a new fingerprint is enrolled (default `setInvalidatedByBiometricEnrollment(true)`). Keys that also allow the device credential are therefore preferred.
+- **Design that follows (Android):** no `CryptoObject`. The secrets are encrypted with a Keystore AES key that needs user authentication with a short validity window (a few seconds, `setUserAuthenticationParameters(seconds, BIOMETRIC_STRONG | DEVICE_CREDENTIAL)` on Android 11+; `setUserAuthenticationValidityDurationSeconds` with the system "confirm device credential" screen on Android 8-10, where only the screen lock, not the fingerprint, is offered). The app prompts, then loads every secret into memory inside the window. Reads after that come from memory until the app locks.
+- **Toggling the lock** changes the key, not the secrets: the app decrypts with the old key, encrypts with the new one, reads it back, and only then removes the old one. A crash in between leaves the old copy, so the next start repeats it.
 
 In phase 1 the worst case is re-entering AI keys, the backup password and the sync passphrase. The books are not affected. The app detects missing secrets and says what to re-enter.
+
+### Built (phones), and where it differs from the plan
+
+- Lock off on iOS stores items as `WhenUnlockedThisDeviceOnly`, not "only while a passcode is set": the stricter flag would only lose secrets when the passcode is removed, with nothing gained while the lock is off. Lock on uses `.userPresence` with `WhenPasscodeSetThisDeviceOnly`.
+- Android uses the validity-window design above, with a 30 second window.
+- The backup password moves into the secure store only on phones. On web and desktop it stays where it is until their own secure backend (Electron `safeStorage`) exists.
+- Not done yet: the in-app privacy policy and `.github/SECURITY.md` wording, and a screenshot for the store listing.
 
 ### Work
 

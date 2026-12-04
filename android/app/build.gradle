@@ -8,6 +8,7 @@ apply plugin: 'com.android.application'
 def githubReleaseKeystore = System.getenv("ANDROID_KEYSTORE_PATH")
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxBiometricVersion = rootProject.ext.androidxBiometricVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def junitVersion = rootProject.ext.junitVersion
@@ -57,6 +58,7 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.biometric:biometric:$androidxBiometricVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
