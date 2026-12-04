@@ -5,16 +5,19 @@
   "description": "Builds the Vaulted Money docs site from the repository's Markdown. See README.md.",
   "scripts": {
     "collect": "node scripts/collect.mjs",
-    "dev": "npm run collect && astro dev",
-    "build": "npm run collect && astro build",
+    "openapi": "node ../scripts/write-openapi.mjs src/generated/openapi.json public/openapi.json",
+    "dev": "npm run collect && npm run openapi && astro dev",
+    "build": "npm run collect && npm run openapi && astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.5",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.42.7",
     "astro": "7.4.4",
     "mermaid": "12.2.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "starlight-openapi": "0.27.1"
   },
   "engines": {
     "node": ">=24"

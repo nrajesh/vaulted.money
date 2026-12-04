@@ -155,7 +155,8 @@ jobs:
   docs-site:
     executor: node-executor
     steps:
-      - checkout
+      # The API reference is built from src/api, so the app's dependencies are needed too.
+      - setup-pnpm
       - run:
           name: Build the docs site
           command: |

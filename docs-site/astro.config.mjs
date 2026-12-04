@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import starlightOpenAPI, { createOpenAPISidebarGroup } from "starlight-openapi";
 import remarkMermaid from "./src/plugins/remark-mermaid.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,12 +17,19 @@ const menuLabel = (entry) =>
   takeTitle(readFileSync(`${repoRoot}${entry.repoPath}`, "utf8")).title ??
   entry.repoPath;
 
+// The API reference is generated from the app's route table (see
+// scripts/write-openapi.mjs) and listed, collapsed, at the end of "Automate it".
+const apiReferenceGroup = createOpenAPISidebarGroup();
+
 const sidebar = GROUPS.map((group) => ({
   label: group.label,
-  items: ROUTES.filter((entry) => entry.group === group.id).map((entry) => ({
-    label: menuLabel(entry),
-    link: routeUrl(entry.route),
-  })),
+  items: [
+    ...ROUTES.filter((entry) => entry.group === group.id).map((entry) => ({
+      label: menuLabel(entry),
+      link: routeUrl(entry.route),
+    })),
+    ...(group.id === "automate" ? [apiReferenceGroup] : []),
+  ],
 }));
 
 export default defineConfig({
@@ -47,6 +55,15 @@ export default defineConfig({
       customCss: ["./src/styles/brand.css"],
       components: { MarkdownContent: "./src/components/MarkdownContent.astro" },
       sidebar,
+      plugins: [
+        starlightOpenAPI([
+          {
+            base: "api-reference",
+            schema: "./src/generated/openapi.json",
+            sidebar: { label: "API reference", collapsed: true, group: apiReferenceGroup },
+          },
+        ]),
+      ],
     }),
   ],
 });
