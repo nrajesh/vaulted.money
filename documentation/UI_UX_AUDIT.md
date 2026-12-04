@@ -6,7 +6,7 @@ A review of every screen's layout and wording, made before any fixes so the owne
 - **Quick hide:** `feat/quick-hide` at `d41b96ea` ([#392](https://github.com/nrajesh/vaulted.money/pull/392), not in `pre-prod` yet) was checked separately, web build only. See [Quick hide](#quick-hide-392).
 - **Pages:** 25 routes at phone 360px light (default and Larger text), phone 360px dark, tablet 768px light, and desktop 1280px light and dark.
 - **Dialogs, sheets and menus:** 19 tried, in light mode only, at phone 360px with Larger text (18 opened) and desktop 1280px (16 opened). Account, category and ledger details opened as pages, not dialogs.
-- **Rubrics:** `documentation/UI_UX_STANDARDS.md`, WCAG 2.2 AA, Vercel's web interface and writing guidelines, and the rules of [Impeccable](https://github.com/pbakaus/impeccable) (its P0–P3 severity scale, audit dimensions and "refuse" list). Impeccable's detector program was not run; its critique method was used once, in a reduced form (see [Impeccable critique](#impeccable-critique-reduced)).
+- **Rubrics:** `documentation/UI_UX_STANDARDS.md`, WCAG 2.2 AA, Vercel's web interface and writing guidelines, and the rules of [Impeccable](https://github.com/pbakaus/impeccable) (its P0–P3 severity scale, audit dimensions and "refuse" list). Impeccable's scanner was not run at first; later its scanner has been run on the source and on 8 live pages (see [Impeccable critique](#impeccable-critique)).
 - **Automatic checks per page:** sideways overflow, half-empty or stretched cards, unused side space, tap targets under 44px (24px hard minimum), text under 12px, measured text contrast, cut-off text, texts over 15 words.
 
 ## Summary
@@ -39,7 +39,7 @@ Ranked by how many people meet the problem times how bad it looks.
 
 1. **Make page titles readable in light mode.** Darker stops of the same hues (lightness about 40%) pass 3:1; a solid colour passes 6:1. This touches the brand rules in `DESIGN.md`, so it is the owner's call.
 2. **Fix the Add transaction form at Larger text.** Labels run into placeholders ("AccountSelect an acco…"); use "Choose", keep labels from shrinking, drop the filler subtitle, give the close button a 44px target.
-3. **Cut the desktop header to the owner's choice**: Home, Settings (a gear, not a book) and the theme switch, plus a "More" menu holding Language, Help, Feedback and "Switch ledger" (today's Log out). That is four icons, or five once Quick hide adds "Hide the app", which must stay one press.
+3. **Cut the desktop header to the owner's choice**, in this order: Home, Hide the app (once Quick hide lands), the theme switch if there is room, then "More" holding Settings, Language, Help, Feedback and Switch ledger (today's Log out). Hide must stay one press.
 4. **Stop using all-caps labels and faded text.** Upcoming bills "DATE / FREQ" (10px, 2.7:1), Backup (2.6:1), Simple reports on phones (2.9:1), "LAST OPENED" on Ledgers (11px).
 5. **Keep budget figures whole on phones.** Totals split as "€4,801 / .14", and suggested-budget amounts show as "6.".
 6. **Show Settings as one list.** It fixes the cut-off ledger buttons on phones and the half-empty grid on desktop. Do it after [#392](https://github.com/nrajesh/vaulted.money/pull/392) merges.
@@ -58,7 +58,7 @@ Before/after pictures of nine screens, covering all of these except the sidebar,
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Gradient page titles 1.71–2.73:1 on white | Every page | All, light | P1 | All | Darken the light-mode title stops or use a solid colour (`--brand-title-*` in `globals.css`) | S |
 | 2 | Labels collide with placeholders; "Sub-category" wraps; close button 20×20; picker search 25px tall | Add transaction dialog | Phone, Larger | P1 | Most | Label `flex: none`, value takes the rest; placeholder "Choose"; 44px close; 44px search | M |
-| 3 | Seven header icons; "Log out" with no account; "Home" leaves for the website; "க" letter as the Language icon; book icon for Settings | Header | Desktop, tablet | P2 | All | Owner's choice: keep Home, Settings (gear) and theme; put Language, Help, Feedback and Log out (renamed "Switch ledger") in "More". In the apps Home opens the ledger list, the same place as Switch ledger, so the apps need only one of them | M |
+| 3 | Seven header icons; "Log out" with no account; "Home" leaves for the website; "க" letter as the Language icon; book icon for Settings | Header | Desktop, tablet | P2 | All | Owner's choice: Home, Hide the app, theme switch if there is room, then "More" with Settings (gear icon), Language, Help, Feedback and Log out (renamed "Switch ledger"). In the apps Home opens the ledger list, the same place as Switch ledger, so the apps need only one of them | M |
 | 4 | All-caps labels at 10–11px, faded with `opacity` (2.72:1 light, 2.40:1 dark) | Upcoming bills, Ledgers ("LAST OPENED"), Overview card labels | All | P1 | Most | Sentence case, 12px minimum, `text-muted-foreground`, no `opacity` | S |
 | 5 | Section faded with `opacity` while "Browser Not Supported" (2.6:1 light, 3.4:1 dark) | Backup | All | P1 | Some | Hide the section, or one line saying why, at full contrast | S |
 | 6 | Amounts faded (2.89–3.59:1) | Simple reports | Phone | P1 | Some | Full-contrast amounts | S |
@@ -93,6 +93,10 @@ Before/after pictures of nine screens, covering all of these except the sidebar,
 | 35 | "Future Transactions" changes nothing. The value is saved (and offered by the Local API as `future_months`), but it only fills a sentence in Detailed reports ("next 2 months"). Reports always project scheduled transactions one year ahead (`useTransactionData`) | Settings, Detailed reports | All | P2 | Some | Owner decides: make it set how far ahead to project, or remove it (an API change). Name it after what it then controls | M |
 | 36 | Footer on phones is 179px tall with a 76px blank band; the bottom safe area is added twice (footer padding plus the tab-bar spacer, read from the code). It shows at once on short pages and only at the end of long ones, so it seems to come and go between screens | Every page | Phone, apps | P2 | All | Remove it from app screens on phones and in the apps; its badges and links move to Settings, About | S |
 | 37 | The app says "ledger" in 67 texts and "books" in 12 (Quick hide, sync, app lock; counted on the Quick hide branch). The project rules call ledgers "books" to the user, so this may be deliberate | Whole app | All | P3 | Some | Owner decides whether both words should stay; if not, use one everywhere | S |
+| 38 | Faded green text on savings-goal budget cards (2.4–2.5:1, `text-emerald-700/60` and `/70`) | Budgets | All, light | P1 | Some | Full-colour `-700` text, no opacity (`BudgetCard.tsx` 447, 473, 552) | S |
+| 39 | "Pace 46%" label is 10px and inherits `opacity-70` from its marker (about 3.5:1) | Budgets | All | P2 | Some | 12px label outside the faded marker (`BudgetCard.tsx` 517, 528) | S |
+| 40 | Heading levels jump from `h1` to `h3`: `CardTitle` always renders an `h3` | Overview, Budgets | All | P3 | Most | Let `CardTitle` take the level, `h2` under the page title | S |
+| 41 | Unused components with off-brand gradients: `MetricCard.tsx`, `Wealthometer.tsx`, `FinancialPulseDashboard.tsx` | None (dead code) | n/a | P3 | None | Delete them | S |
 
 ## Shared patterns to fix once
 
@@ -294,7 +298,7 @@ The owner asked for the footer to stay in one place instead of coming and going 
 
 Options:
 
-- **A (recommended): no footer on app screens on phones and in the apps.** The badges and links move to Settings, About, which already exists. The website keeps its footer.
+- **A (owner's choice): no footer on app screens on phones and in the apps.** Its badges and links move to Settings, About (or the credits screen), so they are still present. The website keeps its footer.
 - **B: keep it on phones,** with one bottom clearance instead of two. It will still show on short pages and not on long ones, so it keeps coming and going.
 
 ## Colours, logo and dark mode
@@ -304,11 +308,38 @@ Options:
 - **Editable logo files.** The logos the app shows are vector files: `src/assets/logo-mark-light.svg`, `logo-mark-dark.svg`, `logo-square-light.svg` and `logo-square-dark.svg`. `assets/brand/light-icon.png` and `dark-icon.png` (600 by 335 pixels, with the gold keyhole) look like the original artwork for the two logos; app icons and splash screens are PNGs in `assets/`. The repository has no PSD or other layered file. If the logo was first drawn in another tool, that original is not in the repository. The SVGs open in Illustrator, Affinity, Figma and Photoshop (Photoshop turns them into pixels). Once the title colour is decided, updated logos can be made as SVG and PNG, and as a PSD if wanted.
 - **Dark mode needs no colour change for titles or the logo.** Dark titles pass (4.07 to 11.6:1) and the dark logo's teal matches them. Other dark-mode findings still stand: faded labels (4), the Backup section (5) and the 404 page (17). Tablet and dialogs were not checked in dark mode.
 
-## Impeccable critique (reduced)
+## Impeccable critique
 
-⚠️ DEGRADED: single-context (engine not downloaded; isolated reviewer sub-agents not approved)
+Two parts: Impeccable's own scanner, run by an isolated reviewer, and a usability review. The independent design reviewer did not finish in time for this report, so the usability review below is the earlier reduced one, written by the same reviewer as the rest of the audit.
 
-**Read this first.** The same reviewer wrote this and the rest of the audit, using Impeccable's critique rubric (Nielsen's ten usability heuristics, cognitive load, personas). It is not an independent second opinion, and Impeccable's own scanner (`detect`) and live overlay were not run. It adds a usability lens to the finish-focused audit above. A real second opinion needs the two tools listed at the end of this section.
+### Scanner results
+
+Impeccable engine 0.1.35 (`detect`) on `src/pages` and `src/components`, and on 8 live page scans with demo data: Overview, Transactions, Accounts, Budgets and Settings at 1280px; Overview and Settings at 390px; Overview in dark. Every scan found something; all findings are warnings. The scanner does not judge layout, and it saw each page at rest only (no menus, hover or dialogs).
+
+| Scan | Findings |
+| --- | --- |
+| Source files | 4 "AI colour palette" gradients, all in code that never renders (finding 41) |
+| Every light page title | Gradient text plus low contrast, one cause (finding 1) |
+| Budgets, 1280px | Faded green text on the savings-goal card (38); a 10px "Pace" label (39); a skipped heading level (40) |
+| Overview, light, dark and 390px | Skipped heading level (40); two contrast readings that are wrong (below) |
+| Accounts, 1280px | Cards inside a card (confirms 13); its title is an `h2` (confirms 15) |
+| Overview and Settings, 390px | The phone header name "Vaulted Money" at 2.7:1; as a logotype it may be exempt |
+| Overview, dark | Gradient text flagged as a style only; contrast passes |
+
+New findings, added to the table above:
+
+- **38:** faded green text on savings-goal budget cards measures 2.4 to 2.5:1 (`text-emerald-700/60` and `/70` in `BudgetCard.tsx` lines 447, 473, 552).
+- **39:** the "Pace 46%" label on budget cards is 10px and inherits `opacity-70` from its marker, about 3.5:1 (`BudgetCard.tsx` lines 517 and 528).
+- **40:** Overview and Budgets jump from `h1` to `h3`, because the shared `CardTitle` always renders an `h3`.
+- **41:** `MetricCard.tsx`, `Wealthometer.tsx` and `FinancialPulseDashboard.tsx` are not used anywhere; delete them.
+
+Wrong readings: "Financial Runway" (1.9:1) and "Savings are growing!" (2.2:1) were measured against a hover tint that is invisible at rest. On the white card they pass (4.8 and 5.5:1).
+
+### Usability review (reduced)
+
+⚠️ DEGRADED: single-context (independent design reviewer did not finish in time)
+
+This part is not an independent second opinion: the same reviewer wrote it and the rest of the audit, using Impeccable's critique rubric (Nielsen's ten usability heuristics, cognitive load, personas).
 
 **What it adds beyond findings 1 to 34:** the forecast setting does nothing (35), "ledger" and "books" are both used (37), Home goes to different places on the web and in the apps (finding 3), and an overall usability score.
 
@@ -354,24 +385,22 @@ There is no `PRODUCT.md`, so no project-specific persona was added.
 - Should the brand colour sit only on titles, or on one accent (logo and the selected menu item)?
 - Does a phone app need a footer at all?
 
-### Tools a full Impeccable review needs
+### Run notes
 
-1. **Impeccable's engine** (`impeccable-darwin-arm64` 0.1.35), downloaded once from the GitHub releases of `pbakaus/impeccable`, checked against its published checksum and kept in `~/.impeccable/bin`. **Why:** it runs `detect`, the deterministic scan for generic design patterns, on the source and on the pages. Without it this critique has no tool evidence. **Caveat:** it is a compiled program that cannot be read first. It would see the source code and demo data only, run with tracking switched off; whether it sends anything cannot be proven from here.
-2. **Two isolated reviewer sub-agents** (no download). **Why:** Impeccable has one reviewer score the design before seeing the scanner's results, so the two views stay independent. **Cost:** time and usage.
-
-Not needed: the live overlay, `init` and hooks.
+- The engine was downloaded once from the `pbakaus/impeccable` GitHub releases, matched its published checksum, and ran with tracking off (`DO_NOT_TRACK=1`). It scanned the app on this computer only.
+- Not used: the live overlay, hooks, `init`, and saving a critique snapshot. No repository file was changed by the tool.
 
 ## Batch plan
 
 Each batch is one PR into `pre-prod`, checked at 360px with Larger text and at 1280px in both themes, with the usual checks (lint, types, tests, build). Wording changes cover all five languages.
 
-1. **Readable everywhere** (S): title colour, eyebrow and fade styles, 404 dark mode, More sheet and Delete contrast. Findings 1, 4, 5, 6, 17, 19. Needs the owner's decision on the title colour first.
+1. **Readable everywhere** (S): title colour, eyebrow and fade styles, 404 dark mode, More sheet and Delete contrast, budget-card fades. Findings 1, 4, 5, 6, 17, 19, 38, 39. Needs the owner's decision on the title colour first.
 2. **Larger text on phones** (M): Add transaction rows, suggested budgets, budget totals, Calendar, Language chips, cut names, 44px close buttons and pickers. Findings 2, 7, 8, 23, 24, 25.
 3. **App chrome** (M): the owner's header, sidebar open by default, floating add button rules, Language off the phone header, footer off app screens. Findings 3, 11, 12, 32, 36, QH1, QH2, QH7.
 4. **Card grids** (M): Accounts columns, Insights and Overview alignment, Ledgers rows, Support page, budget pagination, tap targets. Findings 13, 14, 18, 26, 28, 29, 30.
 5. **Settings as a list** (M), after #392 merges, so the two do not conflict in `SettingsPage.tsx`. Includes the Quick hide card and the decision on the forecast setting; if that touches `future_months`, follow the Local API checklist. Findings 9, 10, 35, QH9, QH10.
-6. **Wording pass** (M): titles from menu labels, one `h1`, sentence case, the tables above, filler. Findings 15, 16, 27, 31, 33, 34.
-7. **Consistency** (M to L, can be split): date and number formats, the phone fallback for the money-flow chart, hard-coded English area by area, the renames below, one word for ledger. Findings 20, 21, 22, 37.
+6. **Wording pass** (M): titles from menu labels, one `h1`, sentence case, the tables above, filler. Findings 15, 16, 27, 31, 33, 34, 40.
+7. **Consistency** (M to L, can be split): date and number formats, the phone fallback for the money-flow chart, hard-coded English area by area, the renames below, one word for ledger. Findings 20, 21, 22, 37, and deleting the unused components (41).
 8. **Quick hide polish** (S), on #392 or right after it: 44px buttons, one "try again", a calmer erase box, the keyboard hint, toasts above the tab bar, the long texts. QH3 to QH6, QH8, QH11.
 9. **Public demo names** (S): rename the three brands below and add them to the test's list.
 
