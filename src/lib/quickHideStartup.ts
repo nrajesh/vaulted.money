@@ -57,6 +57,17 @@ export const browserEvents = (): Pick<
   };
 };
 
+/** True for a click on a file input, or on a label that points at one. */
+export const opensFilePicker = (target: EventTarget | null): boolean => {
+  if (!(target instanceof Element)) return false;
+  const input = target.closest("input");
+  if (input) return input.type === "file";
+  const label = target.closest("label");
+  return label?.control instanceof HTMLInputElement
+    ? label.control.type === "file"
+    : false;
+};
+
 /**
  * Desktop and website only: starts quick hide before the first screen, so a
  * page that was hidden when it closed never flashes its content on reload.
@@ -83,5 +94,13 @@ export const startQuickHide = async (): Promise<void> => {
     ...browserEvents(),
   });
   setRunningQuickHide(controller);
+  // A native file picker takes the focus; hiding on focus loss must wait.
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (opensFilePicker(event.target)) controller.suspendUntilReturn();
+    },
+    true,
+  );
   await controller.ready;
 };

@@ -249,6 +249,25 @@ export class QuickHideController {
     }
   }
 
+  /**
+   * For a native picker the page cannot await (an `<input type="file">`):
+   * focus loss is ignored until the window comes back, or `maxMs` passes.
+   */
+  suspendUntilReturn(maxMs = 120_000) {
+    this.paused += 1;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      this.paused -= 1;
+      this.lastActivity = this.deps.now();
+      stop();
+      clearTimeout(timer);
+    };
+    const stop = this.deps.onReturn(release);
+    const timer = setTimeout(release, maxMs);
+  }
+
   private leave() {
     if (!this.snapshot.hideOnBlur || this.paused > 0 || this.unlocking) return;
     this.hide();

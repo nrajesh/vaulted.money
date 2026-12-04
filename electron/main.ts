@@ -89,6 +89,7 @@ function createTray() {
       buildTrayMenuTemplate({
         appName: APP_DISPLAY_NAME,
         open: showMainWindow,
+        quickHide: () => quickHideState?.hide(),
         quit: () => app.quit(),
       }),
     ),
@@ -336,6 +337,7 @@ app.whenReady().then(() => {
         isMac: process.platform === "darwin",
         isDev: Boolean(process.env.VITE_DEV_SERVER_URL),
         openWebsite: () => void shell.openExternal("https://vaulted.money"),
+        quickHide: () => quickHideState?.hide(),
       }),
     ),
   );

@@ -136,6 +136,17 @@ describe("quick hide controller", () => {
       expect(controller.getSnapshot().hidden).toBe(true);
     });
 
+    it("waits for the window to come back after a native picker opens", async () => {
+      const { controller, environment } = await start();
+      controller.setHideOnBlur(true);
+      controller.suspendUntilReturn();
+      environment.leaveWindow();
+      expect(controller.getSnapshot().hidden).toBe(false);
+      environment.returnToWindow();
+      environment.leaveWindow();
+      expect(controller.getSnapshot().hidden).toBe(true);
+    });
+
     it("ignores the focus loss the unlock prompt itself causes", async () => {
       const { controller, environment, shell } = await start({
         hidden: true,

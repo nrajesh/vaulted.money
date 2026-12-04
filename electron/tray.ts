@@ -16,16 +16,19 @@ export function usesTray(platform: NodeJS.Platform): boolean {
 export interface TrayMenuOptions {
   appName: string;
   open: () => void;
+  quickHide: () => void;
   quit: () => void;
 }
 
 export function buildTrayMenuTemplate({
   appName,
   open,
+  quickHide,
   quit,
 }: TrayMenuOptions): MenuItemConstructorOptions[] {
   return [
     { label: `Open ${appName}`, click: open },
+    { label: "Quick Hide", click: quickHide },
     { type: "separator" },
     { label: `Quit ${appName}`, click: quit },
   ];
