@@ -11,13 +11,27 @@
  * browser. No package is needed.
  */
 
-export interface PasskeyRecord {
+/** What the browser hands back when the passkey is made. */
+export interface PasskeyCredential {
   /** The credential id, base64url. */
   id: string;
   /** The public key as SubjectPublicKeyInfo, base64url. */
   publicKey: string;
   /** COSE algorithm: -7 is ES256, -257 is RS256. */
   alg: -7 | -257;
+}
+
+/**
+ * The recovery code is the way back in when the passkey is gone. Only a salted
+ * hash is kept, so the code cannot be read back from this device.
+ */
+export interface RecoveryHash {
+  salt: string;
+  hash: string;
+}
+
+export interface PasskeyRecord extends PasskeyCredential {
+  recovery: RecoveryHash;
 }
 
 const PASSKEY_KEY = "vm.quickHide.passkey";
@@ -46,12 +60,14 @@ export const loadPasskey = (
       parsed &&
       typeof parsed.id === "string" &&
       typeof parsed.publicKey === "string" &&
-      (parsed.alg === -7 || parsed.alg === -257)
+      (parsed.alg === -7 || parsed.alg === -257) &&
+      typeof parsed.recovery?.salt === "string" &&
+      typeof parsed.recovery?.hash === "string"
     ) {
       return parsed as PasskeyRecord;
     }
   } catch {
-    // Unreadable: treat as no passkey.
+    // Unreadable, or made without a recovery code: treat as no passkey.
   }
   return null;
 };
@@ -134,7 +150,7 @@ export interface AssertionParts {
  * signature itself. All of them must hold.
  */
 export const verifyAssertion = async (
-  record: PasskeyRecord,
+  record: PasskeyCredential,
   parts: AssertionParts,
   expected: { challenge: Uint8Array; origin: string; rpId: string },
 ): Promise<boolean> => {
@@ -191,6 +207,77 @@ export const verifyAssertion = async (
   }
 };
 
+/*
+ * Recovery code: 20 letters and digits (100 bits), written in groups of four.
+ * The alphabet has 32 symbols and leaves out 0, 1, I and O, which are easy to
+ * misread when copying the code by hand.
+ */
+const RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const RECOVERY_LENGTH = 20;
+const RECOVERY_ITERATIONS = 150_000;
+
+export const makeRecoveryCode = (): string => {
+  const letters = Array.from(
+    crypto.getRandomValues(new Uint8Array(RECOVERY_LENGTH)),
+    // 256 is a multiple of 32, so masking adds no bias.
+    (byte) => RECOVERY_ALPHABET[byte & 31],
+  );
+  return letters.join("").replace(/(.{4})(?=.)/g, "$1-");
+};
+
+/** Upper case, and anything that is not a letter or digit ignored. */
+export const normaliseRecoveryCode = (typed: string): string =>
+  typed.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+const deriveRecoveryHash = async (
+  code: string,
+  salt: Uint8Array,
+): Promise<Uint8Array> => {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(normaliseRecoveryCode(code)),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  return new Uint8Array(
+    await crypto.subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        hash: "SHA-256",
+        salt: salt as BufferSource,
+        iterations: RECOVERY_ITERATIONS,
+      },
+      key,
+      256,
+    ),
+  );
+};
+
+export const hashRecoveryCode = async (code: string): Promise<RecoveryHash> => {
+  const salt = randomBytes(16);
+  return {
+    salt: toBase64Url(salt),
+    hash: toBase64Url(await deriveRecoveryHash(code, salt)),
+  };
+};
+
+export const checkRecoveryCode = async (
+  recovery: RecoveryHash,
+  typed: string,
+): Promise<boolean> => {
+  try {
+    if (normaliseRecoveryCode(typed).length !== RECOVERY_LENGTH) return false;
+    const derived = await deriveRecoveryHash(
+      typed,
+      fromBase64Url(recovery.salt),
+    );
+    return equal(derived, fromBase64Url(recovery.hash));
+  } catch {
+    return false;
+  }
+};
+
 /** What the browser has to provide for a passkey to work here. */
 export const passkeysSupported = async (): Promise<boolean> => {
   try {
@@ -219,7 +306,7 @@ const randomBytes = (length: number) =>
  */
 export const createPasskey = async (
   displayName: string,
-): Promise<PasskeyRecord | null> => {
+): Promise<PasskeyCredential | null> => {
   try {
     const credential = (await navigator.credentials.create({
       publicKey: {
@@ -260,7 +347,7 @@ export const createPasskey = async (
 
 /** Asks for the fingerprint, face or PIN and checks the signature. */
 export const checkPasskey = async (
-  record: PasskeyRecord,
+  record: PasskeyCredential,
   page: { origin: string; rpId: string } = {
     origin: window.location.origin,
     rpId: window.location.hostname,

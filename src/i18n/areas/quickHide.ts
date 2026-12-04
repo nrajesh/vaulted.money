@@ -24,6 +24,15 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Passkey set up.",
         passkeyRemoved: "Passkey removed.",
         passkeyFailed: "The passkey was not set up.",
+        recoveryHint:
+          "If the passkey stops working, the recovery code you saved is the only way past it.",
+        recoveryTitle: "Save your recovery code",
+        recoveryBody:
+          "If this device's passkey stops working, this code unlocks quick hide. It is shown once. Write it down or keep it in a password manager.",
+        recoveryCopy: "Copy code",
+        recoveryCopied: "Code copied.",
+        recoveryCopyFailed: "Could not copy. Select the code instead.",
+        recoverySaved: "I have saved it",
         minutes_one: "{{count}} minute",
         minutes_other: "{{count}} minutes",
         methodBiometric: "Unlocking asks for Touch ID.",
@@ -43,13 +52,16 @@ export const quickHide: AreaTranslations = {
         failed: "Could not unlock. Try again.",
         unlock: "Unlock",
         unlockReason: "unlock Vaulted Money",
-        without: "Unlock without {{method}}",
-        withoutNote:
-          "This turns {{method}} off for quick hide. You can set it up again in Settings.",
-        methodBiometricName: "Touch ID",
+        without: "Unlock without Touch ID",
+        recoveryHelp:
+          "The passkey did not work. Enter the recovery code you saved when you set it up.",
+        recoveryUnlock: "Unlock with recovery code",
+        recoveryWrong: "That code does not match. Check it and try again.",
+        recoveryNote:
+          "This turns the passkey off for quick hide. No code? Open the site in a private window and restore a backup.",
+        recoveryDone: "Passkey turned off. Set it up again in Settings.",
         withoutNoteBiometric:
           "Touch ID will ask again the next time you unlock.",
-        methodPasskeyName: "the passkey",
       },
     },
   },
@@ -71,6 +83,15 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Llave de acceso configurada.",
         passkeyRemoved: "Llave de acceso quitada.",
         passkeyFailed: "No se configuró la llave de acceso.",
+        recoveryHint:
+          "Si la llave de acceso deja de funcionar, el código de recuperación que guardaste es la única forma de superarla.",
+        recoveryTitle: "Guarda tu código de recuperación",
+        recoveryBody:
+          "Si la llave de acceso de este dispositivo deja de funcionar, este código desbloquea Ocultar rápido. Se muestra una sola vez. Anótalo o guárdalo en un gestor de contraseñas.",
+        recoveryCopy: "Copiar código",
+        recoveryCopied: "Código copiado.",
+        recoveryCopyFailed: "No se pudo copiar. Selecciona el código.",
+        recoverySaved: "Ya lo guardé",
         minutes_one: "{{count}} minuto",
         minutes_other: "{{count}} minutos",
         methodBiometric: "Para desbloquear se pide Touch ID.",
@@ -92,13 +113,17 @@ export const quickHide: AreaTranslations = {
         failed: "No se pudo desbloquear. Inténtalo de nuevo.",
         unlock: "Desbloquear",
         unlockReason: "desbloquear Vaulted Money",
-        without: "Desbloquear sin {{method}}",
-        withoutNote:
-          "Esto desactiva {{method}} para ocultar rápido. Puedes volver a configurarlo en Ajustes.",
-        methodBiometricName: "Touch ID",
+        without: "Desbloquear sin Touch ID",
+        recoveryHelp:
+          "La llave de acceso no funcionó. Escribe el código de recuperación que guardaste al configurarla.",
+        recoveryUnlock: "Desbloquear con código de recuperación",
+        recoveryWrong: "El código no coincide. Revísalo e inténtalo de nuevo.",
+        recoveryNote:
+          "Esto desactiva la llave de acceso para Ocultar rápido. ¿Sin código? Abre el sitio en una ventana privada y restaura una copia de seguridad.",
+        recoveryDone:
+          "Llave de acceso desactivada. Vuelve a configurarla en Ajustes.",
         withoutNoteBiometric:
           "Touch ID volverá a pedirse la próxima vez que desbloquees.",
-        methodPasskeyName: "la llave de acceso",
       },
     },
   },
@@ -118,6 +143,14 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "通行密钥已设置。",
         passkeyRemoved: "通行密钥已移除。",
         passkeyFailed: "未能设置通行密钥。",
+        recoveryHint: "如果通行密钥无法使用，你保存的恢复码是唯一的解锁办法。",
+        recoveryTitle: "保存你的恢复码",
+        recoveryBody:
+          "如果此设备的通行密钥无法使用，可用此恢复码解除快速隐藏。恢复码只显示一次。请抄写下来，或存入密码管理器。",
+        recoveryCopy: "复制恢复码",
+        recoveryCopied: "恢复码已复制。",
+        recoveryCopyFailed: "无法复制。请手动选中恢复码。",
+        recoverySaved: "我已保存",
         minutes_one: "{{count}} 分钟",
         minutes_other: "{{count}} 分钟",
         methodBiometric: "解锁时需要 Touch ID。",
@@ -136,12 +169,14 @@ export const quickHide: AreaTranslations = {
         failed: "无法解锁，请重试。",
         unlock: "解锁",
         unlockReason: "解锁 Vaulted Money",
-        without: "不使用{{method}}解锁",
-        withoutNote:
-          "这会为快速隐藏关闭{{method}}。你可以稍后在设置中重新开启。",
-        methodBiometricName: "Touch ID",
+        without: "不使用 Touch ID 解锁",
+        recoveryHelp: "通行密钥未能使用。请输入设置时保存的恢复码。",
+        recoveryUnlock: "使用恢复码解锁",
+        recoveryWrong: "恢复码不匹配。请检查后重试。",
+        recoveryNote:
+          "这会关闭快速隐藏的通行密钥。没有恢复码？请在隐私窗口中打开本站，并恢复备份。",
+        recoveryDone: "通行密钥已关闭。可在“设置”中重新设置。",
         withoutNoteBiometric: "下次解锁时仍会要求使用 Touch ID。",
-        methodPasskeyName: "通行密钥",
       },
     },
   },
@@ -163,6 +198,15 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "Passkey ingesteld.",
         passkeyRemoved: "Passkey verwijderd.",
         passkeyFailed: "De passkey is niet ingesteld.",
+        recoveryHint:
+          "Werkt de passkey niet meer, dan is de herstelcode die je hebt bewaard de enige manier om erlangs te komen.",
+        recoveryTitle: "Bewaar je herstelcode",
+        recoveryBody:
+          "Werkt de passkey van dit apparaat niet meer, dan ontgrendelt deze code snel verbergen. De code wordt één keer getoond. Schrijf hem op of bewaar hem in een wachtwoordmanager.",
+        recoveryCopy: "Code kopiëren",
+        recoveryCopied: "Code gekopieerd.",
+        recoveryCopyFailed: "Kopiëren is mislukt. Selecteer de code zelf.",
+        recoverySaved: "Ik heb hem bewaard",
         minutes_one: "{{count}} minuut",
         minutes_other: "{{count}} minuten",
         methodBiometric: "Ontgrendelen vraagt om Touch ID.",
@@ -183,12 +227,16 @@ export const quickHide: AreaTranslations = {
         failed: "Ontgrendelen is niet gelukt. Probeer het opnieuw.",
         unlock: "Ontgrendelen",
         unlockReason: "Vaulted Money te ontgrendelen",
-        without: "Ontgrendel zonder {{method}}",
-        withoutNote:
-          "Hierdoor gaat {{method}} uit voor snel verbergen. Je kunt het later weer instellen in Instellingen.",
-        methodBiometricName: "Touch ID",
+        without: "Ontgrendel zonder Touch ID",
+        recoveryHelp:
+          "De passkey werkte niet. Vul de herstelcode in die je bij het instellen hebt bewaard.",
+        recoveryUnlock: "Ontgrendel met herstelcode",
+        recoveryWrong:
+          "Die code klopt niet. Controleer hem en probeer het opnieuw.",
+        recoveryNote:
+          "Hiermee gaat de passkey voor snel verbergen uit. Geen code? Open de site in een privévenster en herstel een back-up.",
+        recoveryDone: "Passkey uitgezet. Stel hem opnieuw in via Instellingen.",
         withoutNoteBiometric: "Touch ID wordt de volgende keer weer gevraagd.",
-        methodPasskeyName: "de passkey",
       },
     },
   },
@@ -210,6 +258,15 @@ export const quickHide: AreaTranslations = {
         passkeyReady: "பாஸ்கீ அமைக்கப்பட்டது.",
         passkeyRemoved: "பாஸ்கீ நீக்கப்பட்டது.",
         passkeyFailed: "பாஸ்கீ அமைக்கப்படவில்லை.",
+        recoveryHint:
+          "பாஸ்கீ வேலை செய்யாவிட்டால், நீங்கள் சேமித்த மீட்புக் குறியீடே ஒரே வழி.",
+        recoveryTitle: "உங்கள் மீட்புக் குறியீட்டைச் சேமிக்கவும்",
+        recoveryBody:
+          "இந்தச் சாதனத்தின் பாஸ்கீ வேலை செய்யாவிட்டால், இந்தக் குறியீடு “விரைவாக மறை” அம்சத்தைத் திறக்கும். இது ஒரு முறை மட்டுமே காட்டப்படும். எழுதி வைக்கவும் அல்லது கடவுச்சொல் மேலாளரில் சேமிக்கவும்.",
+        recoveryCopy: "குறியீட்டை நகலெடு",
+        recoveryCopied: "குறியீடு நகலெடுக்கப்பட்டது.",
+        recoveryCopyFailed: "நகலெடுக்க முடியவில்லை. குறியீட்டைத் தேர்ந்தெடுக்கவும்.",
+        recoverySaved: "சேமித்துவிட்டேன்",
         minutes_one: "{{count}} நிமிடம்",
         minutes_other: "{{count}} நிமிடங்கள்",
         methodBiometric: "திறக்க Touch ID கேட்கப்படும்.",
@@ -230,13 +287,16 @@ export const quickHide: AreaTranslations = {
         failed: "திறக்க முடியவில்லை. மீண்டும் முயலவும்.",
         unlock: "திற",
         unlockReason: "Vaulted Money ஐத் திறக்க",
-        without: "{{method}} இல்லாமல் திற",
-        withoutNote:
-          "இது விரைவாக மறைப்பதற்கான {{method}} ஐ அணைக்கும். அமைப்புகளில் மீண்டும் அமைக்கலாம்.",
-        methodBiometricName: "Touch ID",
+        without: "Touch ID இல்லாமல் திற",
+        recoveryHelp:
+          "பாஸ்கீ வேலை செய்யவில்லை. அமைக்கும்போது சேமித்த மீட்புக் குறியீட்டை உள்ளிடவும்.",
+        recoveryUnlock: "மீட்புக் குறியீட்டால் திற",
+        recoveryWrong: "குறியீடு பொருந்தவில்லை. சரிபார்த்து மீண்டும் முயலவும்.",
+        recoveryNote:
+          "இது “விரைவாக மறை”க்கான பாஸ்கீயை அணைக்கும். குறியீடு இல்லையா? தளத்தை தனிப்பட்ட சாளரத்தில் திறந்து காப்புப்பிரதியை மீட்டெடுக்கவும்.",
+        recoveryDone: "பாஸ்கீ அணைக்கப்பட்டது. அமைப்புகளில் மீண்டும் அமைக்கவும்.",
         withoutNoteBiometric:
           "அடுத்த முறை திறக்கும்போது Touch ID மீண்டும் கேட்கப்படும்.",
-        methodPasskeyName: "பாஸ்கீ",
       },
     },
   },

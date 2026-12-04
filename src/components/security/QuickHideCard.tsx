@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EyeOff } from "lucide-react";
+import { Copy, EyeOff } from "lucide-react";
 import {
   ThemedCard,
   ThemedCardContent,
@@ -8,6 +9,14 @@ import {
   ThemedCardTitle,
 } from "@/components/ThemedCard";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -32,6 +41,8 @@ export const QuickHideCard = () => {
     busy,
     controller,
   } = useQuickHide();
+  // The recovery code is held here only until the person has seen it.
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
 
   if (!supported || !controller) return null;
 
@@ -141,13 +152,9 @@ export const QuickHideCard = () => {
                 className="h-auto whitespace-normal"
                 disabled={busy}
                 onClick={async () => {
-                  const done = await controller.setUpPasskey();
-                  if (done) {
-                    showSuccess(
-                      t("quickHide.card.passkeyReady", {
-                        defaultValue: "Passkey set up.",
-                      }),
-                    );
+                  const code = await controller.setUpPasskey();
+                  if (code) {
+                    setRecoveryCode(code);
                   } else {
                     showError(
                       t("quickHide.card.passkeyFailed", {
@@ -183,6 +190,15 @@ export const QuickHideCard = () => {
           </div>
         )}
 
+        {passkey === "set" && (
+          <p className="text-sm text-muted-foreground">
+            {t("quickHide.card.recoveryHint", {
+              defaultValue:
+                "If the passkey stops working, the recovery code you saved is the only way past it.",
+            })}
+          </p>
+        )}
+
         <p className="text-sm text-muted-foreground">{methodText}</p>
         <p className="text-sm text-muted-foreground">
           {t("quickHide.card.note", {
@@ -191,6 +207,73 @@ export const QuickHideCard = () => {
           })}
         </p>
       </ThemedCardContent>
+      <Dialog
+        open={recoveryCode !== null}
+        onOpenChange={(open) => {
+          if (!open) setRecoveryCode(null);
+        }}
+      >
+        <DialogContent
+          // Closing by a stray click would lose the only copy of the code.
+          onInteractOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => event.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {t("quickHide.card.recoveryTitle", {
+                defaultValue: "Save your recovery code",
+              })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("quickHide.card.recoveryBody", {
+                defaultValue:
+                  "If this device's passkey stops working, this code unlocks quick hide. It is shown once. Write it down or keep it in a password manager.",
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <p
+            data-selectable-text
+            className="select-all break-all rounded-md bg-muted p-3 text-center font-mono text-lg"
+          >
+            {recoveryCode}
+          </p>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              className="h-auto whitespace-normal"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(recoveryCode ?? "");
+                  showSuccess(
+                    t("quickHide.card.recoveryCopied", {
+                      defaultValue: "Code copied.",
+                    }),
+                  );
+                } catch {
+                  showError(
+                    t("quickHide.card.recoveryCopyFailed", {
+                      defaultValue: "Could not copy. Select the code instead.",
+                    }),
+                  );
+                }
+              }}
+            >
+              <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t("quickHide.card.recoveryCopy", {
+                defaultValue: "Copy code",
+              })}
+            </Button>
+            <Button
+              className="h-auto whitespace-normal"
+              onClick={() => setRecoveryCode(null)}
+            >
+              {t("quickHide.card.recoverySaved", {
+                defaultValue: "I have saved it",
+              })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </ThemedCard>
   );
 };

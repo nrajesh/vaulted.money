@@ -1,17 +1,21 @@
 import type { QuickHideShell } from "@/lib/quickHide";
 import {
   checkPasskey,
+  checkRecoveryCode,
   createPasskey,
+  hashRecoveryCode,
   loadPasskey,
+  makeRecoveryCode,
   passkeysSupported,
   savePasskey,
+  type PasskeyCredential,
   type PasskeyRecord,
 } from "@/lib/quickHidePasskey";
 
 /** The browser passkey calls, replaceable in tests. */
 export interface PasskeyDeps {
   supported: () => Promise<boolean>;
-  create: () => Promise<PasskeyRecord | null>;
+  create: () => Promise<PasskeyCredential | null>;
   check: (record: PasskeyRecord) => Promise<boolean>;
 }
 
@@ -26,7 +30,8 @@ export const HIDDEN_KEY = "vm.quickHide.hidden";
 /**
  * Quick hide for the website: the hidden state lives in localStorage, so it
  * survives a reload and every open tab of the site follows it. Unlocking is a
- * click until a passkey is set up (see quickHidePasskey.ts).
+ * click until a passkey is set up (see quickHidePasskey.ts). A passkey comes
+ * with a recovery code, the only way past it if the passkey is lost.
  */
 export const createWebShell = (
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
@@ -71,10 +76,6 @@ export const createWebShell = (
       write(false);
       return "ok";
     },
-    unlockWithout: async () => {
-      savePasskey(storage, null);
-      write(false);
-    },
     passkey: {
       status: async () =>
         !(await passkeys.supported())
@@ -83,12 +84,26 @@ export const createWebShell = (
             ? "set"
             : "none",
       setUp: async () => {
-        const record = await passkeys.create();
-        if (!record) return false;
-        savePasskey(storage, record);
-        return true;
+        const credential = await passkeys.create();
+        if (!credential) return null;
+        // The code is shown to the person once; only its hash is kept.
+        const code = makeRecoveryCode();
+        savePasskey(storage, {
+          ...credential,
+          recovery: await hashRecoveryCode(code),
+        });
+        return code;
       },
       remove: async () => savePasskey(storage, null),
+      recover: async (typed) => {
+        const record = loadPasskey(storage);
+        if (!record) return false;
+        if (!(await checkRecoveryCode(record.recovery, typed))) return false;
+        // The code worked: the passkey is turned off and the app opens.
+        savePasskey(storage, null);
+        write(false);
+        return true;
+      },
     },
     onHiddenChange: (listener) =>
       onStorageChange((key) => {
