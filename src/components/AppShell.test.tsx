@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import AppShell from "./AppShell";
-import { isLedgerFreePath } from "@/constants/ledgerFreeRoutes";
+import {
+  isLedgerFreePath,
+  isSettingsTabPath,
+} from "@/constants/ledgerFreeRoutes";
+import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
+import { findNavItem } from "@/components/navigation/navConfig";
+
+// Read from the menu config, so a label change cannot silently break these.
+const aiLabel = findNavItem("aiAssistant")!.defaultLabel;
 
 const ledger = vi.hoisted(() => ({
   active: null as { id: string } | null,
@@ -44,7 +52,7 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("link", { name: "Back to ledgers" }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "href",
       "/ai-providers",
     );
@@ -83,6 +91,54 @@ describe("AppShell", () => {
     ledger.isLoading = true;
     renderAt("/settings");
     expect(screen.getByText("full layout")).toBeInTheDocument();
+  });
+
+  it("offers the same settings tabs with a ledger open, taken from navConfig", () => {
+    render(
+      <MemoryRouter initialEntries={["/ai-providers"]}>
+        <AppSettingsTabs />
+      </MemoryRouter>,
+    );
+    const nav = screen.getByRole("navigation", { name: "App settings" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual([
+      "/settings",
+      "/ai-providers",
+      "/language",
+      "/currencies",
+      "/backup",
+    ]);
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Backup" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("marks the AI tab on the old connect-agent address too", () => {
+    render(
+      <MemoryRouter initialEntries={["/connect-agent"]}>
+        <AppSettingsTabs />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("shows the bar only on the five tab pages", () => {
+    for (const path of ["/settings", "/connect-agent", "/backup"]) {
+      expect(isSettingsTabPath(path)).toBe(true);
+    }
+    for (const path of ["/donate", "/acknowledgments", "/dashboard"]) {
+      expect(isSettingsTabPath(path)).toBe(false);
+    }
   });
 
   it("knows which pages need no ledger", () => {

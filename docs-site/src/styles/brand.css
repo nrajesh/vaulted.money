@@ -1,0 +1,30 @@
+/*
+ * Brand colours from documentation/DESIGN.md: amber-gold in light mode,
+ * teal in dark mode. The light accent is darkened from the brand value so
+ * link text keeps 4.5:1 contrast on white.
+ */
+:root {
+  --sl-color-accent-low: hsl(199 54% 16%);
+  --sl-color-accent: hsl(199 54% 42%);
+  --sl-color-accent-high: hsl(184 47% 80%);
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: hsl(32 83% 90%);
+  --sl-color-accent: hsl(18 74% 40%);
+  --sl-color-accent-high: hsl(18 70% 24%);
+}
+
+pre.mermaid {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}

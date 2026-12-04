@@ -70,6 +70,20 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - Stop Retry from starting a second Categorize Missing while one runs.
 - Move the `SafetyCompareDialog` import in `SafetyBackups.tsx` up with the others.
 
+## UX and accessibility review (2026-12-03)
+
+A quick pass over all 23 in-app screens at desktop width and at 360px with Larger text, against Vercel's Web Interface Guidelines. No page scrolls sideways at Larger text. One clickable `div` was found (item 9). Title Case for headings, from those guidelines, is not adopted: the app uses sentence case on purpose. Ordered by value:
+
+1. **Landmarks and skipping.** Every in-app page has a `<main>` inside a `<main>`: the one in `Layout.tsx` sits inside `SidebarInset` (`ui/sidebar.tsx`), which is also a `<main>`. The pages add none. Make `SidebarInset` a `div` (or give it `asChild`) so one landmark is left. There is no "Skip to main content" link; add one first in the tab order.
+2. **Page titles.** `document.title` is the same on every screen. Set it per route ("Transactions – Vaulted Money"); it also helps the Windows and Mac window lists and history.
+3. **Headings.** No `<h1>` on Accounts, Categories, Payees and both Reports pages. Heading levels skip on Overview, Budgets, Currencies, Your data (twice), Backup, Support and Acknowledgments.
+4. **Fields with only a placeholder.** The filter box on Transactions, the search boxes on Accounts, Categories, Payees and Budgets, nine inputs on Currencies, and the field and text area on Language have no label. Give each an `aria-label`.
+5. **Repeated button names.** A screen reader hears the same name many times: "Delete Ledger" on every ledger, "Remove currency" ×9, "Edit/Delete budget" ×4, "Select card" ×10, "Open menu" ×10, "Go to Scheduled Transaction" ×20, "Unlink Transfer" ×8, "Show license text" ×86. Add the item name. One button on Spending insights has no name at all.
+6. **Small tap targets.** Many controls under 24px: Upcoming bills (47), Transactions (17), Accounts, Categories, Payees and Budgets (9 to 13 each). Raise to 24px at least, 44px on phones where the row allows.
+7. **Code rules.** 25 uses of `transition-all` (list the properties); 8 `outline-none` (check each has a focus replacement: popover, command, combobox, multi-select); no `touch-action: manipulation` outside the swipe cards; `toLocaleDateString()` without the app language in 4 places and `toFixed(2)` in `TransactionDetailPane.tsx` (use the shared date and money formatters); no warning before leaving a form with unsaved changes.
+8. **Look and feel.** Check the gradient page titles for contrast in dark mode (they look faint on Transactions). The filter chips row clips at phone width ("Account:" is cut off): let it wrap. Three small clips at Larger text on 360px: a card on Spending insights, a link on Detailed reports, a label on Acknowledgments.
+9. **Clickable `div`.** The account name in `Accounts.tsx` (the name cell, around line 56) is a `<div onClick>`: keyboard and screen-reader users cannot open it. Make it a `<button>`, as the other table cells are (see Accessibility in `documentation/CLAUDE.md`).
+
 ## Later
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)
@@ -77,3 +91,11 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 - **Search in other languages:** plain-English search only understands English phrases. Extend `src/utils/searchParser.ts` to the other app languages.
 - **EU trader address:** switch the App Store and Google Play trader address from the home address to the Zeist postbox, using the KvK extract as proof (a change goes back to review, so do it between releases).
 - Demo data has no sample run for suggested schedules or budgets in Change history.
+- **AI permission dialog and status line polish (UI only, no behaviour change; next release, not 2.3.3 which Apple is reviewing):** files `src/components/dialogs/AiConsentDialog.tsx`, `src/components/ai/AiSharingNotice.tsx`, `src/i18n/areas/aiPermission.ts` and their tests. Do not touch what is sent, when permission is asked, the consent store, the privacy policy text, the Local API or the Postman collection.
+  1. Left-align the whole dialog. The shared alert-dialog header is centred on phones, so sentences centre while the bullets sit left. Fix it in this dialog only, not in the shared component.
+  2. Let the dialog scroll when taller than the screen (max height about 90% of the viewport, vertical scroll, contained overscroll). Check Larger text on a 360px phone: Allow and Don't allow must stay reachable.
+  3. Hierarchy: provider name and address bold in the title and body. Show "Sent" and "Never sent" as two short, separate groups with a tick and a cross icon (decorative, `aria-hidden`). Same meaning, no new buttons or options.
+  4. Status line: "Not allowed" is amber like a warning but is the safe default. Make it neutral (muted); keep green for "Allowed"; 14px text at default size. New wording: "Not allowed yet. Nothing is sent to {{destination}}." A provider whose name was typed by the person shows that name, not the company (for example "Test (api.openai.com)"), so consider showing the address first.
+  5. Typography: curly apostrophes in the dialog text; a non-breaking space inside "AI & agents" so it never splits across lines. Keep sentence case, on purpose.
+  6. Translations: every changed string in all five languages in `src/i18n/areas` (en, es, zh, nl, ta); run the i18n coverage guard; machine translations stay flagged for a native speaker.
+     Verify: tests updated, lint, typecheck, format check, build; both themes at 4.5:1 text contrast; the dialog at 360px with Larger text and at desktop width; before and after screenshots in the PR. Never merge without the owner's go-ahead.

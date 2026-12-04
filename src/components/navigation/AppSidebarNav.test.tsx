@@ -4,14 +4,19 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebarNav } from "./AppSidebarNav";
+import { findNavItem } from "@/components/navigation/navConfig";
+
+// Read from the menu config, so a label change cannot silently break these.
+const aiLabel = findNavItem("aiAssistant")!.defaultLabel;
 
 const renderNav = (
   path: string,
   env = { isNative: false, hasDesktopBridge: false },
+  defaultOpen = true,
 ) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SidebarProvider defaultOpen>
+      <SidebarProvider defaultOpen={defaultOpen}>
         <AppSidebarNav env={env} />
       </SidebarProvider>
     </MemoryRouter>,
@@ -66,7 +71,7 @@ describe("AppSidebarNav", () => {
 
   it("has a single AI entry, also where agents cannot connect", () => {
     renderNav("/dashboard");
-    expect(screen.getByRole("link", { name: "AI & agents" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: aiLabel })).toHaveAttribute(
       "href",
       "/ai-providers",
     );
@@ -81,5 +86,25 @@ describe("AppSidebarNav", () => {
       "aria-current",
       "page",
     );
+  });
+
+  it("shows More options the same in the narrow sidebar, hovered or not", async () => {
+    renderNav(
+      "/dashboard",
+      { isNative: false, hasDesktopBridge: false },
+      false,
+    );
+    // Icons only: the group is open and has no fold button.
+    expect(
+      screen.getByRole("link", { name: "Currencies" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    // Pointer over the sidebar (it widens): still open, still no fold button.
+    const sidebar = document.querySelector("[data-sidebar='sidebar']");
+    if (sidebar) await userEvent.hover(sidebar);
+    expect(
+      screen.getByRole("link", { name: "Currencies" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
   });
 });

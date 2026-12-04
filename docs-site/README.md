@@ -1,0 +1,44 @@
+# Docs site
+
+Builds the Vaulted Money docs site from the Markdown in this repository (`README.md`, `documentation/`, `mcp/README.md` and a few others). The words live in those files; this folder only arranges them into a site with a menu, search and an "Edit on GitHub" link on every page.
+
+It is its own package, outside the app's dependencies, like `marketing/`.
+
+## Run it on your computer
+
+```bash
+pnpm install
+npm ci --prefix docs-site
+npm run build --prefix docs-site
+npm run preview --prefix docs-site
+```
+
+Then open the address it prints (http://localhost:4321). Search only works on a build. While writing, `npm run dev --prefix docs-site` reloads as you type.
+
+`pnpm install` is there for the API reference: `npm run openapi` builds it from the app's route table in `src/api/` (`scripts/write-openapi.mjs`), the same description the desktop app serves at `/api/v1/openapi.json`, so it needs the app's dependencies.
+
+## Add or move a page
+
+Add a row to `scripts/routes.mjs`: the file, its address, its menu group and, if its first heading is long, a shorter `title` or `label`. Don't move or rename the Markdown file itself: the apps link to these files on GitHub.
+
+Internal notes (backlog, store paperwork, App Review notes) stay off the site. They are listed in `EXCLUDED` in the same file.
+
+## What the build checks
+
+`npm run collect` copies the pages into `src/content/docs/` and fixes their links. It stops the build if a page links to a file that doesn't exist. `npm run openapi` writes `public/openapi.json` (the spec as the app serves it, offered as a download) and `src/generated/openapi.json`, a copy with short titles, which [starlight-openapi](https://github.com/HiDeoo/starlight-openapi) turns into the "API reference" pages; `scripts/write-openapi.test.ts` checks it matches what the app serves. The tests in `scripts/*.test.mjs` run with the app's own tests (`pnpm test`), and CircleCI builds the site on every push.
+
+## Publishing on Cloudflare Pages
+
+The site is a separate Cloudflare Pages project, connected to this GitHub repository like the `vaulted-money` project that serves the app.
+
+| Setting            | Value                                                                    |
+| ------------------ | ------------------------------------------------------------------------ |
+| Production branch  | `main`                                                                   |
+| Build command      | `pnpm install --frozen-lockfile && npm ci --prefix docs-site && npm run build --prefix docs-site` |
+| Output directory   | `docs-site/dist`                                                         |
+| Root directory     | `/` (the build reads the whole repository)                               |
+| Environment        | `NODE_VERSION=24`, `ELECTRON_SKIP_BINARY_DOWNLOAD=1` (the site never needs Electron itself) |
+| Build watch paths  | `README.md`, `*.md`, `documentation/**`, `mcp/README.md`, `plugins/**/README.md`, `.github/SECURITY.md`, `src/api/**`, `scripts/write-openapi.mjs`, `docs-site/**` |
+| Custom domain      | `docs.vaulted.money`                                                     |
+
+Generated folders (`node_modules/`, `dist/`, `.astro/`, `src/content/docs/`, `src/generated/`, `public/`) are gitignored.

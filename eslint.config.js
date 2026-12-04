@@ -14,6 +14,7 @@ export default tseslint.config(
       "ios/build",
       "node_modules",
       "marketing",
+      "docs-site",
     ],
   },
   {

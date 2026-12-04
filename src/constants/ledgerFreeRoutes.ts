@@ -1,44 +1,35 @@
+import {
+  findNavItem,
+  isNavItemActive,
+  type NavItem,
+  type NavItemId,
+} from "@/components/navigation/navConfig";
+
 /**
- * Pages that are not about one ledger, so they open even when none is. Shown
- * as the navigation of the frame used on the ledger list side of the app.
- * `alsoActive` lists other paths that show the same page.
+ * The pages that are not about one ledger, so they open even when none is.
+ * They are the tabs of the settings bar. Labels, icons, routes and the
+ * "which tab is selected" rule come from `navConfig.ts`, like every other
+ * menu; this file only says which of its items belong in the bar.
  */
-export const ledgerFreeNav: {
-  to: string;
-  labelKey: string;
-  defaultLabel: string;
-  alsoActive?: string[];
-}[] = [
-  {
-    to: "/settings",
-    labelKey: "layout.nav.settings",
-    defaultLabel: "Settings",
-  },
-  {
-    to: "/ai-providers",
-    labelKey: "nav.items.aiAssistant",
-    defaultLabel: "AI & agents",
-    alsoActive: ["/connect-agent"],
-  },
-  {
-    to: "/language",
-    labelKey: "layout.nav.languages",
-    defaultLabel: "Languages",
-  },
-  {
-    to: "/currencies",
-    labelKey: "layout.nav.currencies",
-    defaultLabel: "Currencies",
-  },
-  { to: "/backup", labelKey: "layout.nav.backup", defaultLabel: "Backup" },
+export const SETTINGS_TAB_IDS: NavItemId[] = [
+  "settings",
+  "aiAssistant",
+  "language",
+  "currencies",
+  "backup",
 ];
+
+export const settingsTabItems = (): NavItem[] =>
+  SETTINGS_TAB_IDS.map((id) => findNavItem(id)).filter(
+    (item): item is NavItem => Boolean(item),
+  );
 
 /** Reachable from the pages above, so they must not bounce to the ledger list. */
 const OTHER_LEDGER_FREE_PATHS = ["/acknowledgments", "/donate"];
 
+/** True on a page that is one of the settings tabs. */
+export const isSettingsTabPath = (pathname: string) =>
+  settingsTabItems().some((item) => isNavItemActive(item, pathname));
+
 export const isLedgerFreePath = (pathname: string) =>
-  OTHER_LEDGER_FREE_PATHS.includes(pathname) ||
-  ledgerFreeNav.some(
-    ({ to, alsoActive }) =>
-      to === pathname || (alsoActive ?? []).includes(pathname),
-  );
+  OTHER_LEDGER_FREE_PATHS.includes(pathname) || isSettingsTabPath(pathname);

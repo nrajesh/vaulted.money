@@ -4,7 +4,7 @@ version: 2.1
 executors:
   node-executor:
     docker:
-      - image: cimg/node:22.22
+      - image: cimg/node:24.23
     working_directory: ~/project
 
 # Reusable commands to DRY up your config
@@ -151,6 +151,18 @@ jobs:
           path: stats.html
           destination: bundle-analysis
 
+  # Docs site (docs-site/): the build fails on any broken link
+  docs-site:
+    executor: node-executor
+    steps:
+      # The API reference is built from src/api, so the app's dependencies are needed too.
+      - setup-pnpm
+      - run:
+          name: Build the docs site
+          command: |
+            npm ci --prefix docs-site --no-audit --no-fund
+            npm run build --prefix docs-site
+
   # Security audit
   security-audit:
     executor: node-executor
@@ -165,6 +177,7 @@ workflows:
     jobs:
       - lint-and-typecheck
       - security-audit
+      - docs-site
       - test:
           requires:
             - lint-and-typecheck
