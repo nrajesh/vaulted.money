@@ -104,9 +104,8 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
 
 Built on desktop and the website. Nothing here changes data; the first one is needed before release.
 
-- **Check on real machines (blocking release).** A Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock), a Mac without it, Windows and Linux (click unlock), and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey in the system settings, then "Unlock without it"). Also the Touch ID Watch or login-password fallback: Electron's docs do not say whether `promptTouchID` offers it.
+- **Check on real machines (blocking release).** The website was checked in the browser pane (hide, reload while hidden, a dialog open under the cover, the card at 360px with larger text); the desktop app was not run. A Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock), a Mac without it, Windows and Linux (click unlock), and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey in the system settings, then "Unlock without it"). Also the Touch ID Watch or login-password fallback: Electron's docs do not say whether `promptTouchID` offers it.
 - **Windows Hello.** Try the website passkey inside Electron on Windows first (Chromium hands passkeys to Windows Hello); otherwise a small in-repo helper calling `UserConsentVerifier`.
-- **Toasts and dialogs while hidden.** The cover sits above open dialogs, but a toast (Sonner uses a very high z-index) could show above it, and open dialogs and sheets are outside the inert wrapper, so a keyboard or screen reader could reach them. Close dialogs and hold toasts while hidden. The same applies to the phone lock.
 - **Phone-width website.** The top-bar button is in the desktop-width bar only; at phone width use Settings → Quick hide → Hide now. Add it to the phone header menu.
 - **Global shortcut.** The shortcut works only while the app has focus. A system-wide one would hide it from another app, but can clash with other programs.
 - **Notifications and window title.** Plan says generic text while hidden. The desktop app sends no notifications today and the title and tray tooltip carry no amounts, so nothing to do until notifications exist.
@@ -118,7 +117,7 @@ Built on desktop and the website. Nothing here changes data; the first one is ne
 Found while building phase 1 on phones. None of it changes the data; the first two matter before release.
 
 - **Real-phone check (blocking release).** Face ID, the passcode fallback, removing the passcode, re-enrolling Face ID (iOS) and fingerprint, screen-lock fallback, removing the screen lock, adding a fingerprint (Android), and one Android 8 to 10 phone if available. The Simulator and Gradle only prove it compiles.
-- **Open dialogs while locking.** The lock screen covers the app, but a Radix dialog or sheet that was open is rendered in a portal outside the hidden, inert wrapper, so a screen reader or keyboard could still reach it. Close open dialogs when the app locks.
+- **Open dialogs while locking: done with quick hide.** The cover now renders into `<body>`, hides and makes inert everything else on the page (dialogs, sheets, toasts) and stays clickable when a dialog has switched pointer events off. Checked on the website with a delete confirmation open. Still to see on a phone.
 - **Android verification window.** With the lock on, reading a secret back to prove a write needs a recent authentication (30 seconds). A migration run outside that window keeps the old copy and tries again at the next unlock. Fine for now; revisit if it shows up as stuck secrets.
 - **iOS session context.** `SecretStore.sessionContext` is touched from the main thread and the Keychain queue. Guard it with the queue.
 - **Cover look.** Check `PrivacyCover` (background colour plus the Splash image) in light and dark mode on a device; use a plain brand screen if the Splash image does not fit.

@@ -160,10 +160,12 @@ export class QuickHideController {
       }),
       deps.every(() => this.checkIdle(), IDLE_CHECK_MS),
     );
-    this.ready = deps.shell.readHidden().then(async (hidden) => {
+    // The first screen waits only for the hidden flag. What would unlock, and
+    // whether a passkey exists, are worked out in the background.
+    this.ready = deps.shell.readHidden().then((hidden) => {
       this.update({ hidden, loaded: true });
-      await this.refreshPasskey();
-      if (hidden) await this.refreshMethod();
+      void this.refreshPasskey();
+      void this.refreshMethod();
     });
   }
 
@@ -207,7 +209,8 @@ export class QuickHideController {
     if (!passkey) return false;
     this.update({ busy: true });
     try {
-      const done = await passkey.setUp();
+      // The system prompt takes the focus; that must not hide the app.
+      const done = await this.withoutHidingOnLeave(() => passkey.setUp());
       await this.refreshPasskey();
       await this.refreshMethod();
       return done;

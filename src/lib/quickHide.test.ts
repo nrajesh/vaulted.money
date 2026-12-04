@@ -39,13 +39,43 @@ describe("quick hide controller", () => {
     expect(shell.unlock).not.toHaveBeenCalled();
   });
 
-  it("decides the unlock method when the cover appears, not before", async () => {
+  it("works out the unlock method at start and again every time the cover appears", async () => {
     const { controller, shell } = await start({ method: "biometric" });
-    expect(shell.unlockMethod).not.toHaveBeenCalled();
-    controller.hide();
     await vi.waitFor(() =>
       expect(controller.getSnapshot().method).toBe("biometric"),
     );
+    vi.mocked(shell.unlockMethod).mockClear();
+    controller.hide();
+    await vi.waitFor(() => expect(shell.unlockMethod).toHaveBeenCalledTimes(1));
+  });
+
+  it("does not make the first screen wait for passkey or method detection", async () => {
+    const environment = fakeEnvironment();
+    const fake = fakeShell({ passkey: "none" });
+    vi.mocked(fake.shell.passkey!.status).mockReturnValue(
+      new Promise(() => {}),
+    );
+    vi.mocked(fake.shell.unlockMethod).mockReturnValue(new Promise(() => {}));
+    const controller = new QuickHideController({
+      shell: fake.shell,
+      storage: memoryStorage(),
+      ...environment.deps,
+    });
+    await controller.ready;
+    expect(controller.getSnapshot().loaded).toBe(true);
+  });
+
+  it("does not hide when the system passkey prompt takes the focus", async () => {
+    const { controller, environment, shell } = await start({
+      passkey: "none",
+    });
+    controller.setHideOnBlur(true);
+    vi.mocked(shell.passkey!.setUp).mockImplementationOnce(async () => {
+      environment.leaveWindow();
+      return true;
+    });
+    await controller.setUpPasskey();
+    expect(controller.getSnapshot().hidden).toBe(false);
   });
 
   it("shows the app again after a good unlock", async () => {

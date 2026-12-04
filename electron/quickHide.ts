@@ -6,8 +6,10 @@
  * `423 locked`, so a script cannot read what the screen hides.
  *
  * Rules this class keeps:
- * - Hiding flips the in-memory state first and writes the file after, so a
- *   crash in between leaves the app hidden, never visible.
+ * - Hiding writes the file first and then flips memory, so a crash right
+ *   after "hide" restarts hidden. Showing flips memory first and writes the
+ *   file after, so a crash right after "unlock" also restarts hidden. Either
+ *   way a crash errs on the hidden side.
  * - The state is read before the API server starts, so a restart cannot open
  *   a gap.
  * - The only way to show the app again is `unlock` (which asks for Touch ID
@@ -62,13 +64,24 @@ export class QuickHideState {
 
   private set(hidden: boolean) {
     if (hidden === this.hidden) return;
-    // Memory first, file second.
-    this.hidden = hidden;
-    this.listeners.forEach((listener) => listener(hidden));
-    try {
-      this.deps.writeHidden(hidden);
-    } catch (error) {
-      console.error("[quick-hide] Could not save the hidden state", error);
+    const save = () => {
+      try {
+        this.deps.writeHidden(hidden);
+      } catch (error) {
+        console.error("[quick-hide] Could not save the hidden state", error);
+      }
+    };
+    const apply = () => {
+      this.hidden = hidden;
+      this.listeners.forEach((listener) => listener(hidden));
+    };
+    // Hiding: file first. Showing: memory first. A crash errs on hidden.
+    if (hidden) {
+      save();
+      apply();
+    } else {
+      apply();
+      save();
     }
   }
 

@@ -79,7 +79,7 @@ export const startQuickHide = async (): Promise<void> => {
   const shell = bridge
     ? createDesktopShell(bridge, () =>
         i18next.t("quickHide.cover.unlockReason", {
-          defaultValue: "Show Vaulted Money",
+          defaultValue: "unlock Vaulted Money",
         }),
       )
     : createWebShell(localStorage, (listener) => {

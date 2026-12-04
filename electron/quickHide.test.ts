@@ -28,11 +28,14 @@ describe("desktop quick hide state", () => {
     expect(make().state.isHidden()).toBe(false);
   });
 
-  it("flips memory first and writes the file after, so a crash leaves it hidden", () => {
+  it("writes the file first when hiding, and last when showing, so a crash errs on hidden", async () => {
     const order: string[] = [];
     const { state } = make({ writeHidden: () => order.push("file") });
     state.onChange(() => order.push("memory"));
     state.hide();
+    expect(order).toEqual(["file", "memory"]);
+    order.length = 0;
+    await state.unlock("x");
     expect(order).toEqual(["memory", "file"]);
   });
 

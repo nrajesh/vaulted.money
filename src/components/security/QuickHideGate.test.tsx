@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import userEvent from "@testing-library/user-event";
 import { QuickHideGate } from "@/components/security/QuickHideGate";
 import { QuickHideButton } from "@/components/security/QuickHideButton";
@@ -116,6 +122,50 @@ describe("QuickHideGate", () => {
     expect(
       await screen.findByRole("dialog", { name: "Vaulted Money is hidden" }),
     ).toBeVisible();
+  });
+});
+
+describe("QuickHideGate with a dialog open", () => {
+  it("can still be unlocked, and hides the dialog and its toasts too", async () => {
+    const { controller } = await startFakeQuickHide();
+    render(
+      <QuickHideGate>
+        <Dialog open>
+          <DialogContent>
+            <DialogTitle>Delete this budget?</DialogTitle>
+            <DialogDescription>Groceries, 450</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </QuickHideGate>,
+    );
+    // Radix modals switch pointer events off on the whole page.
+    expect(document.body.style.pointerEvents).toBe("none");
+
+    act(() => controller.hide());
+    const unlock = await screen.findByRole("button", { name: "Unlock" });
+
+    // The cover is outside the dialog and still clickable (user-event refuses
+    // to click through `pointer-events: none`).
+    await userEvent.click(unlock);
+    await waitFor(() => expect(screen.queryByText("Unlock")).toBeNull());
+  });
+
+  it("makes everything else on the page unreachable while hidden", async () => {
+    const { controller } = await startFakeQuickHide();
+    const stray = document.createElement("div");
+    stray.id = "toast-stand-in";
+    document.body.appendChild(stray);
+    render(<QuickHideGate>app</QuickHideGate>);
+
+    act(() => controller.hide());
+    await screen.findByRole("dialog", { name: "Vaulted Money is hidden" });
+    expect(stray.hasAttribute("inert")).toBe(true);
+    expect(document.body.hasAttribute("data-cover-shown")).toBe(true);
+
+    await userEvent.click(screen.getByRole("button", { name: "Unlock" }));
+    await waitFor(() => expect(stray.hasAttribute("inert")).toBe(false));
+    expect(document.body.hasAttribute("data-cover-shown")).toBe(false);
+    stray.remove();
   });
 });
 

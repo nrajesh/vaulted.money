@@ -75,11 +75,16 @@ export const QuickHideGate = ({ children }: { children: ReactNode }) => {
                 })}
               </Button>
               <p className="text-xs text-muted-foreground">
-                {t("quickHide.cover.withoutNote", {
-                  method: methodName,
-                  defaultValue:
-                    "This turns {{method}} off for quick hide. You can set it up again in Settings.",
-                })}
+                {method === "biometric"
+                  ? t("quickHide.cover.withoutNoteBiometric", {
+                      defaultValue:
+                        "Touch ID will ask again the next time you unlock.",
+                    })
+                  : t("quickHide.cover.withoutNote", {
+                      method: methodName,
+                      defaultValue:
+                        "This turns {{method}} off for quick hide. You can set it up again in Settings.",
+                    })}
               </p>
             </div>
           )}

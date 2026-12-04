@@ -443,3 +443,13 @@ html[data-reduce-motion="true"] *::after {
     @apply w-full max-w-full min-w-0 space-y-6 p-3 sm:p-6 min-h-[calc(100vh-[env(safe-area-inset-top)])] transition-all duration-500 bg-background overflow-x-hidden;
   }
 }
+
+/* While a lock or quick-hide cover is up, nothing else on the page may show:
+   not the app, an open dialog or sheet, nor a toast. Plain CSS on purpose, so
+   it beats the utility classes those use. */
+body[data-cover-shown] > *:not([data-lock-cover]) {
+  visibility: hidden !important;
+}
+body[data-cover-shown] {
+  overflow: hidden;
+}
