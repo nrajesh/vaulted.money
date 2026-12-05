@@ -17,16 +17,20 @@ export const ConsolidatedMetricsCard = ({
 }: ConsolidatedMetricsCardProps) => {
   const { t, i18n } = useTranslation();
   // Intl follows the app language; date-fns would always print English.
-  const month = new Intl.DateTimeFormat(i18n.language, {
+  // The page title already says "Overview", so this heading is only the
+  // period. Spanish and Dutch write months in lower case; start with a capital.
+  const monthName = new Intl.DateTimeFormat(i18n.language, {
     month: "long",
     year: "numeric",
   }).format(new Date());
+  const month =
+    monthName.charAt(0).toLocaleUpperCase(i18n.language) + monthName.slice(1);
   return (
     <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
       <h3 className="app-muted-label text-sm font-semibold mb-6">
         {t("dashboard.overview.title", {
           month,
-          defaultValue: "Overview • {{month}}",
+          defaultValue: "{{month}}",
         })}
       </h3>
 

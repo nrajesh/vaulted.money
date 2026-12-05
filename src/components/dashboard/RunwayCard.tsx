@@ -78,18 +78,18 @@ export const RunwayCard = () => {
                 })
               : formatDuration(runwayMonths)}
           </div>
-          <p
-            className={`mt-1 text-sm font-medium ${isInfinite ? "text-emerald-700 dark:text-emerald-400" : runwayMonths < 6 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
-          >
-            {isInfinite
-              ? t("dashboard.runway.savingsGrowing", {
-                  defaultValue: "Savings are growing!",
-                })
-              : t("dashboard.runway.burn", {
-                  amount: formatCurrency(burnRate),
-                  defaultValue: "Savings cover {{amount}}/mo burn",
-                })}
-          </p>
+          {/* Nothing to say when money is coming in faster than it goes out:
+              the figure above already shows it, so no cheerful sentence. */}
+          {!isInfinite && (
+            <p
+              className={`mt-1 text-sm font-medium ${runwayMonths < 6 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
+            >
+              {t("dashboard.runway.burn", {
+                amount: formatCurrency(burnRate),
+                defaultValue: "Savings cover {{amount}}/mo burn",
+              })}
+            </p>
+          )}
         </div>
 
         {/* Breakdown Progress Bar or Mini Stats */}

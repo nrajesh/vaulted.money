@@ -532,7 +532,7 @@ const TransactionMobileCard = React.memo(
                   checked={isSelected}
                   onCheckedChange={() => onToggleSelect(transaction.id)}
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-1 flex-shrink-0"
+                  className="touch-target mt-1 flex-shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex min-w-0 items-center gap-2">
@@ -546,7 +546,7 @@ const TransactionMobileCard = React.memo(
                     </div>
                     {transaction.transfer_id && isValidTransfer && (
                       <button
-                        className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
+                        className="touch-target flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
                         title={t("transactionsTable.unlink", {
                           defaultValue: "Unlink Transfer",
                         })}
@@ -637,7 +637,7 @@ const TransactionMobileCard = React.memo(
                     aria-label={t("transactionsTable.goToSchedule", {
                       defaultValue: "Go to Scheduled Transaction",
                     })}
-                    className="rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
+                    className="touch-target rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
                   >
                     <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   </button>

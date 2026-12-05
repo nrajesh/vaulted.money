@@ -5,17 +5,10 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BarChart, Bar, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 export const BudgetStatusCard = () => {
-  const {
-    totalBudget,
-    totalSpent,
-    percentage,
-    hasBudgets,
-    isLoading,
-    dailyTrends,
-  } = useBudgetStatus();
+  const { totalBudget, totalSpent, percentage, hasBudgets, isLoading } =
+    useBudgetStatus();
   const { formatCurrency } = useCurrency();
   const { t } = useTranslation();
 
@@ -116,64 +109,6 @@ export const BudgetStatusCard = () => {
                 })}
           </p>
         </div>
-
-        {/* Mini Bar Chart */}
-        {dailyTrends && dailyTrends.length > 0 && (
-          <div className="h-32 w-full mt-4 mb-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dailyTrends}>
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 10, fill: "currentColor", opacity: 0.75 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "transparent" }}
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="rounded-lg bg-slate-900 text-white text-xs p-2 shadow-xl border border-slate-700 z-50">
-                          <div className="font-bold mb-1">{data.fullDate}</div>
-                          {data.replenishment > 0 && (
-                            <div className="text-emerald-400">
-                              {t("dashboard.budgetStatus.added", {
-                                amount: formatCurrency(data.replenishment),
-                                defaultValue: "+{{amount}} Added",
-                              })}
-                            </div>
-                          )}
-                          {data.spending > 0 && (
-                            <div className="text-rose-400">
-                              {t("dashboard.budgetStatus.spent", {
-                                amount: formatCurrency(data.spending),
-                                defaultValue: "-{{amount}} Spent",
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Bar
-                  dataKey="replenishment"
-                  stackId="a"
-                  fill="#10b981"
-                  radius={[2, 2, 2, 2]}
-                />
-                <Bar
-                  dataKey="spending"
-                  stackId="b"
-                  fill={isOverBudget ? "#fb7185" : "#60a5fa"}
-                  radius={[2, 2, 2, 2]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
       </div>
 
       <div className="mt-2">
