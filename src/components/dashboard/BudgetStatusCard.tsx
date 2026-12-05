@@ -77,7 +77,7 @@ export const BudgetStatusCard = () => {
       <div className="flex-1">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h3 className="app-muted-label text-sm font-semibold">
               {t("dashboard.budgetStatus.title", {
                 defaultValue: "Budget Status",
               })}

@@ -24,8 +24,7 @@ export const ScheduledSearchFilterBar: React.FC<Props> = ({
       <TransactionSearchBox
         filters={filterState}
         placeholder={t("filters.scheduled.placeholder", {
-          defaultValue:
-            "Search future transactions (e.g. 'Rent next month', 'Internet')...",
+          defaultValue: "Search future transactions...",
         })}
       />
 

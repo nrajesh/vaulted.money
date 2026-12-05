@@ -362,11 +362,13 @@ export function createServer({
     }
     return text({ saved_to: file, characters: r.raw.length, preview: r.raw.slice(0, 1500), note: "Too large to show here, so it was saved on this computer only. Open that file to see all of it. It may contain your financial data: delete it when you are done." });
   }
-  const apiError = (r) => fail(`API ${r.status}: ${r.json?.error?.message ?? r.raw.slice(0, 300)}${r.json?.error?.details ? " " + JSON.stringify(r.json.error.details) : ""}`);
+  // 423: the person turned on quick hide, so the app answers nothing until they unlock it.
+  const lockedHint = (r) => (r.status === 423 ? " Nothing can be read or changed until the person unlocks Vaulted Money in the app: ask them to, then try again." : "");
+  const apiError = (r) => fail(`API ${r.status}: ${r.json?.error?.message ?? r.raw.slice(0, 300)}${r.json?.error?.details ? " " + JSON.stringify(r.json.error.details) : ""}${lockedHint(r)}`);
 
   async function fetchLedgers() {
     const r = await api("GET", "/ledgers");
-    if (!r.ok) throw new Error(`API ${r.status}: ${r.json?.error?.message ?? r.raw.slice(0, 200)}${r.status === 401 ? " (the token no longer matches Settings -> Local API; reconnect or restart the app)" : ""}`);
+    if (!r.ok) throw new Error(`API ${r.status}: ${r.json?.error?.message ?? r.raw.slice(0, 200)}${r.status === 401 ? " (the token no longer matches Settings -> Local API; reconnect or restart the app)" : ""}${lockedHint(r)}`);
     if (!r.json.data.length) throw new Error("There are no ledgers yet.");
     return r.json.data;
   }
@@ -698,7 +700,7 @@ export function createServer({
             const l = await resolveLedger(a.ledger);
             const range = resolvePeriod({ days: 365 }, at);
             const r = await api("GET", `/ledgers/${l.id}/analytics`, { query: { from: range.from, to: range.to, group_by: "month" } });
-            if (!r.ok) throw new Error(`API ${r.status}`);
+            if (!r.ok) throw new Error(`API ${r.status}${lockedHint(r)}`);
             const months = r.json.series?.length ?? 0;
             if (!months) out.ledger_capacity = { ledger: l.name, note: "No income or spending in the last year to base this on." };
             else {

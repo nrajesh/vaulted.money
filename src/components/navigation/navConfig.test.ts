@@ -6,6 +6,8 @@ import {
   isBottomBarPage,
   isNavItemActive,
   isNavItemVisible,
+  showsAddButton,
+  HEADER_MORE_ITEM_IDS,
 } from "./navConfig";
 
 const allItems = NAV_GROUPS.flatMap((group) =>
@@ -78,5 +80,32 @@ describe("navConfig", () => {
     expect(isNavItemActive(ai, "/connect-agent")).toBe(true);
     expect(isNavItemVisible(donate, phone)).toBe(false);
     expect(isNavItemVisible(donate, desktop)).toBe(true);
+  });
+});
+
+describe("the floating add button", () => {
+  it("shows only where adding a transaction is the main task", () => {
+    for (const path of ["/dashboard", "/transactions", "/calendar"]) {
+      expect(showsAddButton(path), path).toBe(true);
+    }
+    for (const path of [
+      "/settings",
+      "/budgets",
+      "/accounts",
+      "/reports/advanced",
+      "/language",
+      "/backup",
+    ]) {
+      expect(showsAddButton(path), path).toBe(false);
+    }
+  });
+});
+
+describe("the header More menu", () => {
+  it("lists pages that exist in the menu config", () => {
+    expect(HEADER_MORE_ITEM_IDS.map((id) => findNavItem(id)?.to)).toEqual([
+      "/settings",
+      "/language",
+    ]);
   });
 });

@@ -68,6 +68,7 @@ import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
+import { isAppBuild } from "@/utils/appBuild";
 import BrandLockup from "@/components/BrandLockup";
 import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
@@ -935,7 +936,7 @@ const LedgerEntryPage = () => {
 
                             <div className="mt-auto flex items-end justify-between gap-3 pt-4">
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
+                                <p className="app-muted-label">
                                   {t("ledgerEntry.lastOpened", {
                                     defaultValue: "Last opened",
                                   })}
@@ -1108,7 +1109,13 @@ const LedgerEntryPage = () => {
         </div>
       </div>
 
-      {!isHomepageMobilePreview && <SiteFooter />}
+      {/* The ledger list is an app screen: no footer on phones or in the apps
+          (its links are in Settings, under About). */}
+      {!isHomepageMobilePreview && !isAppBuild() && (
+        <div className="hidden md:block">
+          <SiteFooter />
+        </div>
+      )}
 
       <ManageLedgerDialog
         isOpen={isCreateOpen}

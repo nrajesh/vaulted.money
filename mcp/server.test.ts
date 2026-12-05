@@ -48,6 +48,7 @@ describe("MCP server tools", () => {
   let files: Record<string, string>;
   let saved: Record<string, string>;
   let base: string;
+  let hidden = false;
   const post = (path: string, body: unknown) =>
     fetch(base + path, {
       method: "POST",
@@ -70,8 +71,10 @@ describe("MCP server tools", () => {
   beforeEach(async () => {
     await db.open();
     await Promise.all(db.tables.map((t) => t.clear()));
-    api = new ApiServer((request) =>
-      handleApiRequest(request as ApiRequest, { dataProvider }),
+    hidden = false;
+    api = new ApiServer(
+      (request) => handleApiRequest(request as ApiRequest, { dataProvider }),
+      () => hidden,
     );
     const port = 20000 + Math.floor(Math.random() * 20000);
     await api.start(port, TOKEN);
@@ -94,6 +97,26 @@ describe("MCP server tools", () => {
     await post("/ledgers", { name: "Home", currency: "EUR" });
   });
   afterEach(() => api.stop());
+
+  it("tells the agent to ask the person to unlock when quick hide is on", async () => {
+    hidden = true;
+    const ledgers = await mcp.handle({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "list_ledgers", arguments: {} },
+    });
+    expect(ledgers.result.isError).toBe(true);
+    expect(ledgers.result.content[0].text).toContain("423");
+    expect(ledgers.result.content[0].text).toContain("unlocks Vaulted Money");
+
+    const direct = await run("call_api", { method: "GET", path: "/ledgers" });
+    expect(direct.isError).toBe(true);
+    expect(direct.text).toContain("ask them to");
+
+    hidden = false;
+    expect((await run("list_ledgers")).isError).toBe(false);
+  });
 
   it("exposes a small tool set over the MCP protocol", async () => {
     const init = await mcp.handle({

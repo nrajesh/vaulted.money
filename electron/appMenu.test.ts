@@ -14,6 +14,7 @@ const build = (overrides: { isMac?: boolean; isDev?: boolean } = {}) =>
     isMac: overrides.isMac ?? true,
     isDev: overrides.isDev ?? false,
     openWebsite: vi.fn(),
+    quickHide: vi.fn(),
   });
 
 describe("desktop app menu", () => {
@@ -51,6 +52,7 @@ describe("desktop app menu", () => {
       isMac: true,
       isDev: false,
       openWebsite,
+      quickHide: vi.fn(),
     });
     const help = template.find((item) => item.role === "help");
     const submenu = help?.submenu as MenuItemConstructorOptions[];
@@ -60,5 +62,25 @@ describe("desktop app menu", () => {
       undefined as never,
     );
     expect(openWebsite).toHaveBeenCalledOnce();
+  });
+
+  it("has a Quick Hide item in View, with a shortcut, on every platform", () => {
+    const quickHide = vi.fn();
+    for (const isMac of [true, false]) {
+      const template = buildAppMenuTemplate({
+        appName: "Vaulted Money",
+        isMac,
+        isDev: false,
+        openWebsite: vi.fn(),
+        quickHide,
+      });
+      const view = template.find((item) => item.label === "View");
+      const item = (view?.submenu as MenuItemConstructorOptions[]).find(
+        (entry) => entry.label === "Quick Hide",
+      );
+      expect(item?.accelerator).toBe("CmdOrCtrl+Shift+L");
+      item?.click?.(undefined as never, undefined as never, undefined as never);
+    }
+    expect(quickHide).toHaveBeenCalledTimes(2);
   });
 });

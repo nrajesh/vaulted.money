@@ -22,6 +22,8 @@ You do not need a Postman account or any special permissions. The API only liste
 
 Use _Current value_ for the token so it stays on your machine and is not synced to Postman's cloud.
 
+**Quick hide:** while the app is hidden every request answers `423 locked`. Nothing in a collection can switch quick hide on (it is a button in the app), so there is no request or assertion for it here. The server-side behaviour is tested in `electron/apiServer.test.ts`. If a run suddenly fails with `423`, unlock the app and run again.
+
 ## Running the suite
 
 Open the collection → **Run** (Collection Runner), keep the order, and run.

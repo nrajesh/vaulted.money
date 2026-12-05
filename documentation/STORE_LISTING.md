@@ -195,6 +195,10 @@ Permission can be withdrawn on the provider's card, by removing the provider, or
 
 When App lock ships, add this to the App Review notes: "App lock (Settings, off by default) uses Face ID, a fingerprint or the device passcode through LocalAuthentication. Face ID is used only to unlock the app and the saved secrets on the device; nothing is sent anywhere. Turn it on in Settings → App lock." App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
 
+### Quick hide (desktop and website, not released yet)
+
+Not an iPhone or Android feature, so the App Store and Play listings do not change. For the Polar page, the Microsoft Store listing and the next GitHub release notes, add one line: "Quick hide: cover the whole app with one press (Ctrl or Cmd+Shift+L); unlock with Touch ID on a Mac, a passkey on the website, or a click. The Local API pauses while hidden." Privacy answers are unchanged (nothing leaves the device). Do not call it encryption or security: it is a privacy screen.
+
 ### What's New
 
 Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.3" in the Google Play section below.
