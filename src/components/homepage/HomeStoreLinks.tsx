@@ -99,6 +99,12 @@ const FREE_ROUTES: {
 const freeCardClass =
   "flex h-full items-center gap-4 rounded-xl border border-slate-300 bg-white/60 px-5 py-4 text-slate-800 transition-colors hover:border-slate-500 hover:bg-white dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-900";
 
+/** The one you can buy now comes first; the "Coming soon" cards follow. */
+const orderedChannels = [...storeChannels].sort(
+  (a, b) =>
+    Number(Boolean(b.active && b.url)) - Number(Boolean(a.active && a.url)),
+);
+
 export default function HomeStoreLinks() {
   const { t } = useTranslation();
   return (
@@ -107,17 +113,17 @@ export default function HomeStoreLinks() {
       className="scroll-mt-24 border-b border-slate-200 px-4 py-10 dark:border-border sm:scroll-mt-28 sm:py-12"
     >
       <div className="mx-auto max-w-7xl">
-        <h2 className="app-gradient-title text-2xl font-semibold mb-2">
+        <h2 className="mb-2 text-2xl font-bold tracking-normal text-[hsl(var(--brand-accent-text))] sm:text-3xl dark:text-[hsl(var(--brand-accent-soft))]">
           {t("home.stores.heading", { defaultValue: "Buy Vaulted Money" })}
         </h2>
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "The desktop app is on sale now; the phone apps are coming soon. Buying supports continued development.",
+              "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. It is the same app as the free versions, so buying pays one developer to keep improving it. The phone apps are coming soon.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {storeChannels.map((channel) => {
+          {orderedChannels.map((channel) => {
             const details = CHANNEL_DETAILS[channel.key];
             const Icon = details.icon;
             const isActive = Boolean(channel.active && channel.url);
@@ -126,7 +132,13 @@ export default function HomeStoreLinks() {
                 <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="break-words text-base font-semibold">
-                    {channel.label}
+                    {/* The desktop card is named for what it is, not for the
+                        payment firm that handles checkout. */}
+                    {channel.key === "polar"
+                      ? t("home.stores.desktopTitle", {
+                          defaultValue: "Desktop app",
+                        })
+                      : channel.label}
                   </span>
                   <span className="break-words text-sm">
                     {t(details.descriptionKey, {
@@ -142,6 +154,13 @@ export default function HomeStoreLinks() {
                           defaultValue: "Coming Soon",
                         })}
                   </span>
+                  {isActive && (
+                    <span className="text-xs">
+                      {t("home.stores.checkoutBy", {
+                        defaultValue: "Checkout by Polar",
+                      })}
+                    </span>
+                  )}
                 </span>
                 {isActive && (
                   <ExternalLink

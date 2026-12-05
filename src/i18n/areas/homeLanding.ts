@@ -4,16 +4,32 @@ import type { AreaTranslations } from "./types";
 export const homeLanding: AreaTranslations = {
   en: {
     home: {
+      commands: {
+        source: {
+          detail:
+            "For developers. Needs Git, Node and pnpm. Each command builds one platform from the same code.",
+          label: "Build from source",
+        },
+      },
+      install: {
+        iosDetail:
+          "iPhone and iPad are in beta on TestFlight. An App Store listing is coming soon.",
+        androidDetail:
+          "Install the APK on any Android device. A Google Play listing is coming soon.",
+      },
+      stores: {
+        checkoutBy: "Checkout by Polar",
+        desktopTitle: "Desktop app",
+      },
       actions: {
         buyDesktop: "Buy the desktop app (€9.99)",
       },
       hero: {
-        headline: "Private Vault, Open Code",
+        headline: "Secure, private money tracker",
         positioning:
           "Private, local-first money tracking. No account. Open source. Search needs no AI or cloud.",
         tryDemo: "Try it with demo data",
         videoLabel: "Vaulted Money product film",
-        videoTitle: "Private Vault, Open Code",
         videoFullscreen: "Full screen",
       },
       demos: {
@@ -44,14 +60,16 @@ export const homeLanding: AreaTranslations = {
         },
       },
       nav: {
+        buy: "Buy",
+        whatsNew: "What's new",
         search: "Search",
         differences: "How it differs",
       },
       search: {
         title: "Search in plain English",
         intro:
-          "Dates. Amounts. Typos. Pick filters one by one. See them above.",
-        languageLabel: "Search in English",
+          "It understands dates, amounts and typos. In the app, the filters it finds show above your results, and you pick suggestions one at a time.",
+        languageLabel: "Examples to type in the app's search box (English)",
         example1: "expenses over 20 last month in groceries",
         example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
@@ -106,16 +124,32 @@ export const homeLanding: AreaTranslations = {
   },
   es: {
     home: {
+      commands: {
+        source: {
+          detail:
+            "Para desarrolladores. Requiere Git, Node y pnpm. Cada comando compila una plataforma con el mismo código.",
+          label: "Compilar desde el código",
+        },
+      },
+      install: {
+        iosDetail:
+          "iPhone y iPad están en beta en TestFlight. Próximamente en la App Store.",
+        androidDetail:
+          "Instala el APK en cualquier dispositivo Android. Próximamente en Google Play.",
+      },
+      stores: {
+        checkoutBy: "Pago a través de Polar",
+        desktopTitle: "App de escritorio",
+      },
       actions: {
         buyDesktop: "Compra la app de escritorio (9,99 €)",
       },
       hero: {
-        headline: "Private Vault, Open Code",
+        headline: "Control de dinero seguro y privado",
         positioning:
           "Dinero privado y local. Sin cuenta. Código abierto. Busca sin IA ni nube.",
         tryDemo: "Pruébalo con datos de ejemplo",
         videoLabel: "Película de Vaulted Money",
-        videoTitle: "Private Vault, Open Code",
         videoFullscreen: "Pantalla completa",
       },
       demos: {
@@ -146,14 +180,17 @@ export const homeLanding: AreaTranslations = {
         },
       },
       nav: {
+        buy: "Comprar",
+        whatsNew: "Novedades",
         search: "Búsqueda",
         differences: "Qué lo hace diferente",
       },
       search: {
         title: "Busca en lenguaje natural",
         intro:
-          "Fechas. Importes. Errores. Elige filtros uno por uno. Míralos arriba.",
-        languageLabel: "Busca en inglés",
+          "Entiende fechas, importes y errores de escritura. En la app, los filtros que encuentra aparecen sobre los resultados y eliges las sugerencias una a una.",
+        languageLabel:
+          "Ejemplos para escribir en el buscador de la app (en inglés)",
         example1: "expenses over 20 last month in groceries",
         example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
@@ -210,16 +247,31 @@ export const homeLanding: AreaTranslations = {
   },
   zh: {
     home: {
+      commands: {
+        source: {
+          detail:
+            "面向开发者。需要 Git、Node 和 pnpm。每条命令用同一套代码构建一个平台。",
+          label: "从源码构建",
+        },
+      },
+      install: {
+        iosDetail:
+          "iPhone 和 iPad 版在 TestFlight 测试中。App Store 上架即将推出。",
+        androidDetail: "在任何安卓设备上安装 APK。Google Play 上架即将推出。",
+      },
+      stores: {
+        checkoutBy: "通过 Polar 结账",
+        desktopTitle: "桌面版",
+      },
       actions: {
         buyDesktop: "购买桌面版应用（€9.99）",
       },
       hero: {
-        headline: "Private Vault, Open Code",
+        headline: "安全、私密的记账工具",
         positioning:
           "私密、本地优先的记账。无需账户，开源。搜索无需 AI 或云服务。",
         tryDemo: "用示例数据试用",
         videoLabel: "Vaulted Money 产品影片",
-        videoTitle: "Private Vault, Open Code",
         videoFullscreen: "全屏",
       },
       demos: {
@@ -249,13 +301,16 @@ export const homeLanding: AreaTranslations = {
         },
       },
       nav: {
+        buy: "购买",
+        whatsNew: "新动态",
         search: "搜索",
         differences: "产品特点",
       },
       search: {
         title: "用日常语言搜索",
-        intro: "日期、金额、拼写错误。逐个选择筛选条件。上方可查看结果。",
-        languageLabel: "请用英文搜索",
+        intro:
+          "它能理解日期、金额和拼写错误。在应用中，识别出的筛选条件会显示在结果上方，建议逐条选择。",
+        languageLabel: "可在应用搜索框中输入的示例（英文）",
         example1: "expenses over 20 last month in groceries",
         example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
@@ -307,16 +362,32 @@ export const homeLanding: AreaTranslations = {
   },
   nl: {
     home: {
+      commands: {
+        source: {
+          detail:
+            "Voor ontwikkelaars. Vereist Git, Node en pnpm. Elk commando bouwt één platform uit dezelfde code.",
+          label: "Zelf bouwen",
+        },
+      },
+      install: {
+        iosDetail:
+          "iPhone en iPad zijn in bèta via TestFlight. De App Store volgt binnenkort.",
+        androidDetail:
+          "Installeer de APK op elk Android-apparaat. Google Play volgt binnenkort.",
+      },
+      stores: {
+        checkoutBy: "Afrekenen via Polar",
+        desktopTitle: "Desktop-app",
+      },
       actions: {
         buyDesktop: "Koop de desktop-app (€9,99)",
       },
       hero: {
-        headline: "Private Vault, Open Code",
+        headline: "Veilig, privé geldbeheer",
         positioning:
           "Privé en lokaal geldbeheer. Geen account. Open source. Zoeken zonder AI of cloud.",
         tryDemo: "Probeer met demodata",
         videoLabel: "Vaulted Money-film",
-        videoTitle: "Private Vault, Open Code",
         videoFullscreen: "Volledig scherm",
       },
       demos: {
@@ -347,14 +418,17 @@ export const homeLanding: AreaTranslations = {
         },
       },
       nav: {
+        buy: "Kopen",
+        whatsNew: "Wat is nieuw",
         search: "Zoeken",
         differences: "Wat maakt het anders",
       },
       search: {
         title: "Zoeken in gewone taal",
         intro:
-          "Datums. Bedragen. Typefouten. Kies filters één voor één. Bekijk ze erboven.",
-        languageLabel: "Zoek in het Engels",
+          "Het begrijpt datums, bedragen en typfouten. In de app staan de gevonden filters boven je resultaten en kies je suggesties één voor één.",
+        languageLabel:
+          "Voorbeelden om in het zoekvak van de app te typen (Engels)",
         example1: "expenses over 20 last month in groceries",
         example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
@@ -411,16 +485,32 @@ export const homeLanding: AreaTranslations = {
   },
   ta: {
     home: {
+      commands: {
+        source: {
+          detail:
+            "உருவாக்குநர்களுக்கு. Git, Node, pnpm தேவை. ஒவ்வொரு கட்டளையும் ஒரே குறியீட்டிலிருந்து ஒரு தளத்தை உருவாக்கும்.",
+          label: "மூலக் குறியீட்டிலிருந்து உருவாக்கு",
+        },
+      },
+      install: {
+        iosDetail:
+          "iPhone, iPad பதிப்புகள் TestFlight-இல் பீட்டாவில் உள்ளன. App Store பட்டியல் விரைவில்.",
+        androidDetail:
+          "எந்த Android சாதனத்திலும் APK-வை நிறுவலாம். Google Play பட்டியல் விரைவில்.",
+      },
+      stores: {
+        checkoutBy: "Polar மூலம் பணம் செலுத்தல்",
+        desktopTitle: "டெஸ்க்டாப் செயலி",
+      },
       actions: {
         buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள் (€9.99)",
       },
       hero: {
-        headline: "Private Vault, Open Code",
+        headline: "பாதுகாப்பான, தனிப்பட்ட பணக் கண்காணிப்பு",
         positioning:
           "தனிப்பட்ட, உள்ளூர் பணக் கணக்கு. கணக்கு தேவையில்லை. திறந்த மூலம். தேடலுக்கு AI அல்லது மேகம் தேவையில்லை.",
         tryDemo: "மாதிரி தரவுடன் முயற்சி செய்",
         videoLabel: "Vaulted Money திரைப்படம்",
-        videoTitle: "Private Vault, Open Code",
         videoFullscreen: "முழுத்திரை",
       },
       demos: {
@@ -450,14 +540,17 @@ export const homeLanding: AreaTranslations = {
         },
       },
       nav: {
+        buy: "வாங்க",
+        whatsNew: "புதியவை",
         search: "தேடல்",
         differences: "இதன் வேறுபாடு",
       },
       search: {
         title: "இயல்பான மொழியில் தேடுங்கள்",
         intro:
-          "தேதிகள். தொகைகள். எழுத்துப் பிழைகள். வடிகட்டிகளை ஒவ்வொன்றாகத் தேர்ந்தெடுக்கவும். மேலே பார்க்கலாம்.",
-        languageLabel: "ஆங்கிலத்தில் தேடுங்கள்",
+          "தேதிகள், தொகைகள், எழுத்துப் பிழைகளைப் புரிந்துகொள்ளும். செயலியில் கண்டறிந்த வடிப்பான்கள் முடிவுகளுக்கு மேலே தெரியும்; பரிந்துரைகளை ஒவ்வொன்றாகத் தேர்ந்தெடுக்கலாம்.",
+        languageLabel:
+          "செயலியின் தேடல் பெட்டியில் தட்டச்சு செய்யக்கூடிய எடுத்துக்காட்டுகள் (ஆங்கிலம்)",
         example1: "expenses over 20 last month in groceries",
         example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
