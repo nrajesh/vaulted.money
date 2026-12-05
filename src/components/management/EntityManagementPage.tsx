@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageActionBar } from "@/components/layout/PageActionBar";
 import { Input } from "@/components/ui/input";
@@ -330,11 +329,13 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           }
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full sm:max-w-md"
+          className="w-full"
         />
       </div>
-      <Card className="app-table-shell">
-        <CardContent className="space-y-4 pt-4 sm:pt-6">
+      {/* No outer card: the list is made of cards, and a card around them only
+          costs width and a second border. */}
+      <div className="space-y-4">
+        <div className="space-y-4">
           <div
             className={`app-table-toolbar ${
               numSelected > 0
@@ -420,9 +421,9 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
             groupBy={groupBy}
             groupLabel={groupLabel}
           />
-        </CardContent>
+        </div>
         {!disablePagination && (
-          <CardFooter className="flex items-center justify-between">
+          <div className="flex items-center justify-between">
             <div className="text-sm text-muted-foreground">
               {numSelected > 0
                 ? t("management.status.rowsSelected", {
@@ -455,9 +456,9 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
-          </CardFooter>
+          </div>
         )}
-      </Card>
+      </div>
       {AddEditDialogComponent && (
         <AddEditDialogComponent
           isOpen={isDialogOpen}
