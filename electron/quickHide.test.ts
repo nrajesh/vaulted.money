@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { QuickHideState, type TouchIdPrompt } from "./quickHide";
+import {
+  QuickHideState,
+  readStoredHidden,
+  type TouchIdPrompt,
+} from "./quickHide";
 
 const make = (
   options: {
@@ -131,5 +135,30 @@ describe("desktop quick hide state", () => {
     state.hide();
     await state.unlock("x");
     expect(seen.mock.calls).toEqual([[true], [false]]);
+  });
+});
+
+describe("readStoredHidden", () => {
+  const failing = (code: string) => () => {
+    throw Object.assign(new Error(code), { code });
+  };
+
+  it("opens normally when there is no saved file", () => {
+    expect(readStoredHidden(failing("ENOENT"))).toBe(false);
+  });
+
+  it("reads what was saved", () => {
+    expect(readStoredHidden(() => '{"hidden":true}')).toBe(true);
+    expect(readStoredHidden(() => '{"hidden":false}')).toBe(false);
+  });
+
+  it("stays hidden when the file exists but cannot be read", () => {
+    expect(readStoredHidden(failing("EACCES"))).toBe(true);
+  });
+
+  it("stays hidden when the file is damaged", () => {
+    expect(readStoredHidden(() => '{"hidden":tr')).toBe(true);
+    expect(readStoredHidden(() => "")).toBe(true);
+    expect(readStoredHidden(() => "null")).toBe(true);
   });
 });

@@ -35,6 +35,26 @@ export interface QuickHideStateDeps {
   touchId: TouchIdPrompt | null;
 }
 
+/**
+ * Reads the saved hidden state. No file means the app was never hidden, so it
+ * opens normally. A file that exists but cannot be read or understood (a
+ * half-written save, a permissions problem) fails closed: the app stays hidden,
+ * so a damaged file never reopens the screen or the Local API.
+ */
+export const readStoredHidden = (readFile: () => string): boolean => {
+  let text: string;
+  try {
+    text = readFile();
+  } catch (error) {
+    return (error as NodeJS.ErrnoException)?.code !== "ENOENT";
+  }
+  try {
+    return JSON.parse(text)?.hidden !== false;
+  } catch {
+    return true;
+  }
+};
+
 /** Electron reports a dismissed Touch ID sheet as an error with this wording. */
 const looksCancelled = (error: unknown) =>
   /cancel/i.test(error instanceof Error ? error.message : String(error));

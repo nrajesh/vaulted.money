@@ -15,7 +15,7 @@ import {
 import { pathToFileURL } from "url";
 import { externalUrlToOpen, isAppUrl } from "./navigationGuard";
 import { buildAppMenuTemplate } from "./appMenu";
-import { QuickHideState } from "./quickHide";
+import { QuickHideState, readStoredHidden } from "./quickHide";
 import { buildTrayMenuTemplate, trayIconPath, usesTray } from "./tray";
 import { APP_DISPLAY_NAME, chooseDataFolder } from "./appName";
 import * as path from "path";
@@ -355,15 +355,8 @@ app.whenReady().then(() => {
   // Loaded before the API server starts, so a restart never opens a gap.
   const quickHidePath = path.join(app.getPath("userData"), "quick-hide.json");
   quickHideState = new QuickHideState({
-    readHidden: () => {
-      try {
-        return (
-          JSON.parse(fs.readFileSync(quickHidePath, "utf-8")).hidden === true
-        );
-      } catch {
-        return false;
-      }
-    },
+    readHidden: () =>
+      readStoredHidden(() => fs.readFileSync(quickHidePath, "utf-8")),
     writeHidden: (hidden) =>
       fs.writeFileSync(quickHidePath, JSON.stringify({ hidden }), {
         encoding: "utf-8",
