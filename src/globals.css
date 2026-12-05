@@ -24,7 +24,7 @@
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 210 40% 98%;
     --destructive-text: 0 72% 40%;
 
@@ -315,7 +315,16 @@ html[data-reduce-motion="true"] *::after {
     background-color: hsl(var(--primary));
   }
 
+  /* Page titles are a solid brand colour: the pale gradient measured
+     1.7:1 to 2.7:1 on white. --brand-accent-text is 7.2:1 on white (light)
+     and 7.4:1 on the dark page. */
   .app-gradient-title {
+    @apply inline-block;
+    color: hsl(var(--brand-accent-text));
+  }
+
+  /* The logo wordmark keeps the gradient: it is a logo, not running text. */
+  .app-brand-wordmark {
     @apply inline-block bg-clip-text text-transparent;
     /* The gradient is painted inside the box only, so a tight line height
        clipped the tail of g, y and p. Extra room below, taken back with a
@@ -344,6 +353,15 @@ html[data-reduce-motion="true"] *::after {
    */
   .app-page-about {
     @apply sr-only;
+  }
+
+  /*
+   * The one muted label: a caption above a value or a column. 12px or more,
+   * sentence case, and a solid colour (6.1:1 on white, 6.0:1 on the dark page)
+   * - never all-caps, wide tracking, or an opacity fade.
+   */
+  .app-muted-label {
+    @apply text-xs font-medium text-muted-foreground;
   }
 
   .app-page-header {
