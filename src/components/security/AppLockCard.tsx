@@ -1,13 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Lock } from "lucide-react";
 import {
-  ThemedCard,
-  ThemedCardContent,
-  ThemedCardDescription,
-  ThemedCardHeader,
-  ThemedCardTitle,
-} from "@/components/ThemedCard";
-import { Label } from "@/components/ui/label";
+  SettingsGroup,
+  SettingsNote,
+  SettingsRow,
+} from "@/components/settings/SettingsList";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -73,49 +70,43 @@ export const AppLockCard = () => {
   };
 
   return (
-    <ThemedCard>
-      <ThemedCardHeader>
-        <ThemedCardTitle className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          {t("appLock.card.title", { defaultValue: "App lock" })}
-        </ThemedCardTitle>
-        <ThemedCardDescription>
-          {t("appLock.card.description", {
-            defaultValue:
-              "Ask for Face ID, a fingerprint or your phone's passcode when you open the app.",
-          })}
-        </ThemedCardDescription>
-      </ThemedCardHeader>
-      <ThemedCardContent className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="app-lock-switch" className="break-words">
-            {t("appLock.card.switchLabel", { defaultValue: "Lock the app" })}
-          </Label>
+    <SettingsGroup
+      title={t("appLock.card.title", { defaultValue: "App lock" })}
+      icon={Lock}
+      description={t("appLock.card.description", {
+        defaultValue:
+          "Ask for Face ID, a fingerprint or your phone's passcode when you open the app.",
+      })}
+    >
+      <SettingsRow
+        title={t("appLock.card.switchLabel", { defaultValue: "Lock the app" })}
+        description={
+          loaded && !hasPasscode && !enabled
+            ? t("appLock.card.noPasscode", {
+                defaultValue:
+                  "Set a passcode in your phone's settings to use App lock.",
+              })
+            : undefined
+        }
+        htmlFor="app-lock-switch"
+        control={({ descriptionId }) => (
           <Switch
             id="app-lock-switch"
             checked={enabled}
             disabled={!loaded || busy || (!hasPasscode && !enabled)}
             onCheckedChange={(checked) => void toggle(checked === true)}
-            aria-describedby={!hasPasscode ? "app-lock-hint" : undefined}
+            aria-describedby={descriptionId}
           />
-        </div>
-
-        {loaded && !hasPasscode && !enabled && (
-          <p id="app-lock-hint" className="text-sm text-muted-foreground">
-            {t("appLock.card.noPasscode", {
-              defaultValue:
-                "Set a passcode in your phone's settings to use App lock.",
-            })}
-          </p>
         )}
+      />
 
-        {enabled && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Label htmlFor="app-lock-timeout" className="break-words">
-              {t("appLock.card.timeoutLabel", {
-                defaultValue: "Lock after being away for",
-              })}
-            </Label>
+      {enabled && (
+        <SettingsRow
+          title={t("appLock.card.timeoutLabel", {
+            defaultValue: "Lock after being away for",
+          })}
+          htmlFor="app-lock-timeout"
+          control={
             <Select
               value={String(minutes)}
               onValueChange={(value) =>
@@ -136,33 +127,33 @@ export const AppLockCard = () => {
                 ))}
               </SelectContent>
             </Select>
-          </div>
-        )}
+          }
+        />
+      )}
 
-        <p className="text-sm text-muted-foreground">
-          {t("appLock.card.note", {
+      <SettingsNote>
+        {t("appLock.card.note", {
+          defaultValue:
+            "It stops someone using your unlocked phone. It does not encrypt your books.",
+        })}
+      </SettingsNote>
+
+      {droppedBecauseNoPasscode && (
+        <p role="status" className="px-4 py-4 text-sm font-medium sm:px-6">
+          {t("appLock.card.droppedNoPasscode", {
             defaultValue:
-              "It stops someone using your unlocked phone. It does not encrypt your books.",
+              "App lock was turned off because your phone no longer has a passcode.",
           })}
         </p>
-
-        {droppedBecauseNoPasscode && (
-          <p role="status" className="text-sm font-medium">
-            {t("appLock.card.droppedNoPasscode", {
-              defaultValue:
-                "App lock was turned off because your phone no longer has a passcode.",
-            })}
-          </p>
-        )}
-        {secretsLost && (
-          <p role="status" className="text-sm font-medium">
-            {t("appLock.card.secretsLost", {
-              defaultValue:
-                "Your phone cleared the saved secrets. Enter your AI keys, sync passphrase and backup passwords again.",
-            })}
-          </p>
-        )}
-      </ThemedCardContent>
-    </ThemedCard>
+      )}
+      {secretsLost && (
+        <p role="status" className="px-4 py-4 text-sm font-medium sm:px-6">
+          {t("appLock.card.secretsLost", {
+            defaultValue:
+              "Your phone cleared the saved secrets. Enter your AI keys, sync passphrase and backup passwords again.",
+          })}
+        </p>
+      )}
+    </SettingsGroup>
   );
 };

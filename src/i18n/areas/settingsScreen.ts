@@ -10,8 +10,6 @@ export const settingsScreen: AreaTranslations = {
         title: "Ledger",
         subtitle: "Manage application preferences and data",
         currencySet: "Default currency set to {{currency}}.",
-        futureMonthsLabel: "Future transaction months",
-        futureMonthsSet: "Future transaction view set to {{months}} months.",
       },
       ai: {
         title: "AI Integrations (BYOK)",
@@ -62,9 +60,6 @@ export const settingsScreen: AreaTranslations = {
         title: "Libro",
         subtitle: "Gestiona las preferencias y los datos de la aplicación",
         currencySet: "Moneda predeterminada establecida en {{currency}}.",
-        futureMonthsLabel: "Meses de transacciones futuras",
-        futureMonthsSet:
-          "La vista de transacciones futuras se estableció en {{months}} meses.",
       },
       ai: {
         title: "Integraciones de IA (BYOK)",
@@ -115,8 +110,6 @@ export const settingsScreen: AreaTranslations = {
         title: "账本",
         subtitle: "管理应用偏好设置和数据",
         currencySet: "默认货币已设为 {{currency}}。",
-        futureMonthsLabel: "未来交易月数",
-        futureMonthsSet: "未来交易视图已设为 {{months}} 个月。",
       },
       ai: {
         title: "AI 集成（自带密钥）",
@@ -165,9 +158,6 @@ export const settingsScreen: AreaTranslations = {
         title: "Grootboek",
         subtitle: "Beheer de voorkeuren en gegevens van de app",
         currencySet: "Standaardvaluta ingesteld op {{currency}}.",
-        futureMonthsLabel: "Maanden toekomstige transacties",
-        futureMonthsSet:
-          "Weergave van toekomstige transacties ingesteld op {{months}} maanden.",
       },
       ai: {
         title: "AI-integraties (BYOK)",
@@ -218,9 +208,6 @@ export const settingsScreen: AreaTranslations = {
         title: "பேரேடு",
         subtitle: "பயன்பாட்டின் விருப்பங்களையும் தரவையும் நிர்வகிக்கவும்",
         currencySet: "இயல்புநிலை நாணயம் {{currency}} ஆக அமைக்கப்பட்டது.",
-        futureMonthsLabel: "எதிர்கால பரிவர்த்தனை மாதங்கள்",
-        futureMonthsSet:
-          "எதிர்கால பரிவர்த்தனைக் காட்சி {{months}} மாதங்களாக அமைக்கப்பட்டது.",
       },
       ai: {
         title: "AI ஒருங்கிணைப்புகள் (BYOK)",

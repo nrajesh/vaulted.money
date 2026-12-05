@@ -18307,16 +18307,13 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json.base_currency).to.be.a(\"string\");",
                   "    pm.expect(json.language).to.be.a(\"string\");",
-                  "    pm.expect(json.future_months).to.be.a(\"number\").and.to.be.at.least(0);",
                   "    pm.expect(json).to.have.property(\"default_ai_provider_id\");",
                   "    pm.expect(json.ai_enabled).to.be.a(\"boolean\");",
                   "});",
                   "",
                   "pm.collectionVariables.set(\"origBase\", pm.response.json().base_currency);",
                   "",
-                  "pm.collectionVariables.set(\"origLanguage\", pm.response.json().language);",
-                  "",
-                  "pm.collectionVariables.set(\"origFutureMonths\", pm.response.json().future_months);"
+                  "pm.collectionVariables.set(\"origLanguage\", pm.response.json().language);"
                 ]
               }
             }
@@ -18333,7 +18330,7 @@
                 "settings"
               ]
             },
-            "description": "The Settings page as one resource: **Default Currency**, **language**, **Future Transactions** (months of scheduled transactions shown) and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
+            "description": "The Settings page as one resource: **Default Currency**, **language** and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
           },
           "response": [
             {
@@ -18350,7 +18347,7 @@
                     "settings"
                   ]
                 },
-                "description": "The Settings page as one resource: **Default Currency**, **language**, **Future Transactions** (months of scheduled transactions shown) and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
+                "description": "The Settings page as one resource: **Default Currency**, **language** and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
               },
               "status": "OK",
               "code": 200,
@@ -18362,12 +18359,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 2,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
         {
-          "name": "Change future months",
+          "name": "Change the language",
           "event": [
             {
               "listen": "test",
@@ -18378,7 +18375,7 @@
                   "",
                   "pm.test(\"Updated\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18403,14 +18400,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"future_months\": 6\n}",
+              "raw": "{\n  \"language\": \"es\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
+            "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
           },
           "response": [
             {
@@ -18434,14 +18431,14 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"future_months\": 6\n}",
+                  "raw": "{\n  \"language\": \"es\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
+                "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
               },
               "status": "OK",
               "code": 200,
@@ -18453,7 +18450,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18469,7 +18466,7 @@
                   "",
                   "pm.test(\"Persisted\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18514,7 +18511,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18557,7 +18554,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"future_months\": -1\n}",
+              "raw": "{\n  \"language\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -18587,7 +18584,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"future_months\": -1\n}",
+                  "raw": "{\n  \"language\": 5\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -18605,7 +18602,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"future_months: Too small: expected number to be >=0\",\n    \"details\": [\n      {\n        \"path\": \"future_months\",\n        \"message\": \"Too small: expected number to be >=0\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"language: Invalid input: expected string, received number\",\n    \"details\": [\n      {\n        \"path\": \"language\",\n        \"message\": \"Invalid input: expected string, received number\"\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -18633,7 +18630,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ future_months: 9, language: \"xx\" }), options: { raw: { language: \"json\" } } });"
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ language: \"xx\" }), options: { raw: { language: \"json\" } } });"
                 ]
               }
             }
@@ -18710,7 +18707,7 @@
           ]
         },
         {
-          "name": "Still 6 after the failed change",
+          "name": "Still Spanish after the failed change",
           "event": [
             {
               "listen": "test",
@@ -18721,7 +18718,7 @@
                   "",
                   "pm.test(\"Atomic\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18766,7 +18763,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18873,7 +18870,6 @@
                   "",
                   "pm.test(\"Back to the original values\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(Number(pm.collectionVariables.get(\"origFutureMonths\")));",
                   "    pm.expect(json.base_currency).to.equal(pm.collectionVariables.get(\"origBase\"));",
                   "    pm.expect(json.language).to.equal(pm.collectionVariables.get(\"origLanguage\"));",
                   "});"
@@ -18885,7 +18881,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ future_months: Number(pm.collectionVariables.get(\"origFutureMonths\")), base_currency: pm.collectionVariables.get(\"origBase\"), language: pm.collectionVariables.get(\"origLanguage\") }), options: { raw: { language: \"json\" } } });"
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ base_currency: pm.collectionVariables.get(\"origBase\"), language: pm.collectionVariables.get(\"origLanguage\") }), options: { raw: { language: \"json\" } } });"
                 ]
               }
             }
@@ -18959,12 +18955,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 2,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         }
       ],
-      "description": "Global preferences: currency, language, future-transactions window and default AI provider."
+      "description": "Global preferences: currency, language and default AI provider."
     },
     {
       "name": "98 Cleanup",
@@ -19368,10 +19364,6 @@
     },
     {
       "key": "origLanguage",
-      "value": ""
-    },
-    {
-      "key": "origFutureMonths",
       "value": ""
     },
     {
