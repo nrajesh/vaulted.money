@@ -215,7 +215,7 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - **The buttons still work.** The **…** menu and the Edit and Delete buttons on the cards do everything the gestures do, so you never need to swipe. Screen readers, Voice Control and keyboards use them.
 - Swiping works with a finger or a pen, not a mouse. It does not start inside a text field (so you can still select or edit text, such as an exchange rate), or right at the left edge of the screen (where iPhone's back swipe lives).
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
-- On the Budgets page, a swipe that starts on a card moves the card. To turn to the next page of budgets by swiping, swipe beside the cards or on the "Page 1 of 3" row below them, or use the arrow buttons. While you are selecting budgets, a swipe on a card turns the page too.
+- The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
 
 ## Help And Display Settings
 

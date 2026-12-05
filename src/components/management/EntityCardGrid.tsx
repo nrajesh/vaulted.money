@@ -155,12 +155,19 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     return (
       // min-w-0: a grid item otherwise grows to its widest content, and at
       // Larger text the shell then cut off the card's right side.
-      <li key={item.id} className="h-full min-w-0">
+      // In a grouped list the cards sit in CSS columns: a card never splits
+      // across two columns, and pb-3 (not a margin) is the gap between them.
+      <li
+        key={item.id}
+        className={
+          groupBy ? "min-w-0 break-inside-avoid pb-3" : "h-full min-w-0"
+        }
+      >
         <SwipeableCard
           // The card's own corners, so the sliding layer never shows square
           // corners behind the rounded card.
-          className="h-full rounded-xl"
-          contentClassName="h-full"
+          className={groupBy ? "rounded-xl" : "h-full rounded-xl"}
+          contentClassName={groupBy ? undefined : "h-full"}
           // A card that cannot be deleted has its Edit disabled as well, so
           // it offers nothing to swipe to or long press for.
           leftAction={deletable ? deleteAction : undefined}
@@ -169,7 +176,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
           disabled={!deletable || selectionActive || editing}
         >
           <div
-            className={`app-mobile-row relative flex h-full flex-wrap items-center gap-3 ${
+            className={`app-mobile-row relative flex flex-wrap items-center gap-3 ${groupBy ? "" : "h-full"} ${
               selected ? "app-row-selected" : ""
             }`}
           >
@@ -182,7 +189,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                 defaultValue: "Select card",
               })}
               disabled={!deletable}
-              className="relative z-10 shrink-0"
+              className="touch-target relative z-10 shrink-0"
             />
             {/* The name keeps at least 8rem; when the card is too narrow
                 (Larger text, 360px), the Edit and Delete buttons wrap onto
@@ -219,7 +226,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
             {isUpdating && editing ? (
               <Loader2 className="m-2 h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <div className="relative z-10 ml-auto flex shrink-0">
+              <div className="relative z-10 ml-auto flex shrink-0 gap-1">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -292,24 +299,41 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
 
   return (
     <div className="w-full space-y-4">
-      {groups.map(({ key, items }) => (
-        <section key={key}>
-          {groupBy && (
-            <h2 className="mb-2 flex items-baseline gap-2 px-1 text-sm font-semibold text-muted-foreground">
-              {groupLabel
-                ? groupLabel(key)
-                : key ||
-                  t("management.status.uncategorized", {
-                    defaultValue: "Uncategorized",
-                  })}
-              <span className="font-normal tabular-nums">{items.length}</span>
-            </h2>
-          )}
-          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-            {items.map(card)}
-          </ul>
-        </section>
-      ))}
+      {/* Grouped lists (Accounts, by type) flow in balanced columns, one group
+          under another, instead of one two-column grid per group: a group of
+          one account no longer leaves half a row empty. A group stays whole
+          (break-inside-avoid), and its heading stays with its first card. */}
+      <div
+        className={groupBy ? "gap-x-3 md:columns-2 2xl:columns-3" : undefined}
+      >
+        {groups.map(({ key, items }) => (
+          <section
+            key={key}
+            className={groupBy ? "mb-4 break-inside-avoid" : undefined}
+          >
+            {groupBy && (
+              <h2 className="mb-2 flex items-baseline gap-2 px-1 text-sm font-semibold text-muted-foreground">
+                {groupLabel
+                  ? groupLabel(key)
+                  : key ||
+                    t("management.status.uncategorized", {
+                      defaultValue: "Uncategorized",
+                    })}
+                <span className="font-normal tabular-nums">{items.length}</span>
+              </h2>
+            )}
+            <ul
+              className={
+                groupBy
+                  ? undefined
+                  : "grid gap-3 md:grid-cols-2 2xl:grid-cols-3"
+              }
+            >
+              {items.map(card)}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       <Dialog
         open={details !== null}

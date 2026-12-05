@@ -96,7 +96,9 @@ const Index = () => {
   return (
     <div className="page-container">
       <div className="flex flex-col gap-6">
-        <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
+        {/* No bottom margin: the flex column's own gap already spaces the blocks.
+            With both, there were about 50px between the title and the filters. */}
+        <div className="app-page-header mb-0 flex flex-col items-start justify-between sm:mb-0 md:flex-row md:items-center">
           <div>
             <h1 className="app-gradient-title app-page-title">
               {t("nav.items.overview", { defaultValue: "Overview" })}
@@ -135,20 +137,22 @@ const Index = () => {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid gap-4 md:grid-cols-12 h-[350px] sm:h-[500px]">
+        {/* items-start: the activity feed has five rows at most, so it is as
+            tall as its rows instead of being stretched to the chart's height. */}
+        <div className="grid items-start gap-4 md:grid-cols-12">
           {/* Chart Section - Takes up 8 columns (approx 2/3) */}
-          <div className="md:col-span-8 h-full">
+          <div className="md:col-span-8">
             <StackedCategoryChart
               transactions={totalsTransactions}
-              className="h-full shadow-sm"
+              className="shadow-sm"
             />
           </div>
 
           {/* Activity Feed - Takes up 4 columns (approx 1/3) */}
-          <div className="md:col-span-4 h-full">
+          <div className="md:col-span-4">
             <RecentActivityFeed
               transactions={filteredTransactions}
-              className="h-full shadow-sm"
+              className="h-auto shadow-sm"
             />
           </div>
         </div>
