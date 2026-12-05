@@ -31,8 +31,8 @@ export const management: AreaTranslations = {
         deleteNamed: "Delete {{name}}",
         duplicateNamed: "Duplicate {{name}}",
         detailsNamed: "Details: {{name}}",
-        reconcile: "Reconcile Balance",
-        cleanup: "Cleanup Unused",
+        reconcile: "Reconcile balance",
+        cleanup: "Cleanup unused",
         dedupe: "De-duplicate",
         importCsv: "Import CSV",
         exportCsv: "Export CSV",
@@ -54,6 +54,8 @@ export const management: AreaTranslations = {
       search: {
         accounts: "Search by name, currency, e.g. 'negative', '> 1000'...",
         default: "Search by name...",
+        categories: "Search categories",
+        payees: "Search payees",
       },
       status: {
         importing: "Importing {{name}}...",
@@ -81,11 +83,11 @@ export const management: AreaTranslations = {
           "This will permanently delete the selected item(s) and may affect related transactions. This action cannot be undone.",
       },
       columns: {
-        accountName: "Account Name",
+        accountName: "Account name",
         type: "Type",
         currency: "Currency",
-        startingBalance: "Starting Balance",
-        runningBalance: "Running Balance",
+        startingBalance: "Starting balance",
+        runningBalance: "Running balance",
         remarks: "Remarks",
         transactions: "Transactions",
         name: "Name",
@@ -95,7 +97,7 @@ export const management: AreaTranslations = {
       accountTypes: {
         checking: "Checking",
         savings: "Savings",
-        creditCard: "Credit Card",
+        creditCard: "Credit card",
         investment: "Investment",
         other: "Other",
       },
@@ -157,6 +159,8 @@ export const management: AreaTranslations = {
       search: {
         accounts: "Busca por nombre o moneda, p. ej. 'negative', '> 1000'...",
         default: "Buscar por nombre...",
+        categories: "Buscar categorías",
+        payees: "Buscar beneficiarios",
       },
       status: {
         importing: "Importando {{name}}...",
@@ -262,6 +266,8 @@ export const management: AreaTranslations = {
       search: {
         accounts: "按名称、货币搜索，例如 “negative”、“> 1000”...",
         default: "按名称搜索...",
+        categories: "搜索分类",
+        payees: "搜索收款方",
       },
       status: {
         importing: "正在导入{{name}}...",
@@ -365,6 +371,8 @@ export const management: AreaTranslations = {
       search: {
         accounts: "Zoek op naam of valuta, bijv. 'negative', '> 1000'...",
         default: "Zoek op naam...",
+        categories: "Zoek categorieën",
+        payees: "Zoek begunstigden",
       },
       status: {
         importing: "{{name}} importeren...",
@@ -470,6 +478,8 @@ export const management: AreaTranslations = {
       search: {
         accounts: "பெயர் அல்லது நாணயம் மூலம் தேடவும், எ.கா. 'negative', '> 1000'...",
         default: "பெயரால் தேடு...",
+        categories: "வகைகளைத் தேடு",
+        payees: "பெறுநர்களைத் தேடு",
       },
       status: {
         importing: "{{name}} இறக்குமதி செய்கிறது...",

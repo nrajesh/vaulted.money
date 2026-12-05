@@ -94,7 +94,7 @@ const ResetDataDialog = ({
             }}
           >
             {t("dataManagement.reset.confirmButton", {
-              defaultValue: "Reset Data",
+              defaultValue: "Reset data",
             })}
           </Button>
         </AlertDialogFooter>

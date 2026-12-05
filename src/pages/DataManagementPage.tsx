@@ -232,9 +232,12 @@ const DataManagementPage = () => {
 
       <ThemedCard className="border-blue-200 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20">
         <ThemedCardHeader>
-          <ThemedCardTitle className="flex items-center gap-2 text-blue-900 dark:text-blue-100">
+          <ThemedCardTitle
+            as="h2"
+            className="flex items-center gap-2 text-blue-900 dark:text-blue-100"
+          >
             {t("dataManagement.manual.title", {
-              defaultValue: "Manual Backup & Restore",
+              defaultValue: "Manual backup & restore",
             })}
           </ThemedCardTitle>
         </ThemedCardHeader>
@@ -268,7 +271,7 @@ const DataManagementPage = () => {
               >
                 <FileLock className="mr-2 h-4 w-4" />
                 {t("dataManagement.manual.exportEncrypted", {
-                  defaultValue: "Export Encrypted",
+                  defaultValue: "Export encrypted",
                 })}
               </Button>
             </div>
@@ -300,9 +303,9 @@ const DataManagementPage = () => {
         {/* Reset Data Card */}
         <ThemedCard className="border-red-200/50 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10">
           <ThemedCardHeader>
-            <ThemedCardTitle className="text-red-600 dark:text-red-400">
+            <ThemedCardTitle as="h2" className="text-red-600 dark:text-red-400">
               {t("dataManagement.reset.title", {
-                defaultValue: "Reset All Data",
+                defaultValue: "Reset all data",
               })}
             </ThemedCardTitle>
             <ThemedCardDescription>
@@ -319,7 +322,7 @@ const DataManagementPage = () => {
             >
               <DatabaseZap className="mr-2 h-4 w-4" />
               {t("dataManagement.reset.title", {
-                defaultValue: "Reset All Data",
+                defaultValue: "Reset all data",
               })}
             </Button>
           </ThemedCardContent>
@@ -328,9 +331,12 @@ const DataManagementPage = () => {
         {/* Generate Demo Data Card */}
         <ThemedCard className="border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/20 dark:bg-indigo-950/10">
           <ThemedCardHeader>
-            <ThemedCardTitle className="text-indigo-600 dark:text-indigo-400">
+            <ThemedCardTitle
+              as="h2"
+              className="text-indigo-600 dark:text-indigo-400"
+            >
               {t("dataManagement.demo.title", {
-                defaultValue: "Generate Demo Data",
+                defaultValue: "Generate demo data",
               })}
             </ThemedCardTitle>
             <ThemedCardDescription>
@@ -344,7 +350,7 @@ const DataManagementPage = () => {
             <Button onClick={() => setIsGenerateConfirmOpen(true)}>
               <RotateCcw className="mr-2 h-4 w-4" />
               {t("dataManagement.demo.button", {
-                defaultValue: "Generate Data",
+                defaultValue: "Generate data",
               })}
             </Button>
           </ThemedCardContent>
@@ -380,14 +386,14 @@ const DataManagementPage = () => {
         onOpenChange={setIsExportPasswordOpen}
         onConfirm={handleExportEncryptedParams}
         title={t("dataManagement.encrypt.title", {
-          defaultValue: "Encrypt Backup",
+          defaultValue: "Encrypt backup",
         })}
         description={t("dataManagement.encrypt.description", {
           defaultValue:
             "Enter a password to encrypt your backup file. You will need this password to restore your data.",
         })}
         confirmText={t("dataManagement.encrypt.confirm", {
-          defaultValue: "Encrypt & Download",
+          defaultValue: "Encrypt & download",
         })}
       />
 

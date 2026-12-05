@@ -112,7 +112,7 @@ export function TransactionDetailPane({
   );
   const payee =
     transaction.vendor ||
-    t("transactionsTable.noPayee", { defaultValue: "No Payee" });
+    t("transactionsTable.noPayee", { defaultValue: "No payee" });
 
   const facts: { label: string; value: React.ReactNode }[] = [
     {

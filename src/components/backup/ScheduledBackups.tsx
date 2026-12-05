@@ -336,7 +336,7 @@ const ScheduledBackups = () => {
     // 4. Show Toast
     const { id: toastId } = toast({
       title: t("backup.undo.title", {
-        defaultValue: "Scheduled Backup Deleted",
+        defaultValue: "Scheduled backup deleted",
       }),
       description: (
         <div className="flex items-center">
@@ -365,7 +365,7 @@ const ScheduledBackups = () => {
           <div className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4" />
             {t("backup.unsupported.title", {
-              defaultValue: "Browser Not Supported",
+              defaultValue: "Browser not supported",
             })}
           </div>
           <p className="mt-1 text-sm">
@@ -382,9 +382,9 @@ const ScheduledBackups = () => {
       {!browserUnsupported && (
         <Card>
           <CardHeader>
-            <CardTitle>
+            <CardTitle as="h2">
               {t("backup.create.title", {
-                defaultValue: "Create Scheduled Backup",
+                defaultValue: "Create scheduled backup",
               })}
             </CardTitle>
             <CardDescription>
@@ -431,7 +431,7 @@ const ScheduledBackups = () => {
               <div className="space-y-2">
                 <Label>
                   {t("backup.create.targetFolder", {
-                    defaultValue: "Target Folder",
+                    defaultValue: "Target folder",
                   })}
                 </Label>
                 <div className="flex gap-2">
@@ -451,7 +451,7 @@ const ScheduledBackups = () => {
                       : dirHandle
                         ? dirHandle.name
                         : t("backup.create.selectFolder", {
-                            defaultValue: "Select Folder",
+                            defaultValue: "Select folder",
                           })}
                   </Button>
                 </div>
@@ -461,7 +461,7 @@ const ScheduledBackups = () => {
             <div className="space-y-2">
               <Label htmlFor="password">
                 {t("backup.create.password", {
-                  defaultValue: "Backup Password",
+                  defaultValue: "Backup password",
                 })}
               </Label>
               <Input
@@ -500,7 +500,7 @@ const ScheduledBackups = () => {
             >
               <Play className="mr-2 h-4 w-4" />
               {t("backup.create.start", {
-                defaultValue: "Start Scheduled Backup",
+                defaultValue: "Start scheduled backup",
               })}
             </Button>
           </CardContent>
@@ -509,8 +509,8 @@ const ScheduledBackups = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t("backup.active.title", { defaultValue: "Active Schedules" })}
+          <CardTitle as="h2">
+            {t("backup.active.title", { defaultValue: "Active schedules" })}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -542,7 +542,7 @@ const ScheduledBackups = () => {
                     {t("backup.active.status", { defaultValue: "Status" })}
                   </TableHead>
                   <TableHead>
-                    {t("backup.active.nextRun", { defaultValue: "Next Run" })}
+                    {t("backup.active.nextRun", { defaultValue: "Next run" })}
                   </TableHead>
                   <TableHead className="text-right">
                     {t("backup.active.actions", { defaultValue: "Actions" })}

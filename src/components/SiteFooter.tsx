@@ -41,7 +41,7 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
       <div className="flex max-w-full flex-col items-center gap-1 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-4 sm:gap-y-2">
         <Link to="/privacy" className={footerLinkClassName}>
           {t("layout.footer.privacyPolicy", {
-            defaultValue: "Privacy Policy",
+            defaultValue: "Privacy policy",
           })}
         </Link>
         <span

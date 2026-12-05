@@ -122,7 +122,7 @@ export function SpendingByVendorChart({
           <div className="flex flex-col space-y-1.5">
             <ThemedCardTitle>
               {t("analytics.chart.spendingByVendor", {
-                defaultValue: "Spending by Payee",
+                defaultValue: "Spending by payee",
               })}
             </ThemedCardTitle>
           </div>
@@ -147,7 +147,7 @@ export function SpendingByVendorChart({
         <div className="flex flex-col space-y-1.5">
           <ThemedCardTitle>
             {t("analytics.chart.spendingByVendor", {
-              defaultValue: "Spending by Payee",
+              defaultValue: "Spending by payee",
             })}
           </ThemedCardTitle>
           <ThemedCardDescription>
@@ -159,7 +159,7 @@ export function SpendingByVendorChart({
       <ThemedCardContent className="pt-6 flex-1">
         <ChartFigure
           label={t("analytics.chart.spendingByVendor", {
-            defaultValue: "Spending by Payee",
+            defaultValue: "Spending by payee",
           })}
           className="w-full h-[380px]"
           table={{

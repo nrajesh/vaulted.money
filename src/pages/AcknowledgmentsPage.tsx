@@ -27,7 +27,7 @@ export default function AcknowledgmentsPage() {
       <div className="app-page-header">
         <h1 className="app-gradient-title app-page-title">
           {t("acknowledgments.title", {
-            defaultValue: "Open Source Licenses",
+            defaultValue: "Open source licenses",
           })}
         </h1>
         <p className="app-page-subtitle">

@@ -202,7 +202,7 @@ async function categorizeMissing(ctx: RouteContext) {
       throw new ApiError(
         409,
         "ai_permission_needed",
-        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize Missing (or tap Test Connection under AI & agents) and choose "Allow", then try again. You can withdraw the permission under AI & agents.`,
+        `Sending vendor names to ${consentDestination(provider)} has not been allowed on this device. In the app, run Transactions → Categorize missing (or tap Test connection under AI & agents) and choose "Allow", then try again. You can withdraw the permission under AI & agents.`,
       );
     }
     providerName = provider.name;
@@ -296,7 +296,7 @@ async function categorizeMissing(ctx: RouteContext) {
       }
     };
     // Writing AI suggestions is an AI change, so keep a safety copy first, as
-    // Categorize Missing in the app does. A failed copy never stops the write.
+    // Categorize missing in the app does. A failed copy never stops the write.
     if (use_ai && updated.length > 0) {
       await withSafetyBackup(dp, { reason: "ai_categorize" }, write);
     } else {
@@ -509,7 +509,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/detect-transfers",
     summary:
-      'Find and link transfer pairs ("Detect Transfers"), keeping their categories unless keep_categories is false. Body: {dry_run?, keep_categories?}',
+      'Find and link transfer pairs ("Detect transfers"), keeping their categories unless keep_categories is false. Body: {dry_run?, keep_categories?}',
     body: detectSchema,
     handler: detectTransfers,
   },
@@ -517,7 +517,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/cleanup-duplicates",
     summary:
-      'Delete duplicate recurring-schedule transactions ("Cleanup Duplicates"). Body: {dry_run?, confirm_delete?}',
+      'Delete duplicate recurring-schedule transactions ("Cleanup duplicates"). Body: {dry_run?, confirm_delete?}',
     body: deleteSchema,
     handler: cleanupDuplicateTransactions,
   },
@@ -525,7 +525,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/transactions/categorize-missing",
     summary:
-      'Categorize uncategorized transactions from history, optionally with AI ("Categorize Missing"). Body: {dry_run?, use_ai?}',
+      'Categorize uncategorized transactions from history, optionally with AI ("Categorize missing"). Body: {dry_run?, use_ai?}',
     body: categorizeSchema,
     handler: categorizeMissing,
   },
@@ -533,7 +533,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/accounts/reconcile",
     summary:
-      'Create balance-adjustment transactions so accounts match real balances ("Reconcile Balance"). Body: {adjustments:[{account, actual_balance}], date?, dry_run?}',
+      'Create balance-adjustment transactions so accounts match real balances ("Reconcile balance"). Body: {adjustments:[{account, actual_balance}], date?, dry_run?}',
     body: reconcileSchema,
     handler: reconcileAccounts,
   },
@@ -586,7 +586,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/vendors/cleanup",
     summary:
-      'Delete unused vendors ("Cleanup Unused"). Body: {ids?, dry_run?, confirm_delete?}',
+      'Delete unused vendors ("Cleanup unused"). Body: {ids?, dry_run?, confirm_delete?}',
     body: cleanupSchema,
     handler: (ctx) => cleanupUnused(ctx, "vendor"),
   },
@@ -604,7 +604,7 @@ export const maintenanceRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/categories/cleanup",
     summary:
-      'Delete unused categories ("Cleanup Unused"). Body: {ids?, dry_run?, confirm_delete?}',
+      'Delete unused categories ("Cleanup unused"). Body: {ids?, dry_run?, confirm_delete?}',
     body: cleanupSchema,
     handler: (ctx) => cleanupUnused(ctx, "category"),
   },

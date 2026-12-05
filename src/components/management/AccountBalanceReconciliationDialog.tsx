@@ -147,7 +147,7 @@ const AccountBalanceReconciliationDialog: React.FC<
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[800px]">
         <DialogHeader>
-          <DialogTitle>Reconcile Account Balances</DialogTitle>
+          <DialogTitle>Reconcile account balances</DialogTitle>
           <DialogDescription>
             Select accounts and enter their actual bank balances to
             automatically create adjustment transactions.
@@ -170,8 +170,8 @@ const AccountBalanceReconciliationDialog: React.FC<
                   />
                 </TableHead>
                 <TableHead>Account</TableHead>
-                <TableHead className="text-right">System Balance</TableHead>
-                <TableHead className="text-right">Actual Balance</TableHead>
+                <TableHead className="text-right">System balance</TableHead>
+                <TableHead className="text-right">Actual balance</TableHead>
                 <TableHead className="text-right">Difference</TableHead>
               </TableRow>
             </TableHeader>

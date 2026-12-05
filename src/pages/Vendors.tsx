@@ -129,6 +129,9 @@ const VendorsPage = () => {
         entityName={t("management.entities.vendor.singular", {
           defaultValue: "Payee",
         })}
+        searchPlaceholder={t("management.search.payees", {
+          defaultValue: "Search payees",
+        })}
         entityNamePlural={t("management.entities.vendor.plural", {
           defaultValue: "payees",
         })}

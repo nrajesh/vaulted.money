@@ -99,7 +99,7 @@ const SettingsPage = () => {
             <SettingsGroup>
               <SettingsRow
                 title={t("settings.cards.currency.title", {
-                  defaultValue: "Default Currency",
+                  defaultValue: "Default currency",
                 })}
                 htmlFor="settings-currency"
                 control={
@@ -130,7 +130,7 @@ const SettingsPage = () => {
               />
               <SettingsRow
                 title={t("settings.cards.ledger.title", {
-                  defaultValue: "Ledger Settings",
+                  defaultValue: "Ledger settings",
                 })}
                 control={
                   <>
@@ -139,7 +139,7 @@ const SettingsPage = () => {
                       className="h-auto min-h-11 whitespace-normal bg-primary text-primary-foreground"
                     >
                       {t("settings.cards.ledger.edit", {
-                        defaultValue: "Edit Current Ledger",
+                        defaultValue: "Edit current ledger",
                       })}
                     </Button>
                     <Button
@@ -148,7 +148,7 @@ const SettingsPage = () => {
                       className="h-auto min-h-11 whitespace-normal"
                     >
                       {t("settings.cards.ledger.create", {
-                        defaultValue: "Create New Ledger",
+                        defaultValue: "Create new ledger",
                       })}
                     </Button>
                   </>
@@ -225,7 +225,7 @@ const SettingsPage = () => {
             <SettingsGroup id="settings-sync">
               <SettingsRow
                 title={t("settings.sync.title", {
-                  defaultValue: "Cross-Device Continuity",
+                  defaultValue: "Cross-device continuity",
                 })}
                 description={t("settings.sync.description", {
                   defaultValue:
@@ -248,7 +248,7 @@ const SettingsPage = () => {
                     <div className="max-w-xl space-y-2">
                       <Label>
                         {t("settings.sync.location", {
-                          defaultValue: "Sync Location",
+                          defaultValue: "Sync location",
                         })}
                       </Label>
                       <div className="flex flex-wrap gap-2">
@@ -280,7 +280,7 @@ const SettingsPage = () => {
                                       .syncDirectoryHandle as FileSystemDirectoryHandle
                                   ).name
                               : t("settings.sync.selectFolder", {
-                                  defaultValue: "Select Folder",
+                                  defaultValue: "Select folder",
                                 })}
                           </span>
                         </Button>
@@ -302,7 +302,7 @@ const SettingsPage = () => {
                           >
                             <ShieldAlert className="mr-2 h-4 w-4" />
                             {t("settings.sync.grantAccess", {
-                              defaultValue: "Grant Access",
+                              defaultValue: "Grant access",
                             })}
                           </Button>
                         )}
@@ -320,13 +320,13 @@ const SettingsPage = () => {
             >
               <SettingsLinkRow to="/acknowledgments" icon={Scale}>
                 {t("settings.about.licenses", {
-                  defaultValue: "Open Source Licenses",
+                  defaultValue: "Open source licenses",
                 })}
               </SettingsLinkRow>
               {!Capacitor.isNativePlatform() && (
                 <SettingsLinkRow to="/donate" icon={Heart}>
                   {t("settings.about.support", {
-                    defaultValue: "Support Development",
+                    defaultValue: "Support development",
                   })}
                 </SettingsLinkRow>
               )}

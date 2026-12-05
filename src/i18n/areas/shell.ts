@@ -17,7 +17,7 @@ export const shell: AreaTranslations = {
     },
     layout: {
       toggleTheme: "Toggle theme",
-      addTransaction: "Add Transaction",
+      addTransaction: "Add transaction",
       nav: {
         primary: "Primary",
         more: "More",
@@ -30,7 +30,7 @@ export const shell: AreaTranslations = {
       addEditTransaction: {
         fields: {
           mobileAccount: "Account",
-          mobilePayeeAccount: "Payee or Account",
+          mobilePayeeAccount: "Payee or account",
           mobilePayee: "Payee",
           mobileAmount: "Amount",
           mobileReceivingAmount: "Receiving",
@@ -73,7 +73,7 @@ export const shell: AreaTranslations = {
       save: "Save",
     },
     management: {
-      manageYour: "Manage Your {{name}}",
+      manageYour: "Manage your {{name}}",
     },
   },
   es: {

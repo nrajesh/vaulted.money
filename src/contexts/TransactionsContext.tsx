@@ -901,7 +901,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     async (options?: { keepSafetyBackups?: boolean }) => {
       try {
         setOperationProgress({
-          title: "Resetting Data",
+          title: "Resetting data",
           description: "Clearing existing data...",
           stage: "Clearing existing data...",
           progress: 5,
@@ -1411,7 +1411,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         await import("@/utils/demoDataGenerator").then(async (mod) => {
           // Set progress FIRST to trigger query disabling
           setOperationProgress({
-            title: "Generating Demo Data",
+            title: "Generating demo data",
             description: "Initializing...",
             stage: "Initializing",
             progress: 0,
@@ -1428,7 +1428,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             dataProvider,
             (progress) => {
               setOperationProgress({
-                title: "Generating Demo Data",
+                title: "Generating demo data",
                 description: progress.stage,
                 stage: progress.stage,
                 progress: progress.progress,

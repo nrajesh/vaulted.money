@@ -16,8 +16,8 @@ describe("ScheduledBackups without folder access", () => {
   it("says why and hides the setup form instead of fading it", () => {
     render(<ScheduledBackups />);
 
-    expect(screen.getByText("Browser Not Supported")).toBeInTheDocument();
-    expect(screen.queryByText("Create Scheduled Backup")).toBeNull();
+    expect(screen.getByText("Browser not supported")).toBeInTheDocument();
+    expect(screen.queryByText("Create scheduled backup")).toBeNull();
     // Nothing on the page is faded: a faded block drops text below 4.5:1.
     expect(document.querySelector(".opacity-60")).toBeNull();
   });
@@ -27,7 +27,7 @@ describe("ScheduledBackups without folder access", () => {
       () => {};
     render(<ScheduledBackups />);
 
-    expect(screen.queryByText("Browser Not Supported")).toBeNull();
-    expect(screen.getByText("Create Scheduled Backup")).toBeInTheDocument();
+    expect(screen.queryByText("Browser not supported")).toBeNull();
+    expect(screen.getByText("Create scheduled backup")).toBeInTheDocument();
   });
 });

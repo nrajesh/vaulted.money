@@ -34,12 +34,12 @@ export const ConsolidatedMetricsCard = ({
     monthName.charAt(0).toLocaleUpperCase(i18n.language) + monthName.slice(1);
   return (
     <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
-      <h3 className="app-muted-label text-sm font-semibold mb-6">
+      <h2 className="app-muted-label text-sm font-semibold mb-6">
         {t("dashboard.overview.title", {
           month,
           defaultValue: "{{month}}",
         })}
-      </h3>
+      </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
         {/* Net Worth */}
@@ -49,7 +49,7 @@ export const ConsolidatedMetricsCard = ({
               <Wallet className="w-3.5 h-3.5" />
             </div>
             {netLabel ??
-              t("dashboard.overview.netWorth", { defaultValue: "Net Worth" })}
+              t("dashboard.overview.netWorth", { defaultValue: "Net worth" })}
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white">
             {netWorth}

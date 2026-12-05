@@ -83,7 +83,7 @@ export function ImportBackupDialog({
         <div className="grid gap-2">
           {canReset &&
             choice(
-              t("importOptions.reset", { defaultValue: "Reset Current Data" }),
+              t("importOptions.reset", { defaultValue: "Reset current data" }),
               reset,
               setReset,
             )}

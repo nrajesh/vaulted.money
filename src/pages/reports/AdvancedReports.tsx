@@ -24,7 +24,11 @@ const forecastTransactions = <T extends { date: string }>(
 
 const AdvancedReports = () => {
   return (
-    <ReportLayout title="Advanced Reports" description={null}>
+    <ReportLayout
+      title="Advanced Reports"
+      variant="detailed"
+      description={null}
+    >
       {({
         historicalFilteredTransactions,
         combinedFilteredTransactions,

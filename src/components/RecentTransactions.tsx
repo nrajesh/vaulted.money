@@ -178,7 +178,7 @@ export function RecentTransactions({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle>Recent Transactions</ThemedCardTitle>
+        <ThemedCardTitle>Recent transactions</ThemedCardTitle>
         <ThemedCardDescription>
           Your most recent transactions, filtered by selected accounts and
           categories.

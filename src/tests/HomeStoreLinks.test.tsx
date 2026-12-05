@@ -21,7 +21,7 @@ describe("HomeStoreLinks", () => {
 
   it("shows Coming Soon on the two phone stores only", () => {
     render(<HomeStoreLinks />);
-    expect(screen.getAllByText("Coming Soon")).toHaveLength(2);
+    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
   });
 
   it("links only the live desktop listing, with its price", () => {
@@ -43,8 +43,8 @@ describe("HomeStoreLinks", () => {
     render(<HomeStoreLinks />);
     const [first, second, third] = screen.getAllByRole("listitem").slice(0, 3);
     expect(first).toHaveTextContent("Desktop app");
-    expect(second).toHaveTextContent("Coming Soon");
-    expect(third).toHaveTextContent("Coming Soon");
+    expect(second).toHaveTextContent("Coming soon");
+    expect(third).toHaveTextContent("Coming soon");
   });
 
   it("says it is for buying and offers a free route for every platform", () => {

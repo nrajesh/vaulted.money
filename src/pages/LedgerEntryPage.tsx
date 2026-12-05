@@ -689,6 +689,14 @@ const LedgerEntryPage = () => {
           )}
         >
           <div className="space-y-2 px-2 text-center">
+            {/* The brand lockup is a picture of the name; this is the page's
+            own title for screen readers, the same one the tab shows. The
+            homepage preview already sits under the homepage's own title. */}
+            {!isHomepageMobilePreview && (
+              <h1 className="sr-only">
+                {t("a11y.pageTitle.ledgers", { defaultValue: "Ledgers" })}
+              </h1>
+            )}
             <BrandLockup
               size="hero"
               className="justify-center"
@@ -930,7 +938,7 @@ const LedgerEntryPage = () => {
                                   handleDeleteClick(ledger.id, event)
                                 }
                                 title={t("ledgerEntry.deleteLedger", {
-                                  defaultValue: "Delete Ledger",
+                                  defaultValue: "Delete ledger",
                                 })}
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -1193,7 +1201,7 @@ const LedgerEntryPage = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {t("ledgerEntry.delete.confirm", {
-                defaultValue: "Delete Permanently",
+                defaultValue: "Delete permanently",
               })}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -1214,7 +1222,7 @@ const LedgerEntryPage = () => {
             "Replaces all your data (ledgers, transactions, budgets) with demo data. This can't be undone.",
         })}
         confirmText={t("ledgerEntry.demoDialog.confirm", {
-          defaultValue: "Generate Data",
+          defaultValue: "Generate data",
         })}
       />
 

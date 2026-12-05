@@ -51,7 +51,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Add AI Provider"
+    "name": "Add AI provider"
    },
    "wait": 900
   },
@@ -80,7 +80,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Save Provider"
+    "name": "Save provider"
    },
    "wait": 1500
   },

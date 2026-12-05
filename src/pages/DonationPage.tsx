@@ -132,7 +132,10 @@ export default function DonationPage() {
       <div className="grid items-start gap-6 md:grid-cols-2">
         <ThemedCard>
           <ThemedCardHeader>
-            <ThemedCardTitle className="flex items-center gap-2 text-xl">
+            <ThemedCardTitle
+              as="h2"
+              className="flex items-center gap-2 text-xl"
+            >
               <ShieldCheck
                 className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
@@ -149,7 +152,10 @@ export default function DonationPage() {
 
         <ThemedCard>
           <ThemedCardHeader>
-            <ThemedCardTitle className="flex items-center gap-2 text-xl">
+            <ThemedCardTitle
+              as="h2"
+              className="flex items-center gap-2 text-xl"
+            >
               <Heart
                 className="h-5 w-5 shrink-0 text-pink-600 dark:text-pink-400"
                 aria-hidden="true"

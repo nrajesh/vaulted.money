@@ -24,7 +24,7 @@ const NotFound = () => {
           href="/"
           className="text-primary underline underline-offset-4 hover:text-primary/80"
         >
-          {t("notFoundPage.back", { defaultValue: "Return to Home" })}
+          {t("notFoundPage.back", { defaultValue: "Return to home" })}
         </a>
       </div>
     </div>

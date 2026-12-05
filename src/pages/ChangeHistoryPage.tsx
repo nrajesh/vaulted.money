@@ -51,13 +51,13 @@ const ChangeHistoryPage = () => {
   const actionName = (run: ChangeRun) =>
     ({
       categorize: t("transactions.header.categorizeMissing", {
-        defaultValue: "Categorize Missing",
+        defaultValue: "Categorize missing",
       }),
       link_transfers: t("transactions.header.detectTransfers", {
-        defaultValue: "Detect Transfers",
+        defaultValue: "Detect transfers",
       }),
       cleanup_duplicates: t("transactions.header.cleanupDuplicates", {
-        defaultValue: "Cleanup Duplicates",
+        defaultValue: "Cleanup duplicates",
       }),
       csv_import: t("transactions.header.importCsv", {
         defaultValue: "Import CSV",
@@ -249,7 +249,7 @@ const ChangeHistoryPage = () => {
         <p className="text-muted-foreground">
           {t("changeHistory.empty", {
             defaultValue:
-              "No changes yet. Categorize Missing, transfer linking, duplicate cleanup and CSV imports show up here.",
+              "No changes yet. Categorize missing, transfer linking, duplicate cleanup and CSV imports show up here.",
           })}
         </p>
       ) : (

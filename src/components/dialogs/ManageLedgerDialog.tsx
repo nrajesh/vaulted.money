@@ -188,7 +188,7 @@ export function ManageLedgerDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ledger Name</FormLabel>
+                    <FormLabel>Ledger name</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g. Home Budget" {...field} />
                     </FormControl>
@@ -206,7 +206,7 @@ export function ManageLedgerDialog({
                   name="short_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Short Name</FormLabel>
+                      <FormLabel>Short name</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g. Home" {...field} />
                       </FormControl>
@@ -220,7 +220,7 @@ export function ManageLedgerDialog({
                     name="currency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Default Currency</FormLabel>
+                        <FormLabel>Default currency</FormLabel>
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
@@ -256,7 +256,7 @@ export function ManageLedgerDialog({
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select Icon" />
+                          <SelectValue placeholder="Select icon" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>

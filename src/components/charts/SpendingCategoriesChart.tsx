@@ -199,7 +199,7 @@ export function SpendingCategoriesChart({
           <div className="flex flex-col space-y-1.5">
             <ThemedCardTitle>
               {t("analytics.chart.spendingByCategory", {
-                defaultValue: "Spending by Category",
+                defaultValue: "Spending by category",
               })}
             </ThemedCardTitle>
           </div>
@@ -228,7 +228,7 @@ export function SpendingCategoriesChart({
               </Button>
             ) : (
               t("analytics.chart.spendingByCategory", {
-                defaultValue: "Spending by Category",
+                defaultValue: "Spending by category",
               })
             )}
           </ThemedCardTitle>
@@ -244,7 +244,7 @@ export function SpendingCategoriesChart({
       <ThemedCardContent className="pt-6 flex-1">
         <ChartFigure
           label={t("analytics.chart.spendingByCategory", {
-            defaultValue: "Spending by Category",
+            defaultValue: "Spending by category",
           })}
           className="w-full h-[250px]"
           table={{

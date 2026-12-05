@@ -271,7 +271,7 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   return (
     <ThemedCard className="col-span-1 md:col-span-2">
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
+        <ThemedCardTitle as="h2" className="app-gradient-title">
           {t("sankey.title", { defaultValue: "Money flow" })}
         </ThemedCardTitle>
         <ThemedCardDescription>

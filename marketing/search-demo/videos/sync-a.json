@@ -85,7 +85,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Select Folder"
+    "name": "Select folder"
    }
   },
   {
@@ -121,7 +121,7 @@
   {
    "do": "click",
    "target": {
-    "css": "button.bg-primary:has-text('Add Transaction'), button:has-text('Add Transaction')"
+    "css": "button.bg-primary:has-text('Add transaction'), button:has-text('Add transaction')"
    }
   },
   {

@@ -46,7 +46,7 @@ export const connectAgent: AreaTranslations = {
         appRoute4: "Open Discover, find Vaulted Money and click the + button.",
         appTitle: "The Claude app",
         askTitle: "Ask your first question",
-        backToSettings: "Back to Settings",
+        backToSettings: "Back to settings",
         byokLink: "See AI Integrations in Settings.",
         byokNote: "Looking for AI categorisation with your own API key?",
         chooseTitle: "How do you want to chat?",

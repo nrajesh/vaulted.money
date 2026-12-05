@@ -14,6 +14,8 @@ Every standard module should follow this order:
 4. Content surface or table/list shell with `app-table-shell`.
 5. Pagination, totals, or secondary table metadata at the bottom of the same surface.
 
+The page title is the page's one `h1`, and it is the menu's own wording (`navConfig.ts`): the Reports pages read "Reports: Simple" and "Reports: Detailed", the same text the browser tab shows. A page whose title is a picture (the ledger chooser) carries a screen-reader-only `h1`.
+
 ### Show, don't explain
 
 A screen is a title and its content. Sentences that explain a screen belong in the help drawer, not on the screen:
@@ -40,7 +42,7 @@ Use this order for module actions:
 1. Maintenance actions, such as reconcile, detect transfers, clean up, de-duplicate, or auto-categorize.
 2. Import.
 3. Export.
-4. Primary create action, such as Add Transaction or Add Account.
+4. Primary create action, such as Add transaction or Add account.
 5. Refresh as an icon-only utility at the end when present.
 
 Desktop actions may use icon plus label. Mobile secondary actions should be icon-first or icon-only with `title`, `aria-label`, and screen-reader text. The primary create action should keep its label because it is the main task entry point.
@@ -119,7 +121,16 @@ Desktop tables can use table rows. Mobile tables should render cards, but select
 
 Section cards should use a visible header divider through `app-section-header`. Section titles should use `app-section-title`, which is intentionally smaller than `app-page-title`.
 
+Headings never skip a level. A card straight under the page's `h1` passes `as="h2"` to `CardTitle` (or `ThemedCardTitle`); the default `h3` is for a card inside a section that already has its own `h2`.
+
 Use card titles for section names, not page-scale headings. Reserve the page-title style (`app-gradient-title`, now a solid brand colour) for page headers and major report headers only.
+
+## Wording
+
+- **Sentence case** for headings, buttons, menu items, tabs, dialog titles and field labels: only the first word and proper names (Claude, GitHub) or acronyms (AI, CSV, API) take a capital. "Create budget", not "Create Budget".
+- An action keeps one name through the whole flow: the button that opens a dialog, the dialog's title and its submit button say the same thing.
+- A search box says what it searches ("Search categories"), never text copied from another page.
+- Dialog, alert and sheet headings are left-aligned at every width.
 
 ## Borders And Surfaces
 

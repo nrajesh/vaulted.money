@@ -3,7 +3,7 @@
  *
  * Every run shows the same numbers: the browser's clock is fixed to
  * FIXED_NOW and Math.random is replaced with a seeded generator before the
- * app loads, so "Generate Data" builds identical demo ledgers each time.
+ * app loads, so "Generate data" builds identical demo ledgers each time.
  * Each screen's visible text is checked with findAntiGoals before it is
  * saved; a problem stops the run with the shot id and what was found.
  */
@@ -127,7 +127,7 @@ async function runAction(page, action) {
 async function openDemoLedger(page, baseUrl) {
   await page.goto(`${baseUrl}/ledgers?demo=1`);
   await page
-    .getByRole("button", { name: "Generate Data" })
+    .getByRole("button", { name: "Generate data" })
     .click({ timeout: 30_000 });
   try {
     await page.getByText("Home Budget").first().waitFor({ timeout: 60_000 });

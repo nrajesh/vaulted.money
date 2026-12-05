@@ -26,7 +26,7 @@ export const consistency: AreaTranslations = {
       transferIn: "Transfer in",
     },
     acknowledgments: {
-      title: "Open Source Licenses",
+      title: "Open source licenses",
       intro:
         "Vaulted Money is built on the work of many open-source projects. The libraries below are bundled in this app under their respective licenses.",
       show: "Show license text",
@@ -34,7 +34,7 @@ export const consistency: AreaTranslations = {
     },
     notFoundPage: {
       heading: "Page not found",
-      back: "Return to Home",
+      back: "Return to home",
     },
   },
   es: {

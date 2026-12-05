@@ -391,7 +391,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.filterType", {
-            defaultValue: "Filter Type",
+            defaultValue: "Filter type",
           })}
         >
           <CommandItem
@@ -498,7 +498,7 @@ export function ConversationalSearchInput({
         <CommandGroup
           forceMount
           heading={t("filters.conversational.searchTextHeading", {
-            defaultValue: "Search Text",
+            defaultValue: "Search text",
           })}
         >
           <CommandItem
@@ -522,7 +522,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allCategories", {
-            defaultValue: "All Categories",
+            defaultValue: "All categories",
           })}
         >
           <CommandItem
@@ -548,7 +548,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allAccounts", {
-            defaultValue: "All Accounts",
+            defaultValue: "All accounts",
           })}
         >
           <CommandItem
@@ -574,7 +574,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allVendors", {
-            defaultValue: "All Payees",
+            defaultValue: "All payees",
           })}
         >
           <CommandItem
@@ -657,7 +657,7 @@ export function ConversationalSearchInput({
                   <span className="text-muted-foreground">
                     {t("filters.conversational.searchText", {
                       input,
-                      defaultValue: `Search Text "${input}"`,
+                      defaultValue: `Search text "${input}"`,
                     })}
                   </span>
                   <Button

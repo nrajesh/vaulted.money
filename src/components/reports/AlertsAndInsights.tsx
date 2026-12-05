@@ -214,7 +214,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
     vendors,
   ]); // Added vendors
 
-  // 3. Calculate Key Insights from historical data
+  // 3. Calculate Key insights from historical data
   const keyInsights = React.useMemo(() => {
     const expenseCategoryCounts: Record<string, number> = {};
     const expenseVendorCounts: Record<string, number> = {};
@@ -248,8 +248,8 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Alerts and Insights
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Alerts and insights
         </ThemedCardTitle>
         <ThemedCardDescription>
           Automated analysis of your financial data based on the selected
@@ -260,7 +260,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
         <div className="space-y-4">
           <h3 className="app-section-title flex items-center">
             <AlertTriangle className="h-5 w-5 mr-2 text-destructive-text" />
-            Financial Alerts
+            Financial alerts
           </h3>
           {lowBalanceAlerts.length === 0 && budgetOverrunAlerts.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -271,7 +271,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
               {lowBalanceAlerts.length > 0 && (
                 <div>
                   <h4 className="font-semibold text-sm mb-2">
-                    Low Balance Warnings:
+                    Low balance warnings:
                   </h4>
                   <ul className="space-y-2 list-disc pl-5 text-sm">
                     {lowBalanceAlerts.map((alert, index: number) => (
@@ -315,7 +315,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
               {budgetOverrunAlerts.length > 0 && (
                 <div className="mt-4">
                   <h4 className="font-semibold text-sm mb-2">
-                    Budget Overrun Warnings:
+                    Budget overrun warnings:
                   </h4>
                   <ul className="space-y-2 list-disc pl-5 text-sm">
                     {budgetOverrunAlerts.map((alert, index) => (
@@ -353,12 +353,12 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
         </div>
 
         <div className="space-y-4">
-          <h3 className="app-section-title">Key Insights</h3>
+          <h3 className="app-section-title">Key insights</h3>
           <div className="space-y-3 text-sm">
             <div className="flex items-start">
               <BarChart2 className="h-5 w-5 mr-3 mt-1 text-primary flex-shrink-0" />
               <div>
-                <p className="font-semibold">Top Spending Categories</p>
+                <p className="font-semibold">Top spending categories</p>
                 {keyInsights.topCategories.length > 0 ? (
                   <p className="text-muted-foreground">
                     {keyInsights.topCategories.map(([name], index) => (
@@ -383,7 +383,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
             <div className="flex items-start">
               <ShoppingCart className="h-5 w-5 mr-3 mt-1 text-primary flex-shrink-0" />
               <div>
-                <p className="font-semibold">Most Frequented Vendors</p>
+                <p className="font-semibold">Most frequented vendors</p>
                 {keyInsights.topVendors.length > 0 ? (
                   <p className="text-muted-foreground">
                     {keyInsights.topVendors.map(([name], index) => (
@@ -406,7 +406,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
             <div className="flex items-start">
               <Banknote className="h-5 w-5 mr-3 mt-1 text-primary flex-shrink-0" />
               <div>
-                <p className="font-semibold">Most Active Accounts</p>
+                <p className="font-semibold">Most active accounts</p>
                 {keyInsights.topAccounts.length > 0 ? (
                   <p className="text-muted-foreground">
                     {keyInsights.topAccounts.map(([name], index) => (

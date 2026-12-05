@@ -115,8 +115,8 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Net Worth Statement
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Net worth statement
         </ThemedCardTitle>
         <ThemedCardDescription>
           A summary of your assets and liabilities.
@@ -127,7 +127,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           <ThemedCard>
             <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <ThemedCardTitle className="text-sm font-medium">
-                Total Assets
+                Total assets
               </ThemedCardTitle>
               <TrendingUp className="h-4 w-4 text-green-700 dark:text-green-400" />
             </ThemedCardHeader>
@@ -140,7 +140,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           <ThemedCard>
             <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <ThemedCardTitle className="text-sm font-medium">
-                Total Liabilities
+                Total liabilities
               </ThemedCardTitle>
               <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
             </ThemedCardHeader>
@@ -153,10 +153,10 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           <ThemedCard>
             <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <ThemedCardTitle className="text-sm font-medium">
-                Net Worth{" "}
+                Net worth{" "}
                 {isProjected && (
                   <span className="text-muted-foreground text-xs font-normal">
-                    (Projected)
+                    (projected)
                   </span>
                 )}
               </ThemedCardTitle>

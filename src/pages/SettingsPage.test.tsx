@@ -57,7 +57,7 @@ describe("SettingsPage", () => {
     renderPage();
     expect(screen.getByText("Privacy-first")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Privacy Policy" }),
+      screen.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privacy");
     expect(
       screen.getAllByRole("link", { name: "Imaginest" })[0],
@@ -70,13 +70,13 @@ describe("SettingsPage", () => {
     expect(
       screen.getByRole("link", { name: "Choose a ledger" }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(screen.queryByText("Default Currency")).toBeNull();
+    expect(screen.queryByText("Default currency")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Every ledger on this device" }),
     ).toBeInTheDocument();
     // "Future Transactions" did nothing and was removed.
     expect(screen.queryByText("Future Transactions")).toBeNull();
-    expect(screen.getByText("Cross-Device Continuity")).toBeInTheDocument();
+    expect(screen.getByText("Cross-device continuity")).toBeInTheDocument();
   });
 
   it("shows the open ledger's own settings first", () => {
@@ -85,7 +85,7 @@ describe("SettingsPage", () => {
     expect(
       screen.getByRole("heading", { name: "This ledger: Home" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Default Currency")).toBeInTheDocument();
+    expect(screen.getByText("Default currency")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Choose a ledger" })).toBeNull();
   });
 });

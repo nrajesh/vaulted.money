@@ -114,7 +114,7 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
     const name = acc
       ? acc.name
       : slug === "__no_match__"
-        ? t("filters.active.noMatch", { defaultValue: "No Match" })
+        ? t("filters.active.noMatch", { defaultValue: "No match" })
         : slug;
     chips.push(
       renderChip(

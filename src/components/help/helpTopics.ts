@@ -109,7 +109,7 @@ export const HELP_CARDS = {
   reconcile: {
     guide: null,
     title: "Match your bank's balance",
-    body: "If a balance is off, Actions, then Reconcile Balance, adds one adjustment to fix it.",
+    body: "If a balance is off, Actions, then Reconcile balance, adds one adjustment to fix it.",
   },
   setBudget: {
     guide: "budgets",
@@ -119,7 +119,7 @@ export const HELP_CARDS = {
   smartBudget: {
     guide: "budgets",
     title: "Let the app suggest budgets",
-    body: "Smart Create looks at your past spending and suggests realistic limits.",
+    body: "Smart create looks at your past spending and suggests realistic limits.",
   },
   calendar: {
     guide: "budgets",

@@ -49,7 +49,7 @@ const AccountsPage = () => {
   const columns: ColumnDefinition<Payee>[] = [
     {
       header: t("management.columns.accountName", {
-        defaultValue: "Account Name",
+        defaultValue: "Account name",
       }),
       accessor: "name",
       cellRenderer: (item) => (
@@ -72,14 +72,14 @@ const AccountsPage = () => {
     },
     {
       header: t("management.columns.startingBalance", {
-        defaultValue: "Starting Balance",
+        defaultValue: "Starting balance",
       }),
       accessor: (item) =>
         formatCurrency(item.starting_balance || 0, item.currency || undefined),
     },
     {
       header: t("management.columns.runningBalance", {
-        defaultValue: "Running Balance",
+        defaultValue: "Running balance",
       }),
       accessor: (item) =>
         formatCurrency(item.running_balance || 0, item.currency || undefined),
@@ -137,6 +137,10 @@ const AccountsPage = () => {
         {...managementProps}
         selectedEntity={managementProps.selectedPayee}
         customFilter={(data, term) => filterAccounts(data, term) as Payee[]}
+        searchPlaceholder={t("management.search.accounts", {
+          defaultValue:
+            "Search by name, currency, e.g. 'negative', '> 1000'...",
+        })}
         DeduplicationDialogComponent={AccountDeduplicationDialog}
         BalanceReconciliationDialogComponent={
           AccountBalanceReconciliationDialog

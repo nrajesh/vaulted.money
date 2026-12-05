@@ -10,11 +10,11 @@ export const FEATURE_HINTS = {
   },
   reconcile: {
     title: "Balance not matching your bank?",
-    body: "Open Actions, then Reconcile Balance, and enter what your bank shows. The app adds one adjustment so the two agree.",
+    body: "Open Actions, then Reconcile balance, and enter what your bank shows. The app adds one adjustment so the two agree.",
   },
   transfers: {
     title: "Money moved between your accounts",
-    body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect Transfers, pairs them so your totals stay right.",
+    body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect transfers, pairs them so your totals stay right.",
   },
   scheduled: {
     title: "How upcoming bills work",

@@ -7,11 +7,11 @@ export const aiProviderScreens: AreaTranslations = {
   en: {
     aiProviders: {
       page: {
-        title: "AI Providers",
+        title: "AI providers",
         subtitle:
           "Bring Your Own Key (BYOK) for AI analysis. Manage your endpoints and configurations here.",
         settingsLink: "Go to Settings to manage API keys →",
-        singular: "AI Provider",
+        singular: "AI provider",
         plural: "AI providers",
       },
       columns: {
@@ -25,37 +25,37 @@ export const aiProviderScreens: AreaTranslations = {
         serverModel: "Server default",
       },
       dialog: {
-        titleEdit: "Edit AI Provider",
-        titleAdd: "Add AI Provider",
+        titleEdit: "Edit AI provider",
+        titleAdd: "Add AI provider",
         descriptionEdit: "Update the configuration for this AI model provider.",
         descriptionAdd: "Add a new AI endpoint for auto-categorization.",
-        name: "Provider Name",
+        name: "Provider name",
         namePlaceholder: "e.g., Local Llama, Mistral Beta",
-        apiType: "API Type",
-        customOption: "Custom (OpenAI Compatible)",
-        docs: "View Documentation & Models →",
-        model: "Model ID (Optional)",
+        apiType: "API type",
+        customOption: "Custom (OpenAI compatible)",
+        docs: "View documentation & models →",
+        model: "Model ID (optional)",
         modelPlaceholder: "e.g., gpt-4o, llama3",
         loadModels: "Load models",
         loadingModels: "Loading…",
         modelsLoaded: "{{count}} models found",
         modelsFailed: "Could not load models: {{message}}",
-        baseUrl: "Base URL (Endpoint)",
+        baseUrl: "Base URL (endpoint)",
         baseUrlHint:
           "Ensure this URL is allowed in the CSP or proxy if required.",
         description: "Description (Optional)",
         descriptionPlaceholder: "Notes about this endpoint...",
         setDefault: "Set as default provider",
-        testConnection: "Test Connection",
-        save: "Save Provider",
+        testConnection: "Test connection",
+        save: "Save provider",
         needKey:
           "Please save the provider and set an API key in Settings first to test.",
         testOk: "Connection test successful!",
         corsBlocked:
           "Connection failed: Likely a CORS block. Some providers restricted direct browser access. Consider a proxy or another provider.",
         testFailed: "Connection failed: {{message}}",
-        updated: "AI Provider updated successfully!",
-        added: "AI Provider added successfully!",
+        updated: "AI provider updated successfully!",
+        added: "AI provider added successfully!",
         error: "Error: {{message}}",
         errors: {
           name: "Name is required",

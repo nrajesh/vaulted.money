@@ -187,7 +187,7 @@ const CategoryPieChart = () => {
               </Button>
             ) : (
               t("analytics.chart.spendingByCategory", {
-                defaultValue: "Spending by Category",
+                defaultValue: "Spending by category",
               })
             )}
           </span>
@@ -203,7 +203,7 @@ const CategoryPieChart = () => {
       <CardContent className="pt-6">
         <ChartFigure
           label={t("analytics.chart.spendingByCategory", {
-            defaultValue: "Spending by Category",
+            defaultValue: "Spending by category",
           })}
           className="w-full"
           style={{ height: "500px" }}

@@ -33,7 +33,7 @@ export const ScheduledSearchFilterBar: React.FC<Props> = ({
           <div className="flex items-center gap-1 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2.5 py-1 rounded-full text-xs font-medium animate-in fade-in zoom-in-95">
             <span>
               {t("filters.scheduled.filteredByReference", {
-                defaultValue: "Filtered by Reference",
+                defaultValue: "Filtered by reference",
               })}
             </span>
             <button

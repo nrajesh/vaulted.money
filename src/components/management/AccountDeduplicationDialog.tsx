@@ -93,7 +93,7 @@ const AccountDeduplicationDialog: React.FC<
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Deduplicate Accounts</DialogTitle>
+          <DialogTitle>Deduplicate accounts</DialogTitle>
           <DialogDescription>
             Select the primary account you want to keep, then select the
             duplicate accounts to merge into it. All transactions from
@@ -170,7 +170,7 @@ const AccountDeduplicationDialog: React.FC<
             }
           >
             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Merge Accounts
+            Merge accounts
           </Button>
         </DialogFooter>
       </DialogContent>

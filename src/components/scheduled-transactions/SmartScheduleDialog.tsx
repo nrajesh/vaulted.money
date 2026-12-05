@@ -313,7 +313,7 @@ export function SmartScheduleDialog({
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             {t("scheduled.smart.title", {
-              defaultValue: "Smart Schedule Creation",
+              defaultValue: "Smart schedule creation",
             })}
           </DialogTitle>
           <DialogDescription>
@@ -358,7 +358,7 @@ export function SmartScheduleDialog({
                 </div>
                 <div className="col-span-4">
                   {t("scheduled.smart.payee", {
-                    defaultValue: "Payee / Account",
+                    defaultValue: "Payee / account",
                   })}
                 </div>
                 <div className="col-span-3">
@@ -507,7 +507,7 @@ export function SmartScheduleDialog({
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("scheduled.smart.create", {
               count: suggestions.filter((s) => s.isSelected).length,
-              defaultValue: "Create {{count}} Schedules",
+              defaultValue: "Create {{count}} schedules",
             })}
           </Button>
         </DialogFooter>

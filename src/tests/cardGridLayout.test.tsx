@@ -99,7 +99,7 @@ describe("Support the project stores", () => {
 describe("Overview period heading", () => {
   it("shows only the month, not a second 'Overview'", () => {
     render(<ConsolidatedMetricsCard netWorth="€1" income="€2" expenses="€3" />);
-    const heading = screen.getByRole("heading", { level: 3 });
+    const heading = screen.getByRole("heading", { level: 2 });
     expect(heading.textContent).not.toMatch(/overview/i);
     // Starts with a capital, whatever the language writes months in.
     expect(heading.textContent!.charAt(0)).toBe(
