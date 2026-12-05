@@ -68,6 +68,7 @@ import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
+import { isAppBuild } from "@/utils/appBuild";
 import BrandLockup from "@/components/BrandLockup";
 import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
@@ -1108,7 +1109,13 @@ const LedgerEntryPage = () => {
         </div>
       </div>
 
-      {!isHomepageMobilePreview && <SiteFooter />}
+      {/* The ledger list is an app screen: no footer on phones or in the apps
+          (its links are in Settings, under About). */}
+      {!isHomepageMobilePreview && !isAppBuild() && (
+        <div className="hidden md:block">
+          <SiteFooter />
+        </div>
+      )}
 
       <ManageLedgerDialog
         isOpen={isCreateOpen}

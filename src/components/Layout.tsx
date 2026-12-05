@@ -239,7 +239,7 @@ const SidebarLedgerFooter = ({
           <Button
             asChild
             variant="outline"
-            className="h-11 rounded-xl border-sidebar-border/70 bg-transparent text-sm"
+            className="h-auto min-h-11 whitespace-normal rounded-xl border-sidebar-border/70 bg-transparent py-2 text-sm"
           >
             <Link to="/settings" onClick={() => setOpenMobile(false)}>
               <Settings className="h-4 w-4" />
@@ -248,7 +248,7 @@ const SidebarLedgerFooter = ({
           </Button>
           <Button
             variant="outline"
-            className="h-11 rounded-xl border-sidebar-border/70 bg-transparent text-sm"
+            className="h-auto min-h-11 whitespace-normal rounded-xl border-sidebar-border/70 bg-transparent py-2 text-sm"
             onClick={handleLogout}
           >
             <Repeat className="h-4 w-4" />

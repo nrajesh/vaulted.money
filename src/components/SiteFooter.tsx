@@ -135,7 +135,7 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
 
 const SiteFooter = ({ extraLinks = [] }: SiteFooterProps) => (
   <footer
-    className="shrink-0 border-t border-border/60 bg-background px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 md:pb-3"
+    className="shrink-0 border-t border-border/60 bg-background px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6"
     role="contentinfo"
   >
     <SiteFooterContent extraLinks={extraLinks} />

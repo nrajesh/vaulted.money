@@ -24,8 +24,10 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 // The cookie does not survive in the apps (no web origin), so the choice is
 // also kept in localStorage, which every build has.
 const SIDEBAR_STORAGE_KEY = "sidebar:state";
+const SIDEBAR_OPEN_MIN_WIDTH = 1024;
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "21rem";
+// Never wider than the phone: at Larger text 21rem is 420px, past a 360px screen.
+const SIDEBAR_WIDTH_MOBILE = "min(21rem, calc(100vw - 2rem))";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
@@ -74,7 +76,7 @@ const SidebarProvider = React.forwardRef<
 >(
   (
     {
-      defaultOpen = true,
+      defaultOpen,
       open: openProp,
       onOpenChange: setOpenProp,
       className,
@@ -90,9 +92,15 @@ const SidebarProvider = React.forwardRef<
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    // Opens with labels by default, then remembers the last choice.
+    // Opens with labels by default, then remembers the last choice. On a
+    // tablet in portrait (under 1024px) the labelled sidebar would leave the
+    // page about 500px, which cuts buttons off, so it starts as the icon rail
+    // there until the person opens it.
     const [_open, _setOpen] = React.useState(
-      () => readStoredSidebarOpen() ?? defaultOpen,
+      () =>
+        readStoredSidebarOpen() ??
+        defaultOpen ??
+        window.innerWidth >= SIDEBAR_OPEN_MIN_WIDTH,
     );
     const open = openProp ?? _open;
     const setOpen = React.useCallback(
