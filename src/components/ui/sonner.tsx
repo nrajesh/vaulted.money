@@ -11,7 +11,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       position="bottom-center"
-      offset={80}
+      // Above the phone tab bar and the home indicator. Sonner switches to
+      // `mobileOffset` on narrow screens, so both need it.
+      offset="calc(5rem + env(safe-area-inset-bottom))"
+      mobileOffset="calc(5rem + env(safe-area-inset-bottom))"
       toastOptions={{
         classNames: {
           toast:

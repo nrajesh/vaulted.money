@@ -46,7 +46,7 @@ export const QuickHideCard = () => {
           })
         : t("quickHide.card.methodClick", {
             defaultValue:
-              "Unlocking is one click, so anyone at this computer can unlock it.",
+              "Anyone at this computer can unlock it with one click.",
           });
 
   return (
@@ -62,7 +62,7 @@ export const QuickHideCard = () => {
         <ThemedCardDescription>
           {t("quickHide.card.description", {
             defaultValue:
-              "Cover the whole app with one press, for when someone walks past or you step away.",
+              "Covers the app at once, for when someone walks past.",
           })}
         </ThemedCardDescription>
       </ThemedCardHeader>
@@ -202,7 +202,7 @@ export const QuickHideCard = () => {
           <p className="text-sm text-muted-foreground">
             {t("quickHide.card.note", {
               defaultValue:
-                "It hides the screen from anyone looking at it. It does not encrypt your books.",
+                "Hides the screen only. Your data is not encrypted.",
             })}
           </p>
         </div>
