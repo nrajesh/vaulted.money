@@ -158,13 +158,13 @@ const MobilePickerView = ({
       </div>
 
       <div className="border-b bg-muted/40 p-3">
-        <div className="flex h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
+        <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={searchPlaceholder}
-            className="h-10 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="h-11 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
             autoFocus
           />
         </div>
@@ -735,7 +735,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             />
           ) : (
             <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
-              <DialogHeader className="pr-8 text-left">
+              <DialogHeader className="text-left">
                 <DialogTitle>
                   {isEditMode
                     ? t("dialogs.addEditTransaction.title.edit", {

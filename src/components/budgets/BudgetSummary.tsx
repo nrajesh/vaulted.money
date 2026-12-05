@@ -142,7 +142,7 @@ function SummaryTile({
       </CardHeader>
       <CardContent className="shrink-0 p-0 md:p-6 md:pt-0">
         <div
-          className={`whitespace-nowrap text-right text-lg font-bold tabular-nums md:text-left md:text-2xl ${amountClassName}`}
+          className={`whitespace-nowrap text-right text-lg font-bold tabular-nums md:text-left md:text-xl lg:text-2xl ${amountClassName}`}
         >
           {amount}
         </div>
