@@ -104,7 +104,7 @@ const TransactionRow = React.memo(
     onToggleSelect: (id: string) => void;
     onRowDoubleClick?: (
       transaction: Transaction,
-      event: React.MouseEvent,
+      event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
     onAddTransaction: (
@@ -169,10 +169,31 @@ const TransactionRow = React.memo(
         <ContextMenuTrigger asChild>
           <TableRow
             data-state={isSelected ? "selected" : undefined}
-            className={`group ${isSelected ? "bg-muted" : ""} cursor-pointer hover:bg-muted/50 ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
-            onDoubleClick={(e) => {
-              if (onRowDoubleClick && !transaction.is_projected) {
-                onRowDoubleClick(transaction, e);
+            className={`group ${isSelected ? "bg-muted" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+            // One click, or Enter on the focused row, opens the transaction.
+            // Clicks on the checkbox and the row's own buttons and links keep
+            // doing their own job, and so does selecting text with the mouse.
+            tabIndex={transaction.is_projected ? undefined : 0}
+            onClick={(e) => {
+              if (!onRowDoubleClick || transaction.is_projected) return;
+              if (
+                (e.target as HTMLElement).closest(
+                  "button, a, input, [role='checkbox']",
+                ) ||
+                window.getSelection()?.toString()
+              ) {
+                return;
+              }
+              onRowDoubleClick(transaction, e);
+            }}
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                e.target === e.currentTarget &&
+                onRowDoubleClick &&
+                !transaction.is_projected
+              ) {
+                onRowDoubleClick(transaction);
               }
             }}
           >

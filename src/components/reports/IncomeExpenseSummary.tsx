@@ -133,9 +133,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                     key={category}
                     className="flex items-center justify-between border-b border-border/50 pb-2"
                   >
-                    <span
+                    <button
+                      type="button"
                       onClick={() => handleCategoryClick(category)}
-                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm"
+                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm border-0 bg-transparent p-0 text-left"
                     >
                       {category}
                       {hasScheduled && (
@@ -144,7 +145,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                           aria-label="Includes scheduled transactions"
                         />
                       )}
-                    </span>
+                    </button>
                     <span
                       className={`text-sm font-semibold text-green-700 dark:text-green-400 ${hasScheduled ? "opacity-70" : ""}`}
                     >
@@ -178,9 +179,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                     return (
                       <TableRow key={category}>
                         <TableCell>
-                          <span
+                          <button
+                            type="button"
                             onClick={() => handleCategoryClick(category)}
-                            className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2"
+                            className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2 border-0 bg-transparent p-0 text-left"
                           >
                             {category}
                             {hasScheduled && (
@@ -189,7 +191,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                                 aria-label="Includes scheduled transactions"
                               />
                             )}
-                          </span>
+                          </button>
                         </TableCell>
                         <TableCell
                           className={`text-right ${hasScheduled ? "text-muted-foreground" : ""}`}
@@ -228,15 +230,16 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   className="flex flex-col border-b border-border/50 pb-3 gap-1"
                 >
                   <div className="flex items-center justify-between">
-                    <span
+                    <button
+                      type="button"
                       onClick={() => handleCategoryClick(category)}
-                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm"
+                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm border-0 bg-transparent p-0 text-left"
                     >
                       {category}
                       {hasScheduled && (
                         <Calendar className="h-3 w-3 text-muted-foreground" />
                       )}
-                    </span>
+                    </button>
                     <span
                       className={`text-sm font-semibold text-red-600 dark:text-red-400 ${hasScheduled ? "opacity-70" : ""}`}
                     >
@@ -298,9 +301,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   }) => (
                     <TableRow key={category}>
                       <TableCell>
-                        <span
+                        <button
+                          type="button"
                           onClick={() => handleCategoryClick(category)}
-                          className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2"
+                          className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2 border-0 bg-transparent p-0 text-left"
                         >
                           {category}
                           {hasScheduled && (
@@ -309,7 +313,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                               aria-label="Includes scheduled transactions"
                             />
                           )}
-                        </span>
+                        </button>
                       </TableCell>
                       <TableCell
                         className={`text-right ${hasScheduled ? "text-muted-foreground" : ""}`}

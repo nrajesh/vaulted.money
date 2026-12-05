@@ -1,3 +1,5 @@
+import { ChartFigure } from "@/components/charts/ChartFigure";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   ThemedCard,
@@ -38,6 +40,7 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
 }) => {
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
+  const { t } = useTranslation();
 
   const monthlyData = React.useMemo(() => {
     const dataByMonth: Record<string, { income: number; expenses: number }> =
@@ -109,91 +112,109 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
         </ThemedCardDescription>
       </ThemedCardHeader>
       <ThemedCardContent>
-        <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={monthlyData}>
-            <defs>
-              <linearGradient id="gradientIncome" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="gradientExpenses" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              vertical={false}
-              stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
-            />
-            <XAxis
-              dataKey="month"
-              tickFormatter={shortMonthLabel}
-              minTickGap={24}
-              tick={{
-                fill: isFinancialPulse ? "#94a3b8" : "#666",
-                fontSize: 11,
-              }}
-              stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
-            />
-            <YAxis
-              tickFormatter={(value) => formatCurrency(Number(value))}
-              tick={{
-                fill: isFinancialPulse ? "#94a3b8" : "#666",
-                fontSize: 11,
-              }}
-              stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
-            />
-            <Tooltip
-              labelFormatter={(label) => longMonthLabel(String(label))}
-              formatter={(value) => formatCurrency(Number(value))}
-              contentStyle={{
-                backgroundColor: isFinancialPulse ? "rgba(0,0,0,0.8)" : "white",
-                borderColor: isFinancialPulse
-                  ? "rgba(255,255,255,0.1)"
-                  : "#e5e7eb",
-                color: isFinancialPulse ? "white" : "black",
-                fontSize: "11px",
-              }}
-            />
-            <Legend
-              wrapperStyle={{ fontSize: "11px" }}
-              iconSize={8}
-              formatter={(value) => (
-                <span
-                  style={{ fontSize: "11px", color: "hsl(var(--foreground))" }}
+        <ChartFigure
+          label={t("a11y.charts.trends", {
+            defaultValue:
+              "Area chart of monthly spending and income, with the budget target.",
+          })}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart accessibilityLayer={false} data={monthlyData}>
+              <defs>
+                <linearGradient id="gradientIncome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient
+                  id="gradientExpenses"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
                 >
-                  {value}
-                </span>
-              )}
-            />
-            <Area
-              type="monotone"
-              dataKey="income"
-              name="Income"
-              stroke="#22c55e"
-              fill="url(#gradientIncome)"
-              fillOpacity={1}
-              strokeWidth={2}
-            />
-            <Area
-              type="monotone"
-              dataKey="expenses"
-              name="Expenses"
-              stroke="#ef4444"
-              fill="url(#gradientExpenses)"
-              fillOpacity={1}
-              strokeWidth={2}
-            />
-            <Line
-              type="monotone"
-              dataKey="budgetTarget"
-              stroke="#ff7300"
-              strokeWidth={2}
-              name="Budget Target"
-              dot={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+                  <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                vertical={false}
+                stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
+              />
+              <XAxis
+                dataKey="month"
+                tickFormatter={shortMonthLabel}
+                minTickGap={24}
+                tick={{
+                  fill: isFinancialPulse ? "#94a3b8" : "#666",
+                  fontSize: 11,
+                }}
+                stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
+              />
+              <YAxis
+                tickFormatter={(value) => formatCurrency(Number(value))}
+                tick={{
+                  fill: isFinancialPulse ? "#94a3b8" : "#666",
+                  fontSize: 11,
+                }}
+                stroke={isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb"}
+              />
+              <Tooltip
+                labelFormatter={(label) => longMonthLabel(String(label))}
+                formatter={(value) => formatCurrency(Number(value))}
+                contentStyle={{
+                  backgroundColor: isFinancialPulse
+                    ? "rgba(0,0,0,0.8)"
+                    : "white",
+                  borderColor: isFinancialPulse
+                    ? "rgba(255,255,255,0.1)"
+                    : "#e5e7eb",
+                  color: isFinancialPulse ? "white" : "black",
+                  fontSize: "11px",
+                }}
+              />
+              <Legend
+                wrapperStyle={{ fontSize: "11px" }}
+                iconSize={8}
+                formatter={(value) => (
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      color: "hsl(var(--foreground))",
+                    }}
+                  >
+                    {value}
+                  </span>
+                )}
+              />
+              <Area
+                type="monotone"
+                dataKey="income"
+                name="Income"
+                stroke="#22c55e"
+                fill="url(#gradientIncome)"
+                fillOpacity={1}
+                strokeWidth={2}
+              />
+              <Area
+                type="monotone"
+                dataKey="expenses"
+                name="Expenses"
+                stroke="#ef4444"
+                fill="url(#gradientExpenses)"
+                fillOpacity={1}
+                strokeWidth={2}
+              />
+              <Line
+                type="monotone"
+                dataKey="budgetTarget"
+                stroke="#ff7300"
+                strokeWidth={2}
+                name="Budget Target"
+                dot={false}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </ChartFigure>
       </ThemedCardContent>
     </ThemedCard>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartFigure } from "@/components/charts/ChartFigure";
 import React, { useState, useCallback } from "react";
 import {
   ThemedCard,
@@ -227,9 +228,14 @@ export function SpendingCategoriesChart({
         </div>
       </ThemedCardHeader>
       <ThemedCardContent className="pt-6 flex-1">
-        <div className="w-full h-[250px]">
+        <ChartFigure
+          label={t("analytics.chart.spendingByCategory", {
+            defaultValue: "Spending by Category",
+          })}
+          className="w-full h-[250px]"
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart accessibilityLayer={false}>
               <Pie
                 data={currentData}
                 cx="50%"
@@ -271,7 +277,7 @@ export function SpendingCategoriesChart({
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
       </ThemedCardContent>
     </ThemedCard>
   );

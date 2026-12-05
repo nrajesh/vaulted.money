@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartFigure } from "@/components/charts/ChartFigure";
 import React, { useState, useCallback } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -200,9 +201,15 @@ const CategoryPieChart = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-6">
-        <div className="w-full" style={{ height: "500px" }}>
+        <ChartFigure
+          label={t("analytics.chart.spendingByCategory", {
+            defaultValue: "Spending by Category",
+          })}
+          className="w-full"
+          style={{ height: "500px" }}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart accessibilityLayer={false}>
               <Pie
                 data={chartData}
                 cx="50%"
@@ -243,7 +250,7 @@ const CategoryPieChart = () => {
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
       </CardContent>
     </Card>
   );

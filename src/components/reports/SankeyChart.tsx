@@ -1,3 +1,5 @@
+import { ChartFigure } from "@/components/charts/ChartFigure";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   ThemedCard,
@@ -137,6 +139,7 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
 }) => {
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
+  const { t } = useTranslation();
 
   const { sankeyData, chartHeight } = React.useMemo(() => {
     const nodes: { name: string }[] = [];
@@ -254,25 +257,34 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
       </ThemedCardHeader>
       <ThemedCardContent>
         {sankeyData.nodes.length > 1 && sankeyData.links.length > 0 ? (
-          <ResponsiveContainer width="100%" height={chartHeight}>
-            <Sankey
-              data={sankeyData}
-              nodePadding={50}
-              margin={{
-                left: 120,
-                right: 130,
-                top: 5,
-                bottom: 5,
-              }}
-              link={<FlowLink />}
-              node={<FlowNode />}
-            >
-              <Tooltip
-                formatter={(value: unknown) => formatCurrency(value as number)}
-                contentStyle={{ fontSize: "12px" }}
-              />
-            </Sankey>
-          </ResponsiveContainer>
+          <ChartFigure
+            label={t("a11y.charts.sankey", {
+              defaultValue:
+                "Flow chart of money from income sources through accounts to expense categories.",
+            })}
+          >
+            <ResponsiveContainer width="100%" height={chartHeight}>
+              <Sankey
+                data={sankeyData}
+                nodePadding={50}
+                margin={{
+                  left: 120,
+                  right: 130,
+                  top: 5,
+                  bottom: 5,
+                }}
+                link={<FlowLink />}
+                node={<FlowNode />}
+              >
+                <Tooltip
+                  formatter={(value: unknown) =>
+                    formatCurrency(value as number)
+                  }
+                  contentStyle={{ fontSize: "12px" }}
+                />
+              </Sankey>
+            </ResponsiveContainer>
+          </ChartFigure>
         ) : (
           <div className="flex items-center justify-center h-64 text-center">
             <p className="text-muted-foreground">

@@ -15,10 +15,12 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  Legend,
   ResponsiveContainer,
 } from "recharts";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Transaction } from "@/data/finance-data";
+import { ChartFigure } from "@/components/charts/ChartFigure";
 
 interface StackedCategoryChartProps {
   transactions: Transaction[];
@@ -120,6 +122,22 @@ export const StackedCategoryChart = ({
     uncategorizedLabel,
   ]);
 
+  // What the chart shows, in words: the biggest categories and their totals.
+  const chartLabel =
+    data.length === 0
+      ? translate("a11y.charts.stackedCategoriesEmpty", {
+          defaultValue:
+            "Bar chart of spending by category. There is no spending to show.",
+        })
+      : translate("a11y.charts.stackedCategories", {
+          top: data
+            .slice(0, 3)
+            .map((row) => `${row.category} ${formatCurrency(row.total)}`)
+            .join(", "),
+          defaultValue:
+            "Bar chart of spending by category, split by sub-category. Top: {{top}}.",
+        });
+
   return (
     <Card className={className}>
       <CardHeader>
@@ -135,9 +153,10 @@ export const StackedCategoryChart = ({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-[350px] w-full">
+        <ChartFigure label={chartLabel} className="h-[350px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
+              accessibilityLayer={false}
               data={data}
               margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
             >
@@ -164,7 +183,8 @@ export const StackedCategoryChart = ({
                   boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                 }}
               />
-              {/* <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} /> */}
+              {/* The colours name the sub-categories; without a legend they were colour only. */}
+              <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
 
               {subCategories.map((sub, index) => (
                 <Bar
@@ -181,7 +201,7 @@ export const StackedCategoryChart = ({
               */}
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
       </CardContent>
     </Card>
   );

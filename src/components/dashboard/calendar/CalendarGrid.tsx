@@ -27,6 +27,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
+import { useCurrency } from "@/contexts/CurrencyContext";
+
+/** "Monday, 7 December 2026" in the app language, for screen readers. */
+const spokenDate = (day: Date, language: string) => {
+  try {
+    return new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(day);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "full" }).format(
+      day,
+    );
+  }
+};
 
 interface CalendarGridProps {
   currentDate: Date;
@@ -46,6 +59,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onSelectDate,
   dayData,
 }) => {
+  const { t, i18n } = useTranslation();
+  const { formatCurrency } = useCurrency();
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(monthStart);
   const startDate = startOfWeek(monthStart);
@@ -189,12 +204,40 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
             const hasScheduled = data.hasScheduled;
 
+            // A day is a real button: it takes focus, Enter and Space pick it,
+            // and the name says the date, the count and the net amount so the
+            // colour is not the only clue.
+            const date = spokenDate(day, i18n.language);
+            const summary =
+              count === 0
+                ? t("a11y.calendar.dayNone", {
+                    date,
+                    defaultValue: "{{date}}: no transactions",
+                  })
+                : t("a11y.calendar.dayCount", {
+                    date,
+                    count,
+                    amount: formatCurrency(data.netAmount),
+                    defaultValue:
+                      "{{date}}: {{count}} transactions, net {{amount}}",
+                  });
+            const label = hasScheduled
+              ? t("a11y.calendar.dayScheduled", {
+                  label: summary,
+                  defaultValue: "{{label}}. Has a scheduled transaction.",
+                })
+              : summary;
+
             return (
-              <div
+              <button
+                type="button"
                 key={day.toISOString()}
                 onClick={() => onSelectDate(day)}
+                aria-label={label}
+                aria-pressed={!!isSelected}
+                aria-current={isToday ? "date" : undefined}
                 className={cn(
-                  "relative flex h-full min-h-[4.1rem] cursor-pointer flex-col items-center justify-between rounded-2xl border px-1 py-2 text-center transition-colors hover:bg-muted/50 sm:min-h-[5rem] sm:px-2 sm:py-2.5",
+                  "relative flex h-full min-h-[4.1rem] w-full cursor-pointer appearance-none flex-col items-center justify-between rounded-2xl border px-1 py-2 text-center transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background sm:min-h-[5rem] sm:px-2 sm:py-2.5",
                   !isCurrentMonth && "text-muted-foreground/90",
                   !isSelected && "border-transparent",
                   bgClass,
@@ -206,7 +249,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                       "absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full sm:right-2 sm:top-2",
                       isSelected ? "bg-primary" : "bg-blue-400",
                     )}
-                    title="Scheduled Transaction"
+                    aria-hidden="true"
                   />
                 )}
 
@@ -237,10 +280,49 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 )}
 
                 {count === 0 && <div className="h-4 sm:h-[18px]" aria-hidden />}
-              </div>
+              </button>
             );
           })}
         </div>
+        <ul
+          aria-label={t("a11y.calendar.legendTitle", {
+            defaultValue: "How to read the days",
+          })}
+          className="mt-4 flex shrink-0 flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+        >
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-sm border bg-green-50 dark:bg-green-900/30"
+            />
+            {t("a11y.calendar.legendIncome", {
+              defaultValue: "Green: more came in than went out",
+            })}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-sm border bg-red-50 dark:bg-red-900/30"
+            />
+            {t("a11y.calendar.legendSpending", {
+              defaultValue: "Red: more went out than came in",
+            })}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full bg-blue-400"
+            />
+            {t("a11y.calendar.legendScheduled", {
+              defaultValue: "Blue dot: a scheduled transaction is due",
+            })}
+          </li>
+          <li>
+            {t("a11y.calendar.legendCount", {
+              defaultValue: "Number: how many transactions that day",
+            })}
+          </li>
+        </ul>
       </CardContent>
     </Card>
   );
