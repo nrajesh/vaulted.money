@@ -101,6 +101,7 @@ const LedgerEntryPage = () => {
     useTransactions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isGenerateConfirmOpen, setIsGenerateConfirmOpen] = useState(false);
+  const handledDemoLink = useRef(false);
   const warnSafetyCopy = useSafetyBackupWarning();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
@@ -153,12 +154,23 @@ const LedgerEntryPage = () => {
   }, [isHomepageMobilePreview]);
 
   useEffect(() => {
-    if (isLedgerLoading || searchParams.get("demo") !== "1") return;
+    if (searchParams.get("demo") !== "1") {
+      handledDemoLink.current = false;
+      return;
+    }
+    if (isLedgerLoading) return;
 
-    setIsGenerateConfirmOpen(true);
+    // With no ledgers nothing would be replaced, so skip the warning and load
+    // the demo straight away. With ledgers, the ERASE confirmation stays.
+    // `handledDemoLink` stops a second run (Strict Mode, quick re-renders).
+    if (handledDemoLink.current) return;
+    handledDemoLink.current = true;
+    requestDemoData();
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.delete("demo");
     setSearchParams(nextSearchParams, { replace: true });
+    // requestDemoData is new every render; handledDemoLink makes this run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLedgerLoading, searchParams, setSearchParams]);
 
   const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
@@ -424,6 +436,15 @@ const LedgerEntryPage = () => {
     }
     setIsDeleteAlertOpen(false);
     setLedgerToDelete(null);
+  };
+
+  /** Loads the demo at once when no ledger exists, otherwise asks first. */
+  const requestDemoData = () => {
+    if (ledgers.length === 0) {
+      void handleGenerateDemoData();
+      return;
+    }
+    setIsGenerateConfirmOpen(true);
   };
 
   const handleGenerateDemoData = async () => {
@@ -1066,7 +1087,7 @@ const LedgerEntryPage = () => {
 
               <Button
                 variant={ledgers.length > 0 ? "outline" : "default"}
-                onClick={() => setIsGenerateConfirmOpen(true)}
+                onClick={requestDemoData}
                 className={cn(
                   "h-auto justify-start rounded-xl px-4 py-4 text-left whitespace-normal sm:col-span-2",
                   // With data present this wipes everything, so it must not look
