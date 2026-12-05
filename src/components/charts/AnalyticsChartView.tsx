@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { ThemedCard, ThemedCardContent } from "@/components/ThemedCard";
 import { type Transaction } from "@/data/finance-data";
 import { useAnalyticsPeriod } from "@/hooks/useAnalyticsPeriod";
@@ -13,6 +13,7 @@ import { PeriodSelector } from "./PeriodSelector";
 import { EntityBreakdownTable } from "./EntityBreakdownTable";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 type ChartMode = "line" | "bar" | "pie";
 
@@ -32,6 +33,28 @@ export function AnalyticsChartView({
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
 
   const analytics = useAnalyticsPeriod(transactions);
+
+  // Every chart below adds up amounts as they are stored, so hand them amounts
+  // already in the display currency. Otherwise a ledger with accounts in two
+  // currencies adds euros to dollars and the totals disagree with Overview.
+  const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
+  const displayTransactions = useMemo(
+    () =>
+      analytics.currentPeriodTransactions.map((tx) => {
+        const target = selectedCurrency || "USD";
+        if ((tx.currency || target) === target) return tx;
+        return {
+          ...tx,
+          amount: convertBetweenCurrencies(tx.amount, tx.currency, target),
+          currency: target,
+        };
+      }),
+    [
+      analytics.currentPeriodTransactions,
+      convertBetweenCurrencies,
+      selectedCurrency,
+    ],
+  );
 
   // When a date range is picked in the filter bar, show exactly that range
   // instead of the default "this month", which would hide every result.
@@ -227,7 +250,7 @@ export function AnalyticsChartView({
             )}
             {chartMode === "pie" && (
               <SpendingPieChart
-                transactions={analytics.currentPeriodTransactions}
+                transactions={displayTransactions}
                 currentRange={analytics.currentRange}
                 entityType={entityType}
                 onEntitySelect={handleEntitySelect}
@@ -252,7 +275,7 @@ export function AnalyticsChartView({
         <ThemedCard>
           <ThemedCardContent className="p-4 sm:p-6">
             <EntityBreakdownTable
-              transactions={analytics.currentPeriodTransactions}
+              transactions={displayTransactions}
               entityType={entityType}
               onEntityTypeChange={handleEntityTypeChange}
               selectedEntity={selectedEntity}

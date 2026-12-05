@@ -139,7 +139,7 @@ const Index = () => {
           {/* Chart Section - Takes up 8 columns (approx 2/3) */}
           <div className="md:col-span-8 h-full">
             <StackedCategoryChart
-              transactions={filteredTransactions}
+              transactions={totalsTransactions}
               className="h-full shadow-sm"
             />
           </div>

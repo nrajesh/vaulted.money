@@ -6912,7 +6912,10 @@
                   "    pm.expect(json.target_amount).to.be.a(\"number\").and.to.equal(500);",
                   "});",
                   "",
-                  "pm.collectionVariables.set(\"budgetId2\", json.id);"
+                  "pm.collectionVariables.set(\"budgetId2\", json.id);",
+                  "",
+                  "// Kept for the analytics request, which must agree: transfers are not spending.",
+                  "pm.collectionVariables.set(\"accountBudgetSpent\", json.spent_amount);"
                 ]
               }
             }
@@ -9591,7 +9594,15 @@
                   "",
                   "// The 200 moved between PM Checking and PM Savings is a transfer, so it is in",
                   "// neither figure. The report below must show the same expenses.",
-                  "pm.collectionVariables.set(\"analyticsExpenses\", json.totals.expenses);"
+                  "pm.collectionVariables.set(\"analyticsExpenses\", json.totals.expenses);",
+                  "",
+                  "pm.test(\"the account budget and the analytics leave out the same transfer\", () => {",
+                  "    const account = json.byAccount.find(a => a.account === \"PM Checking\");",
+                  "    pm.expect(account, \"PM Checking is in byAccount\").to.be.an(\"object\");",
+                  "    // A budget on an account counts money in as a credit, so spent = -(income - expenses).",
+                  "    const spent = Number(pm.collectionVariables.get(\"accountBudgetSpent\"));",
+                  "    pm.expect(Math.round((account.income - account.expenses) * 100)).to.equal(Math.round(-spent * 100));",
+                  "});"
                 ]
               }
             }

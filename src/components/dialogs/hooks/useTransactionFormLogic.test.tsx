@@ -83,6 +83,54 @@ describe("useTransactionFormLogic", () => {
       expect(result.current.form.getValues("sub_category")).toBe("Groceries");
     });
 
+    it("replaces its own fill-in when the payee changes, and clears it for a payee with no history", async () => {
+      mockTransactions.push(
+        history("Corner Cafe", "Food", "2026-03-01"),
+        history("Gym", "Health", "2026-02-01"),
+      );
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Food"),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Gym"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Health"),
+      );
+      expect(result.current.form.getValues("sub_category")).toBe("");
+
+      act(() => result.current.form.setValue("vendor", "Newcomer"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe(""),
+      );
+    });
+
+    it("never replaces a category the user picked after the fill-in", async () => {
+      mockTransactions.push(
+        history("Corner Cafe", "Food", "2026-03-01"),
+        history("Gym", "Health", "2026-02-01"),
+      );
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Food"),
+      );
+      act(() => result.current.form.setValue("category", "Treats"));
+      act(() => result.current.form.setValue("vendor", "Gym"));
+
+      await waitFor(() =>
+        expect(result.current.form.getValues("vendor")).toBe("Gym"),
+      );
+      expect(result.current.form.getValues("category")).toBe("Treats");
+    });
+
     it("leaves a category the user already chose", async () => {
       mockTransactions.push(history("Corner Cafe", "Food", "2026-03-01"));
       const { result } = renderHook(() =>

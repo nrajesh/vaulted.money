@@ -1704,6 +1704,31 @@ describe("analytics, insights and reports", () => {
     expect(withTransfers.totals.expenses).toBe(1650);
   });
 
+  it("keeps transfers out of an account budget's spent_amount", async () => {
+    const ledger = await seed();
+    const today = new Date().toISOString().slice(0, 10);
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: today,
+        account: "Bank",
+        amount: -500,
+        vendor: "Savings",
+        category: "transfer",
+      }),
+      201,
+    );
+    const budget = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/budgets`, {
+        budget_scope: "account",
+        scope_name: "Bank",
+        target_amount: 1000,
+      }),
+      201,
+    );
+    // The seed's 3000 in and 150 out, with the 500 moved to savings ignored.
+    expect(budget.spent_amount).toBe(-2850);
+  });
+
   it("reports net worth and income/expense", async () => {
     const ledger = await seed();
     const nw = await ok<{ netWorth: number; accounts: Entity[] }>(

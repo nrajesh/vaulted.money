@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -287,18 +287,39 @@ export const useTransactionFormLogic = ({
       ),
     [allTransactions],
   );
+  // What this fill-in last wrote, so a later payee change can replace or clear
+  // it without touching anything the user typed or picked themselves.
+  const filledIn = useRef<{ category: string; subCategory: string } | null>(
+    null,
+  );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
     if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
-    if (getValues("category")) return;
-    const usual = historicalMapping(vendorValue, newestFirst);
-    if (!usual?.categoryName) return;
-    setValue("category", usual.categoryName, { shouldValidate: true });
-    if (!getValues("sub_category") && usual.subCategoryName) {
-      setValue("sub_category", usual.subCategoryName, {
-        shouldValidate: true,
-      });
+
+    const category = getValues("category") || "";
+    const subCategory = getValues("sub_category") || "";
+    const previous = filledIn.current;
+    // A category the user chose stays, whatever the payee.
+    if (category && category !== previous?.category) {
+      filledIn.current = null;
+      return;
     }
+
+    const usual = historicalMapping(vendorValue, newestFirst);
+    if (!usual?.categoryName) {
+      // The old payee's category does not belong to this one: clear it.
+      if (previous && category === previous.category) {
+        setValue("category", "", { shouldValidate: true });
+        if (subCategory === previous.subCategory) setValue("sub_category", "");
+      }
+      filledIn.current = null;
+      return;
+    }
+    setValue("category", usual.categoryName, { shouldValidate: true });
+    const keepSub = subCategory && subCategory !== previous?.subCategory;
+    const nextSub = keepSub ? subCategory : usual.subCategoryName || "";
+    setValue("sub_category", nextSub, { shouldValidate: true });
+    filledIn.current = { category: usual.categoryName, subCategory: nextSub };
   }, [
     vendorValue,
     isTransfer,
