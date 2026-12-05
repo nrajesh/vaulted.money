@@ -678,7 +678,7 @@ const HomePage = () => {
                   defaultValue: "expenses over 20 last month in groceries",
                 }),
                 t("home.search.example2", {
-                  defaultValue: "starbuks since 2020",
+                  defaultValue: "corner roast cofee since 2020",
                 }),
                 t("home.search.example3", {
                   defaultValue: "largest expense 2 weeks from today",

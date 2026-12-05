@@ -164,7 +164,7 @@ export const helpDrawer: AreaTranslations = {
         },
         payees: {
           title: "Keep payees tidy",
-          body: 'Merge duplicates like "Starbucks" and "STARBUCKS #12" so your reports add up.',
+          body: 'Merge duplicates like "Corner Cafe" and "CORNER CAFE #12" so your reports add up.',
         },
         aiOptional: {
           title: "AI is optional",
@@ -355,7 +355,7 @@ export const helpDrawer: AreaTranslations = {
         },
         payees: {
           title: "Mantén ordenados los beneficiarios",
-          body: 'Une duplicados como "Starbucks" y "STARBUCKS #12" para que los informes cuadren.',
+          body: 'Une duplicados como "Corner Cafe" y "CORNER CAFE #12" para que los informes cuadren.',
         },
         aiOptional: {
           title: "La IA es opcional",
@@ -545,7 +545,7 @@ export const helpDrawer: AreaTranslations = {
         },
         payees: {
           title: "保持收款方整洁",
-          body: "合并“Starbucks”和“STARBUCKS #12”这样的重复项，让报告准确。",
+          body: "合并“Corner Cafe”和“CORNER CAFE #12”这样的重复项，让报告准确。",
         },
         aiOptional: {
           title: "AI 是可选的",
@@ -736,7 +736,7 @@ export const helpDrawer: AreaTranslations = {
         },
         payees: {
           title: "Houd begunstigden netjes",
-          body: 'Voeg dubbelen zoals "Starbucks" en "STARBUCKS #12" samen zodat je rapporten kloppen.',
+          body: 'Voeg dubbelen zoals "Corner Cafe" en "CORNER CAFE #12" samen zodat je rapporten kloppen.',
         },
         aiOptional: {
           title: "AI is optioneel",
@@ -927,7 +927,7 @@ export const helpDrawer: AreaTranslations = {
         },
         payees: {
           title: "பெறுநர்களை ஒழுங்காக வைத்திருங்கள்",
-          body: '"Starbucks", "STARBUCKS #12" போன்ற நகல்களை இணைத்தால் அறிக்கைகள் சரியாக வரும்.',
+          body: '"Corner Cafe", "CORNER CAFE #12" போன்ற நகல்களை இணைத்தால் அறிக்கைகள் சரியாக வரும்.',
         },
         aiOptional: {
           title: "AI விருப்பமானது",

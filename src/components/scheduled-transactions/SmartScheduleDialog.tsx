@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useTranslation } from "react-i18next";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { detectRecurringPatterns } from "@/utils/smartScheduler";
+import { repeatLabel } from "@/utils/repeatLabel";
 import { recordGenerated } from "@/utils/generatedHistory";
 import { viewChangesAction } from "@/components/ViewChangesAction";
 
@@ -447,7 +448,7 @@ export function SmartScheduleDialog({
                       </div>
                       <div className="col-span-2 text-xs">
                         <span className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
-                          {item.frequency}
+                          {repeatLabel(item.frequency, t)}
                         </span>
                       </div>
                       <div className="col-span-4 flex flex-col">

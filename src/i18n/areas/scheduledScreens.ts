@@ -6,6 +6,23 @@ import type { AreaTranslations } from "./types";
 export const scheduledScreens: AreaTranslations = {
   en: {
     scheduled: {
+      repeat: {
+        named: {
+          Daily: "Every day",
+          Weekly: "Every week",
+          Monthly: "Every month",
+          Yearly: "Every year",
+          "One-time": "Once",
+        },
+        d_one: "Every day",
+        d_other: "Every {{count}} days",
+        w_one: "Every week",
+        w_other: "Every {{count}} weeks",
+        m_one: "Every month",
+        m_other: "Every {{count}} months",
+        y_one: "Every year",
+        y_other: "Every {{count}} years",
+      },
       table: {
         empty: "No scheduled transactions found.",
         unknown: "Unknown",
@@ -142,6 +159,23 @@ export const scheduledScreens: AreaTranslations = {
   },
   es: {
     scheduled: {
+      repeat: {
+        named: {
+          Daily: "Cada día",
+          Weekly: "Cada semana",
+          Monthly: "Cada mes",
+          Yearly: "Cada año",
+          "One-time": "Una vez",
+        },
+        d_one: "Cada día",
+        d_other: "Cada {{count}} días",
+        w_one: "Cada semana",
+        w_other: "Cada {{count}} semanas",
+        m_one: "Cada mes",
+        m_other: "Cada {{count}} meses",
+        y_one: "Cada año",
+        y_other: "Cada {{count}} años",
+      },
       table: {
         empty: "No se encontraron transacciones programadas.",
         unknown: "Desconocido",
@@ -278,6 +312,19 @@ export const scheduledScreens: AreaTranslations = {
   },
   zh: {
     scheduled: {
+      repeat: {
+        named: {
+          Daily: "每天",
+          Weekly: "每周",
+          Monthly: "每月",
+          Yearly: "每年",
+          "One-time": "一次",
+        },
+        d_other: "每 {{count}} 天",
+        w_other: "每 {{count}} 周",
+        m_other: "每 {{count}} 个月",
+        y_other: "每 {{count}} 年",
+      },
       table: {
         empty: "未找到计划交易。",
         unknown: "未知",
@@ -410,6 +457,23 @@ export const scheduledScreens: AreaTranslations = {
   },
   nl: {
     scheduled: {
+      repeat: {
+        named: {
+          Daily: "Elke dag",
+          Weekly: "Elke week",
+          Monthly: "Elke maand",
+          Yearly: "Elk jaar",
+          "One-time": "Eenmalig",
+        },
+        d_one: "Elke dag",
+        d_other: "Elke {{count}} dagen",
+        w_one: "Elke week",
+        w_other: "Elke {{count}} weken",
+        m_one: "Elke maand",
+        m_other: "Elke {{count}} maanden",
+        y_one: "Elk jaar",
+        y_other: "Elke {{count}} jaar",
+      },
       table: {
         empty: "Geen geplande transacties gevonden.",
         unknown: "Onbekend",
@@ -546,6 +610,23 @@ export const scheduledScreens: AreaTranslations = {
   },
   ta: {
     scheduled: {
+      repeat: {
+        named: {
+          Daily: "தினமும்",
+          Weekly: "வாரந்தோறும்",
+          Monthly: "மாதந்தோறும்",
+          Yearly: "ஆண்டுதோறும்",
+          "One-time": "ஒருமுறை",
+        },
+        d_one: "தினமும்",
+        d_other: "{{count}} நாட்களுக்கு ஒருமுறை",
+        w_one: "வாரந்தோறும்",
+        w_other: "{{count}} வாரங்களுக்கு ஒருமுறை",
+        m_one: "மாதந்தோறும்",
+        m_other: "{{count}} மாதங்களுக்கு ஒருமுறை",
+        y_one: "ஆண்டுதோறும்",
+        y_other: "{{count}} ஆண்டுகளுக்கு ஒருமுறை",
+      },
       table: {
         empty: "திட்டமிட்ட பரிவர்த்தனைகள் எதுவும் இல்லை.",
         unknown: "தெரியாதது",

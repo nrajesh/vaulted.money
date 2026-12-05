@@ -383,7 +383,7 @@ export const resources: Resource = {
         },
         scheduled: {
           placeholder:
-            "Search future transactions (e.g. 'Rent next month', 'Netflix')...",
+            "Search future transactions (e.g. 'Rent next month', 'Internet')...",
           filteredByReference: "Filtered by Reference",
           clearReferenceFilter: "Clear reference filter",
           reset: "Reset",
@@ -891,7 +891,7 @@ export const resources: Resource = {
         },
         scheduled: {
           placeholder:
-            "Buscar transacciones futuras (ej. 'Alquiler el proximo mes', 'Netflix')...",
+            "Buscar transacciones futuras (ej. 'Alquiler el proximo mes', 'Internet')...",
           filteredByReference: "Filtrado por referencia",
           clearReferenceFilter: "Borrar filtro de referencia",
           reset: "Restablecer",
@@ -1253,7 +1253,7 @@ export const resources: Resource = {
           loading: "加载中...",
         },
         scheduled: {
-          placeholder: "搜索未来交易（例如 '下个月房租'、'Netflix'）...",
+          placeholder: "搜索未来交易（例如 '下个月房租'、'宽带'）...",
           filteredByReference: "按引用筛选",
           clearReferenceFilter: "清除引用筛选",
           reset: "重置",
@@ -1638,7 +1638,7 @@ export const resources: Resource = {
         },
         scheduled: {
           placeholder:
-            "Zoek toekomstige transacties (bijv. 'Huur volgende maand', 'Netflix')...",
+            "Zoek toekomstige transacties (bijv. 'Huur volgende maand', 'Internet')...",
           filteredByReference: "Gefilterd op referentie",
           clearReferenceFilter: "Referentiefilter wissen",
           reset: "Opnieuw instellen",
@@ -2104,7 +2104,7 @@ export const resources: Resource = {
         },
         scheduled: {
           placeholder:
-            "எதிர்கால பரிவர்த்தனைகளைத் தேடு (எ.கா. 'அடுத்த மாத வாடகை', 'Netflix')...",
+            "எதிர்கால பரிவர்த்தனைகளைத் தேடு (எ.கா. 'அடுத்த மாத வாடகை', 'இணையம்')...",
           filteredByReference: "குறிப்பின் அடிப்படையில் வடிகட்டப்பட்டது",
           clearReferenceFilter: "குறிப்பு வடிகட்டியை அழி",
           reset: "மீட்டமை",

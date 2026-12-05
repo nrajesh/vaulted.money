@@ -115,7 +115,7 @@ The response has three parts:
 - `params`: the query for `GET /transactions` that gives the same result, where that endpoint can express it. Amounts are converted to its signed `min_amount` / `max_amount` when the phrase says income or expense.
 - `unmapped`: filters `GET /transactions` cannot express, each with the reason: several values of one kind (it takes one), a size without income or expense, and "top N".
 
-It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "starbuks" finds `Starbucks`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100", "=801" for exactly that amount, ">=100 <=200"; `≥` and `≤` work too, ">" and "<" include the number itself, and "801,50" is read as 801.50), income and expense words, account types ("savings") and "top 5".
+It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "corner roast cofee" finds `Corner Roast Coffee`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100", "=801" for exactly that amount, ">=100 <=200"; `≥` and `≤` work too, ">" and "<" include the number itself, and "801,50" is read as 801.50), income and expense words, account types ("savings") and "top 5".
 
 ### Recurring (scheduled) transactions
 

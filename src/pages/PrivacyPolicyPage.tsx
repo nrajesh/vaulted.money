@@ -86,7 +86,7 @@ const policySections = [
 const aiDataFlows = [
   {
     when: "You ask for category suggestions",
-    what: "Payee names (for example “Starbucks”) and the names of your categories and sub-categories. In the list you are told how many names are sent.",
+    what: "Payee names (for example “Corner Cafe”) and the names of your categories and sub-categories. In the list you are told how many names are sent.",
     who: "The AI provider you chose and allowed, at the address shown on the permission screen.",
   },
   {
