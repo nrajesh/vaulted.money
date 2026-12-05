@@ -13,6 +13,7 @@ import {
 import { type Transaction } from "@/data/finance-data";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 import {
   format,
   differenceInDays,
@@ -59,7 +60,7 @@ function buildMonthlySpending(
 
   // Sum spending per month
   transactions
-    .filter((t) => t.amount < 0 && t.category !== "Transfer")
+    .filter((t) => t.amount < 0 && countsAsSpendingOrIncome(t))
     .forEach((t) => {
       const txDate = new Date(t.date);
       const key = format(txDate, "MMM");
@@ -84,7 +85,7 @@ function buildDailyCumulativeSpending(
   }
 
   transactions
-    .filter((t) => t.amount < 0 && t.category !== "Transfer")
+    .filter((t) => t.amount < 0 && countsAsSpendingOrIncome(t))
     .forEach((t) => {
       const txDate = new Date(t.date);
       txDate.setHours(0, 0, 0, 0);

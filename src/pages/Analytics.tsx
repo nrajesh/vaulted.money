@@ -16,7 +16,6 @@ const Analytics = () => {
     selectedSubCategories,
     selectedVendors,
     dateRange,
-    excludeTransfers,
     minAmount,
     maxAmount,
     transactionType,
@@ -42,7 +41,9 @@ const Analytics = () => {
         selectedSubCategories,
         selectedVendors,
         dateRange,
-        excludeTransfers,
+        // The charts always leave transfers out through the shared rule, so
+        // the "Exclude Transfers" switch must not change what they add up.
+        excludeTransfers: false,
         minAmount,
         maxAmount,
         transactionType,
@@ -55,7 +56,6 @@ const Analytics = () => {
       selectedSubCategories,
       selectedVendors,
       dateRange,
-      excludeTransfers,
       minAmount,
       maxAmount,
       transactionType,

@@ -8,6 +8,7 @@ import {
   parse,
   isValid,
 } from "date-fns";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 /**
  * The period a budget is measured over, around `now`: the calendar month,
@@ -108,7 +109,17 @@ export function calculateBudgetSpent(
   const budgetScopeType = budget.budget_scope || "category";
   const budgetScopeName = (budget.budget_scope_name || "").trim().toLowerCase();
 
+  // Moving money between the user's own accounts is not spending, so transfers
+  // are left out. Two exceptions: a savings goal counts what is moved into it,
+  // and a budget on the "Transfer" category itself exists to track them.
+  const countsTransfers =
+    Boolean(budget.is_goal) ||
+    (budgetScopeType === "category" &&
+      (budget.category_name || "").trim().toLowerCase() === "transfer");
+
   const relevantTransactions = transactions.filter((t) => {
+    if (!countsTransfers && !countsAsSpendingOrIncome(t)) return false;
+
     // Date Check logic
     let txDate = new Date(t.date);
     if (!isValid(txDate)) {

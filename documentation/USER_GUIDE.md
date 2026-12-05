@@ -100,6 +100,8 @@ Budgets help you compare your plan with your actual spending. Reports help you a
 - How much income came in?
 - Are savings improving or shrinking?
 
+**One rule for every total.** Overview, Reports, Charts and Budget status all leave out transfers (the **Transfer** category) because moving money between your own accounts is neither income nor spending, and each says which dates it covers. The **Exclude Transfers** switch only changes which rows the lists show, never these totals. Reports also counts scheduled expenses that have not happened yet, and says how much of its total they make up. Budget status adds up each budget over its own month, quarter or year, so it follows the budgets, not the date filter.
+
 ## Optional AI Categorization
 
 Vaulted Money can use a provider you configure to help categorize transactions. This is bring-your-own-key: you choose the provider and enter your own API key.
@@ -213,7 +215,7 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - **The buttons still work.** The **…** menu and the Edit and Delete buttons on the cards do everything the gestures do, so you never need to swipe. Screen readers, Voice Control and keyboards use them.
 - Swiping works with a finger or a pen, not a mouse. It does not start inside a text field (so you can still select or edit text, such as an exchange rate), or right at the left edge of the screen (where iPhone's back swipe lives).
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
-- On the Budgets page, a swipe that starts on a card moves the card. To turn to the next page of budgets by swiping, swipe beside the cards or on the "Page 1 of 3" row below them, or use the arrow buttons. While you are selecting budgets, a swipe on a card turns the page too.
+- The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
 
 ## Help And Display Settings
 

@@ -18,12 +18,15 @@ export const SlideToConfirm = ({
   label,
   onConfirm,
   disabled = false,
+  describedBy,
   className,
 }: {
   /** What sliding does, also read by screen readers. */
   label: string;
   onConfirm: () => void;
   disabled?: boolean;
+  /** Id of an element that explains how to use it with a keyboard. */
+  describedBy?: string;
   className?: string;
 }) => {
   const track = useRef<HTMLDivElement>(null);
@@ -109,6 +112,7 @@ export const SlideToConfirm = ({
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={label}
+        aria-describedby={describedBy}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}

@@ -70,6 +70,11 @@ export function SpendingSummaryHeader({
           {periodLabel}
         </p>
       )}
+      <p className="mt-1 text-xs text-muted-foreground">
+        {t("totals.transfersNotCounted", {
+          defaultValue: "Transfers between your own accounts are not counted.",
+        })}
+      </p>
     </div>
   );
 }
