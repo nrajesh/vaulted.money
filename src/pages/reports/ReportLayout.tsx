@@ -185,7 +185,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
 
       // --- 1. Header & Title ---
       doc.setFontSize(18);
-      doc.text(title, 14, yPos);
+      doc.text(heading, 14, yPos);
       yPos += 10;
 
       // --- 2. Filter Summary ---

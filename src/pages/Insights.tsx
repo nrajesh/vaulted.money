@@ -543,7 +543,7 @@ export default function Insights() {
         <div className="flex items-center justify-between">
           <h2 className="app-section-title">Budget analysis</h2>
           <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {sortedInsights.length} Active budgets
+            {sortedInsights.length} active budgets
           </span>
         </div>
 

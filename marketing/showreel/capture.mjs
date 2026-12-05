@@ -567,7 +567,7 @@ async function main() {
           `JSON.stringify({ menu: !!document.querySelector("[role=menu]"), dialogs: [...document.querySelectorAll("[role=alertdialog],[role=dialog]")].map((d) => d.innerText.slice(0, 200)), toasts: [...document.querySelectorAll("[data-sonner-toast]")].map((d) => d.innerText) })`,
         ),
       );
-      throw new Error("Categorize Missing did nothing");
+      throw new Error("Categorize missing did nothing");
     });
     if (await evaluate(consentButton))
       await click("Send payee names", "[role=alertdialog] button");

@@ -1559,7 +1559,7 @@ describe("backups: safety copies", () => {
     expect(await listCopies()).toEqual([]);
   });
 
-  it("makes a copy before Categorize Missing writes AI results", async () => {
+  it("makes a copy before Categorize missing writes AI results", async () => {
     const { url, fetchSpy } = await setUpAiCategorize();
     try {
       // History only (no AI): no copy.

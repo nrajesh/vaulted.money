@@ -62,7 +62,7 @@ export const isUncategorized = (t: { category?: string | null }) =>
 
 /**
  * The category most recently used for `vendor`, or null. Same rule as the
- * Transactions page's "Categorize Missing" (history first, AI second).
+ * Transactions page's "Categorize missing" (history first, AI second).
  */
 export function historicalMapping(
   vendor: string,

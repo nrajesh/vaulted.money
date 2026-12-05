@@ -500,15 +500,15 @@ export const resources: Resource = {
             title: "Language and Localization",
             description:
               "Use one primary language (mother tongue). Add custom languages by code and translation JSON.",
-            active: "Active Language",
-            enabled: "Enabled Languages",
-            customTitle: "Add Custom Language",
+            active: "Active language",
+            enabled: "Enabled languages",
+            customTitle: "Add custom language",
             codePlaceholder: "Language code (e.g. de, ja, hi)",
             namePlaceholder: "Display name (e.g. German)",
             jsonLabel:
               "Translation JSON for this language (root = translation keys)",
             jsonPlaceholder: '{"layout":{"nav":{"dashboard":"..."}}}',
-            save: "Save Custom Language",
+            save: "Save custom language",
             deleteActiveHint:
               "Custom languages can be deleted with the trash icon. If you remove the language you are using, the app switches to a fallback (English when available, or another supported language that matches your browser).",
           },
