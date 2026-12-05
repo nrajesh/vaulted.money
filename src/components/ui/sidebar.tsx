@@ -3,6 +3,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { VariantProps, cva } from "class-variance-authority";
 import { PanelLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,9 @@ import {
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+// The cookie does not survive in the apps (no web origin), so the choice is
+// also kept in localStorage, which every build has.
+const SIDEBAR_STORAGE_KEY = "sidebar:state";
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "21rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
@@ -38,6 +42,18 @@ type SidebarContext = {
 };
 
 const SidebarContext = React.createContext<SidebarContext | null>(null);
+
+/** The saved open/closed choice, or null if the person never made one. */
+const readStoredSidebarOpen = (): boolean | null => {
+  try {
+    const stored = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (stored === "true") return true;
+    if (stored === "false") return false;
+  } catch {
+    // Storage can be blocked; fall back to the default.
+  }
+  return null;
+};
 
 function useSidebar() {
   const context = React.useContext(SidebarContext);
@@ -58,7 +74,7 @@ const SidebarProvider = React.forwardRef<
 >(
   (
     {
-      defaultOpen = false,
+      defaultOpen = true,
       open: openProp,
       onOpenChange: setOpenProp,
       className,
@@ -74,7 +90,10 @@ const SidebarProvider = React.forwardRef<
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen);
+    // Opens with labels by default, then remembers the last choice.
+    const [_open, _setOpen] = React.useState(
+      () => readStoredSidebarOpen() ?? defaultOpen,
+    );
     const open = openProp ?? _open;
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -85,7 +104,12 @@ const SidebarProvider = React.forwardRef<
           _setOpen(openState);
         }
 
-        // This sets the cookie to keep the sidebar state.
+        // Keep the choice for next time.
+        try {
+          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(openState));
+        } catch {
+          // Storage can be blocked; the choice then lasts for this visit only.
+        }
         document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
       },
       [setOpenProp, open],
@@ -304,6 +328,7 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ children, className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar();
+  const { t } = useTranslation();
 
   return (
     <Button
@@ -319,7 +344,9 @@ const SidebarTrigger = React.forwardRef<
       {...props}
     >
       {children ?? <PanelLeft />}
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">
+        {t("nav.sidebar.toggle", { defaultValue: "Show or hide the menu" })}
+      </span>
     </Button>
   );
 });
@@ -330,15 +357,19 @@ const SidebarRail = React.forwardRef<
   React.ComponentProps<"button">
 >(({ className, ...props }, ref) => {
   const { toggleSidebar } = useSidebar();
+  const { t } = useTranslation();
+  const label = t("nav.sidebar.toggle", {
+    defaultValue: "Show or hide the menu",
+  });
 
   return (
     <button
       ref={ref}
       data-sidebar="rail"
-      aria-label="Toggle Sidebar"
+      aria-label={label}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={label}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",

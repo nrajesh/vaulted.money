@@ -35,6 +35,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
+import { SiteFooterContent } from "@/components/SiteFooter";
 import { useTranslation } from "react-i18next";
 
 const SettingsPage = () => {
@@ -408,6 +409,11 @@ const SettingsPage = () => {
                     })}
                   </Link>
                 )}
+              </div>
+              {/* The footer's badges and links. Phones and the apps have no
+                  footer, so they are here. */}
+              <div className="mt-6 border-t pt-4">
+                <SiteFooterContent />
               </div>
             </ThemedCardContent>
           </ThemedCard>

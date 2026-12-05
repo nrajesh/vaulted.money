@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import {
   BarChart3,
   Brain,
-  BookOpen,
   Calendar,
   Clock,
   Coins,
@@ -12,14 +11,15 @@ import {
   Heart,
   History,
   LayoutGrid,
+  Languages,
   Lightbulb,
   Newspaper,
   PiggyBank,
   Receipt,
+  Settings,
   Shield,
   Store,
 } from "lucide-react";
-import { LanguageIcon } from "@/components/language/LanguageIcon";
 
 /**
  * The one list of app destinations. The desktop sidebar, the phone sidebar
@@ -73,6 +73,11 @@ export interface NavItem {
   /** Extra paths that should mark this item as the current page. */
   alsoActiveOn?: string[];
   availability?: NavAvailability;
+  /**
+   * The floating "add a transaction" button shows on this page. Only where
+   * adding is the main task; elsewhere it would sit on top of the content.
+   */
+  addButton?: boolean;
   children?: NavItem[];
 }
 
@@ -99,6 +104,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: LayoutGrid,
         labelKey: "nav.items.overview",
         defaultLabel: "Overview",
+        addButton: true,
       },
       {
         id: "transactions",
@@ -106,6 +112,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Receipt,
         labelKey: "nav.items.transactions",
         defaultLabel: "Transactions",
+        addButton: true,
       },
       {
         id: "accounts",
@@ -134,6 +141,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Calendar,
         labelKey: "nav.items.calendar",
         defaultLabel: "Calendar",
+        addButton: true,
       },
       {
         id: "scheduled",
@@ -254,14 +262,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: "language",
         to: "/language",
-        icon: LanguageIcon,
+        icon: Languages,
         labelKey: "nav.items.language",
         defaultLabel: "Language",
       },
       {
         id: "settings",
         to: "/settings",
-        icon: BookOpen,
+        icon: Settings,
         labelKey: "nav.items.settings",
         defaultLabel: "Settings",
       },
@@ -331,3 +339,17 @@ export const isBottomBarPage = (pathname: string) =>
     const item = findNavItem(id);
     return item ? isNavItemActive(item, pathname) : false;
   });
+
+/**
+ * The header's "More" menu lists these, in this order. Home, Help, Feedback
+ * and Switch ledger are actions, not pages, so Layout adds them itself.
+ */
+export const HEADER_MORE_ITEM_IDS: NavItemId[] = ["settings", "language"];
+
+/** Does the floating add-transaction button belong on this page? */
+export const showsAddButton = (pathname: string) =>
+  NAV_GROUPS.some((group) =>
+    group.items.some(
+      (item) => item.addButton && isNavItemActive(item, pathname),
+    ),
+  );
