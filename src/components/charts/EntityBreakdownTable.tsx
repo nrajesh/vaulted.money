@@ -371,12 +371,13 @@ export function EntityBreakdownTable({
           {breakdown.map((item) => {
             const isClickable = true;
             return (
-              <div
+              <button
+                type="button"
                 key={item.name}
                 onClick={() => handleRowClick(item.name)}
-                className={`flex items-center justify-between py-3 px-3 rounded-lg transition-colors cursor-pointer hover:bg-muted/50`}
+                className="flex w-full items-center justify-between rounded-lg border-0 bg-transparent px-3 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <div className="flex flex-col min-w-0 flex-1 mr-4">
+                <span className="flex flex-col min-w-0 flex-1 mr-4">
                   <span className="text-sm font-medium text-foreground truncate">
                     {item.name}
                   </span>
@@ -386,21 +387,21 @@ export function EntityBreakdownTable({
                       defaultValue: "{{count}} transactions",
                     })}
                   </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex flex-col items-end">
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="flex flex-col items-end">
                     <span className="text-sm font-semibold text-foreground">
                       {formatCurrency(-item.amount)}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {item.percentage.toFixed(0)}%
                     </span>
-                  </div>
+                  </span>
                   {isClickable && (
                     <ChevronLeft className="h-3.5 w-3.5 text-muted-foreground rotate-180" />
                   )}
-                </div>
-              </div>
+                </span>
+              </button>
             );
           })}
         </div>

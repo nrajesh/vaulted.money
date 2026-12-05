@@ -103,6 +103,41 @@ describe("TransactionTable", () => {
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });
+  it("opens a row with one click or Enter, but not from its checkbox", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[mockTransactions[0]]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onOpen}
+          view="responsive"
+        />
+      </BrowserRouter>,
+    );
+    const row = screen
+      .getAllByRole("row")
+      .find((r) => within(r).queryByText("Test Vendor"))!;
+
+    // The row is a tab stop; Enter on it opens the transaction.
+    row.focus();
+    expect(row).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // One click opens it too.
+    await user.click(within(row).getByText("Test Vendor"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    // The checkbox only selects.
+    await user.click(within(row).getByRole("checkbox"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
   it("hides the empty selection bar at every size until something is selected", () => {
     render(
       <BrowserRouter>

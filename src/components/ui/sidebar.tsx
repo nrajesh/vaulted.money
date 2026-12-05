@@ -354,12 +354,14 @@ const SidebarRail = React.forwardRef<
 });
 SidebarRail.displayName = "SidebarRail";
 
+// A plain container: the page's one `main` landmark is the content area inside
+// it (Layout), so the header and footer are not inside a second `main`.
 const SidebarInset = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<"main">
+  React.ComponentProps<"div">
 >(({ className, ...props }, ref) => {
   return (
-    <main
+    <div
       ref={ref}
       className={cn(
         "relative flex min-h-svh min-w-0 flex-1 flex-col bg-background",

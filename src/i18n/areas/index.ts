@@ -1,4 +1,5 @@
 import { gaps } from "./gaps";
+import { accessibility } from "./accessibility";
 import { management } from "./management";
 import { ledgerEntry } from "./ledgerEntry";
 import { shell } from "./shell";
@@ -44,6 +45,7 @@ import type { AreaLanguage, AreaTranslations } from "./types";
 /** Every translation module that is merged into the bundled languages. */
 export const areaTranslations: AreaTranslations[] = [
   gaps,
+  accessibility,
   management,
   ledgerEntry,
   shell,

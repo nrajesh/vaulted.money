@@ -1,10 +1,10 @@
 import { useTransactions } from "@/contexts/TransactionsContext";
-import { slugify } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 import { format } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 
-import { Badge } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
 import { X } from "lucide-react";
 import { isOpenRangeStart } from "@/utils/searchParser";
 
@@ -65,16 +65,24 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
   const chips: React.ReactNode[] = [];
 
   // Helper for consistency
+  // A chip is a button so the keyboard can reach it; it is 44px tall on phones.
   const renderChip = (label: string, onRemove: () => void, key: string) => (
-    <Badge
-      variant="secondary"
-      className="flex max-w-full min-w-0 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap hover:bg-secondary/80 sm:shrink"
-      onClick={onRemove}
+    <button
+      type="button"
       key={key}
+      onClick={onRemove}
+      aria-label={t("a11y.filters.remove", {
+        label,
+        defaultValue: "Remove filter: {{label}}",
+      })}
+      className={cn(
+        badgeVariants({ variant: "secondary" }),
+        "min-h-11 max-w-full min-w-0 shrink-0 cursor-pointer gap-1 whitespace-nowrap sm:min-h-0 sm:shrink",
+      )}
     >
       <span className="min-w-0 truncate">{label}</span>
-      <X className="h-3 w-3 shrink-0" />
-    </Badge>
+      <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+    </button>
   );
 
   // Date Range

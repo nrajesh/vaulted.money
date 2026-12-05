@@ -134,12 +134,13 @@ const CategoriesPage = () => {
             className="h-8"
           />
         ) : (
-          <div
+          <button
+            type="button"
             onClick={() => managementProps.handleCategoryNameClick(item.name)}
-            className="cursor-pointer hover:text-primary hover:underline text-slate-700 dark:text-slate-200 font-medium"
+            className="cursor-pointer border-0 bg-transparent p-0 text-left hover:text-primary hover:underline text-slate-700 dark:text-slate-200 font-medium"
           >
             {item.name}
-          </div>
+          </button>
         ),
     },
     {
@@ -161,25 +162,26 @@ const CategoriesPage = () => {
         }
 
         return (
-          <div
-            className="text-sm text-slate-600 dark:text-slate-400 hover:text-primary cursor-pointer flex flex-col gap-1"
+          <button
+            type="button"
+            className="flex cursor-pointer flex-col gap-1 border-0 bg-transparent p-0 text-left text-sm text-slate-600 hover:text-primary dark:text-slate-400"
             onClick={(e) => {
               e.stopPropagation();
               setManagingSubCategory(item);
             }}
           >
-            <div>
+            <span>
               {count} {count === 1 ? "sub-category" : "sub-categories"}
-            </div>
+            </span>
             {matchedSubs.length > 0 && (
-              <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+              <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
                 Matches: {matchedSubs.slice(0, 3).join(", ")}
                 {matchedSubs.length > 3
                   ? ` +${matchedSubs.length - 3} more`
                   : ""}
-              </div>
+              </span>
             )}
-          </div>
+          </button>
         );
       },
     },
@@ -191,12 +193,13 @@ const CategoriesPage = () => {
       card: "meta",
       unit: true,
       cellRenderer: (item) => (
-        <span
-          className="text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:text-primary hover:underline"
+        <button
+          type="button"
+          className="cursor-pointer border-0 bg-transparent p-0 text-left text-sm font-medium text-slate-700 hover:text-primary hover:underline dark:text-slate-200"
           onClick={() => managementProps.handleCategoryNameClick(item.name)}
         >
           {item.totalTransactions || 0}
-        </span>
+        </button>
       ),
     },
   ];

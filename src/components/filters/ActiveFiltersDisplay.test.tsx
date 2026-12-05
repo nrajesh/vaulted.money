@@ -72,6 +72,19 @@ describe("applied filters row", () => {
     expect(f.setSelectedCategories).toHaveBeenCalledWith([]);
   });
 
+  it("makes each chip a keyboard-reachable button named for what it removes", async () => {
+    const f = filters({ selectedCategories: ["groceries"] });
+    render(<ActiveFilterChips filters={f} />);
+
+    const chip = screen.getByRole("button", {
+      name: "Remove filter: Category: Groceries",
+    });
+    await userEvent.tab();
+    expect(chip).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(f.setSelectedCategories).toHaveBeenCalledWith([]);
+  });
+
   it("sits above the search box, so a pick shows where the eyes are", () => {
     render(<TransactionSearchBox filters={filters()} />);
     const row = screen.getByRole("group", { name: "Applied filters" });
