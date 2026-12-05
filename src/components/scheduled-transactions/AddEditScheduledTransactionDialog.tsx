@@ -212,10 +212,10 @@ export const AddEditScheduledTransactionDialog: React.FC<
           <DialogTitle>
             {transaction
               ? t("scheduled.dialog.editTitle", {
-                  defaultValue: "Edit Scheduled Transaction",
+                  defaultValue: "Edit scheduled transaction",
                 })
               : t("scheduled.dialog.addTitle", {
-                  defaultValue: "Add Scheduled Transaction",
+                  defaultValue: "Add scheduled transaction",
                 })}
           </DialogTitle>
           <DialogDescription>
@@ -253,7 +253,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                     <FormItem>
                       <FormLabel>
                         {t("scheduled.dialog.startDate", {
-                          defaultValue: "Start Date",
+                          defaultValue: "Start date",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -280,7 +280,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                     <FormItem>
                       <FormLabel>
                         {t("scheduled.dialog.endDate", {
-                          defaultValue: "End Date (Optional)",
+                          defaultValue: "End date (optional)",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -353,7 +353,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                     <FormItem>
                       <FormLabel>
                         {t("scheduled.dialog.vendorAccount", {
-                          defaultValue: "Payee / Account",
+                          defaultValue: "Payee / account",
                         })}
                       </FormLabel>
                       <Combobox

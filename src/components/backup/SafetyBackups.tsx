@@ -179,7 +179,7 @@ const SafetyBackups = () => {
           {/* basis-48: without a basis the buttons never wrap, and on a narrow
               phone with Larger text they squeeze the title to one letter per line. */}
           <div className="min-w-0 flex-1 basis-48">
-            <CardTitle className="break-words">
+            <CardTitle as="h2" className="break-words">
               {t("safetyBackups.title", {
                 defaultValue: "Automatic safety copies",
               })}

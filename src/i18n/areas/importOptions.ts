@@ -16,7 +16,7 @@ export const importOptions: AreaTranslations = {
       removeUnused: "Remove unused payees & categories",
       tidied:
         "Removed: {{items}} unused items, {{budgets}} budgets. Schedules ended: {{schedules}}.",
-      reset: "Reset Current Data",
+      reset: "Reset current data",
       adds_one: "Adds {{count}} ledger. Yours stay.",
       adds_other: "Adds {{count}} ledgers. Yours stay.",
       replacesAll: "Replaces all current data.",

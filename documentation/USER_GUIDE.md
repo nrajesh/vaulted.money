@@ -63,7 +63,7 @@ Naming an account ("in checking account") narrows the search to that account ins
 
 How filters combine: **a transaction must match every filter you apply** (for example the payee _and_ the date). Several of the same kind, such as two payees, match either. The box does not read "or" between different kinds of filter.
 
-Names match singular and plural ("grocery" finds Groceries) and tolerate small typos; a name matched that way is marked "matched ...". If you press Enter without choosing, **Search Text** looks for your words in the payee, category, account and remarks.
+Names match singular and plural ("grocery" finds Groceries) and tolerate small typos; a name matched that way is marked "matched ...". If you press Enter without choosing, **Search text** looks for your words in the payee, category, account and remarks.
 
 The Accounts list has its own search with the same reading: `negative`, `savings`, `over 1000`, `between 100 and 500`, or part of a name.
 
@@ -71,7 +71,7 @@ The Accounts list has its own search with the same reading: `negative`, `savings
 
 On the ledger screen, the pencil on a ledger renames it.
 
-Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset Current Data** only if the file should replace everything.
+Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset current data** only if the file should replace everything.
 
 ## CSV Import
 
@@ -86,7 +86,7 @@ Before mapping, choose:
 - **Into**: an existing ledger or a new one (asked on the ledger screen).
 - **Add** or **Replace transactions**. Replace swaps the transactions only; scheduled payments and budgets stay.
 - **Remove unused payees & categories** (off by default): tidies up after the import. Scheduled payments that use a removed item are ended.
-- **Amount Sign Convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
+- **Amount sign convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 
@@ -114,9 +114,9 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
-## Categorize Missing
+## Categorize missing
 
-If some uncategorized transactions look like money moved between your own accounts, **Categorize Missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect Transfers**.
+If some uncategorized transactions look like money moved between your own accounts, **Categorize missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect transfers**.
 
 Both windows have **Keep my categories**, on to start with: linked rows keep the category you gave them, and reports still count them there (blank ones become **Transfer**). Switch it off to set both sides to **Transfer**, which reports leave out.
 
@@ -157,10 +157,10 @@ Encrypted backups are recommended when the file may live in cloud storage or on 
 Some actions change a lot of your data at once. Just before one of them, the app quietly saves a full copy of your data, so you can go back if the result isn't what you wanted. A copy is made before:
 
 - importing a CSV file of transactions, accounts, payees or categories (with sub-categories), including imports made through the Local API
-- an AI change, such as **Categorize Missing**
+- an AI change, such as **Categorize missing**
 - a sync that brings in changes from another device (a sync that changes nothing makes no copy)
-- **Generate Demo Data**
-- **Reset All Data**
+- **Generate demo data**
+- **Reset all data**
 - restoring a backup file or a safety copy
 
 The copies are listed under **Automatic safety copies** on the **Backup** screen, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
@@ -172,9 +172,9 @@ The copies are listed under **Automatic safety copies** on the **Backup** screen
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset All Data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate Demo Data** keeps the copies too.
+- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
-- If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate Demo Data** replaces everything, so the app asks before going on without a copy.
+- If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate demo data** replaces everything, so the app asks before going on without a copy.
 
 ## Syncing Between Devices
 

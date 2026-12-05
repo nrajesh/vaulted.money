@@ -87,11 +87,11 @@ export const plainLanguage: AreaTranslations = {
       },
       reconcile: {
         title: "Balance not matching your bank?",
-        body: "Open Actions, then Reconcile Balance, and enter what your bank shows. The app adds one adjustment so the two agree.",
+        body: "Open Actions, then Reconcile balance, and enter what your bank shows. The app adds one adjustment so the two agree.",
       },
       transfers: {
         title: "Money moved between your accounts",
-        body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect Transfers, pairs them so your totals stay right.",
+        body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect transfers, pairs them so your totals stay right.",
       },
       scheduled: {
         title: "How upcoming bills work",
@@ -118,7 +118,7 @@ export const plainLanguage: AreaTranslations = {
       },
       scheduled: {
         title: "No upcoming bills yet",
-        hint: "Add one with Add Scheduled, or let Auto-Schedule find bills that repeat.",
+        hint: "Add one with Add scheduled, or let Auto-Schedule find bills that repeat.",
       },
     },
     reports: {

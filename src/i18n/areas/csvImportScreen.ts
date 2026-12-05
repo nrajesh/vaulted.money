@@ -7,21 +7,21 @@ export const csvImportScreen: AreaTranslations = {
   en: {
     csvImport: {
       title: {
-        config: "Import Settings",
-        mapping: "Map Columns",
+        config: "Import settings",
+        mapping: "Map columns",
       },
       subtitle: {
         config: "Choose how the CSV should be read before importing it.",
         mapping: "Match each Vaulted Money field to the correct CSV column.",
       },
       delimiter: {
-        label: "CSV Delimiter",
+        label: "CSV delimiter",
         comma: "Comma (,)",
         semicolon: "Semicolon (;)",
         tab: "Tab (\\t)",
       },
       date: {
-        label: "Date Format (in CSV)",
+        label: "Date format (in CSV)",
         auto: "Auto-detect",
         dmy: "Day/Month/Year (e.g. 31/01/2024)",
         mdy: "Month/Day/Year (e.g. 01/31/2024)",
@@ -29,21 +29,21 @@ export const csvImportScreen: AreaTranslations = {
         dotted: "Day.Month.Year (e.g. 31.01.2024)",
       },
       decimal: {
-        label: "Decimal Format",
+        label: "Decimal format",
         dot: "1,234.56 (Dot decimal)",
         comma: "1.234,56 (Comma decimal)",
       },
       sign: {
-        label: "Amount Sign Convention",
-        negative: "Negative is Expense (-100)",
-        positive: "Positive is Expense (100)",
+        label: "Amount sign convention",
+        negative: "Negative is expense (-100)",
+        positive: "Positive is expense (100)",
       },
       preview: {
         title: "Available Data Preview (First 3 rows)",
         row: "Row {{number}}",
         reading: "Reading...",
         empty: "No data properly parsed.",
-        refresh: "Refresh Preview",
+        refresh: "Refresh preview",
       },
       mapping: {
         intro: "Map the columns from your CSV to the system fields.",
@@ -54,7 +54,7 @@ export const csvImportScreen: AreaTranslations = {
         cancel: "Cancel",
         next: "Next",
         back: "Back",
-        import: "Import Transactions",
+        import: "Import transactions",
       },
       fields: {
         Date: "Date",
@@ -66,7 +66,7 @@ export const csvImportScreen: AreaTranslations = {
         Amount: "Amount",
         Notes: "Notes",
         Frequency: "Frequency",
-        EndDate: "End Date",
+        EndDate: "End date",
         TransferID: "Transfer ID",
         AccountType: "Account Type",
         TransferAccount: "Transfer Account",

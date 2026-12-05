@@ -259,7 +259,7 @@ export const useTransactionPageActions = (
       ];
       fileName = "transaction_template.csv";
       toast({
-        title: "Template Downloaded",
+        title: "Template downloaded",
         description:
           "A template with headers and example transfers has been generated.",
       });
@@ -641,7 +641,7 @@ export const useTransactionPageActions = (
 
           if (transactionsToInsert.length === 0) {
             toast({
-              title: "Import Failed",
+              title: "Import failed",
               description:
                 "No valid transactions found. Please checks your date and amount column mappings.",
               variant: "destructive",
@@ -695,7 +695,7 @@ export const useTransactionPageActions = (
             desc += ` Skipped ${skippedCount} invalid rows.`;
           }
 
-          desc += " Use Detect Transfers to review possible transfer pairs.";
+          desc += " Use Detect transfers to review possible transfer pairs.";
           if (tidied) desc += ` ${tidyUpMessage(t, [tidied])}`;
           if (tidyFailed) {
             desc += ` ${t("importOptions.tidyFailed", {
@@ -704,7 +704,7 @@ export const useTransactionPageActions = (
           }
 
           toast({
-            title: "Import Successful",
+            title: "Import successful",
             description: desc,
             duration: 5000,
             action: viewChangesAction(
@@ -716,7 +716,7 @@ export const useTransactionPageActions = (
           invalidateAllData();
 
           setOperationProgress({
-            title: "Import Complete",
+            title: "Import complete",
             description: "All done!",
             stage: "Stage 4/4: Complete",
             progress: 100,

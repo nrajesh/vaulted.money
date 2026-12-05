@@ -4,7 +4,7 @@
  *
  * Starts the Vite dev server, opens the app in headless Chromium with a fresh
  * profile, generates the app's own demo data, walks through real flows
- * (CSV import, AI provider setup, "Categorize Missing") and screenshots each
+ * (CSV import, AI provider setup, "Categorize missing") and screenshots each
  * screen in dark and light themes, on desktop and mobile. Everything lands in
  * out/screens/ with a manifest.json of element positions, so the film can
  * point at real buttons.
@@ -41,7 +41,7 @@ const TALL_DESKTOP = { ...DESKTOP, height: 1320 };
 
 /**
  * A bank export as a user might download it. Payees are taken from the
- * ledger's own history, so "Categorize Missing" can match every row locally
+ * ledger's own history, so "Categorize missing" can match every row locally
  * (the same path a real user with history takes; no AI call is needed).
  */
 function bankExport(payees, date) {
@@ -353,7 +353,7 @@ async function main() {
       selector: 'input[type=file][accept=".csv"]',
     });
     await session.send("DOM.setFileInputFiles", { nodeId, files: [csvPath] });
-    await waitForText("Import Settings");
+    await waitForText("Import settings");
     await wait(800);
   }
 
@@ -382,7 +382,7 @@ async function main() {
     // The app reloads the page once generation has finished; a marker on
     // window tells us when that reload has happened.
     await evaluate(`window.__beforeDemoReload = true`);
-    await click("Generate Data", "[role=alertdialog] button");
+    await click("Generate data", "[role=alertdialog] button");
     await waitFor(
       `window.__beforeDemoReload === undefined && document.readyState === "complete" &&
         document.body.innerText.includes("Home Budget")`,
@@ -430,8 +430,8 @@ async function main() {
       fullHeight: 1500,
       queries: {
         overview: ["div", "Overview", 110],
-        runway: ["div", "Financial Runway", 200],
-        spending: ["div", "Spending by Category", 300],
+        runway: ["div", "Financial runway", 200],
+        spending: ["div", "Spending by category", 300],
       },
     });
     await goto("/transactions", 2200);
@@ -458,12 +458,12 @@ async function main() {
       queries: { dialog: ["[role=dialog]"], preview: ["[role=dialog] table"] },
     });
     await click("Next", "[role=dialog] button");
-    await waitForText("Map Columns");
+    await waitForText("Map columns");
     await wait(900);
     await shot("desktop-import-map-dark", {
       queries: { dialog: ["[role=dialog]"] },
     });
-    await click("Import Transactions", "[role=dialog] button");
+    await click("Import transactions", "[role=dialog] button");
     await wait(2000);
     // The importer narrows the list to the imported accounts; put the
     // account filter back so later screens show the whole ledger.
@@ -486,13 +486,13 @@ async function main() {
         actions: ["button", "Actions"],
       },
     });
-    // ...and again before "Categorize Missing".
+    // ...and again before "Categorize missing".
     await openMenu("Actions");
     await shot("desktop-categorize-menu-dark", {
       queries: {
         actions: ["button", "Actions"],
         menu: ["[role=menu]"],
-        categorizeItem: ["[role=menuitem]", "Categorize Missing"],
+        categorizeItem: ["[role=menuitem]", "Categorize missing"],
       },
     });
     await closeMenu();
@@ -504,10 +504,10 @@ async function main() {
     );
     if (aiOff) await click("Turn on AI");
     await settle(1200);
-    // A provider, so "Categorize Missing" can run (history matches first).
+    // A provider, so "Categorize missing" can run (history matches first).
     standIn = await startStandIn({ port: await freePort() });
-    await click("Add AI Provider");
-    await waitForText("Save Provider");
+    await click("Add AI provider");
+    await waitForText("Save provider");
     await typeInto("[role=dialog] input[name=name]", "Local model");
     await typeInto("[role=dialog] input[name=model]", "llama3.1");
     await typeInto("[role=dialog] input[name=baseUrl]", standIn.url);
@@ -550,10 +550,10 @@ async function main() {
       clip: { x: 0, y: 0, width: 1440, height: 580 },
     });
 
-    // "Categorize Missing": matched from the ledger's own history.
+    // "Categorize missing": matched from the ledger's own history.
     await goto("/transactions", 2200);
     await openMenu("Actions");
-    await click("Categorize Missing", "[role=menuitem]");
+    await click("Categorize missing", "[role=menuitem]");
     // With a working provider the app asks before sending payee names; the
     // question can take a moment to appear.
     const consentButton = `[...document.querySelectorAll("[role=alertdialog] button")].some((b) => b.textContent.trim() === "Send payee names")`;
@@ -597,11 +597,11 @@ async function main() {
     for (let page = 1; ; page++) {
       await shot("desktop-budgets-dark", {
         queries: {
-          summary: ["div", "Avg. Monthly Budget", 90],
+          summary: ["div", "Avg. monthly budget", 90],
           overBudget: ["div", "over budget", 160],
           onTrack: ["div", "On track", 160],
           remaining: ["div", "remaining", 160, "-€"],
-          activeBudgets: ["h2, h3, div", "Active Budgets", 20],
+          activeBudgets: ["h2, h3, div", "Active budgets", 20],
         },
       });
       // Only cards wholly on screen count: a card below the fold is not in
@@ -651,7 +651,7 @@ async function main() {
       pie: ["button[aria-label='Pie chart']"],
       plot: [".recharts-wrapper"],
       tooltip: [".recharts-tooltip-wrapper", null, 20],
-      breakdown: ["div", "By Category", 200],
+      breakdown: ["div", "By category", 200],
     };
     const restPointer = () => hover(720, 150);
     /** Also records where the pointer was, so the film's cursor lands there. */
@@ -730,7 +730,7 @@ async function main() {
       queries: {
         pdf: ["button", "PDF"],
         csv: ["button", "CSV"],
-        netWorth: ["div", "Net Worth Statement", 150],
+        netWorth: ["div", "Net worth statement", 150],
       },
     });
     await goto("/reports/advanced", 3200);

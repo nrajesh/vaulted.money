@@ -94,7 +94,7 @@ const CleanupEntitiesDialog: React.FC<CleanupEntitiesDialogProps> = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Cleanup Unused {entityType === "vendor" ? "Payees" : "Categories"}
+            Cleanup unused {entityType === "vendor" ? "payees" : "categories"}
           </DialogTitle>
           <DialogDescription>
             The following {entityType === "vendor" ? "payees" : "categories"}{" "}
@@ -113,7 +113,7 @@ const CleanupEntitiesDialog: React.FC<CleanupEntitiesDialogProps> = ({
               onCheckedChange={(checked) => handleSelectAll(Boolean(checked))}
             />
             <label htmlFor="select-all" className="text-sm font-medium">
-              Select All
+              Select all
             </label>
           </div>
           <div className="max-h-[300px] overflow-y-auto space-y-2">
@@ -148,7 +148,7 @@ const CleanupEntitiesDialog: React.FC<CleanupEntitiesDialogProps> = ({
             disabled={isProcessing || selectedIds.length === 0}
           >
             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Delete Selected
+            Delete selected
           </Button>
         </DialogFooter>
       </DialogContent>

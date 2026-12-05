@@ -65,7 +65,7 @@ describe("TransactionTable", () => {
     },
   ];
 
-  it("renders 'Go to Scheduled Transaction' button with aria-label", () => {
+  it("renders 'Go to scheduled transaction' button with aria-label", () => {
     render(
       <BrowserRouter>
         <TransactionTable
@@ -79,13 +79,13 @@ describe("TransactionTable", () => {
     );
 
     const scheduleButtons = screen.getAllByLabelText(
-      "Go to Scheduled Transaction",
+      "Go to scheduled transaction",
     );
     expect(scheduleButtons.length).toBeGreaterThan(0);
     expect(scheduleButtons[0].tagName).toBe("BUTTON");
   });
 
-  it("renders 'Unlink Transfer' button with aria-label", () => {
+  it("renders 'Unlink transfer' button with aria-label", () => {
     render(
       <BrowserRouter>
         <TransactionTable
@@ -99,7 +99,7 @@ describe("TransactionTable", () => {
       </BrowserRouter>,
     );
 
-    const unlinkButtons = screen.getAllByLabelText("Unlink Transfer");
+    const unlinkButtons = screen.getAllByLabelText("Unlink transfer");
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });
@@ -346,7 +346,7 @@ describe("TransactionTable phone card gestures", () => {
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual([
       "Select",
-      "Edit Schedule",
+      "Edit schedule",
       "Duplicate",
       "Delete",
     ]);

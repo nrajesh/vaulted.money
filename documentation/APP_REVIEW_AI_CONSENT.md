@@ -6,10 +6,10 @@ Apple rejected 2.0.0 (build 5) on 3 December 2026 because the app appeared to sh
 
 Build 5 is commit `7c9923f` (2.0.0, build 5). The consent code arrived in `8174937`, which is an ancestor of it, and `AiConsentDialog` was mounted at the app root. So it existed. A reviewer could not reach it, because:
 
-- AI is off by default, and "Categorize Missing" first checks that a provider with a working API key exists (`Transactions.tsx`, before `requestAiConsent`). With no key the reviewer got "AI Not Configured" and never saw the question.
+- AI is off by default, and "Categorize missing" first checks that a provider with a working API key exists (`Transactions.tsx`, before `requestAiConsent`). With no key the reviewer got "AI Not Configured" and never saw the question.
 - The first thing a provider form could send was the **connection test** and **model list**, which sent the API key with no question at all.
 - The question named the provider but not its address ("Send payee names to OpenAI?"), and said "categories" although sub-category names are sent too.
-- The demo data had no payee without history, so even with a key, "Categorize Missing" matched everything from history and asked nothing.
+- The demo data had no payee without history, so even with a key, "Categorize missing" matched everything from history and asked nothing.
 
 Verdict: present, not reachable without the reviewer's own key, and incomplete. A reply alone would not have fixed it; a new build is needed.
 
@@ -20,7 +20,7 @@ Verdict: present, not reachable without the reviewer's own key, and incomplete. 
 | 1   | Transactions → Categorize Missing                 | Payee names, category and sub-category names                                  | The default AI provider's address                            | Yes. Build 5: yes, but only behind a working key                                                    | `Transactions.tsx:621`, send in `useAutoCategorize.ts:181` (`categorizeVendorsBulk`) |
 | 2   | One payee, "Auto-categorize" in Add/Edit          | One payee name, category and sub-category names                               | Same                                                         | Yes (`ensureAiConsent`). Same as build 5                                                            | `AddEditTransactionDialog.tsx:348`, `useAutoCategorize.ts:370`                       |
 | 3   | Local API `POST …/categorize` with `use_ai: true` | Payee names, category and sub-category names                                  | Same                                                         | Must already be allowed in the app, else `409 ai_permission_needed`                                 | `maintenance.ts:201`, send in `useAutoCategorize.ts:181`                             |
-| 4   | Provider form → Test Connection                   | API key and the text "Say 'Success' if you can read this."                    | The address typed in the form                                | Yes. Build 5: **no**                                                                                | `AddEditAIProviderDialog.tsx:262`, request at `:287`                                 |
+| 4   | Provider form → Test connection                   | API key and the text "Say 'Success' if you can read this."                    | The address typed in the form                                | Yes. Build 5: **no**                                                                                | `AddEditAIProviderDialog.tsx:262`, request at `:287`                                 |
 | 5   | Provider form → Load models                       | API key                                                                       | The address typed in the form                                | Yes. Build 5: **no**                                                                                | `AddEditAIProviderDialog.tsx:224`, request in `aiModels.ts:69`                       |
 | 6   | Connect to agent / MCP (desktop app only)         | Nothing from the app. The agent reads what it is asked through a local server | The agent app on the same computer, then its own AI provider | Not asked by the app; the person turns it on and sets the agent up. Disclosed in the privacy policy | `ConnectToAgentPanel.tsx`, `mcp/server.mjs`                                          |
 | 7   | A local model whose address is another machine    | Same as 1 to 5                                                                | Whoever runs that address                                    | Yes. The screen shows the address and warns it is "an address you entered"                          | `consentDestination` and `PendingAiConsent.custom` in `aiConsent.ts`                 |
@@ -61,7 +61,7 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 > **To see it (no API key needed):**
 >
 > 1. "Generate demo data", open "Home Budget".
-> 2. More, "AI & agents", "Turn on AI", "Add AI Provider".
+> 2. More, "AI & agents", "Turn on AI", "Add AI provider".
 > 3. In the form, type any text as the API key and tap "Test Connection". The permission screen appears before any request.
 >
 > **Privacy policy:** https://vaulted.money/privacy, "Third-party AI services". A screen recording from a physical iPhone is attached.
@@ -76,7 +76,7 @@ The new notes are in `documentation/STORE_LISTING.md`, "App Review Information" 
 
 1. Launch the app. Say: "No account, no sign-in." Choose **Generate demo data**, open **Home Budget**.
 2. Tap **More**, then **AI & agents**. Say: "AI is off until the person turns it on." Show **AI is off**, tap **Turn on AI**.
-3. Read the one-line note and tap **Add AI Provider**.
+3. Read the one-line note and tap **Add AI provider**.
 4. In the form, show the provider and its address, then the status line: "Not allowed. Nothing is sent to …".
 5. Type any text as the API key, tap **Test Connection**. Pause on the permission screen. Read the receiver and its address, the data, and "Never sent".
 6. Tap **Don't allow**. Say: "Nothing was sent."

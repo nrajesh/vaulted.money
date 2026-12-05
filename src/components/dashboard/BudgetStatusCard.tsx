@@ -39,9 +39,9 @@ export const BudgetStatusCard = () => {
         <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-full mb-3">
           <PlusCircle className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
         </div>
-        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-          {t("dashboard.budgetStatus.none", { defaultValue: "No Budgets Set" })}
-        </h3>
+        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          {t("dashboard.budgetStatus.none", { defaultValue: "No budgets set" })}
+        </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 max-w-[200px]">
           {t("dashboard.budgetStatus.noneHint", {
             defaultValue:
@@ -55,7 +55,7 @@ export const BudgetStatusCard = () => {
             className="border-indigo-200 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-500 dark:text-indigo-400 dark:hover:bg-indigo-950"
           >
             {t("dashboard.budgetStatus.create", {
-              defaultValue: "Create Budget",
+              defaultValue: "Create budget",
             })}
           </Button>
         </Link>
@@ -77,18 +77,18 @@ export const BudgetStatusCard = () => {
       <div className="flex-1">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h3 className="app-muted-label text-sm font-semibold">
+            <h2 className="app-muted-label text-sm font-semibold">
               {t("dashboard.budgetStatus.title", {
-                defaultValue: "Budget Status",
+                defaultValue: "Budget status",
               })}
-            </h3>
+            </h2>
           </div>
           <div
             className={`text-xs font-bold px-2 py-1 rounded-full ${isOverBudget ? "bg-rose-100 text-rose-700" : "bg-blue-100 text-blue-700"}`}
           >
             {t("dashboard.budgetStatus.used", {
               percent: percentage.toFixed(0),
-              defaultValue: "{{percent}}% Used",
+              defaultValue: "{{percent}}% used",
             })}
           </div>
         </div>
@@ -140,7 +140,7 @@ export const BudgetStatusCard = () => {
                             <div className="text-emerald-400">
                               {t("dashboard.budgetStatus.added", {
                                 amount: formatCurrency(data.replenishment),
-                                defaultValue: "+{{amount}} Added",
+                                defaultValue: "+{{amount}} added",
                               })}
                             </div>
                           )}
@@ -148,7 +148,7 @@ export const BudgetStatusCard = () => {
                             <div className="text-rose-400">
                               {t("dashboard.budgetStatus.spent", {
                                 amount: formatCurrency(data.spending),
-                                defaultValue: "-{{amount}} Spent",
+                                defaultValue: "-{{amount}} spent",
                               })}
                             </div>
                           )}

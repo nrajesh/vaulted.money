@@ -539,15 +539,15 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     icon: React.ElementType;
     active: boolean;
     onClick: () => void;
-    activeColor?: "emerald" | "rose";
+    activeColor?: "emerald" | "neutral";
   }) => {
     const colorMap = {
       emerald: active
         ? "bg-emerald-600 text-white shadow-sm"
         : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-input hover:border-emerald-300 dark:hover:border-emerald-700",
-      rose: active
-        ? "bg-rose-600 text-white shadow-sm"
-        : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-input hover:border-rose-300 dark:hover:border-rose-700",
+      neutral: active
+        ? "bg-primary text-primary-foreground shadow-sm"
+        : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-input hover:border-slate-400 dark:hover:border-slate-500",
     };
 
     return (
@@ -563,13 +563,15 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     );
   };
 
-  const pillColor = isGoal ? "emerald" : "rose";
+  // A spending limit is a plain choice, so it uses the neutral surface; only a
+  // savings goal keeps its green accent. Red read as a warning here.
+  const pillColor = isGoal ? "emerald" : "neutral";
   const sectionBg = isGoal
     ? "border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10"
-    : "border-rose-200 dark:border-rose-800 bg-rose-50/30 dark:bg-rose-950/10";
+    : "border-border bg-muted/30";
   const sectionHeaderColor = isGoal
     ? "text-emerald-700 dark:text-emerald-400"
-    : "text-rose-700 dark:text-rose-400";
+    : "text-foreground";
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -592,17 +594,17 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
             {budget
               ? isGoal
                 ? t("budgets.dialog.title.editGoal", {
-                    defaultValue: "Edit Goal",
+                    defaultValue: "Edit goal",
                   })
                 : t("budgets.dialog.title.editBudget", {
-                    defaultValue: "Edit Budget",
+                    defaultValue: "Edit budget",
                   })
               : isGoal
                 ? t("budgets.dialog.title.createGoal", {
-                    defaultValue: "Create Goal",
+                    defaultValue: "Create goal",
                   })
                 : t("budgets.dialog.title.createBudget", {
-                    defaultValue: "Create Budget",
+                    defaultValue: "Create budget",
                   })}
           </DialogTitle>
           <DialogDescription>
@@ -629,7 +631,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                     <FormLabel className="text-sm flex items-center gap-2 cursor-pointer">
                       <Target className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                       {t("budgets.dialog.savingsGoal", {
-                        defaultValue: "Savings Goal",
+                        defaultValue: "Savings goal",
                       })}
                     </FormLabel>
                     <FormDescription className="text-xs">
@@ -651,11 +653,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
 
             {/* ── Track Transactions Towards ── */}
             <div className={`rounded-lg border p-3 space-y-3 ${sectionBg}`}>
-              <h4
-                className={`text-xs font-semibold uppercase tracking-wider ${sectionHeaderColor}`}
-              >
+              <h4 className={`text-sm font-semibold ${sectionHeaderColor}`}>
                 {t("budgets.dialog.trackTowards", {
-                  defaultValue: "Track Transactions Towards",
+                  defaultValue: "Track transactions towards",
                 })}
               </h4>
 
@@ -831,13 +831,13 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 name="target_amount"
                 render={({ field }) => (
                   <FormItem className="col-span-3">
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <FormLabel className="app-muted-label">
                       {isGoal
                         ? t("budgets.dialog.goalAmount", {
-                            defaultValue: "Goal Amount",
+                            defaultValue: "Goal amount",
                           })
                         : t("budgets.dialog.spendingLimit", {
-                            defaultValue: "Spending Limit",
+                            defaultValue: "Spending limit",
                           })}
                     </FormLabel>
                     <FormControl>
@@ -857,7 +857,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 name="currency"
                 render={({ field }) => (
                   <FormItem className="col-span-2">
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <FormLabel className="app-muted-label">
                       {t("budgets.dialog.currency", {
                         defaultValue: "Currency",
                       })}
@@ -889,9 +889,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 name="start_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <FormLabel className="app-muted-label">
                       {t("budgets.dialog.startDate", {
-                        defaultValue: "Start Date",
+                        defaultValue: "Start date",
                       })}
                     </FormLabel>
                     <FormControl>
@@ -907,9 +907,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                   name="target_date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="app-muted-label">
                         {t("budgets.dialog.targetDate", {
-                          defaultValue: "Target Date",
+                          defaultValue: "Target date",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -934,9 +934,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                   name="end_date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="app-muted-label">
                         {t("budgets.dialog.endDate", {
-                          defaultValue: "End Date",
+                          defaultValue: "End date",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -960,7 +960,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 name="frequency_value"
                 render={({ field }) => (
                   <FormItem className="min-w-0">
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                    <FormLabel className="app-muted-label">
                       {t("budgets.dialog.repeatEvery", {
                         defaultValue: "Repeat Every",
                       })}
@@ -1092,9 +1092,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
               name="account_scope_values"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="app-muted-label">
                     {t("budgets.dialog.fromAccounts", {
-                      defaultValue: "From Accounts (Optional)",
+                      defaultValue: "From accounts (optional)",
                     })}
                   </FormLabel>
                   <Popover>
@@ -1222,17 +1222,17 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 {budget
                   ? isGoal
                     ? t("budgets.dialog.submit.updateGoal", {
-                        defaultValue: "Update Goal",
+                        defaultValue: "Update goal",
                       })
                     : t("budgets.dialog.submit.updateBudget", {
-                        defaultValue: "Update Budget",
+                        defaultValue: "Update budget",
                       })
                   : isGoal
                     ? t("budgets.dialog.submit.createGoal", {
-                        defaultValue: "Create Goal",
+                        defaultValue: "Create goal",
                       })
                     : t("budgets.dialog.submit.createBudget", {
-                        defaultValue: "Create Budget",
+                        defaultValue: "Create budget",
                       })}
               </Button>
             </div>

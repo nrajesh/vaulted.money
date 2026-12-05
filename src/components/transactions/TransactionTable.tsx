@@ -207,7 +207,7 @@ const TransactionRow = React.memo(
                     name:
                       transaction.vendor ||
                       t("transactionsTable.noPayee", {
-                        defaultValue: "No Payee",
+                        defaultValue: "No payee",
                       }),
                     defaultValue: "Select transaction: {{name}}",
                   })}
@@ -218,10 +218,10 @@ const TransactionRow = React.memo(
                   <button
                     className="h-4 w-4 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/30 group/link transition-colors ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     title={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink Transfer",
+                      defaultValue: "Unlink transfer",
                     })}
                     aria-label={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink Transfer",
+                      defaultValue: "Unlink transfer",
                     })}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -241,10 +241,10 @@ const TransactionRow = React.memo(
                   <button
                     type="button"
                     title={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     aria-label={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     className="hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-full p-1 transition-colors ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     onClick={(e) => {
@@ -254,7 +254,7 @@ const TransactionRow = React.memo(
                       } else {
                         toast({
                           title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference Missing",
+                            defaultValue: "Reference missing",
                           }),
                           description: t(
                             "transactionsTable.referenceMissing.description",
@@ -329,7 +329,7 @@ const TransactionRow = React.memo(
             <CalendarClock className="h-4 w-4 mr-2" />{" "}
             {transaction.recurrence_id
               ? t("transactionsTable.editSchedule", {
-                  defaultValue: "Edit Schedule",
+                  defaultValue: "Edit schedule",
                 })
               : t("transactionsTable.schedule", { defaultValue: "Schedule" })}
           </ContextMenuItem>
@@ -426,7 +426,7 @@ const TransactionMobileCard = React.memo(
     const payeeName =
       transaction.vendor ||
       t("transactionsTable.noPayee", {
-        defaultValue: "No Payee",
+        defaultValue: "No payee",
       });
 
     // One action list for the swipe buttons, the "…" menu and long press, in
@@ -477,7 +477,7 @@ const TransactionMobileCard = React.memo(
         id: "schedule",
         label: transaction.recurrence_id
           ? t("transactionsTable.editSchedule", {
-              defaultValue: "Edit Schedule",
+              defaultValue: "Edit schedule",
             })
           : t("transactionsTable.schedule", { defaultValue: "Schedule" }),
         icon: CalendarClock,
@@ -525,7 +525,7 @@ const TransactionMobileCard = React.memo(
                     name:
                       transaction.vendor ||
                       t("transactionsTable.noPayee", {
-                        defaultValue: "No Payee",
+                        defaultValue: "No payee",
                       }),
                     defaultValue: "Select transaction: {{name}}",
                   })}
@@ -541,17 +541,17 @@ const TransactionMobileCard = React.memo(
                     <div className="min-w-0 break-words text-base font-bold leading-tight">
                       {transaction.vendor ||
                         t("transactionsTable.noPayee", {
-                          defaultValue: "No Payee",
+                          defaultValue: "No payee",
                         })}
                     </div>
                     {transaction.transfer_id && isValidTransfer && (
                       <button
                         className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
                         title={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink Transfer",
+                          defaultValue: "Unlink transfer",
                         })}
                         aria-label={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink Transfer",
+                          defaultValue: "Unlink transfer",
                         })}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -618,7 +618,7 @@ const TransactionMobileCard = React.memo(
                       } else {
                         toast({
                           title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference Missing",
+                            defaultValue: "Reference missing",
                           }),
                           description: t(
                             "transactionsTable.referenceMissing.description",
@@ -632,10 +632,10 @@ const TransactionMobileCard = React.memo(
                       }
                     }}
                     title={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     aria-label={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     className="rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
                   >
@@ -975,7 +975,7 @@ const TransactionTable = ({
                 </span>
                 <span className="hidden sm:inline sm:ml-1">
                   {t("transactionsTable.linkPair", {
-                    defaultValue: "Link Pair",
+                    defaultValue: "Link pair",
                   })}
                 </span>
               </Button>

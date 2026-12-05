@@ -141,9 +141,9 @@ export const StackedCategoryChart = ({
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>
+        <CardTitle as="h2">
           {translate("dashboard.spendingByCategory.title", {
-            defaultValue: "Spending by Category",
+            defaultValue: "Spending by category",
           })}
         </CardTitle>
         <CardDescription>

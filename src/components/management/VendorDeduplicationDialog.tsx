@@ -95,7 +95,7 @@ const VendorDeduplicationDialog: React.FC<VendorReconciliationDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Deduplicate Vendors</DialogTitle>
+          <DialogTitle>Deduplicate vendors</DialogTitle>
           <DialogDescription>
             Select the primary vendor you want to keep, then select the
             duplicate vendors to merge into it. All transactions from duplicates
@@ -172,7 +172,7 @@ const VendorDeduplicationDialog: React.FC<VendorReconciliationDialogProps> = ({
             }
           >
             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Merge Vendors
+            Merge vendors
           </Button>
         </DialogFooter>
       </DialogContent>

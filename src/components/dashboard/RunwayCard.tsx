@@ -18,16 +18,16 @@ export const RunwayCard = () => {
 
   const formatDuration = (months: number) => {
     if (months < 1)
-      return t("dashboard.runway.lessThanMonth", { defaultValue: "< 1 Month" });
+      return t("dashboard.runway.lessThanMonth", { defaultValue: "< 1 month" });
     const years = Math.floor(months / 12);
     const remainingMonths = Math.floor(months % 12);
     const monthsLabel = (count: number) =>
-      t("dashboard.runway.month", { count, defaultValue: "{{count}} Months" });
+      t("dashboard.runway.month", { count, defaultValue: "{{count}} months" });
 
     if (years > 0) {
       const yearsLabel = t("dashboard.runway.year", {
         count: years,
-        defaultValue: "{{count}} Years",
+        defaultValue: "{{count}} years",
       });
       return remainingMonths > 0
         ? `${yearsLabel} ${monthsLabel(remainingMonths)}`
@@ -48,11 +48,11 @@ export const RunwayCard = () => {
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-4">
           <div>
-            <h3 className="app-muted-label text-sm font-semibold">
+            <h2 className="app-muted-label text-sm font-semibold">
               {t("dashboard.runway.title", {
-                defaultValue: "Financial Runway",
+                defaultValue: "Financial runway",
               })}
-            </h3>
+            </h2>
           </div>
           <div
             className={`p-2 rounded-full ${isInfinite ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : runwayMonths < 3 ? "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400" : "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"}`}
@@ -97,7 +97,7 @@ export const RunwayCard = () => {
           <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
               {t("dashboard.runway.monthlyStats", {
-                defaultValue: "Monthly Stats",
+                defaultValue: "Monthly stats",
               })}
             </span>
           </div>
@@ -106,7 +106,7 @@ export const RunwayCard = () => {
             <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t("dashboard.runway.fixedCost", {
-                  defaultValue: "Fixed Cost",
+                  defaultValue: "Fixed cost",
                 })}
               </div>
               <div className="font-semibold text-slate-700 dark:text-slate-200">
@@ -116,7 +116,7 @@ export const RunwayCard = () => {
             <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
               <div className="text-xs text-slate-500 dark:text-slate-400">
                 {t("dashboard.runway.avgSpending", {
-                  defaultValue: "Avg Spending",
+                  defaultValue: "Avg spending",
                 })}
               </div>
               <div className="font-semibold text-slate-700 dark:text-slate-200">
@@ -127,7 +127,7 @@ export const RunwayCard = () => {
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
             <span className="text-xs text-slate-500 dark:text-slate-400">
               {t("dashboard.runway.totalSavings", {
-                defaultValue: "Total Savings",
+                defaultValue: "Total savings",
               })}
             </span>
             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">

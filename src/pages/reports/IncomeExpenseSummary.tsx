@@ -59,7 +59,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Income and Expense Summary</CardTitle>
+        <CardTitle>Income and expense summary</CardTitle>
         <CardDescription>
           A breakdown of your income and expenses by category.
         </CardDescription>
@@ -86,7 +86,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                 ),
               )}
               <TableRow className="font-bold">
-                <TableCell>Total Income</TableCell>
+                <TableCell>Total income</TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(summary.totalIncome)}
                 </TableCell>
@@ -115,7 +115,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                 ),
               )}
               <TableRow className="font-bold">
-                <TableCell>Total Expenses</TableCell>
+                <TableCell>Total expenses</TableCell>
                 <TableCell className="text-right">
                   {formatCurrency(summary.totalExpenses)}
                 </TableCell>

@@ -58,9 +58,9 @@ export const RecentActivityFeed = ({
   return (
     <Card className={cn("h-full", className)}>
       <CardHeader>
-        <CardTitle>
+        <CardTitle as="h2">
           {translate("dashboard.recentActivity.title", {
-            defaultValue: "Recent Activity Feed",
+            defaultValue: "Recent activity feed",
           })}
         </CardTitle>
       </CardHeader>

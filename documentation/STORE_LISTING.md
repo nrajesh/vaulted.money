@@ -43,7 +43,7 @@ TRACK EVERYTHING IN ONE PLACE
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
-• Smart Create suggests budgets from your own history
+• Smart create suggests budgets from your own history
 • Upcoming bills and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 
@@ -186,7 +186,7 @@ A personal record-keeping tool. It does not connect to banks, hold or move money
 AI is optional and off by default. Nothing is sent to an AI service until the person adds a provider and taps "Allow" on a short permission screen. It names the provider they picked and its address, lists what is sent (payee, category and sub-category names; the API key and a test message) and says amounts, dates, accounts and notes are never sent.
 To see it, no API key is needed:
 a) Generate demo data and open the ledger.
-b) More > "AI & agents" > "Turn on AI" > "Add AI Provider".
+b) More > "AI & agents" > "Turn on AI" > "Add AI provider".
 c) Type any text as the API key and tap "Test Connection". The permission screen appears before any request. "Don't allow" sends nothing.
 Permission can be withdrawn on the provider's card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
 ```
@@ -218,7 +218,7 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 
 - **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad and the open Duo 06 list and details side by side, and last the Calendar (06 on iPhone, 07 on iPad and Duo).
 - **Remade 30 November 2026** for the "AI & agents" page (image 04 and the header). Not yet uploaded to any store. The preview video and the Google Play promo video were not remade.
-- **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI Provider form → brand close. A short chapter card covers each cut.
+- **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI provider form → brand close. A short chapter card covers each cut.
 - **iPhone Duo:** optional. Without it, Apple shows the iPhone images on Duo. Inner and outer images share one slot of 10: upload the open (`duoInner`) set 01–07 first, then the closed (`duoOuter`) 01–03. No Duo preview video or half-open (tabletop) images are needed.
 - **Header and search results:** one universal image covers both: the app icon, name and subtitle in Apple's safe area, with app screens either side that may be cropped. Run `pnpm marketing:screenshots` first (it makes the captures), then `CHROME=… node marketing/store-screenshots/header.mjs`. Apple reviews these images separately; they show on iOS 27 and later.
 - **Poster frame:** in Edit Poster Frame, pick a frame in the first two seconds, where the app icon, name and "Private Vault, Open Code" show. It cannot be changed after Apple approves the preview.
@@ -272,7 +272,7 @@ TRACK EVERYTHING IN ONE PLACE
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
-• Smart Create suggests budgets from your own history
+• Smart create suggests budgets from your own history
 • Upcoming bills and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 

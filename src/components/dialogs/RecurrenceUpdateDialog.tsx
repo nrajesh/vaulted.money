@@ -35,16 +35,16 @@ export const RecurrenceUpdateDialog: React.FC<RecurrenceUpdateDialogProps> = ({
   if (actionType === "delete") {
     if (isMixedSelection) {
       title = t("dialogs.recurrence.titleDeleteSelected", {
-        defaultValue: "Delete Selected Transactions",
+        defaultValue: "Delete selected transactions",
       });
       description = t("dialogs.recurrence.descriptionDeleteSelected", {
         count,
         defaultValue:
-          "You have selected {{count}} transactions. Some are part of a recurring series. Do you want to delete only selected instances (Current Only) or include future schedules for recurring ones (Current & Future)?",
+          "You have selected {{count}} transactions. Some are part of a recurring series. Do you want to delete only selected instances (Current only) or include future schedules for recurring ones (Current & future)?",
       });
     } else if (count > 1) {
       title = t("dialogs.recurrence.titleDeleteMany", {
-        defaultValue: "Delete Recurring Transactions",
+        defaultValue: "Delete recurring transactions",
       });
       description = t("dialogs.recurrence.descriptionDeleteMany", {
         count,
@@ -53,7 +53,7 @@ export const RecurrenceUpdateDialog: React.FC<RecurrenceUpdateDialogProps> = ({
       });
     } else {
       title = t("dialogs.recurrence.titleDeleteOne", {
-        defaultValue: "Delete Recurring Transaction",
+        defaultValue: "Delete recurring transaction",
       });
       description = t("dialogs.recurrence.descriptionDeleteOne", {
         defaultValue:
@@ -63,7 +63,7 @@ export const RecurrenceUpdateDialog: React.FC<RecurrenceUpdateDialogProps> = ({
   } else {
     // Edit mode (usually single)
     title = t("dialogs.recurrence.titleEdit", {
-      defaultValue: "Edit Recurring Transaction",
+      defaultValue: "Edit recurring transaction",
     });
     description = t("dialogs.recurrence.descriptionEdit", {
       defaultValue:
@@ -92,7 +92,7 @@ export const RecurrenceUpdateDialog: React.FC<RecurrenceUpdateDialogProps> = ({
             }}
           >
             {t("dialogs.recurrence.currentOnly", {
-              defaultValue: "Current Only",
+              defaultValue: "Current only",
             })}
           </Button>
           <Button
@@ -103,7 +103,7 @@ export const RecurrenceUpdateDialog: React.FC<RecurrenceUpdateDialogProps> = ({
             }}
           >
             {t("dialogs.recurrence.currentAndFuture", {
-              defaultValue: "Current & Future",
+              defaultValue: "Current & future",
             })}
           </Button>
         </AlertDialogFooter>

@@ -201,7 +201,7 @@ const SidebarLedgerFooter = ({
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 px-1 pb-1 pt-2">
               <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                {t("layout.nav.myLedgers", { defaultValue: "My Ledgers" })}
+                {t("layout.nav.myLedgers", { defaultValue: "My ledgers" })}
               </p>
               {ledgers.map((ledger) => (
                 <Button
@@ -281,7 +281,7 @@ const SidebarLedgerFooter = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
         <DropdownMenuLabel>
-          {t("layout.nav.myLedgers", { defaultValue: "My Ledgers" })}
+          {t("layout.nav.myLedgers", { defaultValue: "My ledgers" })}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -620,19 +620,19 @@ const Layout = () => {
                     : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]",
                 )}
                 aria-label={t("layout.addTransaction", {
-                  defaultValue: "Add Transaction",
+                  defaultValue: "Add transaction",
                 })}
               >
                 <Plus className="h-6 w-6" />
                 <span className="sr-only">
                   {t("layout.addTransaction", {
-                    defaultValue: "Add Transaction",
+                    defaultValue: "Add transaction",
                   })}
                 </span>
               </Button>
             </TooltipTrigger>
             <TooltipContent side="left">
-              {t("layout.addTransaction", { defaultValue: "Add Transaction" })}
+              {t("layout.addTransaction", { defaultValue: "Add transaction" })}
             </TooltipContent>
           </Tooltip>
         )}

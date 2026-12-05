@@ -128,7 +128,7 @@ export const helpDrawer: AreaTranslations = {
         },
         reconcile: {
           title: "Match your bank's balance",
-          body: "If a balance is off, Actions, then Reconcile Balance, adds one adjustment to fix it.",
+          body: "If a balance is off, Actions, then Reconcile balance, adds one adjustment to fix it.",
         },
         setBudget: {
           title: "Set a limit",
@@ -136,7 +136,7 @@ export const helpDrawer: AreaTranslations = {
         },
         smartBudget: {
           title: "Let the app suggest budgets",
-          body: "Smart Create looks at your past spending and suggests realistic limits.",
+          body: "Smart create looks at your past spending and suggests realistic limits.",
         },
         calendar: {
           title: "Read the calendar",
@@ -147,7 +147,7 @@ export const helpDrawer: AreaTranslations = {
           body: "Set how often a bill or payday repeats. Auto-Schedule can find them in your history.",
         },
         reports: {
-          title: "Simple or Detailed",
+          title: "Simple or detailed",
           body: "Simple reports answer everyday questions; Detailed ones break things down further. Both export to PDF or CSV.",
         },
         insights: {

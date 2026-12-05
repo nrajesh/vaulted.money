@@ -346,7 +346,7 @@ const Transactions = () => {
       } else {
         toast({
           title: t("transactions.toasts.scheduleNotFound.title", {
-            defaultValue: "Schedule Not Found",
+            defaultValue: "Schedule not found",
           }),
           description: t("transactions.toasts.scheduleNotFound.description", {
             defaultValue: "The original schedule seems to have been deleted.",
@@ -408,7 +408,7 @@ const Transactions = () => {
       if (count > 0) {
         toast({
           title: t("transactions.toasts.cleanupComplete.title", {
-            defaultValue: "Cleanup Complete",
+            defaultValue: "Cleanup complete",
           }),
           description: t("transactions.toasts.cleanupComplete.description", {
             count,
@@ -422,7 +422,7 @@ const Transactions = () => {
       } else {
         toast({
           title: t("transactions.toasts.noDuplicates.title", {
-            defaultValue: "No Duplicates",
+            defaultValue: "No duplicates",
           }),
           description: t("transactions.toasts.noDuplicates.description", {
             defaultValue: "No duplicate transactions were found.",
@@ -432,7 +432,7 @@ const Transactions = () => {
     } catch (_error) {
       toast({
         title: t("transactions.toasts.cleanupFailed.title", {
-          defaultValue: "Cleanup Failed",
+          defaultValue: "Cleanup failed",
         }),
         description: t("transactions.toasts.cleanupFailed.description", {
           defaultValue: "An error occurred while removing duplicates.",
@@ -473,7 +473,7 @@ const Transactions = () => {
 
     toast({
       title: t("transactions.toasts.categorizationFailed.title", {
-        defaultValue: "Categorization Failed",
+        defaultValue: "Categorization failed",
       }),
       description: (
         <div className="flex flex-col gap-2">
@@ -509,7 +509,7 @@ const Transactions = () => {
             >
               <Link to="/settings">
                 {t("transactions.toasts.aiNotConfigured.action", {
-                  defaultValue: "Go to AI Settings",
+                  defaultValue: "Go to AI settings",
                 })}
               </Link>
             </Button>
@@ -558,7 +558,7 @@ const Transactions = () => {
       if (!config.provider || !isAiReady(config.provider, config.apiKey)) {
         toast({
           title: t("transactions.toasts.aiNotConfigured.title", {
-            defaultValue: "AI Not Configured",
+            defaultValue: "AI not configured",
           }),
           description: (
             <div className="flex flex-col gap-2">
@@ -575,7 +575,7 @@ const Transactions = () => {
               >
                 <Link to="/settings">
                   {t("transactions.toasts.aiNotConfigured.action", {
-                    defaultValue: "Go to AI Settings",
+                    defaultValue: "Go to AI settings",
                   })}
                 </Link>
               </Button>
@@ -746,7 +746,7 @@ const Transactions = () => {
         }
         toast({
           title: t("transactions.toasts.bulkCategorization.title", {
-            defaultValue: "Bulk Categorization",
+            defaultValue: "Bulk categorization",
           }),
           description: `${t(
             "transactions.toasts.bulkCategorization.description",
@@ -827,7 +827,7 @@ const Transactions = () => {
       await unlinkTransaction(unlinkTransferId);
       toast({
         title: t("transactions.toasts.unlinked.title", {
-          defaultValue: "Transactions Unlinked",
+          defaultValue: "Transactions unlinked",
         }),
         description: t("transactions.toasts.unlinked.description", {
           defaultValue: "The transfer link has been removed.",
@@ -842,7 +842,7 @@ const Transactions = () => {
       await linkTransactions(id1, id2);
       toast({
         title: t("transactions.toasts.linked.title", {
-          defaultValue: "Transactions Linked",
+          defaultValue: "Transactions linked",
         }),
         description: t("transactions.toasts.linked.description", {
           defaultValue: "The transactions have been paired as a transfer.",
@@ -1024,7 +1024,7 @@ const Transactions = () => {
               });
               toast({
                 title: t("transactions.toasts.filterUpdated.title", {
-                  defaultValue: "Filter Updated",
+                  defaultValue: "Filter updated",
                 }),
                 description: t(
                   "transactions.toasts.filterUpdated.description",
@@ -1064,7 +1064,7 @@ const Transactions = () => {
               });
               toast({
                 title: t("transactions.toasts.scheduleUpdated.title", {
-                  defaultValue: "Schedule Updated",
+                  defaultValue: "Schedule updated",
                 }),
                 description: t(
                   "transactions.toasts.scheduleUpdated.description",
@@ -1077,7 +1077,7 @@ const Transactions = () => {
               await dataProvider.addScheduledTransaction(payload);
               toast({
                 title: t("transactions.toasts.scheduleCreated.title", {
-                  defaultValue: "Schedule Created",
+                  defaultValue: "Schedule created",
                 }),
                 description: t(
                   "transactions.toasts.scheduleCreated.description",
@@ -1194,7 +1194,7 @@ const Transactions = () => {
                 defaultValue: "Cleaning...",
               })
             : t("transactions.confirmations.removeDuplicatesAction", {
-                defaultValue: "Remove Duplicates",
+                defaultValue: "Remove duplicates",
               })
         }
       />

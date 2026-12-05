@@ -46,7 +46,11 @@ const AdvancedReports = () => {
   );
 
   return (
-    <ReportLayout title="Advanced Reports" description={description}>
+    <ReportLayout
+      title="Advanced Reports"
+      variant="detailed"
+      description={description}
+    >
       {({
         historicalFilteredTransactions,
         combinedFilteredTransactions,

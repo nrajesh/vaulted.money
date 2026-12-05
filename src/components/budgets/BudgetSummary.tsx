@@ -80,7 +80,7 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
     <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-4">
       <SummaryTile
         title={t("budgets.summary.avgBudget", {
-          defaultValue: "Avg. Monthly Budget",
+          defaultValue: "Avg. monthly budget",
         })}
         amount={formatCurrency(totalTarget, currency)}
         hint={t("budgets.summary.avgBudgetHint", {
@@ -89,7 +89,7 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
       />
       <SummaryTile
         title={t("budgets.summary.avgSpent", {
-          defaultValue: "Avg. Monthly Spent",
+          defaultValue: "Avg. monthly spent",
         })}
         amount={formatCurrency(totalSpent, currency)}
         hint={t("budgets.summary.avgSpentHint", {
@@ -98,7 +98,7 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
       />
       <SummaryTile
         title={t("budgets.summary.avgRemaining", {
-          defaultValue: "Avg. Monthly Remaining",
+          defaultValue: "Avg. monthly remaining",
         })}
         amount={formatCurrency(remaining, currency)}
         amountClassName={remainingColor}
@@ -136,7 +136,10 @@ function SummaryTile({
   return (
     <Card className="flex items-center justify-between gap-3 border-indigo-100 bg-indigo-50/40 p-3 dark:border-slate-800 dark:bg-slate-900/40 md:block md:p-0">
       <CardHeader className="min-w-0 p-0 md:p-6 md:pb-2">
-        <CardTitle className="break-words text-sm font-medium text-slate-700 dark:text-slate-200">
+        <CardTitle
+          as="h2"
+          className="break-words text-sm font-medium text-slate-700 dark:text-slate-200"
+        >
           {title}
         </CardTitle>
       </CardHeader>

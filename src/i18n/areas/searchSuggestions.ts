@@ -22,7 +22,7 @@ export const searchSuggestions: AreaTranslations = {
       },
       conversational: {
         clear: "Clear",
-        searchTextHeading: "Search Text",
+        searchTextHeading: "Search text",
         done: "Done",
         suggest: {
           allMustMatch: "all filters must match",

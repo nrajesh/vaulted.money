@@ -126,12 +126,12 @@ const categorizeMissing = async () => {
   await userEvent.click(
     await screen.findByRole("button", { name: /actions/i }),
   );
-  await userEvent.click(await screen.findByText("Categorize Missing"));
+  await userEvent.click(await screen.findByText("Categorize missing"));
 };
 
 const toastTitles = () => mocks.toast.mock.calls.map(([call]) => call.title);
 
-describe("Categorize Missing", () => {
+describe("Categorize missing", () => {
   beforeEach(() => {
     localStorage.clear();
     clearAiConsent();
@@ -231,10 +231,10 @@ describe("Categorize Missing", () => {
       ),
     );
     await waitFor(() =>
-      expect(toastTitles()).toContain("Categorization Failed"),
+      expect(toastTitles()).toContain("Categorization failed"),
     );
     const failure = mocks.toast.mock.calls.find(
-      ([call]) => call.title === "Categorization Failed",
+      ([call]) => call.title === "Categorization failed",
     )![0];
     render(<MemoryRouter>{failure.description}</MemoryRouter>);
     expect(screen.getByText(/Server Error/)).toBeInTheDocument();

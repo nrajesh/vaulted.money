@@ -68,7 +68,7 @@ export const MissingCurrencyDialog: React.FC<MissingCurrencyDialogProps> = ({
         <DialogHeader>
           <DialogTitle>
             {t("dialogs.missingCurrency.title", {
-              defaultValue: "Select Currency for New Accounts",
+              defaultValue: "Select currency for new accounts",
             })}
           </DialogTitle>
           <DialogDescription>
@@ -120,7 +120,7 @@ export const MissingCurrencyDialog: React.FC<MissingCurrencyDialogProps> = ({
           </Button>
           <Button onClick={handleConfirm}>
             {t("dialogs.common.confirmAndImport", {
-              defaultValue: "Confirm & Import",
+              defaultValue: "Confirm & import",
             })}
           </Button>
         </DialogFooter>

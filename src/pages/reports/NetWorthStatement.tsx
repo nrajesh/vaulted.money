@@ -70,7 +70,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Net Worth Statement</CardTitle>
+        <CardTitle>Net worth statement</CardTitle>
         <CardDescription>
           A summary of your assets and liabilities.
         </CardDescription>
@@ -80,7 +80,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Total Assets
+                Total assets
               </CardTitle>
               <TrendingUp className="h-4 w-4 text-green-700 dark:text-green-400" />
             </CardHeader>
@@ -93,7 +93,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Total Liabilities
+                Total liabilities
               </CardTitle>
               <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
             </CardHeader>
@@ -105,7 +105,7 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Net Worth</CardTitle>
+              <CardTitle className="text-sm font-medium">Net worth</CardTitle>
               <Scale className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>

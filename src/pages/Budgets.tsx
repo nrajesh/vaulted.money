@@ -262,7 +262,7 @@ export default function BudgetsPage() {
           primary={{
             id: "create-budget",
             icon: PlusCircle,
-            label: t("budgets.page.create", { defaultValue: "Create Budget" }),
+            label: t("budgets.page.create", { defaultValue: "Create budget" }),
             onSelect: () => handleOpenDialog(),
           }}
           secondary={[
@@ -270,7 +270,7 @@ export default function BudgetsPage() {
               id: "smart-create",
               icon: Wand2,
               label: t("budgets.page.smartCreate", {
-                defaultValue: "Smart Create",
+                defaultValue: "Smart create",
               }),
               description: t("pageActions.descriptions.smartCreate", {
                 defaultValue: "Suggest budgets from your past spending",
@@ -300,9 +300,9 @@ export default function BudgetsPage() {
               {selectedBudgetIds.size === filteredBudgets.length &&
               filteredBudgets.length > 0
                 ? t("budgets.page.deselectAll", {
-                    defaultValue: "Deselect All",
+                    defaultValue: "Deselect all",
                   })
-                : t("budgets.page.selectAll", { defaultValue: "Select All" })}
+                : t("budgets.page.selectAll", { defaultValue: "Select all" })}
             </Button>
             {selectedBudgetIds.size > 0 && (
               <Button
@@ -326,7 +326,7 @@ export default function BudgetsPage() {
 
         <div>
           <h2 className="app-section-title mb-4">
-            {t("budgets.page.active", { defaultValue: "Active Budgets" })}
+            {t("budgets.page.active", { defaultValue: "Active budgets" })}
           </h2>
 
           <BudgetPaginationWrapper
@@ -343,7 +343,7 @@ export default function BudgetsPage() {
             <div className="mt-8">
               <h2 className="app-section-title mb-4 text-muted-foreground">
                 {t("budgets.page.inactive", {
-                  defaultValue: "Inactive Budgets",
+                  defaultValue: "Inactive budgets",
                 })}
               </h2>
               <BudgetPaginationWrapper
@@ -405,7 +405,7 @@ export default function BudgetsPage() {
               className="bg-red-600 hover:bg-red-700"
             >
               {t("budgets.page.confirmDelete", {
-                defaultValue: "Delete Budget",
+                defaultValue: "Delete budget",
               })}
             </AlertDialogAction>
           </AlertDialogFooter>

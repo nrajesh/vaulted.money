@@ -74,6 +74,8 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
+  /** Hint inside the search box; say what this page searches. */
+  searchPlaceholder?: string;
   DeduplicationDialogComponent?: React.FC<{
     isOpen: boolean;
     onClose: () => void;
@@ -130,6 +132,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   extraActions,
   titleHint,
   customFilter,
+  searchPlaceholder,
   DeduplicationDialogComponent,
   CleanupDialogComponent,
   BalanceReconciliationDialogComponent,
@@ -206,7 +209,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       <div className="app-page-header app-page-header-row">
         <div>
           <div className="flex items-center gap-1">
-            <h2 className="app-gradient-title app-page-title">{title}</h2>
+            <h1 className="app-gradient-title app-page-title">{title}</h1>
             {titleHint}
           </div>
           {subtitle && <div className="app-page-about">{subtitle}</div>}
@@ -228,7 +231,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                     id: "reconcile",
                     icon: Scale,
                     label: t("management.actions.reconcile", {
-                      defaultValue: "Reconcile Balance",
+                      defaultValue: "Reconcile balance",
                     }),
                     description: t("pageActions.descriptions.reconcile", {
                       defaultValue: "Match the app's balance to your bank's",
@@ -243,7 +246,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                     id: "cleanup",
                     icon: Eraser,
                     label: t("management.actions.cleanup", {
-                      defaultValue: "Cleanup Unused",
+                      defaultValue: "Cleanup unused",
                     }),
                     description: t("pageActions.descriptions.cleanupUnused", {
                       defaultValue: "Remove ones no transaction uses",
@@ -319,14 +322,10 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       <div className="app-filter-panel">
         <Input
           placeholder={
-            customFilter
-              ? t("management.search.accounts", {
-                  defaultValue:
-                    "Search by name, currency, e.g. 'negative', '> 1000'...",
-                })
-              : t("management.search.default", {
-                  defaultValue: "Search by name...",
-                })
+            searchPlaceholder ??
+            t("management.search.default", {
+              defaultValue: "Search by name...",
+            })
           }
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}

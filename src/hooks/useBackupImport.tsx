@@ -109,13 +109,13 @@ export const useBackupImport = (
           if (encrypted) void read(encrypted, password);
         }}
         title={t("dataManagement.decrypt.title", {
-          defaultValue: "Decrypt Backup",
+          defaultValue: "Decrypt backup",
         })}
         description={t("dataManagement.decrypt.description", {
           defaultValue: "This file is encrypted. Enter its password.",
         })}
         confirmText={t("dataManagement.decrypt.confirm", {
-          defaultValue: "Decrypt & Import",
+          defaultValue: "Decrypt & import",
         })}
       />
       {continueWithoutCopyDialog}

@@ -9,32 +9,32 @@ export const dataManagementScreen: AreaTranslations = {
       title: "Data",
       subtitle: "Export, import, and schedule backups for your data.",
       manual: {
-        title: "Manual Backup & Restore",
+        title: "Manual backup & restore",
         description:
           "Export your data to a local file immediately, or restore from a previous backup.",
         importantTitle: "Important",
         importantBody:
           "Clearing your browser data deletes your records. Export backups regularly.",
         exportJson: "Export JSON",
-        exportEncrypted: "Export Encrypted",
+        exportEncrypted: "Export encrypted",
         importJson: "Import JSON",
       },
       reset: {
-        title: "Reset All Data",
+        title: "Reset all data",
         description:
           "Permanently delete all transaction, payee, and account records.",
         confirmTitle: "Are you sure you want to reset all data?",
         confirmDescription:
           "This action cannot be undone. All your transaction, payee, and account data for ALL ledgers will be permanently deleted.",
-        confirmButton: "Reset Data",
+        confirmButton: "Reset data",
         done: "All application data has been reset.",
         failed: "Reset failed: {{message}}",
       },
       demo: {
-        title: "Generate Demo Data",
+        title: "Generate demo data",
         description:
           "Generate diverse demo transactions. This will clear existing data first.",
-        button: "Generate Data",
+        button: "Generate data",
         confirmTitle: "Generate new demo data?",
         confirmDescription:
           "Replaces all your transactions with demo data. This can't be undone.",
@@ -55,15 +55,15 @@ export const dataManagementScreen: AreaTranslations = {
         failed: "Import failed",
       },
       encrypt: {
-        title: "Encrypt Backup",
+        title: "Encrypt backup",
         description:
           "Enter a password to encrypt your backup file. You will need this password to restore your data.",
-        confirm: "Encrypt & Download",
+        confirm: "Encrypt & download",
       },
       decrypt: {
-        title: "Decrypt Backup",
+        title: "Decrypt backup",
         description: "This file is encrypted. Enter its password.",
-        confirm: "Decrypt & Import",
+        confirm: "Decrypt & import",
       },
     },
   },

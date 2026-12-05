@@ -19,7 +19,7 @@ export const ledgerEntry: AreaTranslations = {
       deleteSelected: "Delete selected",
       tapToOpen: "Tap a ledger to open it.",
       noMatch: "No ledgers match your search.",
-      deleteLedger: "Delete Ledger",
+      deleteLedger: "Delete ledger",
       selectLedger: "Select ledger {{name}}",
       lastOpened: "Last opened",
       selected: "Selected",
@@ -40,23 +40,23 @@ export const ledgerEntry: AreaTranslations = {
       },
       next: "Next",
       decrypt: {
-        title: "Decrypt Backup",
+        title: "Decrypt backup",
         description:
           "This file is encrypted. Please enter the password to restore your data.",
-        confirm: "Decrypt & Import",
+        confirm: "Decrypt & import",
       },
       delete: {
         title: "Are you sure?",
         many: "This will permanently delete {{count}} ledgers and all their data (transactions, budgets, settings).",
         one: "This will permanently delete this ledger and all its data (transactions, budgets, settings).",
         irreversible: "This action cannot be undone.",
-        confirm: "Delete Permanently",
+        confirm: "Delete permanently",
       },
       demoDialog: {
         title: "Generate new demo data?",
         description:
           "Replaces all your data (ledgers, transactions, budgets) with demo data. This can't be undone.",
-        confirm: "Generate Data",
+        confirm: "Generate data",
       },
       toasts: {
         deletedMany: "Deleted {{count}} ledgers.",
@@ -80,9 +80,9 @@ export const ledgerEntry: AreaTranslations = {
         settingUpCategories: "Setting up categories...",
         insertingTransactions: "Inserting transactions...",
         importComplete: "Import complete!",
-        importingData: "Importing Data",
+        importingData: "Importing data",
         importingBackup: "Importing backup data...",
-        importingEncrypted: "Importing Encrypted Data",
+        importingEncrypted: "Importing encrypted data",
         decrypting: "Decrypting backup...",
         importingData2: "Importing data...",
       },

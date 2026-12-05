@@ -260,8 +260,8 @@ const CSVMappingDialog = ({
         <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {step === "config"
-              ? t("csvImport.title.config", { defaultValue: "Import Settings" })
-              : t("csvImport.title.mapping", { defaultValue: "Map Columns" })}
+              ? t("csvImport.title.config", { defaultValue: "Import settings" })
+              : t("csvImport.title.mapping", { defaultValue: "Map columns" })}
           </DialogTitle>
           <p className="text-sm text-muted-foreground">
             {step === "config"
@@ -359,7 +359,7 @@ const CSVMappingDialog = ({
                 <div className="grid gap-2">
                   <Label>
                     {t("csvImport.delimiter.label", {
-                      defaultValue: "CSV Delimiter",
+                      defaultValue: "CSV delimiter",
                     })}
                   </Label>
                   <Select
@@ -394,7 +394,7 @@ const CSVMappingDialog = ({
                 <div className="grid gap-2 sm:col-span-2">
                   <Label>
                     {t("csvImport.date.label", {
-                      defaultValue: "Date Format (in CSV)",
+                      defaultValue: "Date format (in CSV)",
                     })}
                   </Label>
                   <Select
@@ -439,7 +439,7 @@ const CSVMappingDialog = ({
                 <div className="grid gap-2">
                   <Label>
                     {t("csvImport.decimal.label", {
-                      defaultValue: "Decimal Format",
+                      defaultValue: "Decimal format",
                     })}
                   </Label>
                   <Select
@@ -472,7 +472,7 @@ const CSVMappingDialog = ({
                 <div className="grid gap-2">
                   <Label htmlFor="csv-amount-sign">
                     {t("csvImport.sign.label", {
-                      defaultValue: "Amount Sign Convention",
+                      defaultValue: "Amount sign convention",
                     })}
                   </Label>
                   <Select
@@ -491,12 +491,12 @@ const CSVMappingDialog = ({
                     <SelectContent>
                       <SelectItem value="negative">
                         {t("csvImport.sign.negative", {
-                          defaultValue: "Negative is Expense (-100)",
+                          defaultValue: "Negative is expense (-100)",
                         })}
                       </SelectItem>
                       <SelectItem value="positive">
                         {t("csvImport.sign.positive", {
-                          defaultValue: "Positive is Expense (100)",
+                          defaultValue: "Positive is expense (100)",
                         })}
                       </SelectItem>
                     </SelectContent>
@@ -583,7 +583,7 @@ const CSVMappingDialog = ({
                         onClick={() => handleParse(false)}
                       >
                         {t("csvImport.preview.refresh", {
-                          defaultValue: "Refresh Preview",
+                          defaultValue: "Refresh preview",
                         })}
                       </Button>
                     </div>
@@ -685,7 +685,7 @@ const CSVMappingDialog = ({
                 </Button>
                 <Button onClick={handleConfirm} className="w-full sm:w-auto">
                   {t("csvImport.actions.import", {
-                    defaultValue: "Import Transactions",
+                    defaultValue: "Import transactions",
                   })}
                 </Button>
               </div>

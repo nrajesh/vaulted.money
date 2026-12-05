@@ -244,6 +244,9 @@ const CategoriesPage = () => {
           <CleanupEntitiesDialog {...props} entityType="category" />
         )}
         customFilter={customFilter}
+        searchPlaceholder={t("management.search.categories", {
+          defaultValue: "Search categories",
+        })}
       />
       <ManageSubCategoriesDialog
         isOpen={!!managingSubCategory}

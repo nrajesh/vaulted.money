@@ -89,7 +89,7 @@ async function open(browser, device) {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.goto(`${BASE}/ledgers?demo=1`);
   await page
-    .getByRole("button", { name: "Generate Data" })
+    .getByRole("button", { name: "Generate data" })
     .click({ timeout: 30_000 });
   await page.getByText("Home Budget").first().waitFor({ timeout: 60_000 });
   for (let attempt = 1; ; attempt++) {
