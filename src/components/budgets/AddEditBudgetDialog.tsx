@@ -1198,8 +1198,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
 
             {/* ── Active toggle + Save ──
                 Stays at the bottom edge of the scrolling dialog, so the button
-                is visible without scrolling past every field. */}
-            <div className="sticky bottom-0 -mx-4 -mb-4 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+                is visible without scrolling past every field. The negative bottom
+                offset cancels the dialog's own padding, which sticky respects. */}
+            <div className="sticky -bottom-4 -mx-4 -mb-4 sm:-bottom-6 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
               <FormField
                 control={form.control}
                 name="is_active"
