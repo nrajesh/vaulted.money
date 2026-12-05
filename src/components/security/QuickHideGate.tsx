@@ -41,7 +41,7 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
       <p className="text-sm text-muted-foreground">
         {t("quickHide.cover.passkeyFailedHelp", {
           defaultValue:
-            "The passkey did not work. Try again, or erase this browser's data and start fresh.",
+            "The passkey didn't work. Try again, or erase this browser's data.",
         })}
       </p>
       {!confirming ? (
@@ -49,7 +49,7 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
           variant="outline"
           disabled={busy}
           onClick={() => setConfirming(true)}
-          className="h-auto whitespace-normal"
+          className="h-auto min-h-11 whitespace-normal"
         >
           {t("quickHide.cover.erase", {
             defaultValue: "Erase and start fresh",
@@ -58,12 +58,12 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
       ) : (
         <div
           role="alert"
-          className="space-y-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-500 dark:bg-red-950/40 dark:text-red-200"
+          className="space-y-3 rounded-md border bg-muted/40 p-3 text-sm text-foreground"
         >
           <p>
             {t("quickHide.cover.eraseConfirm", {
               defaultValue:
-                "This deletes every book in this browser and cannot be undone. You can restore a backup afterwards.",
+                "Deletes every book in this browser for good. You can restore a backup afterwards.",
             })}
           </p>
           {failed && (
@@ -73,25 +73,33 @@ const PasskeyFailedOptions = ({ busy }: { busy: boolean }) => {
               })}
             </p>
           )}
-          <SlideToConfirm
-            key={attempt}
-            label={t("quickHide.cover.eraseSlide", {
-              defaultValue: "Slide to erase everything",
-            })}
-            disabled={erasing}
-            onConfirm={() => void erase()}
-          />
-          <p className="text-xs">
-            {t("quickHide.cover.eraseKeys", {
-              defaultValue:
-                "With a keyboard, focus the slider and press the right arrow key until it is full.",
-            })}
-          </p>
+          {/* The hint belongs to the slider, and shows only while the slider
+              has keyboard focus (touch users never see it). It stays in the
+              page, so a screen reader still reads it as the description. */}
+          <div className="group/erase space-y-2">
+            <SlideToConfirm
+              key={attempt}
+              describedBy="erase-keys-hint"
+              label={t("quickHide.cover.eraseSlide", {
+                defaultValue: "Slide to erase everything",
+              })}
+              disabled={erasing}
+              onConfirm={() => void erase()}
+            />
+            <p
+              id="erase-keys-hint"
+              className="hidden text-xs group-has-[:focus-visible]/erase:block"
+            >
+              {t("quickHide.cover.eraseKeys", {
+                defaultValue: "Press the right arrow key to fill the slider.",
+              })}
+            </p>
+          </div>
           <Button
             variant="outline"
             disabled={erasing}
             onClick={() => setConfirming(false)}
-            className="h-auto whitespace-normal"
+            className="h-auto min-h-11 whitespace-normal"
           >
             {t("quickHide.cover.eraseCancel", { defaultValue: "Cancel" })}
           </Button>
@@ -117,7 +125,10 @@ export const QuickHideGate = ({ children }: { children: ReactNode }) => {
 
   if (!supported || !controller) return <>{children}</>;
 
-  const body = failedToUnlock
+  // After a failed passkey the options below say what to do, so the line here
+  // goes back to the plain instruction instead of a second "try again".
+  const showFailedLine = failedToUnlock && method !== "passkey";
+  const body = showFailedLine
     ? t("quickHide.cover.failed", {
         defaultValue: "Could not unlock. Try again.",
       })

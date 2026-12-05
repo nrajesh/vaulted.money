@@ -79,7 +79,7 @@ export const LockCover = ({
         </h1>
         <p className="max-w-xs text-sm text-muted-foreground">{body}</p>
       </div>
-      <Button onClick={onUnlock} disabled={busy} className="min-w-40">
+      <Button onClick={onUnlock} disabled={busy} className="h-11 min-w-40">
         <Lock className="mr-2 h-4 w-4" aria-hidden="true" />
         {unlockLabel}
       </Button>
