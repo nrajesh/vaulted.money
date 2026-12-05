@@ -220,7 +220,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Brain,
         labelKey: "nav.items.aiAssistant",
         defaultLabel: "AI & agents",
-        // Old links and the phone menu shortcut still use this address.
+        // Old links still use this address.
         alsoActiveOn: ["/connect-agent"],
       },
     ],
