@@ -95,7 +95,8 @@ describe("hand-written htmlFor", () => {
       const source = readFileSync(file, "utf8");
       for (const match of source.matchAll(/htmlFor="([^"]+)"/g)) {
         const id = match[1];
-        if (!source.includes(`id="${id}"`)) orphans.push(`${file}: ${id}`);
+        if (!new RegExp(`(?<![A-Za-z])id="${id}"`).test(source))
+          orphans.push(`${file}: ${id}`);
       }
     }
     expect(orphans).toEqual([]);

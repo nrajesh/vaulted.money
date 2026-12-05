@@ -154,7 +154,7 @@ export function EntityBreakdownTable({
   transactions,
   entityType,
   onEntityTypeChange,
-  selectedEntity,
+  selectedEntity: selectedEntityProp,
   onEntitySelect,
   showSliceColors = false,
 }: EntityBreakdownTableProps) {
@@ -176,8 +176,6 @@ export function EntityBreakdownTable({
   );
 
   const otherLabel = t("analytics.chart.other", { defaultValue: "Other" });
-  const isOtherView = selectedEntity === OTHER_SLICE;
-
   // The same list the pie groups, so the dots and the "Other" contents match.
   const fullBreakdown = useMemo(
     () => computeBreakdown(transactions, entityType, null, fallbackLabels),
@@ -187,10 +185,19 @@ export function EntityBreakdownTable({
     () => groupSmallSlices(fullBreakdown, otherLabel),
     [fullBreakdown, otherLabel],
   );
+  // An "Other" selection outlives the period it was made in: when nothing is
+  // grouped any more, treat it as no selection instead of an empty table.
+  const selectedEntity =
+    selectedEntityProp === OTHER_SLICE && others.length === 0
+      ? null
+      : selectedEntityProp;
+  const isOtherView = selectedEntity === OTHER_SLICE;
   const colorByName = useMemo(() => {
     const map = new Map<string, string>();
     const otherColor = sliceColor(0, true);
-    const named = new Map(slices.map((s, i) => [s.name, i]));
+    const named = new Map(
+      slices.flatMap((s, i) => (s.isOther ? [] : [[s.name, i] as const])),
+    );
     fullBreakdown.forEach((item) => {
       const index = named.get(item.name);
       map.set(item.name, index === undefined ? otherColor : sliceColor(index));

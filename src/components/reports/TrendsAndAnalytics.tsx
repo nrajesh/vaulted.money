@@ -114,12 +114,18 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
   // An area or line needs two points. With one month it would draw nothing
   // but two dots, so a single month is shown as bars instead.
   const isSingleMonth = monthlyData.length === 1;
-  const axisColor = isFinancialPulse ? "#94a3b8" : "#666";
-  const axisLine = isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb";
+  const axisColor = isFinancialPulse
+    ? "#94a3b8"
+    : "hsl(var(--muted-foreground))";
+  const axisLine = isFinancialPulse
+    ? "rgba(255,255,255,0.1)"
+    : "hsl(var(--border))";
   const tooltipStyle = {
-    backgroundColor: isFinancialPulse ? "rgba(0,0,0,0.8)" : "white",
-    borderColor: isFinancialPulse ? "rgba(255,255,255,0.1)" : "#e5e7eb",
-    color: isFinancialPulse ? "white" : "black",
+    backgroundColor: isFinancialPulse
+      ? "rgba(0,0,0,0.8)"
+      : "hsl(var(--popover))",
+    borderColor: axisLine,
+    color: isFinancialPulse ? "white" : "hsl(var(--popover-foreground))",
     fontSize: "11px",
   };
 
@@ -179,6 +185,7 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
                     <XAxis
                       dataKey="month"
                       tickFormatter={shortMonthLabel}
+                      minTickGap={24}
                       tick={{ fill: axisColor, fontSize: 11 }}
                       stroke={axisLine}
                     />

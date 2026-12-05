@@ -164,6 +164,43 @@ describe("EntityBreakdownTable with an Other slice", () => {
     expect(screen.getByRole("button", { name: "Go back" })).toBeInTheDocument();
   });
 
+  it("gives a real category called Other its own colour, not the grey one", () => {
+    render(
+      <EntityBreakdownTable
+        transactions={[
+          tx(0, { category: "Other", amount: -5000 }),
+          ...manyCategories().slice(1),
+        ]}
+        entityType="category"
+        onEntityTypeChange={() => {}}
+        selectedEntity={null}
+        onEntitySelect={() => {}}
+        showSliceColors
+      />,
+    );
+    const dot = screen
+      .getByRole("button", { name: /^Other/ })
+      .querySelector<HTMLElement>('[aria-hidden="true"]');
+    expect(dot?.style.backgroundColor).not.toBe("");
+    // #64748b is the grey of the grouped slice.
+    expect(dot?.style.backgroundColor).not.toBe("rgb(100, 116, 139)");
+  });
+
+  it("falls back to the full list when an old Other selection no longer applies", () => {
+    render(
+      <EntityBreakdownTable
+        transactions={[tx(0, { amount: -50 }), tx(1, { amount: -50 })]}
+        entityType="category"
+        onEntityTypeChange={() => {}}
+        selectedEntity={OTHER_SLICE}
+        onEntitySelect={() => {}}
+        showSliceColors
+      />,
+    );
+    expect(screen.getByText("Category 0")).toBeInTheDocument();
+    expect(screen.queryByText(/No data for this view/)).not.toBeInTheDocument();
+  });
+
   it("keeps working when the selected item is chosen from the list", () => {
     function Harness() {
       const [selected, setSelected] = useState<string | null>(OTHER_SLICE);
