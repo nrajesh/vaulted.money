@@ -43,6 +43,7 @@ import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
 import { consistency } from "./consistency";
 import { totalsLabels } from "./totalsLabels";
+import { chartsReadable } from "./chartsReadable";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -89,6 +90,7 @@ export const areaTranslations: AreaTranslations[] = [
   importDuplicates,
   consistency,
   totalsLabels,
+  chartsReadable,
 ];
 
 /**

@@ -24,3 +24,38 @@ export function formatDisplayDate(
     }).format(date);
   }
 }
+
+const monthYear = (date: Date, language: string, withYear: boolean) => {
+  const options: Intl.DateTimeFormatOptions = withYear
+    ? { month: "short", year: "numeric" }
+    : { month: "short" };
+  try {
+    return new Intl.DateTimeFormat(language, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+};
+
+/**
+ * A short period label that always says the year, small enough for the middle
+ * of a donut: "Dec 2026" for one month, "Jan – Dec 2026" within a year and
+ * "Dec 2021 – Dec 2026" across years. (Month names alone read "Dec – Dec" for
+ * a five-year range.)
+ */
+export function formatCompactPeriod(
+  from: Date,
+  to: Date,
+  language: string,
+): string {
+  if (
+    Number.isNaN(from.getTime()) ||
+    Number.isNaN(to.getTime()) ||
+    to.getTime() < from.getTime()
+  ) {
+    return "";
+  }
+  const sameYear = from.getFullYear() === to.getFullYear();
+  const sameMonth = sameYear && from.getMonth() === to.getMonth();
+  if (sameMonth) return monthYear(to, language, true);
+  return `${monthYear(from, language, !sameYear)} – ${monthYear(to, language, true)}`;
+}

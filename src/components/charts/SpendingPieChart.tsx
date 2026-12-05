@@ -4,7 +4,6 @@ import { useCallback, useMemo, type ComponentProps } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { type Transaction } from "@/data/finance-data";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { format } from "date-fns";
 import { type PeriodRange } from "@/hooks/useAnalyticsPeriod";
 import { Sector, type PieSectorDataItem } from "recharts";
 import { useTranslation } from "react-i18next";
@@ -12,6 +11,8 @@ import {
   countsAsSpendingOrIncome,
   sourceCurrency,
 } from "@/utils/spendingTotals";
+import { formatCompactPeriod } from "@/utils/dateFormat";
+import { groupSmallSlices, OTHER_SLICE, sliceColor } from "@/utils/pieSlices";
 
 export type EntityType = "category" | "vendor" | "currency" | "account";
 
@@ -24,19 +25,6 @@ interface SpendingPieChartProps {
   selectedEntity: string | null;
 }
 
-const PIE_COLORS = [
-  "#6366f1", // indigo
-  "#ec4899", // pink
-  "#22c55e", // green
-  "#f59e0b", // amber
-  "#06b6d4", // cyan
-  "#8b5cf6", // violet
-  "#ef4444", // red
-  "#14b8a6", // teal
-  "#f97316", // orange
-  "#3b82f6", // blue
-];
-
 /** Desaturated gray for non-selected segments */
 const GRAY_COLOR = "#3f3f46"; // zinc-700 - subtle dark gray
 const GRAY_COLOR_LIGHT = "#d4d4d8"; // zinc-300 - for light mode
@@ -44,6 +32,8 @@ const GRAY_COLOR_LIGHT = "#d4d4d8"; // zinc-300 - for light mode
 interface PieDataItem {
   name: string;
   amount: number;
+  /** The slice that adds up the small ones. */
+  isOther?: boolean;
 }
 
 function aggregateByEntity(
@@ -157,7 +147,7 @@ export function SpendingPieChart({
   selectedEntity,
 }: SpendingPieChartProps) {
   const { formatCurrency } = useCurrency();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { resolvedTheme } = useNextTheme();
   const isDark = resolvedTheme === "dark";
   const fallbackLabels = useMemo(
@@ -170,27 +160,45 @@ export function SpendingPieChart({
     [t],
   );
 
-  const pieData = useMemo(
+  const allItems = useMemo(
     () => aggregateByEntity(transactions, entityType, fallbackLabels),
     [transactions, entityType, fallbackLabels],
   );
 
+  // Dozens of hairline slices cannot be read, so the small ones share one
+  // "Other" slice. The total still adds up every item.
+  const otherLabel = t("analytics.chart.other", { defaultValue: "Other" });
+  const { slices: pieData, others } = useMemo(
+    () => groupSmallSlices(allItems, otherLabel),
+    [allItems, otherLabel],
+  );
+
   const totalSpent = useMemo(
-    () => pieData.reduce((sum, d) => sum + d.amount, 0),
-    [pieData],
+    () => allItems.reduce((sum, d) => sum + d.amount, 0),
+    [allItems],
   );
 
   const periodLabel = useMemo(
     () =>
-      `${format(currentRange.from, "MMM")} – ${format(currentRange.to, "MMM")}`,
-    [currentRange],
+      formatCompactPeriod(currentRange.from, currentRange.to, i18n.language),
+    [currentRange, i18n.language],
   );
 
+  // A selected name that is folded into "Other" lights up the "Other" slice.
+  const otherIndex = pieData.findIndex((d) => d.isOther);
   const activeIndex = useMemo(() => {
     if (selectedEntity === null) return undefined;
-    const idx = pieData.findIndex((d) => d.name === selectedEntity);
-    return idx >= 0 ? idx : undefined;
-  }, [selectedEntity, pieData]);
+    if (selectedEntity === OTHER_SLICE) {
+      return otherIndex >= 0 ? otherIndex : undefined;
+    }
+    const idx = pieData.findIndex(
+      (d) => !d.isOther && d.name === selectedEntity,
+    );
+    if (idx >= 0) return idx;
+    return others.some((o) => o.name === selectedEntity) && otherIndex >= 0
+      ? otherIndex
+      : undefined;
+  }, [selectedEntity, pieData, others, otherIndex]);
 
   const resetSelection = useCallback(() => {
     onEntitySelect(null);
@@ -202,19 +210,26 @@ export function SpendingPieChart({
         // Clicking the already-selected segment resets
         resetSelection();
       } else {
-        onEntitySelect(pieData[index].name);
+        const slice = pieData[index];
+        onEntitySelect(slice.isOther ? OTHER_SLICE : slice.name);
       }
     },
     [activeIndex, onEntitySelect, resetSelection, pieData],
   );
 
   // Center display content
+  // Picking a small item shows that item in the middle while "Other" lights up.
+  const pickedItem =
+    selectedEntity !== null && selectedEntity !== OTHER_SLICE
+      ? others.find((o) => o.name === selectedEntity)
+      : undefined;
   const activeItem =
     activeIndex !== undefined ? pieData[activeIndex] : undefined;
+  const centerSource = pickedItem ?? activeItem;
   const centerName =
-    activeItem?.name || t("analytics.chart.spent", { defaultValue: "Spent" });
-  const centerAmount = activeItem
-    ? formatCurrency(activeItem.amount)
+    centerSource?.name || t("analytics.chart.spent", { defaultValue: "Spent" });
+  const centerAmount = centerSource
+    ? formatCurrency(centerSource.amount)
     : formatCurrency(totalSpent);
   const centerSubtext = periodLabel;
 
@@ -226,7 +241,7 @@ export function SpendingPieChart({
   // Determine colors per cell: when a segment is active, gray out the rest
   const grayColor = isDark ? GRAY_COLOR : GRAY_COLOR_LIGHT;
 
-  if (pieData.length === 0) {
+  if (allItems.length === 0) {
     return (
       <div className="w-full h-[220px] sm:h-[260px] flex items-center justify-center text-muted-foreground text-sm">
         {t("analytics.chart.noData", {
@@ -266,7 +281,7 @@ export function SpendingPieChart({
                 <Cell
                   key={`cell-${index}`}
                   fill={
-                    isActive ? PIE_COLORS[index % PIE_COLORS.length] : grayColor
+                    isActive ? sliceColor(index, _entry.isOther) : grayColor
                   }
                   opacity={isActive ? 1 : 0.35}
                   style={{ cursor: "pointer", transition: "all 0.3s ease" }}
@@ -286,7 +301,7 @@ export function SpendingPieChart({
         } ${activeItem ? "animate-pie-center-glow" : ""}`}
       >
         <span
-          className="font-medium text-muted-foreground leading-tight text-center px-2"
+          className="font-medium text-muted-foreground leading-tight text-center px-2 max-w-[130px] break-words"
           style={{ fontSize: `${nameFontSize}px` }}
         >
           {centerName}
@@ -297,7 +312,7 @@ export function SpendingPieChart({
         >
           {centerAmount}
         </span>
-        <span className="text-[11px] text-muted-foreground mt-0.5">
+        <span className="text-[11px] text-muted-foreground mt-0.5 text-center px-3">
           {centerSubtext}
         </span>
       </div>

@@ -343,6 +343,17 @@ describe("demo plan: scenarios", () => {
     }
   });
 
+  it("spends in more categories than a pie chart can name, so the Charts screen shows its Other slice", () => {
+    // Over a long range the donut keeps 8 slices and groups the rest.
+    const plan = byName("Home Budget");
+    const spendingCategories = new Set(
+      plan.transactions
+        .filter((t) => t.amount < 0 && t.category !== "Transfer")
+        .map((t) => t.category),
+    );
+    expect(spendingCategories.size).toBeGreaterThan(9);
+  });
+
   it("only uses categories and sub-categories it declares", () => {
     for (const plan of plans) {
       for (const t of plan.transactions) {
