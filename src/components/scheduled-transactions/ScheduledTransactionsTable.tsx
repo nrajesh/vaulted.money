@@ -26,7 +26,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { formatDateToDDMMYYYY, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -72,7 +73,7 @@ export function ScheduledTransactionsTable({
   onUnlink,
   onDuplicate,
 }: ScheduledTransactionsTableProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { accountCurrencyMap } = useTransactions();
   const { formatCurrency } = useCurrency();
   const navigate = useNavigate();
@@ -87,8 +88,12 @@ export function ScheduledTransactionsTable({
   // The next date means nothing once a schedule has ended, so show the marker
   // and the date it stopped instead of an overdue "next" date.
   const renderNextDate = (transaction: ScheduledTransaction) => {
-    if (!isEnded(transaction)) return formatDateToDDMMYYYY(transaction.date);
-    const endDate = formatDateToDDMMYYYY(transaction.end_date as string);
+    if (!isEnded(transaction))
+      return formatDisplayDate(transaction.date, i18n.language);
+    const endDate = formatDisplayDate(
+      transaction.end_date as string,
+      i18n.language,
+    );
     return (
       <span
         className="inline-flex flex-wrap items-center gap-2"
