@@ -217,9 +217,10 @@
 /*
  * Touch targets: one rule for every small control (checkboxes, icon buttons,
  * inline links). On touch screens and on phone-width windows, an invisible
- * layer makes the tappable area at least 44px (Apple HIG 44pt) on each side,
+ * layer makes the tappable area at least 48px (Android 48dp; also meets
+ * Apple HIG 44pt) on each side,
  * centred on the control and without changing its look. A control that is
- * already 44px or more keeps its own size. Add the class to the control, or
+ * already 48px or more keeps its own size. Add the class to the control, or
  * to a wrapper around it; the control needs no extra margin or padding.
  */
 @layer components {
@@ -236,8 +237,8 @@
       top: 50%;
       width: 100%;
       height: 100%;
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 48px;
+      min-height: 48px;
       transform: translate(-50%, -50%);
     }
   }
