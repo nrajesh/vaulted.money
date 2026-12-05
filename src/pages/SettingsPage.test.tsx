@@ -52,6 +52,18 @@ describe("SettingsPage", () => {
     expect(screen.queryByText("Local API")).toBeNull();
   });
 
+  it("carries the footer's badges and links under About, since phones and apps have no footer", () => {
+    ledger.active = null;
+    renderPage();
+    expect(screen.getByText("Privacy-first")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Privacy Policy" }),
+    ).toHaveAttribute("href", "/privacy");
+    expect(
+      screen.getAllByRole("link", { name: "Imaginest" })[0],
+    ).toHaveAttribute("href", "https://imaginest.nl");
+  });
+
   it("opens without a ledger and still offers the app-wide settings", () => {
     ledger.active = null;
     renderPage();

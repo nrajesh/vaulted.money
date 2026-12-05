@@ -36,6 +36,9 @@ import {
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
+import { SiteFooterContent } from "@/components/SiteFooter";
+import { cn } from "@/lib/utils";
+import { isAppBuild } from "@/utils/appBuild";
 import { useTranslation } from "react-i18next";
 
 const SettingsPage = () => {
@@ -410,6 +413,17 @@ const SettingsPage = () => {
                     })}
                   </Link>
                 )}
+              </div>
+              {/* The footer's badges and links. Phones and the apps have no
+                  footer, so they are here; the website's desktop footer
+                  already shows them. */}
+              <div
+                className={cn(
+                  "mt-6 border-t pt-4",
+                  !isAppBuild() && "md:hidden",
+                )}
+              >
+                <SiteFooterContent />
               </div>
             </ThemedCardContent>
           </ThemedCard>

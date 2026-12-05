@@ -59,15 +59,32 @@ interface FeedbackLauncherProps {
   triggerClassName?: string;
   /** Show "Give feedback" as visible text (help drawer) instead of an icon. */
   showLabel?: boolean;
+  /**
+   * For a menu item that opens the dialog: the caller owns the open state and
+   * no button is drawn.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export const FeedbackLauncher = ({
   triggerClassName,
   showLabel = false,
+  open: openProp,
+  onOpenChange,
 }: FeedbackLauncherProps) => {
   const { t } = useTranslation();
   const location = useLocation();
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const isControlled = openProp !== undefined;
+  const open = isControlled ? openProp : ownOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      setOwnOpen(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
   const [selectedKind, setSelectedKind] = React.useState<FeedbackKind>(
     FEEDBACK_KIND.BUG,
   );
@@ -111,31 +128,33 @@ export const FeedbackLauncher = ({
 
     window.open(feedbackUrl, "_blank", "noopener,noreferrer");
     setOpen(false);
-  }, [location.pathname, selectedKind]);
+  }, [location.pathname, selectedKind, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant={showLabel ? "outline" : "ghost"}
-          size={showLabel ? "default" : "icon"}
-          aria-label={
-            showLabel
-              ? undefined
-              : t("feedback.give", { defaultValue: "Give feedback" })
-          }
-          title={t("feedback.tooltip", { defaultValue: "Feedback" })}
-          className={triggerClassName}
-        >
-          <MessageSquarePlus
-            className={showLabel ? "mr-2 size-4" : "size-5"}
-            aria-hidden="true"
-          />
-          <span className={showLabel ? undefined : "sr-only"}>
-            {t("feedback.give", { defaultValue: "Give feedback" })}
-          </span>
-        </Button>
-      </DialogTrigger>
+      {!isControlled && (
+        <DialogTrigger asChild>
+          <Button
+            variant={showLabel ? "outline" : "ghost"}
+            size={showLabel ? "default" : "icon"}
+            aria-label={
+              showLabel
+                ? undefined
+                : t("feedback.give", { defaultValue: "Give feedback" })
+            }
+            title={t("feedback.tooltip", { defaultValue: "Feedback" })}
+            className={triggerClassName}
+          >
+            <MessageSquarePlus
+              className={showLabel ? "mr-2 size-4" : "size-5"}
+              aria-hidden="true"
+            />
+            <span className={showLabel ? undefined : "sr-only"}>
+              {t("feedback.give", { defaultValue: "Give feedback" })}
+            </span>
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>

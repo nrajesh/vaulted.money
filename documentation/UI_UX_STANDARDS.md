@@ -74,6 +74,16 @@ Every piece of text meets WCAG AA (4.5:1, or 3:1 for large text) in **both** the
 
 Boundaries need contrast too (WCAG 1.4.11): the outline of an input, select, search box or outline button, and the off state of a switch, reach **3:1** against the page. They use `--input`, which is deliberately separate from the quieter `--border` used for cards and table rules. Measure both text and outlines when checking a theme; in dark mode `--input` was once 1.05:1, so the search box had no visible edge.
 
+## App Chrome (header, sidebar, footer, add button)
+
+- **The desktop header is short:** Home, (Hide the app, with Quick hide), the theme switch, then one **More** menu. More holds Settings, Language, Help, Give feedback and Switch ledger. New header actions go into More, not into a new icon. Settings and Language come from `navConfig.ts` (`HEADER_MORE_ITEM_IDS`); the actions live in `HeaderMoreMenu.tsx`.
+- **On phones the More menu is the only "…" menu.** It also carries Home and the theme choice, and the header keeps its own Help button. Language is not a header button.
+- **In the apps there is no Home button or menu item.** It would open the ledger list, the same place as Switch ledger. `isAppBuild()` tells the two builds apart.
+- **The sidebar opens with labels** and remembers a collapse (`sidebar:state` in localStorage).
+- **The floating add button shows only where adding a transaction is the main task** (`addButton` in `navConfig.ts`: Overview, Transactions, Calendar). The page gets bottom padding equal to the button's height plus its gap, so it never covers content.
+- **No footer on phones and in the apps.** The website keeps it at desktop width. Its badges and links are in Settings, under About (`SiteFooterContent`).
+- A menu item that opens a dialog or drawer parks focus on the menu button first, so closing it returns the keyboard user there.
+
 ## Phones
 
 - **Rows of buttons are centred** on small screens (`flex flex-wrap justify-center`, left-aligned from `sm:` up) and share the space (`flex-1` with a small `basis`/`max-w`). Do not use an `auto-fit` grid for a row whose last item spans the full width: it keeps an empty column, so the buttons sit left with a gap at the right.
