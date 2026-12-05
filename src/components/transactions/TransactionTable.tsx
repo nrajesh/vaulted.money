@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -124,7 +125,7 @@ const TransactionRow = React.memo(
     toast: ReturnType<typeof useToast>["toast"]; // `useToast` return type.
     isValidTransfer: boolean;
   }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isFuture = useMemo(() => {
       const txnDate = new Date(transaction.date);
       txnDate.setHours(0, 0, 0, 0);
@@ -148,7 +149,7 @@ const TransactionRow = React.memo(
                   selectedCurrency,
               })
             : field === "date"
-              ? new Date(value as string).toLocaleDateString()
+              ? formatDisplayDate(value as string, i18n.language)
               : (value as React.ReactNode) || "-"}
           {isFormerAccount && (
             <span
@@ -408,7 +409,7 @@ const TransactionMobileCard = React.memo(
     /** Something is selected (bulk mode): the card does not swipe. */
     selectionActive: boolean;
   }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isFuture = useMemo(() => {
       const txnDate = new Date(transaction.date);
       txnDate.setHours(0, 0, 0, 0);
@@ -532,7 +533,7 @@ const TransactionMobileCard = React.memo(
                   checked={isSelected}
                   onCheckedChange={() => onToggleSelect(transaction.id)}
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-1 flex-shrink-0"
+                  className="touch-target mt-1 flex-shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex min-w-0 items-center gap-2">
@@ -546,7 +547,7 @@ const TransactionMobileCard = React.memo(
                     </div>
                     {transaction.transfer_id && isValidTransfer && (
                       <button
-                        className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
+                        className="touch-target flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
                         title={t("transactionsTable.unlink", {
                           defaultValue: "Unlink transfer",
                         })}
@@ -564,7 +565,7 @@ const TransactionMobileCard = React.memo(
                     )}
                   </div>
                   <div className="mb-2 min-w-0 break-words text-sm text-slate-500 dark:text-slate-400">
-                    {new Date(transaction.date).toLocaleDateString()}{" "}
+                    {formatDisplayDate(transaction.date, i18n.language)}{" "}
                     {" \u00b7 "}
                     <span
                       className={
@@ -637,7 +638,7 @@ const TransactionMobileCard = React.memo(
                     aria-label={t("transactionsTable.goToSchedule", {
                       defaultValue: "Go to scheduled transaction",
                     })}
-                    className="rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
+                    className="touch-target rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
                   >
                     <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   </button>

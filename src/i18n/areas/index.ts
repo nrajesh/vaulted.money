@@ -41,6 +41,8 @@ import { importOptions } from "./importOptions";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
+import { consistency } from "./consistency";
+import { totalsLabels } from "./totalsLabels";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -85,6 +87,8 @@ export const areaTranslations: AreaTranslations[] = [
   changeHistory,
   resetSafety,
   importDuplicates,
+  consistency,
+  totalsLabels,
 ];
 
 /**

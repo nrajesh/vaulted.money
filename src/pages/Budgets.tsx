@@ -21,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { BudgetPaginationWrapper } from "../components/budgets/BudgetPaginationWrapper";
+import { BudgetCardGrid } from "../components/budgets/BudgetCardGrid";
 import { SmartBudgetDialog } from "../components/budgets/SmartBudgetDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -209,8 +209,7 @@ export default function BudgetsPage() {
 
   const [isConfirmingMassDelete, setIsConfirmingMassDelete] = useState(false);
 
-  // Asks first (a single delete asks too). The selection can include budgets on
-  // other pages of the list, so the dialog says how many will go.
+  // Asks first (a single delete asks too), and says how many will go.
   const handleMassDelete = () => {
     if (selectedBudgetIds.size === 0) return;
     setIsConfirmingMassDelete(true);
@@ -329,7 +328,7 @@ export default function BudgetsPage() {
             {t("budgets.page.active", { defaultValue: "Active budgets" })}
           </h2>
 
-          <BudgetPaginationWrapper
+          <BudgetCardGrid
             budgets={activeBudgets}
             isLoading={isLoading}
             onEdit={handleOpenDialog}
@@ -346,7 +345,7 @@ export default function BudgetsPage() {
                   defaultValue: "Inactive budgets",
                 })}
               </h2>
-              <BudgetPaginationWrapper
+              <BudgetCardGrid
                 budgets={inactiveBudgets}
                 isLoading={isLoading}
                 onEdit={handleOpenDialog}
@@ -426,7 +425,7 @@ export default function BudgetsPage() {
             <AlertDialogDescription>
               {t("budgets.page.confirmManyDescription", {
                 defaultValue:
-                  "This includes budgets on other pages of the list. You can undo it for a few seconds afterwards.",
+                  "Every budget you selected will be deleted. You can undo it for a few seconds afterwards.",
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

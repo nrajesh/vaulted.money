@@ -10,8 +10,7 @@ export const quickHide: AreaTranslations = {
     quickHide: {
       card: {
         title: "Quick hide",
-        description:
-          "Cover the whole app with one press, for when someone walks past or you step away.",
+        description: "Covers the app at once, for when someone walks past.",
         hideNow: "Hide now",
         onBlurLabel: "Hide when this window loses focus",
         idleLabel: "Hide after being idle for",
@@ -29,9 +28,8 @@ export const quickHide: AreaTranslations = {
         minutes_other: "{{count}} minutes",
         methodBiometric: "Unlocking asks for Touch ID.",
         methodPasskey: "Unlocking asks for this device's passkey.",
-        methodClick:
-          "Unlocking is one click, so anyone at this computer can unlock it.",
-        note: "It hides the screen from anyone looking at it. It does not encrypt your books.",
+        methodClick: "Anyone at this computer can unlock it with one click.",
+        note: "Hides the screen only. Your data is not encrypted.",
       },
       header: {
         hide: "Hide the app",
@@ -45,13 +43,12 @@ export const quickHide: AreaTranslations = {
         unlock: "Unlock",
         unlockReason: "unlock Vaulted Money",
         passkeyFailedHelp:
-          "The passkey did not work. Try again, or erase this browser's data and start fresh.",
+          "The passkey didn't work. Try again, or erase this browser's data.",
         erase: "Erase and start fresh",
         eraseConfirm:
-          "This deletes every book in this browser and cannot be undone. You can restore a backup afterwards.",
+          "Deletes every book in this browser for good. You can restore a backup afterwards.",
         eraseSlide: "Slide to erase everything",
-        eraseKeys:
-          "With a keyboard, focus the slider and press the right arrow key until it is full.",
+        eraseKeys: "Press the right arrow key to fill the slider.",
         eraseCancel: "Cancel",
         eraseFailed: "Could not erase. Try again.",
       },
@@ -62,7 +59,7 @@ export const quickHide: AreaTranslations = {
       card: {
         title: "Ocultar rápido",
         description:
-          "Cubre toda la app con una sola pulsación, para cuando alguien pasa cerca o te levantas un momento.",
+          "Cubre la app al instante, para cuando alguien pasa cerca.",
         hideNow: "Ocultar ahora",
         onBlurLabel: "Ocultar cuando esta ventana pierde el foco",
         idleLabel: "Ocultar tras estar inactivo durante",
@@ -83,8 +80,8 @@ export const quickHide: AreaTranslations = {
         methodPasskey:
           "Para desbloquear se pide la llave de acceso de este dispositivo.",
         methodClick:
-          "Desbloquear es un solo clic, así que cualquiera en este equipo puede hacerlo.",
-        note: "Oculta la pantalla a quien la mire. No cifra tus libros.",
+          "Cualquiera en este equipo puede desbloquearlo con un clic.",
+        note: "Solo oculta la pantalla. Tus datos no están cifrados.",
       },
       header: {
         hide: "Ocultar la app",
@@ -99,13 +96,12 @@ export const quickHide: AreaTranslations = {
         unlock: "Desbloquear",
         unlockReason: "desbloquear Vaulted Money",
         passkeyFailedHelp:
-          "La llave de acceso no funcionó. Inténtalo de nuevo o borra los datos de este navegador y empieza de cero.",
+          "La llave de acceso no funcionó. Inténtalo de nuevo o borra los datos de este navegador.",
         erase: "Borrar y empezar de cero",
         eraseConfirm:
-          "Esto elimina todos los libros de este navegador y no se puede deshacer. Después podrás restaurar una copia de seguridad.",
+          "Elimina todos los libros de este navegador para siempre. Después podrás restaurar una copia de seguridad.",
         eraseSlide: "Desliza para borrar todo",
-        eraseKeys:
-          "Con el teclado, enfoca el control y pulsa la flecha derecha hasta llenarlo.",
+        eraseKeys: "Pulsa la flecha derecha para llenar el control.",
         eraseCancel: "Cancelar",
         eraseFailed: "No se pudo borrar. Inténtalo de nuevo.",
       },
@@ -115,7 +111,7 @@ export const quickHide: AreaTranslations = {
     quickHide: {
       card: {
         title: "快速隐藏",
-        description: "一键遮住整个应用，适合有人走近或你暂时离开时使用。",
+        description: "立即遮住整个应用，适合有人走近时使用。",
         hideNow: "立即隐藏",
         onBlurLabel: "此窗口失去焦点时隐藏",
         idleLabel: "闲置多久后隐藏",
@@ -132,8 +128,8 @@ export const quickHide: AreaTranslations = {
         minutes_other: "{{count}} 分钟",
         methodBiometric: "解锁时需要 Touch ID。",
         methodPasskey: "解锁时需要此设备的通行密钥。",
-        methodClick: "解锁只需点一下，所以任何坐在这台电脑前的人都能解锁。",
-        note: "它会对看着屏幕的人隐藏内容，但不会加密你的账本。",
+        methodClick: "这台电脑前的任何人，点一下就能解锁。",
+        note: "只会隐藏屏幕，你的数据不会被加密。",
       },
       header: {
         hide: "隐藏应用",
@@ -146,13 +142,11 @@ export const quickHide: AreaTranslations = {
         failed: "无法解锁，请重试。",
         unlock: "解锁",
         unlockReason: "解锁 Vaulted Money",
-        passkeyFailedHelp:
-          "通行密钥未能使用。请重试，或清除此浏览器中的数据并重新开始。",
+        passkeyFailedHelp: "通行密钥未能使用。请重试，或清除此浏览器中的数据。",
         erase: "清除并重新开始",
-        eraseConfirm:
-          "这会删除此浏览器中的所有账本，且无法撤销。之后可以恢复备份。",
+        eraseConfirm: "将永久删除此浏览器中的所有账本。之后可以恢复备份。",
         eraseSlide: "滑动以清除全部",
-        eraseKeys: "使用键盘时，请聚焦滑块并按右方向键直到滑满。",
+        eraseKeys: "按右方向键将滑块滑满。",
         eraseCancel: "取消",
         eraseFailed: "无法清除。请重试。",
       },
@@ -162,8 +156,7 @@ export const quickHide: AreaTranslations = {
     quickHide: {
       card: {
         title: "Snel verbergen",
-        description:
-          "Bedek de hele app met één druk, voor als iemand voorbijloopt of je even weg bent.",
+        description: "Bedekt de app meteen, voor als iemand voorbijloopt.",
         hideNow: "Nu verbergen",
         onBlurLabel: "Verberg als dit venster de focus verliest",
         idleLabel: "Verberg na inactiviteit van",
@@ -182,8 +175,8 @@ export const quickHide: AreaTranslations = {
         methodBiometric: "Ontgrendelen vraagt om Touch ID.",
         methodPasskey: "Ontgrendelen vraagt om de passkey van dit apparaat.",
         methodClick:
-          "Ontgrendelen is één klik, dus iedereen bij deze computer kan het.",
-        note: "Het verbergt het scherm voor wie meekijkt. Het versleutelt je boeken niet.",
+          "Iedereen bij deze computer kan het met één klik ontgrendelen.",
+        note: "Verbergt alleen het scherm. Je gegevens zijn niet versleuteld.",
       },
       header: {
         hide: "App verbergen",
@@ -198,13 +191,12 @@ export const quickHide: AreaTranslations = {
         unlock: "Ontgrendelen",
         unlockReason: "Vaulted Money te ontgrendelen",
         passkeyFailedHelp:
-          "De passkey werkte niet. Probeer het opnieuw, of wis de gegevens van deze browser en begin opnieuw.",
+          "De passkey werkte niet. Probeer het opnieuw, of wis de gegevens van deze browser.",
         erase: "Wissen en opnieuw beginnen",
         eraseConfirm:
-          "Hiermee verwijder je alle boeken in deze browser. Dit kan niet ongedaan worden gemaakt. Daarna kun je een back-up herstellen.",
+          "Verwijdert alle boeken in deze browser voorgoed. Daarna kun je een back-up herstellen.",
         eraseSlide: "Schuif om alles te wissen",
-        eraseKeys:
-          "Met een toetsenbord: selecteer de schuif en druk op de pijl-rechts tot hij vol is.",
+        eraseKeys: "Druk op de pijl-rechts om de schuif te vullen.",
         eraseCancel: "Annuleren",
         eraseFailed: "Wissen is mislukt. Probeer het opnieuw.",
       },
@@ -214,8 +206,7 @@ export const quickHide: AreaTranslations = {
     quickHide: {
       card: {
         title: "விரைவாக மறை",
-        description:
-          "யாராவது அருகில் வரும்போது அல்லது நீங்கள் சற்று விலகும்போது, ஒரே அழுத்தத்தில் முழு ஆப்பையும் மூடுங்கள்.",
+        description: "யாராவது அருகில் வரும்போது, ஆப்பை உடனே மூடும்.",
         hideNow: "இப்போது மறை",
         onBlurLabel: "இந்த சாளரம் கவனத்தை இழந்தால் மறை",
         idleLabel: "இவ்வளவு நேரம் செயலற்று இருந்தால் மறை",
@@ -233,9 +224,8 @@ export const quickHide: AreaTranslations = {
         minutes_other: "{{count}} நிமிடங்கள்",
         methodBiometric: "திறக்க Touch ID கேட்கப்படும்.",
         methodPasskey: "திறக்க இந்தச் சாதனத்தின் பாஸ்கீ கேட்கப்படும்.",
-        methodClick:
-          "திறப்பது ஒரே கிளிக் தான், எனவே இந்தக் கணினி அருகில் இருப்பவர் யாரும் திறக்கலாம்.",
-        note: "திரையைப் பார்ப்பவரிடமிருந்து மறைக்கிறது. உங்கள் புத்தகங்களை என்கிரிப்ட் செய்யாது.",
+        methodClick: "இந்தக் கணினி அருகில் இருப்பவர் யாரும் ஒரே கிளிக்கில் திறக்கலாம்.",
+        note: "திரையை மட்டும் மறைக்கும். உங்கள் தரவு என்கிரிப்ட் செய்யப்படாது.",
       },
       header: {
         hide: "ஆப்பை மறை",
@@ -250,13 +240,12 @@ export const quickHide: AreaTranslations = {
         unlock: "திற",
         unlockReason: "Vaulted Money ஐத் திறக்க",
         passkeyFailedHelp:
-          "பாஸ்கீ வேலை செய்யவில்லை. மீண்டும் முயலவும், அல்லது இந்த உலாவியின் தரவை அழித்து புதிதாகத் தொடங்கவும்.",
+          "பாஸ்கீ வேலை செய்யவில்லை. மீண்டும் முயலவும், அல்லது இந்த உலாவியின் தரவை அழிக்கவும்.",
         erase: "அழித்து புதிதாகத் தொடங்கு",
         eraseConfirm:
-          "இது இந்த உலாவியில் உள்ள அனைத்துப் புத்தகங்களையும் நீக்கும்; திரும்பப் பெற முடியாது. பின்னர் காப்புப்பிரதியை மீட்டெடுக்கலாம்.",
+          "இந்த உலாவியில் உள்ள அனைத்துப் புத்தகங்களையும் நிரந்தரமாக நீக்கும். பின்னர் காப்புப்பிரதியை மீட்டெடுக்கலாம்.",
         eraseSlide: "அனைத்தையும் அழிக்க நகர்த்தவும்",
-        eraseKeys:
-          "விசைப்பலகையில், நகர்த்தியைத் தேர்ந்தெடுத்து அது நிரம்பும் வரை வலது அம்புக்குறியை அழுத்தவும்.",
+        eraseKeys: "நகர்த்தி நிரம்ப வலது அம்புக்குறியை அழுத்தவும்.",
         eraseCancel: "ரத்துசெய்",
         eraseFailed: "அழிக்க முடியவில்லை. மீண்டும் முயலவும்.",
       },

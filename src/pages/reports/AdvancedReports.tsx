@@ -1,5 +1,3 @@
-import React from "react";
-import { Link } from "react-router-dom";
 import ReportLayout from "./ReportLayout";
 import SankeyChart from "@/components/reports/SankeyChart";
 import AlertsAndInsights from "@/components/reports/AlertsAndInsights";
@@ -25,31 +23,11 @@ const forecastTransactions = <T extends { date: string }>(
 };
 
 const AdvancedReports = () => {
-  const [futureMonths, setFutureMonths] = React.useState(2);
-
-  React.useEffect(() => {
-    const savedMonths = localStorage.getItem("futureMonths");
-    if (savedMonths) {
-      setFutureMonths(parseInt(savedMonths, 10));
-    }
-  }, []);
-
-  const description = (
-    <p>
-      Future projections for the next {futureMonths} months. You can change this
-      in{" "}
-      <Link to="/settings" className="text-primary underline">
-        Settings
-      </Link>
-      .
-    </p>
-  );
-
   return (
     <ReportLayout
       title="Advanced Reports"
       variant="detailed"
-      description={description}
+      description={null}
     >
       {({
         historicalFilteredTransactions,

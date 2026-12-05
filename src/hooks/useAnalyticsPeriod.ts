@@ -20,6 +20,8 @@ import {
 } from "date-fns";
 import { type Transaction } from "@/data/finance-data";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export type PeriodType = "1W" | "1M" | "6M" | "1Y" | "custom";
 
@@ -193,16 +195,33 @@ function filterTransactionsByRange(
   });
 }
 
-function computeTotalSpent(transactions: Transaction[]): number {
+/**
+ * Total spending in the display currency. Transfers between the user's own
+ * accounts are left out, and each amount is converted from its own currency,
+ * so this agrees with Overview and Reports.
+ */
+function computeTotalSpent(
+  transactions: Transaction[],
+  convert: (amount: number, from: string) => number,
+): number {
   return transactions
-    .filter((t) => t.amount < 0 && t.category !== "Transfer")
-    .reduce((sum, t) => sum + Math.abs(t.amount), 0);
+    .filter((t) => t.amount < 0 && countsAsSpendingOrIncome(t))
+    .reduce(
+      (sum, t) => sum + Math.abs(convert(t.amount, t.currency || "USD")),
+      0,
+    );
 }
 
 export function useAnalyticsPeriod(
   transactions: Transaction[],
 ): UseAnalyticsPeriodReturn {
   const { t } = useTranslation();
+  const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
+  const convertToDisplayCurrency = useCallback(
+    (amount: number, from: string) =>
+      convertBetweenCurrencies(amount, from, selectedCurrency || "USD"),
+    [convertBetweenCurrencies, selectedCurrency],
+  );
   const [state, setState] = useState<AnalyticsPeriodState>({
     period: "1M",
     periodOffset: 0,
@@ -238,13 +257,15 @@ export function useAnalyticsPeriod(
   );
 
   const totalSpent = useMemo(
-    () => computeTotalSpent(currentPeriodTransactions),
-    [currentPeriodTransactions],
+    () =>
+      computeTotalSpent(currentPeriodTransactions, convertToDisplayCurrency),
+    [currentPeriodTransactions, convertToDisplayCurrency],
   );
 
   const previousTotalSpent = useMemo(
-    () => computeTotalSpent(previousPeriodTransactions),
-    [previousPeriodTransactions],
+    () =>
+      computeTotalSpent(previousPeriodTransactions, convertToDisplayCurrency),
+    [previousPeriodTransactions, convertToDisplayCurrency],
   );
 
   const spentDelta = totalSpent - previousTotalSpent;

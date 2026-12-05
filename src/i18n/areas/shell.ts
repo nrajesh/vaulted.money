@@ -35,7 +35,7 @@ export const shell: AreaTranslations = {
           mobileAmount: "Amount",
           mobileReceivingAmount: "Receiving",
           mobileNotes: "Notes",
-          mobileRepeat: "Repeat",
+          mobileRepeat: "Repeats",
           mobileRecurrenceEnds: "Ends",
         },
         placeholders: {
@@ -107,7 +107,7 @@ export const shell: AreaTranslations = {
           mobileAmount: "Importe",
           mobileReceivingAmount: "Recibe",
           mobileNotes: "Notas",
-          mobileRepeat: "Repetir",
+          mobileRepeat: "Se repite",
           mobileRecurrenceEnds: "Termina",
         },
         placeholders: {
@@ -250,7 +250,7 @@ export const shell: AreaTranslations = {
           mobileAmount: "Bedrag",
           mobileReceivingAmount: "Ontvangt",
           mobileNotes: "Notities",
-          mobileRepeat: "Herhalen",
+          mobileRepeat: "Herhaalt",
           mobileRecurrenceEnds: "Eindigt",
         },
         placeholders: {

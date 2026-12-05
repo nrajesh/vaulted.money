@@ -481,7 +481,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                       <FormItem className="min-w-0">
                         <FormLabel>
                           {t("scheduled.dialog.frequency", {
-                            defaultValue: "Frequency",
+                            defaultValue: "Repeats",
                           })}
                         </FormLabel>
                         <FormControl>

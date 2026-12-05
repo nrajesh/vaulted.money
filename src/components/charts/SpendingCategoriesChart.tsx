@@ -18,6 +18,7 @@ import { slugify } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 const COLORS = [
   "#0088FE",
@@ -68,14 +69,17 @@ export function SpendingCategoriesChart({
     const categoryMap = new Map<string, number>();
 
     accountFilteredTransactions.forEach((t) => {
-      if (t.amount < 0 && t.category && t.category !== "Transfer") {
+      if (t.amount < 0 && countsAsSpendingOrIncome(t)) {
         const convertedAmount = convertBetweenCurrencies(
           Math.abs(t.amount),
           t.currency || selectedCurrency,
           selectedCurrency,
         );
-        const current = categoryMap.get(t.category) || 0;
-        categoryMap.set(t.category, current + convertedAmount);
+        // Spending with no category still counts, so the chart adds up to the
+        // same total as Overview and Reports.
+        const name = t.category || fallbackUncategorized;
+        const current = categoryMap.get(name) || 0;
+        categoryMap.set(name, current + convertedAmount);
       }
     });
 
@@ -86,7 +90,12 @@ export function SpendingCategoriesChart({
       }))
       .filter((c) => c.amount > 0)
       .sort((a, b) => b.amount - a.amount);
-  }, [accountFilteredTransactions, convertBetweenCurrencies, selectedCurrency]);
+  }, [
+    accountFilteredTransactions,
+    convertBetweenCurrencies,
+    selectedCurrency,
+    fallbackUncategorized,
+  ]);
 
   // Calculate sub-category drilldown data
   const subCategoryData = React.useMemo(() => {
@@ -95,7 +104,12 @@ export function SpendingCategoriesChart({
     const subCatMap = new Map<string, number>();
 
     accountFilteredTransactions
-      .filter((t) => t.category === selectedCategory.name && t.amount < 0)
+      .filter(
+        (t) =>
+          (t.category || fallbackUncategorized) === selectedCategory.name &&
+          t.amount < 0 &&
+          countsAsSpendingOrIncome(t),
+      )
       .forEach((t) => {
         const subCat = t.sub_category || fallbackUncategorized;
         const convertedAmount = convertBetweenCurrencies(

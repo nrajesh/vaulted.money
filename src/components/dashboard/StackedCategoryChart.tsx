@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { isTransfer } from "@/utils/runway";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 import {
   Card,
   CardContent,
@@ -60,7 +60,7 @@ export const StackedCategoryChart = ({
       // Only expenses for this chart usually? Reference image says "Spending by Category"
       if (t.amount >= 0) return;
       // Moving money between your own accounts is not spending.
-      if (isTransfer(t)) return;
+      if (!countsAsSpendingOrIncome(t)) return;
 
       const amount = Math.abs(
         convertBetweenCurrencies(

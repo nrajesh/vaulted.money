@@ -1065,7 +1065,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   <FormLabel className="min-w-0 flex-1 text-base font-medium">
                                     {t(
                                       "dialogs.addEditTransaction.fields.mobileRepeat",
-                                      { defaultValue: "Repeat" },
+                                      { defaultValue: "Repeats" },
                                     )}
                                   </FormLabel>
                                   <Select
@@ -1207,10 +1207,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             <FormItem className="min-w-0">
                               <FormLabel>
                                 {t(
-                                  "dialogs.addEditTransaction.fields.accountSending",
-                                  {
-                                    defaultValue: "Account (Sending)",
-                                  },
+                                  "dialogs.addEditTransaction.fields.mobileAccount",
+                                  { defaultValue: "Account" },
                                 )}
                               </FormLabel>
                               <Combobox
@@ -1242,10 +1240,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             <FormItem className="min-w-0">
                               <FormLabel>
                                 {t(
-                                  "dialogs.addEditTransaction.fields.vendorReceiving",
-                                  {
-                                    defaultValue: "Payee / account (receiving)",
-                                  },
+                                  "dialogs.addEditTransaction.fields.mobilePayeeAccount",
+                                  { defaultValue: "Payee or account" },
                                 )}
                               </FormLabel>
                               <Combobox
@@ -1375,12 +1371,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           render={({ field }) => (
                             <FormItem className="min-w-0">
                               <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.amountSending",
-                                  {
-                                    defaultValue: "Amount (Sending)",
-                                  },
-                                )}
+                                {showReceivingValueField
+                                  ? t(
+                                      "dialogs.addEditTransaction.fields.amountSent",
+                                      { defaultValue: "Amount sent" },
+                                    )
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobileAmount",
+                                      { defaultValue: "Amount" },
+                                    )}
                               </FormLabel>
                               <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
@@ -1412,10 +1411,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               <FormItem className="min-w-0">
                                 <FormLabel>
                                   {t(
-                                    "dialogs.addEditTransaction.fields.amountReceiving",
-                                    {
-                                      defaultValue: "Amount (Receiving)",
-                                    },
+                                    "dialogs.addEditTransaction.fields.amountReceived",
+                                    { defaultValue: "Amount received" },
                                   )}
                                 </FormLabel>
                                 <div className="relative">
@@ -1491,7 +1488,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 {t(
                                   "dialogs.addEditTransaction.fields.recurrenceFrequency",
                                   {
-                                    defaultValue: "Recurrence Frequency",
+                                    defaultValue: "Repeats",
                                   },
                                 )}
                               </FormLabel>
@@ -1506,7 +1503,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         "dialogs.addEditTransaction.placeholders.recurrence",
                                         {
                                           defaultValue:
-                                            "Select recurrence frequency",
+                                            "Choose how often it repeats",
                                         },
                                       )}
                                     />

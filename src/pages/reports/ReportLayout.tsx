@@ -382,7 +382,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
       <div className="app-page-header flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="app-gradient-title app-page-title">{heading}</h1>
-          <div className="app-page-about">{description}</div>
+          {description && <div className="app-page-about">{description}</div>}
         </div>
         {!Capacitor.isNativePlatform() && (
           <div>

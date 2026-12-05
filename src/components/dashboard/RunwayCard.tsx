@@ -37,6 +37,10 @@ export const RunwayCard = () => {
   };
 
   const burnRate = Math.abs(netCashFlow);
+  // A surplus is shown as money saved each month, which "runway" would hide.
+  const cardTitle = isInfinite
+    ? t("dashboard.runway.titleSaving", { defaultValue: "Saved per month" })
+    : t("dashboard.runway.title", { defaultValue: "Financial runway" });
 
   return (
     <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition-all duration-300">
@@ -49,9 +53,7 @@ export const RunwayCard = () => {
         <div className="flex justify-between items-start mb-4">
           <div>
             <h2 className="app-muted-label text-sm font-semibold">
-              {t("dashboard.runway.title", {
-                defaultValue: "Financial runway",
-              })}
+              {cardTitle}
             </h2>
           </div>
           <div
@@ -78,18 +80,18 @@ export const RunwayCard = () => {
                 })
               : formatDuration(runwayMonths)}
           </div>
-          <p
-            className={`mt-1 text-sm font-medium ${isInfinite ? "text-emerald-700 dark:text-emerald-400" : runwayMonths < 6 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
-          >
-            {isInfinite
-              ? t("dashboard.runway.savingsGrowing", {
-                  defaultValue: "Savings are growing!",
-                })
-              : t("dashboard.runway.burn", {
-                  amount: formatCurrency(burnRate),
-                  defaultValue: "Savings cover {{amount}}/mo burn",
-                })}
-          </p>
+          {/* Nothing to say when money is coming in faster than it goes out:
+              the figure above already shows it, so no cheerful sentence. */}
+          {!isInfinite && (
+            <p
+              className={`mt-1 text-sm font-medium ${runwayMonths < 6 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}`}
+            >
+              {t("dashboard.runway.burn", {
+                amount: formatCurrency(burnRate),
+                defaultValue: "Savings cover {{amount}}/mo burn",
+              })}
+            </p>
+          )}
         </div>
 
         {/* Breakdown Progress Bar or Mini Stats */}
@@ -126,8 +128,8 @@ export const RunwayCard = () => {
           </div>
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {t("dashboard.runway.totalSavings", {
-                defaultValue: "Total savings",
+              {t("dashboard.runway.netWorth", {
+                defaultValue: "Net worth",
               })}
             </span>
             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
