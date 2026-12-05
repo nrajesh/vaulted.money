@@ -674,17 +674,32 @@ const TransactionTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Reset pagination when data length changes (e.g. filters applied)
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [transactions.length]);
-
   // Use the sorting hook
   const { sortedData, sortConfig, handleHeaderClick, handleHeaderRightClick } =
     useTableSort({
       data: transactions,
       initialSort: { key: "date", direction: "desc" },
     });
+
+  // Scheduled transactions are projected months ahead, so newest-first puts
+  // rows from the future at the top and page 1 would hide today's. Open on the
+  // page that holds the first row dated today or earlier.
+  const todayPage = useMemo(() => {
+    if (sortConfig?.key !== "date" || sortConfig.direction !== "desc") return 1;
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const firstPastIndex = sortedData.findIndex(
+      (transaction) => new Date(transaction.date) < tomorrow,
+    );
+    return firstPastIndex > 0 ? Math.floor(firstPastIndex / pageSize) + 1 : 1;
+  }, [sortConfig, sortedData, today, pageSize]);
+  const todayPageRef = React.useRef(todayPage);
+  todayPageRef.current = todayPage;
+
+  // Reset pagination when data length changes (e.g. filters applied)
+  React.useEffect(() => {
+    setCurrentPage(todayPageRef.current);
+  }, [transactions.length]);
 
   // Calculate Pagination
   const totalItems = sortedData.length;

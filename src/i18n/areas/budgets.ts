@@ -26,10 +26,10 @@ export const budgets: AreaTranslations = {
         confirmDelete: "Delete Budget",
         errorFetching: "Error fetching budgets",
         errorDeleting: "Error deleting budget",
-        deletedMany: {
-          title: "Budgets deleted",
-          description: "Successfully deleted {{count}} budgets.",
-        },
+        confirmManyTitle: "Delete {{count}} budgets?",
+        confirmManyDescription:
+          "This includes budgets on other pages of the list. You can undo it for a few seconds afterwards.",
+        confirmManyAction: "Delete {{count}} budgets",
         errorDeletingMany: "Error deleting budgets",
       },
       summary: {
@@ -96,10 +96,10 @@ export const budgets: AreaTranslations = {
         confirmDelete: "Eliminar presupuesto",
         errorFetching: "Error al cargar los presupuestos",
         errorDeleting: "Error al eliminar el presupuesto",
-        deletedMany: {
-          title: "Presupuestos eliminados",
-          description: "Se eliminaron {{count}} presupuestos correctamente.",
-        },
+        confirmManyTitle: "¿Eliminar {{count}} presupuestos?",
+        confirmManyDescription:
+          "Incluye los de otras páginas de la lista. Puedes deshacerlo durante unos segundos.",
+        confirmManyAction: "Eliminar {{count}} presupuestos",
         errorDeletingMany: "Error al eliminar los presupuestos",
       },
       summary: {
@@ -166,10 +166,10 @@ export const budgets: AreaTranslations = {
         confirmDelete: "删除预算",
         errorFetching: "获取预算时出错",
         errorDeleting: "删除预算时出错",
-        deletedMany: {
-          title: "预算已删除",
-          description: "已成功删除 {{count}} 个预算。",
-        },
+        confirmManyTitle: "删除 {{count}} 个预算？",
+        confirmManyDescription:
+          "包括列表其他页上的预算。删除后几秒内可以撤销。",
+        confirmManyAction: "删除 {{count}} 个预算",
         errorDeletingMany: "删除预算时出错",
       },
       summary: {
@@ -236,10 +236,10 @@ export const budgets: AreaTranslations = {
         confirmDelete: "Budget verwijderen",
         errorFetching: "Fout bij ophalen van budgetten",
         errorDeleting: "Fout bij verwijderen van budget",
-        deletedMany: {
-          title: "Budgetten verwijderd",
-          description: "{{count}} budgetten succesvol verwijderd.",
-        },
+        confirmManyTitle: "{{count}} budgetten verwijderen?",
+        confirmManyDescription:
+          "Dit omvat budgetten op andere pagina’s van de lijst. Je kunt het daarna een paar seconden ongedaan maken.",
+        confirmManyAction: "{{count}} budgetten verwijderen",
         errorDeletingMany: "Fout bij verwijderen van budgetten",
       },
       summary: {
@@ -306,10 +306,10 @@ export const budgets: AreaTranslations = {
         confirmDelete: "பட்ஜெட்டை நீக்கு",
         errorFetching: "பட்ஜெட்டுகளைப் பெறுவதில் பிழை",
         errorDeleting: "பட்ஜெட்டை நீக்குவதில் பிழை",
-        deletedMany: {
-          title: "பட்ஜெட்டுகள் நீக்கப்பட்டன",
-          description: "{{count}} பட்ஜெட்டுகள் வெற்றிகரமாக நீக்கப்பட்டன.",
-        },
+        confirmManyTitle: "{{count}} பட்ஜெட்டுகளை நீக்கவா?",
+        confirmManyDescription:
+          "பட்டியலின் மற்ற பக்கங்களில் உள்ளவையும் இதில் அடங்கும். சில வினாடிகள் செயல்தவிர்க்கலாம்.",
+        confirmManyAction: "{{count}} பட்ஜெட்டுகளை நீக்கு",
         errorDeletingMany: "பட்ஜெட்டுகளை நீக்குவதில் பிழை",
       },
       summary: {

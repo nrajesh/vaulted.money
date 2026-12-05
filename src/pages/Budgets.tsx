@@ -45,8 +45,14 @@ export default function BudgetsPage() {
   const ledgerId = activeLedger?.id || null;
 
   // Contexts for real-time calculation
-  const { transactions, accounts, vendors, deleteBudget, hiddenBudgetIds } =
-    useTransactions();
+  const {
+    transactions,
+    accounts,
+    vendors,
+    deleteBudget,
+    deleteBudgets,
+    hiddenBudgetIds,
+  } = useTransactions();
   const { convertBetweenCurrencies } = useCurrency();
 
   const fetchBudgets = useCallback(
@@ -201,23 +207,20 @@ export default function BudgetsPage() {
     });
   }, []);
 
-  const handleMassDelete = async () => {
-    if (selectedBudgetIds.size === 0) return;
+  const [isConfirmingMassDelete, setIsConfirmingMassDelete] = useState(false);
 
+  // Asks first (a single delete asks too). The selection can include budgets on
+  // other pages of the list, so the dialog says how many will go.
+  const handleMassDelete = () => {
+    if (selectedBudgetIds.size === 0) return;
+    setIsConfirmingMassDelete(true);
+  };
+
+  const confirmMassDelete = () => {
     try {
-      selectedBudgetIds.forEach((id) => {
-        deleteBudget(id);
-      });
+      // One step: one message with one Undo for the whole batch.
+      deleteBudgets(Array.from(selectedBudgetIds));
       setSelectedBudgetIds(new Set());
-      toast({
-        title: t("budgets.page.deletedMany.title", {
-          defaultValue: "Budgets deleted",
-        }),
-        description: t("budgets.page.deletedMany.description", {
-          count: selectedBudgetIds.size,
-          defaultValue: "Successfully deleted {{count}} budgets.",
-        }),
-      });
     } catch (error: unknown) {
       toast({
         title: t("budgets.page.errorDeletingMany", {
@@ -227,6 +230,7 @@ export default function BudgetsPage() {
         variant: "destructive",
       });
     }
+    setIsConfirmingMassDelete(false);
   };
 
   const handleSelectAll = useCallback(() => {
@@ -402,6 +406,41 @@ export default function BudgetsPage() {
             >
               {t("budgets.page.confirmDelete", {
                 defaultValue: "Delete Budget",
+              })}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={isConfirmingMassDelete}
+        onOpenChange={setIsConfirmingMassDelete}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("budgets.page.confirmManyTitle", {
+                count: selectedBudgetIds.size,
+                defaultValue: "Delete {{count}} budgets?",
+              })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("budgets.page.confirmManyDescription", {
+                defaultValue:
+                  "This includes budgets on other pages of the list. You can undo it for a few seconds afterwards.",
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmMassDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {t("budgets.page.confirmManyAction", {
+                count: selectedBudgetIds.size,
+                defaultValue: "Delete {{count}} budgets",
               })}
             </AlertDialogAction>
           </AlertDialogFooter>
