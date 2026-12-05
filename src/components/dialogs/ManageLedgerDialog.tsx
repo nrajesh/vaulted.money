@@ -167,7 +167,7 @@ export function ManageLedgerDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0">
-        <DialogHeader className="border-b px-4 pb-3 pt-4 sm:px-6">
+        <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {isEditing ? "Edit Ledger" : "Create New Ledger"}
           </DialogTitle>

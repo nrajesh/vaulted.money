@@ -203,12 +203,14 @@ export const CurrencyManagement = () => {
                       variant="outline"
                       role="combobox"
                       aria-expanded={isComboboxOpen}
-                      className="w-full min-w-0 justify-between sm:w-[300px]"
+                      className="h-auto min-h-10 w-full min-w-0 justify-between whitespace-normal py-2 text-left sm:w-[300px]"
                     >
-                      <span className="min-w-0 truncate">
+                      <span className="min-w-0 break-words">
                         {customCode
                           ? `${customCode}${customName ? ` - ${customName}` : ""}`
-                          : "Search currency code or name..."}
+                          : t("pages.currencies.searchTrigger", {
+                              defaultValue: "Search currencies...",
+                            })}
                       </span>
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>

@@ -91,7 +91,13 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             >
               <SelectTrigger className="h-11 min-w-[6.75rem] justify-center gap-1 rounded-xl border-none bg-transparent px-3 font-semibold text-base shadow-none focus:ring-0 sm:min-w-[8rem]">
                 <SelectValue className="text-center">
-                  {format(currentDate, "MMMM")}
+                  {/* A short month name on narrow screens, so "December" is not cut off at Larger text. */}
+                  <span className="sm:hidden">
+                    {format(currentDate, "MMM")}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {format(currentDate, "MMMM")}
+                  </span>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
