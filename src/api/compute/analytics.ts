@@ -1,12 +1,7 @@
 import { format, parseISO, startOfWeek } from "date-fns";
 import type { Transaction } from "@/types/dataProvider";
-import {
-  dayOf,
-  round2,
-  todayKey,
-  TRANSFER_CATEGORY,
-  type Convert,
-} from "./shared";
+import { dayOf, round2, todayKey, type Convert } from "./shared";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export type GroupBy = "day" | "week" | "month";
 
@@ -58,8 +53,7 @@ export function computeAnalytics(
     if (day > today) return false;
     if (options.from && day < options.from) return false;
     if (options.to && day > options.to) return false;
-    if (!options.includeTransfers && t.category === TRANSFER_CATEGORY)
-      return false;
+    if (!options.includeTransfers && !countsAsSpendingOrIncome(t)) return false;
     return true;
   });
 

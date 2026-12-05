@@ -7,6 +7,10 @@ interface ConsolidatedMetricsCardProps {
   netLabel?: string;
   income: string;
   expenses: string;
+  /** The dates the figures cover. Defaults to the current month. */
+  period?: string;
+  /** A line under the figures, such as what is left out of them. */
+  note?: string;
 }
 
 export const ConsolidatedMetricsCard = ({
@@ -14,6 +18,8 @@ export const ConsolidatedMetricsCard = ({
   netLabel,
   income,
   expenses,
+  period,
+  note,
 }: ConsolidatedMetricsCardProps) => {
   const { t, i18n } = useTranslation();
   // Intl follows the app language; date-fns would always print English.
@@ -24,6 +30,7 @@ export const ConsolidatedMetricsCard = ({
     year: "numeric",
   }).format(new Date());
   const month =
+    period ??
     monthName.charAt(0).toLocaleUpperCase(i18n.language) + monthName.slice(1);
   return (
     <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
@@ -75,6 +82,11 @@ export const ConsolidatedMetricsCard = ({
           </div>
         </div>
       </div>
+      {note && (
+        <p className="mt-6 text-xs text-slate-600 dark:text-slate-400">
+          {note}
+        </p>
+      )}
     </div>
   );
 };
