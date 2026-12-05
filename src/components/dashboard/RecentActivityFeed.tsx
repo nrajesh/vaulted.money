@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTranslation } from "react-i18next";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { Transaction } from "@/types/dataProvider";
 import { cn, slugify } from "@/lib/utils";
 import {
@@ -45,7 +46,7 @@ export const RecentActivityFeed = ({
 }: RecentActivityFeedProps) => {
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
-  const { t: translate } = useTranslation();
+  const { t: translate, i18n } = useTranslation();
   const unknownLabel = translate("dashboard.recentActivity.unknown", {
     defaultValue: "Unknown",
   });
@@ -94,10 +95,7 @@ export const RecentActivityFeed = ({
                   <div className="space-y-1">
                     <p className="text-sm font-medium leading-none">{label}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(t.date).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                      })}
+                      {formatDisplayDate(t.date, i18n.language)}
                     </p>
                   </div>
                 </div>

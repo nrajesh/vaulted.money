@@ -1065,7 +1065,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   <FormLabel className="min-w-0 flex-1 text-base font-medium">
                                     {t(
                                       "dialogs.addEditTransaction.fields.mobileRepeat",
-                                      { defaultValue: "Repeat" },
+                                      { defaultValue: "Repeats" },
                                     )}
                                   </FormLabel>
                                   <Select
@@ -1488,7 +1488,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 {t(
                                   "dialogs.addEditTransaction.fields.recurrenceFrequency",
                                   {
-                                    defaultValue: "Recurrence Frequency",
+                                    defaultValue: "Repeats",
                                   },
                                 )}
                               </FormLabel>
@@ -1503,7 +1503,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         "dialogs.addEditTransaction.placeholders.recurrence",
                                         {
                                           defaultValue:
-                                            "Select recurrence frequency",
+                                            "Choose how often it repeats",
                                         },
                                       )}
                                     />

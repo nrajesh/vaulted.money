@@ -418,3 +418,41 @@ describe("TransactionTable phone card gestures", () => {
     expect(card("Corner Grocer").className).toMatch(/\brounded-xl\b/);
   });
 });
+
+describe("TransactionTable dates", () => {
+  it("shows dates in the app's date style, not the browser's short date", async () => {
+    const { default: i18n } = await import("i18next");
+    const { formatDisplayDate } = await import("@/utils/dateFormat");
+    const date = "2023-10-27T12:00:00.000Z";
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "d1",
+              date,
+              amount: 10,
+              account: "Test Account",
+              vendor: "Test Vendor",
+              category: "Utilities",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    const expected = formatDisplayDate(date, i18n.language);
+    expect(
+      screen.getAllByText(expected, { exact: false }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(new Date(date).toLocaleDateString(), { exact: false }),
+    ).not.toBeInTheDocument();
+  });
+});

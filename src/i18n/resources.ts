@@ -160,7 +160,7 @@ export const resources: Resource = {
             amountSending: "Amount (Sending)",
             amountReceiving: "Amount (Receiving)",
             remarks: "Remarks",
-            recurrenceFrequency: "Recurrence Frequency",
+            recurrenceFrequency: "Repeats",
             recurrenceEndDate: "Recurrence End Date",
           },
           placeholders: {
@@ -177,7 +177,7 @@ export const resources: Resource = {
             searchSubCategories: "Search sub-categories...",
             noSubCategoryFound: "No sub-category found.",
             amount: "0.00",
-            recurrence: "Select recurrence frequency",
+            recurrence: "Choose how often it repeats",
           },
           recurrenceOptions: {
             none: "None",
@@ -656,7 +656,7 @@ export const resources: Resource = {
             amountSending: "Monto (envio)",
             amountReceiving: "Monto (recepcion)",
             remarks: "Comentarios",
-            recurrenceFrequency: "Frecuencia de recurrencia",
+            recurrenceFrequency: "Se repite",
             recurrenceEndDate: "Fecha final de recurrencia",
           },
           placeholders: {
@@ -673,7 +673,7 @@ export const resources: Resource = {
             searchSubCategories: "Buscar subcategorias...",
             noSubCategoryFound: "No se encontro una subcategoria.",
             amount: "0.00",
-            recurrence: "Seleccione frecuencia de recurrencia",
+            recurrence: "Elige cada cuánto se repite",
           },
           recurrenceOptions: {
             none: "Ninguna",
@@ -1391,7 +1391,7 @@ export const resources: Resource = {
             amountSending: "Bedrag (afzender)",
             amountReceiving: "Bedrag (ontvanger)",
             remarks: "Opmerkingen",
-            recurrenceFrequency: "Herhalingsfrequentie",
+            recurrenceFrequency: "Herhaalt",
             recurrenceEndDate: "Einddatum herhaling",
           },
           placeholders: {
@@ -1408,7 +1408,7 @@ export const resources: Resource = {
             searchSubCategories: "Zoek subcategorieën...",
             noSubCategoryFound: "Geen subcategorie gevonden.",
             amount: "0,00",
-            recurrence: "Selecteer herhalingsfrequentie",
+            recurrence: "Kies hoe vaak het zich herhaalt",
           },
           recurrenceOptions: {
             none: "Geen",
@@ -1849,7 +1849,7 @@ export const resources: Resource = {
             amountSending: "தொகை (அனுப்புவது)",
             amountReceiving: "தொகை (பெறுவது)",
             remarks: "குறிப்புகள்",
-            recurrenceFrequency: "மீள்வது எத்தனை முறை",
+            recurrenceFrequency: "மீண்டும்",
             recurrenceEndDate: "மீளும் இறுதி தேதி",
           },
           placeholders: {
@@ -1866,7 +1866,7 @@ export const resources: Resource = {
             searchSubCategories: "துணை வகைகளை தேடவும்...",
             noSubCategoryFound: "துணை வகை கிடைக்கவில்லை.",
             amount: "0.00",
-            recurrence: "மீள்வதை தேர்ந்தெடுக்கவும்",
+            recurrence: "எத்தனை முறை மீண்டும் வரும் என்பதைத் தேர்ந்தெடுக்கவும்",
           },
           recurrenceOptions: {
             none: "இல்லை",
