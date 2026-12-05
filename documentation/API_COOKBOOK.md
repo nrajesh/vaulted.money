@@ -116,7 +116,7 @@ curl -H "$AUTH" -H "$JSON" -X POST $VM/backups/import \
 
 ```bash
 curl -H "$AUTH" -H "$JSON" -X PATCH $VM/settings \
-  -d '{"base_currency":"EUR","language":"nl","future_months":6,"default_ai_provider_id":null}'
+  -d '{"base_currency":"EUR","language":"nl","default_ai_provider_id":null}'
 ```
 
 ## From a script
