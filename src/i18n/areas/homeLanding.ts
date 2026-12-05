@@ -25,7 +25,7 @@ export const homeLanding: AreaTranslations = {
         buyDesktop: "Buy the desktop app (€9.99)",
       },
       hero: {
-        headline: "Private money tracking, open code",
+        headline: "Secure, private money tracker",
         positioning:
           "Private, local-first money tracking. No account. Open source. Search needs no AI or cloud.",
         tryDemo: "Try it with demo data",
@@ -145,7 +145,7 @@ export const homeLanding: AreaTranslations = {
         buyDesktop: "Compra la app de escritorio (9,99 €)",
       },
       hero: {
-        headline: "Control de dinero privado, código abierto",
+        headline: "Control de dinero seguro y privado",
         positioning:
           "Dinero privado y local. Sin cuenta. Código abierto. Busca sin IA ni nube.",
         tryDemo: "Pruébalo con datos de ejemplo",
@@ -267,7 +267,7 @@ export const homeLanding: AreaTranslations = {
         buyDesktop: "购买桌面版应用（€9.99）",
       },
       hero: {
-        headline: "私密记账，代码开源",
+        headline: "安全、私密的记账工具",
         positioning:
           "私密、本地优先的记账。无需账户，开源。搜索无需 AI 或云服务。",
         tryDemo: "用示例数据试用",
@@ -383,7 +383,7 @@ export const homeLanding: AreaTranslations = {
         buyDesktop: "Koop de desktop-app (€9,99)",
       },
       hero: {
-        headline: "Privé geldbeheer, open code",
+        headline: "Veilig, privé geldbeheer",
         positioning:
           "Privé en lokaal geldbeheer. Geen account. Open source. Zoeken zonder AI of cloud.",
         tryDemo: "Probeer met demodata",
@@ -506,7 +506,7 @@ export const homeLanding: AreaTranslations = {
         buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள் (€9.99)",
       },
       hero: {
-        headline: "தனிப்பட்ட பணக் கண்காணிப்பு, திறந்த குறியீடு",
+        headline: "பாதுகாப்பான, தனிப்பட்ட பணக் கண்காணிப்பு",
         positioning:
           "தனிப்பட்ட, உள்ளூர் பணக் கணக்கு. கணக்கு தேவையில்லை. திறந்த மூலம். தேடலுக்கு AI அல்லது மேகம் தேவையில்லை.",
         tryDemo: "மாதிரி தரவுடன் முயற்சி செய்",
