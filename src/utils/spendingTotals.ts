@@ -38,3 +38,13 @@ export function sumIncomeAndExpenses<
   }
   return { income, expenses, net: income - expenses };
 }
+
+/**
+ * The currency a transaction was recorded in. The charts convert amounts to
+ * the display currency first and keep the original in `source_currency`, so a
+ * breakdown by currency still shows where the money came from.
+ */
+export const sourceCurrency = (t: {
+  currency?: string | null;
+  source_currency?: string | null;
+}) => t.source_currency || t.currency;

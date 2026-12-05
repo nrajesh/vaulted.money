@@ -5,6 +5,7 @@ import { incomeExpenseReport } from "@/api/compute/reports";
 import {
   countsAsSpendingOrIncome,
   isTransferCategory,
+  sourceCurrency,
   sumIncomeAndExpenses,
 } from "./spendingTotals";
 
@@ -99,5 +100,14 @@ describe("one total for every screen", () => {
       currency === "USD" ? amount * 0.5 : amount,
     );
     expect(result.expenses).toBe(15);
+  });
+});
+
+describe("sourceCurrency", () => {
+  it("prefers the original currency kept by the charts, else the stored one", () => {
+    expect(sourceCurrency({ currency: "EUR", source_currency: "GBP" })).toBe(
+      "GBP",
+    );
+    expect(sourceCurrency({ currency: "EUR" })).toBe("EUR");
   });
 });

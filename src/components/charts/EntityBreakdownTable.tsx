@@ -13,7 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "react-i18next";
-import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
+import {
+  countsAsSpendingOrIncome,
+  sourceCurrency,
+} from "@/utils/spendingTotals";
 
 interface EntityBreakdownTableProps {
   transactions: Transaction[];
@@ -96,7 +99,7 @@ function computeBreakdown(
         key = t.vendor || labels.unknown;
         break;
       case "currency":
-        key = t.currency || labels.unknown;
+        key = sourceCurrency(t) || labels.unknown;
         break;
       case "account":
         key = t.account || labels.unknown;

@@ -38,22 +38,28 @@ export function AnalyticsChartView({
   // already in the display currency. Otherwise a ledger with accounts in two
   // currencies adds euros to dollars and the totals disagree with Overview.
   const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
-  const displayTransactions = useMemo(
-    () =>
-      analytics.currentPeriodTransactions.map((tx) => {
+  const toDisplayCurrency = useCallback(
+    (list: Transaction[]) =>
+      list.map((tx) => {
         const target = selectedCurrency || "USD";
         if ((tx.currency || target) === target) return tx;
         return {
           ...tx,
           amount: convertBetweenCurrencies(tx.amount, tx.currency, target),
           currency: target,
+          // The currency breakdown still groups by where the money came from.
+          source_currency: tx.currency,
         };
       }),
-    [
-      analytics.currentPeriodTransactions,
-      convertBetweenCurrencies,
-      selectedCurrency,
-    ],
+    [convertBetweenCurrencies, selectedCurrency],
+  );
+  const displayTransactions = useMemo(
+    () => toDisplayCurrency(analytics.currentPeriodTransactions),
+    [analytics.currentPeriodTransactions, toDisplayCurrency],
+  );
+  const displayPreviousTransactions = useMemo(
+    () => toDisplayCurrency(analytics.previousPeriodTransactions),
+    [analytics.previousPeriodTransactions, toDisplayCurrency],
   );
 
   // When a date range is picked in the filter bar, show exactly that range
@@ -234,8 +240,8 @@ export function AnalyticsChartView({
           >
             {chartMode === "line" && (
               <SpendingLineChart
-                currentTransactions={analytics.currentPeriodTransactions}
-                previousTransactions={analytics.previousPeriodTransactions}
+                currentTransactions={displayTransactions}
+                previousTransactions={displayPreviousTransactions}
                 currentRange={analytics.currentRange}
                 previousRange={analytics.previousRange}
                 period={analytics.period}
@@ -243,7 +249,7 @@ export function AnalyticsChartView({
             )}
             {chartMode === "bar" && (
               <SpendingBarChart
-                currentTransactions={analytics.currentPeriodTransactions}
+                currentTransactions={displayTransactions}
                 currentRange={analytics.currentRange}
                 period={analytics.period}
               />
