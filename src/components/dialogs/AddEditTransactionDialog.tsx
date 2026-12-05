@@ -28,7 +28,8 @@ import { useAIConfig } from "@/hooks/useAIConfig";
 import { useAutoCategorize } from "@/hooks/useAutoCategorize";
 import { showError, showSuccess } from "@/utils/toast";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ToastAction } from "@/components/ui/toast";
 import {
   Select,
   SelectContent,
@@ -250,6 +251,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const mobileRecurrenceEndDateInputRef = React.useRef<HTMLInputElement>(null);
 
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Use the custom hook for form logic
   const {
@@ -478,6 +480,28 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       }
     } else {
       await addTransaction(transactionData);
+      // Without this the dialog just closes and the new row may be on another
+      // page, so say what happened and offer to open the list.
+      toast({
+        title: t("transactionsTable.added.title", {
+          defaultValue: "Transaction added",
+        }),
+        description: t("transactionsTable.added.description", {
+          vendor: values.vendor,
+          amount: formatCurrency(finalAmount, activeAccountCurrencyCode),
+          defaultValue: "{{vendor}}: {{amount}}",
+        }),
+        action: (
+          <ToastAction
+            altText={t("transactionsTable.added.show", {
+              defaultValue: "Show",
+            })}
+            onClick={() => navigate("/transactions")}
+          >
+            {t("transactionsTable.added.show", { defaultValue: "Show" })}
+          </ToastAction>
+        ),
+      });
     }
 
     if (onSuccess) {
