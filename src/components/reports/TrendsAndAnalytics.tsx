@@ -104,8 +104,8 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
   return (
     <ThemedCard className="col-span-full">
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Trends and Analytics
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Trends and analytics
         </ThemedCardTitle>
         <ThemedCardDescription>
           Monthly patterns in your spending and income.

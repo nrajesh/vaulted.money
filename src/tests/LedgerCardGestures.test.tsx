@@ -155,7 +155,7 @@ describe("Ledger card gestures", () => {
     expect(mockSwitchLedger).not.toHaveBeenCalled();
 
     await user.click(
-      within(dialog).getByRole("button", { name: "Delete Permanently" }),
+      within(dialog).getByRole("button", { name: "Delete permanently" }),
     );
     expect(mockDeleteLedger).toHaveBeenCalledWith("ledger-home");
   });

@@ -39,10 +39,10 @@ export const FinancialSummaryCard = ({
   return (
     <Card className="h-full">
       <CardContent className="p-6 flex flex-col justify-between h-full gap-6">
-        {/* Total Balance */}
+        {/* Total balance */}
         <div className="space-y-2">
           <div className="flex flex-row items-center justify-between space-y-0">
-            <span className="text-sm font-medium">Total Balance</span>
+            <span className="text-sm font-medium">Total balance</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -74,10 +74,10 @@ export const FinancialSummaryCard = ({
         {/* Divider */}
         <div className="border-t border-slate-100 dark:border-slate-800" />
 
-        {/* Total Income */}
+        {/* Total income */}
         <div className="space-y-2">
           <div className="flex flex-row items-center justify-between space-y-0">
-            <span className="text-sm font-medium">Total Income</span>
+            <span className="text-sm font-medium">Total income</span>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </div>
           <div>
@@ -98,10 +98,10 @@ export const FinancialSummaryCard = ({
         {/* Divider */}
         <div className="border-t border-slate-100 dark:border-slate-800" />
 
-        {/* Total Expenses */}
+        {/* Total expenses */}
         <div className="space-y-2">
           <div className="flex flex-row items-center justify-between space-y-0">
-            <span className="text-sm font-medium">Total Expenses</span>
+            <span className="text-sm font-medium">Total expenses</span>
             <TrendingDown className="h-4 w-4 text-muted-foreground" />
           </div>
           <div>

@@ -151,7 +151,7 @@ export default function HomeStoreLinks() {
                           defaultValue: "€9.99 one-time",
                         })
                       : t("home.stores.comingSoon", {
-                          defaultValue: "Coming Soon",
+                          defaultValue: "Coming soon",
                         })}
                   </span>
                   {isActive && (

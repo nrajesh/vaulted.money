@@ -69,7 +69,7 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Trends and Analytics</CardTitle>
+        <CardTitle>Trends and analytics</CardTitle>
         <CardDescription>
           Monthly patterns in your spending and income.
         </CardDescription>

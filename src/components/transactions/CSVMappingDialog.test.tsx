@@ -70,7 +70,7 @@ describe("CSVMappingDialog amount sign", () => {
   });
 
   const signList = () =>
-    screen.getByRole("combobox", { name: "Amount Sign Convention" });
+    screen.getByRole("combobox", { name: "Amount sign convention" });
 
   it("starts on Negative for a file with negative amounts, but can be changed", async () => {
     const user = userEvent.setup();
@@ -82,7 +82,7 @@ describe("CSVMappingDialog amount sign", () => {
 
     await user.click(signList());
     await user.click(
-      screen.getByRole("option", { name: "Positive is Expense (100)" }),
+      screen.getByRole("option", { name: "Positive is expense (100)" }),
     );
 
     // Re-reading the file (a parent re-render hands over new props) must not
@@ -97,6 +97,6 @@ describe("CSVMappingDialog amount sign", () => {
       />,
     );
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(signList()).toHaveTextContent("Positive is Expense (100)");
+    expect(signList()).toHaveTextContent("Positive is expense (100)");
   });
 });

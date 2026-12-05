@@ -143,8 +143,8 @@ const TrendForecastingChart: React.FC<TrendForecastingChartProps> = ({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Net Income Trend & Forecast
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Net income trend & forecast
         </ThemedCardTitle>
         <ThemedCardDescription>
           Historical net income with a 6-month forecast, including scheduled

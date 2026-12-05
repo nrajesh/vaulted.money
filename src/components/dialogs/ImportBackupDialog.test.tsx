@@ -88,7 +88,7 @@ describe("backup import", () => {
   it("replaces everything when Reset Current Data is ticked", async () => {
     const user = await open();
     await user.click(
-      await screen.findByRole("checkbox", { name: "Reset Current Data" }),
+      await screen.findByRole("checkbox", { name: "Reset current data" }),
     );
     expect(screen.getByText("Replaces all current data.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Import" }));
@@ -168,14 +168,14 @@ describe("backup import", () => {
       await screen.findByText("Adds 1 ledger. Yours stay."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("checkbox", { name: "Reset Current Data" }),
+      screen.queryByRole("checkbox", { name: "Reset current data" }),
     ).toBeNull();
   });
 
   it("shows an error and no window for a wrong password", async () => {
     const user = await open(await encryptData(backup, "right"));
     await user.type(await screen.findByLabelText("Password"), "wrong");
-    await user.click(screen.getByRole("button", { name: "Decrypt & Import" }));
+    await user.click(screen.getByRole("button", { name: "Decrypt & import" }));
 
     await waitFor(() => expect(showError).toHaveBeenCalled());
     expect(screen.queryByRole("checkbox")).toBeNull();

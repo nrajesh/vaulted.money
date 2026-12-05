@@ -157,7 +157,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       heading: "Buy Vaulted Money",
       lead: "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. It is the same app as the free versions, so buying pays one developer to keep improving it. The phone apps are coming soon.",
       openStore: "Open store →",
-      comingSoon: "Coming Soon",
+      comingSoon: "Coming soon",
       desktopPrice: "€9.99 one-time",
       freeHeading: "Or get it free",
       freeWebTitle: "Web app",

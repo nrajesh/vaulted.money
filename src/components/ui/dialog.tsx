@@ -78,7 +78,7 @@ const DialogHeader = ({
   <div
     className={cn(
       // Right padding keeps a long title clear of the 44px close button.
-      "flex flex-col space-y-1.5 pr-9 text-center sm:pr-7 sm:text-left",
+      "flex flex-col space-y-1.5 pr-9 text-left sm:pr-7",
       className,
     )}
     {...props}

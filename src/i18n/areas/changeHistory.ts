@@ -25,7 +25,7 @@ export const changeHistory: AreaTranslations = {
       about:
         "What bulk actions changed. Kept on this device only, not in backups or sync.",
       empty:
-        "No changes yet. Categorize Missing, transfer linking, duplicate cleanup and CSV imports show up here.",
+        "No changes yet. Categorize missing, transfer linking, duplicate cleanup and CSV imports show up here.",
       loadFailed: "Couldn't load the history.",
       back: "All changes",
       transactions: "Transactions: {{count}}",

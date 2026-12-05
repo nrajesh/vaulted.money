@@ -331,7 +331,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
               className="w-fit mt-1"
             >
               <Link to="/settings" onClick={() => onOpenChange(false)}>
-                Go to AI Settings
+                Go to AI settings
               </Link>
             </Button>
           </div>
@@ -387,7 +387,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         : "An unexpected error occurred during categorization.";
 
       toast({
-        title: "Categorization Failed",
+        title: "Categorization failed",
         description: (
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
@@ -402,7 +402,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                 className="w-fit mt-1"
               >
                 <Link to="/settings" onClick={() => onOpenChange(false)}>
-                  Go to AI Settings
+                  Go to AI settings
                 </Link>
               </Button>
             )}
@@ -626,7 +626,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     if (mobilePicker === "vendor") {
       return {
         title: t("dialogs.addEditTransaction.fields.mobilePayeeAccount", {
-          defaultValue: "Payee or Account",
+          defaultValue: "Payee or account",
         }),
         value: vendorValue,
         options: filteredCombinedVendorOptions,
@@ -739,10 +739,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                 <DialogTitle>
                   {isEditMode
                     ? t("dialogs.addEditTransaction.title.edit", {
-                        defaultValue: "Edit Transaction",
+                        defaultValue: "Edit transaction",
                       })
                     : t("dialogs.addEditTransaction.title.add", {
-                        defaultValue: "Add New Transaction",
+                        defaultValue: "Add new transaction",
                       })}
                 </DialogTitle>
                 <DialogDescription>
@@ -1244,7 +1244,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 {t(
                                   "dialogs.addEditTransaction.fields.vendorReceiving",
                                   {
-                                    defaultValue: "Payee / Account (Receiving)",
+                                    defaultValue: "Payee / account (receiving)",
                                   },
                                 )}
                               </FormLabel>
@@ -1584,7 +1584,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     {t(
                                       "dialogs.addEditTransaction.fields.recurrenceEndDate",
                                       {
-                                        defaultValue: "Recurrence End Date",
+                                        defaultValue: "Recurrence end date",
                                       },
                                     )}
                                   </FormLabel>
@@ -1621,10 +1621,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         )}
                         {isEditMode
                           ? t("dialogs.addEditTransaction.actions.save", {
-                              defaultValue: "Save Changes",
+                              defaultValue: "Save changes",
                             })
                           : t("dialogs.addEditTransaction.actions.add", {
-                              defaultValue: "Add Transaction",
+                              defaultValue: "Add transaction",
                             })}
                       </Button>
                     </DialogFooter>

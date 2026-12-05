@@ -157,7 +157,7 @@ export const CurrencyConversionDialog: React.FC<
       <DialogContent className="max-w-xl max-h-[85vh] flex flex-col">
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <DialogTitle>Currency Conversion</DialogTitle>
+            <DialogTitle>Currency conversion</DialogTitle>
           </div>
           <DialogDescription>
             Manage exchange rates relative to your base currency (
@@ -184,7 +184,7 @@ export const CurrencyConversionDialog: React.FC<
           {/* Top Section: Search/Add */}
           <div className="space-y-4 border rounded-md p-4 bg-muted/30">
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-medium">Add Currency</Label>
+              <Label className="text-sm font-medium">Add currency</Label>
               <Popover open={isComboboxOpen} onOpenChange={setIsComboboxOpen}>
                 <PopoverTrigger asChild>
                   <Button
@@ -299,7 +299,7 @@ export const CurrencyConversionDialog: React.FC<
                     id="add-name"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="Currency Name"
+                    placeholder="Currency name"
                     className="h-8 text-sm"
                   />
                 </div>
@@ -357,7 +357,7 @@ export const CurrencyConversionDialog: React.FC<
               ) : (
                 <RefreshCw className="mr-2 h-3 w-3" />
               )}
-              Refresh Rates
+              Refresh rates
             </Button>
           </div>
 

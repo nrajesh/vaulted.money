@@ -50,8 +50,8 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
     return (
       <Card className="h-full overflow-hidden">
         <CardHeader className="border-b border-border/60 pb-4">
-          <CardTitle className="text-lg sm:text-xl">
-            Transaction Details
+          <CardTitle as="h2" className="text-lg sm:text-xl">
+            Transaction details
           </CardTitle>
         </CardHeader>
         <CardContent className="text-muted-foreground flex items-center justify-center h-[200px]">
@@ -64,7 +64,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
   return (
     <Card className="flex flex-col overflow-hidden lg:h-full">
       <CardHeader className="shrink-0 border-b border-border/60 pb-4">
-        <CardTitle className="text-lg leading-tight sm:text-xl">
+        <CardTitle as="h2" className="text-lg leading-tight sm:text-xl">
           Transactions for {format(date, "MMMM d, yyyy")}
         </CardTitle>
       </CardHeader>

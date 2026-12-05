@@ -398,7 +398,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
         saveKey(provider.id);
         showSuccess(
           t("aiProviders.dialog.updated", {
-            defaultValue: "AI Provider updated successfully!",
+            defaultValue: "AI provider updated successfully!",
           }),
         );
       } else {
@@ -406,7 +406,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
         saveKey(created.id);
         showSuccess(
           t("aiProviders.dialog.added", {
-            defaultValue: "AI Provider added successfully!",
+            defaultValue: "AI provider added successfully!",
           }),
         );
       }
@@ -430,7 +430,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
   const providerLabel = (type: AIProvider["type"]) =>
     PROVIDER_LABELS[type] ||
     t("aiProviders.dialog.customOption", {
-      defaultValue: "Custom (OpenAI Compatible)",
+      defaultValue: "Custom (OpenAI compatible)",
     });
 
   // Who would receive data: what is typed in the form right now, so the person
@@ -473,10 +473,10 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
           <DialogTitle>
             {provider
               ? t("aiProviders.dialog.titleEdit", {
-                  defaultValue: "Edit AI Provider",
+                  defaultValue: "Edit AI provider",
                 })
               : t("aiProviders.dialog.titleAdd", {
-                  defaultValue: "Add AI Provider",
+                  defaultValue: "Add AI provider",
                 })}
           </DialogTitle>
           <DialogDescription>
@@ -578,7 +578,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                     <FormItem>
                       <FormLabel>
                         {t("aiProviders.dialog.name", {
-                          defaultValue: "Provider Name",
+                          defaultValue: "Provider name",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -601,7 +601,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                     <FormItem>
                       <FormLabel>
                         {t("aiProviders.dialog.baseUrl", {
-                          defaultValue: "Base URL (Endpoint)",
+                          defaultValue: "Base URL (endpoint)",
                         })}
                       </FormLabel>
                       <FormControl>
@@ -881,12 +881,12 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                   <CheckCircle2 className="h-4 w-4 text-green-700 dark:text-green-400" />
                 )}
                 {t("aiProviders.dialog.testConnection", {
-                  defaultValue: "Test Connection",
+                  defaultValue: "Test connection",
                 })}
               </Button>
               <Button type="submit">
                 {t("aiProviders.dialog.save", {
-                  defaultValue: "Save Provider",
+                  defaultValue: "Save provider",
                 })}
               </Button>
             </DialogFooter>

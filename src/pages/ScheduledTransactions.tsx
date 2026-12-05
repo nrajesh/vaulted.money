@@ -351,7 +351,7 @@ const ScheduledTransactionsPage = () => {
               id: "add-scheduled",
               icon: Plus,
               label: t("scheduled.header.addScheduled", {
-                defaultValue: "Add Scheduled",
+                defaultValue: "Add scheduled",
               }),
               onSelect: handleAdd,
             }}

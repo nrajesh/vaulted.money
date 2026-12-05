@@ -158,7 +158,7 @@ export const CurrencyManagement = () => {
               into a one-word column beside the button. */}
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <ThemedCardTitle>Active Currencies</ThemedCardTitle>
+              <ThemedCardTitle as="h2">Active currencies</ThemedCardTitle>
               <ThemedCardDescription>
                 <span className="block max-w-xs text-xs leading-snug text-muted-foreground">
                   Data sourced from{" "}
@@ -186,7 +186,7 @@ export const CurrencyManagement = () => {
                 ) : (
                   <RefreshCw className="mr-2 h-3 w-3" />
                 )}
-                Refresh Rates
+                Refresh rates
               </Button>
             </div>
           </div>
@@ -195,7 +195,7 @@ export const CurrencyManagement = () => {
           {/* Top Section: Search/Add */}
           <div className="space-y-4 border rounded-md p-4 bg-muted/30">
             <div className="flex flex-col gap-2">
-              <Label className="text-sm font-medium">Add New Currency</Label>
+              <Label className="text-sm font-medium">Add new currency</Label>
               <div className="flex gap-2">
                 <Popover open={isComboboxOpen} onOpenChange={setIsComboboxOpen}>
                   <PopoverTrigger asChild>
@@ -372,7 +372,7 @@ export const CurrencyManagement = () => {
                     id="add-name"
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="Currency Name"
+                    placeholder="Currency name"
                     className="h-9"
                   />
                 </div>
@@ -399,12 +399,12 @@ export const CurrencyManagement = () => {
                     value={customRate}
                     onChange={(e) => setCustomRate(e.target.value)}
                     className="h-9"
-                    placeholder="Exchange Rate"
+                    placeholder="Exchange rate"
                   />
                 </div>
                 <div className="md:col-span-2">
                   <Button onClick={handleAddCustom} className="w-full h-9">
-                    Add Currency
+                    Add currency
                   </Button>
                 </div>
               </div>

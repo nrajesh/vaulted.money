@@ -7,6 +7,7 @@ const EssentialReports = () => {
   return (
     <ReportLayout
       title="Essential Reports"
+      variant="simple"
       description="Your core financial summaries and trends based on historical data."
     >
       {({

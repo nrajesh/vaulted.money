@@ -18,7 +18,7 @@ const TransactionDialog = ({ open, onOpenChange }: TransactionDialogProps) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add New Transaction</DialogTitle>
+          <DialogTitle>Add new transaction</DialogTitle>
         </DialogHeader>
         <div className="py-4">
           <p className="text-muted-foreground text-sm">

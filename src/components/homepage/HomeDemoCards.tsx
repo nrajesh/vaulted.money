@@ -49,7 +49,7 @@ const HomeDemoCards = () => {
     },
     {
       id: "ai",
-      title: t("home.demos.ai.title", { defaultValue: "AI, Your Call" }),
+      title: t("home.demos.ai.title", { defaultValue: "AI, your call" }),
       body: t("home.demos.ai.body", {
         defaultValue: "AI stays off until you switch it on.",
       }),
@@ -73,7 +73,7 @@ const HomeDemoCards = () => {
     {
       id: "api",
       title: t("home.demos.api.title", {
-        defaultValue: "Your Ledger, Scriptable",
+        defaultValue: "Your ledger, scriptable",
       }),
       body: t("home.demos.api.body", {
         defaultValue: "A documented API on your own computer.",
@@ -84,7 +84,7 @@ const HomeDemoCards = () => {
     {
       id: "sync",
       title: t("home.demos.sync.title", {
-        defaultValue: "One Ledger, Two Devices",
+        defaultValue: "One ledger, two devices",
       }),
       body: t("home.demos.sync.body", {
         defaultValue: "Carry a ledger through a folder you choose.",

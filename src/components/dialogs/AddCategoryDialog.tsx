@@ -62,7 +62,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Category</DialogTitle>
+          <DialogTitle>Add category</DialogTitle>
           <DialogDescription>
             Create a new category to organize your transactions.
           </DialogDescription>

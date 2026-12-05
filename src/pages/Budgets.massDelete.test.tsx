@@ -90,7 +90,7 @@ describe("Budgets bulk delete", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "Select All" }));
+    await user.click(await screen.findByRole("button", { name: "Select all" }));
     await user.click(screen.getByRole("button", { name: /Delete \(5\)/ }));
 
     // Nothing is deleted until the question is answered.
@@ -112,7 +112,7 @@ describe("Budgets bulk delete", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("button", { name: "Select All" }));
+    await user.click(await screen.findByRole("button", { name: "Select all" }));
     await user.click(screen.getByRole("button", { name: /Delete \(5\)/ }));
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 

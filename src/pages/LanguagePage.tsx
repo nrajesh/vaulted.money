@@ -196,9 +196,7 @@ const LanguagePage = () => {
       <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
         <div>
           <h1 className="app-gradient-title app-page-title">
-            {t("settings.cards.language.title", {
-              defaultValue: "Language and Localization",
-            })}
+            {t("nav.items.language", { defaultValue: "Language" })}
           </h1>
           <p className="app-page-about">
             {t("settings.cards.language.description", {
@@ -215,7 +213,7 @@ const LanguagePage = () => {
             <div className="space-y-2">
               <Label>
                 {t("settings.cards.language.enabled", {
-                  defaultValue: "Enabled Languages",
+                  defaultValue: "Enabled languages",
                 })}
               </Label>
               <div className="flex flex-wrap items-center gap-1.5 pb-1 pt-1">
@@ -293,7 +291,7 @@ const LanguagePage = () => {
                   className="h-auto min-h-11 w-full justify-between whitespace-normal px-4 py-3 text-left text-sm font-semibold [&[data-state=open]>svg]:rotate-180"
                 >
                   {t("settings.cards.language.customTitle", {
-                    defaultValue: "Add Custom Language",
+                    defaultValue: "Add custom language",
                   })}
                   <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
                 </Button>
@@ -339,7 +337,7 @@ const LanguagePage = () => {
                 </div>
                 <Button onClick={() => void handleAddCustomLanguage()}>
                   {t("settings.cards.language.save", {
-                    defaultValue: "Save Custom Language",
+                    defaultValue: "Save custom language",
                   })}
                 </Button>
               </CollapsibleContent>

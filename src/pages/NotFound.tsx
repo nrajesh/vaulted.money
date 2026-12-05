@@ -22,7 +22,7 @@ const NotFound = () => {
           href="/"
           className="text-primary underline underline-offset-4 hover:text-primary/80"
         >
-          Return to Home
+          Return to home
         </a>
       </div>
     </div>

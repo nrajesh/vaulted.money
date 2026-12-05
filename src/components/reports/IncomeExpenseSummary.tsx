@@ -113,8 +113,8 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Income and Expense Summary
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Income and expense summary
         </ThemedCardTitle>
         <ThemedCardDescription>
           A breakdown of your income and expenses by category.
@@ -156,7 +156,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
               },
             )}
             <div className="flex items-center justify-between pt-2">
-              <span className="font-bold text-sm">Total Income</span>
+              <span className="font-bold text-sm">Total income</span>
               <span className="font-bold text-green-700 dark:text-green-400">
                 {formatCurrency(summary.totalIncome)}
               </span>
@@ -203,7 +203,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   },
                 )}
                 <TableRow className="font-bold">
-                  <TableCell>Total Income</TableCell>
+                  <TableCell>Total income</TableCell>
                   <TableCell className="text-right">
                     {formatCurrency(summary.totalIncome)}
                   </TableCell>
@@ -270,7 +270,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
               ),
             )}
             <div className="flex items-center justify-between pt-1">
-              <span className="font-bold text-sm">Total Expenses</span>
+              <span className="font-bold text-sm">Total expenses</span>
               <span className="font-bold text-red-600 dark:text-red-400">
                 {formatCurrency(summary.totalExpenses)}
               </span>
@@ -337,7 +337,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   ),
                 )}
                 <TableRow className="font-bold">
-                  <TableCell>Total Expenses</TableCell>
+                  <TableCell>Total expenses</TableCell>
                   <TableCell className="text-right">
                     {formatCurrency(summary.totalExpenses)}
                   </TableCell>

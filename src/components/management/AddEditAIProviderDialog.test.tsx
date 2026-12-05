@@ -151,16 +151,16 @@ describe("AddEditAIProviderDialog", () => {
   it("saves the key with the provider and puts the first provider to use", async () => {
     dataProvider.addAIProvider.mockResolvedValue({ id: "new-1" });
     renderDialog(null, true);
-    fireEvent.change(screen.getByLabelText("Provider Name"), {
+    fireEvent.change(screen.getByLabelText("Provider name"), {
       target: { value: "Mine" },
     });
-    fireEvent.change(screen.getByLabelText("Base URL (Endpoint)"), {
+    fireEvent.change(screen.getByLabelText("Base URL (endpoint)"), {
       target: { value: "https://api.example.com/v1" },
     });
     fireEvent.change(screen.getByLabelText(/^API key/), {
       target: { value: "  sk-new  " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save Provider" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save provider" }));
 
     await waitFor(() =>
       expect(dataProvider.addAIProvider).toHaveBeenCalledTimes(1),
@@ -185,7 +185,7 @@ describe("AddEditAIProviderDialog", () => {
     const keyField = screen.getByLabelText(/^API key/) as HTMLInputElement;
     await waitFor(() => expect(keyField.value).toBe("old-key"));
     fireEvent.change(keyField, { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save Provider" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save provider" }));
     await waitFor(() =>
       expect(dataProvider.updateAIProvider).toHaveBeenCalledTimes(1),
     );
@@ -196,7 +196,7 @@ describe("AddEditAIProviderDialog", () => {
     device.local = false;
     renderDialog(null);
     expect(
-      (screen.getByLabelText("Base URL (Endpoint)") as HTMLInputElement).value,
+      (screen.getByLabelText("Base URL (endpoint)") as HTMLInputElement).value,
     ).toBe("https://api.openai.com/v1");
     expect(screen.queryByText(/A model on my computer/)).toBeNull();
     expect(screen.getByLabelText("API key")).toBeInTheDocument();
@@ -303,7 +303,7 @@ describe("AddEditAIProviderDialog", () => {
       fireEvent.change(screen.getByLabelText("API key"), {
         target: { value: "sk-typed" },
       });
-      fireEvent.click(screen.getByRole("button", { name: "Test Connection" }));
+      fireEvent.click(screen.getByRole("button", { name: "Test connection" }));
 
       await screen.findByRole("alertdialog");
       expect(fetchMock).not.toHaveBeenCalled();
@@ -324,7 +324,7 @@ describe("AddEditAIProviderDialog", () => {
         statusText: "OK",
         json: () => Promise.resolve({}),
       });
-      fireEvent.click(screen.getByRole("button", { name: "Test Connection" }));
+      fireEvent.click(screen.getByRole("button", { name: "Test connection" }));
       await screen.findByRole("alertdialog");
       await userEvent.click(screen.getByRole("button", { name: "Allow" }));
       expect(

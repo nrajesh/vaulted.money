@@ -244,8 +244,8 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   return (
     <ThemedCard className="col-span-1 md:col-span-2">
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Financial Flow (Sankey Chart)
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Financial flow (Sankey chart)
         </ThemedCardTitle>
         <ThemedCardDescription>
           Visualizes the flow of money from income sources through accounts to

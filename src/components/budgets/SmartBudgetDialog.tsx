@@ -326,7 +326,7 @@ export function SmartBudgetDialog({
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
             {t("budgets.smart.title", {
-              defaultValue: "Smart Budget Creation",
+              defaultValue: "Smart budget creation",
             })}
           </DialogTitle>
           <DialogDescription>
@@ -369,7 +369,7 @@ export function SmartBudgetDialog({
                   {t("budgets.smart.category", { defaultValue: "Category" })}
                 </div>
                 <div className="hidden text-right sm:col-span-2 sm:block">
-                  {t("budgets.smart.avgSpend", { defaultValue: "Avg. Spend" })}
+                  {t("budgets.smart.avgSpend", { defaultValue: "Avg. spend" })}
                 </div>
                 <div className="hidden text-right sm:col-span-3 sm:block">
                   {t("budgets.smart.budget", { defaultValue: "Budget" })}
@@ -422,7 +422,7 @@ export function SmartBudgetDialog({
                         <div className="whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:col-span-2 sm:text-right">
                           <span className="sm:hidden">
                             {t("budgets.smart.avgSpend", {
-                              defaultValue: "Avg. Spend",
+                              defaultValue: "Avg. spend",
                             })}{" "}
                           </span>
                           {item.averageSpend.toLocaleString("en-US", {
@@ -464,7 +464,7 @@ export function SmartBudgetDialog({
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("budgets.smart.create", {
               count: suggestions.filter((s) => s.isSelected).length,
-              defaultValue: "Create {{count}} Budgets",
+              defaultValue: "Create {{count}} budgets",
             })}
           </Button>
         </DialogFooter>

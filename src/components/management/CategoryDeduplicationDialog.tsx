@@ -94,7 +94,7 @@ const CategoryDeduplicationDialog: React.FC<
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Deduplicate Categories</DialogTitle>
+          <DialogTitle>Deduplicate categories</DialogTitle>
           <DialogDescription>
             Select the primary category you want to keep, then select the
             duplicate categories to merge into it. All transactions from
@@ -171,7 +171,7 @@ const CategoryDeduplicationDialog: React.FC<
             }
           >
             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Merge Categories
+            Merge categories
           </Button>
         </DialogFooter>
       </DialogContent>

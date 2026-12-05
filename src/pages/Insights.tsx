@@ -541,16 +541,16 @@ export default function Insights() {
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="app-section-title">Budget Analysis</h2>
+          <h2 className="app-section-title">Budget analysis</h2>
           <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {sortedInsights.length} Active Budgets
+            {sortedInsights.length} active budgets
           </span>
         </div>
 
         {sortedInsights.length === 0 ? (
           <Alert>
             <Lightbulb className="h-4 w-4" />
-            <AlertTitle>No Insights Available</AlertTitle>
+            <AlertTitle>No insights available</AlertTitle>
             <AlertDescription>
               Create some budgets and add transactions to see insights here.
             </AlertDescription>
@@ -686,7 +686,7 @@ export default function Insights() {
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               <div className="flex flex-col">
-                <h2 className="app-section-title">Top Account Activity</h2>
+                <h2 className="app-section-title">Top account activity</h2>
                 <span className="text-xs text-muted-foreground">
                   {hasInsufficientData
                     ? "Not enough data for comparison"
@@ -697,7 +697,7 @@ export default function Insights() {
             {hasInsufficientData ? (
               <Alert variant="default" className="bg-muted/50 border-dashed">
                 <Lightbulb className="h-4 w-4" />
-                <AlertTitle>Insufficient Data</AlertTitle>
+                <AlertTitle>Insufficient data</AlertTitle>
                 <AlertDescription>{insufficientDataMessage}</AlertDescription>
               </Alert>
             ) : topAccountTrends.length === 0 ? (
@@ -716,7 +716,7 @@ export default function Insights() {
             <div className="flex items-center gap-2 mb-2">
               <Lightbulb className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
               <div className="flex flex-col">
-                <h2 className="app-section-title">Top Payee Spending</h2>
+                <h2 className="app-section-title">Top payee spending</h2>
                 <span className="text-xs text-muted-foreground">
                   {hasInsufficientData
                     ? "Not enough data for comparison"
@@ -727,7 +727,7 @@ export default function Insights() {
             {hasInsufficientData ? (
               <Alert variant="default" className="bg-muted/50 border-dashed">
                 <Lightbulb className="h-4 w-4" />
-                <AlertTitle>Insufficient Data</AlertTitle>
+                <AlertTitle>Insufficient data</AlertTitle>
                 <AlertDescription>{insufficientDataMessage}</AlertDescription>
               </Alert>
             ) : topVendorTrends.length === 0 ? (

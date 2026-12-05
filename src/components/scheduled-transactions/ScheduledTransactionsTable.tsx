@@ -487,7 +487,7 @@ export function ScheduledTransactionsTable({
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.nextDate", {
-                  defaultValue: "Next Date",
+                  defaultValue: "Next date",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
@@ -497,7 +497,7 @@ export function ScheduledTransactionsTable({
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.vendorAccount", {
-                  defaultValue: "Payee / Account",
+                  defaultValue: "Payee / account",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
@@ -578,10 +578,10 @@ export function ScheduledTransactionsTable({
                                 }}
                                 className="mr-1 p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors group/link"
                                 aria-label={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink Pair",
+                                  defaultValue: "Unlink pair",
                                 })}
                                 title={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink Pair",
+                                  defaultValue: "Unlink pair",
                                 })}
                               >
                                 <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 group-hover/link:text-red-500" />

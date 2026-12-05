@@ -17,7 +17,7 @@ const EMPTY_STATES = {
   },
   scheduled: {
     title: "No upcoming bills yet",
-    hint: "Add one with Add Scheduled, or let Auto-Schedule find bills that repeat.",
+    hint: "Add one with Add scheduled, or let Auto-Schedule find bills that repeat.",
   },
 } as const;
 

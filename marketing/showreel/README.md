@@ -7,7 +7,7 @@ frame.
 
 **Every app screen in the film is the real app.** `capture.mjs` runs the app,
 generates its built-in demo data, performs the real flows (CSV import, AI
-provider setup, "Categorize Missing", switching the Analytics chart between
+provider setup, "Categorize missing", switching the Analytics chart between
 line, bar and pie and hovering it) and screenshots each screen in each state.
 Nothing on screen is a mock-up, so when the UI changes, re-capture and the
 film follows.
@@ -140,7 +140,7 @@ then all five folding into the logo. Its finished 1080p and 4K files are
 | 2     | 1.9 s  | **Your money. Your device.**                                  | Kinetic type; the phone's bezel draws itself around the words as the camera pulls out.                                                                                                                                                                         |
 | 3–4   | 3.8 s  | **No cloud. No trackers. No subscriptions.**                  | One line every two beats while the real mobile Transactions screen scrolls inside a hexagonal force field that stops data leaving.                                                                                                                             |
 | 5–7   | 7.5 s  | **Import any bank's CSV**                                     | Whip to the desktop app. A bank export drops onto "Import CSV"; the real import dialog and its preview; six new, uncategorised rows.                                                                                                                           |
-| 8–9   | 13.1 s | **Sorted in one tap**                                         | The cursor clicks "Categorize Missing" and a scan line sweeps the table as categories appear, matched from the ledger's own history; the confirmation toast.                                                                                                   |
+| 8–9   | 13.1 s | **Sorted in one tap**                                         | The cursor clicks "Categorize missing" and a scan line sweeps the table as categories appear, matched from the ledger's own history; the confirmation toast.                                                                                                   |
 | 10–11 | 16.9 s | **AI, only if you want it**                                   | Adding a provider that points at a model on localhost, then the providers list and the "keys are stored locally" settings card.                                                                                                                                |
 | 12–13 | 20.6 s | **Budget with intent**                                        | An on-track and an over-budget card, then the real overspend alerts from Insights, before the window tips back into an isometric plane.                                                                                                                        |
 | 14–16 | 24.4 s | **See where it goes**                                         | An isometric wall of real reports rises (Sankey cash flow, Analytics, Essential Reports, Calendar, Insights); export formats pop. The camera leans into Analytics and a cursor hovers the line, switches to bars and hovers, then to a pie and clicks a slice. |

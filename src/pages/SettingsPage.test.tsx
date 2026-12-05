@@ -57,7 +57,7 @@ describe("SettingsPage", () => {
     renderPage();
     expect(screen.getByText("Privacy-first")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Privacy Policy" }),
+      screen.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privacy");
     expect(
       screen.getAllByRole("link", { name: "Imaginest" })[0],

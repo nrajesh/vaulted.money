@@ -43,7 +43,7 @@ export const homeLanding: AreaTranslations = {
           body: "Ask in plain English. No AI or cloud needed.",
         },
         ai: {
-          title: "AI, Your Call",
+          title: "AI, your call",
           body: "AI stays off until you switch it on.",
         },
         claude: {
@@ -51,11 +51,11 @@ export const homeLanding: AreaTranslations = {
           body: "A local LLM helps in importing years of transactions. One of many possibilities with AI.",
         },
         api: {
-          title: "Your Ledger, Scriptable",
+          title: "Your ledger, scriptable",
           body: "A documented API on your own computer.",
         },
         sync: {
-          title: "One Ledger, Two Devices",
+          title: "One ledger, two devices",
           body: "Carry a ledger through a folder you choose.",
         },
       },

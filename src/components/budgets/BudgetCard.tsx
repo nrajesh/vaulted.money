@@ -285,10 +285,10 @@ export function BudgetCard({
                 budget.account_scope === "GROUP"
                   ? budget.account_scope_values?.join(", ") ||
                     t("budgets.card.specificAccounts", {
-                      defaultValue: "Specific Accounts",
+                      defaultValue: "Specific accounts",
                     })
                   : t("budgets.card.allAccounts", {
-                      defaultValue: "All Accounts",
+                      defaultValue: "All accounts",
                     }),
               defaultValue: "Scope: {{scope}}",
             })}

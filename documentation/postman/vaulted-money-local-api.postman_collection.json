@@ -12245,7 +12245,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Detect Transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
+            "description": "**UI button:** Transactions → *Detect transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
           },
           "response": [
             {
@@ -12279,7 +12279,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Detect Transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
+                "description": "**UI button:** Transactions → *Detect transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -12547,7 +12547,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Cleanup Duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
+            "description": "**UI button:** Transactions → *Cleanup duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
           },
           "response": [
             {
@@ -12581,7 +12581,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Cleanup Duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
+                "description": "**UI button:** Transactions → *Cleanup duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -12935,7 +12935,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Categorize Missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
+            "description": "**UI button:** Transactions → *Categorize missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
           },
           "response": [
             {
@@ -12969,7 +12969,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Categorize Missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
+                "description": "**UI button:** Transactions → *Categorize missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -13359,7 +13359,7 @@
                 }
               }
             },
-            "description": "**UI button:** Accounts → *Reconcile Balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
+            "description": "**UI button:** Accounts → *Reconcile balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
           },
           "response": [
             {
@@ -13393,7 +13393,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Accounts → *Reconcile Balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
+                "description": "**UI button:** Accounts → *Reconcile balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
               },
               "status": "OK",
               "code": 200,
@@ -14417,7 +14417,7 @@
                 "unused"
               ]
             },
-            "description": "**UI button:** Vendors → *Cleanup Unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
+            "description": "**UI button:** Vendors → *Cleanup unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
           },
           "response": [
             {
@@ -14437,7 +14437,7 @@
                     "unused"
                   ]
                 },
-                "description": "**UI button:** Vendors → *Cleanup Unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
+                "description": "**UI button:** Vendors → *Cleanup unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
               },
               "status": "OK",
               "code": 200,
@@ -15096,7 +15096,7 @@
                 "unused"
               ]
             },
-            "description": "**UI button:** Categories → *Cleanup Unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
+            "description": "**UI button:** Categories → *Cleanup unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
           },
           "response": [
             {
@@ -15116,7 +15116,7 @@
                     "unused"
                   ]
                 },
-                "description": "**UI button:** Categories → *Cleanup Unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
+                "description": "**UI button:** Categories → *Cleanup unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
               },
               "status": "OK",
               "code": 200,
@@ -15434,7 +15434,7 @@
           ]
         }
       ],
-      "description": "API versions of the maintenance buttons in the app: **Detect Transfers, Cleanup Duplicates, Categorize Missing** (Transactions), **Reconcile Balance, De-duplicate** (Accounts), **De-duplicate, Cleanup Unused** (Vendors, Categories).\n\nEvery operation that changes data supports `dry_run: true` to preview, and deletions need `confirm_delete: true`. Run the dry run first, look at the result, then repeat without it."
+      "description": "API versions of the maintenance buttons in the app: **Detect transfers, Cleanup duplicates, Categorize missing** (Transactions), **Reconcile balance, De-duplicate** (Accounts), **De-duplicate, Cleanup unused** (Vendors, Categories).\n\nEvery operation that changes data supports `dry_run: true` to preview, and deletions need `confirm_delete: true`. Run the dry run first, look at the result, then repeat without it."
     },
     {
       "name": "14 CSV import and export",

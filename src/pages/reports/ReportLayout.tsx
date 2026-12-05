@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { Capacitor } from "@capacitor/core";
+import { useTranslation } from "react-i18next";
 import { SearchFilterBar } from "@/components/filters/SearchFilterBar";
 import ExportButtons from "@/components/reports/ExportButtons";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
@@ -20,7 +21,10 @@ import { Transaction } from "@/types/dataProvider";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 
 interface ReportLayoutProps {
+  /** Names the PDF and CSV exports, so it stays plain text. */
   title: string;
+  /** Which Reports menu entry this page is; its label becomes the heading. */
+  variant: "simple" | "detailed";
   description: React.ReactNode;
   children: (props: {
     historicalFilteredTransactions: Transaction[];
@@ -34,9 +38,21 @@ interface ReportLayoutProps {
 
 const ReportLayout: React.FC<ReportLayoutProps> = ({
   title,
+  variant,
   description,
   children,
 }) => {
+  const { t } = useTranslation();
+  // The heading is the menu's own wording ("Reports: Simple"), the same text the
+  // browser tab uses, so the menu, the tab and the page never name it differently.
+  const heading = t("a11y.pageTitle.sectionPage", {
+    section: t("nav.items.reports", { defaultValue: "Reports" }),
+    page:
+      variant === "simple"
+        ? t("nav.items.reportsSimple", { defaultValue: "Simple" })
+        : t("nav.items.reportsDetailed", { defaultValue: "Detailed" }),
+    defaultValue: "{{section}}: {{page}}",
+  });
   const {
     accounts,
     vendors,
@@ -169,7 +185,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
 
       // --- 1. Header & Title ---
       doc.setFontSize(18);
-      doc.text(title, 14, yPos);
+      doc.text(heading, 14, yPos);
       yPos += 10;
 
       // --- 2. Filter Summary ---
@@ -365,7 +381,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
     <div className="space-y-6 p-3 sm:p-6 rounded-xl min-h-[calc(100vh-100px)] transition-all duration-500 bg-slate-50 dark:bg-gradient-to-br dark:from-gray-900 dark:via-slate-900 dark:to-black">
       <div className="app-page-header flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="app-gradient-title app-page-title">{title}</h2>
+          <h1 className="app-gradient-title app-page-title">{heading}</h1>
           <div className="app-page-about">{description}</div>
         </div>
         {!Capacitor.isNativePlatform() && (
