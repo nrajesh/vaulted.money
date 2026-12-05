@@ -18,7 +18,7 @@ The app is in good shape on structure: one menu list, shared page parts, and no 
 - **Larger text on a phone breaks five places**: the Add transaction form, suggested budgets, budget totals, Settings buttons and the Calendar month.
 - **Desktop wastes space and attention**: seven header icons (one is "Log out" in an app with no account), a sidebar that starts as unlabelled icons, and card grids with half-empty rows.
 - **Wording is long in places**: 89 English texts are over 15 words, 25 descriptions repeat their own heading, and page titles differ from the menu names.
-- **One setting does nothing.** "Future Transactions" in Settings is saved but no screen uses it (finding 35).
+- **One setting does nothing.** "Future Transactions" in Settings is saved but changes nothing except one sentence in Detailed reports (finding 35).
 - **The phone footer comes and goes**: it sits at the bottom of short pages and only at the end of long ones (finding 36).
 - **Impeccable's design review found worse than layout:** deleting budgets in bulk asks nothing and loses its Undo (49); the calendar, filter chips and table rows cannot be used with a keyboard (50 to 53); adding a transaction gives no confirmation (55); four screens show four spending totals for the same month (56).
 - **The homepage, which customers see first,** has a headline that doesn't mention money, a film whose captions are covered, buy options led by "Coming soon" cards, and developer wording (42 to 48).
