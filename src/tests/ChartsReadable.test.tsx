@@ -247,6 +247,21 @@ describe("TrendsAndAnalytics (Simple Reports)", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
+  it("keeps a transfer-only month between two busy months as a zero point", () => {
+    render(
+      <TrendsAndAnalytics
+        transactions={[
+          month(9, 500),
+          month(10, -50, { category: "Transfer" }),
+          month(11, -120),
+        ]}
+        budgets={[]}
+      />,
+    );
+    // Header row plus three months in the screen-reader table.
+    expect(screen.getAllByRole("row")).toHaveLength(4);
+  });
+
   it("draws bars and explains itself when only one month has data", () => {
     const { container } = render(
       <TrendsAndAnalytics

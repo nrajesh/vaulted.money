@@ -68,7 +68,6 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
     });
 
     return Object.entries(dataByMonth)
-      .filter(([, values]) => values.income > 0 || values.expenses > 0)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([month, values]) => {
         const monthDate = monthStartFor(month);
@@ -114,6 +113,11 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
   // An area or line needs two points. With one month it would draw nothing
   // but two dots, so a single month is shown as bars instead.
   const isSingleMonth = monthlyData.length === 1;
+  // Months that hold only transfers stay in the series as zero points; the
+  // chart is empty only when no month has any income or spending.
+  const hasActivity = monthlyData.some(
+    (row) => row.income > 0 || row.expenses > 0,
+  );
   const axisColor = isFinancialPulse
     ? "#94a3b8"
     : "hsl(var(--muted-foreground))";
@@ -142,7 +146,7 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
         </ThemedCardDescription>
       </ThemedCardHeader>
       <ThemedCardContent>
-        {monthlyData.length === 0 ? (
+        {!hasActivity ? (
           <p
             role="status"
             className="py-16 text-center text-sm text-muted-foreground"
