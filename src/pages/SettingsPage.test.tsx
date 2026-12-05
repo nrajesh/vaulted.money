@@ -74,7 +74,8 @@ describe("SettingsPage", () => {
     expect(
       screen.getByRole("heading", { name: "Every ledger on this device" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Future Transactions")).toBeInTheDocument();
+    // "Future Transactions" did nothing and was removed.
+    expect(screen.queryByText("Future Transactions")).toBeNull();
     expect(screen.getByText("Cross-Device Continuity")).toBeInTheDocument();
   });
 

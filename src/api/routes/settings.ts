@@ -11,28 +11,17 @@ import type { RouteContext, RouteDef } from "../router";
 
 /**
  * The app's global preferences in one resource: the same values as the
- * Settings page (default currency, language, future-transactions window and
- * the default AI provider). Per-ledger settings live on /ledgers/{id}.
+ * Settings page (default currency, language and the default AI provider). Per-ledger settings live on /ledgers/{id}.
  */
-
-const FUTURE_MONTHS_KEY = "futureMonths";
-const DEFAULT_FUTURE_MONTHS = 2;
 
 const patchSchema = z.object({
   /** "Default Currency" (display currency). Must be an active currency. */
   base_currency: z.string().trim().toUpperCase().min(1).optional(),
   /** App language code, built in or custom. */
   language: z.string().trim().toLowerCase().min(1).optional(),
-  /** "Future Transactions": months of scheduled transactions to show. */
-  future_months: z.number().int().min(0).max(120).optional(),
   /** "Default AI Provider": a provider id, or null for None (Disabled). */
   default_ai_provider_id: z.string().min(1).nullable().optional(),
 });
-
-const readFutureMonths = (): number => {
-  const parsed = parseInt(localStorage.getItem(FUTURE_MONTHS_KEY) ?? "", 10);
-  return Number.isNaN(parsed) || parsed < 0 ? DEFAULT_FUTURE_MONTHS : parsed;
-};
 
 async function readSettings(ctx: RouteContext) {
   const providers = await ctx.services.dataProvider.getAIProviders();
@@ -40,7 +29,6 @@ async function readSettings(ctx: RouteContext) {
   return {
     base_currency: readCurrencyState().base,
     language: getEnabledLanguages()[0],
-    future_months: readFutureMonths(),
     default_ai_provider_id: defaultProvider?.id ?? null,
     ai_enabled: Boolean(defaultProvider),
   };
@@ -50,15 +38,14 @@ export const settingsRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/settings",
-    summary:
-      "Read global settings (currency, language, future months, AI provider)",
+    summary: "Read global settings (currency, language, AI provider)",
     handler: async (ctx) => json(await readSettings(ctx)),
   },
   {
     method: "PATCH",
     path: "/settings",
     summary:
-      "Change global settings. Body: any of {base_currency, language, future_months, default_ai_provider_id (null = disabled)}",
+      "Change global settings. Body: any of {base_currency, language, default_ai_provider_id (null = disabled)}",
     body: patchSchema,
     handler: async (ctx) => {
       const patch = parse(patchSchema, ctx.body);
@@ -99,9 +86,6 @@ export const settingsRoutes: RouteDef[] = [
         writeCurrencyState(currencies);
       }
       if (patch.language !== undefined) saveEnabledLanguages([patch.language]);
-      if (patch.future_months !== undefined) {
-        localStorage.setItem(FUTURE_MONTHS_KEY, String(patch.future_months));
-      }
       if (patch.default_ai_provider_id === null) {
         for (const p of providers.filter((p) => p.isDefault)) {
           await dp.updateAIProvider({ ...p, isDefault: false });

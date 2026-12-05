@@ -490,12 +490,6 @@ export const resources: Resource = {
             edit: "Edit Current Ledger",
             create: "Create New Ledger",
           },
-          future: {
-            title: "Future Transactions",
-            description:
-              "Define how many months of future scheduled transactions to show.",
-            months: "months",
-          },
           language: {
             title: "Language and Localization",
             description:
@@ -919,12 +913,6 @@ export const resources: Resource = {
               "Administra los detalles de tu libro actual o crea uno nuevo.",
             edit: "Editar libro actual",
             create: "Crear nuevo libro",
-          },
-          future: {
-            title: "Transacciones futuras",
-            description:
-              "Define cuántos meses de transacciones programadas futuras mostrar.",
-            months: "meses",
           },
           language: {
             title: "Idioma y localizacion",
@@ -1745,12 +1733,6 @@ export const resources: Resource = {
             edit: "Huidig grootboek bewerken",
             create: "Nieuw grootboek maken",
           },
-          future: {
-            title: "Toekomstige transacties",
-            description:
-              "Bepaal hoeveel maanden aan toekomstige geplande transacties worden getoond.",
-            months: "maanden",
-          },
           language: {
             title: "Taal en lokalisatie",
             description:
@@ -2130,12 +2112,6 @@ export const resources: Resource = {
               "தற்போதைய லெட்ஜர் விவரங்களை நிர்வகிக்கவும் அல்லது புதியதை உருவாக்கவும்.",
             edit: "தற்போதைய லெட்ஜரை திருத்து",
             create: "புதிய லெட்ஜர் உருவாக்கு",
-          },
-          future: {
-            title: "எதிர்கால பரிவர்த்தனைகள்",
-            description:
-              "எத்தனை மாத எதிர்கால திட்டமிட்ட பரிவர்த்தனைகள் காட்ட வேண்டும் என்பதைக் குறிப்பிடவும்.",
-            months: "மாதங்கள்",
           },
           language: {
             title: "மொழி மற்றும் உள்ளூர்மயமாக்கல்",
