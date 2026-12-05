@@ -1,3 +1,4 @@
+import { QuickHideButton } from "@/components/security/QuickHideButton";
 import * as React from "react";
 import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
@@ -518,7 +519,7 @@ const Layout = () => {
                   </Link>
                 </Button>
               ))}
-            {/* Quick hide button (PR #392) goes here, between Home and the theme switch. */}
+            <QuickHideButton className={headerButtonClassName} />
             <Button
               variant="ghost"
               size="icon"
@@ -544,7 +545,9 @@ const Layout = () => {
           </div>
           {/* Round icon buttons must not be squeezed into ovals at large text sizes. */}
           <div className="flex shrink-0 items-center gap-[8px] md:hidden [&_button]:h-[40px] [&_button]:w-[40px] [&_button_svg]:h-[20px] [&_button_svg]:w-[20px]">
-            {/* Quick hide button (PR #392) goes here, before Help. */}
+            <QuickHideButton
+              className={cn("shrink-0", headerButtonClassName)}
+            />
             {/* Help is one tap away; Language and Feedback are in More. */}
             <Button
               variant="ghost"

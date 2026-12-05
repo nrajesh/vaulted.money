@@ -133,6 +133,74 @@ describe("ApiServer", () => {
     expect(seen).toHaveLength(0);
   });
 
+  describe("while quick hide is on", () => {
+    let locked: ApiServer;
+    let lockedPort: number;
+    let isLocked = true;
+    let lockedSeen: RelayRequest[];
+
+    beforeEach(async () => {
+      isLocked = true;
+      lockedSeen = [];
+      locked = new ApiServer(
+        async (r) => {
+          lockedSeen.push(r);
+          return { status: 200, body: { ok: true } };
+        },
+        () => isLocked,
+      );
+      lockedPort = 40000 + Math.floor(Math.random() * 20000);
+      await locked.start(lockedPort, TOKEN);
+    });
+    afterEach(() => locked.stop());
+
+    const call = (
+      options: { method?: string; authorization?: string; body?: string } = {},
+    ) =>
+      new Promise<{ status: number; text: string }>((resolve, reject) => {
+        const req = http.request(
+          {
+            host: "127.0.0.1",
+            port: lockedPort,
+            path: "/api/v1/ledgers",
+            method: options.method ?? "GET",
+            headers: {
+              Authorization: options.authorization ?? `Bearer ${TOKEN}`,
+            },
+          },
+          (res) => {
+            let text = "";
+            res.on("data", (c) => (text += c));
+            res.on("end", () => resolve({ status: res.statusCode ?? 0, text }));
+          },
+        );
+        req.on("error", reject);
+        req.end(options.body);
+      });
+
+    it("answers 423 locked to every method, and never reaches the app", async () => {
+      for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
+        const response = await call({
+          method,
+          body: method === "POST" || method === "PATCH" ? "{}" : undefined,
+        });
+        expect(response.status).toBe(423);
+        expect(JSON.parse(response.text).error.code).toBe("locked");
+      }
+      expect(lockedSeen).toHaveLength(0);
+    });
+
+    it("still answers 401 to a caller without the token, so a stranger learns nothing", async () => {
+      expect((await call({ authorization: "Bearer nope" })).status).toBe(401);
+    });
+
+    it("serves again the moment the app is shown", async () => {
+      isLocked = false;
+      expect((await call()).status).toBe(200);
+      expect(lockedSeen).toHaveLength(1);
+    });
+  });
+
   it("only serves /api/v1 and known methods", async () => {
     expect((await request("/other")).status).toBe(404);
     expect((await request("/api/v1/ledgers", { method: "TRACE" })).status).toBe(

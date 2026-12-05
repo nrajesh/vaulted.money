@@ -8,6 +8,7 @@ import "@/i18n/config";
 import { Capacitor } from "@capacitor/core";
 import { isElectron } from "@/utils/electron";
 import { startSecureSecrets } from "@/lib/secureSecretsStartup";
+import { startQuickHide } from "@/lib/quickHideStartup";
 
 // Suppress Recharts ResponsiveContainer annoying warning
 const originalWarn = console.warn;
@@ -40,6 +41,8 @@ if (import.meta.env.VITE_PREVIEW_AUTOPLAY === "1") {
 // so locked content is never drawn. Elsewhere this returns at once.
 void startSecureSecrets()
   .catch((error) => console.error("Secure secrets did not start", error))
+  .then(() => startQuickHide())
+  .catch((error) => console.error("Quick hide did not start", error))
   .then(() => {
     createRoot(document.getElementById("root")!).render(
       <React.StrictMode>

@@ -236,6 +236,24 @@ App lock asks for Face ID, a fingerprint or your phone's passcode before the app
 - It stops someone using your unlocked phone. It does not encrypt your books.
 - The app is also hidden in the app switcher, whether App lock is on or off.
 
+## Quick Hide (Desktop And Website)
+
+Quick hide covers the whole app with one press, for when someone walks past or you step away. Nothing is closed: backups and the Local API carry on behind the cover.
+
+- Press the eye button in the top bar, choose **View → Quick Hide** (Ctrl or Cmd+Shift+L) or the tray icon's **Quick Hide**, or use **Settings → Quick hide → Hide now**. Hiding is instant and never asks.
+- **Unlocking** depends on the computer:
+  - **Mac with Touch ID:** the Touch ID sheet.
+  - **Website:** a passkey you set up in **Settings → Quick hide**. The browser asks for your fingerprint, face or PIN. The key stays on your device and nothing is sent anywhere. Setting it up shows a yellow warning: if the passkey is lost, restore a backup.
+  - **Everything else (Windows, Linux, a Mac without Touch ID, a browser without passkeys):** one click on **Unlock**, so anyone at that computer can unlock it. The card says so. Windows Hello is planned.
+- Nothing asks until you press **Unlock**, so a Touch ID sheet never appears over a window you are not looking at.
+- **There is no way past the unlock method**, on the website or the Mac. If the website passkey does not work (a slow fingerprint, a cancelled prompt), press **Unlock** again; your device then offers its PIN. A Mac's Touch ID sheet likewise falls back to your login password. A button that skipped it would let anyone at the screen in, so there is none.
+- If the website passkey is truly gone, the cover offers **Erase and start fresh**. It asks you to slide a control all the way across (a tap does nothing; with a keyboard, use the right arrow key), then deletes every book in that browser and reloads empty, and you restore a backup.
+- If your device has no Touch ID, passkey support or screen lock, unlocking is a click: quick hide follows the choice you made for the whole device. The Settings card says so.
+- Optional: hide when the window loses focus, and after 2, 5, 15 or 30 minutes idle. Choosing a folder or a file never hides the app halfway.
+- It stays hidden after you quit and reopen the app.
+- While hidden, the **Local API answers `423 locked`**, so a script or an AI agent cannot read what the screen hides. Unlock the app and try again.
+- It is a privacy screen for someone looking at an unlocked computer. It does not encrypt your books, and someone with developer tools open on the website can step round it.
+
 ## Privacy Model
 
 By default, Vaulted Money stores data locally in browser storage or the Electron app's local storage. There is no hosted Vaulted Money account and no central Vaulted Money server.

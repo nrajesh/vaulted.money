@@ -7,6 +7,7 @@ import {
   nativeImage,
   nativeTheme,
   shell,
+  systemPreferences,
   Tray,
   type IpcMainEvent,
   type IpcMainInvokeEvent,
@@ -14,6 +15,7 @@ import {
 import { pathToFileURL } from "url";
 import { externalUrlToOpen, isAppUrl } from "./navigationGuard";
 import { buildAppMenuTemplate } from "./appMenu";
+import { QuickHideState, readStoredHidden } from "./quickHide";
 import { buildTrayMenuTemplate, trayIconPath, usesTray } from "./tray";
 import { APP_DISPLAY_NAME, chooseDataFolder } from "./appName";
 import * as path from "path";
@@ -87,6 +89,7 @@ function createTray() {
       buildTrayMenuTemplate({
         appName: APP_DISPLAY_NAME,
         open: showMainWindow,
+        quickHide: () => quickHideState?.hide(),
         quit: () => app.quit(),
       }),
     ),
@@ -178,7 +181,14 @@ function relayToRenderer(request: RelayRequest): Promise<RelayResponse> {
   });
 }
 
-const apiServer = new ApiServer(relayToRenderer);
+// Quick hide (see quickHide.ts). Until it is loaded the API counts as locked,
+// though the server is only started after it is.
+let quickHideState: QuickHideState | null = null;
+
+const apiServer = new ApiServer(
+  relayToRenderer,
+  () => quickHideState?.isHidden() ?? true,
+);
 
 function apiStatus() {
   return {
@@ -327,6 +337,7 @@ app.whenReady().then(() => {
         isMac: process.platform === "darwin",
         isDev: Boolean(process.env.VITE_DEV_SERVER_URL),
         openWebsite: () => void shell.openExternal("https://vaulted.money"),
+        quickHide: () => quickHideState?.hide(),
       }),
     ),
   );
@@ -339,6 +350,44 @@ app.whenReady().then(() => {
     "backup-config.json",
   );
   authorizedBackupFolders = Security.loadAuthorizedFolders(backupConfigPath);
+
+  // --- Quick hide ---
+  // Loaded before the API server starts, so a restart never opens a gap.
+  const quickHidePath = path.join(app.getPath("userData"), "quick-hide.json");
+  quickHideState = new QuickHideState({
+    readHidden: () =>
+      readStoredHidden(() => fs.readFileSync(quickHidePath, "utf-8")),
+    writeHidden: (hidden) =>
+      fs.writeFileSync(quickHidePath, JSON.stringify({ hidden }), {
+        encoding: "utf-8",
+        mode: 0o600,
+      }),
+    touchId:
+      process.platform === "darwin"
+        ? {
+            available: () => systemPreferences.canPromptTouchID(),
+            prompt: (reason) => systemPreferences.promptTouchID(reason),
+          }
+        : null,
+  });
+  quickHideState.onChange((hidden) =>
+    mainWindow?.webContents.send("quickhide:changed", hidden),
+  );
+
+  handleTrusted("quickhide:read", () => ({
+    hidden: quickHideState?.isHidden() ?? true,
+    method: quickHideState?.method() ?? "click",
+  }));
+  handleTrusted("quickhide:method", () => quickHideState?.method() ?? "click");
+  // The renderer can ask to hide. Only these two calls can show the app again.
+  handleTrusted("quickhide:hide", () => quickHideState?.hide());
+  handleTrusted("quickhide:unlock", (_event, reason: string) =>
+    quickHideState?.unlock(
+      typeof reason === "string" && reason.length > 0 && reason.length < 200
+        ? reason
+        : "Show Vaulted Money",
+    ),
+  );
 
   // --- Local REST API wiring ---
   apiConfig = loadApiConfig();
