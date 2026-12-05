@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 interface EntityBreakdownTableProps {
   transactions: Transaction[];
@@ -50,7 +51,7 @@ function computeBreakdown(
   labels: { unknown: string; uncategorized: string },
 ): BreakdownItem[] {
   let spendingTxs = transactions.filter(
-    (t) => t.amount < 0 && t.category !== "Transfer",
+    (t) => t.amount < 0 && countsAsSpendingOrIncome(t),
   );
 
   // If an entity is selected (from pie chart), filter to it and show sub-breakdown
@@ -133,7 +134,7 @@ function getSubCategoryTransactions(
     .filter(
       (t) =>
         t.amount < 0 &&
-        t.category !== "Transfer" &&
+        countsAsSpendingOrIncome(t) &&
         t.category === category &&
         (t.sub_category || labels.uncategorized) === subCategory,
     )

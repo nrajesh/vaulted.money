@@ -7,6 +7,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
+import { historicalMapping } from "@/hooks/useAutoCategorize";
 
 export const transactionFormSchema = z
   .object({
@@ -52,7 +53,11 @@ export const useTransactionFormLogic = ({
   transactionToEdit,
   isOpen,
 }: UseTransactionFormLogicProps) => {
-  const { accountCurrencyMap, accounts } = useTransactions();
+  const {
+    accountCurrencyMap,
+    accounts,
+    transactions: allTransactions = [],
+  } = useTransactions();
   const { currencySymbols, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const { activeLedger } = useLedger();
@@ -270,6 +275,38 @@ export const useTransactionFormLogic = ({
       setValue("category", "");
     }
   }, [isTransfer, keptCategory, setValue, getValues]);
+
+  // Fill the payee's usual category when the payee is chosen. The lookup reads
+  // only this device's own history, so it needs no AI provider. It never
+  // overwrites a category that is already there, and a saved transaction keeps
+  // its payee's category until the payee itself is changed.
+  const newestFirst = useMemo(
+    () =>
+      [...allTransactions].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      ),
+    [allTransactions],
+  );
+  useEffect(() => {
+    if (!vendorValue || isTransfer) return;
+    if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
+    if (getValues("category")) return;
+    const usual = historicalMapping(vendorValue, newestFirst);
+    if (!usual?.categoryName) return;
+    setValue("category", usual.categoryName, { shouldValidate: true });
+    if (!getValues("sub_category") && usual.subCategoryName) {
+      setValue("sub_category", usual.subCategoryName, {
+        shouldValidate: true,
+      });
+    }
+  }, [
+    vendorValue,
+    isTransfer,
+    transactionToEdit,
+    newestFirst,
+    getValues,
+    setValue,
+  ]);
 
   return {
     form,

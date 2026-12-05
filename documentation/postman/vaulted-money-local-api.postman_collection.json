@@ -9587,7 +9587,11 @@
                   "pm.test(\"byCategory is a non-empty array\", () => {",
                   "    pm.expect(json).to.have.property(\"byCategory\");",
                   "    pm.expect(json.byCategory).to.be.an(\"array\").with.length.above(0);",
-                  "});"
+                  "});",
+                  "",
+                  "// The 200 moved between PM Checking and PM Savings is a transfer, so it is in",
+                  "// neither figure. The report below must show the same expenses.",
+                  "pm.collectionVariables.set(\"analyticsExpenses\", json.totals.expenses);"
                 ]
               }
             }
@@ -10287,6 +10291,11 @@
                   "pm.test(\"totalIncome equals 3000\", () => {",
                   "    pm.expect(json).to.have.property(\"totalIncome\");",
                   "    pm.expect(json.totalIncome).to.be.a(\"number\").and.to.equal(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"totalExpenses equals the analytics expenses (transfers are left out of both)\", () => {",
+                  "    const analyticsExpenses = Number(pm.collectionVariables.get(\"analyticsExpenses\"));",
+                  "    pm.expect(json.totalExpenses).to.be.a(\"number\").and.to.equal(analyticsExpenses);",
                   "});"
                 ]
               }

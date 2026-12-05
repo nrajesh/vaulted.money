@@ -49,9 +49,13 @@ export const RunwayCard = () => {
         <div className="flex justify-between items-start mb-4">
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {t("dashboard.runway.title", {
-                defaultValue: "Financial Runway",
-              })}
+              {isInfinite
+                ? t("dashboard.runway.titleSaving", {
+                    defaultValue: "Saved per month",
+                  })
+                : t("dashboard.runway.title", {
+                    defaultValue: "Financial Runway",
+                  })}
             </h3>
           </div>
           <div
@@ -126,8 +130,8 @@ export const RunwayCard = () => {
           </div>
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {t("dashboard.runway.totalSavings", {
-                defaultValue: "Total Savings",
+              {t("dashboard.runway.netWorth", {
+                defaultValue: "Net worth",
               })}
             </span>
             <span className="text-sm font-bold text-slate-700 dark:text-slate-200">

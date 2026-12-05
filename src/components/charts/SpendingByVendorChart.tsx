@@ -16,6 +16,7 @@ import { ActivePieShape, ActivePieShapeProps } from "./ActivePieShape";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 import { slugify } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 const COLORS = [
   "#8884d8",
@@ -58,7 +59,7 @@ export function SpendingByVendorChart({
     const spendingMap = new Map<string, number>();
 
     accountFilteredTransactions.forEach((t) => {
-      if (t.amount < 0 && t.category !== "Transfer") {
+      if (t.amount < 0 && countsAsSpendingOrIncome(t)) {
         const vendor = t.vendor || fallbackUnknownVendor;
         const convertedAmount = convertBetweenCurrencies(
           Math.abs(t.amount),

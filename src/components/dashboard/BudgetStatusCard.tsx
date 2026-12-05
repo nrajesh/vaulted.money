@@ -82,6 +82,12 @@ export const BudgetStatusCard = () => {
                 defaultValue: "Budget Status",
               })}
             </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              {t("dashboard.budgetStatus.periodNote", {
+                defaultValue:
+                  "Each budget over its own period (month, quarter or year). Transfers are not counted.",
+              })}
+            </p>
           </div>
           <div
             className={`text-xs font-bold px-2 py-1 rounded-full ${isOverBudget ? "bg-rose-100 text-rose-700" : "bg-blue-100 text-blue-700"}`}

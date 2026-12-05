@@ -1672,6 +1672,38 @@ describe("analytics, insights and reports", () => {
     ).toBe(400);
   });
 
+  it("leaves transfers out of every total, however the category is written", async () => {
+    const ledger = await seed();
+    const today = new Date().toISOString().slice(0, 10);
+    for (const category of ["Transfer", " transfer ", "TRANSFER"]) {
+      await ok(
+        call("POST", `/ledgers/${ledger.id}/transactions`, {
+          date: today,
+          account: "Bank",
+          amount: -500,
+          vendor: "Savings",
+          category,
+        }),
+        201,
+      );
+    }
+    const analytics = await ok<{ totals: { expenses: number } }>(
+      call("GET", `/ledgers/${ledger.id}/analytics`),
+    );
+    const report = await ok<{ totalExpenses: number }>(
+      call("GET", `/ledgers/${ledger.id}/reports/income-expense`),
+    );
+    // The same 150 as before: no screen or route counts the moved money.
+    expect(analytics.totals.expenses).toBe(150);
+    expect(report.totalExpenses).toBe(150);
+    const withTransfers = await ok<{ totals: { expenses: number } }>(
+      call("GET", `/ledgers/${ledger.id}/analytics`, undefined, {
+        include_transfers: "true",
+      }),
+    );
+    expect(withTransfers.totals.expenses).toBe(1650);
+  });
+
   it("reports net worth and income/expense", async () => {
     const ledger = await seed();
     const nw = await ok<{ netWorth: number; accounts: Entity[] }>(

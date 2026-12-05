@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { type PeriodRange } from "@/hooks/useAnalyticsPeriod";
 import { Sector, type PieSectorDataItem } from "recharts";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export type EntityType = "category" | "vendor" | "currency" | "account";
 
@@ -49,7 +50,7 @@ function aggregateByEntity(
 ): PieDataItem[] {
   const map = new Map<string, number>();
   const spendingTxs = transactions.filter(
-    (t) => t.amount < 0 && t.category !== "Transfer",
+    (t) => t.amount < 0 && countsAsSpendingOrIncome(t),
   );
 
   spendingTxs.forEach((t) => {

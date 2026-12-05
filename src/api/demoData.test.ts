@@ -230,6 +230,36 @@ describe("demo data in the real app", () => {
     expect(netWorth.netWorth).toBeGreaterThan(0);
   });
 
+  it("gives the same spending total on every screen, with the demo's transfers left out", async () => {
+    // The demo moves money between its own accounts. Overview, Reports and
+    // Charts must agree on the same period, so the API (which shares their
+    // rule) is asked the same question three ways.
+    const to = NOW.toISOString().slice(0, 10);
+    const from = `${NOW.getFullYear() - 1}-01-01`;
+    const totals = (extra: Record<string, string> = {}) =>
+      json<{ totals: { expenses: number; income: number } }>(
+        call("GET", `/ledgers/${home}/analytics`, undefined, {
+          from,
+          to,
+          ...extra,
+        }),
+      );
+    const without = await totals();
+    const withTransfers = await totals({ include_transfers: "true" });
+    const report = await json<{ totalExpenses: number; totalIncome: number }>(
+      call("GET", `/ledgers/${home}/reports/income-expense`, undefined, {
+        from,
+        to,
+      }),
+    );
+
+    expect(withTransfers.totals.expenses).toBeGreaterThan(
+      without.totals.expenses,
+    );
+    expect(report.totalExpenses).toBeCloseTo(without.totals.expenses, 2);
+    expect(report.totalIncome).toBeCloseTo(without.totals.income, 2);
+  });
+
   it("round-trips through a backup, symbols and all", async () => {
     const exported = await call("GET", "/backups/export", undefined, {
       ledger_id: home,
