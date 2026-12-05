@@ -286,6 +286,7 @@ export function AnalyticsChartView({
               onEntityTypeChange={handleEntityTypeChange}
               selectedEntity={selectedEntity}
               onEntitySelect={handleEntitySelect}
+              showSliceColors={chartMode === "pie"}
             />
           </ThemedCardContent>
         </ThemedCard>

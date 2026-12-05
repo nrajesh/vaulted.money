@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "react-i18next";
+import { groupSmallSlices, OTHER_SLICE, sliceColor } from "@/utils/pieSlices";
 import {
   countsAsSpendingOrIncome,
   sourceCurrency,
@@ -24,6 +25,11 @@ interface EntityBreakdownTableProps {
   onEntityTypeChange: (type: EntityType) => void;
   selectedEntity: string | null;
   onEntitySelect: (entityName: string | null) => void;
+  /**
+   * Put a colour dot before each row that has its own slice in the pie above
+   * (small ones share the grey "Other" dot), so the table doubles as its legend.
+   */
+  showSliceColors?: boolean;
 }
 
 const ENTITY_LABEL_KEYS: Record<EntityType, string> = {
@@ -150,6 +156,7 @@ export function EntityBreakdownTable({
   onEntityTypeChange,
   selectedEntity,
   onEntitySelect,
+  showSliceColors = false,
 }: EntityBreakdownTableProps) {
   const { formatCurrency } = useCurrency();
   const { t } = useTranslation();
@@ -168,15 +175,47 @@ export function EntityBreakdownTable({
     [t],
   );
 
+  const otherLabel = t("analytics.chart.other", { defaultValue: "Other" });
+  const isOtherView = selectedEntity === OTHER_SLICE;
+
+  // The same list the pie groups, so the dots and the "Other" contents match.
+  const fullBreakdown = useMemo(
+    () => computeBreakdown(transactions, entityType, null, fallbackLabels),
+    [transactions, entityType, fallbackLabels],
+  );
+  const { slices, others } = useMemo(
+    () => groupSmallSlices(fullBreakdown, otherLabel),
+    [fullBreakdown, otherLabel],
+  );
+  const colorByName = useMemo(() => {
+    const map = new Map<string, string>();
+    const otherColor = sliceColor(0, true);
+    const named = new Map(slices.map((s, i) => [s.name, i]));
+    fullBreakdown.forEach((item) => {
+      const index = named.get(item.name);
+      map.set(item.name, index === undefined ? otherColor : sliceColor(index));
+    });
+    return map;
+  }, [slices, fullBreakdown]);
+
   const breakdown = useMemo(
     () =>
-      computeBreakdown(
-        transactions,
-        entityType,
-        selectedEntity,
-        fallbackLabels,
-      ),
-    [transactions, entityType, selectedEntity, fallbackLabels],
+      isOtherView
+        ? others
+        : computeBreakdown(
+            transactions,
+            entityType,
+            selectedEntity,
+            fallbackLabels,
+          ),
+    [
+      isOtherView,
+      others,
+      transactions,
+      entityType,
+      selectedEntity,
+      fallbackLabels,
+    ],
   );
 
   // Get transactions when a sub-category is selected
@@ -197,24 +236,26 @@ export function EntityBreakdownTable({
 
   // Determine the current view depth
   const isSubCategoryView =
-    selectedEntity !== null && entityType === "category";
+    selectedEntity !== null && !isOtherView && entityType === "category";
   const isTransactionView = isSubCategoryView && selectedSubCategory !== null;
 
   // Build title and breadcrumb
   const title = isTransactionView
     ? selectedSubCategory
-    : selectedEntity
-      ? selectedEntity
-      : t(ENTITY_LABEL_KEYS[entityType], {
-          defaultValue: `By ${entityType}`,
-        });
+    : isOtherView
+      ? otherLabel
+      : selectedEntity
+        ? selectedEntity
+        : t(ENTITY_LABEL_KEYS[entityType], {
+            defaultValue: `By ${entityType}`,
+          });
 
   // Handle back navigation
   const handleBack = () => {
     if (isTransactionView) {
       // Go back from transactions → sub-categories
       setSelectedSubCategory(null);
-    } else if (isSubCategoryView) {
+    } else if (isSubCategoryView || isOtherView) {
       // Go back from sub-categories → categories (reset pie selection)
       setSelectedSubCategory(null);
       onEntitySelect(null);
@@ -227,7 +268,7 @@ export function EntityBreakdownTable({
       // At sub-category level: drill into transactions
       setSelectedSubCategory(itemName);
     } else if (!isSubCategoryView) {
-      // At top level: select entity (syncs with pie)
+      // At top level, or inside "Other": select entity (syncs with pie)
       onEntitySelect(itemName);
     }
   };
@@ -238,7 +279,7 @@ export function EntityBreakdownTable({
     setSelectedSubCategory(null);
   }
 
-  const showBackButton = isSubCategoryView || isTransactionView;
+  const showBackButton = isSubCategoryView || isTransactionView || isOtherView;
 
   return (
     <div className="mt-4">
@@ -381,6 +422,13 @@ export function EntityBreakdownTable({
                 onClick={() => handleRowClick(item.name)}
                 className="flex w-full items-center justify-between rounded-lg border-0 bg-transparent px-3 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
+                {showSliceColors && !isOtherView && (
+                  <span
+                    aria-hidden="true"
+                    className="mr-2 h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: colorByName.get(item.name) }}
+                  />
+                )}
                 <span className="flex flex-col min-w-0 flex-1 mr-4">
                   <span className="text-sm font-medium text-foreground truncate">
                     {item.name}

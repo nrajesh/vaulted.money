@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { Command, CommandGroup, CommandItem } from "@/components/ui/command";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "@/lib/utils";
+import { useRegisterFormControlId } from "@/components/ui/form";
 
 interface ComboboxProps {
   options: { value: string; label: string; disabled?: boolean }[];
@@ -37,6 +38,16 @@ export function Combobox({
   ariaLabel,
 }: ComboboxProps & { onCreate?: (value: string) => void }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
+
+  // cmdk gives its input its own id. Inside a form field, tell the field's
+  // label about it, so the label points at a real control.
+  const registerControlId = useRegisterFormControlId();
+  React.useEffect(() => {
+    const controlId = inputRef.current?.id;
+    if (!registerControlId || !controlId) return;
+    registerControlId(controlId);
+    return () => registerControlId(undefined);
+  }, [registerControlId]);
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
 

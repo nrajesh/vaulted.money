@@ -65,6 +65,9 @@ const useFormField = () => {
 
 type FormItemContextValue = {
   id: string;
+  /** The id of the real control, when it is not the one FormControl would set. */
+  controlId?: string;
+  setControlId?: (controlId: string | undefined) => void;
 };
 
 const FormItemContext = React.createContext<FormItemContextValue>(
@@ -76,9 +79,14 @@ const FormItem = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
   const id = React.useId();
+  const [controlId, setControlId] = React.useState<string | undefined>();
+  const value = React.useMemo(
+    () => ({ id, controlId, setControlId }),
+    [id, controlId],
+  );
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={value}>
       <div ref={ref} className={cn("space-y-2", className)} {...props} />
     </FormItemContext.Provider>
   );
@@ -90,12 +98,13 @@ const FormLabel = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => {
   const { error, formItemId } = useFormField();
+  const { controlId } = React.useContext(FormItemContext);
 
   return (
     <Label
       ref={ref}
       className={cn(error && "text-destructive-text", className)}
-      htmlFor={formItemId}
+      htmlFor={controlId ?? formItemId}
       {...props}
     />
   );
@@ -166,8 +175,18 @@ const FormMessage = React.forwardRef<
 });
 FormMessage.displayName = "FormMessage";
 
+/**
+ * For a control that draws its own input and so cannot sit inside
+ * FormControl (the Combobox, whose input gets its id from cmdk): report that
+ * input's id so the FormLabel points at it. Returns undefined outside a
+ * FormItem, so such a control used on its own is unaffected.
+ */
+const useRegisterFormControlId = () =>
+  React.useContext(FormItemContext).setControlId;
+
 export {
   useFormField,
+  useRegisterFormControlId,
   Form,
   FormItem,
   FormLabel,
