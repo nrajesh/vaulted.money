@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { format } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 
@@ -24,6 +25,7 @@ export function DatePickerWithRange({
   date,
   onDateChange,
 }: DatePickerWithRangeProps) {
+  const { t, i18n } = useTranslation();
   return (
     <div className={cn("grid gap-2", className)}>
       <Popover>
@@ -41,11 +43,11 @@ export function DatePickerWithRange({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "LLL dd, y")} -{" "}
-                  {format(date.to, "LLL dd, y")}
+                  {formatDisplayDate(date.from, i18n.language)} -{" "}
+                  {formatDisplayDate(date.to, i18n.language)}
                 </>
               ) : (
-                format(date.from, "LLL dd, y")
+                formatDisplayDate(date.from, i18n.language)
               )
             ) : (
               <span>Pick a date range</span>

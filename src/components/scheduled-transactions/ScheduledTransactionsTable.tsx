@@ -410,7 +410,7 @@ export function ScheduledTransactionsTable({
                             <div className="flex flex-col">
                               <span className="app-muted-label">
                                 {t("scheduled.table.headers.freq", {
-                                  defaultValue: "Freq",
+                                  defaultValue: "Repeats",
                                 })}
                               </span>
                               <span className="text-slate-700 dark:text-slate-300">
@@ -492,7 +492,7 @@ export function ScheduledTransactionsTable({
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.frequency", {
-                  defaultValue: "Frequency",
+                  defaultValue: "Repeats",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">

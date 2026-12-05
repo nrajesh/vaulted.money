@@ -192,7 +192,7 @@ export const gaps: AreaTranslations = {
           amountSending: "金额（转出）",
           amountReceiving: "金额（转入）",
           remarks: "备注",
-          recurrenceFrequency: "重复频率",
+          recurrenceFrequency: "重复",
           recurrenceEndDate: "重复结束日期",
         },
         placeholders: {
@@ -209,7 +209,7 @@ export const gaps: AreaTranslations = {
           searchSubCategories: "搜索子分类...",
           noSubCategoryFound: "未找到子分类。",
           amount: "0.00",
-          recurrence: "选择重复频率",
+          recurrence: "选择重复的间隔",
         },
         recurrenceOptions: {
           none: "无",
