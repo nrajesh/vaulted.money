@@ -17,6 +17,9 @@ import {
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Budget, Transaction } from "@/data/finance-data";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { PeriodNote } from "@/components/PeriodNote";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 interface IncomeExpenseSummaryProps {
   transactions: Transaction[];
@@ -34,6 +37,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleCategoryClick = (categoryName: string) => {
     if (categoryName === "Transfer") return;
@@ -48,9 +52,14 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
 
     let totalIncome = 0;
     let totalExpenses = 0;
+    // Expenses dated after today come from schedules and have not happened yet.
+    let upcomingExpenses = 0;
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
 
     transactions.forEach((t) => {
-      if (t.category !== "Transfer") {
+      // Moving money between your own accounts is neither income nor spending.
+      if (countsAsSpendingOrIncome(t)) {
         const convertedAmount = convertBetweenCurrencies(
           t.amount,
           t.currency,
@@ -63,6 +72,8 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
           if (t.is_scheduled_origin) incomeHasScheduled[t.category] = true;
         } else {
           totalExpenses += Math.abs(convertedAmount);
+          if (new Date(t.date) > endOfToday)
+            upcomingExpenses += Math.abs(convertedAmount);
           expensesByCategory[t.category] =
             (expensesByCategory[t.category] || 0) + Math.abs(convertedAmount);
           if (t.is_scheduled_origin) expenseHasScheduled[t.category] = true;
@@ -105,6 +116,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
       expensesByCategory,
       totalIncome,
       totalExpenses,
+      upcomingExpenses,
       expensesWithBudget,
       incomeHasScheduled,
     };
@@ -119,6 +131,17 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
         <ThemedCardDescription>
           A breakdown of your income and expenses by category.
         </ThemedCardDescription>
+        <PeriodNote
+          extra={
+            summary.upcomingExpenses > 0
+              ? t("totals.includesUpcoming", {
+                  amount: formatCurrency(summary.upcomingExpenses),
+                  defaultValue:
+                    "Includes {{amount}} of scheduled expenses that have not happened yet.",
+                })
+              : undefined
+          }
+        />
       </ThemedCardHeader>
       <ThemedCardContent className="grid gap-6 md:grid-cols-2">
         <div>

@@ -215,7 +215,6 @@ export const resources: Resource = {
           title: "Financial Runway",
           subtitle: "Based on fixed expenses + recent spending",
           infinite: "Infinite",
-          savingsGrowing: "Savings are growing!",
           burn: "Savings cover {{amount}}/mo burn",
           monthlyStats: "Monthly Stats",
           fixedCost: "Fixed Cost",
@@ -233,14 +232,12 @@ export const resources: Resource = {
           used: "{{percent}}% Used",
           over: "{{amount}} over budget",
           remaining: "{{amount}} remaining",
-          added: "+{{amount}} Added",
-          spent: "-{{amount}} Spent",
           none: "No Budgets Set",
           noneHint: "Set up spending limits to track your financial goals.",
           create: "Create Budget",
         },
         overview: {
-          title: "Overview • {{month}}",
+          title: "{{month}}",
           netWorth: "Net Worth",
           income: "Income",
           expenses: "Expenses",
@@ -490,12 +487,6 @@ export const resources: Resource = {
             edit: "Edit Current Ledger",
             create: "Create New Ledger",
           },
-          future: {
-            title: "Future Transactions",
-            description:
-              "Define how many months of future scheduled transactions to show.",
-            months: "months",
-          },
           language: {
             title: "Language and Localization",
             description:
@@ -720,7 +711,6 @@ export const resources: Resource = {
           title: "Autonomía financiera",
           subtitle: "Basado en gastos fijos + gasto reciente",
           infinite: "Infinita",
-          savingsGrowing: "¡Tus ahorros están creciendo!",
           burn: "Los ahorros cubren {{amount}}/mes de gasto",
           monthlyStats: "Estadísticas mensuales",
           fixedCost: "Costo fijo",
@@ -738,15 +728,13 @@ export const resources: Resource = {
           used: "{{percent}}% usado",
           over: "{{amount}} sobre el presupuesto",
           remaining: "{{amount}} restantes",
-          added: "+{{amount}} añadido",
-          spent: "-{{amount}} gastado",
           none: "Sin presupuestos",
           noneHint:
             "Define límites de gasto para seguir tus metas financieras.",
           create: "Crear presupuesto",
         },
         overview: {
-          title: "Resumen • {{month}}",
+          title: "{{month}}",
           netWorth: "Patrimonio neto",
           income: "Ingresos",
           expenses: "Gastos",
@@ -920,12 +908,6 @@ export const resources: Resource = {
             edit: "Editar libro actual",
             create: "Crear nuevo libro",
           },
-          future: {
-            title: "Transacciones futuras",
-            description:
-              "Define cuántos meses de transacciones programadas futuras mostrar.",
-            months: "meses",
-          },
           language: {
             title: "Idioma y localizacion",
             description:
@@ -1089,7 +1071,6 @@ export const resources: Resource = {
           title: "财务跑道",
           subtitle: "基于固定支出和近期消费",
           infinite: "无限",
-          savingsGrowing: "储蓄正在增长！",
           burn: "储蓄可覆盖每月 {{amount}} 的消耗",
           monthlyStats: "月度统计",
           fixedCost: "固定成本",
@@ -1105,14 +1086,12 @@ export const resources: Resource = {
           used: "已使用 {{percent}}%",
           over: "超出预算 {{amount}}",
           remaining: "剩余 {{amount}}",
-          added: "已添加 +{{amount}}",
-          spent: "已支出 -{{amount}}",
           none: "未设置预算",
           noneHint: "设置支出限额以追踪您的财务目标。",
           create: "创建预算",
         },
         overview: {
-          title: "概览 • {{month}}",
+          title: "{{month}}",
           netWorth: "净资产",
           income: "收入",
           expenses: "支出",
@@ -1467,7 +1446,6 @@ export const resources: Resource = {
           title: "Financiële looptijd",
           subtitle: "Gebaseerd op vaste lasten + recente uitgaven",
           infinite: "Oneindig",
-          savingsGrowing: "Je spaargeld groeit!",
           burn: "Spaargeld dekt {{amount}}/mnd aan uitgaven",
           monthlyStats: "Maandstatistieken",
           fixedCost: "Vaste kosten",
@@ -1485,15 +1463,13 @@ export const resources: Resource = {
           used: "{{percent}}% gebruikt",
           over: "{{amount}} over budget",
           remaining: "{{amount}} resterend",
-          added: "+{{amount}} toegevoegd",
-          spent: "-{{amount}} uitgegeven",
           none: "Geen budgetten ingesteld",
           noneHint:
             "Stel bestedingslimieten in om je financiële doelen te volgen.",
           create: "Budget maken",
         },
         overview: {
-          title: "Overzicht • {{month}}",
+          title: "{{month}}",
           netWorth: "Netto vermogen",
           income: "Inkomsten",
           expenses: "Uitgaven",
@@ -1745,12 +1721,6 @@ export const resources: Resource = {
             edit: "Huidig grootboek bewerken",
             create: "Nieuw grootboek maken",
           },
-          future: {
-            title: "Toekomstige transacties",
-            description:
-              "Bepaal hoeveel maanden aan toekomstige geplande transacties worden getoond.",
-            months: "maanden",
-          },
           language: {
             title: "Taal en lokalisatie",
             description:
@@ -1933,7 +1903,6 @@ export const resources: Resource = {
           title: "நிதி இருப்புக் காலம்",
           subtitle: "நிலையான செலவுகள் + சமீபத்திய செலவுகளின் அடிப்படையில்",
           infinite: "வரம்பற்றது",
-          savingsGrowing: "சேமிப்பு அதிகரித்து வருகிறது!",
           burn: "சேமிப்பு மாதத்திற்கு {{amount}} செலவை ஈடுசெய்கிறது",
           monthlyStats: "மாதாந்திர புள்ளிவிவரங்கள்",
           fixedCost: "நிலையான செலவு",
@@ -1951,14 +1920,12 @@ export const resources: Resource = {
           used: "{{percent}}% பயன்படுத்தப்பட்டது",
           over: "பட்ஜெட்டை விட {{amount}} அதிகம்",
           remaining: "{{amount}} மீதம்",
-          added: "+{{amount}} சேர்க்கப்பட்டது",
-          spent: "-{{amount}} செலவானது",
           none: "பட்ஜெட் அமைக்கப்படவில்லை",
           noneHint: "உங்கள் நிதி இலக்குகளைக் கண்காணிக்க செலவு வரம்புகளை அமைக்கவும்.",
           create: "பட்ஜெட் உருவாக்கு",
         },
         overview: {
-          title: "கண்ணோட்டம் • {{month}}",
+          title: "{{month}}",
           netWorth: "நிகர மதிப்பு",
           income: "வருமானம்",
           expenses: "செலவுகள்",
@@ -2130,12 +2097,6 @@ export const resources: Resource = {
               "தற்போதைய லெட்ஜர் விவரங்களை நிர்வகிக்கவும் அல்லது புதியதை உருவாக்கவும்.",
             edit: "தற்போதைய லெட்ஜரை திருத்து",
             create: "புதிய லெட்ஜர் உருவாக்கு",
-          },
-          future: {
-            title: "எதிர்கால பரிவர்த்தனைகள்",
-            description:
-              "எத்தனை மாத எதிர்கால திட்டமிட்ட பரிவர்த்தனைகள் காட்ட வேண்டும் என்பதைக் குறிப்பிடவும்.",
-            months: "மாதங்கள்",
           },
           language: {
             title: "மொழி மற்றும் உள்ளூர்மயமாக்கல்",

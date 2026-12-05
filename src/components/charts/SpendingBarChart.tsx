@@ -14,6 +14,7 @@ import {
 import { type Transaction } from "@/data/finance-data";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 import {
   format,
   differenceInDays,
@@ -44,7 +45,7 @@ function buildBarData(
 ): BarDataPoint[] {
   const totalDays = differenceInDays(range.to, range.from) + 1;
   const spendingTxs = transactions.filter(
-    (t) => t.amount < 0 && t.category !== "Transfer",
+    (t) => t.amount < 0 && countsAsSpendingOrIncome(t),
   );
 
   // Group into buckets based on period type

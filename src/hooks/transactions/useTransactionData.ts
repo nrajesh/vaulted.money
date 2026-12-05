@@ -9,6 +9,7 @@ import {
 import { projectScheduledTransactions } from "@/utils/forecasting";
 
 import { Transaction } from "@/types/dataProvider";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 interface Option {
   value: string;
@@ -134,11 +135,9 @@ export const useTransactionData = ({
     }
 
     if (excludeTransfers) {
-      filtered = filtered.filter((t) => {
-        const isTransfer = t.category?.toLowerCase() === "transfer";
-        const isBlank = !t.category || t.category.trim() === "";
-        return !isTransfer && !isBlank;
-      });
+      // Only transfers go. Spending with no category used to vanish here too,
+      // which made Reports disagree with Overview whenever the switch was on.
+      filtered = filtered.filter((t) => countsAsSpendingOrIncome(t));
     }
 
     if (minAmount !== undefined) {

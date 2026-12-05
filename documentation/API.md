@@ -141,6 +141,8 @@ Under `/ledgers/{ledgerId}/scheduled-transactions`.
 
 Under `/ledgers/{ledgerId}/budgets`. Responses include the computed `spent_amount`.
 
+`spent_amount` leaves out transfers (category `Transfer`, in any capitalisation) so that moving money between your own accounts never counts as spending. Two exceptions: a savings goal (`is_goal`) counts what is moved into it, and a budget on the `Transfer` category itself tracks them.
+
 `POST` body: `{budget_scope?, category?, sub_category?, scope_name?, target_amount, currency?, frequency?, start_date?, end_date?, is_active?, is_goal?, target_date?, monthly_contribution?, goal_context?, account_scope_values?}`
 
 - `budget_scope`: `category` (default), `sub_category`, `account`, `vendor`.
@@ -300,10 +302,9 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 | ------------------------ | ------------------- | ------------------------------------------------ |
 | `base_currency`          | Default Currency    | Must be an active currency with a rate           |
 | `language`               | Language            | Built-in or custom language code                 |
-| `future_months`          | Future Transactions | Whole number 0–120                               |
 | `default_ai_provider_id` | Default AI Provider | A provider id, or `null` for **None (Disabled)** |
 
-Send any subset; all values are validated first, so a bad value changes nothing. Per-ledger settings (name, currency, icon) are on `/ledgers/{id}`. _Cross-Device Continuity_ needs an operating-system folder grant, so it can only be set up in the app.
+Send any subset; all values are validated first, so a bad value changes nothing. The old `future_months` field (the "Future Transactions" setting) was removed because it changed nothing: it is no longer returned, and a script that still sends it is not rejected, the value is ignored. Per-ledger settings (name, currency, icon) are on `/ledgers/{id}`. _Cross-Device Continuity_ needs an operating-system folder grant, so it can only be set up in the app.
 
 ## Generating analytics, insights and reports
 
@@ -315,10 +316,10 @@ These are computed on demand from the ledger's data. Every one accepts the same 
 
 |                                    |                                                                                                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. |
+| `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. Transfers (category `Transfer`, in any capitalisation) are left out unless `include_transfers=true`, the same rule as the app's Overview, Reports and Charts. |
 | `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                             |
 | `GET /reports`                     | report types                                                                                                                                                                                       |
-| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`.                                                                                     |
+| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                     |
 
 `currency` defaults to the ledger's currency; amounts are converted with the exchange rates stored in the app.
 

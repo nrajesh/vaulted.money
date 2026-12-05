@@ -430,7 +430,7 @@ async function main() {
       fullHeight: 1500,
       queries: {
         overview: ["div", "Overview", 110],
-        runway: ["div", "Financial Runway", 200],
+        runway: ["div", "Monthly Stats", 200],
         spending: ["div", "Spending by Category", 300],
       },
     });

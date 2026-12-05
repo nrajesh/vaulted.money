@@ -108,7 +108,13 @@ describe("QuickHideGate", () => {
       await screen.findByRole("button", { name: "Unlock" }),
     );
 
-    expect(await screen.findByText(/The passkey did not work/)).toBeVisible();
+    expect(await screen.findByText(/The passkey didn't work/)).toBeVisible();
+    // One "try again", not two: the top line goes back to the plain instruction.
+    expect(screen.queryByText("Could not unlock. Try again.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Unlock" })).toHaveClass("h-11");
+    expect(
+      screen.getByRole("button", { name: "Erase and start fresh" }),
+    ).toHaveClass("min-h-11");
     expect(screen.queryByRole("button", { name: /Unlock without/ })).toBeNull();
     // Unlock stays, so the person can try again.
     expect(screen.getByRole("button", { name: "Unlock" })).toBeEnabled();
@@ -129,7 +135,7 @@ describe("QuickHideGate", () => {
       await screen.findByRole("button", { name: "Erase and start fresh" }),
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "This deletes every book in this browser and cannot be undone.",
+      "Deletes every book in this browser for good.",
     );
     // There is no button that erases; only the slider does.
     expect(
@@ -146,6 +152,16 @@ describe("QuickHideGate", () => {
     const slider = screen.getByRole("slider", {
       name: "Slide to erase everything",
     });
+    // The keyboard hint belongs to the slider, and is shown only while the
+    // slider has keyboard focus (the class does that; touch users never see it).
+    const hint = document.getElementById(
+      slider.getAttribute("aria-describedby") ?? "",
+    );
+    expect(hint).toHaveTextContent("Press the right arrow key");
+    expect(hint).toHaveClass(
+      "hidden",
+      "group-has-[:focus-visible]/erase:block",
+    );
     // A short slide and a tap do nothing.
     slider.focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
@@ -325,9 +341,9 @@ describe("QuickHideCard", () => {
     await startFakeQuickHide();
     render(<QuickHideCard />);
     expect(
-      screen.getByText(/Unlocking is one click, so anyone at this computer/),
+      screen.getByText(/Anyone at this computer can unlock it with one click/),
     ).toBeVisible();
-    expect(screen.getByText(/does not encrypt your books/)).toBeVisible();
+    expect(screen.getByText(/Your data is not encrypted/)).toBeVisible();
   });
 
   it("sets up and removes the website passkey from the card", async () => {

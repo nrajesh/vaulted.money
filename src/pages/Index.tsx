@@ -3,6 +3,8 @@ import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 import { applyTransactionFilters } from "@/utils/transactionFilters";
+import { sumIncomeAndExpenses } from "@/utils/spendingTotals";
+import { formatPeriod } from "@/utils/periodLabel";
 import { useTranslation } from "react-i18next";
 
 import { SearchFilterBar } from "@/components/filters/SearchFilterBar";
@@ -15,7 +17,7 @@ import { BudgetStatusCard } from "@/components/dashboard/BudgetStatusCard";
 import { ConsolidatedMetricsCard } from "@/components/dashboard/ConsolidatedMetricsCard";
 
 const Index = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { transactions } = useTransactions();
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
@@ -32,22 +34,11 @@ const Index = () => {
     maxAmount,
     transactionType,
   } = useTransactionFilters();
-  const filteredTransactions = useMemo(
-    () =>
-      applyTransactionFilters(transactions, {
-        searchTerm,
-        selectedAccounts,
-        selectedCategories,
-        selectedSubCategories,
-        selectedVendors,
-        dateRange,
-        excludeTransfers,
-        minAmount,
-        maxAmount,
-        transactionType,
-      }),
-    [
-      transactions,
+  // The rows below (chart, activity feed) follow every filter, including the
+  // "Exclude Transfers" switch. The totals do not: they always leave transfers
+  // out through the shared rule, so flipping the switch never changes them.
+  const { filteredTransactions, totalsTransactions } = useMemo(() => {
+    const filters = {
       searchTerm,
       selectedAccounts,
       selectedCategories,
@@ -58,38 +49,42 @@ const Index = () => {
       minAmount,
       maxAmount,
       transactionType,
-    ],
-  );
-
-  // Calculate Metrics
-  const { totalIncome, totalExpenses, totalBalance } = useMemo(() => {
-    let income = 0;
-    let expenses = 0;
-    let balance = 0;
-
-    filteredTransactions.forEach((t) => {
-      // For balance, we sum everything (unless filtered out by logic above)
-      // Note: "Total Balance" usually implies current state of accounts,
-      // but here it seems to represent "Net Change" in the selected period if filters are active.
-      // However, if no date filter, it's net worth.
-      const amount = convertBetweenCurrencies(
-        t.amount,
-        t.currency || "USD",
-        selectedCurrency || "USD",
-      );
-
-      // The shared filter state decides whether transfers belong in these totals.
-      if (t.amount > 0) income += amount;
-      else expenses += Math.abs(amount);
-      balance += amount;
-    });
-
-    return {
-      totalIncome: income,
-      totalExpenses: expenses,
-      totalBalance: balance,
     };
-  }, [filteredTransactions, selectedCurrency, convertBetweenCurrencies]);
+    return {
+      filteredTransactions: applyTransactionFilters(transactions, filters),
+      totalsTransactions: applyTransactionFilters(transactions, {
+        ...filters,
+        excludeTransfers: false,
+      }),
+    };
+  }, [
+    transactions,
+    searchTerm,
+    selectedAccounts,
+    selectedCategories,
+    selectedSubCategories,
+    selectedVendors,
+    dateRange,
+    excludeTransfers,
+    minAmount,
+    maxAmount,
+    transactionType,
+  ]);
+
+  // Income and expenses for the dates shown. Transfers between the user's own
+  // accounts are never counted, so these agree with Reports and Charts.
+  const { totalIncome, totalExpenses, totalBalance } = useMemo(() => {
+    const { income, expenses, net } = sumIncomeAndExpenses(
+      totalsTransactions,
+      (amount, currency) =>
+        convertBetweenCurrencies(amount, currency, selectedCurrency || "USD"),
+    );
+    return { totalIncome: income, totalExpenses: expenses, totalBalance: net };
+  }, [totalsTransactions, selectedCurrency, convertBetweenCurrencies]);
+
+  const period =
+    formatPeriod(dateRange, i18n.language) ??
+    t("totals.allDates", { defaultValue: "All dates" });
 
   // Calculate Percentage Changes (Simplified for now - comparing to "previous period" ideally, but reused 0% logic if unknown)
   // To do this properly we'd need to fetch previous period data.
@@ -101,7 +96,9 @@ const Index = () => {
   return (
     <div className="page-container">
       <div className="flex flex-col gap-6">
-        <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
+        {/* No bottom margin: the flex column's own gap already spaces the blocks.
+            With both, there were about 50px between the title and the filters. */}
+        <div className="app-page-header mb-0 flex flex-col items-start justify-between sm:mb-0 md:flex-row md:items-center">
           <div>
             <h1 className="app-gradient-title app-page-title">
               {t("nav.items.overview", { defaultValue: "Overview" })}
@@ -131,24 +128,31 @@ const Index = () => {
             netLabel={t("dashboard.overview.net", { defaultValue: "Net" })}
             income={formatCurrency(totalIncome)}
             expenses={formatCurrency(totalExpenses)}
+            period={period}
+            note={t("totals.transfersNotCounted", {
+              defaultValue:
+                "Transfers between your own accounts are not counted.",
+            })}
           />
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid gap-4 md:grid-cols-12 h-[350px] sm:h-[500px]">
+        {/* items-start: the activity feed has five rows at most, so it is as
+            tall as its rows instead of being stretched to the chart's height. */}
+        <div className="grid items-start gap-4 md:grid-cols-12">
           {/* Chart Section - Takes up 8 columns (approx 2/3) */}
-          <div className="md:col-span-8 h-full">
+          <div className="md:col-span-8">
             <StackedCategoryChart
-              transactions={filteredTransactions}
-              className="h-full shadow-sm"
+              transactions={totalsTransactions}
+              className="shadow-sm"
             />
           </div>
 
           {/* Activity Feed - Takes up 4 columns (approx 1/3) */}
-          <div className="md:col-span-4 h-full">
+          <div className="md:col-span-4">
             <RecentActivityFeed
               transactions={filteredTransactions}
-              className="h-full shadow-sm"
+              className="h-auto shadow-sm"
             />
           </div>
         </div>

@@ -94,3 +94,66 @@ describe("calculateBudgetSpent with an account-type scope", () => {
     ).toBe(14);
   });
 });
+
+describe("calculateBudgetSpent and transfers", () => {
+  const transferLeg = (amount: number): Transaction =>
+    ({
+      ...tx("Checking", amount),
+      id: `leg-${amount}`,
+      category: "transfer",
+      vendor: "Transfer to Savings",
+    }) as Transaction;
+
+  const accountBudget = {
+    ...budget,
+    account_scope: "ALL",
+    account_scope_values: [],
+    budget_scope: "account",
+    budget_scope_name: "Checking",
+  } as Budget;
+
+  const none = [] as Vendor[];
+
+  it("leaves transfers out of an account budget", () => {
+    const spent = calculateBudgetSpent(
+      accountBudget,
+      [tx("Checking", -50), transferLeg(-400)],
+      [],
+      none,
+      identity,
+      "EUR",
+    );
+    expect(spent).toBe(50);
+  });
+
+  it("still counts what is moved into a savings goal", () => {
+    const goal = { ...accountBudget, is_goal: true } as Budget;
+    const spent = calculateBudgetSpent(
+      goal,
+      [transferLeg(400)],
+      [],
+      none,
+      identity,
+      "EUR",
+    );
+    expect(spent).toBe(-400);
+  });
+
+  it("lets a budget on the Transfer category track transfers", () => {
+    const transferBudget = {
+      ...budget,
+      account_scope: "ALL",
+      account_scope_values: [],
+      category_name: "Transfer",
+    } as Budget;
+    const spent = calculateBudgetSpent(
+      transferBudget,
+      [transferLeg(-400)],
+      [],
+      none,
+      identity,
+      "EUR",
+    );
+    expect(spent).toBe(400);
+  });
+});
