@@ -37,6 +37,10 @@ export const RunwayCard = () => {
   };
 
   const burnRate = Math.abs(netCashFlow);
+  // A surplus is shown as money saved each month, which "runway" would hide.
+  const cardTitle = isInfinite
+    ? t("dashboard.runway.titleSaving", { defaultValue: "Saved per month" })
+    : t("dashboard.runway.title", { defaultValue: "Financial Runway" });
 
   return (
     <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition-all duration-300">
@@ -49,13 +53,7 @@ export const RunwayCard = () => {
         <div className="flex justify-between items-start mb-4">
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {isInfinite
-                ? t("dashboard.runway.titleSaving", {
-                    defaultValue: "Saved per month",
-                  })
-                : t("dashboard.runway.title", {
-                    defaultValue: "Financial Runway",
-                  })}
+              {cardTitle}
             </h3>
           </div>
           <div
