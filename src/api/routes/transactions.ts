@@ -16,6 +16,7 @@ import {
   parse,
 } from "../http";
 import { dayOf, TRANSFER_CATEGORY } from "../compute/shared";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 import type { RouteContext, RouteDef } from "../router";
 import {
   getTransactionInLedger,
@@ -133,8 +134,7 @@ export function filterTransactions(
     if (max !== undefined && t.amount > max) return false;
     if (type === "income" && t.amount < 0) return false;
     if (type === "expense" && t.amount >= 0) return false;
-    if (flag(q.exclude_transfers) && t.category === TRANSFER_CATEGORY)
-      return false;
+    if (flag(q.exclude_transfers) && !countsAsSpendingOrIncome(t)) return false;
     if (search) {
       const haystack = [
         t.vendor,

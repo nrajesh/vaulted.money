@@ -1,11 +1,6 @@
 import type { Transaction } from "@/types/dataProvider";
-import {
-  dayOf,
-  round2,
-  todayKey,
-  TRANSFER_CATEGORY,
-  type Convert,
-} from "./shared";
+import { dayOf, round2, todayKey, type Convert } from "./shared";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export const REPORT_TYPES = ["income-expense", "net-worth", "trends"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
@@ -41,10 +36,7 @@ export function incomeExpenseReport(
   let totalExpenses = 0;
 
   for (const t of transactions) {
-    if (
-      t.category === TRANSFER_CATEGORY ||
-      !inPeriod(t, options.from, options.to)
-    )
+    if (!countsAsSpendingOrIncome(t) || !inPeriod(t, options.from, options.to))
       continue;
     const amount = convert(t.amount, t.currency, options.currency);
     const category = t.category || "Uncategorized";
@@ -134,7 +126,7 @@ export function trendsReport(
     const day = dayOf(t.date);
     if (
       day > today ||
-      t.category === TRANSFER_CATEGORY ||
+      !countsAsSpendingOrIncome(t) ||
       !inPeriod(t, options.from, options.to)
     )
       continue;

@@ -17,10 +17,12 @@ const mockAccounts = [
   { id: "2", name: "Account 2" },
 ];
 
+const mockTransactions: Record<string, unknown>[] = [];
 vi.mock("@/contexts/TransactionsContext", () => ({
   useTransactions: () => ({
     accountCurrencyMap: mockAccountCurrencyMap,
     accounts: mockAccounts,
+    transactions: mockTransactions,
   }),
 }));
 
@@ -51,6 +53,125 @@ vi.mock("@/context/DataProviderContext", () => ({
 describe("useTransactionFormLogic", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTransactions.length = 0;
+  });
+
+  describe("a payee's usual category", () => {
+    const history = (vendor: string, category: string, date: string) => ({
+      id: `${vendor}-${date}`,
+      vendor,
+      category,
+      sub_category: category === "Food" ? "Groceries" : "",
+      date,
+      amount: -5,
+    });
+
+    it("fills in from the newest earlier transaction, with no AI involved", async () => {
+      mockTransactions.push(
+        history("Corner Cafe", "Treats", "2026-01-01"),
+        history("Corner Cafe", "Food", "2026-03-01"),
+      );
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Food"),
+      );
+      expect(result.current.form.getValues("sub_category")).toBe("Groceries");
+    });
+
+    it("replaces its own fill-in when the payee changes, and clears it for a payee with no history", async () => {
+      mockTransactions.push(
+        history("Corner Cafe", "Food", "2026-03-01"),
+        history("Gym", "Health", "2026-02-01"),
+      );
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Food"),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Gym"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Health"),
+      );
+      expect(result.current.form.getValues("sub_category")).toBe("");
+
+      act(() => result.current.form.setValue("vendor", "Newcomer"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe(""),
+      );
+    });
+
+    it("never replaces a category the user picked after the fill-in", async () => {
+      mockTransactions.push(
+        history("Corner Cafe", "Food", "2026-03-01"),
+        history("Gym", "Health", "2026-02-01"),
+      );
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("category")).toBe("Food"),
+      );
+      act(() => result.current.form.setValue("category", "Treats"));
+      act(() => result.current.form.setValue("vendor", "Gym"));
+
+      await waitFor(() =>
+        expect(result.current.form.getValues("vendor")).toBe("Gym"),
+      );
+      expect(result.current.form.getValues("category")).toBe("Treats");
+    });
+
+    it("leaves a category the user already chose", async () => {
+      mockTransactions.push(history("Corner Cafe", "Food", "2026-03-01"));
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true }),
+      );
+
+      act(() => result.current.form.setValue("category", "Fun"));
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+
+      await waitFor(() =>
+        expect(result.current.form.getValues("vendor")).toBe("Corner Cafe"),
+      );
+      expect(result.current.form.getValues("category")).toBe("Fun");
+    });
+
+    it("does nothing for a payee with no history, or on a saved transaction's own payee", async () => {
+      mockTransactions.push(history("Corner Cafe", "Food", "2026-03-01"));
+      // Defined once: a new object on every render would reset the form again.
+      const transactionToEdit = {
+        account: "Account 1",
+        vendor: "Corner Cafe",
+        category: "",
+        amount: -5,
+      };
+      const { result } = renderHook(() =>
+        useTransactionFormLogic({ isOpen: true, transactionToEdit }),
+      );
+
+      act(() => result.current.form.setValue("vendor", "Newcomer"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("vendor")).toBe("Newcomer"),
+      );
+      expect(result.current.form.getValues("category")).toBe("");
+
+      // Back to the saved payee: still no overwrite while editing.
+      act(() => result.current.form.setValue("vendor", "Corner Cafe"));
+      await waitFor(() =>
+        expect(result.current.form.getValues("vendor")).toBe("Corner Cafe"),
+      );
+      expect(result.current.form.getValues("category")).toBe("");
+    });
   });
 
   it("should initialize with default values when no transactionToEdit is provided", () => {
