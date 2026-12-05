@@ -77,70 +77,79 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
     remaining >= 0 ? "text-green-700 dark:text-green-400" : "text-red-600";
 
   return (
-    <div className="grid grid-cols-3 gap-2 md:gap-4">
-      <Card className="bg-indigo-50/40 dark:bg-slate-900/40 border-indigo-100 dark:border-slate-800">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-          <CardTitle className="text-xs font-medium text-slate-700 dark:text-slate-200 md:text-sm">
-            {t("budgets.summary.avgBudget", {
-              defaultValue: "Avg. Monthly Budget",
-            })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-          <div className="break-words text-base font-bold text-slate-900 dark:text-slate-100 md:text-2xl">
-            {formatCurrency(totalTarget, currency)}
-          </div>
-          <p className="hidden text-xs text-slate-500 dark:text-slate-400 md:block">
-            {t("budgets.summary.avgBudgetHint", {
-              defaultValue: "Normalized across all budgets",
-            })}
-          </p>
-        </CardContent>
-      </Card>
-      <Card className="bg-indigo-50/40 dark:bg-slate-900/40 border-indigo-100 dark:border-slate-800">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-          <CardTitle className="text-xs font-medium text-slate-700 dark:text-slate-200 md:text-sm">
-            {t("budgets.summary.avgSpent", {
-              defaultValue: "Avg. Monthly Spent",
-            })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-          <div className="break-words text-base font-bold text-slate-900 dark:text-slate-100 md:text-2xl">
-            {formatCurrency(totalSpent, currency)}
-          </div>
-          <p className="hidden text-xs text-slate-500 dark:text-slate-400 md:block">
-            {t("budgets.summary.avgSpentHint", {
-              defaultValue: "Based on spending to date",
-            })}
-          </p>
-        </CardContent>
-      </Card>
-      <Card className="bg-indigo-50/40 dark:bg-slate-900/40 border-indigo-100 dark:border-slate-800">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1 md:p-6 md:pb-2">
-          <CardTitle className="text-xs font-medium text-slate-700 dark:text-slate-200 md:text-sm">
-            {t("budgets.summary.avgRemaining", {
-              defaultValue: "Avg. Monthly Remaining",
-            })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-3 pt-0 md:p-6 md:pt-0">
-          <div
-            className={`break-words text-base font-bold md:text-2xl ${remainingColor}`}
-          >
-            {formatCurrency(remaining, currency)}
-          </div>
-          <p className="hidden text-xs text-slate-500 dark:text-slate-400 md:block">
-            {remaining >= 0
-              ? t("budgets.summary.under", {
-                  defaultValue: "Under monthly average",
-                })
-              : t("budgets.summary.over", {
-                  defaultValue: "Over monthly average",
-                })}
-          </p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-3 md:gap-4">
+      <SummaryTile
+        title={t("budgets.summary.avgBudget", {
+          defaultValue: "Avg. Monthly Budget",
+        })}
+        amount={formatCurrency(totalTarget, currency)}
+        hint={t("budgets.summary.avgBudgetHint", {
+          defaultValue: "Normalized across all budgets",
+        })}
+      />
+      <SummaryTile
+        title={t("budgets.summary.avgSpent", {
+          defaultValue: "Avg. Monthly Spent",
+        })}
+        amount={formatCurrency(totalSpent, currency)}
+        hint={t("budgets.summary.avgSpentHint", {
+          defaultValue: "Based on spending to date",
+        })}
+      />
+      <SummaryTile
+        title={t("budgets.summary.avgRemaining", {
+          defaultValue: "Avg. Monthly Remaining",
+        })}
+        amount={formatCurrency(remaining, currency)}
+        amountClassName={remainingColor}
+        hint={
+          remaining >= 0
+            ? t("budgets.summary.under", {
+                defaultValue: "Under monthly average",
+              })
+            : t("budgets.summary.over", {
+                defaultValue: "Over monthly average",
+              })
+        }
+      />
     </div>
+  );
+}
+
+/**
+ * One budget figure. On a phone the three figures stack as rows (label on the
+ * left, amount on the right), so an amount is never squeezed into a third of
+ * the screen and split mid-number at Larger text. From md up they are three
+ * tiles with the hint underneath.
+ */
+function SummaryTile({
+  title,
+  amount,
+  hint,
+  amountClassName = "text-slate-900 dark:text-slate-100",
+}: {
+  title: string;
+  amount: string;
+  hint: string;
+  amountClassName?: string;
+}) {
+  return (
+    <Card className="flex items-center justify-between gap-3 border-indigo-100 bg-indigo-50/40 p-3 dark:border-slate-800 dark:bg-slate-900/40 md:block md:p-0">
+      <CardHeader className="min-w-0 p-0 md:p-6 md:pb-2">
+        <CardTitle className="break-words text-sm font-medium text-slate-700 dark:text-slate-200">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="shrink-0 p-0 md:p-6 md:pt-0">
+        <div
+          className={`whitespace-nowrap text-right text-lg font-bold tabular-nums md:text-left md:text-xl lg:text-2xl ${amountClassName}`}
+        >
+          {amount}
+        </div>
+        <p className="hidden text-xs text-slate-600 dark:text-slate-400 md:block">
+          {hint}
+        </p>
+      </CardContent>
+    </Card>
   );
 }

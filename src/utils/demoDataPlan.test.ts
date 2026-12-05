@@ -498,6 +498,11 @@ describe("demo data names", () => {
     "Mastercard",
     "American Express",
     "Amex",
+    "Premier Inn",
+    "Pret A Manger",
+    "Pret",
+    "Transport for London",
+    "TfL",
   ];
   const mentions = (text: string | null | undefined) =>
     REAL_BRANDS.filter((brand) =>

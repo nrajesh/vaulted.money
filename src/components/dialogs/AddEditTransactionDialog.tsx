@@ -91,14 +91,11 @@ const MobileSelectionRow = ({
     disabled={disabled}
     className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-60"
   >
-    <span className="min-w-0 flex-1 text-base font-medium text-foreground">
+    {/* The label keeps its width; the value takes what is left and wraps. */}
+    <span className="max-w-[55%] shrink-0 break-words text-base font-medium text-foreground">
       {label}
     </span>
-    <span
-      className={`min-w-0 max-w-[58%] truncate text-right text-base ${
-        value ? "text-muted-foreground" : "text-muted-foreground"
-      }`}
-    >
+    <span className="min-w-0 flex-1 break-words text-right text-base text-muted-foreground">
       {displayValue(value, placeholder)}
     </span>
     {!disabled && (
@@ -144,13 +141,13 @@ const MobilePickerView = ({
 
   return (
     <div className="flex h-[min(82dvh,42rem)] min-w-0 flex-col overflow-hidden bg-background">
-      <div className="flex min-h-14 items-center gap-2 border-b px-3 pr-12">
+      <div className="flex min-h-14 items-center gap-2 border-b px-3 pr-14">
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={onBack}
-          className="h-10 w-10 shrink-0"
+          className="h-11 w-11 shrink-0"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="sr-only">Back</span>
@@ -161,13 +158,13 @@ const MobilePickerView = ({
       </div>
 
       <div className="border-b bg-muted/40 p-3">
-        <div className="flex h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
+        <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={searchPlaceholder}
-            className="h-10 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="h-11 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
             autoFocus
           />
         </div>
@@ -738,7 +735,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             />
           ) : (
             <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
-              <DialogHeader className="pr-8 text-left">
+              <DialogHeader className="text-left">
                 <DialogTitle>
                   {isEditMode
                     ? t("dialogs.addEditTransaction.title.edit", {
@@ -808,7 +805,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             value={accountValue}
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectAccount",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("account")}
@@ -821,7 +818,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             value={vendorValue}
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectVendorOrAccount",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("vendor")}
@@ -860,7 +857,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               isCategoryLocked ? "Transfer" : categoryValue
                             }
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectCategory",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("category")}
@@ -876,7 +873,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 )}
                                 value={subCategoryValue}
                                 placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectOrCreate",
+                                  "dialogs.addEditTransaction.placeholders.mobileOptional",
                                   { defaultValue: "Optional" },
                                 )}
                                 onClick={() => setMobilePicker("subCategory")}

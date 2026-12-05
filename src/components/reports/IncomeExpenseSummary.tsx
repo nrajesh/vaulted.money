@@ -170,7 +170,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                       )}
                     </button>
                     <span
-                      className={`text-sm font-semibold text-green-700 dark:text-green-400 ${hasScheduled ? "opacity-70" : ""}`}
+                      className={`text-sm font-semibold text-green-700 dark:text-green-400`}
                     >
                       {formatCurrency(amount)}
                     </span>
@@ -264,7 +264,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                       )}
                     </button>
                     <span
-                      className={`text-sm font-semibold text-red-600 dark:text-red-400 ${hasScheduled ? "opacity-70" : ""}`}
+                      className={`text-sm font-semibold text-red-600 dark:text-red-400`}
                     >
                       {formatCurrency(amount)}
                     </span>

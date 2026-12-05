@@ -231,6 +231,18 @@ Native builds use `HashRouter`. Platform rules live in [IOS_RULES.md](IOS_RULES.
 - **Android:** the lock-on key can only decrypt for 30 seconds after the person authenticates, and encrypting uses the public half, so saving never prompts. There is no `CryptoObject`, because Android 10 and older cannot combine one with the screen lock; on Android 8 to 10 the system "confirm your screen lock" screen is used instead of the fingerprint prompt.
 - **App switcher:** iOS covers every window when the scene leaves the foreground (`PrivacyCover.swift`, lock on or off). Android 13 and newer hide the recents thumbnail (`setRecentsScreenshotEnabled(false)`); before that `FLAG_SECURE` is used only while the lock is on.
 
+#### Quick hide (desktop and website)
+
+> **In plain words:** one press covers the whole app, and only unlocking asks for anything. It stops someone looking at, or sitting at, an unlocked computer. It does not encrypt the books.
+
+- **One controller, two shells.** `src/lib/quickHide.ts` (`QuickHideController`) holds the rules and is plain TypeScript with its collaborators passed in. A shell supplies the hidden state and the unlock: `quickHideDesktopShell.ts` forwards to the main process, `quickHideWebShell.ts` keeps the state in `localStorage` (other tabs follow through the `storage` event). `startQuickHide()` runs before the first screen, so a page that was hidden never flashes its content. The phones have the app lock instead.
+- **The cover** is `QuickHideGate`, built on the same `LockCover` as the phone lock: the app stays mounted but hidden and inert, so backups, the Local API and half-filled forms carry on. `LockCover` renders into `<body>` and hides and disables everything else on the page, including dialogs, sheets and toasts (a modal dialog switches pointer events off on the page; the cover sets them back on itself). Nothing asks by itself; the prompt appears only when the person presses Unlock (a browser can refuse a passkey prompt without a click, and a Touch ID sheet should not appear over a background window).
+- **Desktop state lives in the main process** (`electron/quickHide.ts`), because the Local API lives there. Hiding writes `quick-hide.json` first and then flips memory; showing flips memory first and writes after, so a crash always errs on the hidden side. The file is read before the API server starts. The page can ask to hide (`quickHide.hide`) and can show the app again only through `unlock` (Touch ID via `systemPreferences.promptTouchID` on a Mac that has it, otherwise a click) or `unlockWithout`. There is no "set hidden" channel.
+- **Local API:** `ApiServer` answers `423 locked` after the host, origin and token checks and after the request body is read (answering first leaves the body on a kept-alive connection). The MCP server tells the agent to ask the person to unlock.
+- **Website passkey** (`quickHidePasskey.ts`): the browser makes a platform passkey; unlocking signs a fresh challenge and the page verifies it with WebCrypto (challenge, origin, domain hash, user-verified flag; ES256 and RS256). Tests make real keys and signatures.
+- **Decided at unlock time, never stuck:** the unlock method is worked out when the cover shows. A passkey the browser cannot use, or Touch ID that is not there, falls back to a click; there is no way past it on desktop either: Electron's Touch ID call asks for "user presence", so the system sheet falls back to the login password. The website passkey has no way past it, because the browser reports a cancelled prompt and a deleted passkey the same way, so a skip button would let a stranger in with two clicks. The cover offers to try again or to erase the browser's data (a slide-to-confirm control, also usable by keyboard; safety copies not kept) and reload empty, ready for a backup restore. A recovery code was built first and dropped: users are unlikely to save a long code, and the device PIN already is the fallback.
+- **Focus loss and idle** (optional): hide when the window loses focus, and after 2, 5, 15 or 30 idle minutes, compared by timestamps because timers are throttled in the background. Native pickers (a folder dialog, `<input type="file">`) pause focus-loss hiding until the window returns.
+
 #### Refreshing icons and splash screens
 
 Phones cache launcher icons aggressively, so a changed icon needs a clean reinstall.
@@ -479,6 +491,13 @@ Each entry records why something was built the way it was, and what it cost.
     - **Consequences**:
         - **Pros**: Nothing new leaves the device. Few dependencies (only `@capacitor/app` and Google's `androidx.biometric`).
         - **Cons**: Removing the phone's passcode makes protected secrets unreadable, so they must be entered again. It is a lock, not encryption: the books are not encrypted (that is phase 2). The native code needs a real phone to verify.
+
+- **[2026-12] Quick hide is a privacy screen, with a way past a broken unlock method**
+    - **Context**: People look at their books in places where others can see the screen, on a computer that stays unlocked. The books are not encrypted, so a lock on the screen cannot be a security boundary.
+    - **Decision**: One press covers the app on desktop and the website; unlocking uses Touch ID or a passkey where the device has one, otherwise a click. The Local API answers `423 locked` while hidden. The hidden state lives where the API lives, and survives a restart. There is no way past Touch ID or the passkey (the OS falls back to the PIN or password); a website passkey that is lost means erasing that browser's data and restoring a backup.
+    - **Consequences**:
+        - **Pros**: Nothing new leaves the device and no dependency was added. Nobody is shut out of their own data.
+        - **Cons**: A lost website passkey costs that browser's books unless a backup exists (the set-up card warns), anyone at the screen can erase a browser's books from the cover (not read them), a device with no screen lock gets only a click, and developer tools on the website can step round the cover, so it must never be described as security. Windows Hello and the Mac Watch or password fallback are not built.
 
 <!--
 Template for a new entry:

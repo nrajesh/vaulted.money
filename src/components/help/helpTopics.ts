@@ -154,7 +154,7 @@ export const HELP_CARDS = {
   payees: {
     guide: "core",
     title: "Keep payees tidy",
-    body: 'Merge duplicates like "Starbucks" and "STARBUCKS #12" so your reports add up.',
+    body: 'Merge duplicates like "Corner Cafe" and "CORNER CAFE #12" so your reports add up.',
   },
   aiOptional: {
     guide: "ai",

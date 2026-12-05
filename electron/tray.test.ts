@@ -10,17 +10,20 @@ describe("tray icon (Windows and Linux)", () => {
     expect(usesTray("darwin")).toBe(false);
   });
 
-  it("offers to open the window and to quit", () => {
+  it("offers to open the window, quick hide and quit", () => {
     const open = vi.fn();
+    const quickHide = vi.fn();
     const quit = vi.fn();
     const template = buildTrayMenuTemplate({
       appName: "Vaulted Money",
       open,
+      quickHide,
       quit,
     });
     const labelled = template.filter((item) => item.label);
     expect(labelled.map((item) => item.label)).toEqual([
       "Open Vaulted Money",
+      "Quick Hide",
       "Quit Vaulted Money",
     ]);
     labelled[0].click?.(
@@ -33,7 +36,13 @@ describe("tray icon (Windows and Linux)", () => {
       undefined as never,
       undefined as never,
     );
+    labelled[2].click?.(
+      undefined as never,
+      undefined as never,
+      undefined as never,
+    );
     expect(open).toHaveBeenCalledOnce();
+    expect(quickHide).toHaveBeenCalledOnce();
     expect(quit).toHaveBeenCalledOnce();
   });
 

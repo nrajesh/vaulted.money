@@ -45,7 +45,7 @@ export const TopCategoriesList = ({
                 style={{ width: `${cat.percentage}%` }}
               />
             </div>
-            <div className="text-[10px] mt-1 text-right text-slate-500 dark:text-white/40">
+            <div className="app-muted-label mt-1 text-right">
               {cat.percentage.toFixed(0)}% of total
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { AppLockCard } from "@/components/security/AppLockCard";
+import { QuickHideCard } from "@/components/security/QuickHideCard";
 import * as React from "react";
 import {
   ThemedCard,
@@ -35,6 +36,9 @@ import {
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
+import { SiteFooterContent } from "@/components/SiteFooter";
+import { cn } from "@/lib/utils";
+import { isAppBuild } from "@/utils/appBuild";
 import { useTranslation } from "react-i18next";
 
 const SettingsPage = () => {
@@ -196,7 +200,7 @@ const SettingsPage = () => {
             defaultValue: "Every ledger on this device",
           })}
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:items-start">
           <ThemedCard>
             <ThemedCardHeader>
               <ThemedCardTitle>
@@ -242,6 +246,7 @@ const SettingsPage = () => {
           </ThemedCard>
 
           <AppLockCard />
+          <QuickHideCard />
 
           {/* AI lives on its own page; this card says what is set up and links there. */}
           <ThemedCard className="md:col-span-2 lg:col-span-3 border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/10 dark:bg-indigo-950/5">
@@ -408,6 +413,17 @@ const SettingsPage = () => {
                     })}
                   </Link>
                 )}
+              </div>
+              {/* The footer's badges and links. Phones and the apps have no
+                  footer, so they are here; the website's desktop footer
+                  already shows them. */}
+              <div
+                className={cn(
+                  "mt-6 border-t pt-4",
+                  !isAppBuild() && "md:hidden",
+                )}
+              >
+                <SiteFooterContent />
               </div>
             </ThemedCardContent>
           </ThemedCard>

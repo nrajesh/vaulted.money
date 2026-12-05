@@ -68,6 +68,7 @@ import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
+import { isAppBuild } from "@/utils/appBuild";
 import BrandLockup from "@/components/BrandLockup";
 import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
@@ -101,6 +102,7 @@ const LedgerEntryPage = () => {
     useTransactions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isGenerateConfirmOpen, setIsGenerateConfirmOpen] = useState(false);
+  const handledDemoLink = useRef(false);
   const warnSafetyCopy = useSafetyBackupWarning();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
@@ -153,12 +155,23 @@ const LedgerEntryPage = () => {
   }, [isHomepageMobilePreview]);
 
   useEffect(() => {
-    if (isLedgerLoading || searchParams.get("demo") !== "1") return;
+    if (searchParams.get("demo") !== "1") {
+      handledDemoLink.current = false;
+      return;
+    }
+    if (isLedgerLoading) return;
 
-    setIsGenerateConfirmOpen(true);
+    // With no ledgers nothing would be replaced, so skip the warning and load
+    // the demo straight away. With ledgers, the ERASE confirmation stays.
+    // `handledDemoLink` stops a second run (Strict Mode, quick re-renders).
+    if (handledDemoLink.current) return;
+    handledDemoLink.current = true;
+    requestDemoData();
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.delete("demo");
     setSearchParams(nextSearchParams, { replace: true });
+    // requestDemoData is new every render; handledDemoLink makes this run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLedgerLoading, searchParams, setSearchParams]);
 
   const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
@@ -424,6 +437,15 @@ const LedgerEntryPage = () => {
     }
     setIsDeleteAlertOpen(false);
     setLedgerToDelete(null);
+  };
+
+  /** Loads the demo at once when no ledger exists, otherwise asks first. */
+  const requestDemoData = () => {
+    if (ledgers.length === 0) {
+      void handleGenerateDemoData();
+      return;
+    }
+    setIsGenerateConfirmOpen(true);
   };
 
   const handleGenerateDemoData = async () => {
@@ -935,7 +957,7 @@ const LedgerEntryPage = () => {
 
                             <div className="mt-auto flex items-end justify-between gap-3 pt-4">
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
+                                <p className="app-muted-label">
                                   {t("ledgerEntry.lastOpened", {
                                     defaultValue: "Last opened",
                                   })}
@@ -1066,7 +1088,7 @@ const LedgerEntryPage = () => {
 
               <Button
                 variant={ledgers.length > 0 ? "outline" : "default"}
-                onClick={() => setIsGenerateConfirmOpen(true)}
+                onClick={requestDemoData}
                 className={cn(
                   "h-auto justify-start rounded-xl px-4 py-4 text-left whitespace-normal sm:col-span-2",
                   // With data present this wipes everything, so it must not look
@@ -1108,7 +1130,13 @@ const LedgerEntryPage = () => {
         </div>
       </div>
 
-      {!isHomepageMobilePreview && <SiteFooter />}
+      {/* The ledger list is an app screen: no footer on phones or in the apps
+          (its links are in Settings, under About). */}
+      {!isHomepageMobilePreview && !isAppBuild() && (
+        <div className="hidden md:block">
+          <SiteFooter />
+        </div>
+      )}
 
       <ManageLedgerDialog
         isOpen={isCreateOpen}

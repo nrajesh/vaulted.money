@@ -2495,6 +2495,16 @@ describe("OpenAPI document", () => {
       spec.paths["/ledgers/{ledgerId}/accounts/reconcile"].post.requestBody,
     ).toBeDefined();
     expect(spec.paths["/backups/safety"].get).toBeDefined();
+    // Quick hide: every operation can answer 423 while the app is hidden.
+    expect(
+      Object.keys(
+        (
+          spec.paths["/ledgers"].get as unknown as {
+            responses: Record<string, unknown>;
+          }
+        ).responses,
+      ),
+    ).toContain("423");
     expect(
       JSON.stringify(
         spec.paths["/backups/safety/{safetyId}/restore"].post.requestBody,

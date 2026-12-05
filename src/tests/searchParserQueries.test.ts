@@ -20,6 +20,7 @@ const context = {
     { name: "Starbucks", slug: "starbucks" },
     { name: "Whole Foods", slug: "whole-foods" },
     { name: "Netflix", slug: "netflix" },
+    { name: "Corner Roast Coffee", slug: "corner-roast-coffee" },
   ],
 };
 
@@ -155,6 +156,15 @@ describe("search parser: typos", () => {
     expect(parsed[field]).toEqual([slug]);
     expect(parsed.searchTerm).toBe("");
     expect(parsed.fuzzyMatches?.[0]).toMatchObject({ slug, typed });
+  });
+
+  it("reads the homepage's example search, typo and date included", () => {
+    // The example shown on the homepage and in the user guide. It uses an
+    // invented payee that the demo data really contains.
+    const parsed = fuzzy("corner roast cofee since 2020");
+    expect(parsed.selectedVendors).toEqual(["corner-roast-coffee"]);
+    expect(parsed.dateRange?.from).toBeDefined();
+    expect(parsed.searchTerm).toBe("");
   });
 
   it("matches a typo inside a longer query and leaves the rest alone", () => {

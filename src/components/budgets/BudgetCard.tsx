@@ -444,7 +444,7 @@ function GoalCard({
               : budget.category_name}
             {(budget.budget_scope || "category") === "category" &&
               budget.sub_category_name && (
-                <span className="text-lg font-normal text-emerald-600/70 dark:text-emerald-400/70">
+                <span className="text-lg font-normal text-emerald-700 dark:text-emerald-400">
                   {">"} {budget.sub_category_name}
                 </span>
               )}
@@ -470,7 +470,7 @@ function GoalCard({
             )}
           </div>
         </div>
-        <CardDescription className="text-emerald-700/60 dark:text-emerald-400/60">
+        <CardDescription className="text-emerald-700 dark:text-emerald-400">
           {t("budgets.card.goal", {
             start: formattedStartDate,
             end: formattedTargetDate,
@@ -505,8 +505,9 @@ function GoalCard({
           </span>
         </div>
 
-        {/* Progress bar with pacing marker */}
-        <div className="relative">
+        {/* Progress bar with pacing marker. The top margin holds the Pace
+            label, which sits above the bar and is 12px or more. */}
+        <div className="relative mt-6">
           <Progress
             value={progressPercentage}
             className="bg-emerald-200/50 dark:bg-emerald-900/50 h-4"
@@ -514,18 +515,23 @@ function GoalCard({
           />
           {/* Pacing marker – vertical line showing expected progress */}
           <div
-            className="absolute top-0 h-full w-0.5 bg-slate-800 dark:bg-white rounded-full opacity-70 transition-all duration-500"
+            className="absolute top-0 h-full w-0.5 transition-all duration-500"
             style={{ left: `${Math.min(expectedProgress, 100)}%` }}
             title={t("budgets.card.paceTitle", {
               percent: expectedProgress.toFixed(0),
               defaultValue: "Expected pace: {{percent}}% by today",
             })}
           >
+            {/* The line is faded; the label is not, so it keeps full contrast. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full bg-slate-800 opacity-70 dark:bg-white"
+            />
             {/* Centred on the marker, but anchored inward near either end so
                 the label never spills out of the card. */}
             <div
               className={cn(
-                "absolute -top-5 text-[10px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap",
+                "absolute -top-6 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap",
                 expectedProgress < 15
                   ? "left-0"
                   : expectedProgress > 85
@@ -549,7 +555,7 @@ function GoalCard({
             })}
           </span>
           {monthlyContribution !== null && monthlyContribution > 0 && (
-            <span className="text-emerald-600/70 dark:text-emerald-400/70 text-xs">
+            <span className="text-emerald-700 dark:text-emerald-400 text-xs">
               {t("budgets.card.perMonthNeeded", {
                 amount: formatCurrency(monthlyContribution, budget.currency),
                 defaultValue: "~{{amount}}/mo needed",

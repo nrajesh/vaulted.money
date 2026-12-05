@@ -59,9 +59,7 @@ export const MetricCard = ({
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-4">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {title}
-            </h3>
+            <h3 className="app-muted-label text-sm font-semibold">{title}</h3>
             {subtitle && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {subtitle}

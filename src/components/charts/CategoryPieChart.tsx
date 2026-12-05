@@ -192,7 +192,7 @@ const CategoryPieChart = () => {
             )}
           </span>
           {!selectedCategory && (
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <span className="app-muted-label">
               {t("analytics.chart.tapToDrillDown", {
                 defaultValue: "Tap to drill down",
               })}

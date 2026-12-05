@@ -33,7 +33,12 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
-import { DESKTOP_CHECKOUT_URL, GITHUB_REPO_URL } from "@/utils/feedbackLinks";
+import {
+  DESKTOP_CHECKOUT_URL,
+  GITHUB_LATEST_RELEASE_URL,
+  GITHUB_REPO_URL,
+  TESTFLIGHT_BETA_URL,
+} from "@/utils/feedbackLinks";
 import { showSuccess } from "@/utils/toast";
 import { cn } from "@/lib/utils";
 import SiteFooter from "@/components/SiteFooter";
@@ -62,6 +67,8 @@ const iosInstallCommand = `git clone https://github.com/nrajesh/vaulted.money.gi
 cd vaulted.money
 pnpm install
 pnpm run ios:build:simulator`;
+
+type InstallAction = { label: string; to?: string; href?: string };
 
 const HomePage = () => {
   const { t } = useTranslation();
@@ -248,6 +255,8 @@ const HomePage = () => {
     },
   ];
 
+  const openAppLabel = t("home.actions.openApp", { defaultValue: "Open app" });
+
   const commands = [
     {
       id: "web",
@@ -258,6 +267,13 @@ const HomePage = () => {
       }),
       prereq: "",
       command: webInstallCommand,
+      installTitle: t("home.stores.freeWebAction", {
+        defaultValue: "Open in your browser",
+      }),
+      installDetail: t("home.commands.web.detail", {
+        defaultValue: "Best for trying Vaulted Money in a browser.",
+      }),
+      actions: [{ label: openAppLabel, to: "/ledgers" }] as InstallAction[],
     },
     {
       id: "desktop",
@@ -271,6 +287,27 @@ const HomePage = () => {
       }),
       prereq: "",
       command: desktopInstallCommand,
+      installTitle: t("supportPage.stores.polar", {
+        defaultValue: "Mac, Windows and Linux",
+      }),
+      installDetail: t("home.commands.desktop.detail", {
+        defaultValue:
+          "Best for a local app window with desktop backup support.",
+      }),
+      actions: [
+        {
+          label: t("home.actions.buyDesktop", {
+            defaultValue: "Buy the desktop app (€9.99)",
+          }),
+          href: DESKTOP_CHECKOUT_URL,
+        },
+        {
+          label: t("home.stores.freeDesktopAction", {
+            defaultValue: "Download from GitHub",
+          }),
+          href: GITHUB_LATEST_RELEASE_URL,
+        },
+      ] as InstallAction[],
     },
     {
       id: "android",
@@ -286,6 +323,21 @@ const HomePage = () => {
         defaultValue: "Requires Android Studio and Java SDK on your machine.",
       }),
       command: androidInstallCommand,
+      installTitle: t("supportPage.stores.playStore", {
+        defaultValue: "Android phones and tablets",
+      }),
+      installDetail: t("home.install.androidDetail", {
+        defaultValue:
+          "Install the APK on any Android device. A Google Play listing is coming soon.",
+      }),
+      actions: [
+        {
+          label: t("home.stores.freeAndroidAction", {
+            defaultValue: "Download the APK from GitHub",
+          }),
+          href: GITHUB_LATEST_RELEASE_URL,
+        },
+      ] as InstallAction[],
     },
     {
       id: "ios",
@@ -301,8 +353,35 @@ const HomePage = () => {
           "Requires Xcode and macOS. Not available on Windows or Linux.",
       }),
       command: iosInstallCommand,
+      installTitle: t("supportPage.stores.appStore", {
+        defaultValue: "iPhone and iPad",
+      }),
+      installDetail: t("home.install.iosDetail", {
+        defaultValue:
+          "iPhone and iPad are in beta on TestFlight. An App Store listing is coming soon.",
+      }),
+      actions: [
+        {
+          label: t("home.stores.freeIosAction", {
+            defaultValue: "Join the beta on TestFlight",
+          }),
+          href: TESTFLIGHT_BETA_URL,
+        },
+      ] as InstallAction[],
     },
   ];
+
+  // Building from source comes last: it is for developers, not for most people.
+  const sourceTab = {
+    id: "source",
+    label: t("home.commands.source.label", {
+      defaultValue: "Build from source",
+    }),
+    detail: t("home.commands.source.detail", {
+      defaultValue:
+        "For developers. Needs Git, Node and pnpm. Each command builds one platform from the same code.",
+    }),
+  };
 
   const roadmapMilestones = [
     {
@@ -392,40 +471,40 @@ const HomePage = () => {
             <BrandLockup size="header" />
           </Link>
 
-          <nav className="hidden items-center gap-1 rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm dark:border-border dark:bg-slate-900/70 lg:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm dark:border-border dark:bg-slate-900/70 xl:flex">
+            <a
+              href="#buy"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
+            >
+              {t("home.nav.buy", { defaultValue: "Buy" })}
+            </a>
             <a
               href="#search"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
             >
               {t("home.nav.search", { defaultValue: "Search" })}
             </a>
             <a
               href="#differences"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-violet-950/60 dark:hover:text-violet-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-violet-950/60 dark:hover:text-violet-200"
             >
               {t("home.nav.differences", { defaultValue: "How it differs" })}
             </a>
             <a
               href="#trust"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
             >
               {t("home.nav.trust", { defaultValue: "Trust" })}
             </a>
             <a
-              href="#workflow"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
-            >
-              {t("home.nav.workflow", { defaultValue: "Workflow" })}
-            </a>
-            <a
               href="#roadmap"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-200"
             >
-              {t("home.nav.roadmap", { defaultValue: "Roadmap" })}
+              {t("home.nav.whatsNew", { defaultValue: "What's new" })}
             </a>
             <a
               href="#install"
-              className="rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
             >
               {t("home.nav.install", { defaultValue: "Install" })}
             </a>
@@ -464,7 +543,7 @@ const HomePage = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-full border border-slate-500 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-500 dark:bg-slate-900/80 dark:hover:bg-slate-800 lg:hidden"
+                  className="h-9 w-9 rounded-full border border-slate-500 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-500 dark:bg-slate-900/80 dark:hover:bg-slate-800 xl:hidden"
                   aria-label={t("home.nav.menu", { defaultValue: "Menu" })}
                 >
                   <Menu className="h-5 w-5 text-slate-600 dark:text-slate-300" />
@@ -482,6 +561,10 @@ const HomePage = () => {
                 </div>
                 <nav className="flex flex-col gap-0.5 border-t border-slate-200/60 px-3 pt-3 dark:border-border/60">
                   {[
+                    {
+                      href: "#buy",
+                      label: t("home.nav.buy", { defaultValue: "Buy" }),
+                    },
                     {
                       href: "#search",
                       label: t("home.nav.search", {
@@ -506,7 +589,9 @@ const HomePage = () => {
                     },
                     {
                       href: "#roadmap",
-                      label: t("home.nav.roadmap", { defaultValue: "Roadmap" }),
+                      label: t("home.nav.whatsNew", {
+                        defaultValue: "What's new",
+                      }),
                     },
                     {
                       href: "#install",
@@ -526,7 +611,7 @@ const HomePage = () => {
                 <div className="mt-auto border-t border-slate-200/60 px-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4 dark:border-border/60">
                   <Button
                     asChild
-                    className="h-11 w-full rounded-lg bg-[hsl(var(--brand-accent))] text-[0.95rem] font-semibold text-white hover:bg-[hsl(var(--brand-accent-strong))]"
+                    className="h-11 w-full rounded-lg text-[0.95rem] font-semibold"
                     onClick={() => setMobileNavOpen(false)}
                   >
                     <Link to="/ledgers?demo=1">
@@ -561,7 +646,7 @@ const HomePage = () => {
 
             <h1 className="max-w-3xl text-4xl font-black leading-[1.02] tracking-tight text-[hsl(var(--brand-accent-text))] sm:text-5xl dark:text-[hsl(var(--brand-accent-soft))] lg:text-6xl">
               {t("home.hero.headline", {
-                defaultValue: "Private Vault, Open Code",
+                defaultValue: "Secure, private money tracker",
               })}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-200 sm:text-xl">
@@ -614,29 +699,21 @@ const HomePage = () => {
                 controls
                 preload={prefersReducedMotion ? "none" : "metadata"}
               />
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent" />
-              <div className="absolute inset-x-0 bottom-14 z-10 flex items-center justify-between gap-2 px-3 sm:px-4">
-                <span className="pointer-events-none min-w-0 text-2xl font-black leading-none tracking-tight text-white drop-shadow sm:text-3xl">
-                  {t("home.hero.videoTitle", {
-                    defaultValue: "Private Vault, Open Code",
-                  })}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="pointer-events-auto h-8 shrink-0 border-white/50 bg-slate-950/75 px-2.5 text-xs font-semibold text-white shadow-sm hover:bg-white hover:text-slate-950 sm:px-3 sm:text-sm"
-                  onClick={() => void openDemoFullscreen()}
-                  aria-label={t("home.hero.videoFullscreen", {
-                    defaultValue: "Go full screen",
-                  })}
-                >
-                  <Maximize className="h-3.5 w-3.5" />
-                  {t("home.hero.videoFullscreen", {
-                    defaultValue: "Full screen",
-                  })}
-                </Button>
-              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="absolute right-2 top-2 z-10 h-8 border-white/60 bg-slate-950/80 px-2.5 text-xs font-semibold text-white shadow-sm hover:bg-white hover:text-slate-950 sm:right-3 sm:top-3 sm:px-3 sm:text-sm"
+                onClick={() => void openDemoFullscreen()}
+                aria-label={t("home.hero.videoFullscreen", {
+                  defaultValue: "Go full screen",
+                })}
+              >
+                <Maximize className="h-3.5 w-3.5" />
+                {t("home.hero.videoFullscreen", {
+                  defaultValue: "Full screen",
+                })}
+              </Button>
             </div>
           </div>
         </div>
@@ -662,32 +739,33 @@ const HomePage = () => {
             <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
               {t("home.search.intro", {
                 defaultValue:
-                  "It understands dates, amounts, and typos. Pick suggestions one by one; the row above always shows applied filters or ‘No filters applied’.",
+                  "It understands dates, amounts and typos. In the app, the filters it finds show above your results, and you pick suggestions one at a time.",
               })}
             </p>
           </div>
           <div>
             <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
               {t("home.search.languageLabel", {
-                defaultValue: "Search in English",
+                defaultValue:
+                  "Examples to type in the app's search box (English)",
               })}
             </p>
-            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white px-4 dark:divide-slate-700 dark:border-slate-600 dark:bg-slate-950">
+            <ul className="space-y-3 border-l-4 border-[hsl(var(--brand-accent-text))] pl-4 dark:border-[hsl(var(--brand-accent-soft))]">
               {[
                 t("home.search.example1", {
                   defaultValue: "expenses over 20 last month in groceries",
                 }),
                 t("home.search.example2", {
-                  defaultValue: "starbuks since 2020",
+                  defaultValue: "corner roast cofee since 2020",
                 }),
                 t("home.search.example3", {
                   defaultValue: "largest expense 2 weeks from today",
                 }),
               ].map((query) => (
-                <li key={query} className="py-3">
-                  <code className="break-words text-sm font-medium text-slate-800 dark:text-slate-100 sm:text-base">
+                <li key={query}>
+                  <q className="break-words text-base font-medium text-slate-800 dark:text-slate-100 sm:text-lg">
                     {query}
-                  </code>
+                  </q>
                 </li>
               ))}
             </ul>
@@ -845,8 +923,8 @@ const HomePage = () => {
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild className="rounded-md">
                 <Link to="/ledgers">
-                  {t("home.actions.goLedgers", {
-                    defaultValue: "Go to /ledgers",
+                  {t("home.actions.openApp", {
+                    defaultValue: "Open app",
                   })}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -886,7 +964,7 @@ const HomePage = () => {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <h2 className="text-3xl font-bold tracking-normal text-[hsl(var(--brand-accent-text))] sm:text-4xl dark:text-[hsl(var(--brand-accent-soft))]">
-                {t("home.nav.roadmap", { defaultValue: "Roadmap" })}
+                {t("home.nav.whatsNew", { defaultValue: "What's new" })}
               </h2>
               <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
                 {t("home.roadmap.recentDescription", {
@@ -896,25 +974,7 @@ const HomePage = () => {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,15rem)_1fr]">
-            <div className="rounded-xl border border-slate-200 bg-white/85 p-5 shadow-sm dark:border-border dark:bg-slate-950/65">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
-                {t("home.roadmap.snapshot", { defaultValue: "Snapshot" })}
-              </p>
-              <p className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-slate-50">
-                {t("home.roadmap.shippedCount", {
-                  count: roadmapMilestones.length,
-                  defaultValue: "{{count}} shipped milestones",
-                })}
-              </p>
-              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {t("home.roadmap.shippedSummary", {
-                  defaultValue:
-                    "Recent additions include local natural-language search, MCP agent connections, and the desktop Local API.",
-                })}
-              </p>
-            </div>
-
+          <div className="mt-8">
             <div className="relative">
               <div className="absolute left-[1.1rem] top-0 bottom-0 hidden w-px bg-slate-200 dark:bg-table-rule sm:block" />
               <div className="space-y-4">
@@ -999,26 +1059,15 @@ const HomePage = () => {
                 })}
               </p>
             </div>
-            <Button
-              asChild
-              className="h-11 rounded-md bg-white text-slate-950 hover:bg-slate-100"
-            >
-              <Link to="/ledgers">
-                {t("home.actions.openLedgers", {
-                  defaultValue: "Open /ledgers",
-                })}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
           </div>
 
           <Tabs defaultValue="web" className="mt-6">
             <TabsList className="inline-flex h-11 w-full justify-start gap-0 overflow-x-auto rounded-lg border border-slate-700 bg-slate-800/80 p-1">
-              {commands.map((item) => (
+              {[...commands, sourceTab].map((item) => (
                 <TabsTrigger
                   key={item.id}
                   value={item.id}
-                  className="shrink-0 rounded-md px-4 py-2 text-sm font-semibold text-slate-400 transition-colors data-[state=active]:bg-[hsl(var(--brand-accent))] data-[state=active]:text-white data-[state=active]:shadow-sm"
+                  className="shrink-0 rounded-md px-4 py-2 text-sm font-semibold text-slate-300 transition-colors data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm"
                 >
                   {item.label}
                 </TabsTrigger>
@@ -1026,53 +1075,88 @@ const HomePage = () => {
             </TabsList>
             {commands.map((item) => (
               <TabsContent key={item.id} value={item.id}>
-                <article className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
-                  <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
-                    <div>
-                      <h3 className="text-[0.95rem] font-semibold text-slate-50">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-slate-400">{item.detail}</p>
-                      {item.prereq && (
-                        <p className="mt-1 text-xs font-medium text-[hsl(var(--brand-accent))]">
-                          {item.prereq}
-                        </p>
-                      )}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9 shrink-0 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
-                      onClick={() => void copyCommand(item.id, item.command)}
-                      aria-label={`Copy ${item.title} command`}
-                    >
-                      {copiedCommand === item.id ? (
-                        <Check className="h-4 w-4 text-[hsl(var(--brand-accent-soft))]" />
+                <article className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+                  <h3 className="text-[0.95rem] font-semibold text-slate-50">
+                    {item.installTitle}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-300">
+                    {item.installDetail}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    {item.actions.map((action) =>
+                      action.to ? (
+                        <Button
+                          key={action.label}
+                          asChild
+                          className="h-11 rounded-md bg-white text-slate-950 hover:bg-slate-100"
+                        >
+                          <Link to={action.to}>
+                            {action.label}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
                       ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </Button>
+                        <Button
+                          key={action.label}
+                          asChild
+                          variant="outline"
+                          className="h-11 rounded-md border-slate-500 bg-transparent text-slate-50 hover:bg-slate-800 hover:text-white"
+                        >
+                          <a
+                            href={action.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {action.label}
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </Button>
+                      ),
+                    )}
                   </div>
-                  <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft)/0.85)]">
-                    <code>{item.command}</code>
-                  </pre>
                 </article>
-                {item.id === "desktop" && (
-                  <Button asChild className="mt-4 rounded-md">
-                    <a
-                      href={DESKTOP_CHECKOUT_URL}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t("home.actions.buyDesktop", {
-                        defaultValue: "Buy the desktop app (€9.99)",
-                      })}
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  </Button>
-                )}
               </TabsContent>
             ))}
+            <TabsContent value={sourceTab.id}>
+              <p className="mb-3 text-sm text-slate-300">{sourceTab.detail}</p>
+              <div className="space-y-4">
+                {commands.map((item) => (
+                  <article
+                    key={item.id}
+                    className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900"
+                  >
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
+                      <div>
+                        <h3 className="text-[0.95rem] font-semibold text-slate-50">
+                          {item.title}
+                        </h3>
+                        {item.prereq && (
+                          <p className="mt-1 text-xs font-medium text-slate-300">
+                            {item.prereq}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 shrink-0 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
+                        onClick={() => void copyCommand(item.id, item.command)}
+                        aria-label={`Copy ${item.title} command`}
+                      >
+                        {copiedCommand === item.id ? (
+                          <Check className="h-4 w-4 text-[hsl(var(--brand-accent-soft))]" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                    <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft))]">
+                      <code>{item.command}</code>
+                    </pre>
+                  </article>
+                ))}
+              </div>
+            </TabsContent>
           </Tabs>
         </div>
       </section>
