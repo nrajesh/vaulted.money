@@ -353,7 +353,7 @@ export function SmartScheduleDialog({
                 </div>
                 <div className="col-span-2">
                   {t("scheduled.smart.frequency", {
-                    defaultValue: "Frequency",
+                    defaultValue: "Repeats",
                   })}
                 </div>
                 <div className="col-span-4">

@@ -88,7 +88,7 @@ export function BatchScheduleDialog({
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label className="text-right">
-              {t("scheduled.batch.frequency", { defaultValue: "Frequency" })}
+              {t("scheduled.batch.frequency", { defaultValue: "Repeats" })}
             </Label>
             <div className="col-span-3 flex gap-2">
               <Input

@@ -34,6 +34,7 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
 import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
@@ -87,7 +88,7 @@ interface NewLedgerDetails {
 }
 
 const LedgerEntryPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     ledgers,
@@ -483,7 +484,9 @@ const LedgerEntryPage = () => {
   };
 
   const formatLastAccessed = (lastAccessed?: string) =>
-    lastAccessed ? new Date(lastAccessed).toLocaleDateString() : "Never";
+    lastAccessed
+      ? formatDisplayDate(lastAccessed, i18n.language)
+      : t("ledgerEntry.lastAccessedNever", { defaultValue: "Never" });
 
   const toggleSelectionMode = () => {
     if (isSelectionMode) {

@@ -48,6 +48,8 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
+A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
+
 ## Searching And Filtering
 
 The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:

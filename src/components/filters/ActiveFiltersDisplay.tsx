@@ -1,6 +1,6 @@
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { cn, slugify } from "@/lib/utils";
-import { format } from "date-fns";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import type { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 
@@ -88,9 +88,8 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
   // Date Range
   if (dateRange?.from) {
     const toDate = dateRange.to || dateRange.from;
-    const sameYear = dateRange.from.getFullYear() === toDate.getFullYear();
-    const fromStr = format(dateRange.from, sameYear ? "MMM d" : "MMM d, yyyy");
-    const toStr = format(toDate, "MMM d, yyyy"); // Fallback to from if to is undefined
+    const fromStr = formatDisplayDate(dateRange.from, i18n.language);
+    const toStr = formatDisplayDate(toDate, i18n.language); // Fallback to from if to is undefined
     const label = isOpenRangeStart(dateRange.from)
       ? t("filters.active.dateUntil", {
           date: toStr,
