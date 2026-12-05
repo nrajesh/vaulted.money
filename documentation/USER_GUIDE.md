@@ -53,7 +53,7 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
 
 - `groceries over 50 last month`
-- `starbuks expenses since 2020` (typos are fine)
+- `corner roast cofee expenses since 2020` (typos are fine)
 - `between 2025 jul and sep`, `2 weeks from today`, `in 3 months`
 - `€100`, `between 10 and 20`, `top 5 expenses`, `the largest expense coming up in next 2 weeks in checking account`
 

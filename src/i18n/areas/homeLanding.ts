@@ -53,7 +53,7 @@ export const homeLanding: AreaTranslations = {
           "Dates. Amounts. Typos. Pick filters one by one. See them above.",
         languageLabel: "Search in English",
         example1: "expenses over 20 last month in groceries",
-        example2: "starbuks since 2020",
+        example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
       },
       usage: {
@@ -155,7 +155,7 @@ export const homeLanding: AreaTranslations = {
           "Fechas. Importes. Errores. Elige filtros uno por uno. Míralos arriba.",
         languageLabel: "Busca en inglés",
         example1: "expenses over 20 last month in groceries",
-        example2: "starbuks since 2020",
+        example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
       },
       usage: {
@@ -257,7 +257,7 @@ export const homeLanding: AreaTranslations = {
         intro: "日期、金额、拼写错误。逐个选择筛选条件。上方可查看结果。",
         languageLabel: "请用英文搜索",
         example1: "expenses over 20 last month in groceries",
-        example2: "starbuks since 2020",
+        example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
       },
       usage: {
@@ -356,7 +356,7 @@ export const homeLanding: AreaTranslations = {
           "Datums. Bedragen. Typefouten. Kies filters één voor één. Bekijk ze erboven.",
         languageLabel: "Zoek in het Engels",
         example1: "expenses over 20 last month in groceries",
-        example2: "starbuks since 2020",
+        example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
       },
       usage: {
@@ -459,7 +459,7 @@ export const homeLanding: AreaTranslations = {
           "தேதிகள். தொகைகள். எழுத்துப் பிழைகள். வடிகட்டிகளை ஒவ்வொன்றாகத் தேர்ந்தெடுக்கவும். மேலே பார்க்கலாம்.",
         languageLabel: "ஆங்கிலத்தில் தேடுங்கள்",
         example1: "expenses over 20 last month in groceries",
-        example2: "starbuks since 2020",
+        example2: "corner roast cofee since 2020",
         example3: "largest expense 2 weeks from today",
       },
       usage: {

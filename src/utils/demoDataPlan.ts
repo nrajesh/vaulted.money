@@ -1407,7 +1407,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       uk,
       UK,
-      "Premier Inn",
+      "Elm Lane Hotel",
       "Travel",
       "Hotels",
       -sim.between(190, 260),
@@ -1416,7 +1416,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(uk, 1),
       UK,
-      "Pret A Manger",
+      "Crumb & Kettle",
       "Dining Out",
       "Coffee",
       -sim.between(5, 12),
@@ -1425,7 +1425,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(uk, 1),
       UK,
-      "Transport for London",
+      "Cityline Transit",
       "Transport",
       "Public Transport",
       -sim.between(12, 28),

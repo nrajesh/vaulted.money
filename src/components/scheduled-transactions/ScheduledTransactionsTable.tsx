@@ -48,6 +48,7 @@ import {
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
+import { repeatLabel } from "@/utils/repeatLabel";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
@@ -413,10 +414,11 @@ export function ScheduledTransactionsTable({
                                 })}
                               </span>
                               <span className="text-slate-700 dark:text-slate-300">
-                                {transaction.frequency ||
-                                  t("scheduled.table.na", {
-                                    defaultValue: "N/A",
-                                  })}
+                                {transaction.frequency
+                                  ? repeatLabel(transaction.frequency, t)
+                                  : t("scheduled.table.na", {
+                                      defaultValue: "N/A",
+                                    })}
                               </span>
                             </div>
                             <div className="flex flex-col basis-full mt-1">
@@ -561,8 +563,9 @@ export function ScheduledTransactionsTable({
                           {renderNextDate(transaction)}
                         </TableCell>
                         <TableCell className="text-slate-500 dark:text-slate-400 text-sm">
-                          {transaction.frequency ||
-                            t("scheduled.table.na", { defaultValue: "N/A" })}
+                          {transaction.frequency
+                            ? repeatLabel(transaction.frequency, t)
+                            : t("scheduled.table.na", { defaultValue: "N/A" })}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center">
