@@ -117,6 +117,20 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
             defaultValue:
               "Area chart of monthly spending and income, with the budget target.",
           })}
+          table={{
+            headers: [
+              t("a11y.charts.col.month", { defaultValue: "Month" }),
+              t("a11y.charts.col.income", { defaultValue: "Income" }),
+              t("a11y.charts.col.expenses", { defaultValue: "Expenses" }),
+              t("a11y.charts.col.budget", { defaultValue: "Budget target" }),
+            ],
+            rows: monthlyData.map((row) => [
+              row.month,
+              formatCurrency(row.income),
+              formatCurrency(row.expenses),
+              row.budgetTarget === null ? "" : formatCurrency(row.budgetTarget),
+            ]),
+          }}
         >
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart accessibilityLayer={false} data={monthlyData}>

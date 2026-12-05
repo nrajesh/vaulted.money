@@ -158,6 +158,20 @@ const TrendForecastingChart: React.FC<TrendForecastingChartProps> = ({
               defaultValue:
                 "Area chart of net income by month, with a 6-month forecast.",
             })}
+            table={{
+              headers: [
+                t("a11y.charts.col.month", { defaultValue: "Month" }),
+                t("a11y.charts.col.actual", { defaultValue: "Actual" }),
+                t("a11y.charts.col.forecast", { defaultValue: "Forecast" }),
+              ],
+              rows: chartData.map((row) => [
+                row.month,
+                row.actual === null ? "" : formatCurrency(row.actual),
+                row.finalForecast === null
+                  ? formatCurrency(row.baselineForecast)
+                  : formatCurrency(row.finalForecast),
+              ]),
+            }}
           >
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart accessibilityLayer={false} data={chartData}>

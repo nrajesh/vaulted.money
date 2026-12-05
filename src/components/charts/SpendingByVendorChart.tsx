@@ -161,6 +161,16 @@ export function SpendingByVendorChart({
             defaultValue: "Spending by Payee",
           })}
           className="w-full h-[380px]"
+          table={{
+            headers: [
+              t("a11y.charts.col.name", { defaultValue: "Name" }),
+              t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: vendorSpendingData.map((row) => [
+              row.name,
+              formatCurrency(row.amount),
+            ]),
+          }}
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart accessibilityLayer={false}>

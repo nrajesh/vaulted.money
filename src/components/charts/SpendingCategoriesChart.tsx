@@ -233,6 +233,16 @@ export function SpendingCategoriesChart({
             defaultValue: "Spending by Category",
           })}
           className="w-full h-[250px]"
+          table={{
+            headers: [
+              t("a11y.charts.col.name", { defaultValue: "Name" }),
+              t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: currentData.map((row) => [
+              row.name,
+              formatCurrency(row.amount),
+            ]),
+          }}
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart accessibilityLayer={false}>

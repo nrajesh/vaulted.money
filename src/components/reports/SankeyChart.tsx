@@ -262,6 +262,18 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
               defaultValue:
                 "Flow chart of money from income sources through accounts to expense categories.",
             })}
+            table={{
+              headers: [
+                t("a11y.charts.col.from", { defaultValue: "From" }),
+                t("a11y.charts.col.to", { defaultValue: "To" }),
+                t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+              ],
+              rows: sankeyData.links.map((link) => [
+                sankeyData.nodes[link.source]?.name ?? "",
+                sankeyData.nodes[link.target]?.name ?? "",
+                formatCurrency(link.value),
+              ]),
+            }}
           >
             <ResponsiveContainer width="100%" height={chartHeight}>
               <Sankey

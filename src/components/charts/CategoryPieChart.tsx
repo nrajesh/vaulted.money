@@ -207,6 +207,16 @@ const CategoryPieChart = () => {
           })}
           className="w-full"
           style={{ height: "500px" }}
+          table={{
+            headers: [
+              t("a11y.charts.col.name", { defaultValue: "Name" }),
+              t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: chartData.map((row) => [
+              "name" in row ? row.name : row.vendor_name,
+              formatCurrency(row.total_amount),
+            ]),
+          }}
         >
           <ResponsiveContainer width="100%" height="100%">
             <PieChart accessibilityLayer={false}>

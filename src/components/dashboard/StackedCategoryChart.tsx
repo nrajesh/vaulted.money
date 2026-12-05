@@ -153,7 +153,17 @@ export const StackedCategoryChart = ({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartFigure label={chartLabel} className="h-[350px] w-full">
+        <ChartFigure
+          label={chartLabel}
+          className="h-[350px] w-full"
+          table={{
+            headers: [
+              translate("a11y.charts.col.name", { defaultValue: "Name" }),
+              translate("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: data.map((row) => [row.category, formatCurrency(row.total)]),
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               accessibilityLayer={false}
