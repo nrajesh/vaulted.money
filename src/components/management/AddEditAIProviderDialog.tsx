@@ -469,7 +469,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       {/* Header and footer stay put; only the fields scroll on short screens. */}
       <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] flex-col gap-0 p-0 sm:max-w-[540px]">
-        <DialogHeader className="border-b px-5 py-4 text-left">
+        <DialogHeader className="border-b py-4 pl-5 pr-14 text-left">
           <DialogTitle>
             {provider
               ? t("aiProviders.dialog.titleEdit", {

@@ -83,7 +83,7 @@ const BrandLockup = ({
       {showName && (
         <span
           className={cn(
-            "app-gradient-title min-w-0 whitespace-nowrap font-black leading-none tracking-normal",
+            "app-brand-wordmark min-w-0 whitespace-nowrap font-black leading-none tracking-normal",
             styles.title,
             nameClassName,
           )}

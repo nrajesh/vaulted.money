@@ -48,7 +48,7 @@ export const RunwayCard = () => {
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-4">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h3 className="app-muted-label text-sm font-semibold">
               {t("dashboard.runway.title", {
                 defaultValue: "Financial Runway",
               })}

@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useLedger } from "@/contexts/LedgerContext";
 import { isLedgerFreePath } from "@/constants/ledgerFreeRoutes";
+import SiteFooter from "@/components/SiteFooter";
+import { isAppBuild } from "@/utils/appBuild";
 import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
 
 /**
@@ -78,6 +80,13 @@ const LedgerFreeShell = () => {
         <main className="flex-1">
           <Outlet />
         </main>
+        {/* The website keeps its footer at desktop width; phones and the apps
+            find its links in Settings, under About. */}
+        {!isAppBuild() && (
+          <div className="hidden md:block">
+            <SiteFooter />
+          </div>
+        )}
       </div>
     </TooltipProvider>
   );

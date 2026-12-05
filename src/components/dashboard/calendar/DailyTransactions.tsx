@@ -91,13 +91,13 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                         "italic text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-900/50 border-dashed",
                     )}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex flex-col">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-col">
                         <div className="flex items-center gap-2">
                           {isProjected && (
-                            <CalendarClock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                            <CalendarClock className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                           )}
-                          <span className="font-semibold">
+                          <span className="min-w-0 break-words font-semibold">
                             {isTransfer
                               ? isExpense
                                 ? `${t.account} \u2192 ${t.vendor}`
@@ -105,7 +105,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                               : t.vendor}
                           </span>
                         </div>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="break-words text-xs text-muted-foreground">
                           {!isTransfer && (
                             <>
                               <span className="font-medium text-foreground/70">
@@ -120,7 +120,8 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                       </div>
                       <div
                         className={cn(
-                          "font-bold",
+                          // An amount never wraps, so the minus sign stays with it.
+                          "shrink-0 whitespace-nowrap font-bold tabular-nums",
                           isExpense
                             ? "text-red-600 dark:text-red-400"
                             : "text-green-700 dark:text-green-400",
@@ -138,7 +139,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                     {impact && !isTransfer && (
                       <div
                         className={cn(
-                          "mt-2 text-xs p-2 rounded flex items-center justify-between",
+                          "mt-2 text-xs p-2 rounded flex items-center justify-between gap-3",
                           impact.isExpense
                             ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
                             : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
@@ -149,7 +150,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                         <span>
                           Impact on <strong>{impact.name}</strong> Budget
                         </span>
-                        <span className="font-bold">
+                        <span className="shrink-0 whitespace-nowrap font-bold">
                           {impact.percent.toFixed(1)}% usage
                         </span>
                       </div>

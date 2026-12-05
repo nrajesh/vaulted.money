@@ -5,6 +5,11 @@ import type { AreaTranslations } from "./types";
  */
 export const shell: AreaTranslations = {
   en: {
+    pages: {
+      currencies: {
+        searchTrigger: "Search currencies...",
+      },
+    },
     home: {
       actions: {
         home: "Home",
@@ -32,6 +37,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "Notes",
           mobileRepeat: "Repeat",
           mobileRecurrenceEnds: "Ends",
+        },
+        placeholders: {
+          mobileChoose: "Choose",
+          mobileOptional: "Optional",
         },
       },
     },
@@ -68,6 +77,11 @@ export const shell: AreaTranslations = {
     },
   },
   es: {
+    pages: {
+      currencies: {
+        searchTrigger: "Buscar monedas...",
+      },
+    },
     home: {
       actions: {
         home: "Inicio",
@@ -95,6 +109,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "Notas",
           mobileRepeat: "Repetir",
           mobileRecurrenceEnds: "Termina",
+        },
+        placeholders: {
+          mobileChoose: "Elegir",
+          mobileOptional: "Opcional",
         },
       },
     },
@@ -131,6 +149,11 @@ export const shell: AreaTranslations = {
     },
   },
   zh: {
+    pages: {
+      currencies: {
+        searchTrigger: "搜索货币...",
+      },
+    },
     home: {
       actions: {
         home: "首页",
@@ -158,6 +181,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "备注",
           mobileRepeat: "重复",
           mobileRecurrenceEnds: "结束",
+        },
+        placeholders: {
+          mobileChoose: "选择",
+          mobileOptional: "可选",
         },
       },
     },
@@ -193,6 +220,11 @@ export const shell: AreaTranslations = {
     },
   },
   nl: {
+    pages: {
+      currencies: {
+        searchTrigger: "Zoek valuta...",
+      },
+    },
     home: {
       actions: {
         home: "Home",
@@ -220,6 +252,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "Notities",
           mobileRepeat: "Herhalen",
           mobileRecurrenceEnds: "Eindigt",
+        },
+        placeholders: {
+          mobileChoose: "Kies",
+          mobileOptional: "Optioneel",
         },
       },
     },
@@ -256,6 +292,11 @@ export const shell: AreaTranslations = {
     },
   },
   ta: {
+    pages: {
+      currencies: {
+        searchTrigger: "நாணயங்களைத் தேடு...",
+      },
+    },
     home: {
       actions: {
         home: "முகப்பு",
@@ -283,6 +324,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "குறிப்புகள்",
           mobileRepeat: "மீண்டும்",
           mobileRecurrenceEnds: "முடிவு",
+        },
+        placeholders: {
+          mobileChoose: "தேர்வு செய்",
+          mobileOptional: "விருப்பம்",
         },
       },
     },

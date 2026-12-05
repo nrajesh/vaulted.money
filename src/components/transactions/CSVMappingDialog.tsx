@@ -257,7 +257,7 @@ const CSVMappingDialog = ({
   return (
     <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent className="grid w-[calc(100%-1rem)] max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0">
-        <DialogHeader className="border-b px-4 pb-3 pt-4 sm:px-6">
+        <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {step === "config"
               ? t("csvImport.title.config", { defaultValue: "Import Settings" })

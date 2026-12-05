@@ -8,6 +8,13 @@ import type { AreaTranslations } from "./types";
 export const navigation: AreaTranslations = {
   en: {
     nav: {
+      switchLedger: "Switch ledger",
+      openMenu: "Open menu",
+      sidebar: {
+        toggle: "Show or hide the menu",
+        pin: "Keep menu open",
+        unpin: "Collapse menu",
+      },
       themeMenu: {
         title: "Theme",
         light: "Light",
@@ -54,6 +61,13 @@ export const navigation: AreaTranslations = {
   },
   es: {
     nav: {
+      switchLedger: "Cambiar de libro",
+      openMenu: "Abrir menú",
+      sidebar: {
+        toggle: "Mostrar u ocultar el menú",
+        pin: "Mantener el menú abierto",
+        unpin: "Contraer el menú",
+      },
       themeMenu: {
         title: "Tema",
         light: "Claro",
@@ -100,6 +114,13 @@ export const navigation: AreaTranslations = {
   },
   zh: {
     nav: {
+      switchLedger: "切换账本",
+      openMenu: "打开菜单",
+      sidebar: {
+        toggle: "显示或隐藏菜单",
+        pin: "保持菜单展开",
+        unpin: "收起菜单",
+      },
       themeMenu: {
         title: "主题",
         light: "浅色",
@@ -146,6 +167,13 @@ export const navigation: AreaTranslations = {
   },
   nl: {
     nav: {
+      switchLedger: "Van grootboek wisselen",
+      openMenu: "Menu openen",
+      sidebar: {
+        toggle: "Menu tonen of verbergen",
+        pin: "Menu open houden",
+        unpin: "Menu inklappen",
+      },
       themeMenu: {
         title: "Thema",
         light: "Licht",
@@ -192,6 +220,13 @@ export const navigation: AreaTranslations = {
   },
   ta: {
     nav: {
+      switchLedger: "லெட்ஜரை மாற்று",
+      openMenu: "மெனுவைத் திற",
+      sidebar: {
+        toggle: "மெனுவைக் காட்டு அல்லது மறை",
+        pin: "மெனுவைத் திறந்தே வை",
+        unpin: "மெனுவைச் சுருக்கு",
+      },
       themeMenu: {
         title: "தீம்",
         light: "ஒளி",

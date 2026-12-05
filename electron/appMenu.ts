@@ -17,6 +17,8 @@ export interface AppMenuOptions {
   isMac: boolean;
   isDev: boolean;
   openWebsite: () => void;
+  /** Quick hide: covers the app at once (see quickHide.ts). */
+  quickHide: () => void;
 }
 
 export function buildAppMenuTemplate({
@@ -24,6 +26,7 @@ export function buildAppMenuTemplate({
   isMac,
   isDev,
   openWebsite,
+  quickHide,
 }: AppMenuOptions): MenuItemConstructorOptions[] {
   const developerItems: MenuItemConstructorOptions[] = isDev
     ? [
@@ -66,6 +69,12 @@ export function buildAppMenuTemplate({
         { role: "zoomOut" },
         { type: "separator" },
         { role: "togglefullscreen" },
+        { type: "separator" },
+        {
+          label: "Quick Hide",
+          accelerator: "CmdOrCtrl+Shift+L",
+          click: quickHide,
+        },
       ],
     },
     { role: "windowMenu" },

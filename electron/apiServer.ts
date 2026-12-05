@@ -95,7 +95,14 @@ export class ApiServer {
   private port = 0;
   private token = "";
 
-  constructor(private readonly relay: Relay) {}
+  /**
+   * `isLocked` is asked for every request. While it is true (quick hide is
+   * on), authorised requests are answered `423 locked` and never reach the app.
+   */
+  constructor(
+    private readonly relay: Relay,
+    private readonly isLocked: () => boolean = () => false,
+  ) {}
 
   get running(): boolean {
     return this.server !== null;
@@ -185,19 +192,31 @@ export class ApiServer {
       throw new HttpError(404, "not_found", "Unknown path");
     }
 
+    // Read the whole body first, even if it will be refused: answering before
+    // it is read leaves its bytes on a kept-alive connection, where the next
+    // request would be misread.
+    const raw = method !== "GET" ? await readBody(req) : Buffer.alloc(0);
+
+    // Quick hide: the screen is covered, so the API is too. Checked after the
+    // token (a stranger learns nothing) and before the body is parsed.
+    if (this.isLocked()) {
+      throw new HttpError(
+        423,
+        "locked",
+        "Vaulted Money is hidden. Unlock it in the app, then try again.",
+      );
+    }
+
     let body: unknown;
-    if (method !== "GET") {
-      const raw = await readBody(req);
-      if (raw.length > 0) {
-        try {
-          body = JSON.parse(raw.toString("utf-8"));
-        } catch {
-          throw new HttpError(
-            400,
-            "invalid_json",
-            "Request body is not valid JSON",
-          );
-        }
+    if (raw.length > 0) {
+      try {
+        body = JSON.parse(raw.toString("utf-8"));
+      } catch {
+        throw new HttpError(
+          400,
+          "invalid_json",
+          "Request body is not valid JSON",
+        );
       }
     }
 

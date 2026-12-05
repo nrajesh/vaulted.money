@@ -67,6 +67,7 @@ import { AiConsentDialog } from "./components/dialogs/AiConsentDialog";
 import { DisplayPreferencesApplier } from "./hooks/useDisplayPreferences";
 import { isElectron } from "@/utils/electron";
 import { LockGate } from "@/components/security/LockGate";
+import { QuickHideGate } from "@/components/security/QuickHideGate";
 
 // ... existing imports
 
@@ -81,135 +82,143 @@ function App() {
       <DataProviderProvider>
         <ThemeProvider>
           <LockGate>
-            <CurrencyProvider>
-              <FilterProvider>
-                <LedgerProvider>
-                  <UserProvider>
-                    <TransactionsProvider>
-                      <BackupManager />
-                      <ApiBridge />
-                      <Router>
-                        <HelpDrawerProvider>
-                          <DocumentTitle />
-                          <DisplayPreferencesApplier />
-                          <HelpDrawer />
-                          <AiConsentDialog />
-                          <Suspense fallback={<LoadingSpinner />}>
-                            <Routes>
-                              <Route
-                                path="/ledgers"
-                                element={<LedgerEntryPage />}
-                              />
-                              <Route
-                                path="/"
-                                element={
-                                  usesAppShellRouting || !HomePage ? (
-                                    <Navigate to="/ledgers" replace />
-                                  ) : (
-                                    <HomePage />
-                                  )
-                                }
-                              />
-                              <Route
-                                path="/privacy"
-                                element={<PrivacyPolicyPage />}
-                              />
-                              <Route path="/" element={<AppShell />}>
-                                <Route path="dashboard" element={<Index />} />
+            <QuickHideGate>
+              <CurrencyProvider>
+                <FilterProvider>
+                  <LedgerProvider>
+                    <UserProvider>
+                      <TransactionsProvider>
+                        <BackupManager />
+                        <ApiBridge />
+                        <Router>
+                          <HelpDrawerProvider>
+                            <DocumentTitle />
+                            <DisplayPreferencesApplier />
+                            <HelpDrawer />
+                            <AiConsentDialog />
+                            <Suspense fallback={<LoadingSpinner />}>
+                              <Routes>
                                 <Route
-                                  path="calendar"
-                                  element={<CalendarView />}
+                                  path="/ledgers"
+                                  element={<LedgerEntryPage />}
                                 />
                                 <Route
-                                  path="/transactions"
-                                  element={<Transactions />}
+                                  path="/"
+                                  element={
+                                    usesAppShellRouting || !HomePage ? (
+                                      <Navigate to="/ledgers" replace />
+                                    ) : (
+                                      <HomePage />
+                                    )
+                                  }
                                 />
                                 <Route
-                                  path="/change-history"
-                                  element={<ChangeHistoryPage />}
+                                  path="/privacy"
+                                  element={<PrivacyPolicyPage />}
                                 />
-                                <Route path="/vendors" element={<Vendors />} />
-                                <Route
-                                  path="/accounts"
-                                  element={<Accounts />}
-                                />
-                                <Route
-                                  path="/categories"
-                                  element={<Categories />}
-                                />
-                                <Route
-                                  path="/scheduled"
-                                  element={<ScheduledTransactions />}
-                                />
-                                <Route path="/budgets" element={<Budgets />} />
-                                <Route
-                                  path="/analytics"
-                                  element={<Analytics />}
-                                />
-                                <Route
-                                  path="/reports/essential"
-                                  element={<EssentialReports />}
-                                />
-                                <Route
-                                  path="/reports/advanced"
-                                  element={<AdvancedReports />}
-                                />
-                                <Route
-                                  path="/insights"
-                                  element={<Insights />}
-                                />
-                                <Route
-                                  path="/settings"
-                                  element={<SettingsPage />}
-                                />
-                                <Route
-                                  path="/connect-agent"
-                                  element={<AiHubPage focus="agents" />}
-                                />
-                                <Route
-                                  path="/language"
-                                  element={<LanguagePage />}
-                                />
-                                <Route
-                                  path="/data-management"
-                                  element={<DataManagementPage />}
-                                />
-                                <Route
-                                  path="/backup"
-                                  element={<BackupPage />}
-                                />
-                                <Route
-                                  path="/currencies"
-                                  element={<CurrenciesPage />}
-                                />
-                                <Route
-                                  path="/ai-providers"
-                                  element={<AiHubPage />}
-                                />
-                                {!Capacitor.isNativePlatform() && (
+                                <Route path="/" element={<AppShell />}>
+                                  <Route path="dashboard" element={<Index />} />
                                   <Route
-                                    path="/donate"
-                                    element={<DonationPage />}
+                                    path="calendar"
+                                    element={<CalendarView />}
                                   />
-                                )}
-                                <Route
-                                  path="/acknowledgments"
-                                  element={<AcknowledgmentsPage />}
-                                />
+                                  <Route
+                                    path="/transactions"
+                                    element={<Transactions />}
+                                  />
+                                  <Route
+                                    path="/change-history"
+                                    element={<ChangeHistoryPage />}
+                                  />
+                                  <Route
+                                    path="/vendors"
+                                    element={<Vendors />}
+                                  />
+                                  <Route
+                                    path="/accounts"
+                                    element={<Accounts />}
+                                  />
+                                  <Route
+                                    path="/categories"
+                                    element={<Categories />}
+                                  />
+                                  <Route
+                                    path="/scheduled"
+                                    element={<ScheduledTransactions />}
+                                  />
+                                  <Route
+                                    path="/budgets"
+                                    element={<Budgets />}
+                                  />
+                                  <Route
+                                    path="/analytics"
+                                    element={<Analytics />}
+                                  />
+                                  <Route
+                                    path="/reports/essential"
+                                    element={<EssentialReports />}
+                                  />
+                                  <Route
+                                    path="/reports/advanced"
+                                    element={<AdvancedReports />}
+                                  />
+                                  <Route
+                                    path="/insights"
+                                    element={<Insights />}
+                                  />
+                                  <Route
+                                    path="/settings"
+                                    element={<SettingsPage />}
+                                  />
+                                  <Route
+                                    path="/connect-agent"
+                                    element={<AiHubPage focus="agents" />}
+                                  />
+                                  <Route
+                                    path="/language"
+                                    element={<LanguagePage />}
+                                  />
+                                  <Route
+                                    path="/data-management"
+                                    element={<DataManagementPage />}
+                                  />
+                                  <Route
+                                    path="/backup"
+                                    element={<BackupPage />}
+                                  />
+                                  <Route
+                                    path="/currencies"
+                                    element={<CurrenciesPage />}
+                                  />
+                                  <Route
+                                    path="/ai-providers"
+                                    element={<AiHubPage />}
+                                  />
+                                  {!Capacitor.isNativePlatform() && (
+                                    <Route
+                                      path="/donate"
+                                      element={<DonationPage />}
+                                    />
+                                  )}
+                                  <Route
+                                    path="/acknowledgments"
+                                    element={<AcknowledgmentsPage />}
+                                  />
 
-                                <Route path="*" element={<NotFound />} />
-                              </Route>
-                            </Routes>
-                          </Suspense>
-                          <ShadcnToaster />
-                        </HelpDrawerProvider>
-                      </Router>
-                      <ContinuitySyncManager />
-                    </TransactionsProvider>
-                  </UserProvider>
-                </LedgerProvider>
-              </FilterProvider>
-            </CurrencyProvider>
+                                  <Route path="*" element={<NotFound />} />
+                                </Route>
+                              </Routes>
+                            </Suspense>
+                            <ShadcnToaster />
+                          </HelpDrawerProvider>
+                        </Router>
+                        <ContinuitySyncManager />
+                      </TransactionsProvider>
+                    </UserProvider>
+                  </LedgerProvider>
+                </FilterProvider>
+              </CurrencyProvider>
+            </QuickHideGate>
           </LockGate>
         </ThemeProvider>
       </DataProviderProvider>
