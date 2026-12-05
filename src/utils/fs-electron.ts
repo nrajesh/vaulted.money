@@ -1,4 +1,5 @@
 import { ElectronAPI } from "./electron";
+import { getRunningQuickHide } from "@/lib/quickHide";
 
 /**
  * Wrapper for Electron fs API
@@ -8,7 +9,12 @@ import { ElectronAPI } from "./electron";
 export const getElectronDirectoryPath = async (): Promise<string | null> => {
   const electron = (window as unknown as { electron?: ElectronAPI }).electron;
   if (!electron) return null;
-  return await electron.selectDirectory();
+  // The folder dialog takes the focus; quick hide must not cover the app
+  // halfway through choosing a folder.
+  const quickHide = getRunningQuickHide();
+  return quickHide
+    ? quickHide.withoutHidingOnLeave(() => electron.selectDirectory())
+    : await electron.selectDirectory();
 };
 
 export const verifyElectronPermission = async (

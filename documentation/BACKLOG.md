@@ -100,12 +100,25 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
   6. Translations: every changed string in all five languages in `src/i18n/areas` (en, es, zh, nl, ta); run the i18n coverage guard; machine translations stay flagged for a native speaker.
      Verify: tests updated, lint, typecheck, format check, build; both themes at 4.5:1 text contrast; the dialog at 360px with Larger text and at desktop width; before and after screenshots in the PR. Never merge without the owner's go-ahead.
 
+## Quick hide follow-ups (2026-12-04)
+
+Built on desktop and the website. Nothing here changes data; the first one is needed before release.
+
+- **Check on real machines (blocking release).** The website was checked in the browser pane (hide, reload while hidden, a dialog open under the cover, the card at 360px with larger text); the desktop app was not run. A Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock), a Mac without it, Windows and Linux (click unlock), and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey in the system settings, then "Erase and start fresh" and restore a backup). Also the Touch ID Watch or login-password fallback: Electron's docs do not say whether `promptTouchID` offers it.
+- **Passkey follow-ups.** Confirm on a real Mac that the Touch ID sheet offers the login password after failed fingers (Electron's source says it asks for user presence). Offer a backup export when the website passkey is set up. A Mac whose Touch ID is unavailable right now (lid closed on a dock) gets a click, by design.
+- **Windows Hello.** Try the website passkey inside Electron on Windows first (Chromium hands passkeys to Windows Hello); otherwise a small in-repo helper calling `UserConsentVerifier`.
+- **Phone-width website.** The top-bar button is in the desktop-width bar only; at phone width use Settings → Quick hide → Hide now. Add it to the phone header menu.
+- **Global shortcut.** The shortcut works only while the app has focus. A system-wide one would hide it from another app, but can clash with other programs.
+- **Notifications and window title.** Plan says generic text while hidden. The desktop app sends no notifications today and the title and tray tooltip carry no amounts, so nothing to do until notifications exist.
+- **Local API 423 in Postman.** No request can switch quick hide on. Revisit if the API ever gets a way to lock or unlock.
+- **ESLint and `.cache`.** `pnpm lint` fails locally when a `.cache/ios-dd` build exists (it lints Capacitor's generated files). Add `.cache` to the ESLint ignores in a small PR.
+
 ## App lock follow-ups (2026-12-04)
 
 Found while building phase 1 on phones. None of it changes the data; the first two matter before release.
 
 - **Real-phone check (blocking release).** Face ID, the passcode fallback, removing the passcode, re-enrolling Face ID (iOS) and fingerprint, screen-lock fallback, removing the screen lock, adding a fingerprint (Android), and one Android 8 to 10 phone if available. The Simulator and Gradle only prove it compiles.
-- **Open dialogs while locking.** The lock screen covers the app, but a Radix dialog or sheet that was open is rendered in a portal outside the hidden, inert wrapper, so a screen reader or keyboard could still reach it. Close open dialogs when the app locks.
+- **Open dialogs while locking: done with quick hide.** The cover now renders into `<body>`, hides and makes inert everything else on the page (dialogs, sheets, toasts) and stays clickable when a dialog has switched pointer events off. Checked on the website with a delete confirmation open. Still to see on a phone.
 - **Android verification window.** With the lock on, reading a secret back to prove a write needs a recent authentication (30 seconds). A migration run outside that window keeps the old copy and tries again at the next unlock. Fine for now; revisit if it shows up as stuck secrets.
 - **iOS session context.** `SecretStore.sessionContext` is touched from the main thread and the Keychain queue. Guard it with the queue.
 - **Cover look.** Check `PrivacyCover` (background colour plus the Splash image) in light and dark mode on a device; use a plain brand screen if the Splash image does not fit.

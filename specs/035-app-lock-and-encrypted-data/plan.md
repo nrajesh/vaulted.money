@@ -1,6 +1,6 @@
 # App lock and encrypted data (iOS and Android): plan
 
-**Status:** phase 1 for phones is built on branch `feat/app-lock` (draft PR 382), compile-checked on the iOS simulator and with Gradle, not yet tried on a real phone (2026-12-04). Quick hide for desktop and the website is the next PR. Phase 2 waits for a spike.
+**Status:** phase 1 for phones is built on branch `feat/app-lock` (draft PR 382), compile-checked on the iOS simulator and with Gradle, not yet tried on a real phone (2026-12-04). Phase 1 on phones is merged (PR 382). Quick hide for desktop and the website is built on branch `feat/quick-hide` (2026-12-04): shared cover, desktop state and Local API `423`, Mac Touch ID, website passkey. Windows Hello is not built. Phase 2 waits for a spike.
 
 **Goal:** someone holding an unlocked phone cannot open Vaulted Money without Face ID, a fingerprint or the phone's passcode. The app's secrets (AI keys, backup password, sync passphrase) live in the phone's secure storage (iOS Keychain, Android Keystore) instead of app storage. A later, separate phase may encrypt the books themselves.
 
@@ -164,6 +164,17 @@ These are requirements on both phases, not extra phases.
 **Be honest about what it is:** a privacy screen for someone looking at or sitting at an unlocked computer. It does not encrypt the books. Other programs running as the same user can still read the app's files (SECURITY_REVIEW.md threat model). Phase 2 is what changes that, and on desktop it would reuse the same unlock.
 
 **Effort:** shared switch, cover and Local API lock plus macOS Touch ID: 3 to 4 days (switch, cover, shortcut, menu and tray items, auto-hide, the Local API lock, tests, five languages). Website passkey: 2 to 3 more days. Windows Hello: about 3 more days. Watch and password fallback on macOS, if the built-in call lacks it: about 2 more days.
+
+### Built (desktop and website), and where it differs
+
+Owner's choices: one PR for desktop and the website; quick hide persists across restarts (the app starts hidden if it was hidden at quit).
+
+- **Hide never asks; unlocking asks only on the Unlock click.** No auto-prompt, unlike the phone lock: a browser can refuse a passkey prompt without a user gesture, and a Touch ID sheet should not pop up over a background window.
+- **The unlock method is decided at unlock time.** Touch ID can be unavailable later (lid closed on a dock, biometry locked out), and a passkey can be deleted from the system, which the browser reports the same way as a cancel. So the website passkey is strict (decided 2026-12-04 over an "Unlock without it" button, which any stranger could press after cancelling the prompt, and over a recovery code, which people would not save): after a failure the cover offers to try again or to erase the browser's data and start fresh (a slide-to-confirm control), and set-up warns "If this passkey is lost, restore a backup." Touch ID is strict too: Electron's prompt uses "user presence", so the system sheet falls back to the Mac's login password (read from Electron's source, 2026-12-04; to confirm on a real Mac). A device with no biometrics or screen lock gets a click, which respects the owner's choice for the whole device. This follows the phone rule, "dropped, not locked out". Quick hide is still a privacy screen: developer tools can step round it. Anyone at the screen can also erase a browser's books from the cover (one deliberate slide); they cannot read them.
+- **Shell-agnostic controller.** One `QuickHideController`; the desktop shell forwards to the main process, the website shell uses `localStorage`. Focus loss and idle (2/5/15/30 minutes, off by default) run in the page for both.
+- **Desktop:** state in `electron/quickHide.ts` (file first when hiding, memory first when showing, so a crash errs on hidden; read before the API starts); View menu item (Ctrl or Cmd+Shift+L) and tray item; Local API `423 locked` after the token check, once the body is read. Touch ID uses Electron's `canPromptTouchID` and `promptTouchID`; whether that falls back to the Watch or the login password is **not confirmed** (Electron's docs do not say). Without Touch ID, unlock is a click.
+- **Website:** platform passkey (ES256 or RS256), verified with WebCrypto against the challenge, origin, domain and user-verified flag. Browsers that cannot hand over the public key get no passkey and a click.
+- **Not built:** Windows Hello (try the passkey route inside Electron first), a global shortcut, generic desktop notifications (there are none yet), a top-bar button in the phone-width website layout (the Settings card has Hide now). See BACKLOG.md "Quick hide follow-ups".
 
 ## Dependencies: add few, write the small parts ourselves
 

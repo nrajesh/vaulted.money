@@ -80,6 +80,9 @@ export function buildOpenApi(routes: RouteDef[], port = 47821) {
         "401": errorResponse("Missing or invalid bearer token"),
         "404": errorResponse("Not found"),
         "409": errorResponse("Conflict"),
+        "423": errorResponse(
+          "Locked: the app is hidden with quick hide. Unlock it in the app, then retry.",
+        ),
       },
     };
 
