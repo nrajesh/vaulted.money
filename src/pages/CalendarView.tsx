@@ -8,11 +8,13 @@ import { DailyTransactions } from "@/components/dashboard/calendar/DailyTransact
 import { generateScheduledOccurrences } from "@/utils/calendarUtils";
 import { startOfMonth, endOfMonth, isSameDay, format } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 export default function CalendarView() {
   const { t } = useTranslation();
   const { transactions, scheduledTransactions } = useTransactions();
   const { activeLedger } = useLedger();
+  const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
   const dataProvider = useDataProvider();
 
   // Use a fixed date for initial render to avoid hydration mismatch if date changes,
@@ -66,7 +68,12 @@ export default function CalendarView() {
 
       // Exclude transfers from net amount calculation to not affect daily spending color
       if (t.category !== "Transfer") {
-        data[dateKey].netAmount += t.amount;
+        // Convert first, so a day with several currencies adds up correctly.
+        data[dateKey].netAmount += convertBetweenCurrencies(
+          t.amount,
+          t.currency || selectedCurrency,
+          selectedCurrency,
+        );
       }
     });
 
@@ -81,12 +88,21 @@ export default function CalendarView() {
 
       // Add to net amount if not a transfer
       if (occo.original.category !== "Transfer") {
-        data[dateKey].netAmount += occo.original.amount;
+        data[dateKey].netAmount += convertBetweenCurrencies(
+          occo.original.amount,
+          occo.original.currency || selectedCurrency,
+          selectedCurrency,
+        );
       }
     });
 
     return data;
-  }, [transactions, scheduledOccurrences]);
+  }, [
+    transactions,
+    scheduledOccurrences,
+    convertBetweenCurrencies,
+    selectedCurrency,
+  ]);
 
   // Combine transactions for the Daily View
   const combinedDailyTransactions = useMemo(() => {

@@ -1,3 +1,4 @@
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { useEffect } from "react";
 import { Suspense, lazy } from "react";
 import {
@@ -91,6 +92,7 @@ function App() {
                         <ApiBridge />
                         <Router>
                           <HelpDrawerProvider>
+                            <DocumentTitle />
                             <DisplayPreferencesApplier />
                             <HelpDrawer />
                             <AiConsentDialog />

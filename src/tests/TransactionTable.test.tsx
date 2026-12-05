@@ -103,6 +103,41 @@ describe("TransactionTable", () => {
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });
+  it("opens a row with one click or Enter, but not from its checkbox", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[mockTransactions[0]]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onOpen}
+          view="responsive"
+        />
+      </BrowserRouter>,
+    );
+    const row = screen
+      .getAllByRole("row")
+      .find((r) => within(r).queryByText("Test Vendor"))!;
+
+    // The row is a tab stop; Enter on it opens the transaction.
+    row.focus();
+    expect(row).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // One click opens it too.
+    await user.click(within(row).getByText("Test Vendor"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    // The checkbox only selects.
+    await user.click(within(row).getByRole("checkbox"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
   it("hides the empty selection bar at every size until something is selected", () => {
     render(
       <BrowserRouter>
@@ -119,6 +154,42 @@ describe("TransactionTable", () => {
     expect(bar).toHaveClass("hidden");
     // No breakpoint brings the empty bar back (it showed on desktop).
     expect(bar?.className).not.toMatch(/\b(sm|md|lg|xl):block\b/);
+  });
+
+  it("opens on the page that holds today's rows when scheduled rows from the future fill page 1", () => {
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offset);
+      return d.toISOString();
+    };
+    const row = (name: string, offset: number): Transaction => ({
+      ...mockTransactions[0],
+      id: name,
+      vendor: name,
+      date: day(offset),
+      is_scheduled_origin: false,
+      recurrence_id: undefined,
+    });
+    // Newest first, as the table sorts: 12 rows ahead, then today and earlier.
+    const rows = [
+      ...Array.from({ length: 12 }, (_, i) => row(`Ahead ${i}`, 30 - i)),
+      row("Added today", 0),
+      row("Yesterday", -1),
+    ];
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={rows}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    expect(screen.getAllByText("Added today").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Ahead 0")).toBeNull();
   });
 });
 

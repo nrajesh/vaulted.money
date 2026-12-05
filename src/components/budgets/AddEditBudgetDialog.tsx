@@ -575,7 +575,12 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
-        onOpenAutoFocus={(e) => e.preventDefault()}
+        // No field is focused (a phone keyboard would pop up), but focus still
+        // moves into the window, so keyboard and screen reader users are in it.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus();
+        }}
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

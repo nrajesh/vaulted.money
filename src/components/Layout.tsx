@@ -555,6 +555,17 @@ const Layout = () => {
         isHomepageMobilePreview && "h-screen overflow-hidden",
       )}
     >
+      <a
+        href="#main-content"
+        onClick={(event) => {
+          // A plain "#" link would fight the router (the apps use hash routes).
+          event.preventDefault();
+          mainScrollRef.current?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-[calc(0.75rem+var(--safe-area-left))] focus:top-3 focus:z-[100] focus:rounded-md focus:border focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        {t("a11y.skipToContent", { defaultValue: "Skip to main content" })}
+      </a>
       <MobileSidebarCloser />
       <Sidebar
         collapsible="icon"
@@ -739,8 +750,10 @@ const Layout = () => {
         </header>
         <main
           ref={mainScrollRef}
+          id="main-content"
+          tabIndex={-1}
           className={cn(
-            "flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-background pb-24 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0 md:pb-0",
+            "flex-1 min-w-0 overflow-y-auto focus:outline-none overflow-x-hidden bg-background pb-24 pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0 md:pb-0",
             isHomepageMobilePreview && "h-full overscroll-none",
           )}
         >

@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useReturnFocus } from "@/hooks/useReturnFocus";
 
 const Sheet = SheetPrimitive.Root;
 
@@ -64,39 +65,54 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, srTitle, ...props }, ref) => {
-  const { t } = useTranslation();
-  return (
-    <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content
-        ref={ref}
-        className={cn(sheetVariants({ side }), className)}
-        // Without a description Radix needs an explicit undefined to know the
-        // omission is deliberate.
-        aria-describedby={undefined}
-        {...props}
-      >
-        {/* Only sheets with no visible title get a hidden one, named by the
+>(
+  (
+    {
+      side = "right",
+      className,
+      children,
+      srTitle,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      ...props
+    },
+    ref,
+  ) => {
+    const { t } = useTranslation();
+    const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
+    return (
+      <SheetPortal>
+        <SheetOverlay />
+        <SheetPrimitive.Content
+          ref={ref}
+          className={cn(sheetVariants({ side }), className)}
+          // Without a description Radix needs an explicit undefined to know the
+          // omission is deliberate.
+          aria-describedby={undefined}
+          {...returnFocus}
+          {...props}
+        >
+          {/* Only sheets with no visible title get a hidden one, named by the
           caller. A generic placeholder ("Sheet Title") used to be announced
           for every sheet. */}
-        {srTitle && (
-          <SheetPrimitive.Title className="sr-only">
-            {srTitle}
-          </SheetPrimitive.Title>
-        )}
-        {children}
-        {/* 44×44px close target (Apple HIG / Android touch-target guidance). */}
-        <SheetPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-          <X className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">
-            {t("dialogs.common.close", { defaultValue: "Close" })}
-          </span>
-        </SheetPrimitive.Close>
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  );
-});
+          {srTitle && (
+            <SheetPrimitive.Title className="sr-only">
+              {srTitle}
+            </SheetPrimitive.Title>
+          )}
+          {children}
+          {/* 44×44px close target (Apple HIG / Android touch-target guidance). */}
+          <SheetPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+            <X className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">
+              {t("dialogs.common.close", { defaultValue: "Close" })}
+            </span>
+          </SheetPrimitive.Close>
+        </SheetPrimitive.Content>
+      </SheetPortal>
+    );
+  },
+);
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({
