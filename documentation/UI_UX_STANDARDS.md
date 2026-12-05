@@ -8,7 +8,7 @@ For the core brand philosophy, logo geometry, and color strategy, refer to the [
 
 Every standard module should follow this order:
 
-1. Page title block with `app-page-header`, `app-gradient-title`, and `app-page-title`.
+1. Page title block with `app-page-header`, `app-gradient-title`, and `app-page-title`. Despite the class name, the title is a solid `--brand-accent-text` (7.2:1 on white, 7.4:1 on the dark page), not a gradient; the pale gradient measured 1.7:1 to 2.7:1 in light mode. Only the logo wordmark (`app-brand-wordmark`) keeps the gradient.
 2. Page action panel with `app-action-panel` when actions are available.
 3. Search and filters in a dedicated filter area, directly above the data surface.
 4. Content surface or table/list shell with `app-table-shell`.
@@ -68,6 +68,8 @@ Every piece of text meets WCAG AA (4.5:1, or 3:1 for large text) in **both** the
 - Use `-700` for green, emerald and amber text on light surfaces, and `-600` for red, rose, blue and indigo. `text-slate-400` is not body text in light mode.
 - Do not fade rows or text with `opacity-*` to mean "inactive" or "future": it drops text below 4.5:1. Use italics, a tint or a dashed border (as future transactions and ended schedules do).
 - Pale brand colours are for fills and icons. For text on a tint use `--brand-accent-text`.
+- Small captions above a value or a column use one style, `app-muted-label` (12px, medium weight, `text-muted-foreground`): sentence case, no `uppercase tracking-wider`, no `opacity-*`, nothing under 12px.
+- Buttons on `--destructive` keep 4.5:1 on hover as well (the hover is the colour at 90% over the page, which is paler).
 - Chart legends use the foreground colour, not the series colour.
 
 Boundaries need contrast too (WCAG 1.4.11): the outline of an input, select, search box or outline button, and the off state of a switch, reach **3:1** against the page. They use `--input`, which is deliberately separate from the quieter `--border` used for cards and table rules. Measure both text and outlines when checking a theme; in dark mode `--input` was once 1.05:1, so the search box had no visible edge.
@@ -107,7 +109,7 @@ Desktop tables can use table rows. Mobile tables should render cards, but select
 
 Section cards should use a visible header divider through `app-section-header`. Section titles should use `app-section-title`, which is intentionally smaller than `app-page-title`.
 
-Use card titles for section names, not page-scale headings. Reserve gradient titles for page headers and major report headers only.
+Use card titles for section names, not page-scale headings. Reserve the page-title style (`app-gradient-title`, now a solid brand colour) for page headers and major report headers only.
 
 ## Borders And Surfaces
 

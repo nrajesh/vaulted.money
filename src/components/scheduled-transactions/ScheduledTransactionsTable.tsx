@@ -397,7 +397,7 @@ export function ScheduledTransactionsTable({
                             className="flex flex-wrap gap-y-2 gap-x-4 text-sm mt-1"
                           >
                             <div className="flex flex-col">
-                              <span className="text-[10px] uppercase font-bold tracking-wider opacity-70 text-slate-500">
+                              <span className="app-muted-label">
                                 {t("scheduled.table.headers.date", {
                                   defaultValue: "Date",
                                 })}
@@ -407,7 +407,7 @@ export function ScheduledTransactionsTable({
                               </span>
                             </div>
                             <div className="flex flex-col">
-                              <span className="text-[10px] uppercase font-bold tracking-wider opacity-70 text-slate-500">
+                              <span className="app-muted-label">
                                 {t("scheduled.table.headers.freq", {
                                   defaultValue: "Freq",
                                 })}

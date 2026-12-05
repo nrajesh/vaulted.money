@@ -40,9 +40,10 @@ The **"Dark Icon"** variant is the primary asset for high-tech environments. Thi
 
 | Token | HSL Value | Usage |
 | :--- | :--- | :--- |
-| `--brand-title-from` | `183 51% 74%` | Gradient start (Cyan) |
-| `--brand-title-via` | `187 55% 61%` | Gradient mid (Teal) |
-| `--brand-title-to` | `199 54% 42%` | Gradient end (Deep Teal) |
+| `--brand-title-from` | `183 51% 74%` | Logo wordmark gradient start (Cyan) |
+| `--brand-title-via` | `187 55% 61%` | Logo wordmark gradient mid (Teal) |
+| `--brand-title-to` | `199 54% 42%` | Logo wordmark gradient end (Deep Teal) |
+| `--brand-accent-text` | `188 57% 59%` | Page titles and accent text (7.4:1 on the dark page) |
 | `--brand-accent` | `188 57% 59%` | Primary UI Accents |
 | `--brand-accent-soft` | `184 47% 74%` | Hover / Backgrounds |
 
@@ -59,9 +60,10 @@ The **"Light Icon"** variant is the institutional standard. This configuration i
 
 | Token | HSL Value | Usage |
 | :--- | :--- | :--- |
-| `--brand-title-from` | `32 83% 72%` | Gradient start (Orange-Gold) |
-| `--brand-title-via` | `27 72% 67%` | Gradient mid (Amber) |
-| `--brand-title-to` | `20 73% 61%` | Gradient end (Rust-Gold) |
+| `--brand-title-from` | `32 83% 72%` | Logo wordmark gradient start (Orange-Gold) |
+| `--brand-title-via` | `27 72% 67%` | Logo wordmark gradient mid (Amber) |
+| `--brand-title-to` | `20 73% 61%` | Logo wordmark gradient end (Rust-Gold) |
+| `--brand-accent-text` | `18 80% 33%` | Page titles and accent text (7.2:1 on white) |
 | `--brand-accent` | `24 74% 58%` | Primary UI Accents |
 | `--brand-accent-strong` | `18 74% 52%` | Alerts / Emphasized UI |
 
@@ -76,6 +78,7 @@ Adherence to these rules is mandatory to maintain brand integrity:
 
 *   **Rule 1**: The **Silver/Cyan** variant is reserved exclusively for dark backgrounds.
 *   **Rule 2**: The **Navy/Orange** variant is the standard for whitepapers, print, and light-themed interfaces.
+*   **Page titles**: Page titles in the app are a solid `--brand-accent-text`, not the `--brand-title-*` gradient. The pale gradient is for the logo wordmark only; as text it measured 1.7:1 to 2.7:1 on white.
 *   **Prohibition**: Never use the Silver/Cyan variant on a light background. The Cyan core requires a dark environment for its "glow" effect.
 
 ---

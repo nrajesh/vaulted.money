@@ -935,7 +935,7 @@ const LedgerEntryPage = () => {
 
                             <div className="mt-auto flex items-end justify-between gap-3 pt-4">
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
+                                <p className="app-muted-label">
                                   {t("ledgerEntry.lastOpened", {
                                     defaultValue: "Last opened",
                                   })}
