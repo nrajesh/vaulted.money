@@ -57,8 +57,9 @@ const DialogContent = React.forwardRef<
           {...props}
         >
           {children}
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-            <X className="h-4 w-4" />
+          {/* 44×44px target for every dialog (same size as the sheet's close button). The icon stays 16px. */}
+          <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent">
+            <X className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">
               {t("dialogs.common.close", { defaultValue: "Close" })}
             </span>
@@ -76,7 +77,8 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      // Right padding keeps a long title clear of the 44px close button.
+      "flex flex-col space-y-1.5 pr-9 text-center sm:pr-7 sm:text-left",
       className,
     )}
     {...props}

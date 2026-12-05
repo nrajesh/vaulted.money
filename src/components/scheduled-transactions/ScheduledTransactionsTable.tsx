@@ -372,7 +372,7 @@ export function ScheduledTransactionsTable({
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-bold text-base truncate text-slate-800 dark:text-slate-100">
+                            <span className="min-w-0 break-words font-bold text-base text-slate-800 dark:text-slate-100">
                               {transaction.vendor ||
                                 t("scheduled.table.unknown", {
                                   defaultValue: "Unknown",
@@ -382,7 +382,7 @@ export function ScheduledTransactionsTable({
                               <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                             )}
                           </div>
-                          <div className="text-sm text-slate-500 dark:text-slate-400 mb-2 truncate">
+                          <div className="mb-2 break-words text-sm text-slate-500 dark:text-slate-400">
                             {transaction.account ||
                               t("scheduled.table.unknown", {
                                 defaultValue: "Unknown",
@@ -448,7 +448,7 @@ export function ScheduledTransactionsTable({
 
                       <div className="flex flex-col items-end shrink-0 gap-2">
                         <span
-                          className={`font-bold text-lg ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                          className={`whitespace-nowrap font-bold text-lg tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
                         >
                           {formatCurrency(
                             transaction.amount,
