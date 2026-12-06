@@ -120,6 +120,11 @@ export async function launchChrome({
     chromePath,
     [
       "--headless",
+      // Without it, macOS can hold headless Chrome on a keychain prompt.
+      "--use-mock-keychain",
+      // On the GPU, Chrome for Testing runs out of image memory and refuses
+      // to decode the film's dozens of full-size screenshots.
+      "--disable-gpu",
       `--remote-debugging-port=${debuggingPort}`,
       "--hide-scrollbars",
       "--mute-audio",

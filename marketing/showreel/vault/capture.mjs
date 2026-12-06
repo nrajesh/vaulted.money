@@ -233,7 +233,7 @@ try {
     const { context, page } = await open(browser, device);
     await go(page, "/reports/advanced");
     await applySearch(page, "this year", /^Date:/);
-    await bringTo(page, page.getByText("Financial Flow"), 60);
+    await bringTo(page, page.getByText("Money flow"), 60);
     await page.mouse.wheel(0, offset);
     await page.waitForTimeout(1000);
     await shoot(page, name);
