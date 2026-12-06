@@ -1196,10 +1196,7 @@ const LedgerEntryPage = () => {
             <AlertDialogCancel>
               {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
+            <AlertDialogAction onClick={confirmDelete} destructive>
               {t("ledgerEntry.delete.confirm", {
                 defaultValue: "Delete permanently",
               })}

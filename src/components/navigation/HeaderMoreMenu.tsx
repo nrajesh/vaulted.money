@@ -5,11 +5,8 @@ import {
   HelpCircle,
   Home,
   MessageSquarePlus,
-  Monitor,
   MoreHorizontal,
-  Moon,
   Repeat,
-  Sun,
 } from "lucide-react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -29,6 +26,7 @@ import {
 } from "@/components/navigation/navConfig";
 import { isAppBuild } from "@/utils/appBuild";
 import { cn } from "@/lib/utils";
+import { useThemeChoices } from "./useThemeChoices";
 
 /** The round look every header button shares. */
 export const headerButtonClassName =
@@ -91,23 +89,7 @@ export const HeaderMoreMenu = ({
     : "min-h-10 gap-3 px-3 py-2";
   const iconClassName = isPhone ? "h-5 w-5" : "h-4 w-4";
 
-  const themeChoices = [
-    {
-      value: "light",
-      label: t("nav.themeMenu.light", { defaultValue: "Light" }),
-      Icon: Sun,
-    },
-    {
-      value: "system",
-      label: t("nav.themeMenu.auto", { defaultValue: "Auto" }),
-      Icon: Monitor,
-    },
-    {
-      value: "dark",
-      label: t("nav.themeMenu.dark", { defaultValue: "Dark" }),
-      Icon: Moon,
-    },
-  ];
+  const themeChoices = useThemeChoices();
 
   const moreLabel = t("ledgerEntry.moreActions", {
     defaultValue: "More actions",

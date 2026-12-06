@@ -399,10 +399,7 @@ export default function BudgetsPage() {
             <AlertDialogCancel>
               {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-red-600 hover:bg-red-700"
-            >
+            <AlertDialogAction onClick={confirmDelete} destructive>
               {t("budgets.page.confirmDelete", {
                 defaultValue: "Delete budget",
               })}
@@ -433,10 +430,7 @@ export default function BudgetsPage() {
             <AlertDialogCancel>
               {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmMassDelete}
-              className="bg-red-600 hover:bg-red-700"
-            >
+            <AlertDialogAction onClick={confirmMassDelete} destructive>
               {t("budgets.page.confirmManyAction", {
                 count: selectedBudgetIds.size,
                 defaultValue: "Delete {{count}} budgets",
