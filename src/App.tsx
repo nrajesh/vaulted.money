@@ -84,8 +84,9 @@ function App() {
           <LockGate>
             <QuickHideGate>
               <CurrencyProvider>
-                <FilterProvider>
-                  <LedgerProvider>
+                <LedgerProvider>
+                  {/* Inside the ledger, so filters are cleared when another ledger opens. */}
+                  <FilterProvider>
                     <UserProvider>
                       <TransactionsProvider>
                         <BackupManager />
@@ -215,8 +216,8 @@ function App() {
                         <ContinuitySyncManager />
                       </TransactionsProvider>
                     </UserProvider>
-                  </LedgerProvider>
-                </FilterProvider>
+                  </FilterProvider>
+                </LedgerProvider>
               </CurrencyProvider>
             </QuickHideGate>
           </LockGate>

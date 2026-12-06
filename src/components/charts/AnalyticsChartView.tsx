@@ -3,7 +3,10 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { ThemedCard, ThemedCardContent } from "@/components/ThemedCard";
 import { type Transaction } from "@/data/finance-data";
-import { useAnalyticsPeriod } from "@/hooks/useAnalyticsPeriod";
+import {
+  formatPeriodLabel,
+  useAnalyticsPeriod,
+} from "@/hooks/useAnalyticsPeriod";
 import { useSwipeNavigation } from "@/hooks/useSwipeNavigation";
 import { SpendingSummaryHeader } from "./SpendingSummaryHeader";
 import { SpendingLineChart } from "./SpendingLineChart";
@@ -27,7 +30,7 @@ export function AnalyticsChartView({
   transactions,
   filterDateRange,
 }: AnalyticsChartViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [chartMode, setChartMode] = useState<ChartMode>("line");
   const [entityType, setEntityType] = useState<EntityType>("category");
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
@@ -245,6 +248,17 @@ export function AnalyticsChartView({
                 currentRange={analytics.currentRange}
                 previousRange={analytics.previousRange}
                 period={analytics.period}
+                currentLabel={analytics.periodLabel}
+                previousLabel={
+                  analytics.previousRange
+                    ? formatPeriodLabel(
+                        analytics.period,
+                        analytics.previousRange,
+                        t,
+                        i18n.language,
+                      )
+                    : null
+                }
               />
             )}
             {chartMode === "bar" && (

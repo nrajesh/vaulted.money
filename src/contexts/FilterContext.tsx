@@ -11,6 +11,12 @@ import React, {
 } from "react";
 import { DateRange } from "react-day-picker";
 import { endOfMonth, startOfMonth } from "date-fns";
+import { useLedger } from "@/contexts/LedgerContext";
+import {
+  FILTER_LEDGER_KEY,
+  PAGE_FILTERS_PREFIX,
+  reviveDateRange,
+} from "@/utils/filterStorage";
 
 interface FilterContextType {
   searchTerm: string;
@@ -41,145 +47,196 @@ interface FilterContextType {
   setTransactionType: (type: "income" | "expense" | undefined) => void;
 }
 
+/**
+ * The search and filters belong to one ledger. Every screen with the search
+ * box (Overview, Transactions, Charts, Reports) reads this one copy, so moving
+ * between screens keeps them. They are saved in localStorage so a reload or a
+ * restart keeps them too, together with the id of the ledger they belong to;
+ * when another ledger opens they are cleared, so one ledger's accounts,
+ * amounts or search never hide another ledger's transactions.
+ *
+ * They are deliberately not part of backups or exports: a backup is the
+ * user's data, and restoring one with a filter applied would hide
+ * transactions without saying so.
+ */
+const STORAGE_KEYS = {
+  searchTerm: "filter_searchTerm",
+  rawSearchQuery: "filter_rawSearchQuery",
+  selectedAccounts: "filter_selectedAccounts",
+  selectedCategories: "filter_selectedCategories",
+  selectedSubCategories: "filter_selectedSubCategories",
+  selectedVendors: "filter_selectedVendors",
+  dateRange: "filter_dateRange",
+  excludeTransfers: "filter_excludeTransfers",
+  minAmount: "filter_minAmount",
+  maxAmount: "filter_maxAmount",
+  limit: "filter_limit",
+  sortOrder: "filter_sortOrder",
+  transactionType: "filter_transactionType",
+} as const;
+
+const currentMonth = (): DateRange => ({
+  from: startOfMonth(new Date()),
+  to: endOfMonth(new Date()),
+});
+
+const readSaved = (key: string): unknown => {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null) return JSON.parse(saved);
+  } catch (error) {
+    console.error(`Failed to load ${key}`, error);
+  }
+  return undefined;
+};
+
+const writeSaved = (key: string, value: unknown) => {
+  try {
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.error(`Failed to save ${key}`, error);
+  }
+};
+
+/** A filter value kept in state and saved to localStorage whenever it changes. */
+function useSavedFilter<T>(
+  key: string,
+  fallback: T,
+  revive: (saved: unknown) => T = (saved) => saved as T,
+): [T, Dispatch<SetStateAction<T>>] {
+  const [value, setValue] = useState<T>(() => {
+    const saved = readSaved(key);
+    return saved === undefined ? fallback : revive(saved);
+  });
+  useEffect(() => {
+    writeSaved(key, value);
+  }, [key, value]);
+  return [value, setValue];
+}
+
 const FilterContext = createContext<FilterContextType | undefined>(undefined);
 
 export const FilterProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  // Initial State Loaders
-  // Move loadState outside or keep it simple. Since it's only used in useState init, it's fine.
-  const loadState = <T,>(key: string, defaultVal: T): T => {
-    if (typeof window === "undefined") return defaultVal;
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(`Failed to load ${key}`, e);
-    }
-    return defaultVal;
-  };
+  const { activeLedger } = useLedger();
+  const activeLedgerId = activeLedger?.id;
 
-  const loadDateRange = (): DateRange | undefined => {
-    if (typeof window === "undefined")
-      return { from: startOfMonth(new Date()), to: endOfMonth(new Date()) };
-    try {
-      const saved = localStorage.getItem("filter_dateRange");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          from: parsed.from ? new Date(parsed.from) : undefined,
-          to: parsed.to ? new Date(parsed.to) : undefined,
-        };
-      }
-    } catch (e) {
-      console.error("Failed to load date range", e);
-    }
-    return { from: startOfMonth(new Date()), to: endOfMonth(new Date()) };
-  };
-
-  const [searchTerm, setSearchTerm] = useState(() =>
-    loadState("filter_searchTerm", ""),
+  const [searchTerm, setSearchTerm] = useSavedFilter(
+    STORAGE_KEYS.searchTerm,
+    "",
   );
-  const [selectedAccounts, setSelectedAccounts] = useState<string[]>(() =>
-    loadState("filter_selectedAccounts", []),
+  const [rawSearchQuery, setRawSearchQuery] = useSavedFilter(
+    STORAGE_KEYS.rawSearchQuery,
+    "",
   );
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
-    loadState("filter_selectedCategories", []),
+  const [selectedAccounts, setSelectedAccounts] = useSavedFilter<string[]>(
+    STORAGE_KEYS.selectedAccounts,
+    [],
   );
-  const [selectedSubCategories, setSelectedSubCategories] = useState<string[]>(
-    () => loadState("filter_selectedSubCategories", []),
+  const [selectedCategories, setSelectedCategories] = useSavedFilter<string[]>(
+    STORAGE_KEYS.selectedCategories,
+    [],
   );
-  const [selectedVendors, setSelectedVendors] = useState<string[]>(() =>
-    loadState("filter_selectedVendors", []),
+  const [selectedSubCategories, setSelectedSubCategories] = useSavedFilter<
+    string[]
+  >(STORAGE_KEYS.selectedSubCategories, []);
+  const [selectedVendors, setSelectedVendors] = useSavedFilter<string[]>(
+    STORAGE_KEYS.selectedVendors,
+    [],
   );
-
-  const [dateRange, setDateRangeState] = useState<DateRange | undefined>(
-    loadDateRange,
+  // "All time" (no range) is saved as null, so a reload keeps it instead of
+  // falling back to this month.
+  const [savedDateRange, setSavedDateRange] = useSavedFilter<DateRange | null>(
+    STORAGE_KEYS.dateRange,
+    currentMonth(),
+    (saved) => reviveDateRange(saved) ?? null,
   );
-
-  const setDateRange = useCallback((range: DateRange | undefined) => {
-    setDateRangeState(range);
-    try {
-      if (range) {
-        localStorage.setItem("filter_dateRange", JSON.stringify(range));
-      } else {
-        localStorage.removeItem("filter_dateRange");
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
-  const [excludeTransfers, setExcludeTransfersState] = useState(() =>
-    loadState("filter_excludeTransfers", false),
+  const [excludeTransfers, setExcludeTransfers] = useSavedFilter(
+    STORAGE_KEYS.excludeTransfers,
+    false,
   );
-  const setExcludeTransfers = useCallback((val: boolean) => {
-    setExcludeTransfersState(val);
-    localStorage.setItem("filter_excludeTransfers", JSON.stringify(val));
-  }, []);
-
-  const [minAmount, setMinAmountState] = useState<number | undefined>(() =>
-    loadState("filter_minAmount", undefined),
+  const [minAmount, setMinAmount] = useSavedFilter<number | undefined>(
+    STORAGE_KEYS.minAmount,
+    undefined,
   );
-  const setMinAmount = useCallback((val: number | undefined) => {
-    setMinAmountState(val);
-    if (val === undefined) localStorage.removeItem("filter_minAmount");
-    else localStorage.setItem("filter_minAmount", JSON.stringify(val));
-  }, []);
-
-  const [maxAmount, setMaxAmountState] = useState<number | undefined>(() =>
-    loadState("filter_maxAmount", undefined),
+  const [maxAmount, setMaxAmount] = useSavedFilter<number | undefined>(
+    STORAGE_KEYS.maxAmount,
+    undefined,
   );
-  const setMaxAmount = useCallback((val: number | undefined) => {
-    setMaxAmountState(val);
-    if (val === undefined) localStorage.removeItem("filter_maxAmount");
-    else localStorage.setItem("filter_maxAmount", JSON.stringify(val));
-  }, []);
-
-  const [limit, setLimit] = useState<number | undefined>(undefined);
-  const [sortOrder, setSortOrder] = useState<
+  const [limit, setLimit] = useSavedFilter<number | undefined>(
+    STORAGE_KEYS.limit,
+    undefined,
+  );
+  const [sortOrder, setSortOrder] = useSavedFilter<
     "largest" | "smallest" | undefined
-  >(undefined);
-  const [transactionType, setTransactionType] = useState<
+  >(STORAGE_KEYS.sortOrder, undefined);
+  const [transactionType, setTransactionType] = useSavedFilter<
     "income" | "expense" | undefined
-  >(undefined);
+  >(STORAGE_KEYS.transactionType, undefined);
 
-  const [rawSearchQuery, setRawSearchQueryState] = useState(() =>
-    loadState("filter_rawSearchQuery", ""),
+  const dateRange = savedDateRange ?? undefined;
+  const setDateRange = useCallback(
+    (range: DateRange | undefined) => setSavedDateRange(range ?? null),
+    [setSavedDateRange],
   );
-  const setRawSearchQuery = useCallback((val: string) => {
-    setRawSearchQueryState(val);
-    localStorage.setItem("filter_rawSearchQuery", JSON.stringify(val));
-  }, []);
 
-  // Effects to save simple states
+  const clearForNewLedger = useCallback(() => {
+    setSearchTerm("");
+    setRawSearchQuery("");
+    setSelectedAccounts([]);
+    setSelectedCategories([]);
+    setSelectedSubCategories([]);
+    setSelectedVendors([]);
+    setSavedDateRange(currentMonth());
+    setExcludeTransfers(false);
+    setMinAmount(undefined);
+    setMaxAmount(undefined);
+    setLimit(undefined);
+    setSortOrder(undefined);
+    setTransactionType(undefined);
+    try {
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith(PAGE_FILTERS_PREFIX))
+        .forEach((key) => localStorage.removeItem(key));
+    } catch (error) {
+      console.error("Failed to clear page filters", error);
+    }
+  }, [
+    setSearchTerm,
+    setRawSearchQuery,
+    setSelectedAccounts,
+    setSelectedCategories,
+    setSelectedSubCategories,
+    setSelectedVendors,
+    setSavedDateRange,
+    setExcludeTransfers,
+    setMinAmount,
+    setMaxAmount,
+    setLimit,
+    setSortOrder,
+    setTransactionType,
+  ]);
+
+  // Compare with the ledger the saved filters belong to, not with the ledger
+  // of the previous render: after a reload the ledger goes from none to its
+  // id, and that must keep the filters. The desktop and phone apps switch
+  // ledgers without a reload, so this also clears what is in memory.
   useEffect(() => {
-    localStorage.setItem("filter_searchTerm", JSON.stringify(searchTerm));
-  }, [searchTerm]);
-  useEffect(() => {
-    localStorage.setItem(
-      "filter_selectedAccounts",
-      JSON.stringify(selectedAccounts),
-    );
-  }, [selectedAccounts]);
-  useEffect(() => {
-    localStorage.setItem(
-      "filter_selectedCategories",
-      JSON.stringify(selectedCategories),
-    );
-  }, [selectedCategories]);
-  useEffect(() => {
-    localStorage.setItem(
-      "filter_selectedSubCategories",
-      JSON.stringify(selectedSubCategories),
-    );
-  }, [selectedSubCategories]);
-  useEffect(() => {
-    localStorage.setItem(
-      "filter_selectedVendors",
-      JSON.stringify(selectedVendors),
-    );
-  }, [selectedVendors]);
+    if (!activeLedgerId) return;
+    let owner: string | null = null;
+    try {
+      owner = localStorage.getItem(FILTER_LEDGER_KEY);
+      localStorage.setItem(FILTER_LEDGER_KEY, activeLedgerId);
+    } catch (error) {
+      console.error("Failed to record the filters' ledger", error);
+    }
+    // No owner yet means filters saved before they were tied to a ledger; they
+    // may be another ledger's, so they are cleared too (once, on upgrade).
+    if (owner !== activeLedgerId) clearForNewLedger();
+  }, [activeLedgerId, clearForNewLedger]);
 
   const contextValue = useMemo(
     () => ({
@@ -212,23 +269,31 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
     }),
     [
       searchTerm,
+      setSearchTerm,
       selectedAccounts,
+      setSelectedAccounts,
       selectedCategories,
+      setSelectedCategories,
       selectedSubCategories,
+      setSelectedSubCategories,
       selectedVendors,
+      setSelectedVendors,
       dateRange,
-      excludeTransfers,
-      minAmount,
-      maxAmount,
-      limit,
-      sortOrder,
-      rawSearchQuery,
-      transactionType,
       setDateRange,
+      excludeTransfers,
       setExcludeTransfers,
+      minAmount,
       setMinAmount,
+      maxAmount,
       setMaxAmount,
+      limit,
+      setLimit,
+      sortOrder,
+      setSortOrder,
+      rawSearchQuery,
       setRawSearchQuery,
+      transactionType,
+      setTransactionType,
     ],
   );
 
