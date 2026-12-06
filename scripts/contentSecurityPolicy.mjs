@@ -17,6 +17,8 @@ export function buildContentSecurityPolicy({ vercelPreview = false } = {}) {
     "https:",
     "http://localhost:*",
     "http://127.0.0.1:*",
+    // The preview toolbar's live connection.
+    ...(vercelPreview ? ["wss://ws-us3.pusher.com"] : []),
   ].join(" ");
 
   return (

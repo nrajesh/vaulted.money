@@ -9,6 +9,7 @@ describe("content security policy", () => {
     const policy: string = buildContentSecurityPolicy();
     expect(policy).toContain("script-src 'self' 'unsafe-inline';");
     expect(policy).not.toContain("vercel");
+    expect(policy).not.toContain("pusher");
   });
 
   it("lets Vercel's preview toolbar load on preview builds only", () => {
@@ -16,6 +17,7 @@ describe("content security policy", () => {
     expect(policy).toContain(
       "script-src 'self' 'unsafe-inline' https://vercel.live;",
     );
+    expect(policy).toContain("wss://ws-us3.pusher.com");
     expect(policy).toContain("default-src 'self';");
   });
 
