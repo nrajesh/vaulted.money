@@ -119,7 +119,9 @@ html.viewer-open {
   .viewer-hint {
     display: none;
   }
+  /* Narrow phones: the buttons wrap onto a second row, so Close always stays on screen. */
   .viewer-bar {
+    flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.4rem;
   }

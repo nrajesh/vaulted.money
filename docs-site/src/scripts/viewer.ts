@@ -182,6 +182,23 @@ function setup() {
     s.addEventListener("pointercancel", up);
     document.addEventListener("keydown", (e) => {
       if (m.hidden) return;
+      // aria-modal does not stop Tab: keep focus cycling through the viewer's own buttons until it closes.
+      if (e.key === "Tab") {
+        const buttons = [...m.querySelectorAll<HTMLElement>("button")].filter((b) => b.offsetParent !== null);
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (!m.contains(document.activeElement)) {
+          e.preventDefault();
+          first?.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+        return;
+      }
       if (e.key === "Escape") close();
       else if (e.key === "ArrowRight") show(index + 1);
       else if (e.key === "ArrowLeft") show(index - 1);
