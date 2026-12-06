@@ -57,6 +57,10 @@ export function Combobox({
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
   const listRef = React.useRef<HTMLDivElement>(null);
+  // The row cmdk has highlighted. Controlled, so that opening the list on a
+  // field that already has a value highlights that value, not the first row
+  // (otherwise Enter right after tabbing in would overwrite the choice).
+  const [activeValue, setActiveValue] = React.useState("");
   // True once the keyboard user has moved the highlight with the arrow keys.
   // Only then does Tab accept the highlighted row (as Enter does).
   const arrowedRef = React.useRef(false);
@@ -75,6 +79,8 @@ export function Combobox({
   return (
     <div className={cn("min-w-0", className)}>
       <Command
+        value={activeValue}
+        onValueChange={setActiveValue}
         className="overflow-visible bg-transparent"
         // Show every option while the box still holds the chosen label, so a
         // keyboard user can open the list and arrow to another one. Once they
@@ -165,6 +171,7 @@ export function Combobox({
               }}
               onFocus={(e) => {
                 setOpen(true);
+                setActiveValue(selectedOption?.label ?? "");
                 // Typing replaces the current choice instead of adding to it.
                 e.currentTarget.select();
               }}

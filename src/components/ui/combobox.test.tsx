@@ -123,6 +123,25 @@ describe("Combobox keyboard use", () => {
     expect(screen.getAllByRole("option")).toHaveLength(1);
   });
 
+  it("Enter right after tabbing into a filled field keeps its value", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial="cash" />);
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(chosen()).toBe("cash");
+    expect(screen.getByPlaceholderText("Search accounts...")).toHaveValue(
+      "Cash Wallet",
+    );
+  });
+
+  it("arrows start from the current value, not the first row", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial="savings" />);
+    await user.tab();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(chosen()).toBe("cash");
+  });
+
   it("selects the current text on focus so typing replaces it", async () => {
     const user = userEvent.setup();
     render(<Harness initial="checking" />);
