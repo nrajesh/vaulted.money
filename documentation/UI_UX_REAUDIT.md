@@ -10,7 +10,7 @@ A second, stricter look at the whole app, made after the 12 fix PRs of the first
 
 ## Summary
 
-The first audit's fixes held. Of the 61 findings re-checked (62 minus the dropped 37), 41 are fixed, 17 are partly fixed, 3 were not re-checked (48, 61, 62), and none is still wholly open. Page titles are readable, the header is short, the sidebar opens with labels, bulk delete asks first and offers one Undo, the Settings page is one list, and the homepage reads well. The scanner found no sideways overflow at any size.
+The first audit's fixes held. Of the 61 findings re-checked (62 minus the dropped 37), 41 are fixed, 17 are partly fixed, 3 were not re-checked (48, 61, 62), and none is still wholly open. Page titles are readable, the header is short, the sidebar opens with labels, bulk delete asks first and offers one Undo, the Settings page is one list, and the homepage reads well. Sideways overflow is rare now: the exceptions are the Overview (N1) and, at 360px with Larger text, the licences page, homepage and insights cards (N12, N13, N23).
 
 **But one recent fix broke the main phone screen, and keyboard and screen-reader use is worse than the first audit could see.**
 
@@ -45,7 +45,7 @@ Impeccable's 10 heuristics, 0 to 4. The earlier 23/40 came from a reviewer who h
 | --- | --- | --- | --- |
 | Accessibility | 1 | 2 | Contrast, names, headings and tab titles are much better. Keyboard dead ends in pickers, ledgers and search; legends; focus loss. |
 | Theming | 2 | 3 | The 404 page and budget cards follow the theme. Dark destructive button, legends and the wordmark remain. |
-| Responsive | 2 | 3 | No overflow at any size, Larger text holds on phones. Overview widening and the desktop calendar at Larger text remain. |
+| Responsive | 2 | 3 | Most screens fit at every size and Larger text holds on most phone screens. Exceptions: Overview is wider than the screen (N1), and at 360px Larger text the licences page, homepage and insights cards overflow (N12, N13, N23); the desktop calendar breaks at Larger text (N11). |
 | Implementation consistency | 3 | 3 | One menu list, shared parts. Title Case and a few skipped headings remain. |
 | Performance | not scored | not scored | Not measured. |
 
