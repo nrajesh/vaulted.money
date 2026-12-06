@@ -30,7 +30,7 @@ export function AnalyticsChartView({
   transactions,
   filterDateRange,
 }: AnalyticsChartViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [chartMode, setChartMode] = useState<ChartMode>("line");
   const [entityType, setEntityType] = useState<EntityType>("category");
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
@@ -255,6 +255,7 @@ export function AnalyticsChartView({
                         analytics.period,
                         analytics.previousRange,
                         t,
+                        i18n.language,
                       )
                     : null
                 }
