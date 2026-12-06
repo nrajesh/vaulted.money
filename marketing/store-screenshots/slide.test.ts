@@ -8,6 +8,7 @@ type Device = {
   theme: "dark" | "light";
   transform: "straight" | "faceLeft" | "faceRight" | "sideways";
   visibleFraction: number;
+  highlight?: { x: number; y: number; w: number; h: number } | null;
 };
 type Slide = {
   width: number;
@@ -25,9 +26,17 @@ const slide = buildSlide as (
   id: number,
   strings: object,
   crops?: Record<string, number>,
+  highlights?: Record<string, { x: number; y: number; w: number; h: number }>,
 ) => Slide;
 
 describe("buildSlide", () => {
+  it("hands a single device the box of the feature to enlarge", () => {
+    const box = { x: 0.03, y: 0.3, w: 0.94, h: 0.2 };
+    const two = slide("iphone69", 2, en, {}, { "iphone-dark-2.png": box });
+    expect(two.devices[0].highlight).toEqual(box);
+    expect(slide("iphone69", 3, en).devices[0].highlight).toBeNull();
+  });
+
   it("makes shot 1 a face-off of a dark and a light phone", () => {
     const { devices, page } = slide("iphone69", 1, en);
     expect(page).toBe("dark");

@@ -382,7 +382,9 @@ async function main() {
     // The app reloads the page once generation has finished; a marker on
     // window tells us when that reload has happened.
     await evaluate(`window.__beforeDemoReload = true`);
-    await click("Generate data", "[role=alertdialog] button");
+    // The confirmation only appears when ledgers already exist; a fresh
+    // profile has none, so the data is made straight away.
+    await click("Generate data", "[role=alertdialog] button").catch(() => {});
     await waitFor(
       `window.__beforeDemoReload === undefined && document.readyState === "complete" &&
         document.body.innerText.includes("Home Budget")`,
@@ -735,7 +737,7 @@ async function main() {
     });
     await goto("/reports/advanced", 3200);
     const sankey = await evaluate(`(() => {
-      const heading = [...document.querySelectorAll("h1,h2,h3,div")].find((e) => e.textContent.trim().startsWith("Financial Flow"));
+      const heading = [...document.querySelectorAll("h1,h2,h3,div")].find((e) => e.textContent.trim().startsWith("Money flow"));
       let card = heading;
       while (card && card.getBoundingClientRect().height < 500) card = card.parentElement;
       card.scrollIntoView({ block: "center" });

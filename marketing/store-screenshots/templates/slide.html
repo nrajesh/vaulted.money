@@ -154,6 +154,53 @@
         return el;
       };
 
+      // The feature the shot is about, lifted off the screen and enlarged a
+      // little, so it reads at thumbnail size in the store. It is the same
+      // capture (a crop of it), not a redrawing, and sits over its own place
+      // on the screen. Skipped when the box is in the cropped-off part.
+      const lens = (el, d) => {
+        const box = d.highlight;
+        if (!box || box.h < 0.02) return;
+        const img = el.querySelector(".screen img");
+        const r = img.getBoundingClientRect();
+        const top = r.top + box.y * r.height;
+        const height = box.h * r.height;
+        const visibleBottom = Math.min(H, r.top + r.height * d.visibleFraction);
+        if (top + height > visibleBottom - 4 * u) return;
+        const width = box.w * r.width;
+        // Phones fill most of the image already; tablets show a smaller screen,
+        // so their lens can grow further.
+        const maxScale = kind === "phone" ? 1.25 : 1.6;
+        const scale = Math.max(1, Math.min(maxScale, (W - 20 * u) / width));
+        const lensWidth = width * scale;
+        const lensHeight = height * scale;
+        const lensTop = Math.min(
+          Math.max(top + height / 2 - lensHeight / 2, capBottom + 10 * u),
+          H - lensHeight - 12 * u,
+        );
+        const outer = document.createElement("div");
+        outer.className = `lens ${d.theme}`;
+        Object.assign(outer.style, {
+          left: `${(W - lensWidth) / 2}px`,
+          top: `${lensTop}px`,
+          width: `${lensWidth}px`,
+          height: `${lensHeight}px`,
+        });
+        const inner = document.createElement("div");
+        inner.className = "lens-inner";
+        const copy = new Image();
+        copy.src = img.src;
+        Object.assign(copy.style, {
+          width: `${r.width * scale}px`,
+          left: `${-box.x * r.width * scale}px`,
+          top: `${-box.y * r.height * scale}px`,
+        });
+        inner.append(copy);
+        outer.append(inner);
+        slide.append(outer);
+        el.classList.add("dimmed");
+      };
+
       const devices = data.devices ?? [];
       if (devices.length === 2 && !wide) {
         const w = W * 0.455;
@@ -203,6 +250,7 @@
                 ? naturalTop + spare / 2
                 : naturalTop;
           el.style.top = `${top}px`;
+          if (d.transform !== "sideways") lens(el, d);
         }
       }
       await document.fonts.ready;

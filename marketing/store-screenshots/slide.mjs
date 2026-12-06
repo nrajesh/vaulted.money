@@ -26,8 +26,17 @@ const other = (theme) => (theme === "dark" ? "light" : "dark");
  * `crops` maps a capture file to the share of its screen to show, as
  * measured by the capture (shot 4 ends just below the agent card's title);
  * without one the story's `visibleFraction` (or the whole screen) is used.
+ * `highlights` maps a capture file to the box of the feature the shot is
+ * about (fractions of the screen, from the story's `highlight`); a single
+ * upright device shows it again, enlarged, over the screen.
  */
-export function buildSlide(setId, shotId, strings, crops = {}) {
+export function buildSlide(
+  setId,
+  shotId,
+  strings,
+  crops = {},
+  highlights = {},
+) {
   const set = SETS[setId];
   const shot = story.find((s) => s.id === shotId);
   const text = strings[String(shotId)];
@@ -63,6 +72,7 @@ export function buildSlide(setId, shotId, strings, crops = {}) {
             ? "sideways"
             : "straight",
           visibleFraction: crop(shot.appTheme),
+          highlight: highlights[image(shot.appTheme)] ?? null,
         },
       ];
 

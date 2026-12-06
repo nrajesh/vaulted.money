@@ -43,7 +43,7 @@ function cuts() {
     {
       shot: "desktop-transactions-categorized-dark",
       region: { x: 60, y: 400, width: 880, height: 495 },
-      label: "Auto-categorise",
+      label: "Auto-categorize",
     },
     {
       shot: "desktop-ai-provider-dark",
@@ -78,7 +78,7 @@ function cuts() {
     {
       shot: "desktop-scheduled-dark",
       region: { x: 60, y: 60, width: 1380, height: 776.25 },
-      label: "Recurring",
+      label: "Upcoming bills",
     },
     {
       shot: "desktop-ledgers-light",

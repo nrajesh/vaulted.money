@@ -88,9 +88,11 @@ async function open(browser, device) {
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXED_NOW);
   await page.goto(`${BASE}/ledgers?demo=1`);
+  // The confirmation only appears when ledgers already exist.
   await page
     .getByRole("button", { name: "Generate data" })
-    .click({ timeout: 30_000 });
+    .click({ timeout: 5_000 })
+    .catch(() => {});
   await page.getByText("Home Budget").first().waitFor({ timeout: 60_000 });
   for (let attempt = 1; ; attempt++) {
     await page.getByText("Home Budget").first().click();
