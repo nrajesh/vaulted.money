@@ -472,7 +472,10 @@ const HomePage = () => {
             <BrandLockup size="header" />
           </Link>
 
-          <nav className="hidden items-center gap-1 rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm dark:border-border dark:bg-slate-900/70 xl:flex">
+          {/* Longer translations (Spanish, Dutch) need more room than 1280px
+              gives: the pill then scrolls sideways instead of pushing the
+              buttons on the right off the screen. */}
+          <nav className="hidden min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm [scrollbar-width:none] dark:border-border dark:bg-slate-900/70 xl:flex [&::-webkit-scrollbar]:hidden">
             <a
               href="#buy"
               className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
@@ -509,11 +512,9 @@ const HomePage = () => {
             >
               {t("home.nav.install", { defaultValue: "Install" })}
             </a>
-            {/* A seventh item only fits on wide screens; elsewhere the
-                footer carries the Docs link. */}
             <a
               href={DOCS_SITE_URL}
-              className="hidden whitespace-nowrap rounded-full px-3 py-2 2xl:inline-block font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
+              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
             >
               {t("home.nav.docs", { defaultValue: "Docs" })}
             </a>
