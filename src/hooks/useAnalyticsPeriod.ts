@@ -149,7 +149,7 @@ function computePreviousRange(
   }
 }
 
-function formatPeriodLabel(
+export function formatPeriodLabel(
   period: PeriodType,
   currentRange: PeriodRange,
   t: TFunction,
