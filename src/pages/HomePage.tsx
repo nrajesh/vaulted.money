@@ -1196,14 +1196,7 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-      <SiteFooter
-        extraLinks={[
-          {
-            label: t("home.nav.docs", { defaultValue: "Docs" }),
-            href: DOCS_SITE_URL,
-          },
-        ]}
-      />
+      <SiteFooter />
     </main>
   );
 };
