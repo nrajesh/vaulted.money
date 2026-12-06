@@ -27,7 +27,10 @@ describe("ChartFigure", () => {
       screen.getByRole("img", { name: "Net income by month" }),
     ).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Net income by month" });
-    expect(table).toHaveClass("sr-only");
+    // The wrapper is hidden, not the table: a table ignores `sr-only`'s
+    // width and clipping and would stretch the page on a phone.
+    expect(table).not.toHaveClass("sr-only");
+    expect(table.parentElement).toHaveClass("sr-only");
     expect(
       within(table)
         .getAllByRole("columnheader")
