@@ -82,6 +82,32 @@ interface TransactionTableProps {
   onCardClick?: (transaction: Transaction) => void;
 }
 
+// Opens the schedule a transaction came from. A projected row is not a real
+// transaction yet, so there is nothing to edit: clicking it goes to its
+// schedule, the same as the small calendar button on the row.
+function useOpenScheduledTransaction(
+  transaction: Transaction,
+  navigate: ReturnType<typeof useNavigate>,
+  toast: ReturnType<typeof useToast>["toast"],
+) {
+  const { t } = useTranslation();
+  return React.useCallback(() => {
+    if (transaction.recurrence_id) {
+      navigate(`/scheduled?id=${transaction.recurrence_id}`);
+      return;
+    }
+    toast({
+      title: t("transactionsTable.referenceMissing.title", {
+        defaultValue: "Reference missing",
+      }),
+      description: t("transactionsTable.referenceMissing.description", {
+        defaultValue: "Could not find the original scheduled transaction.",
+      }),
+      variant: "destructive",
+    });
+  }, [transaction.recurrence_id, navigate, toast, t]);
+}
+
 // Memoized Row Component
 const TransactionRow = React.memo(
   ({
@@ -132,6 +158,20 @@ const TransactionRow = React.memo(
       return txnDate > today;
     }, [transaction.date, today]);
 
+    const openScheduledTransaction = useOpenScheduledTransaction(
+      transaction,
+      navigate,
+      toast,
+    );
+    // A real transaction opens for editing; a projected one opens its schedule.
+    const openOrEdit = (event?: React.MouseEvent) => {
+      if (transaction.is_projected) {
+        openScheduledTransaction();
+      } else {
+        onRowDoubleClick?.(transaction, event);
+      }
+    };
+
     const renderCell = (field: string, value: unknown) => {
       const isFormerAccount =
         field === "account" && !accountCurrencyMap?.has(value as string);
@@ -174,9 +214,9 @@ const TransactionRow = React.memo(
             // One click, or Enter on the focused row, opens the transaction.
             // Clicks on the checkbox and the row's own buttons and links keep
             // doing their own job, and so does selecting text with the mouse.
-            tabIndex={transaction.is_projected ? undefined : 0}
+            tabIndex={0}
             onClick={(e) => {
-              if (!onRowDoubleClick || transaction.is_projected) return;
+              if (!onRowDoubleClick) return;
               if (
                 (e.target as HTMLElement).closest(
                   "button, a, input, [role='checkbox']",
@@ -185,16 +225,15 @@ const TransactionRow = React.memo(
               ) {
                 return;
               }
-              onRowDoubleClick(transaction, e);
+              openOrEdit(e);
             }}
             onKeyDown={(e) => {
               if (
                 e.key === "Enter" &&
                 e.target === e.currentTarget &&
-                onRowDoubleClick &&
-                !transaction.is_projected
+                onRowDoubleClick
               ) {
-                onRowDoubleClick(transaction);
+                openOrEdit();
               }
             }}
           >
@@ -250,23 +289,7 @@ const TransactionRow = React.memo(
                     className="hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-full p-1 transition-colors ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (transaction.recurrence_id) {
-                        navigate(`/scheduled?id=${transaction.recurrence_id}`);
-                      } else {
-                        toast({
-                          title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference missing",
-                          }),
-                          description: t(
-                            "transactionsTable.referenceMissing.description",
-                            {
-                              defaultValue:
-                                "Could not find the original scheduled transaction.",
-                            },
-                          ),
-                          variant: "destructive",
-                        });
-                      }
+                      openScheduledTransaction();
                     }}
                   >
                     <CalendarClock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
@@ -416,6 +439,20 @@ const TransactionMobileCard = React.memo(
       return txnDate > today;
     }, [transaction.date, today]);
 
+    const openScheduledTransaction = useOpenScheduledTransaction(
+      transaction,
+      navigate,
+      toast,
+    );
+    // A real transaction opens for editing; a projected one opens its schedule.
+    const openOrEdit = (event?: React.MouseEvent) => {
+      if (transaction.is_projected) {
+        openScheduledTransaction();
+      } else {
+        onRowDoubleClick?.(transaction, event);
+      }
+    };
+
     const formattedAmount = transaction.amount.toLocaleString(undefined, {
       style: "currency",
       currency:
@@ -514,9 +551,7 @@ const TransactionMobileCard = React.memo(
                 onCardClick(transaction);
                 return;
               }
-              if (onRowDoubleClick && !transaction.is_projected) {
-                onRowDoubleClick(transaction, e);
-              }
+              if (onRowDoubleClick) openOrEdit(e);
             }}
           >
             <div className="flex min-w-0 items-start justify-between gap-3">
@@ -614,23 +649,7 @@ const TransactionMobileCard = React.memo(
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (transaction.recurrence_id) {
-                        navigate(`/scheduled?id=${transaction.recurrence_id}`);
-                      } else {
-                        toast({
-                          title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference missing",
-                          }),
-                          description: t(
-                            "transactionsTable.referenceMissing.description",
-                            {
-                              defaultValue:
-                                "Could not find the original scheduled transaction.",
-                            },
-                          ),
-                          variant: "destructive",
-                        });
-                      }
+                      openScheduledTransaction();
                     }}
                     title={t("transactionsTable.goToSchedule", {
                       defaultValue: "Go to scheduled transaction",
