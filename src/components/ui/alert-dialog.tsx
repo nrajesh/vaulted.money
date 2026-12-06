@@ -100,11 +100,17 @@ AlertDialogDescription.displayName =
 
 const AlertDialogAction = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Action>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Action> & {
+    /** A button that deletes or erases: red, with text that reads in both themes. */
+    destructive?: boolean;
+  }
+>(({ className, destructive = false, ...props }, ref) => (
   <AlertDialogPrimitive.Action
     ref={ref}
-    className={cn(buttonVariants(), className)}
+    className={cn(
+      buttonVariants({ variant: destructive ? "destructive" : "default" }),
+      className,
+    )}
     {...props}
   />
 ));

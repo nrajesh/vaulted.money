@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { cn, slugify } from "@/lib/utils";
 import { formatDisplayDate } from "@/utils/dateFormat";
@@ -64,13 +65,48 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
 
   const chips: React.ReactNode[] = [];
 
+  // Removing a chip deletes the button that had focus, which dropped the
+  // keyboard user to the top of the page. Remember where it was, and once the
+  // list has re-rendered focus the chip that took its place (the last one if it
+  // was the last), or the search box when no chips are left.
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  const focusAfterRemoval = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    const index = focusAfterRemoval.current;
+    if (index === null) return;
+    focusAfterRemoval.current = null;
+    const group = groupRef.current;
+    if (!group) return;
+    const remaining = group.querySelectorAll<HTMLElement>("[data-filter-chip]");
+    if (remaining.length > 0) {
+      remaining[Math.min(index, remaining.length - 1)].focus();
+    } else {
+      group.parentElement
+        ?.querySelector<HTMLElement>('[role="combobox"]')
+        ?.focus();
+    }
+  });
+
+  const handleChipClick = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>, onRemove: () => void) => {
+      const chipButtons =
+        groupRef.current?.querySelectorAll("[data-filter-chip]");
+      focusAfterRemoval.current = chipButtons
+        ? Array.from(chipButtons).indexOf(event.currentTarget)
+        : null;
+      onRemove();
+    },
+    [],
+  );
+
   // Helper for consistency
   // A chip is a button so the keyboard can reach it; it is 44px tall on phones.
   const renderChip = (label: string, onRemove: () => void, key: string) => (
     <button
       type="button"
       key={key}
-      onClick={onRemove}
+      data-filter-chip=""
+      onClick={(event) => handleChipClick(event, onRemove)}
       aria-label={t("a11y.filters.remove", {
         label,
         defaultValue: "Remove filter: {{label}}",
@@ -275,6 +311,7 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
   // and it is clear that "nothing" means no filters, not a missing row.
   return (
     <div
+      ref={groupRef}
       role="group"
       aria-live="polite"
       aria-label={t("filters.active.label", {

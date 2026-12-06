@@ -70,6 +70,7 @@ import {
   HeaderMoreMenu,
   headerButtonClassName,
 } from "@/components/navigation/HeaderMoreMenu";
+import { ThemeChoice } from "@/components/navigation/ThemeChoice";
 import { showsAddButton } from "@/components/navigation/navConfig";
 import { isAppBuild } from "@/utils/appBuild";
 import { isSettingsTabPath } from "@/constants/ledgerFreeRoutes";
@@ -136,6 +137,9 @@ type SidebarLedgerFooterProps = {
   }>;
   logout: () => void;
   switchLedger: (ledgerId: string) => Promise<void>;
+  /** The saved theme choice, for the phone sheet's theme buttons. */
+  theme?: string;
+  setTheme: (theme: string) => void;
   t: ReturnType<typeof useTranslation>["t"];
 };
 
@@ -147,6 +151,8 @@ const SidebarLedgerFooter = ({
   ledgers,
   logout,
   switchLedger,
+  theme,
+  setTheme,
   t,
 }: SidebarLedgerFooterProps) => {
   const { isMobile, setOpenMobile } = useSidebar();
@@ -232,6 +238,15 @@ const SidebarLedgerFooter = ({
             </CollapsibleContent>
           </div>
         </Collapsible>
+
+        {/* The theme choice: the header's More menu has one too, but a
+            phone user opens this sheet from the tab bar's More. */}
+        <div className="mt-3">
+          <p className="px-1 pb-1 text-sm font-medium text-foreground">
+            {t("nav.themeMenu.title", { defaultValue: "Theme" })}
+          </p>
+          <ThemeChoice theme={theme} setTheme={setTheme} />
+        </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Button
@@ -442,6 +457,8 @@ const Layout = () => {
             ledgers={ledgers}
             logout={logout}
             switchLedger={switchLedger}
+            theme={theme}
+            setTheme={setTheme}
             t={t}
           />
         </SidebarFooter>

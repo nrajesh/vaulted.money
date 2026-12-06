@@ -22,6 +22,7 @@ import {
   Bar,
 } from "recharts";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { legendLabel } from "@/components/charts/legendLabel";
 import {
   monthKeyFor,
   monthStartFor,
@@ -203,7 +204,11 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
                       formatter={(value) => formatCurrency(Number(value))}
                       contentStyle={tooltipStyle}
                     />
-                    <Legend wrapperStyle={{ fontSize: "11px" }} iconSize={8} />
+                    <Legend
+                      wrapperStyle={{ fontSize: "11px" }}
+                      iconSize={8}
+                      formatter={legendLabel("11px")}
+                    />
                     <Bar
                       dataKey="income"
                       name={incomeName}

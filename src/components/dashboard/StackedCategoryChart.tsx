@@ -21,24 +21,13 @@ import {
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Transaction } from "@/data/finance-data";
 import { ChartFigure } from "@/components/charts/ChartFigure";
+import { SERIES_COLORS } from "@/components/charts/seriesColors";
+import { legendLabel } from "@/components/charts/legendLabel";
 
 interface StackedCategoryChartProps {
   transactions: Transaction[];
   className?: string;
 }
-
-const COLORS = [
-  "#2563eb", // blue-600
-  "#3b82f6", // blue-500
-  "#60a5fa", // blue-400
-  "#10b981", // emerald-500
-  "#34d399", // emerald-400
-  "#f59e0b", // amber-500
-  "#fbbf24", // amber-400
-  "#ef4444", // red-500
-  "#f87171", // red-400
-  "#8b5cf6", // violet-500
-];
 
 export const StackedCategoryChart = ({
   transactions,
@@ -194,14 +183,18 @@ export const StackedCategoryChart = ({
                 }}
               />
               {/* The colours name the sub-categories; without a legend they were colour only. */}
-              <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
+              <Legend
+                iconType="circle"
+                wrapperStyle={{ fontSize: "12px" }}
+                formatter={legendLabel("12px")}
+              />
 
               {subCategories.map((sub, index) => (
                 <Bar
                   key={sub}
                   dataKey={sub}
                   stackId="a"
-                  fill={COLORS[index % COLORS.length]}
+                  fill={SERIES_COLORS[index % SERIES_COLORS.length]}
                   radius={[0, 0, 0, 0]}
                   barSize={50}
                 />
