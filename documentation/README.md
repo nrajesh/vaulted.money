@@ -2,6 +2,8 @@
 
 There are a lot of Markdown files in this repository. This page shows what each one is for, who it is written for, and how they point at each other.
 
+The same pages, with a menu and search, are published at [docs.vaulted.money](https://docs.vaulted.money).
+
 ## Pick your path
 
 ```mermaid
