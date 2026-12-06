@@ -901,7 +901,19 @@ const LedgerEntryPage = () => {
 
                           <div className="min-w-[8rem] flex-1">
                             <h2 className="break-words text-lg font-semibold text-emerald-900 dark:text-emerald-200">
-                              {ledger.name}
+                              {/* The card opens with a click anywhere, but a
+                                  <div> can't be reached by keyboard. This button
+                                  is the keyboard (and screen reader) way in: its
+                                  click bubbles to the card's own onClick, so the
+                                  ledger opens once. In select mode the same
+                                  click toggles the selection. */}
+                              <button
+                                type="button"
+                                data-swipe-surface=""
+                                className="rounded-sm border-0 bg-transparent p-0 text-left font-[inherit] text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              >
+                                {ledger.name}
+                              </button>
                             </h2>
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                               {ledger.short_name && (

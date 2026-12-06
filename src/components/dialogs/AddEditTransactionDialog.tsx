@@ -20,6 +20,7 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { AmountInput } from "@/components/ui/amount-input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { Combobox } from "@/components/ui/combobox";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -952,9 +953,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       {accountCurrencySymbol}
                                     </span>
                                     <FormControl>
-                                      <Input
-                                        type="number"
-                                        step="0.01"
+                                      <AmountInput
                                         {...field}
                                         placeholder={t(
                                           "dialogs.addEditTransaction.placeholders.amount",
@@ -1386,9 +1385,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   {accountCurrencySymbol}
                                 </span>
                                 <FormControl>
-                                  <Input
-                                    type="number"
-                                    step="0.01"
+                                  <AmountInput
                                     {...field}
                                     placeholder={t(
                                       "dialogs.addEditTransaction.placeholders.amount",
