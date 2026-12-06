@@ -74,7 +74,7 @@ import { showsAddButton } from "@/components/navigation/navConfig";
 import { isAppBuild } from "@/utils/appBuild";
 import { isSettingsTabPath } from "@/constants/ledgerFreeRoutes";
 import BrandLockup from "@/components/BrandLockup";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { isMobileViewport, useIsMobile } from "@/hooks/use-mobile";
 
 const PinTrigger = () => {
   const { state, toggleSidebar } = useSidebar();
@@ -112,10 +112,7 @@ const MobileSidebarCloser = () => {
   const { setOpenMobile } = useSidebar();
 
   React.useEffect(() => {
-    // Robust check for mobile view (768px is the MOBILE_BREAKPOINT in use-mobile.tsx)
-    const isMobileViewport = window.innerWidth < 768;
-
-    if (isMobileViewport) {
+    if (isMobileViewport()) {
       // Use a small timeout to ensure navigation transition doesn't interfere with state update
       const timer = setTimeout(() => {
         setOpenMobile(false);
