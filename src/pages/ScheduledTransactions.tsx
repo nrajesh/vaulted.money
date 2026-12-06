@@ -36,8 +36,8 @@ const ScheduledTransactionsPage = () => {
     unlinkScheduledTransaction,
   } = useTransactions();
 
-  // Independent Search State
-  const filterState = useLocalTransactionFilters();
+  // Its own search (future transactions), kept when the user comes back.
+  const filterState = useLocalTransactionFilters("scheduled");
   const {
     searchTerm,
     dateRange,
