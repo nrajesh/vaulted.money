@@ -79,3 +79,9 @@ docs-site/.astro/
 docs-site/src/content/docs/
 docs-site/src/generated/
 docs-site/public/
+
+# Local-only working notes and agent settings (kept out of the repository)
+/*_REVIEW.md
+/THREAT*.md
+/*_CHECKLIST.md
+/.claude/
