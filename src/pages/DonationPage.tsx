@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
+  BookOpen,
   Check,
+  Code2,
   Heart,
   Monitor,
   ShieldCheck,
@@ -18,6 +20,7 @@ import {
   ThemedCardTitle,
 } from "@/components/ThemedCard";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
+import { DOCS_SITE_URL } from "@/utils/feedbackLinks";
 
 const REPO_URL = "https://github.com/nrajesh/vaulted.money";
 const SPONSORS_URL = "https://github.com/sponsors/nrajesh";
@@ -145,8 +148,39 @@ export default function DonationPage() {
               })}
             </ThemedCardTitle>
           </ThemedCardHeader>
-          <ThemedCardContent className="pt-5">
+          <ThemedCardContent className="space-y-6 pt-5">
             <BulletList items={whyPoints} />
+            {/* Where to read more: the docs site and the code itself. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-11 gap-2 whitespace-normal"
+              >
+                <a
+                  href={DOCS_SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("supportPage.why.docsButton", {
+                    defaultValue: "Read the docs",
+                  })}
+                </a>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-11 gap-2 whitespace-normal"
+              >
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                  <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("supportPage.why.sourceButton", {
+                    defaultValue: "View the source",
+                  })}
+                </a>
+              </Button>
+            </div>
           </ThemedCardContent>
         </ThemedCard>
 

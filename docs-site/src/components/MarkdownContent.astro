@@ -16,6 +16,10 @@ const isDataFlows = Astro.locals.starlightRoute.id === "data-flows";
 </Default>
 
 <script>
+  // Full-screen viewer for diagrams and pictures, and preview cards for links to other pages.
+  import "../scripts/viewer.ts";
+  import "../scripts/preview.ts";
+
   const blocks = [...document.querySelectorAll<HTMLElement>("pre.mermaid")];
   for (const block of blocks) block.dataset.source ??= block.textContent ?? "";
 
