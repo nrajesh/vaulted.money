@@ -201,3 +201,54 @@ describe("ConversationalSearchInput suggestion", () => {
     expect(screen.getByText("“coffee beans”")).toBeInTheDocument();
   });
 });
+
+describe("ConversationalSearchInput keyboard", () => {
+  it("typing after tabbing to the box keeps every letter, spaces included", async () => {
+    const user = userEvent.setup();
+    render(<ConversationalSearchInput onUpdate={vi.fn()} {...props} />);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("combobox"));
+
+    await user.keyboard("groceries last month");
+
+    const input = (await screen.findByPlaceholderText(
+      /type to filter/i,
+    )) as HTMLInputElement;
+    expect(input.value).toBe("groceries last month");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("a plain space on the box just opens it", async () => {
+    const user = userEvent.setup();
+    render(<ConversationalSearchInput onUpdate={vi.fn()} {...props} />);
+    await user.tab();
+    await user.keyboard(" ");
+    const input = (await screen.findByPlaceholderText(
+      /type to filter/i,
+    )) as HTMLInputElement;
+    expect(input.value).toBe("");
+  });
+
+  it("Enter on Done closes the panel and is not cancelled by the list", async () => {
+    const user = userEvent.setup();
+    render(<ConversationalSearchInput onUpdate={vi.fn()} {...props} />);
+    await user.click(screen.getByRole("combobox"));
+    await user.type(await screen.findByPlaceholderText(/type to filter/i), "x");
+    const done = await screen.findByRole("button", { name: "Done" });
+    done.focus();
+
+    // A real browser clicks a button on Enter only if the keydown was not
+    // cancelled. The list used to cancel it (jsdom clicks anyway, so check the
+    // event itself as well as the result).
+    const cancelled: boolean[] = [];
+    const record = (event: KeyboardEvent) => {
+      if (event.key === "Enter") cancelled.push(event.defaultPrevented);
+    };
+    document.body.addEventListener("keydown", record);
+    await user.keyboard("{Enter}");
+    document.body.removeEventListener("keydown", record);
+
+    expect(cancelled).toEqual([false]);
+    expect(screen.queryByPlaceholderText(/type to filter/i)).toBeNull();
+  });
+});
