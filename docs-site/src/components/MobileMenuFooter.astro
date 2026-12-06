@@ -1,0 +1,42 @@
+---
+/**
+ * Starlight's phone menu footer, with the header's links back to vaulted.money above it, since the header's
+ * right-hand group is hidden on phones.
+ */
+import Default from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import { BUY_URL, DEMO_URL, HOME_URL } from "../data/siteLinks.mjs";
+---
+
+<nav class="site-links" aria-label="Vaulted Money site">
+  <a href={HOME_URL}>Vaulted Money home</a>
+  <a href={BUY_URL}>Buy</a>
+  <a class="demo" href={DEMO_URL}>Try it with demo data</a>
+</nav>
+<Default />
+
+<style>
+  .site-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+  }
+  .site-links a {
+    display: block;
+    padding: 0.6rem 0.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .site-links a:hover {
+    background: var(--sl-color-accent-low);
+  }
+  .site-links .demo {
+    margin-top: 0.5rem;
+    text-align: center;
+    background: var(--vm-primary);
+    color: var(--vm-primary-text);
+  }
+</style>
