@@ -233,8 +233,9 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
     } catch (error) {
       console.error("Failed to record the filters' ledger", error);
     }
-    // No owner yet: filters saved before they were tied to a ledger. Keep them.
-    if (owner !== null && owner !== activeLedgerId) clearForNewLedger();
+    // No owner yet means filters saved before they were tied to a ledger; they
+    // may be another ledger's, so they are cleared too (once, on upgrade).
+    if (owner !== activeLedgerId) clearForNewLedger();
   }, [activeLedgerId, clearForNewLedger]);
 
   const contextValue = useMemo(

@@ -152,10 +152,14 @@ describe("FilterProvider: search and filters per ledger", () => {
     expect(result.current.limit).toBe(5);
   });
 
-  it("keeps filters saved before they were tied to a ledger", () => {
-    localStorage.setItem("filter_selectedCategories", '["groceries"]');
+  it("clears filters saved before they were tied to a ledger", () => {
+    // They may be another ledger's: the old ledger switch cleared them, and
+    // the first ledger opened after the update must not inherit them.
+    localStorage.setItem("filter_selectedAccounts", '["business-card"]');
+    localStorage.setItem("filter_minAmount", "20");
     const { result } = renderHook(() => useFilter(), { wrapper });
-    expect(result.current.selectedCategories).toEqual(["groceries"]);
+    expect(result.current.selectedAccounts).toEqual([]);
+    expect(result.current.minAmount).toBeUndefined();
     expect(localStorage.getItem(FILTER_LEDGER_KEY)).toBe("home");
   });
 
