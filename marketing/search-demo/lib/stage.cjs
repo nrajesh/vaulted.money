@@ -231,7 +231,10 @@ async function createStage({
     await setup.getByRole("alertdialog").getByRole("button", { name: /generate|confirm|continue|yes|replace/i }).last().click({ timeout: 3000 }).catch(() => {});
     await wait(8000);
     await setup.goto(url("/ledgers")); await wait(1500);
-    await setup.getByRole("heading", { name: ledger }).click();
+    await setup.getByRole("heading", { name: ledger }).click().catch(async (error) => {
+      await setup.screenshot({ path: path.join(outDir, "setup-failure.png") }).catch(() => {});
+      throw error;
+    });
     await wait(2500);
   } else {
     await wait(1500);
