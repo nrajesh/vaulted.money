@@ -128,13 +128,13 @@ export function SmartScheduleDialog({
 
     if (selectedItems.length === 0) {
       toast({
+        variant: "warning",
         title: t("scheduled.smart.noneSelected.title", {
           defaultValue: "No items selected",
         }),
         description: t("scheduled.smart.noneSelected.description", {
           defaultValue: "Please select at least one transaction to schedule.",
         }),
-        variant: "destructive",
       });
       setIsSaving(false);
       return;

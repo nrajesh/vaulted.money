@@ -320,6 +320,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     // 2. Pre-flight check before pinging AI
     if (!config.provider || !isAiReady(config.provider, config.apiKey)) {
       toast({
+        variant: "warning",
         title: "AI Not Configured",
         description: (
           <div className="flex flex-col gap-2">
@@ -336,7 +337,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             </Button>
           </div>
         ),
-        variant: "destructive",
       });
       return;
     }
@@ -387,6 +387,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         : "An unexpected error occurred during categorization.";
 
       toast({
+        variant: "destructive",
         title: "Categorization failed",
         description: (
           <div className="flex flex-col gap-2">
@@ -408,7 +409,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             )}
           </div>
         ),
-        variant: "destructive",
       });
     } finally {
       setIsAiLoading(false);

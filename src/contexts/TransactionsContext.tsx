@@ -802,6 +802,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           } else {
             await remove();
           }
+          // The history screen may already be open (the message's "View
+          // changes" button leads there before this timer fires), so tell it
+          // the run now exists instead of leaving it showing an empty list.
+          await queryClient.invalidateQueries({ queryKey: ["changeRuns"] });
 
           // Clean up stack reference for this action (optional optimization)
           undoStackRef.current = undoStackRef.current.filter(
@@ -873,6 +877,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       transactions,
       dataProvider,
       invalidateAllData,
+      queryClient,
       scheduledTransactions,
       showUndoToast,
       triggerExport,

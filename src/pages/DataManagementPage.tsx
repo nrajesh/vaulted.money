@@ -242,14 +242,14 @@ const DataManagementPage = () => {
           </ThemedCardTitle>
         </ThemedCardHeader>
         <ThemedCardContent className="space-y-4">
-          <Alert className="bg-blue-100/50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-            <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <AlertTitle className="text-blue-800 dark:text-blue-300">
+          <Alert variant="warning">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>
               {t("dataManagement.manual.importantTitle", {
                 defaultValue: "Important",
               })}
             </AlertTitle>
-            <AlertDescription className="text-blue-700 dark:text-blue-300">
+            <AlertDescription>
               {t("dataManagement.manual.importantBody", {
                 defaultValue:
                   "Clearing your browser data deletes your records. Export backups regularly.",

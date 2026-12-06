@@ -704,6 +704,7 @@ export const useTransactionPageActions = (
           }
 
           toast({
+            variant: "success",
             title: "Import successful",
             description: desc,
             duration: 5000,
@@ -862,6 +863,7 @@ export const useTransactionPageActions = (
       if (!kept) return;
       if (kept.length === 0) {
         toast({
+          variant: "info",
           description: t("importDuplicates.nothingNew", {
             defaultValue: "Nothing new to import.",
           }),
@@ -880,6 +882,7 @@ export const useTransactionPageActions = (
       setTransferReview({ isOpen: true, pairs });
     } else {
       toast({
+        variant: "info",
         title: "No transfers detected",
         description:
           "No matching pairs were found among unlinked transactions.",

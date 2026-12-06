@@ -345,13 +345,13 @@ const Transactions = () => {
         return;
       } else {
         toast({
+          variant: "warning",
           title: t("transactions.toasts.scheduleNotFound.title", {
             defaultValue: "Schedule not found",
           }),
           description: t("transactions.toasts.scheduleNotFound.description", {
             defaultValue: "The original schedule seems to have been deleted.",
           }),
-          variant: "destructive",
         });
       }
     }
@@ -407,6 +407,7 @@ const Transactions = () => {
       const count = await cleanUpDuplicates();
       if (count > 0) {
         toast({
+          variant: "success",
           title: t("transactions.toasts.cleanupComplete.title", {
             defaultValue: "Cleanup complete",
           }),
@@ -421,6 +422,7 @@ const Transactions = () => {
         invalidateAllData();
       } else {
         toast({
+          variant: "info",
           title: t("transactions.toasts.noDuplicates.title", {
             defaultValue: "No duplicates",
           }),
@@ -431,13 +433,13 @@ const Transactions = () => {
       }
     } catch (_error) {
       toast({
+        variant: "destructive",
         title: t("transactions.toasts.cleanupFailed.title", {
           defaultValue: "Cleanup failed",
         }),
         description: t("transactions.toasts.cleanupFailed.description", {
           defaultValue: "An error occurred while removing duplicates.",
         }),
-        variant: "destructive",
       });
     } finally {
       setIsCleaningUp(false);
@@ -472,6 +474,7 @@ const Transactions = () => {
         });
 
     toast({
+      variant: "destructive",
       title: t("transactions.toasts.categorizationFailed.title", {
         defaultValue: "Categorization failed",
       }),
@@ -516,7 +519,6 @@ const Transactions = () => {
           )}
         </div>
       ),
-      variant: "destructive",
     });
   };
 
@@ -541,6 +543,7 @@ const Transactions = () => {
 
       if (allUniqueVendors.length === 0) {
         toast({
+          variant: "info",
           title: t("transactions.toasts.nothingToCategorize.title", {
             defaultValue: "Nothing to categorize",
           }),
@@ -557,6 +560,7 @@ const Transactions = () => {
       // Check for config before starting progress modal
       if (!config.provider || !isAiReady(config.provider, config.apiKey)) {
         toast({
+          variant: "warning",
           title: t("transactions.toasts.aiNotConfigured.title", {
             defaultValue: "AI not configured",
           }),
@@ -581,7 +585,6 @@ const Transactions = () => {
               </Button>
             </div>
           ),
-          variant: "destructive",
         });
         return;
       }
@@ -774,6 +777,7 @@ const Transactions = () => {
           );
         }
         toast({
+          variant: "info",
           title: t("transactions.toasts.noChanges.title", {
             defaultValue: "No changes",
           }),
@@ -1093,6 +1097,7 @@ const Transactions = () => {
           } catch (e) {
             console.error(e);
             toast({
+              variant: "destructive",
               title: t("transactions.toasts.scheduleSaveError.title", {
                 defaultValue: "Error",
               }),
@@ -1102,7 +1107,6 @@ const Transactions = () => {
                   defaultValue: "Failed to save schedule.",
                 },
               ),
-              variant: "destructive",
             });
           }
         }}

@@ -153,13 +153,13 @@ export function SmartBudgetDialog({
 
     if (selectedItems.length === 0) {
       toast({
+        variant: "warning",
         title: t("budgets.smart.noneSelected.title", {
           defaultValue: "No budgets selected",
         }),
         description: t("budgets.smart.noneSelected.description", {
           defaultValue: "Please select at least one budget to create.",
         }),
-        variant: "destructive",
       });
       setIsSaving(false);
       return;

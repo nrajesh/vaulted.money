@@ -10,16 +10,26 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
-      position="bottom-center"
-      // Above the phone tab bar and the home indicator. Sonner switches to
-      // `mobileOffset` on narrow screens, so both need it.
-      offset="calc(5rem + env(safe-area-inset-bottom))"
-      mobileOffset="calc(5rem + env(safe-area-inset-bottom))"
+      position="top-right"
+      // Messages always appear at the top, under the header, like the other
+      // pop-ups (ui/toast.tsx). Sonner switches to `mobileOffset` on narrow
+      // screens, so both need it.
+      offset="calc(4rem + env(safe-area-inset-top))"
+      mobileOffset="calc(4rem + env(safe-area-inset-top))"
       toastOptions={{
         classNames: {
           toast:
             "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
+          description: "group-[.toast]:text-current",
+          // Same colours as ui/statusStyles.ts, written out because Tailwind
+          // can only generate classes it can read.
+          error:
+            "group-[.toaster]:border-red-300 group-[.toaster]:bg-red-50 group-[.toaster]:text-red-900 dark:group-[.toaster]:border-red-700 dark:group-[.toaster]:bg-red-950 dark:group-[.toaster]:text-red-100",
+          warning:
+            "group-[.toaster]:border-amber-400 group-[.toaster]:bg-amber-50 group-[.toaster]:text-amber-900 dark:group-[.toaster]:border-amber-600 dark:group-[.toaster]:bg-amber-950 dark:group-[.toaster]:text-amber-100",
+          info: "group-[.toaster]:border-blue-300 group-[.toaster]:bg-blue-50 group-[.toaster]:text-blue-900 dark:group-[.toaster]:border-white/70 dark:group-[.toaster]:bg-slate-950 dark:group-[.toaster]:text-white",
+          success:
+            "group-[.toaster]:border-green-300 group-[.toaster]:bg-green-50 group-[.toaster]:text-green-900 dark:group-[.toaster]:border-green-700 dark:group-[.toaster]:bg-green-950 dark:group-[.toaster]:text-green-100",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:
