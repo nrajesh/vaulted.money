@@ -128,12 +128,7 @@ export const LedgerProvider = ({ children }: { children: ReactNode }) => {
           localStorage.setItem("selectedCurrency", target.currency);
         }
 
-        // Clear filters to prevent stale selections from leaking across ledgers.
-        localStorage.removeItem("filter_selectedAccounts");
-        localStorage.removeItem("filter_selectedCategories");
-        localStorage.removeItem("filter_selectedSubCategories");
-        localStorage.removeItem("filter_selectedVendors");
-        localStorage.removeItem("filter_searchTerm");
+        // FilterProvider clears the search and filters when the ledger changes.
 
         // Clear logout flag as we are now entering a ledger
         localStorage.removeItem("userLoggedOut");

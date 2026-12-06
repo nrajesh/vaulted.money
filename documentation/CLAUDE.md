@@ -181,6 +181,8 @@ These came from reworking natural-language search.
 
 **Stemming can hurt typos.** Compare a typed word both as written and singularised ("grocies" stems to "grocy", which is further from "groceries").
 
+**Filters belong to a ledger, not to a screen or a backup.** `FilterProvider` holds one copy for every screen with the search box and saves it with the ledger's id (`filter_ledgerId`); it clears them when another ledger opens (the apps switch without a reload, so compare with the saved id, not the previous render). A screen with its own set (Upcoming bills) uses `useLocalTransactionFilters("name")`. Never put filters in backups or exports: a restored filter would hide transactions without saying so.
+
 **Dates written with `new Date(y, m, d, 12)`; today comes from `options.now`.** Order matters in the parser: "2 weeks from today" must be read before the bare word "today" is removed.
 
 ## Security — lessons learned
