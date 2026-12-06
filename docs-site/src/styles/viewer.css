@@ -1,0 +1,196 @@
+/* Diagrams and pictures that open full screen, the full-screen viewer, and link preview cards.
+   Adapted from the Jai Hind Grocery docs site (src/styles/viewer.css and the .peek rules there). */
+.sl-markdown-content figure.diagram,
+.sl-markdown-content .shot {
+  position: relative;
+  display: block;
+  margin: 1rem 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.6rem;
+  padding: 2rem 0.6rem 0.6rem;
+  cursor: zoom-in;
+}
+.sl-markdown-content .shot img,
+.sl-markdown-content .shot picture {
+  display: block;
+  margin: 0 auto;
+}
+.open-corner {
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.5rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  color: var(--sl-color-text-accent);
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  cursor: pointer;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.viewer[hidden] {
+  display: none;
+}
+html.viewer-open {
+  overflow: hidden;
+}
+.viewer-box {
+  background: var(--sl-color-bg);
+  border-radius: 0.8rem;
+  width: min(1200px, 96vw);
+  height: min(820px, 92vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+.viewer-bar button {
+  white-space: nowrap;
+  border: 1px solid var(--sl-color-gray-5);
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.viewer-count {
+  font-size: var(--sl-text-sm);
+  min-width: 3.5rem;
+  text-align: center;
+}
+.viewer-gap {
+  flex: 1;
+}
+.viewer.single [data-act="prev"],
+.viewer.single [data-act="next"],
+.viewer.single .viewer-count {
+  display: none;
+}
+.viewer-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background: var(--sl-color-bg-nav);
+}
+.viewer-content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.viewer-content img {
+  max-width: none;
+  display: block;
+}
+.viewer-hint {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+  border-top: 1px solid var(--sl-color-gray-5);
+}
+@media (max-width: 50rem) {
+  .viewer-box {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .viewer-hint {
+    display: none;
+  }
+  .viewer-bar {
+    gap: 0.25rem;
+    padding: 0.4rem;
+  }
+  .viewer-bar button {
+    padding: 0.2rem 0.5rem;
+  }
+}
+
+/* Link preview cards. */
+.peek {
+  position: absolute;
+  z-index: 60;
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 0.8rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  padding: 0.75rem 0.95rem;
+  font-size: var(--sl-text-sm);
+  line-height: 1.5;
+  animation: peek-in 0.14s ease-out;
+}
+.peek-title {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+.peek p,
+.peek ul,
+.peek ol {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+.peek li,
+.peek p:not(.peek-title) {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.peek li {
+  -webkit-line-clamp: 2;
+}
+.peek code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.86em;
+}
+.peek-more {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-weight: 600;
+  font-size: var(--sl-text-xs);
+}
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    animation: none;
+  }
+}
+
+/* Badges sit side by side, as on GitHub: Starlight shows every picture as a block of its own. */
+.sl-markdown-content p > a > img[src*="img.shields.io"] {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0.15rem 0.25rem 0.15rem 0;
+}
+.sl-markdown-content p > a:has(> img[src*="img.shields.io"]) {
+  text-decoration: none;
+}
