@@ -26,7 +26,11 @@ const sizeStyles: Record<
     // Font-size on the wrapper is the shared scale unit.
     // Icon is h-[2.5em]/w-[2.5em] so it is always exactly 2.5× the text at every width.
     // Square logo fills the container fully; rectangular logo would letterbox to ~56%.
-    wrapper: "gap-2 sm:gap-3 text-[clamp(1.4rem,3.5vw,2.7rem)]",
+    // From xl the homepage menu sits beside it in a row capped at 1280px, so
+    // it grows more slowly there and stops at 2.5rem, leaving room for every
+    // menu item at any width.
+    wrapper:
+      "gap-2 sm:gap-3 text-[clamp(1.4rem,3.5vw,2.7rem)] xl:text-[clamp(1.4rem,2.6vw,2.5rem)]",
     iconWrapper: "h-[2.5em] w-[2.5em] shrink-0",
     title: "text-[1em]",
   },
