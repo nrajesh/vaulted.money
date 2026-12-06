@@ -21,7 +21,11 @@
   <link rel="icon" type="image/png" href="/favicon-light.png" media="(prefers-color-scheme: light)" />
   <link rel="icon" type="image/png" href="/favicon-dark.png" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="manifest" href="/manifest.json" />
+  <!-- use-credentials: a site behind a login (Cloudflare Access, Vercel
+       preview protection) only serves the manifest when the request carries
+       the login cookie. Without it the request is redirected to the login
+       page on another origin and the the CSP blocks that. -->
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
 
   <!-- Theme -->
   <meta name="theme-color" content="#0d1520" media="(prefers-color-scheme: dark)" />

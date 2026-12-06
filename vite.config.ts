@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import fs from "fs";
 import path from "path";
+// @ts-expect-error -- plain .mjs script without type declarations
+import { buildContentSecurityPolicy } from "./scripts/contentSecurityPolicy.mjs";
 
 /**
  * Website-only files in `public/` (share image, large logos for other sites,
@@ -55,20 +57,14 @@ export default defineConfig(() => ({
       name: "html-csp",
       apply: "build",
       transformIndexHtml(html) {
-        // connect-src uses https: wildcard because users configure arbitrary
-        // BYOK AI endpoints — a hardcoded allowlist would break custom providers.
-        // script/style/font/frame remain tightly scoped.
-        const connectSrc = [
-          "'self'",
-          "https:",
-          "http://localhost:*",
-          "http://127.0.0.1:*",
-        ].join(" ");
+        const policy = buildContentSecurityPolicy({
+          vercelPreview: process.env.VERCEL_ENV === "preview",
+        });
 
         return html.replace(
           "<head>",
           `<head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src ${connectSrc}; frame-src 'self'; font-src 'self' data:;">`,
+    <meta http-equiv="Content-Security-Policy" content="${policy}">`,
         );
       },
     },
