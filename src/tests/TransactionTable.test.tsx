@@ -138,6 +138,46 @@ describe("TransactionTable", () => {
     expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
+  it("clicking a projected row, or pressing Enter on it, opens its schedule", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    window.history.pushState({}, "", "/transactions");
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              ...mockTransactions[0],
+              id: "proj_1",
+              is_projected: true,
+              recurrence_id: "rec9",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onOpen}
+          view="responsive"
+        />
+      </BrowserRouter>,
+    );
+    const row = screen
+      .getAllByRole("row")
+      .find((r) => within(r).queryByText("Test Vendor"))!;
+
+    await user.click(within(row).getByText("Test Vendor"));
+    expect(window.location.search).toBe("?id=rec9");
+    expect(window.location.pathname).toBe("/scheduled");
+
+    window.history.pushState({}, "", "/transactions");
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(window.location.pathname).toBe("/scheduled");
+    // A projected row is not a real transaction, so it never opens the editor.
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it("hides the empty selection bar at every size until something is selected", () => {
     render(
       <BrowserRouter>
@@ -368,12 +408,16 @@ describe("TransactionTable phone card gestures", () => {
     expect(items.map((item) => item.textContent)).toContain("Duplicate");
   });
 
-  it("a tap on the card still edits as before, and a projected card still does not", async () => {
+  it("a tap on the card edits it, and a projected card opens its schedule instead", async () => {
     const user = userEvent.setup();
+    window.history.pushState({}, "", "/transactions");
     const { onRowDoubleClick } = renderTable();
 
     await user.click(payeeIn("Hillside Lettings"));
     expect(onRowDoubleClick).not.toHaveBeenCalled();
+    expect(window.location.pathname + window.location.search).toBe(
+      "/scheduled?id=rec-rent",
+    );
 
     await user.click(payeeIn("Corner Grocer"));
     expect(onRowDoubleClick).toHaveBeenCalledTimes(1);
