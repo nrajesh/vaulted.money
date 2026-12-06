@@ -120,7 +120,7 @@ export function ManageLedgerDialog({
 
       if (isEditing && ledgerToEdit) {
         await updateLedgerDetails(ledgerToEdit.id, values);
-        toast({ title: "Ledger updated" });
+        toast({ title: "Ledger updated", variant: "success" });
       } else {
         await createLedger(
           values.name,
@@ -128,7 +128,7 @@ export function ManageLedgerDialog({
           values.icon,
           values.short_name,
         );
-        toast({ title: "Ledger created" });
+        toast({ title: "Ledger created", variant: "success" });
       }
       onOpenChange(false);
     } catch (error) {
@@ -156,7 +156,7 @@ export function ManageLedgerDialog({
     ) {
       try {
         await deleteLedger(ledgerToEdit.id);
-        toast({ title: "Ledger deleted" });
+        toast({ title: "Ledger deleted", variant: "success" });
         onOpenChange(false);
       } catch {
         toast({ title: "Error deleting ledger", variant: "destructive" });

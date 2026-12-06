@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { statusClasses } from "@/components/ui/statusStyles";
 
 const alertVariants = cva(
   "relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",
@@ -9,8 +10,11 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "bg-background text-foreground",
-        destructive:
-          "border-red-300 bg-red-50 text-destructive-text dark:border-red-500 dark:bg-red-950/40 [&>svg]:text-destructive-text",
+        // The same four looks as the pop-up messages (ui/statusStyles.ts).
+        destructive: `${statusClasses.error} [&>svg]:text-current`,
+        warning: `${statusClasses.warning} [&>svg]:text-current`,
+        info: `${statusClasses.info} [&>svg]:text-current`,
+        success: `${statusClasses.success} [&>svg]:text-current`,
       },
     },
     defaultVariants: {

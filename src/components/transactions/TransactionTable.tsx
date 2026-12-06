@@ -97,13 +97,13 @@ function useOpenScheduledTransaction(
       return;
     }
     toast({
+      variant: "warning",
       title: t("transactionsTable.referenceMissing.title", {
         defaultValue: "Reference missing",
       }),
       description: t("transactionsTable.referenceMissing.description", {
         defaultValue: "Could not find the original scheduled transaction.",
       }),
-      variant: "destructive",
     });
   }, [transaction.recurrence_id, navigate, toast, t]);
 }
