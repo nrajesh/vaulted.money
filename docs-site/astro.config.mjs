@@ -53,7 +53,14 @@ export default defineConfig({
       editLink: { baseUrl: "https://github.com/nrajesh/vaulted.money/edit/main/" },
       lastUpdated: false,
       customCss: ["./src/styles/brand.css"],
-      components: { MarkdownContent: "./src/components/MarkdownContent.astro" },
+      // The header, footer and phone menu mirror the homepage's (src/pages/HomePage.tsx, src/components/SiteFooter.tsx).
+      components: {
+        MarkdownContent: "./src/components/MarkdownContent.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
+        Header: "./src/components/Header.astro",
+        Footer: "./src/components/Footer.astro",
+        MobileMenuFooter: "./src/components/MobileMenuFooter.astro",
+      },
       sidebar,
       plugins: [
         starlightOpenAPI([

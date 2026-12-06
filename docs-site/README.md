@@ -17,6 +17,10 @@ Then open the address it prints (http://localhost:4321). Search only works on a 
 
 `pnpm install` is there for the API reference: `npm run openapi` builds it from the app's route table in `src/api/` (`scripts/write-openapi.mjs`), the same description the desktop app serves at `/api/v1/openapi.json`, so it needs the app's dependencies.
 
+## Header and footer
+
+The header, footer and phone menu mirror the homepage's (`src/pages/HomePage.tsx`, `src/components/SiteFooter.tsx`): the logo and wordmark, Home and Buy links, the "Try it with demo data" button, the three badges and the "Made by" line. They live in `src/components/` and `src/data/siteLinks.mjs`; change them together with the homepage.
+
 ## Add or move a page
 
 Add a row to `scripts/routes.mjs`: the file, its address, its menu group and, if its first heading is long, a shorter `title` or `label`. Don't move or rename the Markdown file itself: the apps link to these files on GitHub.

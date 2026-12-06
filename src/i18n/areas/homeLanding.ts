@@ -61,6 +61,7 @@ export const homeLanding: AreaTranslations = {
       },
       nav: {
         buy: "Buy",
+        docs: "Docs",
         whatsNew: "What's new",
         search: "Search",
         differences: "How it differs",
@@ -181,6 +182,7 @@ export const homeLanding: AreaTranslations = {
       },
       nav: {
         buy: "Comprar",
+        docs: "Documentación",
         whatsNew: "Novedades",
         search: "Búsqueda",
         differences: "Qué lo hace diferente",
@@ -302,6 +304,7 @@ export const homeLanding: AreaTranslations = {
       },
       nav: {
         buy: "购买",
+        docs: "文档",
         whatsNew: "新动态",
         search: "搜索",
         differences: "产品特点",
@@ -419,6 +422,7 @@ export const homeLanding: AreaTranslations = {
       },
       nav: {
         buy: "Kopen",
+        docs: "Documentatie",
         whatsNew: "Wat is nieuw",
         search: "Zoeken",
         differences: "Wat maakt het anders",
@@ -541,6 +545,7 @@ export const homeLanding: AreaTranslations = {
       },
       nav: {
         buy: "வாங்க",
+        docs: "ஆவணங்கள்",
         whatsNew: "புதியவை",
         search: "தேடல்",
         differences: "இதன் வேறுபாடு",

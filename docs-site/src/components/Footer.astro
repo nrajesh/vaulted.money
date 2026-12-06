@@ -1,0 +1,106 @@
+---
+/**
+ * Starlight's footer (edit link, previous/next), followed by the homepage footer: the three badges, the privacy
+ * policy and the "Made by Imaginest" line (src/components/SiteFooter.tsx in the app).
+ */
+import Default from "@astrojs/starlight/components/Footer.astro";
+import { GITHUB_URL, HOME_URL, MAKER_URL, PRIVACY_URL } from "../data/siteLinks.mjs";
+---
+
+<Default />
+<div class="site-footer">
+  <div class="badges">
+    <span class="badge private">Privacy-first</span>
+    <span class="badge local">Data-local</span>
+    <span class="badge open">Open-sourced</span>
+  </div>
+  <p class="links">
+    <a href={HOME_URL}>vaulted.money</a>
+    <span aria-hidden="true">|</span>
+    <a href={PRIVACY_URL}>Privacy policy</a>
+    <span aria-hidden="true">|</span>
+    <span>
+      Made by <a href={MAKER_URL}>Imaginest</a> with ❤️ for your financial{" "}
+      <a href={GITHUB_URL} aria-label="Open Vaulted Money on GitHub">freedom</a>
+    </span>
+  </p>
+</div>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    text-align: center;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+  }
+  /* Badge colours are the homepage's (Tailwind emerald, sky and amber), light and dark. */
+  .badge {
+    border: 1px solid;
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.625rem;
+  }
+  .private {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+  }
+  .local {
+    border-color: #bae6fd;
+    background: #f0f9ff;
+    color: #0369a1;
+  }
+  .open {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+  }
+  :global(:root:not([data-theme="light"])) .private {
+    border-color: rgb(4 120 87 / 0.6);
+    background: rgb(2 44 34 / 0.5);
+    color: #a7f3d0;
+  }
+  :global(:root:not([data-theme="light"])) .local {
+    border-color: rgb(3 105 161 / 0.6);
+    background: rgb(8 47 73 / 0.5);
+    color: #bae6fd;
+  }
+  :global(:root:not([data-theme="light"])) .open {
+    border-color: rgb(180 83 9 / 0.6);
+    background: rgb(69 26 3 / 0.5);
+    color: #fde68a;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .links a {
+    font-weight: 500;
+    color: var(--sl-color-text-accent);
+  }
+  @media (max-width: 40rem) {
+    .links > span[aria-hidden] {
+      display: none;
+    }
+    .links {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>

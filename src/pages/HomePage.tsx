@@ -35,6 +35,7 @@ import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import {
   DESKTOP_CHECKOUT_URL,
+  DOCS_SITE_URL,
   GITHUB_LATEST_RELEASE_URL,
   GITHUB_REPO_URL,
   TESTFLIGHT_BETA_URL,
@@ -508,6 +509,14 @@ const HomePage = () => {
             >
               {t("home.nav.install", { defaultValue: "Install" })}
             </a>
+            {/* A seventh item only fits on wide screens; elsewhere the
+                footer carries the Docs link. */}
+            <a
+              href={DOCS_SITE_URL}
+              className="hidden whitespace-nowrap rounded-full px-3 py-2 2xl:inline-block font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
+            >
+              {t("home.nav.docs", { defaultValue: "Docs" })}
+            </a>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -596,6 +605,10 @@ const HomePage = () => {
                     {
                       href: "#install",
                       label: t("home.nav.install", { defaultValue: "Install" }),
+                    },
+                    {
+                      href: DOCS_SITE_URL,
+                      label: t("home.nav.docs", { defaultValue: "Docs" }),
                     },
                   ].map((item) => (
                     <a
@@ -1183,7 +1196,14 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter
+        extraLinks={[
+          {
+            label: t("home.nav.docs", { defaultValue: "Docs" }),
+            href: DOCS_SITE_URL,
+          },
+        ]}
+      />
     </main>
   );
 };
