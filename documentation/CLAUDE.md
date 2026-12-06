@@ -129,6 +129,9 @@ The sidebar and the phone bottom bar render from `src/components/navigation/navC
 **Check Larger text on a 360px phone**
 The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate, keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
 
+**Close buttons and phone pickers are 44px**
+The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.
+
 **Respect the side safe areas (iPhone landscape, iPhone Duo)**
 iPhone Duo keeps its status bar on the right edge (84pt) and iPhones turned sideways have the camera on one side. `#root` is padded by `--safe-area-left`/`--safe-area-right` (in `globals.css`), but anything `fixed` is measured from the screen edge: add the variables yourself, e.g. `right-[calc(1rem+var(--safe-area-right))]`, as the phone header, tab bar, add button, sidebar and side sheets do. Never pad `body`; open dialogs overwrite its padding. Branch layouts on available width, never on device or orientation.
 
@@ -137,6 +140,12 @@ In Tailwind 4, CSS outside a layer wins over every utility class. Put shared com
 
 **Combobox (cmdk) interaction**
 `Combobox` fields render as `<input>` elements, not `button[role='combobox']`. Target them by placeholder text (e.g. `"Search accounts..."`). Select results via `role="option"` or `[cmdk-item]`.
+
+**One tap-target rule: `.touch-target` (48px)**
+`.touch-target` (`globals.css`, `@layer components`) gives any small control an invisible hit area of at least 48px (Android 48dp; iOS asks 44pt), centred on it, on touch screens and at phone widths. Put it on checkboxes, inline icon links and icon buttons; `Button size="icon"` already has it. It only works as a hit area, so `getBoundingClientRect` still reports the control's own size; check with `document.elementFromPoint` 24px from its centre. Where two small controls sit within 44px of each other, give them a `gap-1` or more so the areas do not fight, and leave the class off dense desktop tables.
+
+**Card grids: no card inside a card, `items-start`, columns for groups**
+A grid of cards of different heights gets `items-start` (stretching leaves empty space inside the short ones). A list grouped under headings flows in CSS columns (`md:columns-2`, with `break-inside-avoid` on each group and card) instead of one grid per group, so a group of one card does not leave half a row empty. Do not wrap a list of cards in another card. Show a short list whole rather than in pages: Budgets once showed three per page, and Select All then deleted budgets nobody had seen.
 
 ---
 

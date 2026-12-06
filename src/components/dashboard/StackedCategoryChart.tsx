@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { isTransfer } from "@/utils/runway";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 import {
   Card,
   CardContent,
@@ -15,28 +15,19 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  Legend,
   ResponsiveContainer,
 } from "recharts";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Transaction } from "@/data/finance-data";
+import { ChartFigure } from "@/components/charts/ChartFigure";
+import { SERIES_COLORS } from "@/components/charts/seriesColors";
+import { legendLabel } from "@/components/charts/legendLabel";
 
 interface StackedCategoryChartProps {
   transactions: Transaction[];
   className?: string;
 }
-
-const COLORS = [
-  "#2563eb", // blue-600
-  "#3b82f6", // blue-500
-  "#60a5fa", // blue-400
-  "#10b981", // emerald-500
-  "#34d399", // emerald-400
-  "#f59e0b", // amber-500
-  "#fbbf24", // amber-400
-  "#ef4444", // red-500
-  "#f87171", // red-400
-  "#8b5cf6", // violet-500
-];
 
 export const StackedCategoryChart = ({
   transactions,
@@ -58,7 +49,7 @@ export const StackedCategoryChart = ({
       // Only expenses for this chart usually? Reference image says "Spending by Category"
       if (t.amount >= 0) return;
       // Moving money between your own accounts is not spending.
-      if (isTransfer(t)) return;
+      if (!countsAsSpendingOrIncome(t)) return;
 
       const amount = Math.abs(
         convertBetweenCurrencies(
@@ -120,12 +111,28 @@ export const StackedCategoryChart = ({
     uncategorizedLabel,
   ]);
 
+  // What the chart shows, in words: the biggest categories and their totals.
+  const chartLabel =
+    data.length === 0
+      ? translate("a11y.charts.stackedCategoriesEmpty", {
+          defaultValue:
+            "Bar chart of spending by category. There is no spending to show.",
+        })
+      : translate("a11y.charts.stackedCategories", {
+          top: data
+            .slice(0, 3)
+            .map((row) => `${row.category} ${formatCurrency(row.total)}`)
+            .join(", "),
+          defaultValue:
+            "Bar chart of spending by category, split by sub-category. Top: {{top}}.",
+        });
+
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>
+        <CardTitle as="h2">
           {translate("dashboard.spendingByCategory.title", {
-            defaultValue: "Spending by Category",
+            defaultValue: "Spending by category",
           })}
         </CardTitle>
         <CardDescription>
@@ -135,9 +142,20 @@ export const StackedCategoryChart = ({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="h-[350px] w-full">
+        <ChartFigure
+          label={chartLabel}
+          className="h-[350px] w-full"
+          table={{
+            headers: [
+              translate("a11y.charts.col.name", { defaultValue: "Name" }),
+              translate("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: data.map((row) => [row.category, formatCurrency(row.total)]),
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
+              accessibilityLayer={false}
               data={data}
               margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
             >
@@ -164,14 +182,19 @@ export const StackedCategoryChart = ({
                   boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                 }}
               />
-              {/* <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} /> */}
+              {/* The colours name the sub-categories; without a legend they were colour only. */}
+              <Legend
+                iconType="circle"
+                wrapperStyle={{ fontSize: "12px" }}
+                formatter={legendLabel("12px")}
+              />
 
               {subCategories.map((sub, index) => (
                 <Bar
                   key={sub}
                   dataKey={sub}
                   stackId="a"
-                  fill={COLORS[index % COLORS.length]}
+                  fill={SERIES_COLORS[index % SERIES_COLORS.length]}
                   radius={[0, 0, 0, 0]}
                   barSize={50}
                 />
@@ -181,7 +204,7 @@ export const StackedCategoryChart = ({
               */}
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
       </CardContent>
     </Card>
   );

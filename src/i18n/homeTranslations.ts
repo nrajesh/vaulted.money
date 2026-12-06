@@ -39,25 +39,25 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
         description: "No account. Your data stays local unless exported.",
         previewTitle: "Local-only ledger",
         previewMeta: "Browser storage",
-        previewStat: "0 accounts",
-        previewDetail: "required online",
+        previewStat: "No sign-up",
+        previewDetail: "your data stays local",
       },
       dataLocal: {
         title: "Data-local",
         description:
           "Local ledgers, browser storage, and optional file backups.",
         previewTitle: "Backup vault",
-        previewMeta: "Encrypted JSON",
-        previewStat: "Auto",
-        previewDetail: "backup rhythm",
+        previewMeta: "JSON file, can be encrypted",
+        previewStat: "Export",
+        previewDetail: "or auto-backup where supported",
       },
       openSource: {
         title: "Open-sourced",
-        description: "Active development. Public code and roadmap on GitHub.",
+        description: "Active development. Public code on GitHub.",
         previewTitle: "Auditable source",
         previewMeta: "MIT project",
         previewStat: "Public",
-        previewDetail: "roadmap and code",
+        previewDetail: "code on GitHub",
       },
     },
     workflow: {
@@ -117,7 +117,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       next: "Next",
     },
     commands: {
-      title: "Install it or jump straight into a ledger.",
+      title: "Install it, or open it in your browser.",
       copied: "Install command copied.",
       web: {
         label: "Web",
@@ -155,9 +155,9 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Buy Vaulted Money",
-      lead: "The desktop app is on sale now; the phone apps are coming soon. Buying supports continued development.",
+      lead: "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. It is the same app as the free versions, so buying pays one developer to keep improving it. The phone apps are coming soon.",
       openStore: "Open store →",
-      comingSoon: "Coming Soon",
+      comingSoon: "Coming soon",
       desktopPrice: "€9.99 one-time",
       freeHeading: "Or get it free",
       freeWebTitle: "Web app",
@@ -211,26 +211,25 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
           "Sin cuenta. Tus datos siguen locales, salvo que los exportes.",
         previewTitle: "Libro solo local",
         previewMeta: "Almacenamiento del navegador",
-        previewStat: "0 cuentas",
-        previewDetail: "requeridas en línea",
+        previewStat: "Sin registro",
+        previewDetail: "tus datos siguen locales",
       },
       dataLocal: {
         title: "Datos locales",
         description:
           "Libros locales, almacenamiento del navegador y copias de seguridad opcionales.",
         previewTitle: "Bóveda de respaldo",
-        previewMeta: "JSON cifrado",
-        previewStat: "Auto",
-        previewDetail: "ritmo de respaldo",
+        previewMeta: "Archivo JSON, se puede cifrar",
+        previewStat: "Exportar",
+        previewDetail: "o copia automática donde se pueda",
       },
       openSource: {
         title: "Código abierto",
-        description:
-          "Desarrollo activo. Código y hoja de ruta públicos en GitHub.",
+        description: "Desarrollo activo. Código público en GitHub.",
         previewTitle: "Fuente auditable",
         previewMeta: "Proyecto MIT",
         previewStat: "Público",
-        previewDetail: "hoja de ruta y código",
+        previewDetail: "código en GitHub",
       },
     },
     workflow: {
@@ -291,7 +290,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       next: "Siguiente",
     },
     commands: {
-      title: "Instálalo o entra directamente a un libro.",
+      title: "Instálala o ábrela en tu navegador.",
       copied: "Comando de instalación copiado.",
       web: {
         label: "Web",
@@ -332,7 +331,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Compra Vaulted Money",
-      lead: "La app de escritorio ya está a la venta; las apps para móvil llegan pronto. Comprar apoya el desarrollo continuo.",
+      lead: "Paga una vez y la app de escritorio es tuya: una compra cubre Mac, Windows y Linux, sin suscripción ni cuenta. Es la misma app que las versiones gratuitas, así que comprar paga a una persona para seguir mejorándola. Las apps para móvil llegan pronto.",
       openStore: "Abrir tienda →",
       comingSoon: "Próximamente",
       desktopPrice: "9,99 € pago único",
@@ -387,24 +386,24 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
         description: "无需账户。数据保存在本地，除非你选择导出。",
         previewTitle: "纯本地账本",
         previewMeta: "浏览器存储",
-        previewStat: "0 个账户",
-        previewDetail: "无需联网",
+        previewStat: "无需注册",
+        previewDetail: "数据保存在本地",
       },
       dataLocal: {
         title: "数据本地",
         description: "本地账本、浏览器存储和可选文件备份。",
         previewTitle: "备份保险库",
-        previewMeta: "加密 JSON",
-        previewStat: "自动",
-        previewDetail: "备份节奏",
+        previewMeta: "JSON 文件，可加密",
+        previewStat: "导出",
+        previewDetail: "或在支持的地方自动备份",
       },
       openSource: {
         title: "开源",
-        description: "持续开发。代码和路线图在 GitHub 公开。",
+        description: "持续开发。代码在 GitHub 公开。",
         previewTitle: "可审计源码",
         previewMeta: "MIT 项目",
         previewStat: "公开",
-        previewDetail: "路线图与代码",
+        previewDetail: "代码在 GitHub",
       },
     },
     workflow: {
@@ -462,7 +461,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       next: "下一步",
     },
     commands: {
-      title: "安装它或直接进入账本。",
+      title: "安装它，或直接在浏览器中打开。",
       copied: "安装命令已复制。",
       web: {
         label: "Web",
@@ -500,7 +499,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "购买 Vaulted Money",
-      lead: "桌面版现已发售，手机版即将推出。购买支持持续开发。",
+      lead: "一次付费，桌面版即归你：一次购买涵盖 Mac、Windows 和 Linux，无订阅，无需账户。它与免费版本是同一个应用，购买是为了支持开发者持续改进它。手机版即将推出。",
       openStore: "打开商店 →",
       comingSoon: "即将推出",
       desktopPrice: "€9.99 一次性购买",
@@ -556,26 +555,25 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
           "Geen account. Je gegevens blijven lokaal, tenzij je exporteert.",
         previewTitle: "Alleen lokaal grootboek",
         previewMeta: "Browseropslag",
-        previewStat: "0 accounts",
-        previewDetail: "online vereist",
+        previewStat: "Geen aanmelding",
+        previewDetail: "je gegevens blijven lokaal",
       },
       dataLocal: {
         title: "Gegevens lokaal",
         description:
           "Lokale grootboeken, browseropslag en optionele bestandsback-ups.",
         previewTitle: "Back-up kluis",
-        previewMeta: "Versleuteld JSON",
-        previewStat: "Auto",
-        previewDetail: "back-up ritme",
+        previewMeta: "JSON-bestand, versleutelbaar",
+        previewStat: "Exporteren",
+        previewDetail: "of automatische back-up waar ondersteund",
       },
       openSource: {
         title: "Open source",
-        description:
-          "Actief in ontwikkeling. Code en routekaart staan op GitHub.",
+        description: "Actieve ontwikkeling. Openbare code op GitHub.",
         previewTitle: "Controleerbare bron",
         previewMeta: "MIT-project",
         previewStat: "Openbaar",
-        previewDetail: "routekaart en code",
+        previewDetail: "code op GitHub",
       },
     },
     workflow: {
@@ -636,7 +634,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       next: "Volgende",
     },
     commands: {
-      title: "Installeer het of ga direct naar een grootboek.",
+      title: "Installeer hem, of open hem in je browser.",
       copied: "Installatiecommando gekopieerd.",
       web: {
         label: "Web",
@@ -676,7 +674,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Koop Vaulted Money",
-      lead: "De desktop-app is nu te koop; de telefoon-apps komen binnenkort. Kopen steunt verdere ontwikkeling.",
+      lead: "Betaal één keer en de desktop-app is van jou: één aankoop dekt Mac, Windows en Linux, zonder abonnement en zonder account. Het is dezelfde app als de gratis versies, dus je betaalt één ontwikkelaar om hem te blijven verbeteren. De telefoon-apps komen binnenkort.",
       openStore: "Winkel openen →",
       comingSoon: "Binnenkort",
       desktopPrice: "€9,99 eenmalig",
@@ -732,25 +730,25 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
           "கணக்கு தேவையில்லை. ஏற்றுமதி செய்யாவிட்டால் தரவு உள்ளூரிலேயே இருக்கும்.",
         previewTitle: "உள்ளமை மட்டும் லெட்ஜர்",
         previewMeta: "உலாவி சேமிப்பு",
-        previewStat: "0 கணக்குகள்",
-        previewDetail: "ஆன்லைன் தேவை",
+        previewStat: "பதிவு தேவையில்லை",
+        previewDetail: "தரவு உள்ளூரிலேயே இருக்கும்",
       },
       dataLocal: {
         title: "தரவு உள்ளமை",
         description:
           "உள்ளூர் லெட்ஜர்கள், உலாவி சேமிப்பு, விருப்ப கோப்பு காப்புப்பிரதிகள்.",
         previewTitle: "காப்பு பெட்டகம்",
-        previewMeta: "மறையாக்கப்பட்ட JSON",
-        previewStat: "தானியங்கி",
-        previewDetail: "காப்பு தாளம்",
+        previewMeta: "JSON கோப்பு, மறையாக்கலாம்",
+        previewStat: "ஏற்றுமதி",
+        previewDetail: "அல்லது ஆதரிக்கும் இடங்களில் தானியங்கி காப்பு",
       },
       openSource: {
         title: "திறந்த மூலம்",
-        description: "தொடர்ந்து மேம்பாடு. குறியீடும் வழிப்படமும் GitHub-இல் பொதுவில்.",
+        description: "தொடர்ந்து மேம்பாடு. குறியீடு GitHub-இல் பொதுவில்.",
         previewTitle: "தணிக்கை செய்யக்கூடிய மூலம்",
         previewMeta: "MIT திட்டம்",
         previewStat: "பொது",
-        previewDetail: "வழிப்படம் மற்றும் குறியீடு",
+        previewDetail: "GitHub-இல் குறியீடு",
       },
     },
     workflow: {
@@ -811,7 +809,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
       next: "அடுத்தது",
     },
     commands: {
-      title: "நிறுவுங்கள் அல்லது நேரடியாக லெட்ஜருக்குள் செல்லுங்கள்.",
+      title: "நிறுவலாம், அல்லது உலாவியிலேயே திறக்கலாம்.",
       copied: "நிறுவல் கட்டளை நகலெடுக்கப்பட்டது.",
       web: {
         label: "வலை",
@@ -850,7 +848,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Vaulted Money வாங்குங்கள்",
-      lead: "டெஸ்க்டாப் செயலி இப்போது விற்பனையில் உள்ளது; தொலைபேசி செயலிகள் விரைவில் வரும். வாங்குவது தொடர்ந்த மேம்பாட்டை ஆதரிக்கிறது.",
+      lead: "ஒருமுறை செலுத்தினால் டெஸ்க்டாப் செயலி உங்களுடையது: ஒரு கொள்முதல் Mac, Windows, Linux மூன்றுக்கும் பொருந்தும்; சந்தா இல்லை, கணக்கு தேவையில்லை. இது இலவசப் பதிப்புகளில் உள்ள அதே செயலி; வாங்குவது அதை மேம்படுத்தத் தொடரும் ஒரு உருவாக்குநரை ஆதரிக்கிறது. தொலைபேசி செயலிகள் விரைவில் வரும்.",
       openStore: "கடையைத் திற →",
       comingSoon: "விரைவில்",
       desktopPrice: "€9.99 ஒருமுறை",

@@ -17,6 +17,9 @@ import {
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Budget, Transaction } from "@/data/finance-data";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { PeriodNote } from "@/components/PeriodNote";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 interface IncomeExpenseSummaryProps {
   transactions: Transaction[];
@@ -34,6 +37,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleCategoryClick = (categoryName: string) => {
     if (categoryName === "Transfer") return;
@@ -48,9 +52,14 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
 
     let totalIncome = 0;
     let totalExpenses = 0;
+    // Expenses dated after today come from schedules and have not happened yet.
+    let upcomingExpenses = 0;
+    const endOfToday = new Date();
+    endOfToday.setHours(23, 59, 59, 999);
 
     transactions.forEach((t) => {
-      if (t.category !== "Transfer") {
+      // Moving money between your own accounts is neither income nor spending.
+      if (countsAsSpendingOrIncome(t)) {
         const convertedAmount = convertBetweenCurrencies(
           t.amount,
           t.currency,
@@ -63,6 +72,8 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
           if (t.is_scheduled_origin) incomeHasScheduled[t.category] = true;
         } else {
           totalExpenses += Math.abs(convertedAmount);
+          if (new Date(t.date) > endOfToday)
+            upcomingExpenses += Math.abs(convertedAmount);
           expensesByCategory[t.category] =
             (expensesByCategory[t.category] || 0) + Math.abs(convertedAmount);
           if (t.is_scheduled_origin) expenseHasScheduled[t.category] = true;
@@ -105,6 +116,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
       expensesByCategory,
       totalIncome,
       totalExpenses,
+      upcomingExpenses,
       expensesWithBudget,
       incomeHasScheduled,
     };
@@ -113,12 +125,23 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
   return (
     <ThemedCard>
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Income and Expense Summary
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          Income and expense summary
         </ThemedCardTitle>
         <ThemedCardDescription>
           A breakdown of your income and expenses by category.
         </ThemedCardDescription>
+        <PeriodNote
+          extra={
+            summary.upcomingExpenses > 0
+              ? t("totals.includesUpcoming", {
+                  amount: formatCurrency(summary.upcomingExpenses),
+                  defaultValue:
+                    "Includes {{amount}} of scheduled expenses that have not happened yet.",
+                })
+              : undefined
+          }
+        />
       </ThemedCardHeader>
       <ThemedCardContent className="grid gap-6 md:grid-cols-2">
         <div>
@@ -133,9 +156,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                     key={category}
                     className="flex items-center justify-between border-b border-border/50 pb-2"
                   >
-                    <span
+                    <button
+                      type="button"
                       onClick={() => handleCategoryClick(category)}
-                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm"
+                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm border-0 bg-transparent p-0 text-left"
                     >
                       {category}
                       {hasScheduled && (
@@ -144,9 +168,9 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                           aria-label="Includes scheduled transactions"
                         />
                       )}
-                    </span>
+                    </button>
                     <span
-                      className={`text-sm font-semibold text-green-700 dark:text-green-400 ${hasScheduled ? "opacity-70" : ""}`}
+                      className={`text-sm font-semibold text-green-700 dark:text-green-400`}
                     >
                       {formatCurrency(amount)}
                     </span>
@@ -155,7 +179,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
               },
             )}
             <div className="flex items-center justify-between pt-2">
-              <span className="font-bold text-sm">Total Income</span>
+              <span className="font-bold text-sm">Total income</span>
               <span className="font-bold text-green-700 dark:text-green-400">
                 {formatCurrency(summary.totalIncome)}
               </span>
@@ -178,9 +202,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                     return (
                       <TableRow key={category}>
                         <TableCell>
-                          <span
+                          <button
+                            type="button"
                             onClick={() => handleCategoryClick(category)}
-                            className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2"
+                            className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2 border-0 bg-transparent p-0 text-left"
                           >
                             {category}
                             {hasScheduled && (
@@ -189,7 +214,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                                 aria-label="Includes scheduled transactions"
                               />
                             )}
-                          </span>
+                          </button>
                         </TableCell>
                         <TableCell
                           className={`text-right ${hasScheduled ? "text-muted-foreground" : ""}`}
@@ -201,7 +226,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   },
                 )}
                 <TableRow className="font-bold">
-                  <TableCell>Total Income</TableCell>
+                  <TableCell>Total income</TableCell>
                   <TableCell className="text-right">
                     {formatCurrency(summary.totalIncome)}
                   </TableCell>
@@ -228,17 +253,18 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   className="flex flex-col border-b border-border/50 pb-3 gap-1"
                 >
                   <div className="flex items-center justify-between">
-                    <span
+                    <button
+                      type="button"
                       onClick={() => handleCategoryClick(category)}
-                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm"
+                      className="cursor-pointer hover:text-primary flex items-center gap-2 font-medium text-sm border-0 bg-transparent p-0 text-left"
                     >
                       {category}
                       {hasScheduled && (
                         <Calendar className="h-3 w-3 text-muted-foreground" />
                       )}
-                    </span>
+                    </button>
                     <span
-                      className={`text-sm font-semibold text-red-600 dark:text-red-400 ${hasScheduled ? "opacity-70" : ""}`}
+                      className={`text-sm font-semibold text-red-600 dark:text-red-400`}
                     >
                       {formatCurrency(amount)}
                     </span>
@@ -267,7 +293,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
               ),
             )}
             <div className="flex items-center justify-between pt-1">
-              <span className="font-bold text-sm">Total Expenses</span>
+              <span className="font-bold text-sm">Total expenses</span>
               <span className="font-bold text-red-600 dark:text-red-400">
                 {formatCurrency(summary.totalExpenses)}
               </span>
@@ -298,9 +324,10 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   }) => (
                     <TableRow key={category}>
                       <TableCell>
-                        <span
+                        <button
+                          type="button"
                           onClick={() => handleCategoryClick(category)}
-                          className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2"
+                          className="cursor-pointer hover:text-primary hover:underline flex items-center gap-2 border-0 bg-transparent p-0 text-left"
                         >
                           {category}
                           {hasScheduled && (
@@ -309,7 +336,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                               aria-label="Includes scheduled transactions"
                             />
                           )}
-                        </span>
+                        </button>
                       </TableCell>
                       <TableCell
                         className={`text-right ${hasScheduled ? "text-muted-foreground" : ""}`}
@@ -333,7 +360,7 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
                   ),
                 )}
                 <TableRow className="font-bold">
-                  <TableCell>Total Expenses</TableCell>
+                  <TableCell>Total expenses</TableCell>
                   <TableCell className="text-right">
                     {formatCurrency(summary.totalExpenses)}
                   </TableCell>

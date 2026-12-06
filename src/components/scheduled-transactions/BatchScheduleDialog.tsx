@@ -62,7 +62,7 @@ export function BatchScheduleDialog({
           <DialogTitle>
             {t("scheduled.batch.title", {
               count,
-              defaultValue: "Schedule {{count}} Transactions",
+              defaultValue: "Schedule {{count}} transactions",
             })}
           </DialogTitle>
           <DialogDescription>
@@ -76,7 +76,7 @@ export function BatchScheduleDialog({
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="date" className="text-right">
-              {t("scheduled.batch.startDate", { defaultValue: "Start Date" })}
+              {t("scheduled.batch.startDate", { defaultValue: "Start date" })}
             </Label>
             <Input
               id="date"
@@ -88,7 +88,7 @@ export function BatchScheduleDialog({
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label className="text-right">
-              {t("scheduled.batch.frequency", { defaultValue: "Frequency" })}
+              {t("scheduled.batch.frequency", { defaultValue: "Repeats" })}
             </Label>
             <div className="col-span-3 flex gap-2">
               <Input
@@ -126,7 +126,7 @@ export function BatchScheduleDialog({
             {t("scheduled.dialog.cancel", { defaultValue: "Cancel" })}
           </Button>
           <Button onClick={handleConfirm}>
-            {t("scheduled.batch.scheduleAll", { defaultValue: "Schedule All" })}
+            {t("scheduled.batch.scheduleAll", { defaultValue: "Schedule all" })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { acknowledgments } from "@/data/acknowledgments.generated";
 import {
   ThemedCard,
@@ -9,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function AcknowledgmentsPage() {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const toggle = (name: string) => {
@@ -24,12 +26,15 @@ export default function AcknowledgmentsPage() {
     <div className="flex-1 space-y-6 p-6">
       <div className="app-page-header">
         <h1 className="app-gradient-title app-page-title">
-          Open Source Licenses
+          {t("acknowledgments.title", {
+            defaultValue: "Open source licenses",
+          })}
         </h1>
         <p className="app-page-subtitle">
-          Vaulted Money is built on the work of many open-source projects. The
-          libraries below are bundled in this app under their respective
-          licenses.
+          {t("acknowledgments.intro", {
+            defaultValue:
+              "Vaulted Money is built on the work of many open-source projects. The libraries below are bundled in this app under their respective licenses.",
+          })}
         </p>
       </div>
 
@@ -59,7 +64,13 @@ export default function AcknowledgmentsPage() {
                     className="px-0"
                     onClick={() => toggle(ack.name)}
                   >
-                    {isOpen ? "Hide license text" : "Show license text"}
+                    {isOpen
+                      ? t("acknowledgments.hide", {
+                          defaultValue: "Hide license text",
+                        })
+                      : t("acknowledgments.show", {
+                          defaultValue: "Show license text",
+                        })}
                   </Button>
                   {isOpen && (
                     <pre className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground max-h-96 overflow-y-auto">

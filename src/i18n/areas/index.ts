@@ -1,4 +1,5 @@
 import { gaps } from "./gaps";
+import { accessibility } from "./accessibility";
 import { management } from "./management";
 import { ledgerEntry } from "./ledgerEntry";
 import { shell } from "./shell";
@@ -29,6 +30,7 @@ import {
 } from "./aiHub";
 import { aiPermission } from "./aiPermission";
 import { appLock } from "./appLock";
+import { quickHide } from "./quickHide";
 import { searchSuggestions } from "./searchSuggestions";
 import { homeLanding } from "./homeLanding";
 import { syncAndPlatforms } from "./syncAndPlatforms";
@@ -39,11 +41,15 @@ import { importOptions } from "./importOptions";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
+import { consistency } from "./consistency";
+import { totalsLabels } from "./totalsLabels";
+import { chartsReadable } from "./chartsReadable";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
 export const areaTranslations: AreaTranslations[] = [
   gaps,
+  accessibility,
   management,
   ledgerEntry,
   shell,
@@ -73,6 +79,7 @@ export const areaTranslations: AreaTranslations[] = [
   aiHubMobile,
   aiPermission,
   appLock,
+  quickHide,
   searchSuggestions,
   homeLanding,
   safetyBackups,
@@ -81,6 +88,9 @@ export const areaTranslations: AreaTranslations[] = [
   changeHistory,
   resetSafety,
   importDuplicates,
+  consistency,
+  totalsLabels,
+  chartsReadable,
 ];
 
 /**

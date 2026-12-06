@@ -24,12 +24,12 @@ There is **no watch app**, so the video does not show one.
 | Script | Video | Title | What it shows |
 |---|---|---|---|
 | `videos/search.json` | `final/vaulted-money-search.mp4` | Search | Natural-language search, on desktop and phone. |
-| `videos/ai.json` | `final/vaulted-money-ai.mp4` | AI, Your Call | The AI switch off, then on; **Actions → Categorize Missing** on rows filtered to Uncategorized, with the real one-time "Send payee names to …?" permission prompt answered on camera; the same in light theme, ending on the agent section of the **AI & agents** page. Filmed in the desktop app. |
+| `videos/ai.json` | `final/vaulted-money-ai.mp4` | AI, your call | The AI switch off, then on; **Actions → Categorize missing** on rows filtered to Uncategorized, with the real one-time "Send payee names to …?" permission prompt answered on camera; the same in light theme, ending on the agent section of the **AI & agents** page. Filmed in the desktop app. |
 | `videos/agent.json` | `final/vaulted-money-agent.mp4` | AI agent - Meet Ledger | Switching agent access on in the desktop app, a real LM Studio recording of a local model creating a ledger and importing files through the MCP tools, the imported ledger in the app, and two real LM Studio answers. |
-| `videos/api.json` | `final/vaulted-money-api.mp4` | Your Ledger, Scriptable | The Local API address and token in the desktop app, then four requests in a terminal with the real replies; a transaction added over the API appears in the open list. |
-| `videos/sync-a.json`, then `videos/sync.json` | `final/vaulted-money-sync.mp4` | One Ledger, Two Devices | A laptop switches Cross-Device Continuity on, picks a folder and adds a purchase ("Apples and honey"); an empty phone, in the light theme, picks the same folder and receives the whole ledger, purchase included. |
+| `videos/api.json` | `final/vaulted-money-api.mp4` | Your ledger, scriptable | The Local API address and token in the desktop app, then four requests in a terminal with the real replies; a transaction added over the API appears in the open list. |
+| `videos/sync-a.json`, then `videos/sync.json` | `final/vaulted-money-sync.mp4` | One ledger, two devices | A laptop switches Cross-Device Continuity on, picks a folder and adds a purchase ("Apples and honey"); an empty phone, in the light theme, picks the same folder and receives the whole ledger, purchase included. |
 
-**AI, Your Call: what is real and what is not.** The app, the switch, the
+**AI, your call: what is real and what is not.** The app, the switch, the
 button, the progress window and the categories written to the rows are all the
 real app. The provider is a stand-in (`lib/standin-ai.cjs`) on this computer,
 so a take needs no key and is repeatable. The app sends it the same request a
@@ -77,7 +77,7 @@ The two answers at the end (`videos/clips/lm-studio-ask-*.png`) are real
 LM Studio screenshots (gemma, on the app's generated demo data), shown as
 pictures. Captions, labels and the cursor are recording overlays.
 
-**Your Ledger, Scriptable: what is real and what is not.** The app is the real
+**Your ledger, scriptable: what is real and what is not.** The app is the real
 desktop app with a throwaway profile whose Local API is switched on, on a spare
 port, before filming (`localApi`). The terminal window is a drawing. What it
 prints is not: each command shown is sent by the script to that profile's real
@@ -87,7 +87,7 @@ token is shown as `$TOKEN`, the address as `$VM` and the ledger id as `$ID`.
 The transaction added with `POST` appears in the open, filtered list because
 the app refreshes after every API write; nothing is reloaded or faked for it.
 
-**One Ledger, Two Devices: what is real and what is not.** Both devices are
+**One ledger, two devices: what is real and what is not.** Both devices are
 the real desktop app, each with its own throwaway profile, on one machine; they
 share a real folder (`pickFolder`, `/Users/Shared/Vaulted Sync`, removed
 afterwards). The laptop is filmed first (`sync-a.json` writes

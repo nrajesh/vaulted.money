@@ -826,7 +826,7 @@ export function BalanceOverTimeChart({
         <div className="flex flex-1 flex-col justify-center p-6">
           <ThemedCardTitle>
             {t("dashboard.balanceChart.title", {
-              defaultValue: "Balance Over Time",
+              defaultValue: "Balance over time",
             })}
           </ThemedCardTitle>
           <ThemedCardDescription>
@@ -845,15 +845,15 @@ export function BalanceOverTimeChart({
               >
                 {chartType === "line" &&
                   t("dashboard.balanceChart.lineChart", {
-                    defaultValue: "Line Chart",
+                    defaultValue: "Line chart",
                   })}
                 {chartType === "bar-stacked" &&
                   t("dashboard.balanceChart.stackedBarChart", {
-                    defaultValue: "Stacked Bar Chart",
+                    defaultValue: "Stacked bar chart",
                   })}
                 {chartType === "waterfall" &&
                   t("dashboard.balanceChart.waterfallChart", {
-                    defaultValue: "Waterfall Chart",
+                    defaultValue: "Waterfall chart",
                   })}
                 <ChevronDown className="h-4 w-4" />
               </Button>
@@ -861,17 +861,17 @@ export function BalanceOverTimeChart({
             <DropdownMenuContent align="end" className="w-[200px]">
               <DropdownMenuItem onClick={() => setChartType("line")}>
                 {t("dashboard.balanceChart.lineChart", {
-                  defaultValue: "Line Chart",
+                  defaultValue: "Line chart",
                 })}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setChartType("bar-stacked")}>
                 {t("dashboard.balanceChart.stackedBarChart", {
-                  defaultValue: "Stacked Bar Chart",
+                  defaultValue: "Stacked bar chart",
                 })}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setChartType("waterfall")}>
                 {t("dashboard.balanceChart.waterfallChart", {
-                  defaultValue: "Waterfall Chart",
+                  defaultValue: "Waterfall chart",
                 })}
               </DropdownMenuItem>
             </DropdownMenuContent>

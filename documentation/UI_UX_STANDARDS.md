@@ -8,11 +8,13 @@ For the core brand philosophy, logo geometry, and color strategy, refer to the [
 
 Every standard module should follow this order:
 
-1. Page title block with `app-page-header`, `app-gradient-title`, and `app-page-title`.
+1. Page title block with `app-page-header`, `app-gradient-title`, and `app-page-title`. Despite the class name, the title is a solid `--brand-accent-text` (7.2:1 on white, 7.4:1 on the dark page), not a gradient; the pale gradient measured 1.7:1 to 2.7:1 in light mode. Only the logo wordmark (`app-brand-wordmark`) keeps the gradient.
 2. Page action panel with `app-action-panel` when actions are available.
 3. Search and filters in a dedicated filter area, directly above the data surface.
 4. Content surface or table/list shell with `app-table-shell`.
 5. Pagination, totals, or secondary table metadata at the bottom of the same surface.
+
+The page title is the page's one `h1`, and it is the menu's own wording (`navConfig.ts`): the Reports pages read "Reports: Simple" and "Reports: Detailed", the same text the browser tab shows. A page whose title is a picture (the ledger chooser) carries a screen-reader-only `h1`.
 
 ### Show, don't explain
 
@@ -40,7 +42,7 @@ Use this order for module actions:
 1. Maintenance actions, such as reconcile, detect transfers, clean up, de-duplicate, or auto-categorize.
 2. Import.
 3. Export.
-4. Primary create action, such as Add Transaction or Add Account.
+4. Primary create action, such as Add transaction or Add account.
 5. Refresh as an icon-only utility at the end when present.
 
 Desktop actions may use icon plus label. Mobile secondary actions should be icon-first or icon-only with `title`, `aria-label`, and screen-reader text. The primary create action should keep its label because it is the main task entry point.
@@ -68,9 +70,21 @@ Every piece of text meets WCAG AA (4.5:1, or 3:1 for large text) in **both** the
 - Use `-700` for green, emerald and amber text on light surfaces, and `-600` for red, rose, blue and indigo. `text-slate-400` is not body text in light mode.
 - Do not fade rows or text with `opacity-*` to mean "inactive" or "future": it drops text below 4.5:1. Use italics, a tint or a dashed border (as future transactions and ended schedules do).
 - Pale brand colours are for fills and icons. For text on a tint use `--brand-accent-text`.
+- Small captions above a value or a column use one style, `app-muted-label` (12px, medium weight, `text-muted-foreground`): sentence case, no `uppercase tracking-wider`, no `opacity-*`, nothing under 12px.
+- Buttons on `--destructive` keep 4.5:1 on hover as well (the hover is the colour at 90% over the page, which is paler).
 - Chart legends use the foreground colour, not the series colour.
 
 Boundaries need contrast too (WCAG 1.4.11): the outline of an input, select, search box or outline button, and the off state of a switch, reach **3:1** against the page. They use `--input`, which is deliberately separate from the quieter `--border` used for cards and table rules. Measure both text and outlines when checking a theme; in dark mode `--input` was once 1.05:1, so the search box had no visible edge.
+
+## App Chrome (header, sidebar, footer, add button)
+
+- **The desktop header is short:** Home, (Hide the app, with Quick hide), the theme switch, then one **More** menu. More holds Settings, Language, Help, Give feedback and Switch ledger. New header actions go into More, not into a new icon. Settings and Language come from `navConfig.ts` (`HEADER_MORE_ITEM_IDS`); the actions live in `HeaderMoreMenu.tsx`.
+- **On phones the More menu is the only "…" menu.** It also carries Home and the theme choice, and the header keeps its own Help button. Language is not a header button.
+- **In the apps there is no Home button or menu item.** It would open the ledger list, the same place as Switch ledger. `isAppBuild()` tells the two builds apart.
+- **The sidebar opens with labels** and remembers a collapse (`sidebar:state` in localStorage).
+- **The floating add button shows only where adding a transaction is the main task** (`addButton` in `navConfig.ts`: Overview, Transactions, Calendar). The page gets bottom padding equal to the button's height plus its gap, so it never covers content.
+- **No footer on phones and in the apps.** The website keeps it at desktop width. Its badges and links are in Settings, under About (`SiteFooterContent`).
+- A menu item that opens a dialog or drawer parks focus on the menu button first, so closing it returns the keyboard user there.
 
 ## Phones
 
@@ -107,7 +121,16 @@ Desktop tables can use table rows. Mobile tables should render cards, but select
 
 Section cards should use a visible header divider through `app-section-header`. Section titles should use `app-section-title`, which is intentionally smaller than `app-page-title`.
 
-Use card titles for section names, not page-scale headings. Reserve gradient titles for page headers and major report headers only.
+Headings never skip a level. A card straight under the page's `h1` passes `as="h2"` to `CardTitle` (or `ThemedCardTitle`); the default `h3` is for a card inside a section that already has its own `h2`.
+
+Use card titles for section names, not page-scale headings. Reserve the page-title style (`app-gradient-title`, now a solid brand colour) for page headers and major report headers only.
+
+## Wording
+
+- **Sentence case** for headings, buttons, menu items, tabs, dialog titles and field labels: only the first word and proper names (Claude, GitHub) or acronyms (AI, CSV, API) take a capital. "Create budget", not "Create Budget".
+- An action keeps one name through the whole flow: the button that opens a dialog, the dialog's title and its submit button say the same thing.
+- A search box says what it searches ("Search categories"), never text copied from another page.
+- Dialog, alert and sheet headings are left-aligned at every width.
 
 ## Borders And Surfaces
 

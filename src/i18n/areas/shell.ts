@@ -5,6 +5,11 @@ import type { AreaTranslations } from "./types";
  */
 export const shell: AreaTranslations = {
   en: {
+    pages: {
+      currencies: {
+        searchTrigger: "Search currencies...",
+      },
+    },
     home: {
       actions: {
         home: "Home",
@@ -12,7 +17,7 @@ export const shell: AreaTranslations = {
     },
     layout: {
       toggleTheme: "Toggle theme",
-      addTransaction: "Add Transaction",
+      addTransaction: "Add transaction",
       nav: {
         primary: "Primary",
         more: "More",
@@ -25,13 +30,17 @@ export const shell: AreaTranslations = {
       addEditTransaction: {
         fields: {
           mobileAccount: "Account",
-          mobilePayeeAccount: "Payee or Account",
+          mobilePayeeAccount: "Payee or account",
           mobilePayee: "Payee",
           mobileAmount: "Amount",
           mobileReceivingAmount: "Receiving",
           mobileNotes: "Notes",
-          mobileRepeat: "Repeat",
+          mobileRepeat: "Repeats",
           mobileRecurrenceEnds: "Ends",
+        },
+        placeholders: {
+          mobileChoose: "Choose",
+          mobileOptional: "Optional",
         },
       },
     },
@@ -64,10 +73,15 @@ export const shell: AreaTranslations = {
       save: "Save",
     },
     management: {
-      manageYour: "Manage Your {{name}}",
+      manageYour: "Manage your {{name}}",
     },
   },
   es: {
+    pages: {
+      currencies: {
+        searchTrigger: "Buscar monedas...",
+      },
+    },
     home: {
       actions: {
         home: "Inicio",
@@ -93,8 +107,12 @@ export const shell: AreaTranslations = {
           mobileAmount: "Importe",
           mobileReceivingAmount: "Recibe",
           mobileNotes: "Notas",
-          mobileRepeat: "Repetir",
+          mobileRepeat: "Se repite",
           mobileRecurrenceEnds: "Termina",
+        },
+        placeholders: {
+          mobileChoose: "Elegir",
+          mobileOptional: "Opcional",
         },
       },
     },
@@ -131,6 +149,11 @@ export const shell: AreaTranslations = {
     },
   },
   zh: {
+    pages: {
+      currencies: {
+        searchTrigger: "搜索货币...",
+      },
+    },
     home: {
       actions: {
         home: "首页",
@@ -158,6 +181,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "备注",
           mobileRepeat: "重复",
           mobileRecurrenceEnds: "结束",
+        },
+        placeholders: {
+          mobileChoose: "选择",
+          mobileOptional: "可选",
         },
       },
     },
@@ -193,6 +220,11 @@ export const shell: AreaTranslations = {
     },
   },
   nl: {
+    pages: {
+      currencies: {
+        searchTrigger: "Zoek valuta...",
+      },
+    },
     home: {
       actions: {
         home: "Home",
@@ -218,8 +250,12 @@ export const shell: AreaTranslations = {
           mobileAmount: "Bedrag",
           mobileReceivingAmount: "Ontvangt",
           mobileNotes: "Notities",
-          mobileRepeat: "Herhalen",
+          mobileRepeat: "Herhaalt",
           mobileRecurrenceEnds: "Eindigt",
+        },
+        placeholders: {
+          mobileChoose: "Kies",
+          mobileOptional: "Optioneel",
         },
       },
     },
@@ -256,6 +292,11 @@ export const shell: AreaTranslations = {
     },
   },
   ta: {
+    pages: {
+      currencies: {
+        searchTrigger: "நாணயங்களைத் தேடு...",
+      },
+    },
     home: {
       actions: {
         home: "முகப்பு",
@@ -283,6 +324,10 @@ export const shell: AreaTranslations = {
           mobileNotes: "குறிப்புகள்",
           mobileRepeat: "மீண்டும்",
           mobileRecurrenceEnds: "முடிவு",
+        },
+        placeholders: {
+          mobileChoose: "தேர்வு செய்",
+          mobileOptional: "விருப்பம்",
         },
       },
     },

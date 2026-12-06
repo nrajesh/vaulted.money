@@ -210,7 +210,7 @@ export const useTransactionCSV = () => {
 
           // Transfers are never linked automatically; the user reviews them.
           showSuccess(
-            "Use Detect Transfers to review possible transfer pairs in the imported data.",
+            "Use Detect transfers to review possible transfer pairs in the imported data.",
           );
 
           setOperationProgress({

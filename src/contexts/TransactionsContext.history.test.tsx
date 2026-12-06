@@ -95,6 +95,52 @@ describe("history of linking and duplicate cleanup", () => {
   });
 });
 
+describe("an open history screen", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout"],
+      shouldAdvanceTime: true,
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is told when a cleanup is recorded, so it stops showing an empty list", async () => {
+    await add("Checking", -5, "schedule-1");
+    await add("Checking", -5, "schedule-1");
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    // What the history screen holds when it was opened before the 7 seconds.
+    client.setQueryData(["changeRuns", "home"], []);
+    const { result } = renderHook(() => useTransactions(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={client}>
+          <TransactionsProvider>{children}</TransactionsProvider>
+        </QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.transactions).toHaveLength(2));
+    await act(async () => {
+      await result.current.cleanUpDuplicates();
+    });
+    expect(client.getQueryState(["changeRuns", "home"])?.isInvalidated).toBe(
+      false,
+    );
+
+    await act(() => vi.advanceTimersByTimeAsync(7000));
+
+    await waitFor(() =>
+      expect(client.getQueryState(["changeRuns", "home"])?.isInvalidated).toBe(
+        true,
+      ),
+    );
+  });
+});
+
 describe("categories on linked transfers", () => {
   beforeEach(async () => {
     await db.open();

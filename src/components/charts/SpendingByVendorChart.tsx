@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartFigure } from "@/components/charts/ChartFigure";
 import React, { useState, useCallback } from "react";
 import {
   ThemedCard,
@@ -15,6 +16,7 @@ import { ActivePieShape, ActivePieShapeProps } from "./ActivePieShape";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 import { slugify } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
+import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 const COLORS = [
   "#8884d8",
@@ -57,7 +59,7 @@ export function SpendingByVendorChart({
     const spendingMap = new Map<string, number>();
 
     accountFilteredTransactions.forEach((t) => {
-      if (t.amount < 0 && t.category !== "Transfer") {
+      if (t.amount < 0 && countsAsSpendingOrIncome(t)) {
         const vendor = t.vendor || fallbackUnknownVendor;
         const convertedAmount = convertBetweenCurrencies(
           Math.abs(t.amount),
@@ -120,7 +122,7 @@ export function SpendingByVendorChart({
           <div className="flex flex-col space-y-1.5">
             <ThemedCardTitle>
               {t("analytics.chart.spendingByVendor", {
-                defaultValue: "Spending by Payee",
+                defaultValue: "Spending by payee",
               })}
             </ThemedCardTitle>
           </div>
@@ -145,7 +147,7 @@ export function SpendingByVendorChart({
         <div className="flex flex-col space-y-1.5">
           <ThemedCardTitle>
             {t("analytics.chart.spendingByVendor", {
-              defaultValue: "Spending by Payee",
+              defaultValue: "Spending by payee",
             })}
           </ThemedCardTitle>
           <ThemedCardDescription>
@@ -155,9 +157,24 @@ export function SpendingByVendorChart({
         </div>
       </ThemedCardHeader>
       <ThemedCardContent className="pt-6 flex-1">
-        <div className="w-full h-[380px]">
+        <ChartFigure
+          label={t("analytics.chart.spendingByVendor", {
+            defaultValue: "Spending by payee",
+          })}
+          className="w-full h-[380px]"
+          table={{
+            headers: [
+              t("a11y.charts.col.name", { defaultValue: "Name" }),
+              t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+            ],
+            rows: vendorSpendingData.map((row) => [
+              row.name,
+              formatCurrency(row.amount),
+            ]),
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart accessibilityLayer={false}>
               <Pie
                 data={vendorSpendingData}
                 cx="50%"
@@ -195,7 +212,7 @@ export function SpendingByVendorChart({
               />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
       </ThemedCardContent>
     </ThemedCard>
   );

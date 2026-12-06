@@ -52,7 +52,7 @@ export const TransactionActions: React.FC<TransactionActionsProps> = ({
         ) : (
           <RotateCcw className="h-4 w-4" />
         )}
-        <span className="sr-only">Refresh Transactions</span>
+        <span className="sr-only">Refresh transactions</span>
       </Button>
     </div>
   );

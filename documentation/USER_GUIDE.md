@@ -48,12 +48,14 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
+A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
+
 ## Searching And Filtering
 
 The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
 
 - `groceries over 50 last month`
-- `starbuks expenses since 2020` (typos are fine)
+- `corner roast cofee expenses since 2020` (typos are fine)
 - `between 2025 jul and sep`, `2 weeks from today`, `in 3 months`
 - `€100`, `between 10 and 20`, `top 5 expenses`, `the largest expense coming up in next 2 weeks in checking account`
 
@@ -63,7 +65,7 @@ Naming an account ("in checking account") narrows the search to that account ins
 
 How filters combine: **a transaction must match every filter you apply** (for example the payee _and_ the date). Several of the same kind, such as two payees, match either. The box does not read "or" between different kinds of filter.
 
-Names match singular and plural ("grocery" finds Groceries) and tolerate small typos; a name matched that way is marked "matched ...". If you press Enter without choosing, **Search Text** looks for your words in the payee, category, account and remarks.
+Names match singular and plural ("grocery" finds Groceries) and tolerate small typos; a name matched that way is marked "matched ...". If you press Enter without choosing, **Search text** looks for your words in the payee, category, account and remarks.
 
 The Accounts list has its own search with the same reading: `negative`, `savings`, `over 1000`, `between 100 and 500`, or part of a name.
 
@@ -71,7 +73,7 @@ The Accounts list has its own search with the same reading: `negative`, `savings
 
 On the ledger screen, the pencil on a ledger renames it.
 
-Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset Current Data** only if the file should replace everything.
+Importing a backup file **adds** its ledgers and keeps yours; a name already in use gets a number, such as "Home (01)". Tick **Reset current data** only if the file should replace everything.
 
 ## CSV Import
 
@@ -86,7 +88,7 @@ Before mapping, choose:
 - **Into**: an existing ledger or a new one (asked on the ledger screen).
 - **Add** or **Replace transactions**. Replace swaps the transactions only; scheduled payments and budgets stay.
 - **Remove unused payees & categories** (off by default): tidies up after the import. Scheduled payments that use a removed item are ended.
-- **Amount Sign Convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
+- **Amount sign convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 
@@ -99,6 +101,8 @@ Budgets help you compare your plan with your actual spending. Reports help you a
 - What is my net worth?
 - How much income came in?
 - Are savings improving or shrinking?
+
+**One rule for every total.** Overview, Reports, Charts and Budget status all leave out transfers (the **Transfer** category) because moving money between your own accounts is neither income nor spending, and each says which dates it covers. The **Exclude Transfers** switch only changes which rows the lists show, never these totals. Reports also counts scheduled expenses that have not happened yet, and says how much of its total they make up. Budget status adds up each budget over its own month, quarter or year, so it follows the budgets, not the date filter.
 
 ## Optional AI Categorization
 
@@ -114,9 +118,9 @@ Everything AI is on one page, **AI & agents**, in the menu. It holds a master **
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
-## Categorize Missing
+## Categorize missing
 
-If some uncategorized transactions look like money moved between your own accounts, **Categorize Missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect Transfers**.
+If some uncategorized transactions look like money moved between your own accounts, **Categorize missing** first lists those pairs. Tick the real transfers and link them, or choose **Continue without linking**. Linked pairs get the **Transfer** category and are left out of categorizing; nothing is linked unless you tick it. Closing the window cancels. Pairs that are already categorized are found with **Detect transfers**.
 
 Both windows have **Keep my categories**, on to start with: linked rows keep the category you gave them, and reports still count them there (blank ones become **Transfer**). Switch it off to set both sides to **Transfer**, which reports leave out.
 
@@ -157,10 +161,10 @@ Encrypted backups are recommended when the file may live in cloud storage or on 
 Some actions change a lot of your data at once. Just before one of them, the app quietly saves a full copy of your data, so you can go back if the result isn't what you wanted. A copy is made before:
 
 - importing a CSV file of transactions, accounts, payees or categories (with sub-categories), including imports made through the Local API
-- an AI change, such as **Categorize Missing**
+- an AI change, such as **Categorize missing**
 - a sync that brings in changes from another device (a sync that changes nothing makes no copy)
-- **Generate Demo Data**
-- **Reset All Data**
+- **Generate demo data**
+- **Reset all data**
 - restoring a backup file or a safety copy
 
 The copies are listed under **Automatic safety copies** on the **Backup** screen, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
@@ -172,9 +176,9 @@ The copies are listed under **Automatic safety copies** on the **Backup** screen
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset All Data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate Demo Data** keeps the copies too.
+- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
-- If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate Demo Data** replaces everything, so the app asks before going on without a copy.
+- If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate demo data** replaces everything, so the app asks before going on without a copy.
 
 ## Syncing Between Devices
 
@@ -213,7 +217,7 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - **The buttons still work.** The **…** menu and the Edit and Delete buttons on the cards do everything the gestures do, so you never need to swipe. Screen readers, Voice Control and keyboards use them.
 - Swiping works with a finger or a pen, not a mouse. It does not start inside a text field (so you can still select or edit text, such as an exchange rate), or right at the left edge of the screen (where iPhone's back swipe lives).
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
-- On the Budgets page, a swipe that starts on a card moves the card. To turn to the next page of budgets by swiping, swipe beside the cards or on the "Page 1 of 3" row below them, or use the arrow buttons. While you are selecting budgets, a swipe on a card turns the page too.
+- The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
 
 ## Help And Display Settings
 
@@ -235,6 +239,24 @@ App lock asks for Face ID, a fingerprint or your phone's passcode before the app
 - If you remove your phone's passcode later, App lock turns itself off and the phone clears your saved AI keys, sync passphrase and backup passwords. Enter them again.
 - It stops someone using your unlocked phone. It does not encrypt your books.
 - The app is also hidden in the app switcher, whether App lock is on or off.
+
+## Quick Hide (Desktop And Website)
+
+Quick hide covers the whole app with one press, for when someone walks past or you step away. Nothing is closed: backups and the Local API carry on behind the cover.
+
+- Press the eye button in the top bar, choose **View → Quick Hide** (Ctrl or Cmd+Shift+L) or the tray icon's **Quick Hide**, or use **Settings → Quick hide → Hide now**. Hiding is instant and never asks.
+- **Unlocking** depends on the computer:
+  - **Mac with Touch ID:** the Touch ID sheet.
+  - **Website:** a passkey you set up in **Settings → Quick hide**. The browser asks for your fingerprint, face or PIN. The key stays on your device and nothing is sent anywhere. Setting it up shows a yellow warning: if the passkey is lost, restore a backup.
+  - **Everything else (Windows, Linux, a Mac without Touch ID, a browser without passkeys):** one click on **Unlock**, so anyone at that computer can unlock it. The card says so. Windows Hello is planned.
+- Nothing asks until you press **Unlock**, so a Touch ID sheet never appears over a window you are not looking at.
+- **There is no way past the unlock method**, on the website or the Mac. If the website passkey does not work (a slow fingerprint, a cancelled prompt), press **Unlock** again; your device then offers its PIN. A Mac's Touch ID sheet likewise falls back to your login password. A button that skipped it would let anyone at the screen in, so there is none.
+- If the website passkey is truly gone, the cover offers **Erase and start fresh**. It asks you to slide a control all the way across (a tap does nothing; with a keyboard, use the right arrow key), then deletes every book in that browser and reloads empty, and you restore a backup.
+- If your device has no Touch ID, passkey support or screen lock, unlocking is a click: quick hide follows the choice you made for the whole device. The Settings card says so.
+- Optional: hide when the window loses focus, and after 2, 5, 15 or 30 minutes idle. Choosing a folder or a file never hides the app halfway.
+- It stays hidden after you quit and reopen the app.
+- While hidden, the **Local API answers `423 locked`**, so a script or an AI agent cannot read what the screen hides. Unlock the app and try again.
+- It is a privacy screen for someone looking at an unlocked computer. It does not encrypt your books, and someone with developer tools open on the website can step round it.
 
 ## Privacy Model
 

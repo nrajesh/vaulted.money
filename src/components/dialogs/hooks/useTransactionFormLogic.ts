@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -7,6 +7,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
+import { historicalMapping } from "@/hooks/useAutoCategorize";
 
 export const transactionFormSchema = z
   .object({
@@ -52,7 +53,11 @@ export const useTransactionFormLogic = ({
   transactionToEdit,
   isOpen,
 }: UseTransactionFormLogicProps) => {
-  const { accountCurrencyMap, accounts } = useTransactions();
+  const {
+    accountCurrencyMap,
+    accounts,
+    transactions: allTransactions = [],
+  } = useTransactions();
   const { currencySymbols, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const { activeLedger } = useLedger();
@@ -270,6 +275,59 @@ export const useTransactionFormLogic = ({
       setValue("category", "");
     }
   }, [isTransfer, keptCategory, setValue, getValues]);
+
+  // Fill the payee's usual category when the payee is chosen. The lookup reads
+  // only this device's own history, so it needs no AI provider. It never
+  // overwrites a category that is already there, and a saved transaction keeps
+  // its payee's category until the payee itself is changed.
+  const newestFirst = useMemo(
+    () =>
+      [...allTransactions].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      ),
+    [allTransactions],
+  );
+  // What this fill-in last wrote, so a later payee change can replace or clear
+  // it without touching anything the user typed or picked themselves.
+  const filledIn = useRef<{ category: string; subCategory: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!vendorValue || isTransfer) return;
+    if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
+
+    const category = getValues("category") || "";
+    const subCategory = getValues("sub_category") || "";
+    const previous = filledIn.current;
+    // A category the user chose stays, whatever the payee.
+    if (category && category !== previous?.category) {
+      filledIn.current = null;
+      return;
+    }
+
+    const usual = historicalMapping(vendorValue, newestFirst);
+    if (!usual?.categoryName) {
+      // The old payee's category does not belong to this one: clear it.
+      if (previous && category === previous.category) {
+        setValue("category", "", { shouldValidate: true });
+        if (subCategory === previous.subCategory) setValue("sub_category", "");
+      }
+      filledIn.current = null;
+      return;
+    }
+    setValue("category", usual.categoryName, { shouldValidate: true });
+    const keepSub = subCategory && subCategory !== previous?.subCategory;
+    const nextSub = keepSub ? subCategory : usual.subCategoryName || "";
+    setValue("sub_category", nextSub, { shouldValidate: true });
+    filledIn.current = { category: usual.categoryName, subCategory: nextSub };
+  }, [
+    vendorValue,
+    isTransfer,
+    transactionToEdit,
+    newestFirst,
+    getValues,
+    setValue,
+  ]);
 
   return {
     form,

@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -81,6 +82,32 @@ interface TransactionTableProps {
   onCardClick?: (transaction: Transaction) => void;
 }
 
+// Opens the schedule a transaction came from. A projected row is not a real
+// transaction yet, so there is nothing to edit: clicking it goes to its
+// schedule, the same as the small calendar button on the row.
+function useOpenScheduledTransaction(
+  transaction: Transaction,
+  navigate: ReturnType<typeof useNavigate>,
+  toast: ReturnType<typeof useToast>["toast"],
+) {
+  const { t } = useTranslation();
+  return React.useCallback(() => {
+    if (transaction.recurrence_id) {
+      navigate(`/scheduled?id=${transaction.recurrence_id}`);
+      return;
+    }
+    toast({
+      variant: "warning",
+      title: t("transactionsTable.referenceMissing.title", {
+        defaultValue: "Reference missing",
+      }),
+      description: t("transactionsTable.referenceMissing.description", {
+        defaultValue: "Could not find the original scheduled transaction.",
+      }),
+    });
+  }, [transaction.recurrence_id, navigate, toast, t]);
+}
+
 // Memoized Row Component
 const TransactionRow = React.memo(
   ({
@@ -104,7 +131,7 @@ const TransactionRow = React.memo(
     onToggleSelect: (id: string) => void;
     onRowDoubleClick?: (
       transaction: Transaction,
-      event: React.MouseEvent,
+      event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
     onAddTransaction: (
@@ -124,12 +151,26 @@ const TransactionRow = React.memo(
     toast: ReturnType<typeof useToast>["toast"]; // `useToast` return type.
     isValidTransfer: boolean;
   }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isFuture = useMemo(() => {
       const txnDate = new Date(transaction.date);
       txnDate.setHours(0, 0, 0, 0);
       return txnDate > today;
     }, [transaction.date, today]);
+
+    const openScheduledTransaction = useOpenScheduledTransaction(
+      transaction,
+      navigate,
+      toast,
+    );
+    // A real transaction opens for editing; a projected one opens its schedule.
+    const openOrEdit = (event?: React.MouseEvent) => {
+      if (transaction.is_projected) {
+        openScheduledTransaction();
+      } else {
+        onRowDoubleClick?.(transaction, event);
+      }
+    };
 
     const renderCell = (field: string, value: unknown) => {
       const isFormerAccount =
@@ -148,7 +189,7 @@ const TransactionRow = React.memo(
                   selectedCurrency,
               })
             : field === "date"
-              ? new Date(value as string).toLocaleDateString()
+              ? formatDisplayDate(value as string, i18n.language)
               : (value as React.ReactNode) || "-"}
           {isFormerAccount && (
             <span
@@ -169,10 +210,30 @@ const TransactionRow = React.memo(
         <ContextMenuTrigger asChild>
           <TableRow
             data-state={isSelected ? "selected" : undefined}
-            className={`group ${isSelected ? "bg-muted" : ""} cursor-pointer hover:bg-muted/50 ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
-            onDoubleClick={(e) => {
-              if (onRowDoubleClick && !transaction.is_projected) {
-                onRowDoubleClick(transaction, e);
+            className={`group ${isSelected ? "bg-muted" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+            // One click, or Enter on the focused row, opens the transaction.
+            // Clicks on the checkbox and the row's own buttons and links keep
+            // doing their own job, and so does selecting text with the mouse.
+            tabIndex={0}
+            onClick={(e) => {
+              if (!onRowDoubleClick) return;
+              if (
+                (e.target as HTMLElement).closest(
+                  "button, a, input, [role='checkbox']",
+                ) ||
+                window.getSelection()?.toString()
+              ) {
+                return;
+              }
+              openOrEdit(e);
+            }}
+            onKeyDown={(e) => {
+              if (
+                e.key === "Enter" &&
+                e.target === e.currentTarget &&
+                onRowDoubleClick
+              ) {
+                openOrEdit();
               }
             }}
           >
@@ -186,7 +247,7 @@ const TransactionRow = React.memo(
                     name:
                       transaction.vendor ||
                       t("transactionsTable.noPayee", {
-                        defaultValue: "No Payee",
+                        defaultValue: "No payee",
                       }),
                     defaultValue: "Select transaction: {{name}}",
                   })}
@@ -197,10 +258,10 @@ const TransactionRow = React.memo(
                   <button
                     className="h-4 w-4 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center hover:bg-red-100 dark:hover:bg-red-900/30 group/link transition-colors ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     title={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink Transfer",
+                      defaultValue: "Unlink transfer",
                     })}
                     aria-label={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink Transfer",
+                      defaultValue: "Unlink transfer",
                     })}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -220,31 +281,15 @@ const TransactionRow = React.memo(
                   <button
                     type="button"
                     title={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     aria-label={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     className="hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-full p-1 transition-colors ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (transaction.recurrence_id) {
-                        navigate(`/scheduled?id=${transaction.recurrence_id}`);
-                      } else {
-                        toast({
-                          title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference Missing",
-                          }),
-                          description: t(
-                            "transactionsTable.referenceMissing.description",
-                            {
-                              defaultValue:
-                                "Could not find the original scheduled transaction.",
-                            },
-                          ),
-                          variant: "destructive",
-                        });
-                      }
+                      openScheduledTransaction();
                     }}
                   >
                     <CalendarClock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
@@ -308,7 +353,7 @@ const TransactionRow = React.memo(
             <CalendarClock className="h-4 w-4 mr-2" />{" "}
             {transaction.recurrence_id
               ? t("transactionsTable.editSchedule", {
-                  defaultValue: "Edit Schedule",
+                  defaultValue: "Edit schedule",
                 })
               : t("transactionsTable.schedule", { defaultValue: "Schedule" })}
           </ContextMenuItem>
@@ -387,12 +432,26 @@ const TransactionMobileCard = React.memo(
     /** Something is selected (bulk mode): the card does not swipe. */
     selectionActive: boolean;
   }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const isFuture = useMemo(() => {
       const txnDate = new Date(transaction.date);
       txnDate.setHours(0, 0, 0, 0);
       return txnDate > today;
     }, [transaction.date, today]);
+
+    const openScheduledTransaction = useOpenScheduledTransaction(
+      transaction,
+      navigate,
+      toast,
+    );
+    // A real transaction opens for editing; a projected one opens its schedule.
+    const openOrEdit = (event?: React.MouseEvent) => {
+      if (transaction.is_projected) {
+        openScheduledTransaction();
+      } else {
+        onRowDoubleClick?.(transaction, event);
+      }
+    };
 
     const formattedAmount = transaction.amount.toLocaleString(undefined, {
       style: "currency",
@@ -405,7 +464,7 @@ const TransactionMobileCard = React.memo(
     const payeeName =
       transaction.vendor ||
       t("transactionsTable.noPayee", {
-        defaultValue: "No Payee",
+        defaultValue: "No payee",
       });
 
     // One action list for the swipe buttons, the "…" menu and long press, in
@@ -456,7 +515,7 @@ const TransactionMobileCard = React.memo(
         id: "schedule",
         label: transaction.recurrence_id
           ? t("transactionsTable.editSchedule", {
-              defaultValue: "Edit Schedule",
+              defaultValue: "Edit schedule",
             })
           : t("transactionsTable.schedule", { defaultValue: "Schedule" }),
         icon: CalendarClock,
@@ -492,9 +551,7 @@ const TransactionMobileCard = React.memo(
                 onCardClick(transaction);
                 return;
               }
-              if (onRowDoubleClick && !transaction.is_projected) {
-                onRowDoubleClick(transaction, e);
-              }
+              if (onRowDoubleClick) openOrEdit(e);
             }}
           >
             <div className="flex min-w-0 items-start justify-between gap-3">
@@ -504,14 +561,14 @@ const TransactionMobileCard = React.memo(
                     name:
                       transaction.vendor ||
                       t("transactionsTable.noPayee", {
-                        defaultValue: "No Payee",
+                        defaultValue: "No payee",
                       }),
                     defaultValue: "Select transaction: {{name}}",
                   })}
                   checked={isSelected}
                   onCheckedChange={() => onToggleSelect(transaction.id)}
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-1 flex-shrink-0"
+                  className="touch-target mt-1 flex-shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex min-w-0 items-center gap-2">
@@ -520,17 +577,17 @@ const TransactionMobileCard = React.memo(
                     <div className="min-w-0 break-words text-base font-bold leading-tight">
                       {transaction.vendor ||
                         t("transactionsTable.noPayee", {
-                          defaultValue: "No Payee",
+                          defaultValue: "No payee",
                         })}
                     </div>
                     {transaction.transfer_id && isValidTransfer && (
                       <button
-                        className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
+                        className="touch-target flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
                         title={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink Transfer",
+                          defaultValue: "Unlink transfer",
                         })}
                         aria-label={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink Transfer",
+                          defaultValue: "Unlink transfer",
                         })}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -543,7 +600,7 @@ const TransactionMobileCard = React.memo(
                     )}
                   </div>
                   <div className="mb-2 min-w-0 break-words text-sm text-slate-500 dark:text-slate-400">
-                    {new Date(transaction.date).toLocaleDateString()}{" "}
+                    {formatDisplayDate(transaction.date, i18n.language)}{" "}
                     {" \u00b7 "}
                     <span
                       className={
@@ -592,31 +649,15 @@ const TransactionMobileCard = React.memo(
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (transaction.recurrence_id) {
-                        navigate(`/scheduled?id=${transaction.recurrence_id}`);
-                      } else {
-                        toast({
-                          title: t("transactionsTable.referenceMissing.title", {
-                            defaultValue: "Reference Missing",
-                          }),
-                          description: t(
-                            "transactionsTable.referenceMissing.description",
-                            {
-                              defaultValue:
-                                "Could not find the original scheduled transaction.",
-                            },
-                          ),
-                          variant: "destructive",
-                        });
-                      }
+                      openScheduledTransaction();
                     }}
                     title={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
                     aria-label={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to Scheduled Transaction",
+                      defaultValue: "Go to scheduled transaction",
                     })}
-                    className="rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
+                    className="touch-target rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
                   >
                     <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                   </button>
@@ -674,17 +715,32 @@ const TransactionTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // Reset pagination when data length changes (e.g. filters applied)
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [transactions.length]);
-
   // Use the sorting hook
   const { sortedData, sortConfig, handleHeaderClick, handleHeaderRightClick } =
     useTableSort({
       data: transactions,
       initialSort: { key: "date", direction: "desc" },
     });
+
+  // Scheduled transactions are projected months ahead, so newest-first puts
+  // rows from the future at the top and page 1 would hide today's. Open on the
+  // page that holds the first row dated today or earlier.
+  const todayPage = useMemo(() => {
+    if (sortConfig?.key !== "date" || sortConfig.direction !== "desc") return 1;
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const firstPastIndex = sortedData.findIndex(
+      (transaction) => new Date(transaction.date) < tomorrow,
+    );
+    return firstPastIndex > 0 ? Math.floor(firstPastIndex / pageSize) + 1 : 1;
+  }, [sortConfig, sortedData, today, pageSize]);
+  const todayPageRef = React.useRef(todayPage);
+  todayPageRef.current = todayPage;
+
+  // Reset pagination when data length changes (e.g. filters applied)
+  React.useEffect(() => {
+    setCurrentPage(todayPageRef.current);
+  }, [transactions.length]);
 
   // Calculate Pagination
   const totalItems = sortedData.length;
@@ -939,7 +995,7 @@ const TransactionTable = ({
                 </span>
                 <span className="hidden sm:inline sm:ml-1">
                   {t("transactionsTable.linkPair", {
-                    defaultValue: "Link Pair",
+                    defaultValue: "Link pair",
                   })}
                 </span>
               </Button>

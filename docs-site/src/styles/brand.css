@@ -4,12 +4,24 @@
  * link text keeps 4.5:1 contrast on white.
  */
 :root {
+  /* Wordmark gradient and primary button, copied from the app's src/globals.css (dark values). */
+  --vm-title-from: hsl(183 51% 74%);
+  --vm-title-via: hsl(187 55% 61%);
+  --vm-title-to: hsl(199 54% 42%);
+  --vm-primary: hsl(210 40% 98%);
+  --vm-primary-text: hsl(222.2 47.4% 11.2%);
   --sl-color-accent-low: hsl(199 54% 16%);
   --sl-color-accent: hsl(199 54% 42%);
   --sl-color-accent-high: hsl(184 47% 80%);
 }
 
 :root[data-theme="light"] {
+  /* Light values of the same app colours. */
+  --vm-title-from: hsl(32 83% 72%);
+  --vm-title-via: hsl(27 72% 67%);
+  --vm-title-to: hsl(20 73% 61%);
+  --vm-primary: hsl(222.2 47.4% 11.2%);
+  --vm-primary-text: hsl(210 40% 98%);
   --sl-color-accent-low: hsl(32 83% 90%);
   --sl-color-accent: hsl(18 74% 40%);
   --sl-color-accent-high: hsl(18 70% 24%);

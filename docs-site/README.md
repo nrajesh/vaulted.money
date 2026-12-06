@@ -17,6 +17,14 @@ Then open the address it prints (http://localhost:4321). Search only works on a 
 
 `pnpm install` is there for the API reference: `npm run openapi` builds it from the app's route table in `src/api/` (`scripts/write-openapi.mjs`), the same description the desktop app serves at `/api/v1/openapi.json`, so it needs the app's dependencies.
 
+## Header and footer
+
+The header, footer and phone menu mirror the homepage's (`src/pages/HomePage.tsx`, `src/components/SiteFooter.tsx`): the logo and wordmark, Home and Buy links, the "Try it with demo data" button, the three badges and the "Made by" line. They live in `src/components/` and `src/data/siteLinks.mjs`; change them together with the homepage.
+
+## Diagrams and link previews
+
+Every diagram and picture has an "Open" button: it opens full screen, where you can zoom (scroll, pinch, + and −), drag to move, and step to the next one with the arrow keys (`src/scripts/viewer.ts`). Hovering or tabbing to a link to another docs page shows a short preview of that page (`src/scripts/preview.ts`). Both are adapted from the Jai Hind Grocery docs site.
+
 ## Add or move a page
 
 Add a row to `scripts/routes.mjs`: the file, its address, its menu group and, if its first heading is long, a shorter `title` or `label`. Don't move or rename the Markdown file itself: the apps link to these files on GitHub.
@@ -29,11 +37,12 @@ Internal notes (backlog, store paperwork, App Review notes) stay off the site. T
 
 ## Publishing on Cloudflare Pages
 
-The site is a separate Cloudflare Pages project, connected to this GitHub repository like the `vaulted-money` project that serves the app.
+The site is a separate Cloudflare Pages project, `vaulted-money-docs` (live at [docs.vaulted.money](https://docs.vaulted.money)), connected to this GitHub repository like the `vaulted-money` project that serves the app.
 
 | Setting            | Value                                                                    |
 | ------------------ | ------------------------------------------------------------------------ |
 | Production branch  | `main`                                                                   |
+| Preview branches   | `pre-prod` only                                                          |
 | Build command      | `pnpm install --frozen-lockfile && npm ci --prefix docs-site && npm run build --prefix docs-site` |
 | Output directory   | `docs-site/dist`                                                         |
 | Root directory     | `/` (the build reads the whole repository)                               |

@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
+  BookOpen,
   Check,
+  Code2,
   Heart,
   Monitor,
   ShieldCheck,
@@ -18,6 +20,7 @@ import {
   ThemedCardTitle,
 } from "@/components/ThemedCard";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
+import { DOCS_SITE_URL } from "@/utils/feedbackLinks";
 
 const REPO_URL = "https://github.com/nrajesh/vaulted.money";
 const SPONSORS_URL = "https://github.com/sponsors/nrajesh";
@@ -132,7 +135,10 @@ export default function DonationPage() {
       <div className="grid items-start gap-6 md:grid-cols-2">
         <ThemedCard>
           <ThemedCardHeader>
-            <ThemedCardTitle className="flex items-center gap-2 text-xl">
+            <ThemedCardTitle
+              as="h2"
+              className="flex items-center gap-2 text-xl"
+            >
               <ShieldCheck
                 className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
@@ -142,14 +148,48 @@ export default function DonationPage() {
               })}
             </ThemedCardTitle>
           </ThemedCardHeader>
-          <ThemedCardContent className="pt-5">
+          <ThemedCardContent className="space-y-6 pt-5">
             <BulletList items={whyPoints} />
+            {/* Where to read more: the docs site and the code itself. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-11 gap-2 whitespace-normal"
+              >
+                <a
+                  href={DOCS_SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("supportPage.why.docsButton", {
+                    defaultValue: "Read the docs",
+                  })}
+                </a>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-auto min-h-11 gap-2 whitespace-normal"
+              >
+                <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+                  <Code2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("supportPage.why.sourceButton", {
+                    defaultValue: "View the source",
+                  })}
+                </a>
+              </Button>
+            </div>
           </ThemedCardContent>
         </ThemedCard>
 
         <ThemedCard>
           <ThemedCardHeader>
-            <ThemedCardTitle className="flex items-center gap-2 text-xl">
+            <ThemedCardTitle
+              as="h2"
+              className="flex items-center gap-2 text-xl"
+            >
               <Heart
                 className="h-5 w-5 shrink-0 text-pink-600 dark:text-pink-400"
                 aria-hidden="true"
@@ -211,61 +251,60 @@ export default function DonationPage() {
             })}
           </p>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {storeChannels.map((channel) => {
-            const details = STORE_DETAILS[channel.key];
-            const Icon = details.icon;
-            const isLive = channel.active && channel.url;
-            return (
-              <li key={channel.key}>
-                <ThemedCard className="h-full">
-                  <ThemedCardContent className="flex h-full flex-col gap-3 pt-6">
-                    <div className="flex items-start justify-between gap-2">
-                      <Icon
-                        className="h-6 w-6 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      {!isLive && (
-                        <Badge variant="secondary">
-                          {t("supportPage.stores.comingSoon", {
-                            defaultValue: "Coming soon",
-                          })}
-                        </Badge>
-                      )}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">
-                        {channel.label}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {t(details.descriptionKey, {
-                          defaultValue: details.descriptionDefault,
-                        })}
-                      </p>
-                    </div>
-                    {isLive && (
-                      <Button
-                        asChild
-                        className="mt-auto h-auto min-h-11 whitespace-normal"
+        {/* One short list: a "coming soon" store needs a line, not a card. */}
+        <ThemedCard>
+          <ul className="divide-y">
+            {storeChannels.map((channel) => {
+              const details = STORE_DETAILS[channel.key];
+              const Icon = details.icon;
+              const isLive = channel.active && channel.url;
+              return (
+                <li
+                  key={channel.key}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6"
+                >
+                  <Icon
+                    className="h-6 w-6 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-[10rem] flex-1">
+                    <p className="font-semibold text-foreground">
+                      {channel.label}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {t(details.descriptionKey, {
+                        defaultValue: details.descriptionDefault,
+                      })}
+                    </p>
+                  </div>
+                  {isLive ? (
+                    <Button
+                      asChild
+                      className="h-auto min-h-11 whitespace-normal"
+                    >
+                      <a
+                        href={channel.url!}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        <a
-                          href={channel.url!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {t("supportPage.stores.getIt", {
-                            store: channel.label,
-                            defaultValue: "Get it on {{store}}",
-                          })}
-                        </a>
-                      </Button>
-                    )}
-                  </ThemedCardContent>
-                </ThemedCard>
-              </li>
-            );
-          })}
-        </ul>
+                        {t("supportPage.stores.getIt", {
+                          store: channel.label,
+                          defaultValue: "Get it on {{store}}",
+                        })}
+                      </a>
+                    </Button>
+                  ) : (
+                    <Badge variant="secondary">
+                      {t("supportPage.stores.comingSoon", {
+                        defaultValue: "Coming soon",
+                      })}
+                    </Badge>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </ThemedCard>
       </section>
     </div>
   );

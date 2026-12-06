@@ -107,7 +107,7 @@ describe("ScheduledTransactionsTable", () => {
       </BrowserRouter>,
     );
 
-    const unlinkButtons = screen.getAllByLabelText("Unlink Pair");
+    const unlinkButtons = screen.getAllByLabelText("Unlink pair");
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0]).toBeInTheDocument();
   });

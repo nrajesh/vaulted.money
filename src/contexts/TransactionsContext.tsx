@@ -1,3 +1,4 @@
+import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
 import { syncTransferLeg } from "@/utils/transferSync";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
@@ -157,6 +158,8 @@ interface TransactionsContextType {
 
   /** Soft delete management for other entities */
   deleteBudget: (id: string) => void;
+  /** Deletes several budgets as one step: one message, one Undo. */
+  deleteBudgets: (ids: string[]) => void;
   deleteEntity: (
     type: "vendor" | "account" | "category",
     ids: string[],
@@ -402,6 +405,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
+        // In a text field Cmd/Ctrl+Z undoes the typing, not the last delete.
+        if (isTextEditingTarget(e.target)) return;
         e.preventDefault();
         undoLastAction();
       }
@@ -797,6 +802,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           } else {
             await remove();
           }
+          // The history screen may already be open (the message's "View
+          // changes" button leads there before this timer fires), so tell it
+          // the run now exists instead of leaving it showing an empty list.
+          await queryClient.invalidateQueries({ queryKey: ["changeRuns"] });
 
           // Clean up stack reference for this action (optional optimization)
           undoStackRef.current = undoStackRef.current.filter(
@@ -868,6 +877,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       transactions,
       dataProvider,
       invalidateAllData,
+      queryClient,
       scheduledTransactions,
       showUndoToast,
       triggerExport,
@@ -896,7 +906,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     async (options?: { keepSafetyBackups?: boolean }) => {
       try {
         setOperationProgress({
-          title: "Resetting Data",
+          title: "Resetting data",
           description: "Clearing existing data...",
           stage: "Clearing existing data...",
           progress: 5,
@@ -1202,32 +1212,33 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     [scheduledTransactions, deleteMultipleScheduledTransactions],
   );
 
-  const deleteBudget = React.useCallback(
-    (id: string) => {
+  // Deletes budgets as one step, so a bulk delete shows one message with one
+  // Undo that brings all of them back (a toast shows one message at a time).
+  const deleteBudgets = React.useCallback(
+    (ids: string[]) => {
+      if (ids.length === 0) return;
+
       // 1. Soft Delete
       setHiddenBudgetIds((prev) => {
         const next = new Set(prev);
-        next.add(id);
+        ids.forEach((id) => next.add(id));
         return next;
       });
 
       // 2. Schedule Permanent Delete
       const timeoutId = setTimeout(async () => {
-        await dataProvider.deleteBudget(id);
+        for (const id of ids) {
+          await dataProvider.deleteBudget(id);
+        }
 
         undoStackRef.current = undoStackRef.current.filter(
           (a) => a.timeoutId !== timeoutId,
         );
-        await invalidateAllData(); // Budgets page refetches independently usually, but this doesn't hurt.
-        // Actually Budgets page uses local state, it might need to refetch.
-        // But we can't trigger refetch in Budgets page from here easily unless we share query.
-        // Budgets page should probably lift state or use context.
-        // For now, invalidating might not be enough if Budgets page doesn't use query key matched here.
-        // But let's assume valid invalidation helps.
+        await invalidateAllData();
 
         setHiddenBudgetIds((prev) => {
           const next = new Set(prev);
-          next.delete(id);
+          ids.forEach((id) => next.delete(id));
           return next;
         });
         triggerExport();
@@ -1237,14 +1248,19 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       undoStackRef.current.push({
         id: uuidv4(),
         type: "DELETE_BUDGET",
-        payload: { ids: [id] },
+        payload: { ids },
         timeoutId,
       });
 
       // 4. Show Toast
-      showUndoToast(1, "budget");
+      showUndoToast(ids.length, "budget");
     },
     [dataProvider, invalidateAllData, showUndoToast, triggerExport],
+  );
+
+  const deleteBudget = React.useCallback(
+    (id: string) => deleteBudgets([id]),
+    [deleteBudgets],
   );
 
   const deleteEntity = React.useCallback(
@@ -1400,7 +1416,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         await import("@/utils/demoDataGenerator").then(async (mod) => {
           // Set progress FIRST to trigger query disabling
           setOperationProgress({
-            title: "Generating Demo Data",
+            title: "Generating demo data",
             description: "Initializing...",
             stage: "Initializing",
             progress: 0,
@@ -1417,7 +1433,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             dataProvider,
             (progress) => {
               setOperationProgress({
-                title: "Generating Demo Data",
+                title: "Generating demo data",
                 description: progress.stage,
                 stage: progress.stage,
                 progress: progress.progress,
@@ -1783,6 +1799,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       unlinkTransaction,
       linkTransactions,
       deleteBudget,
+      deleteBudgets,
       deleteEntity,
       hiddenBudgetIds,
       cleanUpDuplicates,
@@ -1828,6 +1845,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       processScheduledTransactions,
       unlinkScheduledTransaction,
       deleteBudget,
+      deleteBudgets,
       deleteEntity,
       hiddenBudgetIds,
       cleanUpDuplicates,

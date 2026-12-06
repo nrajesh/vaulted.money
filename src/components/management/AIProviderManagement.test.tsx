@@ -178,7 +178,7 @@ describe("AIProviderManagement", () => {
     store.providers = [];
     render(<AIProviderManagement />);
     expect(await screen.findByText(/No provider yet/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Add AI Provider" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add AI provider" }));
     expect(screen.getByText("dialog for new")).toBeInTheDocument();
   });
 });

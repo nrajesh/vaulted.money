@@ -26,7 +26,8 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { formatDateToDDMMYYYY, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -48,6 +49,7 @@ import {
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
+import { repeatLabel } from "@/utils/repeatLabel";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
@@ -71,7 +73,7 @@ export function ScheduledTransactionsTable({
   onUnlink,
   onDuplicate,
 }: ScheduledTransactionsTableProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { accountCurrencyMap } = useTransactions();
   const { formatCurrency } = useCurrency();
   const navigate = useNavigate();
@@ -86,8 +88,12 @@ export function ScheduledTransactionsTable({
   // The next date means nothing once a schedule has ended, so show the marker
   // and the date it stopped instead of an overdue "next" date.
   const renderNextDate = (transaction: ScheduledTransaction) => {
-    if (!isEnded(transaction)) return formatDateToDDMMYYYY(transaction.date);
-    const endDate = formatDateToDDMMYYYY(transaction.end_date as string);
+    if (!isEnded(transaction))
+      return formatDisplayDate(transaction.date, i18n.language);
+    const endDate = formatDisplayDate(
+      transaction.end_date as string,
+      i18n.language,
+    );
     return (
       <span
         className="inline-flex flex-wrap items-center gap-2"
@@ -372,7 +378,7 @@ export function ScheduledTransactionsTable({
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-bold text-base truncate text-slate-800 dark:text-slate-100">
+                            <span className="min-w-0 break-words font-bold text-base text-slate-800 dark:text-slate-100">
                               {transaction.vendor ||
                                 t("scheduled.table.unknown", {
                                   defaultValue: "Unknown",
@@ -382,7 +388,7 @@ export function ScheduledTransactionsTable({
                               <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                             )}
                           </div>
-                          <div className="text-sm text-slate-500 dark:text-slate-400 mb-2 truncate">
+                          <div className="mb-2 break-words text-sm text-slate-500 dark:text-slate-400">
                             {transaction.account ||
                               t("scheduled.table.unknown", {
                                 defaultValue: "Unknown",
@@ -397,7 +403,7 @@ export function ScheduledTransactionsTable({
                             className="flex flex-wrap gap-y-2 gap-x-4 text-sm mt-1"
                           >
                             <div className="flex flex-col">
-                              <span className="text-[10px] uppercase font-bold tracking-wider opacity-70 text-slate-500">
+                              <span className="app-muted-label">
                                 {t("scheduled.table.headers.date", {
                                   defaultValue: "Date",
                                 })}
@@ -407,16 +413,17 @@ export function ScheduledTransactionsTable({
                               </span>
                             </div>
                             <div className="flex flex-col">
-                              <span className="text-[10px] uppercase font-bold tracking-wider opacity-70 text-slate-500">
+                              <span className="app-muted-label">
                                 {t("scheduled.table.headers.freq", {
-                                  defaultValue: "Freq",
+                                  defaultValue: "Repeats",
                                 })}
                               </span>
                               <span className="text-slate-700 dark:text-slate-300">
-                                {transaction.frequency ||
-                                  t("scheduled.table.na", {
-                                    defaultValue: "N/A",
-                                  })}
+                                {transaction.frequency
+                                  ? repeatLabel(transaction.frequency, t)
+                                  : t("scheduled.table.na", {
+                                      defaultValue: "N/A",
+                                    })}
                               </span>
                             </div>
                             <div className="flex flex-col basis-full mt-1">
@@ -448,7 +455,7 @@ export function ScheduledTransactionsTable({
 
                       <div className="flex flex-col items-end shrink-0 gap-2">
                         <span
-                          className={`font-bold text-lg ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                          className={`whitespace-nowrap font-bold text-lg tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
                         >
                           {formatCurrency(
                             transaction.amount,
@@ -485,17 +492,17 @@ export function ScheduledTransactionsTable({
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.nextDate", {
-                  defaultValue: "Next Date",
+                  defaultValue: "Next date",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.frequency", {
-                  defaultValue: "Frequency",
+                  defaultValue: "Repeats",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.vendorAccount", {
-                  defaultValue: "Payee / Account",
+                  defaultValue: "Payee / account",
                 })}
               </TableHead>
               <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
@@ -561,8 +568,9 @@ export function ScheduledTransactionsTable({
                           {renderNextDate(transaction)}
                         </TableCell>
                         <TableCell className="text-slate-500 dark:text-slate-400 text-sm">
-                          {transaction.frequency ||
-                            t("scheduled.table.na", { defaultValue: "N/A" })}
+                          {transaction.frequency
+                            ? repeatLabel(transaction.frequency, t)
+                            : t("scheduled.table.na", { defaultValue: "N/A" })}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center">
@@ -575,10 +583,10 @@ export function ScheduledTransactionsTable({
                                 }}
                                 className="mr-1 p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors group/link"
                                 aria-label={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink Pair",
+                                  defaultValue: "Unlink pair",
                                 })}
                                 title={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink Pair",
+                                  defaultValue: "Unlink pair",
                                 })}
                               >
                                 <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 group-hover/link:text-red-500" />

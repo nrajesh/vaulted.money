@@ -49,7 +49,7 @@ describe("Runtime i18n switching", () => {
     );
 
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Add New Transaction")).toBeInTheDocument();
+    expect(screen.getByText("Add new transaction")).toBeInTheDocument();
 
     const input = screen.getByLabelText("Draft Note");
     fireEvent.change(input, { target: { value: "pending unsaved value" } });

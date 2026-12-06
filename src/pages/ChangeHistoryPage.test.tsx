@@ -91,9 +91,9 @@ describe("Change history", () => {
     });
     open();
     const runs = await screen.findAllByRole("button", {
-      name: /Categorize Missing|Detect Transfers/,
+      name: /Categorize missing|Detect transfers/,
     });
-    expect(runs[0]).toHaveTextContent("Detect Transfers");
+    expect(runs[0]).toHaveTextContent("Detect transfers");
     await userEvent.click(runs[1]);
     expect(await screen.findByText("Alpha")).toBeInTheDocument();
   });

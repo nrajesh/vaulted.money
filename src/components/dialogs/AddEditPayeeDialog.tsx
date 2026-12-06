@@ -266,7 +266,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Account Type</FormLabel>
+                      <FormLabel>Account type</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
@@ -280,7 +280,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                           <SelectItem value="Checking">Checking</SelectItem>
                           <SelectItem value="Savings">Savings</SelectItem>
                           <SelectItem value="Credit Card">
-                            Credit Card
+                            Credit card
                           </SelectItem>
                           <SelectItem value="Investment">Investment</SelectItem>
                           <SelectItem value="Other">Other</SelectItem>
@@ -297,7 +297,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                     name="credit_limit"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Credit Limit</FormLabel>
+                        <FormLabel>Credit limit</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
@@ -321,7 +321,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                   name="starting_balance"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Starting Balance</FormLabel>
+                      <FormLabel>Starting balance</FormLabel>
                       <FormControl>
                         <Input type="number" step="0.01" {...field} />
                       </FormControl>

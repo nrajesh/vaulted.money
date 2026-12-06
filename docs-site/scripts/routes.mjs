@@ -63,6 +63,7 @@ export const EXCLUDED = [
   "documentation/MICROSOFT_STORE.md",
   "documentation/MIGRATION_SPECS.md",
   "documentation/CODE_REVIEW.md",
+  "documentation/UI_UX_AUDIT.md",
 ];
 
 /** The site address for a route: "" → "/", "api" → "/api/". */

@@ -1,5 +1,7 @@
 /** Public repository home (README, stars, source). */
 export const GITHUB_REPO_URL = "https://github.com/nrajesh/vaulted.money/";
+/** The docs site (docs-site/), built from the repository's Markdown. Linked from the website only. */
+export const DOCS_SITE_URL = "https://docs.vaulted.money/";
 export const GITHUB_REPO_ISSUES_URL =
   "https://github.com/nrajesh/vaulted.money/issues";
 export const GITHUB_NEW_ISSUE_URL = `${GITHUB_REPO_ISSUES_URL}/new`;

@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageActionBar } from "@/components/layout/PageActionBar";
 import { Input } from "@/components/ui/input";
@@ -74,6 +73,8 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
+  /** Hint inside the search box; say what this page searches. */
+  searchPlaceholder?: string;
   DeduplicationDialogComponent?: React.FC<{
     isOpen: boolean;
     onClose: () => void;
@@ -130,6 +131,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   extraActions,
   titleHint,
   customFilter,
+  searchPlaceholder,
   DeduplicationDialogComponent,
   CleanupDialogComponent,
   BalanceReconciliationDialogComponent,
@@ -206,7 +208,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       <div className="app-page-header app-page-header-row">
         <div>
           <div className="flex items-center gap-1">
-            <h2 className="app-gradient-title app-page-title">{title}</h2>
+            <h1 className="app-gradient-title app-page-title">{title}</h1>
             {titleHint}
           </div>
           {subtitle && <div className="app-page-about">{subtitle}</div>}
@@ -228,7 +230,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                     id: "reconcile",
                     icon: Scale,
                     label: t("management.actions.reconcile", {
-                      defaultValue: "Reconcile Balance",
+                      defaultValue: "Reconcile balance",
                     }),
                     description: t("pageActions.descriptions.reconcile", {
                       defaultValue: "Match the app's balance to your bank's",
@@ -243,7 +245,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                     id: "cleanup",
                     icon: Eraser,
                     label: t("management.actions.cleanup", {
-                      defaultValue: "Cleanup Unused",
+                      defaultValue: "Cleanup unused",
                     }),
                     description: t("pageActions.descriptions.cleanupUnused", {
                       defaultValue: "Remove ones no transaction uses",
@@ -319,22 +321,20 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       <div className="app-filter-panel">
         <Input
           placeholder={
-            customFilter
-              ? t("management.search.accounts", {
-                  defaultValue:
-                    "Search by name, currency, e.g. 'negative', '> 1000'...",
-                })
-              : t("management.search.default", {
-                  defaultValue: "Search by name...",
-                })
+            searchPlaceholder ??
+            t("management.search.default", {
+              defaultValue: "Search by name...",
+            })
           }
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full sm:max-w-md"
+          className="w-full"
         />
       </div>
-      <Card className="app-table-shell">
-        <CardContent className="space-y-4 pt-4 sm:pt-6">
+      {/* No outer card: the list is made of cards, and a card around them only
+          costs width and a second border. */}
+      <div className="space-y-4">
+        <div className="space-y-4">
           <div
             className={`app-table-toolbar ${
               numSelected > 0
@@ -420,9 +420,9 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
             groupBy={groupBy}
             groupLabel={groupLabel}
           />
-        </CardContent>
+        </div>
         {!disablePagination && (
-          <CardFooter className="flex items-center justify-between">
+          <div className="flex items-center justify-between">
             <div className="text-sm text-muted-foreground">
               {numSelected > 0
                 ? t("management.status.rowsSelected", {
@@ -455,9 +455,9 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
-          </CardFooter>
+          </div>
         )}
-      </Card>
+      </div>
       {AddEditDialogComponent && (
         <AddEditDialogComponent
           isOpen={isDialogOpen}

@@ -84,6 +84,7 @@ export function ConversationalSearchInput({
   const [open, setOpen] = React.useState(false);
   const [step, setStep] = React.useState<SearchStep>("ROOT");
   const [input, setInput] = React.useState("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
 
   // Reset to root when closing
   React.useEffect(() => {
@@ -391,7 +392,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.filterType", {
-            defaultValue: "Filter Type",
+            defaultValue: "Filter type",
           })}
         >
           <CommandItem
@@ -498,7 +499,7 @@ export function ConversationalSearchInput({
         <CommandGroup
           forceMount
           heading={t("filters.conversational.searchTextHeading", {
-            defaultValue: "Search Text",
+            defaultValue: "Search text",
           })}
         >
           <CommandItem
@@ -522,7 +523,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allCategories", {
-            defaultValue: "All Categories",
+            defaultValue: "All categories",
           })}
         >
           <CommandItem
@@ -548,7 +549,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allAccounts", {
-            defaultValue: "All Accounts",
+            defaultValue: "All accounts",
           })}
         >
           <CommandItem
@@ -574,7 +575,7 @@ export function ConversationalSearchInput({
       return (
         <CommandGroup
           heading={t("filters.conversational.allVendors", {
-            defaultValue: "All Payees",
+            defaultValue: "All payees",
           })}
         >
           <CommandItem
@@ -606,6 +607,25 @@ export function ConversationalSearchInput({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          onKeyDown={(event) => {
+            // The box is a button. A keyboard user who tabs to it and starts
+            // typing used to lose the first letters (they went to the button)
+            // and a space opened it mid-word. Open it with what was typed.
+            if (
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey ||
+              event.key.length !== 1 ||
+              // A plain space still just opens it.
+              (event.key === " " && input === "")
+            ) {
+              return;
+            }
+            event.preventDefault();
+            setApplied([]);
+            setInput((previous) => previous + event.key);
+            setOpen(true);
+          }}
           className={cn(
             "w-full min-w-0 justify-between h-11 text-base text-muted-foreground bg-white/80 dark:bg-background/50 backdrop-blur-md font-normal",
             className,
@@ -630,9 +650,21 @@ export function ConversationalSearchInput({
       <PopoverContent
         className="w-[var(--radix-popover-trigger-width)] p-0"
         align="start"
+        onOpenAutoFocus={(event) => {
+          // Focus the text box with the caret after what was already typed.
+          // The default selects all of it, so the next letter would replace
+          // the letters typed on the closed box.
+          event.preventDefault();
+          const field = searchInputRef.current;
+          if (!field) return;
+          field.focus({ preventScroll: true });
+          const end = field.value.length;
+          field.setSelectionRange(end, end);
+        }}
       >
         <Command shouldFilter={true}>
           <CommandInput
+            ref={searchInputRef}
             placeholder={t("filters.conversational.typePlaceholder", {
               defaultValue:
                 "Type to filter (e.g. 'Groceries', 'Next Week', 'Checking')...",
@@ -657,7 +689,7 @@ export function ConversationalSearchInput({
                   <span className="text-muted-foreground">
                     {t("filters.conversational.searchText", {
                       input,
-                      defaultValue: `Search Text "${input}"`,
+                      defaultValue: `Search text "${input}"`,
                     })}
                   </span>
                   <Button
@@ -675,7 +707,17 @@ export function ConversationalSearchInput({
             {renderStepContent()}
           </CommandList>
           {(input || applied.length > 0) && (
-            <div className="flex items-center justify-end gap-2 border-t p-2">
+            <div
+              className="flex items-center justify-end gap-2 border-t p-2"
+              // The list's own Enter handling (which picks a row and cancels
+              // the key) sits on the whole panel; without this it also
+              // cancelled Enter and Space on Clear and Done.
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.stopPropagation();
+                }
+              }}
+            >
               <Button
                 size="sm"
                 variant="ghost"

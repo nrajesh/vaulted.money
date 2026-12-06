@@ -28,21 +28,27 @@ Prefer a GUI? A ready-made [Postman collection](postman/README.md) covers every 
 
 ## Conventions
 
-|           |                                                                                               |
-| --------- | --------------------------------------------------------------------------------------------- |
-| Base URL  | `http://127.0.0.1:<port>/api/v1` (default port `47821`)                                       |
-| Auth      | `Authorization: Bearer <token>` on every request                                              |
-| Bodies    | JSON (`Content-Type: application/json`)                                                       |
-| Lists     | `{ "data": [...] }`, transactions add `total`, `limit`, `offset`                              |
-| Errors    | `{ "error": { "code", "message", "details?" } }` with 400/401/403/404/405/409/413/502/503/504 |
-| Deletes   | `204 No Content`                                                                              |
-| Downloads | `Content-Disposition: attachment` (see below)                                                 |
+|           |                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| Base URL  | `http://127.0.0.1:<port>/api/v1` (default port `47821`)                                           |
+| Auth      | `Authorization: Bearer <token>` on every request                                                  |
+| Bodies    | JSON (`Content-Type: application/json`)                                                           |
+| Lists     | `{ "data": [...] }`, transactions add `total`, `limit`, `offset`                                  |
+| Errors    | `{ "error": { "code", "message", "details?" } }` with 400/401/403/404/405/409/413/423/502/503/504 |
+| Deletes   | `204 No Content`                                                                                  |
+| Downloads | `Content-Disposition: attachment` (see below)                                                     |
 
 Dates must be real calendar days, either `YYYY-MM-DD` or a full ISO 8601 timestamp: `2026-02-30`, `03/04/2026` and bare numbers are rejected with `400`, and so is a garbage `from`/`to` filter. Currency codes are three letters (`EUR`; lower case is upper-cased). Custom frequencies and budget intervals need a positive number (`2w`, not `0w`), and a recurring transaction or budget cannot end before it starts.
 
 Ledger data is addressed explicitly (`/ledgers/{ledgerId}/...`); the API never depends on which ledger is open in the UI. The open UI is refreshed after each change made through the API.
 
 Transactions, recurring transactions and budgets refer to accounts, vendors, categories and sub-categories by **name**. Renames and deletes therefore update or remove those records too, but only in the ledger in the path: another ledger that uses the same name is never changed. A rename to a name already in use returns `409` and changes nothing. The app's own edit and delete buttons do exactly the same.
+
+### While the app is hidden
+
+**Quick hide** covers the app on screen. While it is on, every request that carries a valid token is answered `423` with `{ "error": { "code": "locked", "message": "Vaulted Money is hidden. Unlock it in the app, then try again." } }`, and nothing is read or changed. A request with a wrong or missing token still gets `401`. Scripts should stop and ask the person to unlock the app (Touch ID, or a click, depending on the computer), then retry; polling does not help. Scheduled backups keep running, because they write only encrypted files. The MCP server passes this on to the agent, which tells it to ask the person to unlock.
+
+The check lives in the desktop app's server, not in a route, so `423` is not part of the Postman collection (no request can switch quick hide on); it is covered by `electron/apiServer.test.ts`.
 
 ## Endpoints
 
@@ -115,7 +121,7 @@ The response has three parts:
 - `params`: the query for `GET /transactions` that gives the same result, where that endpoint can express it. Amounts are converted to its signed `min_amount` / `max_amount` when the phrase says income or expense.
 - `unmapped`: filters `GET /transactions` cannot express, each with the reason: several values of one kind (it takes one), a size without income or expense, and "top N".
 
-It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "starbuks" finds `Starbucks`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100", "=801" for exactly that amount, ">=100 <=200"; `≥` and `≤` work too, ">" and "<" include the number itself, and "801,50" is read as 801.50), income and expense words, account types ("savings") and "top 5".
+It reads names from the ledger's own accounts, vendors, categories and sub-categories, so "grocery" finds `Groceries` and "corner roast cofee" finds `Corner Roast Coffee`. It understands dates ("last month", "2 weeks from today", "between 2025 jul and sep", "since 2020"), amounts ("over 50", "between 10 and 20", "€100", "=801" for exactly that amount, ">=100 <=200"; `≥` and `≤` work too, ">" and "<" include the number itself, and "801,50" is read as 801.50), income and expense words, account types ("savings") and "top 5".
 
 ### Recurring (scheduled) transactions
 
@@ -128,12 +134,14 @@ Under `/ledgers/{ledgerId}/scheduled-transactions`.
 | `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                       |
 
 - `date` is the **next** occurrence. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
-- `frequency`: `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
+- `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
 - Accounts, vendors and categories that do not exist yet are created; `currency` defaults to the account's.
 
 ### Budgets
 
 Under `/ledgers/{ledgerId}/budgets`. Responses include the computed `spent_amount`.
+
+`spent_amount` leaves out transfers (category `Transfer`, in any capitalisation) so that moving money between your own accounts never counts as spending. Two exceptions: a savings goal (`is_goal`) counts what is moved into it, and a budget on the `Transfer` category itself tracks them.
 
 `POST` body: `{budget_scope?, category?, sub_category?, scope_name?, target_amount, currency?, frequency?, start_date?, end_date?, is_active?, is_goal?, target_date?, monthly_contribution?, goal_context?, account_scope_values?}`
 
@@ -208,12 +216,12 @@ The app keeps the last 5 automatic safety copies of all data, made just before s
 | `reason`              | Made before                                                                                                    | Through the API                                                       |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `csv_import`          | a CSV import; `entity` is `transactions`, `accounts`, `payees` (vendors) or `categories` (with sub-categories) | each `…/import` route, except with `dry_run: true`                    |
-| `ai_categorize`       | Categorize Missing writing AI results                                                                          | `categorize-missing` with `use_ai: true`, except with `dry_run: true` |
+| `ai_categorize`       | Categorize missing writing AI results                                                                          | `categorize-missing` with `use_ai: true`, except with `dry_run: true` |
 | `restore_file`        | restoring a backup file                                                                                        | `POST /backups/import`                                                |
 | `restore_safety_copy` | restoring a safety copy (the undo copy)                                                                        | `POST /backups/safety/{id}/restore`                                   |
 | `sync`                | applying changes from another device                                                                           | app only                                                              |
 | `demo_data`           | Generate demo data                                                                                             | app only                                                              |
-| `reset`               | Reset All Data (when a safety copy is kept)                                                                    | app only                                                              |
+| `reset`               | Reset all data (when a safety copy is kept)                                                                    | app only                                                              |
 | `delete_all`          | deleting all transactions of a ledger                                                                          | `POST …/transactions/clear`, except with `dry_run: true`              |
 
 `entity` is `null` except for CSV imports. Copies hold everything, including other ledgers, but never AI provider keys. Each new copy removes the oldest beyond 5, so imports made through the API can push out older copies.
@@ -230,20 +238,20 @@ API versions of the maintenance buttons in the app. **Every operation that chang
 
 | App button                                         | Endpoint                                                                                                                              | Body                                                         |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Transactions → **Detect Transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                               |
-| Transactions → **Cleanup Duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                |
-| Transactions → **Categorize Missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                        |
-| Accounts → **Reconcile Balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}` |
+| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                               |
+| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                |
+| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                        |
+| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}` |
 | Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                      |
-| Vendors / Categories → **Cleanup Unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                          |
+| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                          |
 
 How each behaves:
 
-- **Detect Transfers** pairs transactions on different accounts, at most one day apart, that cancel out in the same currency or look like a transfer (swapped account/vendor, both `Transfer`, or both vendors mentioning transfer). It links them with a shared `transfer_id`. The same code runs behind the app's button.
-- **Cleanup Duplicates** removes extra copies of a recurring transaction created twice on the same day, keeping the oldest.
-- **Categorize Missing** (the app first offers to link likely transfers; the API does not, so call `detect-transfers` first) gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. It also needs the app's one-time permission for that provider at its current address: until someone has chosen "Allow" in the app's permission screen (Transactions → Categorize Missing with AI, or Test Connection in the provider form under AI & agents), it fails with `409 ai_permission_needed` and sends nothing. The permission is per address, so changing a provider's `baseUrl` (or restoring a file that does) asks again, and it can be withdrawn at any time in AI & agents. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
-- **Detect Transfers** keeps each side's category by default (blank ones become `Transfer`), so reports still count them there. Send `keep_categories: false` to set both to `Transfer`, which reports leave out.
-- **Reconcile Balance** compares the real balance you give with the app's balance (as of `date`, default today) and creates one `Balance Adjustment` transaction (category `Adjustment`) for the difference. Accounts that already match are left alone.
+- **Detect transfers** pairs transactions on different accounts, at most one day apart, that cancel out in the same currency or look like a transfer (swapped account/vendor, both `Transfer`, or both vendors mentioning transfer). It links them with a shared `transfer_id`. The same code runs behind the app's button.
+- **Cleanup duplicates** removes extra copies of a recurring transaction created twice on the same day, keeping the oldest.
+- **Categorize missing** (the app first offers to link likely transfers; the API does not, so call `detect-transfers` first) gives uncategorized transactions the category last used with the same vendor. **AI is opt-in:** with `use_ai: true` it also asks your default AI provider about vendors with no history. That sends vendor names (never amounts) to the provider and fails with `400 ai_not_configured` if no default provider is set, or it has no key. A custom (OpenAI-compatible) provider, such as a model running on your own computer, needs no key. It also needs the app's one-time permission for that provider at its current address: until someone has chosen "Allow" in the app's permission screen (Transactions → Categorize missing with AI, or Test Connection in the provider form under AI & agents), it fails with `409 ai_permission_needed` and sends nothing. The permission is per address, so changing a provider's `baseUrl` (or restoring a file that does) asks again, and it can be withdrawn at any time in AI & agents. The default is `false`, so nothing leaves the device unless you ask. When `use_ai` is true (and it is not a dry run), a [safety copy](#safety-copies) (reason `ai_categorize`) is kept before the changes are written.
+- **Detect transfers** keeps each side's category by default (blank ones become `Transfer`), so reports still count them there. Send `keep_categories: false` to set both to `Transfer`, which reports leave out.
+- **Reconcile balance** compares the real balance you give with the app's balance (as of `date`, default today) and creates one `Balance Adjustment` transaction (category `Adjustment`) for the difference. Accounts that already match are left alone.
 - **Duplicate suggestions** group names that are identical after ignoring case, accents, punctuation and spacing, and suggest which to keep. (The app makes you pick duplicates by hand; the merge itself is the same.)
 - **Merging** keeps the target and moves past transactions onto it. The merged-away names' recurring transactions and budgets are deleted, not moved: with duplicates there is no telling which schedule or budget you still want. Re-create any you need on the target.
 - **Unused** is stricter than the app: a vendor or category counts as unused only if no transaction, recurring transaction or budget refers to it, so cleanup never silently deletes schedules or budgets. `Others` and `Transfer` are never listed. `ids` may only name currently-unused entries.
@@ -294,10 +302,9 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 | ------------------------ | ------------------- | ------------------------------------------------ |
 | `base_currency`          | Default Currency    | Must be an active currency with a rate           |
 | `language`               | Language            | Built-in or custom language code                 |
-| `future_months`          | Future Transactions | Whole number 0–120                               |
 | `default_ai_provider_id` | Default AI Provider | A provider id, or `null` for **None (Disabled)** |
 
-Send any subset; all values are validated first, so a bad value changes nothing. Per-ledger settings (name, currency, icon) are on `/ledgers/{id}`. _Cross-Device Continuity_ needs an operating-system folder grant, so it can only be set up in the app.
+Send any subset; all values are validated first, so a bad value changes nothing. The old `future_months` field (the "Future Transactions" setting) was removed because it changed nothing: it is no longer returned, and a script that still sends it is not rejected, the value is ignored. Per-ledger settings (name, currency, icon) are on `/ledgers/{id}`. _Cross-Device Continuity_ needs an operating-system folder grant, so it can only be set up in the app.
 
 ## Generating analytics, insights and reports
 
@@ -309,10 +316,10 @@ These are computed on demand from the ledger's data. Every one accepts the same 
 
 |                                    |                                                                                                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. |
+| `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. Transfers (category `Transfer`, in any capitalisation) are left out unless `include_transfers=true`, the same rule as the app's Overview, Reports and Charts. |
 | `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                             |
 | `GET /reports`                     | report types                                                                                                                                                                                       |
-| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`.                                                                                     |
+| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                     |
 
 `currency` defaults to the ledger's currency; amounts are converted with the exchange rates stored in the app.
 

@@ -87,7 +87,7 @@ export const PREVIEW_STORY: PreviewStep[] = [
   { do: "wait", ms: 2000 },
   { do: "click", role: "button", name: "Turn on AI" },
   { do: "wait", ms: 800 },
-  { do: "click", role: "button", name: "Add AI Provider" },
+  { do: "click", role: "button", name: "Add AI provider" },
   { do: "wait", ms: 1500 },
 ];
 
@@ -330,7 +330,7 @@ export const domApi: PreviewApi = {
 export async function startPreviewAutoplay(): Promise<void> {
   await sleep(1500);
   domApi.navigate("/ledgers?demo=1");
-  await domApi.click("button", "Generate Data");
+  await domApi.click("button", "Generate data");
   for (let i = 0; i < 100; i++) {
     const ledger = Array.from(document.querySelectorAll("h2")).find(
       (h) => h.textContent?.trim() === "Home Budget",

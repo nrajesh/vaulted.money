@@ -24,7 +24,7 @@ interface DemoCard {
 
 /**
  * A row of demo videos under the hero, one card per selling point, so all of
- * them can be browsed in a horizontally scrollable row. A card is only its
+ * them can be browsed (a scrollable row on small screens, a grid from 1024px). A card is only its
  * poster until someone presses play: the video file is not fetched before
  * that (`preload="none"`).
  *
@@ -49,7 +49,7 @@ const HomeDemoCards = () => {
     },
     {
       id: "ai",
-      title: t("home.demos.ai.title", { defaultValue: "AI, Your Call" }),
+      title: t("home.demos.ai.title", { defaultValue: "AI, your call" }),
       body: t("home.demos.ai.body", {
         defaultValue: "AI stays off until you switch it on.",
       }),
@@ -73,7 +73,7 @@ const HomeDemoCards = () => {
     {
       id: "api",
       title: t("home.demos.api.title", {
-        defaultValue: "Your Ledger, Scriptable",
+        defaultValue: "Your ledger, scriptable",
       }),
       body: t("home.demos.api.body", {
         defaultValue: "A documented API on your own computer.",
@@ -84,7 +84,7 @@ const HomeDemoCards = () => {
     {
       id: "sync",
       title: t("home.demos.sync.title", {
-        defaultValue: "One Ledger, Two Devices",
+        defaultValue: "One ledger, two devices",
       }),
       body: t("home.demos.sync.body", {
         defaultValue: "Carry a ledger through a folder you choose.",
@@ -115,11 +115,13 @@ const HomeDemoCards = () => {
           })}
         </p>
 
-        <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3">
+        {/* A scrolling row on phones and tablets; from 1024px a grid, so the
+            fifth video is never hidden off the edge. */}
+        <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
           {cards.map((card) => (
             <li
               key={card.id}
-              className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-3rem)/4)]"
+              className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto lg:min-w-0"
             >
               <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-slate-950 shadow-md shadow-slate-950/10 dark:border-slate-600 dark:shadow-black/30">
                 {card.video ? (

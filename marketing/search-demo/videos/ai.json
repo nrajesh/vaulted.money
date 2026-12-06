@@ -43,7 +43,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Add AI Provider"
+    "name": "Add AI provider"
    },
    "wait": 900
   },
@@ -79,7 +79,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Save Provider"
+    "name": "Save provider"
    },
    "wait": 1500
   },
@@ -107,7 +107,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Import Transactions"
+    "name": "Import transactions"
    },
    "wait": 5000
   },
@@ -320,7 +320,7 @@
    "do": "click",
    "target": {
     "role": "menuitem",
-    "name": "Categorize Missing"
+    "name": "Categorize missing"
    },
    "wait": 900
   },

@@ -5,17 +5,10 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BarChart, Bar, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 export const BudgetStatusCard = () => {
-  const {
-    totalBudget,
-    totalSpent,
-    percentage,
-    hasBudgets,
-    isLoading,
-    dailyTrends,
-  } = useBudgetStatus();
+  const { totalBudget, totalSpent, percentage, hasBudgets, isLoading } =
+    useBudgetStatus();
   const { formatCurrency } = useCurrency();
   const { t } = useTranslation();
 
@@ -39,9 +32,9 @@ export const BudgetStatusCard = () => {
         <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-full mb-3">
           <PlusCircle className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
         </div>
-        <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-          {t("dashboard.budgetStatus.none", { defaultValue: "No Budgets Set" })}
-        </h3>
+        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          {t("dashboard.budgetStatus.none", { defaultValue: "No budgets set" })}
+        </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4 max-w-[200px]">
           {t("dashboard.budgetStatus.noneHint", {
             defaultValue:
@@ -55,7 +48,7 @@ export const BudgetStatusCard = () => {
             className="border-indigo-200 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-500 dark:text-indigo-400 dark:hover:bg-indigo-950"
           >
             {t("dashboard.budgetStatus.create", {
-              defaultValue: "Create Budget",
+              defaultValue: "Create budget",
             })}
           </Button>
         </Link>
@@ -77,18 +70,24 @@ export const BudgetStatusCard = () => {
       <div className="flex-1">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h2 className="app-muted-label text-sm font-semibold">
               {t("dashboard.budgetStatus.title", {
-                defaultValue: "Budget Status",
+                defaultValue: "Budget status",
               })}
-            </h3>
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              {t("dashboard.budgetStatus.periodNote", {
+                defaultValue:
+                  "Each budget over its own period (month, quarter or year). Transfers are not counted.",
+              })}
+            </p>
           </div>
           <div
             className={`text-xs font-bold px-2 py-1 rounded-full ${isOverBudget ? "bg-rose-100 text-rose-700" : "bg-blue-100 text-blue-700"}`}
           >
             {t("dashboard.budgetStatus.used", {
               percent: percentage.toFixed(0),
-              defaultValue: "{{percent}}% Used",
+              defaultValue: "{{percent}}% used",
             })}
           </div>
         </div>
@@ -116,64 +115,6 @@ export const BudgetStatusCard = () => {
                 })}
           </p>
         </div>
-
-        {/* Mini Bar Chart */}
-        {dailyTrends && dailyTrends.length > 0 && (
-          <div className="h-32 w-full mt-4 mb-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dailyTrends}>
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: 10, fill: "currentColor", opacity: 0.75 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "transparent" }}
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="rounded-lg bg-slate-900 text-white text-xs p-2 shadow-xl border border-slate-700 z-50">
-                          <div className="font-bold mb-1">{data.fullDate}</div>
-                          {data.replenishment > 0 && (
-                            <div className="text-emerald-400">
-                              {t("dashboard.budgetStatus.added", {
-                                amount: formatCurrency(data.replenishment),
-                                defaultValue: "+{{amount}} Added",
-                              })}
-                            </div>
-                          )}
-                          {data.spending > 0 && (
-                            <div className="text-rose-400">
-                              {t("dashboard.budgetStatus.spent", {
-                                amount: formatCurrency(data.spending),
-                                defaultValue: "-{{amount}} Spent",
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Bar
-                  dataKey="replenishment"
-                  stackId="a"
-                  fill="#10b981"
-                  radius={[2, 2, 2, 2]}
-                />
-                <Bar
-                  dataKey="spending"
-                  stackId="b"
-                  fill={isOverBudget ? "#fb7185" : "#60a5fa"}
-                  radius={[2, 2, 2, 2]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
       </div>
 
       <div className="mt-2">

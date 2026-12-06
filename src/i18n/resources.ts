@@ -63,7 +63,7 @@ export const resources: Resource = {
           categories: "Categories",
           vendors: "Payees",
           currencies: "Currencies",
-          aiProviders: "AI Providers",
+          aiProviders: "AI providers",
           scheduled: "Scheduled",
           reports: "Reports",
           reportsEssential: "Essential",
@@ -75,7 +75,7 @@ export const resources: Resource = {
           donate: "Donate",
           settings: "Settings",
           logout: "Log out",
-          myLedgers: "My Ledgers",
+          myLedgers: "My ledgers",
           languages: "Languages",
         },
         groups: {
@@ -91,7 +91,7 @@ export const resources: Resource = {
           withHeart: " with ❤️ for your financial ",
           freedom: "freedom",
           githubAria: "Open Vaulted Money on GitHub",
-          privacyPolicy: "Privacy Policy",
+          privacyPolicy: "Privacy policy",
         },
       },
       dialogs: {
@@ -106,7 +106,7 @@ export const resources: Resource = {
           cancel: "Cancel",
           continue: "Continue",
           close: "Close",
-          confirmAndImport: "Confirm & Import",
+          confirmAndImport: "Confirm & import",
         },
         password: {
           label: "Password",
@@ -114,10 +114,10 @@ export const resources: Resource = {
           confirm: "Confirm",
         },
         recurrence: {
-          titleEdit: "Edit Recurring Transaction",
-          titleDeleteOne: "Delete Recurring Transaction",
-          titleDeleteMany: "Delete Recurring Transactions",
-          titleDeleteSelected: "Delete Selected Transactions",
+          titleEdit: "Edit recurring transaction",
+          titleDeleteOne: "Delete recurring transaction",
+          titleDeleteMany: "Delete recurring transactions",
+          titleDeleteSelected: "Delete selected transactions",
           descriptionEdit:
             "This transaction is part of a recurring series. Do you want to save changes to just this occurrence or update the future schedule as well?",
           descriptionDeleteOne:
@@ -125,12 +125,12 @@ export const resources: Resource = {
           descriptionDeleteMany:
             "You have selected {{count}} recurring transactions. Do you want to delete only these specific instances or also cancel their future schedules?",
           descriptionDeleteSelected:
-            "You have selected {{count}} transactions. Some are part of a recurring series. Do you want to delete only selected instances (Current Only) or include future schedules for recurring ones (Current & Future)?",
-          currentOnly: "Current Only",
-          currentAndFuture: "Current & Future",
+            "You have selected {{count}} transactions. Some are part of a recurring series. Do you want to delete only selected instances (Current only) or include future schedules for recurring ones (Current & future)?",
+          currentOnly: "Current only",
+          currentAndFuture: "Current & future",
         },
         missingCurrency: {
-          title: "Select Currency for New Accounts",
+          title: "Select currency for new accounts",
           description:
             "Some accounts are new and their currency could not be determined. Select the correct currency for each.",
           selectCurrency: "Select currency",
@@ -148,20 +148,20 @@ export const resources: Resource = {
           },
           actions: {
             autoCategorize: "Auto-Categorize",
-            add: "Add Transaction",
-            save: "Save Changes",
+            add: "Add transaction",
+            save: "Save changes",
           },
           fields: {
             date: "Date",
             accountSending: "Account (Sending)",
-            vendorReceiving: "Payee / Account (Receiving)",
+            vendorReceiving: "Payee / account (receiving)",
             category: "Category",
             subCategory: "Sub-category",
             amountSending: "Amount (Sending)",
             amountReceiving: "Amount (Receiving)",
             remarks: "Remarks",
-            recurrenceFrequency: "Recurrence Frequency",
-            recurrenceEndDate: "Recurrence End Date",
+            recurrenceFrequency: "Repeats",
+            recurrenceEndDate: "Recurrence end date",
           },
           placeholders: {
             selectAccount: "Select an account...",
@@ -177,7 +177,7 @@ export const resources: Resource = {
             searchSubCategories: "Search sub-categories...",
             noSubCategoryFound: "No sub-category found.",
             amount: "0.00",
-            recurrence: "Select recurrence frequency",
+            recurrence: "Choose how often it repeats",
           },
           recurrenceOptions: {
             none: "None",
@@ -194,8 +194,8 @@ export const resources: Resource = {
               "The date after which this transaction will no longer recur.",
           },
           title: {
-            add: "Add New Transaction",
-            edit: "Edit Transaction",
+            add: "Add new transaction",
+            edit: "Edit transaction",
           },
           description: {
             add: "Quickly add a new transaction to your records.",
@@ -204,7 +204,7 @@ export const resources: Resource = {
         },
       },
       helpTour: {
-        start: "Start Help Tour",
+        start: "Start help tour",
         next: "Next",
         back: "Back",
         last: "Done",
@@ -212,46 +212,43 @@ export const resources: Resource = {
       },
       dashboard: {
         runway: {
-          title: "Financial Runway",
+          title: "Financial runway",
           subtitle: "Based on fixed expenses + recent spending",
           infinite: "Infinite",
-          savingsGrowing: "Savings are growing!",
           burn: "Savings cover {{amount}}/mo burn",
-          monthlyStats: "Monthly Stats",
-          fixedCost: "Fixed Cost",
-          avgSpending: "Avg Spending",
-          totalSavings: "Total Savings",
-          lessThanMonth: "< 1 Month",
-          month_one: "{{count}} Month",
-          month_other: "{{count}} Months",
-          year_one: "{{count}} Year",
-          year_other: "{{count}} Years",
+          monthlyStats: "Monthly stats",
+          fixedCost: "Fixed cost",
+          avgSpending: "Avg spending",
+          totalSavings: "Total savings",
+          lessThanMonth: "< 1 month",
+          month_one: "{{count}} month",
+          month_other: "{{count}} months",
+          year_one: "{{count}} year",
+          year_other: "{{count}} years",
         },
         budgetStatus: {
-          title: "Budget Status",
+          title: "Budget status",
           subtitle: "Monthly spending vs limits",
-          used: "{{percent}}% Used",
+          used: "{{percent}}% used",
           over: "{{amount}} over budget",
           remaining: "{{amount}} remaining",
-          added: "+{{amount}} Added",
-          spent: "-{{amount}} Spent",
-          none: "No Budgets Set",
+          none: "No budgets set",
           noneHint: "Set up spending limits to track your financial goals.",
-          create: "Create Budget",
+          create: "Create budget",
         },
         overview: {
-          title: "Overview • {{month}}",
-          netWorth: "Net Worth",
+          title: "{{month}}",
+          netWorth: "Net worth",
           income: "Income",
           expenses: "Expenses",
         },
         recentActivity: {
-          title: "Recent Activity Feed",
+          title: "Recent activity feed",
           empty: "No recent activity",
           unknown: "Unknown",
         },
         spendingByCategory: {
-          title: "Spending by Category",
+          title: "Spending by category",
           description: "Top spending categories broken down by sub-category",
           uncategorized: "Uncategorized",
         },
@@ -259,12 +256,12 @@ export const resources: Resource = {
           subtitle: "Overview of your financial health",
         },
         balanceChart: {
-          title: "Balance Over Time",
+          title: "Balance over time",
           totalBalance: "Total balance",
           balance: "Balance",
-          lineChart: "Line Chart",
-          stackedBarChart: "Stacked Bar Chart",
-          waterfallChart: "Waterfall Chart",
+          lineChart: "Line chart",
+          stackedBarChart: "Stacked bar chart",
+          waterfallChart: "Waterfall chart",
         },
       },
       analytics: {
@@ -303,16 +300,16 @@ export const resources: Resource = {
           mean: "mean",
           unknown: "Unknown",
           reset: "Reset",
-          spendingByCategory: "Spending by Category",
+          spendingByCategory: "Spending by category",
           tapToDrillDown: "Tap to drill down",
-          spendingByVendor: "Spending by Payee",
+          spendingByVendor: "Spending by payee",
           total: "Total",
         },
         breakdown: {
-          byCategory: "By Category",
-          byMerchant: "By Merchant",
-          byCurrency: "By Currency",
-          byAccount: "By Account",
+          byCategory: "By category",
+          byMerchant: "By merchant",
+          byCurrency: "By currency",
+          byAccount: "By account",
           goBack: "Go back",
           clear: "Clear",
           all: "All",
@@ -331,16 +328,16 @@ export const resources: Resource = {
       },
       scheduled: {
         header: {
-          title: "Scheduled Transactions",
+          title: "Scheduled transactions",
           subtitle: "Manage recurring payments and transfers",
           autoSchedule: "Auto-Schedule",
-          addScheduled: "Add Scheduled",
+          addScheduled: "Add scheduled",
         },
       },
       filters: {
         searchBar: {
           placeholder: "Filter transactions...",
-          excludeTransfers: "Exclude Transfers",
+          excludeTransfers: "Exclude transfers",
           reset: "Reset",
         },
         active: {
@@ -351,25 +348,25 @@ export const resources: Resource = {
           subCategory: "Sub: {{name}}",
           vendor: "Payee: {{name}}",
           search: 'Search: "{{query}}"',
-          noMatch: "No Match",
+          noMatch: "No match",
         },
         conversational: {
-          filterType: "Filter Type",
+          filterType: "Filter type",
           category: "Category",
           account: "Account",
           vendor: "Payee",
-          detectedDate: "Detected Date",
-          useDate: "Use Date: {{range}}",
-          timeRangeAllTime: "Time Range: All Time",
+          detectedDate: "Detected date",
+          useDate: "Use date: {{range}}",
+          timeRangeAllTime: "Time range: all time",
           categories: "Categories",
           accounts: "Accounts",
           vendors: "Payees",
           search: "Search",
-          allCategories: "All Categories",
-          allAccounts: "All Accounts",
-          allVendors: "All Payees",
+          allCategories: "All categories",
+          allAccounts: "All accounts",
+          allVendors: "All payees",
           back: "Back",
-          searchText: 'Search Text "{{input}}"',
+          searchText: 'Search text "{{input}}"',
           typePlaceholder:
             "Type to filter (e.g. 'Groceries', 'Next Week', 'Checking')...",
           filterBy: "Filter by {{step}}...",
@@ -382,9 +379,8 @@ export const resources: Resource = {
           loading: "Loading...",
         },
         scheduled: {
-          placeholder:
-            "Search future transactions (e.g. 'Rent next month', 'Netflix')...",
-          filteredByReference: "Filtered by Reference",
+          placeholder: "Search future transactions...",
+          filteredByReference: "Filtered by reference",
           clearReferenceFilter: "Clear reference filter",
           reset: "Reset",
         },
@@ -395,26 +391,26 @@ export const resources: Resource = {
           subtitle: "Manage and track your financial activities",
           importCsv: "Import CSV",
           exportCsv: "Export CSV",
-          detectTransfers: "Detect Transfers",
-          cleanupDuplicates: "Cleanup Duplicates",
-          categorizeMissing: "Categorize Missing",
-          addTransaction: "Add Transaction",
+          detectTransfers: "Detect transfers",
+          cleanupDuplicates: "Cleanup duplicates",
+          categorizeMissing: "Categorize missing",
+          addTransaction: "Add transaction",
         },
         toasts: {
           scheduleNotFound: {
-            title: "Schedule Not Found",
+            title: "Schedule not found",
             description: "The original schedule seems to have been deleted.",
           },
           cleanupComplete: {
-            title: "Cleanup Complete",
+            title: "Cleanup complete",
             description: "Removed {{count}} duplicate transactions.",
           },
           noDuplicates: {
-            title: "No Duplicates",
+            title: "No duplicates",
             description: "No duplicate transactions were found.",
           },
           cleanupFailed: {
-            title: "Cleanup Failed",
+            title: "Cleanup failed",
             description: "An error occurred while removing duplicates.",
           },
           nothingToCategorize: {
@@ -422,12 +418,12 @@ export const resources: Resource = {
             description: "No uncategorized payees found.",
           },
           aiNotConfigured: {
-            title: "AI Not Configured",
+            title: "AI not configured",
             description: "Please configure your AI provider and API key",
-            action: "Go to AI Settings",
+            action: "Go to AI settings",
           },
           bulkCategorization: {
-            title: "Bulk Categorization",
+            title: "Bulk categorization",
             description: "Categorized {{count}} transactions successfully.",
           },
           noChanges: {
@@ -436,29 +432,29 @@ export const resources: Resource = {
               "The AI could not confidently categorize any items or no valid mappings were returned.",
           },
           categorizationFailed: {
-            title: "Categorization Failed",
+            title: "Categorization failed",
             apiKeyHint: "Please check your API key or endpoint configuration.",
             genericHint: "An unexpected error occurred during categorization.",
           },
           unlinked: {
-            title: "Transactions Unlinked",
+            title: "Transactions unlinked",
             description: "The transfer link has been removed.",
           },
           linked: {
-            title: "Transactions Linked",
+            title: "Transactions linked",
             description: "The transactions have been paired as a transfer.",
           },
           filterUpdated: {
-            title: "Filter Updated",
+            title: "Filter updated",
             description:
               'Added "{{accountName}}" to your view so you can see the new transaction.',
           },
           scheduleUpdated: {
-            title: "Schedule Updated",
+            title: "Schedule updated",
             description: "The recurring transaction has been updated.",
           },
           scheduleCreated: {
-            title: "Schedule Created",
+            title: "Schedule created",
             description: "A new recurring transaction has been scheduled.",
           },
           scheduleSaveError: {
@@ -471,7 +467,7 @@ export const resources: Resource = {
           removeDuplicatesDescription:
             "This scans for transactions with identical recurrence IDs on the same date and removes duplicates. This action cannot be undone.",
           cleaning: "Cleaning...",
-          removeDuplicatesAction: "Remove Duplicates",
+          removeDuplicatesAction: "Remove duplicates",
           unlinkTitle: "Unlink Transactions?",
           unlinkDescription:
             "Are you sure you want to break the link between these transactions? They will no longer be treated as a transfer pair.",
@@ -481,35 +477,29 @@ export const resources: Resource = {
       settings: {
         cards: {
           currency: {
-            title: "Default Currency",
+            title: "Default currency",
             description: "Select your preferred currency for display.",
           },
           ledger: {
-            title: "Ledger Settings",
+            title: "Ledger settings",
             description:
               "Manage your current ledger details or create a new one.",
-            edit: "Edit Current Ledger",
-            create: "Create New Ledger",
-          },
-          future: {
-            title: "Future Transactions",
-            description:
-              "Define how many months of future scheduled transactions to show.",
-            months: "months",
+            edit: "Edit current ledger",
+            create: "Create new ledger",
           },
           language: {
             title: "Language and Localization",
             description:
               "Use one primary language (mother tongue). Add custom languages by code and translation JSON.",
-            active: "Active Language",
-            enabled: "Enabled Languages",
-            customTitle: "Add Custom Language",
+            active: "Active language",
+            enabled: "Enabled languages",
+            customTitle: "Add custom language",
             codePlaceholder: "Language code (e.g. de, ja, hi)",
             namePlaceholder: "Display name (e.g. German)",
             jsonLabel:
               "Translation JSON for this language (root = translation keys)",
             jsonPlaceholder: '{"layout":{"nav":{"dashboard":"..."}}}',
-            save: "Save Custom Language",
+            save: "Save custom language",
             deleteActiveHint:
               "Custom languages can be deleted with the trash icon. If you remove the language you are using, the app switches to a fallback (English when available, or another supported language that matches your browser).",
           },
@@ -666,7 +656,7 @@ export const resources: Resource = {
             amountSending: "Monto (envio)",
             amountReceiving: "Monto (recepcion)",
             remarks: "Comentarios",
-            recurrenceFrequency: "Frecuencia de recurrencia",
+            recurrenceFrequency: "Se repite",
             recurrenceEndDate: "Fecha final de recurrencia",
           },
           placeholders: {
@@ -683,7 +673,7 @@ export const resources: Resource = {
             searchSubCategories: "Buscar subcategorias...",
             noSubCategoryFound: "No se encontro una subcategoria.",
             amount: "0.00",
-            recurrence: "Seleccione frecuencia de recurrencia",
+            recurrence: "Elige cada cuánto se repite",
           },
           recurrenceOptions: {
             none: "Ninguna",
@@ -721,7 +711,6 @@ export const resources: Resource = {
           title: "Autonomía financiera",
           subtitle: "Basado en gastos fijos + gasto reciente",
           infinite: "Infinita",
-          savingsGrowing: "¡Tus ahorros están creciendo!",
           burn: "Los ahorros cubren {{amount}}/mes de gasto",
           monthlyStats: "Estadísticas mensuales",
           fixedCost: "Costo fijo",
@@ -739,15 +728,13 @@ export const resources: Resource = {
           used: "{{percent}}% usado",
           over: "{{amount}} sobre el presupuesto",
           remaining: "{{amount}} restantes",
-          added: "+{{amount}} añadido",
-          spent: "-{{amount}} gastado",
           none: "Sin presupuestos",
           noneHint:
             "Define límites de gasto para seguir tus metas financieras.",
           create: "Crear presupuesto",
         },
         overview: {
-          title: "Resumen • {{month}}",
+          title: "{{month}}",
           netWorth: "Patrimonio neto",
           income: "Ingresos",
           expenses: "Gastos",
@@ -890,8 +877,7 @@ export const resources: Resource = {
           loading: "Cargando...",
         },
         scheduled: {
-          placeholder:
-            "Buscar transacciones futuras (ej. 'Alquiler el proximo mes', 'Netflix')...",
+          placeholder: "Buscar transacciones futuras...",
           filteredByReference: "Filtrado por referencia",
           clearReferenceFilter: "Borrar filtro de referencia",
           reset: "Restablecer",
@@ -921,12 +907,6 @@ export const resources: Resource = {
               "Administra los detalles de tu libro actual o crea uno nuevo.",
             edit: "Editar libro actual",
             create: "Crear nuevo libro",
-          },
-          future: {
-            title: "Transacciones futuras",
-            description:
-              "Define cuántos meses de transacciones programadas futuras mostrar.",
-            months: "meses",
           },
           language: {
             title: "Idioma y localizacion",
@@ -1091,7 +1071,6 @@ export const resources: Resource = {
           title: "财务跑道",
           subtitle: "基于固定支出和近期消费",
           infinite: "无限",
-          savingsGrowing: "储蓄正在增长！",
           burn: "储蓄可覆盖每月 {{amount}} 的消耗",
           monthlyStats: "月度统计",
           fixedCost: "固定成本",
@@ -1107,14 +1086,12 @@ export const resources: Resource = {
           used: "已使用 {{percent}}%",
           over: "超出预算 {{amount}}",
           remaining: "剩余 {{amount}}",
-          added: "已添加 +{{amount}}",
-          spent: "已支出 -{{amount}}",
           none: "未设置预算",
           noneHint: "设置支出限额以追踪您的财务目标。",
           create: "创建预算",
         },
         overview: {
-          title: "概览 • {{month}}",
+          title: "{{month}}",
           netWorth: "净资产",
           income: "收入",
           expenses: "支出",
@@ -1253,7 +1230,7 @@ export const resources: Resource = {
           loading: "加载中...",
         },
         scheduled: {
-          placeholder: "搜索未来交易（例如 '下个月房租'、'Netflix'）...",
+          placeholder: "搜索未来交易...",
           filteredByReference: "按引用筛选",
           clearReferenceFilter: "清除引用筛选",
           reset: "重置",
@@ -1414,7 +1391,7 @@ export const resources: Resource = {
             amountSending: "Bedrag (afzender)",
             amountReceiving: "Bedrag (ontvanger)",
             remarks: "Opmerkingen",
-            recurrenceFrequency: "Herhalingsfrequentie",
+            recurrenceFrequency: "Herhaalt",
             recurrenceEndDate: "Einddatum herhaling",
           },
           placeholders: {
@@ -1431,7 +1408,7 @@ export const resources: Resource = {
             searchSubCategories: "Zoek subcategorieën...",
             noSubCategoryFound: "Geen subcategorie gevonden.",
             amount: "0,00",
-            recurrence: "Selecteer herhalingsfrequentie",
+            recurrence: "Kies hoe vaak het zich herhaalt",
           },
           recurrenceOptions: {
             none: "Geen",
@@ -1469,7 +1446,6 @@ export const resources: Resource = {
           title: "Financiële looptijd",
           subtitle: "Gebaseerd op vaste lasten + recente uitgaven",
           infinite: "Oneindig",
-          savingsGrowing: "Je spaargeld groeit!",
           burn: "Spaargeld dekt {{amount}}/mnd aan uitgaven",
           monthlyStats: "Maandstatistieken",
           fixedCost: "Vaste kosten",
@@ -1487,15 +1463,13 @@ export const resources: Resource = {
           used: "{{percent}}% gebruikt",
           over: "{{amount}} over budget",
           remaining: "{{amount}} resterend",
-          added: "+{{amount}} toegevoegd",
-          spent: "-{{amount}} uitgegeven",
           none: "Geen budgetten ingesteld",
           noneHint:
             "Stel bestedingslimieten in om je financiële doelen te volgen.",
           create: "Budget maken",
         },
         overview: {
-          title: "Overzicht • {{month}}",
+          title: "{{month}}",
           netWorth: "Netto vermogen",
           income: "Inkomsten",
           expenses: "Uitgaven",
@@ -1637,8 +1611,7 @@ export const resources: Resource = {
           loading: "Laden...",
         },
         scheduled: {
-          placeholder:
-            "Zoek toekomstige transacties (bijv. 'Huur volgende maand', 'Netflix')...",
+          placeholder: "Zoek toekomstige transacties...",
           filteredByReference: "Gefilterd op referentie",
           clearReferenceFilter: "Referentiefilter wissen",
           reset: "Opnieuw instellen",
@@ -1747,12 +1720,6 @@ export const resources: Resource = {
               "Beheer de gegevens van je huidige grootboek of maak een nieuw grootboek.",
             edit: "Huidig grootboek bewerken",
             create: "Nieuw grootboek maken",
-          },
-          future: {
-            title: "Toekomstige transacties",
-            description:
-              "Bepaal hoeveel maanden aan toekomstige geplande transacties worden getoond.",
-            months: "maanden",
           },
           language: {
             title: "Taal en lokalisatie",
@@ -1882,7 +1849,7 @@ export const resources: Resource = {
             amountSending: "தொகை (அனுப்புவது)",
             amountReceiving: "தொகை (பெறுவது)",
             remarks: "குறிப்புகள்",
-            recurrenceFrequency: "மீள்வது எத்தனை முறை",
+            recurrenceFrequency: "மீண்டும்",
             recurrenceEndDate: "மீளும் இறுதி தேதி",
           },
           placeholders: {
@@ -1899,7 +1866,7 @@ export const resources: Resource = {
             searchSubCategories: "துணை வகைகளை தேடவும்...",
             noSubCategoryFound: "துணை வகை கிடைக்கவில்லை.",
             amount: "0.00",
-            recurrence: "மீள்வதை தேர்ந்தெடுக்கவும்",
+            recurrence: "எத்தனை முறை மீண்டும் வரும் என்பதைத் தேர்ந்தெடுக்கவும்",
           },
           recurrenceOptions: {
             none: "இல்லை",
@@ -1936,7 +1903,6 @@ export const resources: Resource = {
           title: "நிதி இருப்புக் காலம்",
           subtitle: "நிலையான செலவுகள் + சமீபத்திய செலவுகளின் அடிப்படையில்",
           infinite: "வரம்பற்றது",
-          savingsGrowing: "சேமிப்பு அதிகரித்து வருகிறது!",
           burn: "சேமிப்பு மாதத்திற்கு {{amount}} செலவை ஈடுசெய்கிறது",
           monthlyStats: "மாதாந்திர புள்ளிவிவரங்கள்",
           fixedCost: "நிலையான செலவு",
@@ -1954,14 +1920,12 @@ export const resources: Resource = {
           used: "{{percent}}% பயன்படுத்தப்பட்டது",
           over: "பட்ஜெட்டை விட {{amount}} அதிகம்",
           remaining: "{{amount}} மீதம்",
-          added: "+{{amount}} சேர்க்கப்பட்டது",
-          spent: "-{{amount}} செலவானது",
           none: "பட்ஜெட் அமைக்கப்படவில்லை",
           noneHint: "உங்கள் நிதி இலக்குகளைக் கண்காணிக்க செலவு வரம்புகளை அமைக்கவும்.",
           create: "பட்ஜெட் உருவாக்கு",
         },
         overview: {
-          title: "கண்ணோட்டம் • {{month}}",
+          title: "{{month}}",
           netWorth: "நிகர மதிப்பு",
           income: "வருமானம்",
           expenses: "செலவுகள்",
@@ -2103,8 +2067,7 @@ export const resources: Resource = {
           loading: "ஏற்றுகிறது...",
         },
         scheduled: {
-          placeholder:
-            "எதிர்கால பரிவர்த்தனைகளைத் தேடு (எ.கா. 'அடுத்த மாத வாடகை', 'Netflix')...",
+          placeholder: "எதிர்கால பரிவர்த்தனைகளைத் தேடு...",
           filteredByReference: "குறிப்பின் அடிப்படையில் வடிகட்டப்பட்டது",
           clearReferenceFilter: "குறிப்பு வடிகட்டியை அழி",
           reset: "மீட்டமை",
@@ -2134,12 +2097,6 @@ export const resources: Resource = {
               "தற்போதைய லெட்ஜர் விவரங்களை நிர்வகிக்கவும் அல்லது புதியதை உருவாக்கவும்.",
             edit: "தற்போதைய லெட்ஜரை திருத்து",
             create: "புதிய லெட்ஜர் உருவாக்கு",
-          },
-          future: {
-            title: "எதிர்கால பரிவர்த்தனைகள்",
-            description:
-              "எத்தனை மாத எதிர்கால திட்டமிட்ட பரிவர்த்தனைகள் காட்ட வேண்டும் என்பதைக் குறிப்பிடவும்.",
-            months: "மாதங்கள்",
           },
           language: {
             title: "மொழி மற்றும் உள்ளூர்மயமாக்கல்",

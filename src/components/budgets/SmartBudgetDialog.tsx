@@ -153,13 +153,13 @@ export function SmartBudgetDialog({
 
     if (selectedItems.length === 0) {
       toast({
+        variant: "warning",
         title: t("budgets.smart.noneSelected.title", {
           defaultValue: "No budgets selected",
         }),
         description: t("budgets.smart.noneSelected.description", {
           defaultValue: "Please select at least one budget to create.",
         }),
-        variant: "destructive",
       });
       setIsSaving(false);
       return;
@@ -326,7 +326,7 @@ export function SmartBudgetDialog({
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
             {t("budgets.smart.title", {
-              defaultValue: "Smart Budget Creation",
+              defaultValue: "Smart budget creation",
             })}
           </DialogTitle>
           <DialogDescription>
@@ -349,8 +349,9 @@ export function SmartBudgetDialog({
         ) : (
           <div className="py-4 space-y-4">
             <div className="rounded-md border">
-              <div className="grid grid-cols-12 gap-4 p-4 font-medium text-sm bg-muted/50 border-b items-center">
-                <div className="col-span-1 flex justify-center">
+              {/* Phones: checkbox and name, then the average and the amount on a second line. sm and up: one row of columns. */}
+              <div className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b bg-muted/50 p-3 text-sm font-medium sm:grid-cols-12 sm:gap-4 sm:p-4">
+                <div className="flex justify-center sm:col-span-1">
                   <Checkbox
                     aria-label={t("budgets.smart.selectAll", {
                       defaultValue: "Select all suggestions",
@@ -364,13 +365,13 @@ export function SmartBudgetDialog({
                     }
                   />
                 </div>
-                <div className="col-span-6">
+                <div className="sm:col-span-6">
                   {t("budgets.smart.category", { defaultValue: "Category" })}
                 </div>
-                <div className="col-span-2 text-right">
-                  {t("budgets.smart.avgSpend", { defaultValue: "Avg. Spend" })}
+                <div className="hidden text-right sm:col-span-2 sm:block">
+                  {t("budgets.smart.avgSpend", { defaultValue: "Avg. spend" })}
                 </div>
-                <div className="col-span-3 text-right">
+                <div className="hidden text-right sm:col-span-3 sm:block">
                   {t("budgets.smart.budget", { defaultValue: "Budget" })}
                 </div>
               </div>
@@ -386,9 +387,9 @@ export function SmartBudgetDialog({
                   suggestions.map((item, idx) => (
                     <div
                       key={idx}
-                      className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "opacity-50"}`}
+                      className={`grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b p-3 last:border-0 sm:grid-cols-12 sm:gap-4 sm:p-4 ${item.isSelected ? "bg-card" : "bg-muted/40"}`}
                     >
-                      <div className="col-span-1 flex justify-center">
+                      <div className="flex justify-center sm:col-span-1">
                         <Checkbox
                           aria-label={t("budgets.smart.selectOne", {
                             number: idx + 1,
@@ -398,18 +399,12 @@ export function SmartBudgetDialog({
                           onCheckedChange={() => toggleSelection(idx)}
                         />
                       </div>
-                      <div className="col-span-6">
-                        <div
-                          className="font-medium truncate"
-                          title={
-                            item.subCategory
-                              ? `${item.category} > ${item.subCategory}`
-                              : item.category
-                          }
-                        >
+                      {/* The name wraps instead of being cut off. */}
+                      <div className="min-w-0 sm:col-span-6">
+                        <div className="break-words font-medium">
                           {item.category}
                           {item.subCategory && (
-                            <span className="text-muted-foreground text-xs ml-1">
+                            <span className="ml-1 text-xs text-muted-foreground">
                               {" "}
                               &gt; {item.subCategory}
                             </span>
@@ -422,20 +417,31 @@ export function SmartBudgetDialog({
                           })}
                         </div>
                       </div>
-                      <div className="col-span-2 text-right text-sm text-muted-foreground">
-                        {item.averageSpend.toLocaleString("en-US", {
-                          style: "currency",
-                          currency: activeLedger?.currency || "USD",
-                          maximumFractionDigits: 0,
-                        })}
-                      </div>
-                      <div className="col-span-3">
-                        <Input
-                          type="number"
-                          value={item.proposedAmount}
-                          onChange={(e) => updateAmount(idx, e.target.value)}
-                          className="h-8 text-right"
-                        />
+                      {/* sm:contents puts the average and the amount back into the row's columns. */}
+                      <div className="col-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:contents">
+                        <div className="whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:col-span-2 sm:text-right">
+                          <span className="sm:hidden">
+                            {t("budgets.smart.avgSpend", {
+                              defaultValue: "Avg. spend",
+                            })}{" "}
+                          </span>
+                          {item.averageSpend.toLocaleString("en-US", {
+                            style: "currency",
+                            currency: activeLedger?.currency || "USD",
+                            maximumFractionDigits: 0,
+                          })}
+                        </div>
+                        <div className="ml-auto w-28 shrink-0 sm:col-span-3 sm:ml-0 sm:w-auto">
+                          <Input
+                            type="number"
+                            aria-label={t("budgets.smart.budget", {
+                              defaultValue: "Budget",
+                            })}
+                            value={item.proposedAmount}
+                            onChange={(e) => updateAmount(idx, e.target.value)}
+                            className="h-10 text-right tabular-nums sm:h-8"
+                          />
+                        </div>
                       </div>
                     </div>
                   ))
@@ -458,7 +464,7 @@ export function SmartBudgetDialog({
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("budgets.smart.create", {
               count: suggestions.filter((s) => s.isSelected).length,
-              defaultValue: "Create {{count}} Budgets",
+              defaultValue: "Create {{count}} budgets",
             })}
           </Button>
         </DialogFooter>

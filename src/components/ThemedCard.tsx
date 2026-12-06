@@ -46,8 +46,8 @@ const ThemedCardHeader = React.forwardRef<
 ThemedCardHeader.displayName = "ThemedCardHeader";
 
 const ThemedCardTitle = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLHeadingElement>
+  HTMLHeadingElement,
+  React.ComponentPropsWithoutRef<typeof CardTitle>
 >(({ className, ...props }, ref) => {
   return (
     <CardTitle

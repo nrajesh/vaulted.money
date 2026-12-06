@@ -48,7 +48,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
       id: "detect-transfers",
       icon: RefreshCw,
       label: t("transactions.header.detectTransfers", {
-        defaultValue: "Detect Transfers",
+        defaultValue: "Detect transfers",
       }),
       description: t("pageActions.descriptions.detectTransfers", {
         defaultValue: "Pair money moved between your own accounts",
@@ -59,7 +59,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
       id: "cleanup-duplicates",
       icon: Sparkles,
       label: t("transactions.header.cleanupDuplicates", {
-        defaultValue: "Cleanup Duplicates",
+        defaultValue: "Cleanup duplicates",
       }),
       description: t("pageActions.descriptions.cleanupDuplicates", {
         defaultValue: "Find and remove entries entered twice",
@@ -72,7 +72,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
             id: "categorize-missing",
             icon: Tags,
             label: t("transactions.header.categorizeMissing", {
-              defaultValue: "Categorize Missing",
+              defaultValue: "Categorize missing",
             }),
             description: t("pageActions.descriptions.categorizeMissing", {
               defaultValue:
@@ -140,7 +140,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
           id: "add-transaction",
           icon: Plus,
           label: t("transactions.header.addTransaction", {
-            defaultValue: "Add Transaction",
+            defaultValue: "Add transaction",
           }),
           onSelect: onAddTransaction,
         }}

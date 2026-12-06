@@ -6912,7 +6912,10 @@
                   "    pm.expect(json.target_amount).to.be.a(\"number\").and.to.equal(500);",
                   "});",
                   "",
-                  "pm.collectionVariables.set(\"budgetId2\", json.id);"
+                  "pm.collectionVariables.set(\"budgetId2\", json.id);",
+                  "",
+                  "// Kept for the analytics request, which must agree: transfers are not spending.",
+                  "pm.collectionVariables.set(\"accountBudgetSpent\", json.spent_amount);"
                 ]
               }
             }
@@ -9587,6 +9590,18 @@
                   "pm.test(\"byCategory is a non-empty array\", () => {",
                   "    pm.expect(json).to.have.property(\"byCategory\");",
                   "    pm.expect(json.byCategory).to.be.an(\"array\").with.length.above(0);",
+                  "});",
+                  "",
+                  "// The 200 moved between PM Checking and PM Savings is a transfer, so it is in",
+                  "// neither figure. The report below must show the same expenses.",
+                  "pm.collectionVariables.set(\"analyticsExpenses\", json.totals.expenses);",
+                  "",
+                  "pm.test(\"the account budget and the analytics leave out the same transfer\", () => {",
+                  "    const account = json.byAccount.find(a => a.account === \"PM Checking\");",
+                  "    pm.expect(account, \"PM Checking is in byAccount\").to.be.an(\"object\");",
+                  "    // A budget on an account counts money in as a credit, so spent = -(income - expenses).",
+                  "    const spent = Number(pm.collectionVariables.get(\"accountBudgetSpent\"));",
+                  "    pm.expect(Math.round((account.income - account.expenses) * 100)).to.equal(Math.round(-spent * 100));",
                   "});"
                 ]
               }
@@ -10287,6 +10302,11 @@
                   "pm.test(\"totalIncome equals 3000\", () => {",
                   "    pm.expect(json).to.have.property(\"totalIncome\");",
                   "    pm.expect(json.totalIncome).to.be.a(\"number\").and.to.equal(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"totalExpenses equals the analytics expenses (transfers are left out of both)\", () => {",
+                  "    const analyticsExpenses = Number(pm.collectionVariables.get(\"analyticsExpenses\"));",
+                  "    pm.expect(json.totalExpenses).to.be.a(\"number\").and.to.equal(analyticsExpenses);",
                   "});"
                 ]
               }
@@ -12245,7 +12265,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Detect Transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
+            "description": "**UI button:** Transactions → *Detect transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
           },
           "response": [
             {
@@ -12279,7 +12299,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Detect Transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
+                "description": "**UI button:** Transactions → *Detect transfers*.\n\nFinds pairs of transactions on different accounts, at most 1 day apart, that cancel out (or look like a transfer) and lists them. `dry_run: true` changes nothing.\n\n```json\n{ \"dry_run\": true }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -12547,7 +12567,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Cleanup Duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
+            "description": "**UI button:** Transactions → *Cleanup duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
           },
           "response": [
             {
@@ -12581,7 +12601,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Cleanup Duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
+                "description": "**UI button:** Transactions → *Cleanup duplicates*.\n\nA duplicate is a second (or later) transaction created from the same recurring schedule on the same day; the oldest is kept. Deleting needs `confirm_delete: true`.\n\n```json\n{ \"dry_run\": true }\n```\n```json\n{ \"confirm_delete\": true }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -12935,7 +12955,7 @@
                 }
               }
             },
-            "description": "**UI button:** Transactions → *Categorize Missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
+            "description": "**UI button:** Transactions → *Categorize missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
           },
           "response": [
             {
@@ -12969,7 +12989,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Transactions → *Categorize Missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
+                "description": "**UI button:** Transactions → *Categorize missing*.\n\nFor transactions with no category (or `Uncategorized`), reuses the category last used with the same vendor (case-insensitive).\n\n**AI is opt-in.** Send `\"use_ai\": true` to also ask your default AI provider about vendors with no history. That sends vendor *names* (never amounts) to the provider, and it fails with `400 ai_not_configured` if there is no default provider or it has no key (a custom OpenAI-compatible provider, such as a local model, needs none), and with `409 ai_permission_needed` until the app's AI permission prompt has been answered for that provider at its current address. This collection never sets it, so it cannot make an external call.\n\n```json\n{ \"dry_run\": true, \"use_ai\": false }\n```"
               },
               "status": "OK",
               "code": 200,
@@ -13359,7 +13379,7 @@
                 }
               }
             },
-            "description": "**UI button:** Accounts → *Reconcile Balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
+            "description": "**UI button:** Accounts → *Reconcile balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
           },
           "response": [
             {
@@ -13393,7 +13413,7 @@
                     }
                   }
                 },
-                "description": "**UI button:** Accounts → *Reconcile Balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
+                "description": "**UI button:** Accounts → *Reconcile balance*.\n\nYou tell the API what the real balance is (for example from your bank statement). It compares that with the app's balance and, unless `dry_run`, creates one adjustment transaction (vendor `Balance Adjustment`, category `Adjustment`) for the difference.\n\n```json\n{\n  \"dry_run\": true,\n  \"adjustments\": [ { \"account\": \"Savings\", \"actual_balance\": 1234.56 } ],\n  \"date\": \"2026-01-31\"\n}\n```\n`account` is a name or id. `date` is the as-of date (default today). Accounts that already match are left alone."
               },
               "status": "OK",
               "code": 200,
@@ -14417,7 +14437,7 @@
                 "unused"
               ]
             },
-            "description": "**UI button:** Vendors → *Cleanup Unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
+            "description": "**UI button:** Vendors → *Cleanup unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
           },
           "response": [
             {
@@ -14437,7 +14457,7 @@
                     "unused"
                   ]
                 },
-                "description": "**UI button:** Vendors → *Cleanup Unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
+                "description": "**UI button:** Vendors → *Cleanup unused*.\n\n**Safer than the UI:** a vendor is unused only if no transaction, no recurring transaction and no budget refers to it (the UI checks transactions only and would delete schedules and budgets along with the vendor)."
               },
               "status": "OK",
               "code": 200,
@@ -15096,7 +15116,7 @@
                 "unused"
               ]
             },
-            "description": "**UI button:** Categories → *Cleanup Unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
+            "description": "**UI button:** Categories → *Cleanup unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
           },
           "response": [
             {
@@ -15116,7 +15136,7 @@
                     "unused"
                   ]
                 },
-                "description": "**UI button:** Categories → *Cleanup Unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
+                "description": "**UI button:** Categories → *Cleanup unused*. A category is unused when no transaction, recurring transaction or budget refers to it. `Others` and `Transfer` are never listed."
               },
               "status": "OK",
               "code": 200,
@@ -15434,7 +15454,7 @@
           ]
         }
       ],
-      "description": "API versions of the maintenance buttons in the app: **Detect Transfers, Cleanup Duplicates, Categorize Missing** (Transactions), **Reconcile Balance, De-duplicate** (Accounts), **De-duplicate, Cleanup Unused** (Vendors, Categories).\n\nEvery operation that changes data supports `dry_run: true` to preview, and deletions need `confirm_delete: true`. Run the dry run first, look at the result, then repeat without it."
+      "description": "API versions of the maintenance buttons in the app: **Detect transfers, Cleanup duplicates, Categorize missing** (Transactions), **Reconcile balance, De-duplicate** (Accounts), **De-duplicate, Cleanup unused** (Vendors, Categories).\n\nEvery operation that changes data supports `dry_run: true` to preview, and deletions need `confirm_delete: true`. Run the dry run first, look at the result, then repeat without it."
     },
     {
       "name": "14 CSV import and export",
@@ -18307,16 +18327,13 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json.base_currency).to.be.a(\"string\");",
                   "    pm.expect(json.language).to.be.a(\"string\");",
-                  "    pm.expect(json.future_months).to.be.a(\"number\").and.to.be.at.least(0);",
                   "    pm.expect(json).to.have.property(\"default_ai_provider_id\");",
                   "    pm.expect(json.ai_enabled).to.be.a(\"boolean\");",
                   "});",
                   "",
                   "pm.collectionVariables.set(\"origBase\", pm.response.json().base_currency);",
                   "",
-                  "pm.collectionVariables.set(\"origLanguage\", pm.response.json().language);",
-                  "",
-                  "pm.collectionVariables.set(\"origFutureMonths\", pm.response.json().future_months);"
+                  "pm.collectionVariables.set(\"origLanguage\", pm.response.json().language);"
                 ]
               }
             }
@@ -18333,7 +18350,7 @@
                 "settings"
               ]
             },
-            "description": "The Settings page as one resource: **Default Currency**, **language**, **Future Transactions** (months of scheduled transactions shown) and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
+            "description": "The Settings page as one resource: **Default Currency**, **language** and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
           },
           "response": [
             {
@@ -18350,7 +18367,7 @@
                     "settings"
                   ]
                 },
-                "description": "The Settings page as one resource: **Default Currency**, **language**, **Future Transactions** (months of scheduled transactions shown) and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
+                "description": "The Settings page as one resource: **Default Currency**, **language** and **Default AI Provider**.\n\nPer-ledger settings (name, currency, icon) are on `/ledgers/{id}`. Cross-Device Continuity needs an operating-system folder grant, so it can only be configured in the app."
               },
               "status": "OK",
               "code": 200,
@@ -18362,12 +18379,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 2,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
         {
-          "name": "Change future months",
+          "name": "Change the language",
           "event": [
             {
               "listen": "test",
@@ -18378,7 +18395,7 @@
                   "",
                   "pm.test(\"Updated\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18403,14 +18420,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"future_months\": 6\n}",
+              "raw": "{\n  \"language\": \"es\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
+            "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
           },
           "response": [
             {
@@ -18434,14 +18451,14 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"future_months\": 6\n}",
+                  "raw": "{\n  \"language\": \"es\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
+                "description": "```json\n{\n  \"base_currency\": \"EUR\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null\n}\n```\nSend any subset. `default_ai_provider_id: null` selects **None (Disabled)**; a provider id makes it the default. All values are validated first, so a bad value changes nothing."
               },
               "status": "OK",
               "code": 200,
@@ -18453,7 +18470,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18469,7 +18486,7 @@
                   "",
                   "pm.test(\"Persisted\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18514,7 +18531,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18557,7 +18574,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"future_months\": -1\n}",
+              "raw": "{\n  \"language\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -18587,7 +18604,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"future_months\": -1\n}",
+                  "raw": "{\n  \"language\": 5\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -18605,7 +18622,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"future_months: Too small: expected number to be >=0\",\n    \"details\": [\n      {\n        \"path\": \"future_months\",\n        \"message\": \"Too small: expected number to be >=0\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"language: Invalid input: expected string, received number\",\n    \"details\": [\n      {\n        \"path\": \"language\",\n        \"message\": \"Invalid input: expected string, received number\"\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -18633,7 +18650,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ future_months: 9, language: \"xx\" }), options: { raw: { language: \"json\" } } });"
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ language: \"xx\" }), options: { raw: { language: \"json\" } } });"
                 ]
               }
             }
@@ -18710,7 +18727,7 @@
           ]
         },
         {
-          "name": "Still 6 after the failed change",
+          "name": "Still Spanish after the failed change",
           "event": [
             {
               "listen": "test",
@@ -18721,7 +18738,7 @@
                   "",
                   "pm.test(\"Atomic\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(6);",
+                  "    pm.expect(json.language).to.equal(\"es\");",
                   "});"
                 ]
               }
@@ -18766,7 +18783,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 6,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"es\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         },
@@ -18873,7 +18890,6 @@
                   "",
                   "pm.test(\"Back to the original values\", () => {",
                   "    const json = pm.response.json();",
-                  "    pm.expect(json.future_months).to.equal(Number(pm.collectionVariables.get(\"origFutureMonths\")));",
                   "    pm.expect(json.base_currency).to.equal(pm.collectionVariables.get(\"origBase\"));",
                   "    pm.expect(json.language).to.equal(pm.collectionVariables.get(\"origLanguage\"));",
                   "});"
@@ -18885,7 +18901,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ future_months: Number(pm.collectionVariables.get(\"origFutureMonths\")), base_currency: pm.collectionVariables.get(\"origBase\"), language: pm.collectionVariables.get(\"origLanguage\") }), options: { raw: { language: \"json\" } } });"
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ base_currency: pm.collectionVariables.get(\"origBase\"), language: pm.collectionVariables.get(\"origLanguage\") }), options: { raw: { language: \"json\" } } });"
                 ]
               }
             }
@@ -18959,12 +18975,12 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"future_months\": 2,\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
+              "body": "{\n  \"base_currency\": \"USD\",\n  \"language\": \"en\",\n  \"default_ai_provider_id\": null,\n  \"ai_enabled\": false\n}"
             }
           ]
         }
       ],
-      "description": "Global preferences: currency, language, future-transactions window and default AI provider."
+      "description": "Global preferences: currency, language and default AI provider."
     },
     {
       "name": "98 Cleanup",
@@ -19368,10 +19384,6 @@
     },
     {
       "key": "origLanguage",
-      "value": ""
-    },
-    {
-      "key": "origFutureMonths",
       "value": ""
     },
     {

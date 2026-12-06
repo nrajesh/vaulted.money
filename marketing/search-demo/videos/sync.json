@@ -121,7 +121,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "Select Folder",
+    "name": "Select folder",
     "in": "phone"
    }
   },

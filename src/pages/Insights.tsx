@@ -14,15 +14,12 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { EditButton } from "@/components/EditButton";
 import {
   Lightbulb,
   TrendingUp,
   AlertTriangle,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Edit,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
@@ -58,10 +55,6 @@ export default function Insights() {
 
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Pagination State - Budgets only
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 4;
 
   // Dialog State
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -166,21 +159,6 @@ export default function Insights() {
       return priority[b.status] - priority[a.status];
     });
   }, [insights]);
-
-  // Budget Pagination Logic
-  const totalPages = Math.ceil(sortedInsights.length / itemsPerPage);
-  const paginatedInsights = sortedInsights.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  );
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((p) => p + 1);
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage((p) => p - 1);
-  };
 
   const handleCardClick = (budget: Budget) => {
     setSelectedBudget(budget);
@@ -541,48 +519,62 @@ export default function Insights() {
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="app-section-title">Budget Analysis</h2>
+          <h2 className="app-section-title">Budget analysis</h2>
           <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {sortedInsights.length} Active Budgets
+            {sortedInsights.length} active budgets
           </span>
         </div>
 
         {sortedInsights.length === 0 ? (
           <Alert>
             <Lightbulb className="h-4 w-4" />
-            <AlertTitle>No Insights Available</AlertTitle>
+            <AlertTitle>No insights available</AlertTitle>
             <AlertDescription>
               Create some budgets and add transactions to see insights here.
             </AlertDescription>
           </Alert>
         ) : (
           <>
+            {/* Every budget is shown: a short list needs no pages. */}
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-              {paginatedInsights.map((item) => (
+              {sortedInsights.map((item) => (
                 <Card
                   key={item.budget.id}
                   className={cn(
-                    "border-l-4 shadow-sm transition-all hover:shadow-md cursor-pointer group relative overflow-hidden",
+                    // A tinted border all round, not a coloured bar on one
+                    // side; the icon and the message also say the status.
+                    "shadow-sm transition-all hover:shadow-md cursor-pointer group relative overflow-hidden",
                     item.status === "critical"
-                      ? "border-l-red-500"
+                      ? "border-red-300 bg-red-50/50 dark:border-red-500/40 dark:bg-red-950/20"
                       : item.status === "warning"
-                        ? "border-l-yellow-500"
-                        : "border-l-emerald-500",
+                        ? "border-amber-300 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-950/20"
+                        : "border-emerald-300 bg-emerald-50/50 dark:border-emerald-500/40 dark:bg-emerald-950/20",
                   )}
                   onClick={() => handleCardClick(item.budget)}
                 >
                   <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg font-semibold group-hover:text-primary transition-colors">
+                    {/* The name wraps (never cut off at Larger text); the status
+                        icon and the Edit button sit side by side beside it. */}
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="min-w-0 break-words text-lg font-semibold group-hover:text-primary transition-colors">
                         {item.budget.category_name}
                       </CardTitle>
-                      {item.status === "critical" ? (
-                        <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-                      ) : item.status === "warning" ? (
-                        <TrendingUp className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
-                      ) : (
-                        <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-                      )}
+                      <div className="-mr-2 -mt-1 flex shrink-0 items-center gap-1">
+                        {item.status === "critical" ? (
+                          <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                        ) : item.status === "warning" ? (
+                          <TrendingUp className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
+                        ) : (
+                          <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+                        )}
+                        <EditButton
+                          label={t("management.actions.editNamed", {
+                            name: item.budget.category_name,
+                            defaultValue: "Edit {{name}}",
+                          })}
+                          onEdit={() => handleCardClick(item.budget)}
+                        />
+                      </div>
                     </div>
                     <CardDescription>
                       {item.budget.frequency} Budget
@@ -629,64 +621,24 @@ export default function Insights() {
                       >
                         {item.message}
                       </p>
-
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                        <span className="text-xs text-muted-foreground mr-2 group-hover:hidden">
-                          Click to edit
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 hidden group-hover:inline-flex bg-background shadow-sm"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
-
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-end space-x-2 mt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handlePrevPage}
-                  disabled={currentPage === 1}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Previous
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  Page {currentPage} of {totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleNextPage}
-                  disabled={currentPage === totalPages}
-                >
-                  Next
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
           </>
         )}
       </div>
 
       {/* Usage Trends Section - Split Layout */}
       {(topAccountTrends.length > 0 || topVendorTrends.length > 0) && (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid items-start gap-6 md:grid-cols-2">
           {/* Account Trends */}
           <div className="app-section-card p-6 space-y-4">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               <div className="flex flex-col">
-                <h2 className="app-section-title">Top Account Activity</h2>
+                <h2 className="app-section-title">Top account activity</h2>
                 <span className="text-xs text-muted-foreground">
                   {hasInsufficientData
                     ? "Not enough data for comparison"
@@ -697,7 +649,7 @@ export default function Insights() {
             {hasInsufficientData ? (
               <Alert variant="default" className="bg-muted/50 border-dashed">
                 <Lightbulb className="h-4 w-4" />
-                <AlertTitle>Insufficient Data</AlertTitle>
+                <AlertTitle>Insufficient data</AlertTitle>
                 <AlertDescription>{insufficientDataMessage}</AlertDescription>
               </Alert>
             ) : topAccountTrends.length === 0 ? (
@@ -716,7 +668,7 @@ export default function Insights() {
             <div className="flex items-center gap-2 mb-2">
               <Lightbulb className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
               <div className="flex flex-col">
-                <h2 className="app-section-title">Top Payee Spending</h2>
+                <h2 className="app-section-title">Top payee spending</h2>
                 <span className="text-xs text-muted-foreground">
                   {hasInsufficientData
                     ? "Not enough data for comparison"
@@ -727,7 +679,7 @@ export default function Insights() {
             {hasInsufficientData ? (
               <Alert variant="default" className="bg-muted/50 border-dashed">
                 <Lightbulb className="h-4 w-4" />
-                <AlertTitle>Insufficient Data</AlertTitle>
+                <AlertTitle>Insufficient data</AlertTitle>
                 <AlertDescription>{insufficientDataMessage}</AlertDescription>
               </Alert>
             ) : topVendorTrends.length === 0 ? (

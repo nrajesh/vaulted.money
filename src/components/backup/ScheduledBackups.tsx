@@ -336,7 +336,7 @@ const ScheduledBackups = () => {
     // 4. Show Toast
     const { id: toastId } = toast({
       title: t("backup.undo.title", {
-        defaultValue: "Scheduled Backup Deleted",
+        defaultValue: "Scheduled backup deleted",
       }),
       description: (
         <div className="flex items-center">
@@ -353,165 +353,164 @@ const ScheduledBackups = () => {
     lastToastIdRef.current = toastId;
   };
 
+  const browserUnsupported =
+    !Capacitor.isNativePlatform() &&
+    !("showDirectoryPicker" in window) &&
+    !getElectronAPI();
+
   return (
     <div className="space-y-6">
-      {!Capacitor.isNativePlatform() &&
-        !("showDirectoryPicker" in window) &&
-        !getElectronAPI() && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
-            <div className="flex items-center gap-2 font-medium">
-              <AlertTriangle className="h-4 w-4" />
-              {t("backup.unsupported.title", {
-                defaultValue: "Browser Not Supported",
-              })}
-            </div>
-            <p className="mt-1 text-sm">
-              {t("backup.unsupported.body", {
-                defaultValue:
-                  "Scheduled backups need the desktop or mobile app, or Chrome, Edge or Opera.",
-              })}
-            </p>
-          </div>
-        )}
-
-      <Card
-        className={
-          !Capacitor.isNativePlatform() &&
-          !("showDirectoryPicker" in window) &&
-          !getElectronAPI()
-            ? "opacity-60 pointer-events-none"
-            : ""
-        }
-      >
-        <CardHeader>
-          <CardTitle>
-            {t("backup.create.title", {
-              defaultValue: "Create Scheduled Backup",
+      {browserUnsupported && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertTriangle className="h-4 w-4" />
+            {t("backup.unsupported.title", {
+              defaultValue: "Browser not supported",
             })}
-          </CardTitle>
-          <CardDescription>
-            <span className="text-muted-foreground font-medium flex items-center gap-1">
-              <ShieldCheck className="h-4 w-4 text-green-700 dark:text-green-400" />
-              {t("backup.create.runsInBackground", {
-                defaultValue:
-                  "Backups run automatically in the background while the application is running.",
+          </div>
+          <p className="mt-1 text-sm">
+            {t("backup.unsupported.body", {
+              defaultValue:
+                "Scheduled backups need the desktop or mobile app, or Chrome, Edge or Opera.",
+            })}
+          </p>
+        </div>
+      )}
+
+      {/* Without folder access there is nothing to set up, and the notice
+          above says why. The form used to stay on screen faded and dead. */}
+      {!browserUnsupported && (
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2">
+              {t("backup.create.title", {
+                defaultValue: "Create scheduled backup",
               })}
-            </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="freq">
-                {t("backup.create.frequency", { defaultValue: "Frequency" })}
-              </Label>
-              <div className="flex gap-2">
-                <Input
-                  id="freq"
-                  placeholder={t("backup.create.frequencyPlaceholder", {
-                    defaultValue: "e.g. 7m, 1h, 1 day",
+            </CardTitle>
+            <CardDescription>
+              <span className="text-muted-foreground font-medium flex items-center gap-1">
+                <ShieldCheck className="h-4 w-4 text-green-700 dark:text-green-400" />
+                {t("backup.create.runsInBackground", {
+                  defaultValue:
+                    "Backups run automatically in the background while the application is running.",
+                })}
+              </span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="freq">
+                  {t("backup.create.frequency", { defaultValue: "Frequency" })}
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="freq"
+                    placeholder={t("backup.create.frequencyPlaceholder", {
+                      defaultValue: "e.g. 7m, 1h, 1 day",
+                    })}
+                    value={frequencyInput}
+                    onChange={(e) => setFrequencyInput(e.target.value)}
+                    disabled={
+                      !Capacitor.isNativePlatform() &&
+                      !("showDirectoryPicker" in window) &&
+                      !getElectronAPI()
+                    }
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {t("backup.create.parsed", {
+                    value: parsedFreq
+                      ? formatFrequency(parsedFreq)
+                      : t("backup.create.invalid", { defaultValue: "Invalid" }),
+                    defaultValue: "Parsed: {{value}} (Min: 1m)",
                   })}
-                  value={frequencyInput}
-                  onChange={(e) => setFrequencyInput(e.target.value)}
-                  disabled={
-                    !Capacitor.isNativePlatform() &&
-                    !("showDirectoryPicker" in window) &&
-                    !getElectronAPI()
-                  }
-                />
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t("backup.create.parsed", {
-                  value: parsedFreq
-                    ? formatFrequency(parsedFreq)
-                    : t("backup.create.invalid", { defaultValue: "Invalid" }),
-                  defaultValue: "Parsed: {{value}} (Min: 1m)",
+
+              <div className="space-y-2">
+                <Label>
+                  {t("backup.create.targetFolder", {
+                    defaultValue: "Target folder",
+                  })}
+                </Label>
+                <div className="flex gap-2">
+                  <Button
+                    variant={dirHandle ? "secondary" : "outline"}
+                    onClick={handleSelectFolder}
+                    className="w-full justify-start"
+                    disabled={
+                      !Capacitor.isNativePlatform() &&
+                      !("showDirectoryPicker" in window) &&
+                      !getElectronAPI()
+                    }
+                  >
+                    <FolderOpen className="mr-2 h-4 w-4" />
+                    {backupPath
+                      ? backupPath
+                      : dirHandle
+                        ? dirHandle.name
+                        : t("backup.create.selectFolder", {
+                            defaultValue: "Select folder",
+                          })}
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">
+                {t("backup.create.password", {
+                  defaultValue: "Backup password",
+                })}
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t("backup.create.passwordPlaceholder", {
+                  defaultValue: "Enter encryption password",
+                })}
+                disabled={
+                  !Capacitor.isNativePlatform() &&
+                  !("showDirectoryPicker" in window) &&
+                  !getElectronAPI()
+                }
+                aria-describedby="password-hint"
+              />
+              <p id="password-hint" className="text-sm text-muted-foreground">
+                {t("backup.create.alwaysEncrypted", {
+                  defaultValue:
+                    "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
                 })}
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Label>
-                {t("backup.create.targetFolder", {
-                  defaultValue: "Target Folder",
-                })}
-              </Label>
-              <div className="flex gap-2">
-                <Button
-                  variant={dirHandle ? "secondary" : "outline"}
-                  onClick={handleSelectFolder}
-                  className="w-full justify-start"
-                  disabled={
-                    !Capacitor.isNativePlatform() &&
-                    !("showDirectoryPicker" in window) &&
-                    !getElectronAPI()
-                  }
-                >
-                  <FolderOpen className="mr-2 h-4 w-4" />
-                  {backupPath
-                    ? backupPath
-                    : dirHandle
-                      ? dirHandle.name
-                      : t("backup.create.selectFolder", {
-                          defaultValue: "Select Folder",
-                        })}
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password">
-              {t("backup.create.password", {
-                defaultValue: "Backup Password",
-              })}
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("backup.create.passwordPlaceholder", {
-                defaultValue: "Enter encryption password",
-              })}
+            <Button
+              onClick={handleCreateBackup}
               disabled={
-                !Capacitor.isNativePlatform() &&
-                !("showDirectoryPicker" in window) &&
-                !getElectronAPI()
+                !parsedFreq ||
+                (!dirHandle && !backupPath) ||
+                !password ||
+                (!Capacitor.isNativePlatform() &&
+                  !("showDirectoryPicker" in window) &&
+                  !getElectronAPI())
               }
-              aria-describedby="password-hint"
-            />
-            <p id="password-hint" className="text-sm text-muted-foreground">
-              {t("backup.create.alwaysEncrypted", {
-                defaultValue:
-                  "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
+            >
+              <Play className="mr-2 h-4 w-4" />
+              {t("backup.create.start", {
+                defaultValue: "Start scheduled backup",
               })}
-            </p>
-          </div>
-
-          <Button
-            onClick={handleCreateBackup}
-            disabled={
-              !parsedFreq ||
-              (!dirHandle && !backupPath) ||
-              !password ||
-              (!Capacitor.isNativePlatform() &&
-                !("showDirectoryPicker" in window) &&
-                !getElectronAPI())
-            }
-          >
-            <Play className="mr-2 h-4 w-4" />
-            {t("backup.create.start", {
-              defaultValue: "Start Scheduled Backup",
-            })}
-          </Button>
-        </CardContent>
-      </Card>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t("backup.active.title", { defaultValue: "Active Schedules" })}
+          <CardTitle as="h2">
+            {t("backup.active.title", { defaultValue: "Active schedules" })}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -543,7 +542,7 @@ const ScheduledBackups = () => {
                     {t("backup.active.status", { defaultValue: "Status" })}
                   </TableHead>
                   <TableHead>
-                    {t("backup.active.nextRun", { defaultValue: "Next Run" })}
+                    {t("backup.active.nextRun", { defaultValue: "Next run" })}
                   </TableHead>
                   <TableHead className="text-right">
                     {t("backup.active.actions", { defaultValue: "Actions" })}

@@ -2,9 +2,16 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
-import { Command, CommandGroup, CommandItem } from "@/components/ui/command";
-import { Command as CommandPrimitive } from "cmdk";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Command as CommandPrimitive, defaultFilter } from "cmdk";
 import { cn } from "@/lib/utils";
+import { useRegisterFormControlId } from "@/components/ui/form";
 
 interface ComboboxProps {
   options: { value: string; label: string; disabled?: boolean }[];
@@ -37,8 +44,26 @@ export function Combobox({
   ariaLabel,
 }: ComboboxProps & { onCreate?: (value: string) => void }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
+
+  // cmdk gives its input its own id. Inside a form field, tell the field's
+  // label about it, so the label points at a real control.
+  const registerControlId = useRegisterFormControlId();
+  React.useEffect(() => {
+    const controlId = inputRef.current?.id;
+    if (!registerControlId || !controlId) return;
+    registerControlId(controlId);
+    return () => registerControlId(undefined);
+  }, [registerControlId]);
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState("");
+  const listRef = React.useRef<HTMLDivElement>(null);
+  // The row cmdk has highlighted. Controlled, so that opening the list on a
+  // field that already has a value highlights that value, not the first row
+  // (otherwise Enter right after tabbing in would overwrite the choice).
+  const [activeValue, setActiveValue] = React.useState("");
+  // True once the keyboard user has moved the highlight with the arrow keys.
+  // Only then does Tab accept the highlighted row (as Enter does).
+  const arrowedRef = React.useRef(false);
 
   const selectedOption = options.find((option) => option.value === value);
 
@@ -53,7 +78,19 @@ export function Combobox({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <Command className="overflow-visible bg-transparent">
+      <Command
+        value={activeValue}
+        onValueChange={setActiveValue}
+        className="overflow-visible bg-transparent"
+        // Show every option while the box still holds the chosen label, so a
+        // keyboard user can open the list and arrow to another one. Once they
+        // type, cmdk's normal matching applies.
+        filter={(itemValue, search, keywords) =>
+          selectedOption && search === selectedOption.label
+            ? 1
+            : defaultFilter(itemValue, search, keywords)
+        }
+      >
         <div
           className={cn(
             "group rounded-md border border-input px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
@@ -66,7 +103,10 @@ export function Combobox({
               aria-label={ariaLabel}
               ref={inputRef}
               value={inputValue}
-              onValueChange={setInputValue}
+              onValueChange={(next) => {
+                arrowedRef.current = false;
+                setInputValue(next);
+              }}
               onKeyDown={(e) => {
                 const shouldStop = consumeEscapeEvent ?? true;
                 if (e.key === "Escape" && open) {
@@ -78,6 +118,24 @@ export function Combobox({
                   // onKeyDown callback is called below if provided.
                 }
 
+                if (
+                  (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+                  !disabled
+                ) {
+                  // Reopen a list that Escape or a pick closed.
+                  setOpen(true);
+                  arrowedRef.current = true;
+                }
+
+                if (e.key === "Tab" && open && arrowedRef.current) {
+                  // Tab accepts the row the arrow keys landed on, like Enter.
+                  listRef.current
+                    ?.querySelector<HTMLElement>(
+                      '[cmdk-item][data-selected="true"]:not([data-disabled="true"])',
+                    )
+                    ?.click();
+                }
+
                 if (onKeyDown) {
                   onKeyDown(e);
                 }
@@ -86,7 +144,18 @@ export function Combobox({
                 // Give time for item selection to register
                 setTimeout(() => {
                   setOpen(false);
-                  if (inputValue.trim() === "") {
+                  arrowedRef.current = false;
+                  const typedMatch = options.find(
+                    (option) =>
+                      !option.disabled &&
+                      option.label.toLowerCase() ===
+                        inputValue.trim().toLowerCase(),
+                  );
+                  if (typedMatch && typedMatch.value !== value) {
+                    // Typed a whole name and tabbed on: take it, as a pick.
+                    onChange(typedMatch.value);
+                    setInputValue(typedMatch.label);
+                  } else if (inputValue.trim() === "") {
                     if (value !== "") {
                       onChange("");
                     }
@@ -100,8 +169,11 @@ export function Combobox({
                   }
                 }, 200);
               }}
-              onFocus={() => {
+              onFocus={(e) => {
                 setOpen(true);
+                setActiveValue(selectedOption?.label ?? "");
+                // Typing replaces the current choice instead of adding to it.
+                e.currentTarget.select();
               }}
               placeholder={searchPlaceholder || placeholder}
               disabled={disabled}
@@ -112,63 +184,60 @@ export function Combobox({
         <div className="relative mt-2">
           {open && (
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in fade-in-0 zoom-in-95">
-              <CommandGroup className="h-full max-h-[200px] overflow-auto">
-                {options.map((option) => (
-                  <CommandItem
-                    key={option.value}
-                    value={option.label}
-                    onSelect={() => {
-                      onChange(option.value);
-                      setInputValue(option.label);
-                      setOpen(false);
-                    }}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    disabled={option.disabled}
-                    className={cn(
-                      "cursor-pointer flex items-center justify-between",
-                      option.disabled && "opacity-50 cursor-not-allowed",
-                    )}
-                  >
-                    <span>{option.label}</span>
-                    {value === option.value && <Check className="h-4 w-4" />}
-                  </CommandItem>
-                ))}
-
-                {onCreate &&
-                  inputValue.trim() !== "" &&
-                  !options.some(
-                    (opt) =>
-                      opt.label.toLowerCase() === inputValue.toLowerCase(),
-                  ) && (
+              <CommandList ref={listRef} className="max-h-[200px]">
+                <CommandGroup>
+                  {options.map((option) => (
                     <CommandItem
-                      key="create-new-option"
-                      value={inputValue}
+                      key={option.value}
+                      value={option.label}
                       onSelect={() => {
-                        onCreate(inputValue);
-                        setInputValue(inputValue);
+                        onChange(option.value);
+                        setInputValue(option.label);
                         setOpen(false);
                       }}
                       onMouseDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                       }}
-                      className="cursor-pointer font-medium text-primary"
+                      disabled={option.disabled}
+                      className={cn(
+                        "cursor-pointer flex items-center justify-between",
+                        option.disabled && "opacity-50 cursor-not-allowed",
+                      )}
                     >
-                      Create "{inputValue}"
+                      <span>{option.label}</span>
+                      {value === option.value && <Check className="h-4 w-4" />}
                     </CommandItem>
-                  )}
+                  ))}
 
-                {options.length > 0 && (
-                  // If items are filtered out, cmdk shows nothing.
-                  // We need an Empty component that shows when no matches.
-                  <div className="hidden last:block py-6 text-center text-sm">
-                    {emptyPlaceholder}
-                  </div>
-                )}
-              </CommandGroup>
+                  {onCreate &&
+                    inputValue.trim() !== "" &&
+                    !options.some(
+                      (opt) =>
+                        opt.label.toLowerCase() === inputValue.toLowerCase(),
+                    ) && (
+                      <CommandItem
+                        key="create-new-option"
+                        value={inputValue}
+                        onSelect={() => {
+                          onCreate(inputValue);
+                          setInputValue(inputValue);
+                          setOpen(false);
+                        }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        className="cursor-pointer font-medium text-primary"
+                      >
+                        Create "{inputValue}"
+                      </CommandItem>
+                    )}
+                </CommandGroup>
+                {/* cmdk shows this only when nothing matches (a "Create" row
+                    counts as a match), never beside valid options. */}
+                <CommandEmpty>{emptyPlaceholder}</CommandEmpty>
+              </CommandList>
             </div>
           )}
         </div>

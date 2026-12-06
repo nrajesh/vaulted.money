@@ -3,7 +3,12 @@ import { ThemedCard, ThemedCardContent } from "@/components/ThemedCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { showError, showSuccess } from "@/utils/toast";
-import { Check, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Trash2 } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
 import {
   getEnabledLanguages,
@@ -69,6 +74,8 @@ const LanguagePage = () => {
   const [customLanguageCode, setCustomLanguageCode] = React.useState("");
   const [customLanguageName, setCustomLanguageName] = React.useState("");
   const [customLanguageJson, setCustomLanguageJson] = React.useState("{}");
+  // The custom-language form is rarely needed, so it starts closed.
+  const [showCustomForm, setShowCustomForm] = React.useState(false);
 
   const customCodes = new Set(getCustomLanguages().map((item) => item.code));
 
@@ -113,6 +120,7 @@ const LanguagePage = () => {
     label: string;
   }) => {
     populateCustomFormForCode(option.value);
+    if (customCodes.has(option.value)) setShowCustomForm(true);
     if (!enabledLanguages.includes(option.value)) {
       const normalized = saveEnabledLanguages([option.value]);
       setEnabledLanguages(normalized);
@@ -188,9 +196,7 @@ const LanguagePage = () => {
       <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
         <div>
           <h1 className="app-gradient-title app-page-title">
-            {t("settings.cards.language.title", {
-              defaultValue: "Language and Localization",
-            })}
+            {t("nav.items.language", { defaultValue: "Language" })}
           </h1>
           <p className="app-page-about">
             {t("settings.cards.language.description", {
@@ -207,10 +213,10 @@ const LanguagePage = () => {
             <div className="space-y-2">
               <Label>
                 {t("settings.cards.language.enabled", {
-                  defaultValue: "Enabled Languages",
+                  defaultValue: "Enabled languages",
                 })}
               </Label>
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5 pb-1 pt-1">
                 {languageOptions.map((option) => {
                   const checked = enabledLanguages.includes(option.value);
                   const isCustom = customCodes.has(option.value);
@@ -218,12 +224,12 @@ const LanguagePage = () => {
                   return (
                     <div
                       key={option.value}
-                      className="flex shrink-0 items-center gap-0.5"
+                      className="flex max-w-full items-center gap-0.5"
                     >
                       <Button
                         type="button"
                         variant={checked ? "default" : "outline"}
-                        className="h-10 w-fit min-w-0 max-w-[13rem] justify-between px-2.5 text-xs font-normal"
+                        className="h-auto min-h-10 w-fit min-w-0 max-w-full justify-between whitespace-normal px-2.5 py-1.5 text-left text-xs font-normal"
                         onClick={() => void handleLanguageChipClick(option)}
                         aria-label={`${option.label}${
                           checked
@@ -231,7 +237,9 @@ const LanguagePage = () => {
                             : ""
                         }`}
                       >
-                        <span className="truncate">{option.label}</span>
+                        <span className="min-w-0 break-words">
+                          {option.label}
+                        </span>
                         {checked && <Check className="h-4 w-4 shrink-0" />}
                       </Button>
                       {isCustom ? (
@@ -271,56 +279,69 @@ const LanguagePage = () => {
               ) : null}
             </div>
 
-            <div className="rounded-md border p-4 space-y-3">
-              <Label className="text-sm font-semibold">
-                {t("settings.cards.language.customTitle", {
-                  defaultValue: "Add Custom Language",
-                })}
-              </Label>
-              <div className="grid gap-3 md:grid-cols-2">
-                <Input
-                  value={customLanguageCode}
-                  onChange={(event) =>
-                    setCustomLanguageCode(event.target.value)
-                  }
-                  placeholder={t("settings.cards.language.codePlaceholder", {
-                    defaultValue: "Language code (e.g. de, ja, hi)",
+            <Collapsible
+              open={showCustomForm}
+              onOpenChange={setShowCustomForm}
+              className="rounded-md border"
+            >
+              <CollapsibleTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto min-h-11 w-full justify-between whitespace-normal px-4 py-3 text-left text-sm font-semibold [&[data-state=open]>svg]:rotate-180"
+                >
+                  {t("settings.cards.language.customTitle", {
+                    defaultValue: "Add custom language",
                   })}
-                />
-                <Input
-                  value={customLanguageName}
-                  onChange={(event) =>
-                    setCustomLanguageName(event.target.value)
-                  }
-                  placeholder={t("settings.cards.language.namePlaceholder", {
-                    defaultValue: "Display name (e.g. German)",
+                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-3 border-t p-4">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Input
+                    value={customLanguageCode}
+                    onChange={(event) =>
+                      setCustomLanguageCode(event.target.value)
+                    }
+                    placeholder={t("settings.cards.language.codePlaceholder", {
+                      defaultValue: "Language code (e.g. de, ja, hi)",
+                    })}
+                  />
+                  <Input
+                    value={customLanguageName}
+                    onChange={(event) =>
+                      setCustomLanguageName(event.target.value)
+                    }
+                    placeholder={t("settings.cards.language.namePlaceholder", {
+                      defaultValue: "Display name (e.g. German)",
+                    })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">
+                    {t("settings.cards.language.jsonLabel", {
+                      defaultValue:
+                        "Translation JSON for this language (root = translation keys)",
+                    })}
+                  </Label>
+                  <textarea
+                    value={customLanguageJson}
+                    onChange={(event) =>
+                      setCustomLanguageJson(event.target.value)
+                    }
+                    className="min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-base md:text-xs"
+                    placeholder={t("settings.cards.language.jsonPlaceholder", {
+                      defaultValue: '{"layout":{"nav":{"dashboard":"..."}}}',
+                    })}
+                  />
+                </div>
+                <Button onClick={() => void handleAddCustomLanguage()}>
+                  {t("settings.cards.language.save", {
+                    defaultValue: "Save custom language",
                   })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs text-muted-foreground">
-                  {t("settings.cards.language.jsonLabel", {
-                    defaultValue:
-                      "Translation JSON for this language (root = translation keys)",
-                  })}
-                </Label>
-                <textarea
-                  value={customLanguageJson}
-                  onChange={(event) =>
-                    setCustomLanguageJson(event.target.value)
-                  }
-                  className="min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-base md:text-xs"
-                  placeholder={t("settings.cards.language.jsonPlaceholder", {
-                    defaultValue: '{"layout":{"nav":{"dashboard":"..."}}}',
-                  })}
-                />
-              </div>
-              <Button onClick={() => void handleAddCustomLanguage()}>
-                {t("settings.cards.language.save", {
-                  defaultValue: "Save Custom Language",
-                })}
-              </Button>
-            </div>
+                </Button>
+              </CollapsibleContent>
+            </Collapsible>
           </ThemedCardContent>
         </ThemedCard>
       </div>

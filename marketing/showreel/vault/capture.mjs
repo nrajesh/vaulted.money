@@ -89,7 +89,7 @@ async function open(browser, device) {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.goto(`${BASE}/ledgers?demo=1`);
   await page
-    .getByRole("button", { name: "Generate Data" })
+    .getByRole("button", { name: "Generate data" })
     .click({ timeout: 30_000 });
   await page.getByText("Home Budget").first().waitFor({ timeout: 60_000 });
   for (let attempt = 1; ; attempt++) {
@@ -217,8 +217,8 @@ try {
     await go(page, "/insights");
     await shoot(page, "ipad-month");
     notes.month = {
-      budgets: await boxOf(page, page.getByText("Budget Analysis")),
-      payees: await boxOf(page, page.getByText("Top Payee Spending")),
+      budgets: await boxOf(page, page.getByText("Budget analysis")),
+      payees: await boxOf(page, page.getByText("Top payee spending")),
     };
     await context.close();
   }

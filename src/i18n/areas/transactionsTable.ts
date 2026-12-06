@@ -6,15 +6,20 @@ import type { AreaTranslations } from "./types";
 export const transactionsTable: AreaTranslations = {
   en: {
     transactionsTable: {
+      added: {
+        title: "Transaction added",
+        description: "{{vendor}}: {{amount}}",
+        show: "Show",
+      },
       former: "Former",
       formerTitle: "This account has been deleted",
-      unlink: "Unlink Transfer",
-      goToSchedule: "Go to Scheduled Transaction",
+      unlink: "Unlink transfer",
+      goToSchedule: "Go to scheduled transaction",
       referenceMissing: {
-        title: "Reference Missing",
+        title: "Reference missing",
         description: "Could not find the original scheduled transaction.",
       },
-      noPayee: "No Payee",
+      noPayee: "No payee",
       details: {
         title: "Transaction details",
         empty: "Select a transaction to see its details here.",
@@ -33,13 +38,13 @@ export const transactionsTable: AreaTranslations = {
         table: "Table",
       },
       selectTransaction: "Select transaction: {{name}}",
-      editSchedule: "Edit Schedule",
+      editSchedule: "Edit schedule",
       schedule: "Schedule",
       duplicate: "Duplicate",
       duplicateSelected: "Duplicate selected",
       scheduleSelected: "Schedule selected",
       linkPairTitle: "Link selected pair",
-      linkPair: "Link Pair",
+      linkPair: "Link pair",
       selectAllPage: "Select all transactions on this page",
       headers: {
         date: "Date",
@@ -64,6 +69,11 @@ export const transactionsTable: AreaTranslations = {
   },
   es: {
     transactionsTable: {
+      added: {
+        title: "Transacción añadida",
+        description: "{{vendor}}: {{amount}}",
+        show: "Ver",
+      },
       former: "Eliminada",
       formerTitle: "Esta cuenta se ha eliminado",
       unlink: "Desvincular transferencia",
@@ -122,6 +132,11 @@ export const transactionsTable: AreaTranslations = {
   },
   zh: {
     transactionsTable: {
+      added: {
+        title: "已添加交易",
+        description: "{{vendor}}：{{amount}}",
+        show: "查看",
+      },
       former: "已删除",
       formerTitle: "此账户已被删除",
       unlink: "取消关联转账",
@@ -179,6 +194,11 @@ export const transactionsTable: AreaTranslations = {
   },
   nl: {
     transactionsTable: {
+      added: {
+        title: "Transactie toegevoegd",
+        description: "{{vendor}}: {{amount}}",
+        show: "Tonen",
+      },
       former: "Voormalig",
       formerTitle: "Deze rekening is verwijderd",
       unlink: "Overschrijving ontkoppelen",
@@ -237,6 +257,11 @@ export const transactionsTable: AreaTranslations = {
   },
   ta: {
     transactionsTable: {
+      added: {
+        title: "பரிவர்த்தனை சேர்க்கப்பட்டது",
+        description: "{{vendor}}: {{amount}}",
+        show: "காட்டு",
+      },
       former: "முன்னாள்",
       formerTitle: "இந்தக் கணக்கு நீக்கப்பட்டது",
       unlink: "பரிமாற்ற இணைப்பை நீக்கு",

@@ -1,10 +1,11 @@
+import * as React from "react";
 import { useTransactions } from "@/contexts/TransactionsContext";
-import { slugify } from "@/lib/utils";
-import { format } from "date-fns";
+import { cn, slugify } from "@/lib/utils";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import type { DateRange } from "react-day-picker";
 import { useTranslation } from "react-i18next";
 
-import { Badge } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
 import { X } from "lucide-react";
 import { isOpenRangeStart } from "@/utils/searchParser";
 
@@ -64,25 +65,67 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
 
   const chips: React.ReactNode[] = [];
 
+  // Removing a chip deletes the button that had focus, which dropped the
+  // keyboard user to the top of the page. Remember where it was, and once the
+  // list has re-rendered focus the chip that took its place (the last one if it
+  // was the last), or the search box when no chips are left.
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  const focusAfterRemoval = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    const index = focusAfterRemoval.current;
+    if (index === null) return;
+    focusAfterRemoval.current = null;
+    const group = groupRef.current;
+    if (!group) return;
+    const remaining = group.querySelectorAll<HTMLElement>("[data-filter-chip]");
+    if (remaining.length > 0) {
+      remaining[Math.min(index, remaining.length - 1)].focus();
+    } else {
+      group.parentElement
+        ?.querySelector<HTMLElement>('[role="combobox"]')
+        ?.focus();
+    }
+  });
+
+  const handleChipClick = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>, onRemove: () => void) => {
+      const chipButtons =
+        groupRef.current?.querySelectorAll("[data-filter-chip]");
+      focusAfterRemoval.current = chipButtons
+        ? Array.from(chipButtons).indexOf(event.currentTarget)
+        : null;
+      onRemove();
+    },
+    [],
+  );
+
   // Helper for consistency
+  // A chip is a button so the keyboard can reach it; it is 44px tall on phones.
   const renderChip = (label: string, onRemove: () => void, key: string) => (
-    <Badge
-      variant="secondary"
-      className="flex max-w-full min-w-0 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap hover:bg-secondary/80 sm:shrink"
-      onClick={onRemove}
+    <button
+      type="button"
       key={key}
+      data-filter-chip=""
+      onClick={(event) => handleChipClick(event, onRemove)}
+      aria-label={t("a11y.filters.remove", {
+        label,
+        defaultValue: "Remove filter: {{label}}",
+      })}
+      className={cn(
+        badgeVariants({ variant: "secondary" }),
+        "min-h-11 max-w-full min-w-0 shrink-0 cursor-pointer gap-1 whitespace-nowrap sm:min-h-0 sm:shrink",
+      )}
     >
       <span className="min-w-0 truncate">{label}</span>
-      <X className="h-3 w-3 shrink-0" />
-    </Badge>
+      <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+    </button>
   );
 
   // Date Range
   if (dateRange?.from) {
     const toDate = dateRange.to || dateRange.from;
-    const sameYear = dateRange.from.getFullYear() === toDate.getFullYear();
-    const fromStr = format(dateRange.from, sameYear ? "MMM d" : "MMM d, yyyy");
-    const toStr = format(toDate, "MMM d, yyyy"); // Fallback to from if to is undefined
+    const fromStr = formatDisplayDate(dateRange.from, i18n.language);
+    const toStr = formatDisplayDate(toDate, i18n.language); // Fallback to from if to is undefined
     const label = isOpenRangeStart(dateRange.from)
       ? t("filters.active.dateUntil", {
           date: toStr,
@@ -107,7 +150,7 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
     const name = acc
       ? acc.name
       : slug === "__no_match__"
-        ? t("filters.active.noMatch", { defaultValue: "No Match" })
+        ? t("filters.active.noMatch", { defaultValue: "No match" })
         : slug;
     chips.push(
       renderChip(
@@ -268,6 +311,7 @@ export const ActiveFilterChips = ({ filters }: { filters: ActiveFilters }) => {
   // and it is clear that "nothing" means no filters, not a missing row.
   return (
     <div
+      ref={groupRef}
       role="group"
       aria-live="polite"
       aria-label={t("filters.active.label", {

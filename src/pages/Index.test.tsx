@@ -6,6 +6,7 @@ import Index from "./Index";
 const overviewState = vi.hoisted(() => ({
   excludeTransfers: false,
   transactions: [] as unknown[],
+  dateRange: undefined as { from: Date; to: Date } | undefined,
 }));
 
 vi.mock("@/contexts/TransactionsContext", () => ({
@@ -27,7 +28,7 @@ vi.mock("@/hooks/transactions/useTransactionFilters", () => ({
     selectedCategories: [],
     selectedSubCategories: [],
     selectedVendors: [],
-    dateRange: undefined,
+    dateRange: overviewState.dateRange,
     excludeTransfers: overviewState.excludeTransfers,
     minAmount: undefined,
     maxAmount: undefined,
@@ -55,13 +56,19 @@ vi.mock("@/components/dashboard/ConsolidatedMetricsCard", () => ({
     income,
     expenses,
     netWorth,
+    period,
+    note,
   }: {
     income: string;
     expenses: string;
     netWorth: string;
+    period?: string;
+    note?: string;
   }) => (
     <div data-testid="overview-metrics">
       {income}/{expenses}/{netWorth}
+      <span data-testid="overview-period">{period}</span>
+      <span data-testid="overview-note">{note}</span>
     </div>
   ),
 }));
@@ -83,29 +90,57 @@ const makeTransaction = (
 });
 
 describe("Overview totals", () => {
-  it("includes transfers only when the exclude-transfers filter is off", () => {
-    overviewState.transactions = [
-      makeTransaction("income", 100, "Salary"),
-      makeTransaction("expense", -40, "Food"),
-      makeTransaction("transfer-in", 50, "Transfer"),
-      makeTransaction("transfer-out", -25, "Transfer"),
-      makeTransaction("uncategorized", 15, ""),
-      {
-        ...makeTransaction("linked-transfer", 30, "Other"),
-        transfer_id: "pair-1",
-      },
-    ];
-    overviewState.excludeTransfers = false;
+  const transactions = () => [
+    makeTransaction("income", 100, "Salary"),
+    makeTransaction("expense", -40, "Food"),
+    makeTransaction("transfer-in", 50, "Transfer"),
+    makeTransaction("transfer-out", -25, "Transfer"),
+    makeTransaction("uncategorized", 15, ""),
+    {
+      ...makeTransaction("kept-category", 30, "Other"),
+      transfer_id: "pair-1",
+    },
+  ];
 
+  it("leaves transfers out whether or not the exclude-transfers filter is on", () => {
+    overviewState.transactions = transactions();
+
+    overviewState.excludeTransfers = false;
     const { rerender } = render(<Index />);
+    // Salary + unlabelled + the leg that kept its own category.
     expect(screen.getByTestId("overview-metrics")).toHaveTextContent(
-      "195/65/130",
+      "145/40/105",
     );
 
+    // The filter still decides which rows the list shows, not the totals.
     overviewState.excludeTransfers = true;
     rerender(<Index />);
     expect(screen.getByTestId("overview-metrics")).toHaveTextContent(
-      "115/40/75",
+      "145/40/105",
+    );
+  });
+
+  it("says which dates the figures cover and what they leave out", () => {
+    overviewState.transactions = transactions();
+    overviewState.dateRange = {
+      from: new Date(2025, 0, 1),
+      to: new Date(2025, 0, 31),
+    };
+    render(<Index />);
+    expect(screen.getByTestId("overview-period")).toHaveTextContent(
+      /1.*31.*2025/,
+    );
+    expect(screen.getByTestId("overview-note")).toHaveTextContent(
+      "Transfers between your own accounts are not counted.",
+    );
+    overviewState.dateRange = undefined;
+  });
+
+  it("says so when no dates are chosen", () => {
+    overviewState.transactions = transactions();
+    render(<Index />);
+    expect(screen.getByTestId("overview-period")).toHaveTextContent(
+      "All dates",
     );
   });
 });

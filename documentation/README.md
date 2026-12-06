@@ -2,6 +2,8 @@
 
 There are a lot of Markdown files in this repository. This page shows what each one is for, who it is written for, and how they point at each other.
 
+The same pages, with a menu and search, are published at [docs.vaulted.money](https://docs.vaulted.money).
+
 ## Pick your path
 
 ```mermaid
@@ -126,6 +128,7 @@ Working notes for the maintainer and the stores. They stay here for the record a
 | [Microsoft Store](MICROSOFT_STORE.md) | Packaging and submitting the Windows app. |
 | [Migration Specs](MIGRATION_SPECS.md) | The old Supabase-to-local migration. |
 | [Code Review report](CODE_REVIEW.md) | A past review and refactoring report. |
+| [UI and wording audit](UI_UX_AUDIT.md) | Ranked layout, contrast and wording problems, with a batch plan. |
 
 ## Which page links to which
 

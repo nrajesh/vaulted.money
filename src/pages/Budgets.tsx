@@ -21,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { BudgetPaginationWrapper } from "../components/budgets/BudgetPaginationWrapper";
+import { BudgetCardGrid } from "../components/budgets/BudgetCardGrid";
 import { SmartBudgetDialog } from "../components/budgets/SmartBudgetDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -45,8 +45,14 @@ export default function BudgetsPage() {
   const ledgerId = activeLedger?.id || null;
 
   // Contexts for real-time calculation
-  const { transactions, accounts, vendors, deleteBudget, hiddenBudgetIds } =
-    useTransactions();
+  const {
+    transactions,
+    accounts,
+    vendors,
+    deleteBudget,
+    deleteBudgets,
+    hiddenBudgetIds,
+  } = useTransactions();
   const { convertBetweenCurrencies } = useCurrency();
 
   const fetchBudgets = useCallback(
@@ -201,23 +207,19 @@ export default function BudgetsPage() {
     });
   }, []);
 
-  const handleMassDelete = async () => {
-    if (selectedBudgetIds.size === 0) return;
+  const [isConfirmingMassDelete, setIsConfirmingMassDelete] = useState(false);
 
+  // Asks first (a single delete asks too), and says how many will go.
+  const handleMassDelete = () => {
+    if (selectedBudgetIds.size === 0) return;
+    setIsConfirmingMassDelete(true);
+  };
+
+  const confirmMassDelete = () => {
     try {
-      selectedBudgetIds.forEach((id) => {
-        deleteBudget(id);
-      });
+      // One step: one message with one Undo for the whole batch.
+      deleteBudgets(Array.from(selectedBudgetIds));
       setSelectedBudgetIds(new Set());
-      toast({
-        title: t("budgets.page.deletedMany.title", {
-          defaultValue: "Budgets deleted",
-        }),
-        description: t("budgets.page.deletedMany.description", {
-          count: selectedBudgetIds.size,
-          defaultValue: "Successfully deleted {{count}} budgets.",
-        }),
-      });
     } catch (error: unknown) {
       toast({
         title: t("budgets.page.errorDeletingMany", {
@@ -227,6 +229,7 @@ export default function BudgetsPage() {
         variant: "destructive",
       });
     }
+    setIsConfirmingMassDelete(false);
   };
 
   const handleSelectAll = useCallback(() => {
@@ -258,7 +261,7 @@ export default function BudgetsPage() {
           primary={{
             id: "create-budget",
             icon: PlusCircle,
-            label: t("budgets.page.create", { defaultValue: "Create Budget" }),
+            label: t("budgets.page.create", { defaultValue: "Create budget" }),
             onSelect: () => handleOpenDialog(),
           }}
           secondary={[
@@ -266,7 +269,7 @@ export default function BudgetsPage() {
               id: "smart-create",
               icon: Wand2,
               label: t("budgets.page.smartCreate", {
-                defaultValue: "Smart Create",
+                defaultValue: "Smart create",
               }),
               description: t("pageActions.descriptions.smartCreate", {
                 defaultValue: "Suggest budgets from your past spending",
@@ -296,9 +299,9 @@ export default function BudgetsPage() {
               {selectedBudgetIds.size === filteredBudgets.length &&
               filteredBudgets.length > 0
                 ? t("budgets.page.deselectAll", {
-                    defaultValue: "Deselect All",
+                    defaultValue: "Deselect all",
                   })
-                : t("budgets.page.selectAll", { defaultValue: "Select All" })}
+                : t("budgets.page.selectAll", { defaultValue: "Select all" })}
             </Button>
             {selectedBudgetIds.size > 0 && (
               <Button
@@ -322,10 +325,10 @@ export default function BudgetsPage() {
 
         <div>
           <h2 className="app-section-title mb-4">
-            {t("budgets.page.active", { defaultValue: "Active Budgets" })}
+            {t("budgets.page.active", { defaultValue: "Active budgets" })}
           </h2>
 
-          <BudgetPaginationWrapper
+          <BudgetCardGrid
             budgets={activeBudgets}
             isLoading={isLoading}
             onEdit={handleOpenDialog}
@@ -339,10 +342,10 @@ export default function BudgetsPage() {
             <div className="mt-8">
               <h2 className="app-section-title mb-4 text-muted-foreground">
                 {t("budgets.page.inactive", {
-                  defaultValue: "Inactive Budgets",
+                  defaultValue: "Inactive budgets",
                 })}
               </h2>
-              <BudgetPaginationWrapper
+              <BudgetCardGrid
                 budgets={inactiveBudgets}
                 isLoading={isLoading}
                 onEdit={handleOpenDialog}
@@ -396,12 +399,41 @@ export default function BudgetsPage() {
             <AlertDialogCancel>
               {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-red-600 hover:bg-red-700"
-            >
+            <AlertDialogAction onClick={confirmDelete} destructive>
               {t("budgets.page.confirmDelete", {
-                defaultValue: "Delete Budget",
+                defaultValue: "Delete budget",
+              })}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog
+        open={isConfirmingMassDelete}
+        onOpenChange={setIsConfirmingMassDelete}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("budgets.page.confirmManyTitle", {
+                count: selectedBudgetIds.size,
+                defaultValue: "Delete {{count}} budgets?",
+              })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("budgets.page.confirmManyDescription", {
+                defaultValue:
+                  "Every budget you selected will be deleted. You can undo it for a few seconds afterwards.",
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={confirmMassDelete} destructive>
+              {t("budgets.page.confirmManyAction", {
+                count: selectedBudgetIds.size,
+                defaultValue: "Delete {{count}} budgets",
               })}
             </AlertDialogAction>
           </AlertDialogFooter>

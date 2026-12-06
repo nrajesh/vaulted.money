@@ -20,6 +20,7 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { AmountInput } from "@/components/ui/amount-input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { Combobox } from "@/components/ui/combobox";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -28,7 +29,8 @@ import { useAIConfig } from "@/hooks/useAIConfig";
 import { useAutoCategorize } from "@/hooks/useAutoCategorize";
 import { showError, showSuccess } from "@/utils/toast";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ToastAction } from "@/components/ui/toast";
 import {
   Select,
   SelectContent,
@@ -90,14 +92,11 @@ const MobileSelectionRow = ({
     disabled={disabled}
     className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-60"
   >
-    <span className="min-w-0 flex-1 text-base font-medium text-foreground">
+    {/* The label keeps its width; the value takes what is left and wraps. */}
+    <span className="max-w-[55%] shrink-0 break-words text-base font-medium text-foreground">
       {label}
     </span>
-    <span
-      className={`min-w-0 max-w-[58%] truncate text-right text-base ${
-        value ? "text-muted-foreground" : "text-muted-foreground"
-      }`}
-    >
+    <span className="min-w-0 flex-1 break-words text-right text-base text-muted-foreground">
       {displayValue(value, placeholder)}
     </span>
     {!disabled && (
@@ -143,13 +142,13 @@ const MobilePickerView = ({
 
   return (
     <div className="flex h-[min(82dvh,42rem)] min-w-0 flex-col overflow-hidden bg-background">
-      <div className="flex min-h-14 items-center gap-2 border-b px-3 pr-12">
+      <div className="flex min-h-14 items-center gap-2 border-b px-3 pr-14">
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={onBack}
-          className="h-10 w-10 shrink-0"
+          className="h-11 w-11 shrink-0"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="sr-only">Back</span>
@@ -160,13 +159,13 @@ const MobilePickerView = ({
       </div>
 
       <div className="border-b bg-muted/40 p-3">
-        <div className="flex h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
+        <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-md bg-background px-3 shadow-sm">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={searchPlaceholder}
-            className="h-10 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="h-11 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
             autoFocus
           />
         </div>
@@ -250,6 +249,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const mobileRecurrenceEndDateInputRef = React.useRef<HTMLInputElement>(null);
 
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Use the custom hook for form logic
   const {
@@ -321,6 +321,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     // 2. Pre-flight check before pinging AI
     if (!config.provider || !isAiReady(config.provider, config.apiKey)) {
       toast({
+        variant: "warning",
         title: "AI Not Configured",
         description: (
           <div className="flex flex-col gap-2">
@@ -332,12 +333,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
               className="w-fit mt-1"
             >
               <Link to="/settings" onClick={() => onOpenChange(false)}>
-                Go to AI Settings
+                Go to AI settings
               </Link>
             </Button>
           </div>
         ),
-        variant: "destructive",
       });
       return;
     }
@@ -388,7 +388,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         : "An unexpected error occurred during categorization.";
 
       toast({
-        title: "Categorization Failed",
+        variant: "destructive",
+        title: "Categorization failed",
         description: (
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
@@ -403,13 +404,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                 className="w-fit mt-1"
               >
                 <Link to="/settings" onClick={() => onOpenChange(false)}>
-                  Go to AI Settings
+                  Go to AI settings
                 </Link>
               </Button>
             )}
           </div>
         ),
-        variant: "destructive",
       });
     } finally {
       setIsAiLoading(false);
@@ -478,6 +478,28 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       }
     } else {
       await addTransaction(transactionData);
+      // Without this the dialog just closes and the new row may be on another
+      // page, so say what happened and offer to open the list.
+      toast({
+        title: t("transactionsTable.added.title", {
+          defaultValue: "Transaction added",
+        }),
+        description: t("transactionsTable.added.description", {
+          vendor: values.vendor,
+          amount: formatCurrency(finalAmount, activeAccountCurrencyCode),
+          defaultValue: "{{vendor}}: {{amount}}",
+        }),
+        action: (
+          <ToastAction
+            altText={t("transactionsTable.added.show", {
+              defaultValue: "Show",
+            })}
+            onClick={() => navigate("/transactions")}
+          >
+            {t("transactionsTable.added.show", { defaultValue: "Show" })}
+          </ToastAction>
+        ),
+      });
     }
 
     if (onSuccess) {
@@ -605,7 +627,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     if (mobilePicker === "vendor") {
       return {
         title: t("dialogs.addEditTransaction.fields.mobilePayeeAccount", {
-          defaultValue: "Payee or Account",
+          defaultValue: "Payee or account",
         }),
         value: vendorValue,
         options: filteredCombinedVendorOptions,
@@ -714,14 +736,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             />
           ) : (
             <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
-              <DialogHeader className="pr-8 text-left">
+              <DialogHeader className="text-left">
                 <DialogTitle>
                   {isEditMode
                     ? t("dialogs.addEditTransaction.title.edit", {
-                        defaultValue: "Edit Transaction",
+                        defaultValue: "Edit transaction",
                       })
                     : t("dialogs.addEditTransaction.title.add", {
-                        defaultValue: "Add New Transaction",
+                        defaultValue: "Add new transaction",
                       })}
                 </DialogTitle>
                 <DialogDescription>
@@ -784,7 +806,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             value={accountValue}
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectAccount",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("account")}
@@ -797,7 +819,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             value={vendorValue}
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectVendorOrAccount",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("vendor")}
@@ -836,7 +858,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               isCategoryLocked ? "Transfer" : categoryValue
                             }
                             placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.selectCategory",
+                              "dialogs.addEditTransaction.placeholders.mobileChoose",
                               { defaultValue: "Choose" },
                             )}
                             onClick={() => setMobilePicker("category")}
@@ -852,7 +874,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 )}
                                 value={subCategoryValue}
                                 placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectOrCreate",
+                                  "dialogs.addEditTransaction.placeholders.mobileOptional",
                                   { defaultValue: "Optional" },
                                 )}
                                 onClick={() => setMobilePicker("subCategory")}
@@ -931,9 +953,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       {accountCurrencySymbol}
                                     </span>
                                     <FormControl>
-                                      <Input
-                                        type="number"
-                                        step="0.01"
+                                      <AmountInput
                                         {...field}
                                         placeholder={t(
                                           "dialogs.addEditTransaction.placeholders.amount",
@@ -1044,7 +1064,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   <FormLabel className="min-w-0 flex-1 text-base font-medium">
                                     {t(
                                       "dialogs.addEditTransaction.fields.mobileRepeat",
-                                      { defaultValue: "Repeat" },
+                                      { defaultValue: "Repeats" },
                                     )}
                                   </FormLabel>
                                   <Select
@@ -1186,10 +1206,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             <FormItem className="min-w-0">
                               <FormLabel>
                                 {t(
-                                  "dialogs.addEditTransaction.fields.accountSending",
-                                  {
-                                    defaultValue: "Account (Sending)",
-                                  },
+                                  "dialogs.addEditTransaction.fields.mobileAccount",
+                                  { defaultValue: "Account" },
                                 )}
                               </FormLabel>
                               <Combobox
@@ -1221,10 +1239,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             <FormItem className="min-w-0">
                               <FormLabel>
                                 {t(
-                                  "dialogs.addEditTransaction.fields.vendorReceiving",
-                                  {
-                                    defaultValue: "Payee / Account (Receiving)",
-                                  },
+                                  "dialogs.addEditTransaction.fields.mobilePayeeAccount",
+                                  { defaultValue: "Payee or account" },
                                 )}
                               </FormLabel>
                               <Combobox
@@ -1354,21 +1370,22 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           render={({ field }) => (
                             <FormItem className="min-w-0">
                               <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.amountSending",
-                                  {
-                                    defaultValue: "Amount (Sending)",
-                                  },
-                                )}
+                                {showReceivingValueField
+                                  ? t(
+                                      "dialogs.addEditTransaction.fields.amountSent",
+                                      { defaultValue: "Amount sent" },
+                                    )
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobileAmount",
+                                      { defaultValue: "Amount" },
+                                    )}
                               </FormLabel>
                               <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
                                   {accountCurrencySymbol}
                                 </span>
                                 <FormControl>
-                                  <Input
-                                    type="number"
-                                    step="0.01"
+                                  <AmountInput
                                     {...field}
                                     placeholder={t(
                                       "dialogs.addEditTransaction.placeholders.amount",
@@ -1391,10 +1408,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               <FormItem className="min-w-0">
                                 <FormLabel>
                                   {t(
-                                    "dialogs.addEditTransaction.fields.amountReceiving",
-                                    {
-                                      defaultValue: "Amount (Receiving)",
-                                    },
+                                    "dialogs.addEditTransaction.fields.amountReceived",
+                                    { defaultValue: "Amount received" },
                                   )}
                                 </FormLabel>
                                 <div className="relative">
@@ -1470,7 +1485,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 {t(
                                   "dialogs.addEditTransaction.fields.recurrenceFrequency",
                                   {
-                                    defaultValue: "Recurrence Frequency",
+                                    defaultValue: "Repeats",
                                   },
                                 )}
                               </FormLabel>
@@ -1485,7 +1500,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         "dialogs.addEditTransaction.placeholders.recurrence",
                                         {
                                           defaultValue:
-                                            "Select recurrence frequency",
+                                            "Choose how often it repeats",
                                         },
                                       )}
                                     />
@@ -1563,7 +1578,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     {t(
                                       "dialogs.addEditTransaction.fields.recurrenceEndDate",
                                       {
-                                        defaultValue: "Recurrence End Date",
+                                        defaultValue: "Recurrence end date",
                                       },
                                     )}
                                   </FormLabel>
@@ -1600,10 +1615,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         )}
                         {isEditMode
                           ? t("dialogs.addEditTransaction.actions.save", {
-                              defaultValue: "Save Changes",
+                              defaultValue: "Save changes",
                             })
                           : t("dialogs.addEditTransaction.actions.add", {
-                              defaultValue: "Add Transaction",
+                              defaultValue: "Add transaction",
                             })}
                       </Button>
                     </DialogFooter>

@@ -120,7 +120,7 @@ export function ManageLedgerDialog({
 
       if (isEditing && ledgerToEdit) {
         await updateLedgerDetails(ledgerToEdit.id, values);
-        toast({ title: "Ledger updated" });
+        toast({ title: "Ledger updated", variant: "success" });
       } else {
         await createLedger(
           values.name,
@@ -128,7 +128,7 @@ export function ManageLedgerDialog({
           values.icon,
           values.short_name,
         );
-        toast({ title: "Ledger created" });
+        toast({ title: "Ledger created", variant: "success" });
       }
       onOpenChange(false);
     } catch (error) {
@@ -156,7 +156,7 @@ export function ManageLedgerDialog({
     ) {
       try {
         await deleteLedger(ledgerToEdit.id);
-        toast({ title: "Ledger deleted" });
+        toast({ title: "Ledger deleted", variant: "success" });
         onOpenChange(false);
       } catch {
         toast({ title: "Error deleting ledger", variant: "destructive" });
@@ -167,7 +167,7 @@ export function ManageLedgerDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0">
-        <DialogHeader className="border-b px-4 pb-3 pt-4 sm:px-6">
+        <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {isEditing ? "Edit Ledger" : "Create New Ledger"}
           </DialogTitle>
@@ -188,7 +188,7 @@ export function ManageLedgerDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ledger Name</FormLabel>
+                    <FormLabel>Ledger name</FormLabel>
                     <FormControl>
                       <Input placeholder="e.g. Home Budget" {...field} />
                     </FormControl>
@@ -206,7 +206,7 @@ export function ManageLedgerDialog({
                   name="short_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Short Name</FormLabel>
+                      <FormLabel>Short name</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g. Home" {...field} />
                       </FormControl>
@@ -220,7 +220,7 @@ export function ManageLedgerDialog({
                     name="currency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Default Currency</FormLabel>
+                        <FormLabel>Default currency</FormLabel>
                         <Select
                           onValueChange={field.onChange}
                           defaultValue={field.value}
@@ -256,7 +256,7 @@ export function ManageLedgerDialog({
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select Icon" />
+                          <SelectValue placeholder="Select icon" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>

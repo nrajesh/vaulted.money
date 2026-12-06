@@ -10,7 +10,7 @@
  *   bars 8–9    the cursor opens Actions again and clicks "Categorize
  *               Missing"; a scan line sweeps the table as categories appear,
  *               matched from history;
- *   bars 10–11  optional AI: the real "Add AI Provider" form pointed at a
+ *   bars 10–11  optional AI: the real "Add AI provider" form pointed at a
  *               model on this computer, the saved provider, then the
  *               "off until you turn it on" settings card;
  *   bars 12–13  budgets, with the real overspend alerts popping out, before

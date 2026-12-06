@@ -260,7 +260,7 @@ describe("AiHubPage", () => {
     expect(
       await screen.findByLabelText("Allow agents to connect"),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /AI Providers/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /AI providers/ })).toBeNull();
   });
 
   it("says nothing is set up when there is no provider", () => {

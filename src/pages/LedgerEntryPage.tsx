@@ -34,6 +34,7 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
 import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
@@ -68,6 +69,7 @@ import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
+import { isAppBuild } from "@/utils/appBuild";
 import BrandLockup from "@/components/BrandLockup";
 import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
@@ -86,7 +88,7 @@ interface NewLedgerDetails {
 }
 
 const LedgerEntryPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     ledgers,
@@ -101,6 +103,7 @@ const LedgerEntryPage = () => {
     useTransactions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isGenerateConfirmOpen, setIsGenerateConfirmOpen] = useState(false);
+  const handledDemoLink = useRef(false);
   const warnSafetyCopy = useSafetyBackupWarning();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
@@ -153,12 +156,23 @@ const LedgerEntryPage = () => {
   }, [isHomepageMobilePreview]);
 
   useEffect(() => {
-    if (isLedgerLoading || searchParams.get("demo") !== "1") return;
+    if (searchParams.get("demo") !== "1") {
+      handledDemoLink.current = false;
+      return;
+    }
+    if (isLedgerLoading) return;
 
-    setIsGenerateConfirmOpen(true);
+    // With no ledgers nothing would be replaced, so skip the warning and load
+    // the demo straight away. With ledgers, the ERASE confirmation stays.
+    // `handledDemoLink` stops a second run (Strict Mode, quick re-renders).
+    if (handledDemoLink.current) return;
+    handledDemoLink.current = true;
+    requestDemoData();
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.delete("demo");
     setSearchParams(nextSearchParams, { replace: true });
+    // requestDemoData is new every render; handledDemoLink makes this run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLedgerLoading, searchParams, setSearchParams]);
 
   const { check: checkDuplicates, duplicateDialog } = useDuplicateImportCheck();
@@ -426,6 +440,15 @@ const LedgerEntryPage = () => {
     setLedgerToDelete(null);
   };
 
+  /** Loads the demo at once when no ledger exists, otherwise asks first. */
+  const requestDemoData = () => {
+    if (ledgers.length === 0) {
+      void handleGenerateDemoData();
+      return;
+    }
+    setIsGenerateConfirmOpen(true);
+  };
+
   const handleGenerateDemoData = async () => {
     try {
       await runRequired((options) => generateDiverseDemoData(options));
@@ -461,7 +484,9 @@ const LedgerEntryPage = () => {
   };
 
   const formatLastAccessed = (lastAccessed?: string) =>
-    lastAccessed ? new Date(lastAccessed).toLocaleDateString() : "Never";
+    lastAccessed
+      ? formatDisplayDate(lastAccessed, i18n.language)
+      : t("ledgerEntry.lastAccessedNever", { defaultValue: "Never" });
 
   const toggleSelectionMode = () => {
     if (isSelectionMode) {
@@ -664,6 +689,14 @@ const LedgerEntryPage = () => {
           )}
         >
           <div className="space-y-2 px-2 text-center">
+            {/* The brand lockup is a picture of the name; this is the page's
+            own title for screen readers, the same one the tab shows. The
+            homepage preview already sits under the homepage's own title. */}
+            {!isHomepageMobilePreview && (
+              <h1 className="sr-only">
+                {t("a11y.pageTitle.ledgers", { defaultValue: "Ledgers" })}
+              </h1>
+            )}
             <BrandLockup
               size="hero"
               className="justify-center"
@@ -775,7 +808,7 @@ const LedgerEntryPage = () => {
               "",
               filteredLedgers.length === 0 && ledgers.length > 0
                 ? "py-10 text-center text-muted-foreground"
-                : "space-y-3 md:grid md:auto-rows-fr md:grid-cols-2 md:gap-4 md:space-y-0",
+                : "space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0",
             )}
           >
             {filteredLedgers.length === 0 && ledgers.length > 0 && (
@@ -838,13 +871,13 @@ const LedgerEntryPage = () => {
                       )}
                       onClick={() => handleSelectLedger(ledger.id)}
                     >
-                      <ThemedCardContent className="flex h-full flex-col p-4 sm:p-5">
-                        <div className="flex flex-1 items-start gap-3">
+                      <ThemedCardContent className="p-3 sm:p-4">
+                        {/* One compact row: icon, name with its details, then
+                            the buttons. They wrap below the name rather than
+                            starve it at Larger text on a small phone. */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                           {isSelectionMode && (
-                            <div
-                              className="pt-1"
-                              onClick={(event) => event.stopPropagation()}
-                            >
+                            <div onClick={(event) => event.stopPropagation()}>
                               <Checkbox
                                 aria-label={t("ledgerEntry.selectLedger", {
                                   name: ledger.name,
@@ -857,117 +890,105 @@ const LedgerEntryPage = () => {
                                     checked as boolean,
                                   )
                                 }
-                                className="h-5 w-5 border-primary/50 bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                                className="touch-target h-5 w-5 border-primary/50 bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                               />
                             </div>
                           )}
 
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
                             {getIcon(ledger.icon)}
                           </div>
 
-                          <div className="flex min-w-0 flex-1 flex-col self-stretch">
-                            {/* The buttons wrap below the name rather than
-                            starve it at Larger text on a small phone. */}
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div className="min-w-[8rem] flex-1">
-                                <h2 className="break-words text-lg font-semibold text-emerald-900 dark:text-emerald-200">
-                                  {ledger.name}
-                                </h2>
-                                <div className="mt-2 flex flex-wrap items-center gap-2">
-                                  {ledger.short_name && (
-                                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200">
-                                      {ledger.short_name}
-                                    </span>
-                                  )}
-                                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                                    {ledger.currency}
-                                  </span>
-                                </div>
-                              </div>
+                          <div className="min-w-[8rem] flex-1">
+                            <h2 className="break-words text-lg font-semibold text-emerald-900 dark:text-emerald-200">
+                              {/* The card opens with a click anywhere, but a
+                                  <div> can't be reached by keyboard. This button
+                                  is the keyboard (and screen reader) way in: its
+                                  click bubbles to the card's own onClick, so the
+                                  ledger opens once. In select mode the same
+                                  click toggles the selection. */}
+                              <button
+                                type="button"
+                                data-swipe-surface=""
+                                className="rounded-sm border-0 bg-transparent p-0 text-left font-[inherit] text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              >
+                                {ledger.name}
+                              </button>
+                            </h2>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                              {ledger.short_name && (
+                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200">
+                                  {ledger.short_name}
+                                </span>
+                              )}
+                              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                                {ledger.currency}
+                              </span>
+                              <span className="text-sm text-muted-foreground">
+                                {t("ledgerEntry.lastOpenedOn", {
+                                  date: formatLastAccessed(
+                                    ledger.last_accessed,
+                                  ),
+                                  defaultValue: "Last opened {{date}}",
+                                })}
+                              </span>
+                            </div>
+                          </div>
 
-                              {!isSelectionMode && (
-                                <div className="relative ml-auto flex items-center gap-2">
-                                  <EditButton
-                                    label={editAction.ariaLabel!}
-                                    onEdit={() => requestEditLedger(ledger)}
-                                    className="text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
-                                  />
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="hidden h-9 w-9 rounded-full text-destructive-text hover:bg-destructive/10 hover:text-destructive-text sm:inline-flex"
-                                    onClick={(event) =>
-                                      handleDeleteClick(ledger.id, event)
-                                    }
-                                    title={t("ledgerEntry.deleteLedger", {
-                                      defaultValue: "Delete Ledger",
-                                    })}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                  {/* The "…" menu, for phones (wider screens keep
+                          {!isSelectionMode ? (
+                            <div className="relative ml-auto flex shrink-0 items-center gap-1">
+                              <EditButton
+                                label={editAction.ariaLabel!}
+                                onEdit={() => requestEditLedger(ledger)}
+                                className="text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200"
+                              />
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="hidden h-9 w-9 rounded-full text-destructive-text hover:bg-destructive/10 hover:text-destructive-text sm:inline-flex"
+                                onClick={(event) =>
+                                  handleDeleteClick(ledger.id, event)
+                                }
+                                title={t("ledgerEntry.deleteLedger", {
+                                  defaultValue: "Delete ledger",
+                                })}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                              {/* The "…" menu, for phones (wider screens keep
                                   the Trash button). On wider screens it stays
                                   in place but invisible, so a long press on a
                                   touch tablet still has an anchor. Clicks are
                                   stopped so the menu never opens the ledger. */}
-                                  <div
-                                    className="sm:invisible sm:absolute sm:right-0 sm:top-0"
-                                    onClick={(event) => event.stopPropagation()}
-                                  >
-                                    {menuButton}
-                                  </div>
-                                  {/* On phones the chevron sits in the
-                                  "Last opened" row instead, so the name keeps
-                                  room beside the "…" button at Larger text. */}
-                                  <div
-                                    data-open-hint=""
-                                    className={cn(
-                                      "hidden sm:flex",
-                                      ledgerOpenHintClass,
-                                    )}
-                                  >
-                                    <ChevronRight className="h-4 w-4" />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-                              <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700/80 dark:text-emerald-300/80">
-                                  {t("ledgerEntry.lastOpened", {
-                                    defaultValue: "Last opened",
-                                  })}
-                                </p>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                  {formatLastAccessed(ledger.last_accessed)}
-                                </p>
+                              <div
+                                className="sm:invisible sm:absolute sm:right-0 sm:top-0"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {menuButton}
                               </div>
-                              {!isSelectionMode && (
-                                <div
-                                  data-open-hint=""
-                                  className={cn(
-                                    "flex sm:hidden",
-                                    ledgerOpenHintClass,
-                                  )}
-                                >
-                                  <ChevronRight className="h-4 w-4" />
-                                </div>
-                              )}
-                              {isSelectionMode && (
-                                <span className="text-sm font-medium text-muted-foreground">
-                                  {isSelected
-                                    ? t("ledgerEntry.selected", {
-                                        defaultValue: "Selected",
-                                      })
-                                    : t("ledgerEntry.tapToSelect", {
-                                        defaultValue: "Tap to select",
-                                      })}
-                                </span>
-                              )}
+                              {/* Phones: the whole card is the target, so no
+                                  chevron (the name keeps its room). */}
+                              <div
+                                data-open-hint=""
+                                className={cn(
+                                  "hidden sm:flex",
+                                  ledgerOpenHintClass,
+                                )}
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </div>
                             </div>
-                          </div>
+                          ) : (
+                            <span className="ml-auto text-sm font-medium text-muted-foreground">
+                              {isSelected
+                                ? t("ledgerEntry.selected", {
+                                    defaultValue: "Selected",
+                                  })
+                                : t("ledgerEntry.tapToSelect", {
+                                    defaultValue: "Tap to select",
+                                  })}
+                            </span>
+                          )}
                         </div>
                       </ThemedCardContent>
                     </ThemedCard>
@@ -976,34 +997,37 @@ const LedgerEntryPage = () => {
               );
             })}
 
-            <ThemedCard
+            {/* A button, not a half-empty card: one full-width row at the end
+                of the list. */}
+            <Button
+              type="button"
+              variant="outline"
               className={cn(
-                "cursor-pointer rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 transition-all hover:border-emerald-500 hover:bg-emerald-100/40 dark:border-emerald-800 dark:bg-emerald-950/15 dark:hover:bg-emerald-900/25",
+                "h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 px-4 py-3 text-left hover:border-emerald-500 hover:bg-emerald-100/40 dark:border-emerald-800 dark:bg-emerald-950/15 dark:hover:bg-emerald-900/25",
                 filteredLedgers.length === 0 && ledgers.length > 0
-                  ? "mx-auto w-full max-w-md md:col-span-2"
-                  : "",
+                  ? "mx-auto max-w-md md:col-span-2"
+                  : "md:col-span-2",
               )}
               onClick={() => setIsCreateOpen(true)}
             >
-              <ThemedCardContent className="flex items-center gap-4 p-4 sm:p-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
-                  <Plus className="h-6 w-6" />
-                </div>
-                <div className="min-w-0 text-left">
-                  <p className="text-base font-semibold text-foreground">
-                    {t("ledgerEntry.createTitle", {
-                      defaultValue: "Create new ledger",
-                    })}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("ledgerEntry.createHint", {
-                      defaultValue:
-                        "Separate personal, family, or business budgets cleanly.",
-                    })}
-                  </p>
-                </div>
-              </ThemedCardContent>
-            </ThemedCard>
+              <Plus
+                className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
+                aria-hidden="true"
+              />
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                <span className="text-base font-semibold text-foreground">
+                  {t("ledgerEntry.createTitle", {
+                    defaultValue: "Create new ledger",
+                  })}
+                </span>
+                <span className="text-sm font-normal text-muted-foreground">
+                  {t("ledgerEntry.createHint", {
+                    defaultValue:
+                      "Separate personal, family, or business budgets cleanly.",
+                  })}
+                </span>
+              </span>
+            </Button>
           </div>
 
           <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/40">
@@ -1066,7 +1090,7 @@ const LedgerEntryPage = () => {
 
               <Button
                 variant={ledgers.length > 0 ? "outline" : "default"}
-                onClick={() => setIsGenerateConfirmOpen(true)}
+                onClick={requestDemoData}
                 className={cn(
                   "h-auto justify-start rounded-xl px-4 py-4 text-left whitespace-normal sm:col-span-2",
                   // With data present this wipes everything, so it must not look
@@ -1108,7 +1132,13 @@ const LedgerEntryPage = () => {
         </div>
       </div>
 
-      {!isHomepageMobilePreview && <SiteFooter />}
+      {/* The ledger list is an app screen: no footer on phones or in the apps
+          (its links are in Settings, under About). */}
+      {!isHomepageMobilePreview && !isAppBuild() && (
+        <div className="hidden md:block">
+          <SiteFooter />
+        </div>
+      )}
 
       <ManageLedgerDialog
         isOpen={isCreateOpen}
@@ -1178,12 +1208,9 @@ const LedgerEntryPage = () => {
             <AlertDialogCancel>
               {t("dialogs.common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
+            <AlertDialogAction onClick={confirmDelete} destructive>
               {t("ledgerEntry.delete.confirm", {
-                defaultValue: "Delete Permanently",
+                defaultValue: "Delete permanently",
               })}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -1204,7 +1231,7 @@ const LedgerEntryPage = () => {
             "Replaces all your data (ledgers, transactions, budgets) with demo data. This can't be undone.",
         })}
         confirmText={t("ledgerEntry.demoDialog.confirm", {
-          defaultValue: "Generate Data",
+          defaultValue: "Generate data",
         })}
       />
 

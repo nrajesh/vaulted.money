@@ -65,7 +65,7 @@ describe("TransactionTable", () => {
     },
   ];
 
-  it("renders 'Go to Scheduled Transaction' button with aria-label", () => {
+  it("renders 'Go to scheduled transaction' button with aria-label", () => {
     render(
       <BrowserRouter>
         <TransactionTable
@@ -79,13 +79,13 @@ describe("TransactionTable", () => {
     );
 
     const scheduleButtons = screen.getAllByLabelText(
-      "Go to Scheduled Transaction",
+      "Go to scheduled transaction",
     );
     expect(scheduleButtons.length).toBeGreaterThan(0);
     expect(scheduleButtons[0].tagName).toBe("BUTTON");
   });
 
-  it("renders 'Unlink Transfer' button with aria-label", () => {
+  it("renders 'Unlink transfer' button with aria-label", () => {
     render(
       <BrowserRouter>
         <TransactionTable
@@ -99,10 +99,85 @@ describe("TransactionTable", () => {
       </BrowserRouter>,
     );
 
-    const unlinkButtons = screen.getAllByLabelText("Unlink Transfer");
+    const unlinkButtons = screen.getAllByLabelText("Unlink transfer");
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });
+  it("opens a row with one click or Enter, but not from its checkbox", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[mockTransactions[0]]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onOpen}
+          view="responsive"
+        />
+      </BrowserRouter>,
+    );
+    const row = screen
+      .getAllByRole("row")
+      .find((r) => within(r).queryByText("Test Vendor"))!;
+
+    // The row is a tab stop; Enter on it opens the transaction.
+    row.focus();
+    expect(row).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // One click opens it too.
+    await user.click(within(row).getByText("Test Vendor"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    // The checkbox only selects.
+    await user.click(within(row).getByRole("checkbox"));
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it("clicking a projected row, or pressing Enter on it, opens its schedule", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    window.history.pushState({}, "", "/transactions");
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              ...mockTransactions[0],
+              id: "proj_1",
+              is_projected: true,
+              recurrence_id: "rec9",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onOpen}
+          view="responsive"
+        />
+      </BrowserRouter>,
+    );
+    const row = screen
+      .getAllByRole("row")
+      .find((r) => within(r).queryByText("Test Vendor"))!;
+
+    await user.click(within(row).getByText("Test Vendor"));
+    expect(window.location.search).toBe("?id=rec9");
+    expect(window.location.pathname).toBe("/scheduled");
+
+    window.history.pushState({}, "", "/transactions");
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(window.location.pathname).toBe("/scheduled");
+    // A projected row is not a real transaction, so it never opens the editor.
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it("hides the empty selection bar at every size until something is selected", () => {
     render(
       <BrowserRouter>
@@ -119,6 +194,42 @@ describe("TransactionTable", () => {
     expect(bar).toHaveClass("hidden");
     // No breakpoint brings the empty bar back (it showed on desktop).
     expect(bar?.className).not.toMatch(/\b(sm|md|lg|xl):block\b/);
+  });
+
+  it("opens on the page that holds today's rows when scheduled rows from the future fill page 1", () => {
+    const day = (offset: number) => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offset);
+      return d.toISOString();
+    };
+    const row = (name: string, offset: number): Transaction => ({
+      ...mockTransactions[0],
+      id: name,
+      vendor: name,
+      date: day(offset),
+      is_scheduled_origin: false,
+      recurrence_id: undefined,
+    });
+    // Newest first, as the table sorts: 12 rows ahead, then today and earlier.
+    const rows = [
+      ...Array.from({ length: 12 }, (_, i) => row(`Ahead ${i}`, 30 - i)),
+      row("Added today", 0),
+      row("Yesterday", -1),
+    ];
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={rows}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    expect(screen.getAllByText("Added today").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Ahead 0")).toBeNull();
   });
 });
 
@@ -275,7 +386,7 @@ describe("TransactionTable phone card gestures", () => {
     const items = await screen.findAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual([
       "Select",
-      "Edit Schedule",
+      "Edit schedule",
       "Duplicate",
       "Delete",
     ]);
@@ -297,12 +408,16 @@ describe("TransactionTable phone card gestures", () => {
     expect(items.map((item) => item.textContent)).toContain("Duplicate");
   });
 
-  it("a tap on the card still edits as before, and a projected card still does not", async () => {
+  it("a tap on the card edits it, and a projected card opens its schedule instead", async () => {
     const user = userEvent.setup();
+    window.history.pushState({}, "", "/transactions");
     const { onRowDoubleClick } = renderTable();
 
     await user.click(payeeIn("Hillside Lettings"));
     expect(onRowDoubleClick).not.toHaveBeenCalled();
+    expect(window.location.pathname + window.location.search).toBe(
+      "/scheduled?id=rec-rent",
+    );
 
     await user.click(payeeIn("Corner Grocer"));
     expect(onRowDoubleClick).toHaveBeenCalledTimes(1);
@@ -345,5 +460,43 @@ describe("TransactionTable phone card gestures", () => {
   it("the card keeps its rounded shape while it slides", () => {
     renderTable();
     expect(card("Corner Grocer").className).toMatch(/\brounded-xl\b/);
+  });
+});
+
+describe("TransactionTable dates", () => {
+  it("shows dates in the app's date style, not the browser's short date", async () => {
+    const { default: i18n } = await import("i18next");
+    const { formatDisplayDate } = await import("@/utils/dateFormat");
+    const date = "2023-10-27T12:00:00.000Z";
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "d1",
+              date,
+              amount: 10,
+              account: "Test Account",
+              vendor: "Test Vendor",
+              category: "Utilities",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    const expected = formatDisplayDate(date, i18n.language);
+    expect(
+      screen.getAllByText(expected, { exact: false }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(new Date(date).toLocaleDateString(), { exact: false }),
+    ).not.toBeInTheDocument();
   });
 });

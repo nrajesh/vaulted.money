@@ -134,7 +134,7 @@ const AIProviderManagement = ({
             <PlusCircle className="mr-2 h-4 w-4" aria-hidden />
             {t("management.actions.add", {
               name: t("aiProviders.page.singular", {
-                defaultValue: "AI Provider",
+                defaultValue: "AI provider",
               }),
               defaultValue: "Add {{name}}",
             })}
@@ -177,7 +177,7 @@ const AIProviderManagement = ({
                       <p className="text-xs text-muted-foreground">
                         {TYPE_LABELS[item.type] ||
                           t("aiProviders.dialog.customOption", {
-                            defaultValue: "Custom (OpenAI Compatible)",
+                            defaultValue: "Custom (OpenAI compatible)",
                           })}
                       </p>
                       <ProviderLocationBadge baseUrl={item.baseUrl} />

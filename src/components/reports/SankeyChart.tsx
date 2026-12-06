@@ -1,3 +1,5 @@
+import { ChartFigure } from "@/components/charts/ChartFigure";
+import { useTranslation } from "react-i18next";
 import React from "react";
 import {
   ThemedCard,
@@ -8,6 +10,7 @@ import {
 } from "@/components/ThemedCard";
 import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { useElementWidth } from "@/hooks/useElementWidth";
 
 import { Transaction } from "@/data/finance-data";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
@@ -126,6 +129,13 @@ const FlowNode = (props: {
   );
 };
 
+/** Below this width the chart's labels collide, so a ranked list shows instead. */
+const LIST_BELOW_WIDTH = 640;
+const LIST_LENGTH = 10;
+
+/** "Income: Salary" becomes "Salary"; the chart's node names carry their kind. */
+const plainName = (name = "") => name.split(": ").slice(1).join(": ") || name;
+
 interface SankeyChartProps {
   transactions: Transaction[];
   accounts: Payee[];
@@ -137,6 +147,10 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
 }) => {
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
+  const { t } = useTranslation();
+  const [contentRef, contentWidth] = useElementWidth<HTMLDivElement>();
+  // 0 until measured (and in tests): draw the chart, which is the default.
+  const showList = contentWidth > 0 && contentWidth < LIST_BELOW_WIDTH;
 
   const { sankeyData, chartHeight } = React.useMemo(() => {
     const nodes: { name: string }[] = [];
@@ -238,49 +252,128 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
     };
   }, [transactions, accounts, selectedCurrency, convertBetweenCurrencies]);
 
+  // The two transfer nodes are named in English inside the chart data.
+  const flowName = (name = "") =>
+    name === "Transfer Out"
+      ? t("sankey.transferOut", { defaultValue: "Transfer out" })
+      : name === "Transfer In"
+        ? t("sankey.transferIn", { defaultValue: "Transfer in" })
+        : plainName(name);
+
+  const rankedFlows = React.useMemo(
+    () =>
+      [...sankeyData.links]
+        .sort((a, b) => b.value - a.value)
+        .slice(0, LIST_LENGTH),
+    [sankeyData.links],
+  );
+
   return (
     <ThemedCard className="col-span-1 md:col-span-2">
       <ThemedCardHeader>
-        <ThemedCardTitle className="app-gradient-title">
-          Financial Flow (Sankey Chart)
+        <ThemedCardTitle as="h2" className="app-gradient-title">
+          {t("sankey.title", { defaultValue: "Money flow" })}
         </ThemedCardTitle>
         <ThemedCardDescription>
-          Visualizes the flow of money from income sources through accounts to
-          expense categories.
-          <span className="md:hidden block mt-2 text-[10px] text-indigo-600 dark:text-indigo-400 font-medium animate-pulse">
-            Tip: Rotate device to landscape for a better view
-          </span>
+          {t("sankey.description", {
+            defaultValue:
+              "How money moves from income sources through accounts to expense categories.",
+          })}
         </ThemedCardDescription>
       </ThemedCardHeader>
       <ThemedCardContent>
-        {sankeyData.nodes.length > 1 && sankeyData.links.length > 0 ? (
-          <ResponsiveContainer width="100%" height={chartHeight}>
-            <Sankey
-              data={sankeyData}
-              nodePadding={50}
-              margin={{
-                left: 120,
-                right: 130,
-                top: 5,
-                bottom: 5,
-              }}
-              link={<FlowLink />}
-              node={<FlowNode />}
-            >
-              <Tooltip
-                formatter={(value: unknown) => formatCurrency(value as number)}
-                contentStyle={{ fontSize: "12px" }}
-              />
-            </Sankey>
-          </ResponsiveContainer>
-        ) : (
-          <div className="flex items-center justify-center h-64 text-center">
-            <p className="text-muted-foreground">
-              Not enough data to display the Sankey chart. Please add more
-              transactions.
-            </p>
-          </div>
-        )}
+        <div ref={contentRef}>
+          {sankeyData.nodes.length > 1 && sankeyData.links.length > 0 ? (
+            showList ? (
+              <div>
+                <p className="mb-2 text-sm text-muted-foreground">
+                  {t("sankey.listIntro", {
+                    defaultValue: "Biggest flows first",
+                  })}
+                </p>
+                <ol className="divide-y divide-border">
+                  {rankedFlows.map((link, index) => (
+                    <li
+                      key={`${link.source}-${link.target}`}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2"
+                    >
+                      <span className="min-w-[8rem] flex-1 break-words text-sm">
+                        {index + 1}.{" "}
+                        {t("sankey.flow", {
+                          defaultValue: "{{from}} to {{to}}",
+                          from: flowName(sankeyData.nodes[link.source]?.name),
+                          to: flowName(sankeyData.nodes[link.target]?.name),
+                        })}
+                      </span>
+                      <span className="whitespace-nowrap font-medium tabular-nums">
+                        {formatCurrency(link.value)}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {sankeyData.links.length > rankedFlows.length && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {t("sankey.showing", {
+                      defaultValue: "Showing {{shown}} of {{total}} flows",
+                      shown: rankedFlows.length,
+                      total: sankeyData.links.length,
+                    })}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <ChartFigure
+                label={t("a11y.charts.sankey", {
+                  defaultValue:
+                    "Flow chart of money from income sources through accounts to expense categories.",
+                })}
+                table={{
+                  headers: [
+                    t("a11y.charts.col.from", { defaultValue: "From" }),
+                    t("a11y.charts.col.to", { defaultValue: "To" }),
+                    t("a11y.charts.col.amount", { defaultValue: "Amount" }),
+                  ],
+                  rows: sankeyData.links.map((link) => [
+                    sankeyData.nodes[link.source]?.name ?? "",
+                    sankeyData.nodes[link.target]?.name ?? "",
+                    formatCurrency(link.value),
+                  ]),
+                }}
+              >
+                <ResponsiveContainer width="100%" height={chartHeight}>
+                  <Sankey
+                    data={sankeyData}
+                    nodePadding={50}
+                    margin={{
+                      left: 120,
+                      right: 130,
+                      top: 5,
+                      bottom: 5,
+                    }}
+                    link={<FlowLink />}
+                    node={<FlowNode />}
+                  >
+                    <Tooltip
+                      formatter={(value: unknown) =>
+                        formatCurrency(value as number)
+                      }
+                      contentStyle={{ fontSize: "12px" }}
+                    />
+                  </Sankey>
+                </ResponsiveContainer>
+              </ChartFigure>
+            )
+          ) : (
+            <div className="flex h-64 items-center justify-center text-center">
+              <p className="text-muted-foreground">
+                {t("sankey.empty", {
+                  defaultValue:
+                    "Not enough data to show the money flow. Add more transactions to see it.",
+                })}
+              </p>
+            </div>
+          )}
+        </div>
       </ThemedCardContent>
     </ThemedCard>
   );

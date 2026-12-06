@@ -41,7 +41,7 @@ export const SearchFilterBar = () => {
             className="min-w-0 text-sm font-medium leading-none text-slate-700 peer-disabled:cursor-not-allowed peer-disabled:opacity-70 dark:text-slate-300"
           >
             {t("filters.searchBar.excludeTransfers", {
-              defaultValue: "Exclude Transfers",
+              defaultValue: "Exclude transfers",
             })}
           </label>
         </div>

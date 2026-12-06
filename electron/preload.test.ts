@@ -63,4 +63,19 @@ describe("electron preload", () => {
       /setupCodex:\s*\(\)\s*=>\s*ipcRenderer\.invoke\("codex:setup"\)/,
     );
   });
+
+  it("lets the page ask to hide and to unlock, with no call that simply shows the app", () => {
+    for (const channel of [
+      "quickhide:read",
+      "quickhide:method",
+      "quickhide:hide",
+      "quickhide:unlock",
+    ]) {
+      expect(source).toContain(`"${channel}"`);
+    }
+    // There is no "set hidden" channel the page could use to show the app, and
+    // no way past Touch ID: the system sheet already falls back to the password.
+    expect(source).not.toMatch(/quickhide:set/);
+    expect(source).not.toMatch(/unlock-without/);
+  });
 });

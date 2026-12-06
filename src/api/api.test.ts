@@ -1559,7 +1559,7 @@ describe("backups: safety copies", () => {
     expect(await listCopies()).toEqual([]);
   });
 
-  it("makes a copy before Categorize Missing writes AI results", async () => {
+  it("makes a copy before Categorize missing writes AI results", async () => {
     const { url, fetchSpy } = await setUpAiCategorize();
     try {
       // History only (no AI): no copy.
@@ -1670,6 +1670,63 @@ describe("analytics, insights and reports", () => {
         })
       ).status,
     ).toBe(400);
+  });
+
+  it("leaves transfers out of every total, however the category is written", async () => {
+    const ledger = await seed();
+    const today = new Date().toISOString().slice(0, 10);
+    for (const category of ["Transfer", " transfer ", "TRANSFER"]) {
+      await ok(
+        call("POST", `/ledgers/${ledger.id}/transactions`, {
+          date: today,
+          account: "Bank",
+          amount: -500,
+          vendor: "Savings",
+          category,
+        }),
+        201,
+      );
+    }
+    const analytics = await ok<{ totals: { expenses: number } }>(
+      call("GET", `/ledgers/${ledger.id}/analytics`),
+    );
+    const report = await ok<{ totalExpenses: number }>(
+      call("GET", `/ledgers/${ledger.id}/reports/income-expense`),
+    );
+    // The same 150 as before: no screen or route counts the moved money.
+    expect(analytics.totals.expenses).toBe(150);
+    expect(report.totalExpenses).toBe(150);
+    const withTransfers = await ok<{ totals: { expenses: number } }>(
+      call("GET", `/ledgers/${ledger.id}/analytics`, undefined, {
+        include_transfers: "true",
+      }),
+    );
+    expect(withTransfers.totals.expenses).toBe(1650);
+  });
+
+  it("keeps transfers out of an account budget's spent_amount", async () => {
+    const ledger = await seed();
+    const today = new Date().toISOString().slice(0, 10);
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: today,
+        account: "Bank",
+        amount: -500,
+        vendor: "Savings",
+        category: "transfer",
+      }),
+      201,
+    );
+    const budget = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/budgets`, {
+        budget_scope: "account",
+        scope_name: "Bank",
+        target_amount: 1000,
+      }),
+      201,
+    );
+    // The seed's 3000 in and 150 out, with the 500 moved to savings ignored.
+    expect(budget.spent_amount).toBe(-2850);
   });
 
   it("reports net worth and income/expense", async () => {
@@ -2338,10 +2395,11 @@ describe("settings and ledger shape", () => {
       call("GET", "/settings"),
     );
     expect(defaults).toMatchObject({
-      future_months: 2,
       default_ai_provider_id: null,
       ai_enabled: false,
     });
+    // "Future Transactions" was removed: the setting never changed anything.
+    expect(defaults).not.toHaveProperty("future_months");
 
     const provider = await ok<Entity>(
       call("POST", "/ai-providers", {
@@ -2353,37 +2411,47 @@ describe("settings and ledger shape", () => {
     );
     const changed = await ok<Record<string, unknown>>(
       call("PATCH", "/settings", {
-        future_months: 6,
         base_currency: "eur",
         language: "es",
         default_ai_provider_id: provider.id,
       }),
     );
     expect(changed).toMatchObject({
-      future_months: 6,
       base_currency: "EUR",
       language: "es",
       default_ai_provider_id: provider.id,
       ai_enabled: true,
     });
-    expect(localStorage.getItem("futureMonths")).toBe("6");
 
     // A bad value changes nothing.
     expect(
-      (await call("PATCH", "/settings", { future_months: 9, language: "xx" }))
-        .status,
+      (
+        await call("PATCH", "/settings", {
+          base_currency: "usd",
+          language: "xx",
+        })
+      ).status,
     ).toBe(404);
     expect(
-      (await ok<{ future_months: number }>(call("GET", "/settings")))
-        .future_months,
-    ).toBe(6);
-    expect(
-      (await call("PATCH", "/settings", { future_months: -1 })).status,
-    ).toBe(400);
+      (await ok<{ base_currency: string }>(call("GET", "/settings")))
+        .base_currency,
+    ).toBe("EUR");
+    expect((await call("PATCH", "/settings", { language: 5 })).status).toBe(
+      400,
+    );
     expect(
       (await call("PATCH", "/settings", { default_ai_provider_id: "nope" }))
         .status,
     ).toBe(404);
+
+    // A script written before the removal still works: the field is ignored,
+    // not rejected, and nothing about it is stored or returned.
+    const old = await ok<Record<string, unknown>>(
+      call("PATCH", "/settings", { future_months: 9, language: "en" }),
+    );
+    expect(old).toMatchObject({ language: "en" });
+    expect(old).not.toHaveProperty("future_months");
+    expect(localStorage.getItem("futureMonths")).toBeNull();
 
     const disabled = await ok<Record<string, unknown>>(
       call("PATCH", "/settings", { default_ai_provider_id: null }),
@@ -2438,6 +2506,16 @@ describe("OpenAPI document", () => {
       spec.paths["/ledgers/{ledgerId}/accounts/reconcile"].post.requestBody,
     ).toBeDefined();
     expect(spec.paths["/backups/safety"].get).toBeDefined();
+    // Quick hide: every operation can answer 423 while the app is hidden.
+    expect(
+      Object.keys(
+        (
+          spec.paths["/ledgers"].get as unknown as {
+            responses: Record<string, unknown>;
+          }
+        ).responses,
+      ),
+    ).toContain("423");
     expect(
       JSON.stringify(
         spec.paths["/backups/safety/{safetyId}/restore"].post.requestBody,
