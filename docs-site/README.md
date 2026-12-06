@@ -29,11 +29,12 @@ Internal notes (backlog, store paperwork, App Review notes) stay off the site. T
 
 ## Publishing on Cloudflare Pages
 
-The site is a separate Cloudflare Pages project, connected to this GitHub repository like the `vaulted-money` project that serves the app.
+The site is a separate Cloudflare Pages project, `vaulted-money-docs` (live at [docs.vaulted.money](https://docs.vaulted.money)), connected to this GitHub repository like the `vaulted-money` project that serves the app.
 
 | Setting            | Value                                                                    |
 | ------------------ | ------------------------------------------------------------------------ |
 | Production branch  | `main`                                                                   |
+| Preview branches   | `pre-prod` only                                                          |
 | Build command      | `pnpm install --frozen-lockfile && npm ci --prefix docs-site && npm run build --prefix docs-site` |
 | Output directory   | `docs-site/dist`                                                         |
 | Root directory     | `/` (the build reads the whole repository)                               |

@@ -51,6 +51,8 @@ Which file to pick, which features work where, and how to check a download: [Ins
 
 ## Docs
 
+Read them on the docs site, [docs.vaulted.money](https://docs.vaulted.money), with search, or here on GitHub:
+
 - [Getting started](documentation/GETTING_STARTED.md) and the [User guide](documentation/USER_GUIDE.md)
 - [Where your data goes](documentation/DATA_FLOWS.md)
 - [Local API](documentation/API.md) for scripts, and [AI agents](mcp/README.md) (desktop)
