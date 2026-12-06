@@ -13,6 +13,8 @@ export const supportPage: AreaTranslations = {
         "Vaulted Money is free, open source and private. Supporting it is optional.",
       why: {
         title: "Why Vaulted Money exists",
+        docsButton: "Read the docs",
+        sourceButton: "View the source",
         affordable:
           "Knowing what you earn, spend and have left shouldn't need a subscription. It's addition, subtraction and honest record-keeping.",
         onDevice:
@@ -56,6 +58,8 @@ export const supportPage: AreaTranslations = {
         "Vaulted Money es gratuito, de código abierto y privado. Apoyarlo es opcional.",
       why: {
         title: "Por qué existe Vaulted Money",
+        docsButton: "Leer la documentación",
+        sourceButton: "Ver el código fuente",
         affordable:
           "Saber cuánto ganas, gastas y te queda no debería requerir una suscripción. Es sumar, restar y llevar cuentas honestas.",
         onDevice:
@@ -98,6 +102,8 @@ export const supportPage: AreaTranslations = {
       subtitle: "Vaulted Money 免费、开源且注重隐私。是否支持完全由你决定。",
       why: {
         title: "Vaulted Money 为什么存在",
+        docsButton: "阅读文档",
+        sourceButton: "查看源代码",
         affordable:
           "了解自己的收入、支出和结余，不应该需要订阅。这只是加法、减法和诚实的记账。",
         onDevice:
@@ -137,6 +143,8 @@ export const supportPage: AreaTranslations = {
         "Vaulted Money is gratis, open source en privé. Steunen is vrijwillig.",
       why: {
         title: "Waarom Vaulted Money bestaat",
+        docsButton: "Lees de documentatie",
+        sourceButton: "Bekijk de broncode",
         affordable:
           "Weten wat je verdient, uitgeeft en overhoudt zou geen abonnement moeten vereisen. Het is optellen, aftrekken en eerlijk bijhouden.",
         onDevice:
@@ -181,6 +189,8 @@ export const supportPage: AreaTranslations = {
         "Vaulted Money இலவசமானது, திறந்த மூலமானது, தனியுரிமையானது. ஆதரிப்பது உங்கள் விருப்பம்.",
       why: {
         title: "Vaulted Money ஏன் உருவானது",
+        docsButton: "ஆவணங்களைப் படிக்கவும்",
+        sourceButton: "மூலக் குறியீட்டைப் பார்க்கவும்",
         affordable:
           "நீங்கள் எவ்வளவு சம்பாதிக்கிறீர்கள், செலவழிக்கிறீர்கள், மீதி எவ்வளவு என்று அறிய சந்தா தேவைப்படக்கூடாது. இது கூட்டல், கழித்தல், நேர்மையான கணக்கு மட்டுமே.",
         onDevice:
