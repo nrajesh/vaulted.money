@@ -123,7 +123,3 @@ Found while building phase 1 on phones. None of it changes the data; the first t
 - **iOS session context.** `SecretStore.sessionContext` is touched from the main thread and the Keychain queue. Guard it with the queue.
 - **Cover look.** Check `PrivacyCover` (background colour plus the Splash image) in light and dark mode on a device; use a plain brand screen if the Splash image does not fit.
 - **Privacy wording.** Add the Keychain/Keystore sentence to the in-app privacy policy (five languages) and `.github/SECURITY.md`.
-
-## Homepage header in long languages (2026-12-06)
-
-At 1280px the Spanish, Dutch and Tamil menu labels are wider than the menu pill. The pill scrolls sideways so the buttons on the right stay on screen, but the last items (Install, Docs) are out of view until scrolled. Move items that do not fit into the menu button instead (a "priority+" menu), and check all five languages from 1280 to 1535px.

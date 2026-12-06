@@ -10,7 +10,6 @@ import {
   subWeeks,
   subMonths,
   subYears,
-  format,
   differenceInDays,
   subDays,
   isBefore,
@@ -22,6 +21,8 @@ import { type Transaction } from "@/data/finance-data";
 import { useTranslation } from "react-i18next";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
+import { formatCompactPeriod, formatMonthYear } from "@/utils/dateFormat";
+import { formatPeriod } from "@/utils/periodLabel";
 
 export type PeriodType = "1W" | "1M" | "6M" | "1Y" | "custom";
 
@@ -149,10 +150,16 @@ function computePreviousRange(
   }
 }
 
-function formatPeriodLabel(
+/**
+ * Names a period in the app language: "This month", "noviembre de 2026",
+ * "24 – 30 nov 2026". date-fns' `format` printed English month names in
+ * every language.
+ */
+export function formatPeriodLabel(
   period: PeriodType,
   currentRange: PeriodRange,
   t: TFunction,
+  language: string,
 ): string {
   const now = new Date();
   const thisWeekStart = startOfWeek(now, { weekStartsOn: 1 });
@@ -163,19 +170,19 @@ function formatPeriodLabel(
       if (currentRange.from.getTime() === thisWeekStart.getTime()) {
         return t("analytics.period.thisWeek", { defaultValue: "This week" });
       }
-      return `${format(currentRange.from, "d MMM")} – ${format(currentRange.to, "d MMM")}`;
+      return formatPeriod(currentRange, language) ?? "";
     }
     case "1M": {
       if (currentRange.from.getTime() === thisMonthStart.getTime()) {
         return t("analytics.period.thisMonth", { defaultValue: "This month" });
       }
-      return format(currentRange.from, "MMMM yyyy");
+      return formatMonthYear(currentRange.from, language);
     }
     case "6M":
     case "1Y":
-      return `${format(currentRange.from, "MMM")} – ${format(currentRange.to, "MMM yyyy")}`;
+      return formatCompactPeriod(currentRange.from, currentRange.to, language);
     case "custom":
-      return `${format(currentRange.from, "d MMM yyyy")} – ${format(currentRange.to, "d MMM yyyy")}`;
+      return formatPeriod(currentRange, language) ?? "";
     default:
       return "";
   }
@@ -215,7 +222,7 @@ function computeTotalSpent(
 export function useAnalyticsPeriod(
   transactions: Transaction[],
 ): UseAnalyticsPeriodReturn {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
   const convertToDisplayCurrency = useCallback(
     (amount: number, from: string) =>
@@ -239,8 +246,8 @@ export function useAnalyticsPeriod(
   );
 
   const periodLabel = useMemo(
-    () => formatPeriodLabel(state.period, currentRange, t),
-    [state.period, currentRange, t],
+    () => formatPeriodLabel(state.period, currentRange, t, i18n.language),
+    [state.period, currentRange, t, i18n.language],
   );
 
   const currentPeriodTransactions = useMemo(

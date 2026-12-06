@@ -59,3 +59,16 @@ export function formatCompactPeriod(
   if (sameMonth) return monthYear(to, language, true);
   return `${monthYear(from, language, !sameYear)} – ${monthYear(to, language, true)}`;
 }
+
+/** A whole month in the app language: "December 2026", "diciembre de 2026". */
+export function formatMonthYear(date: Date, language: string): string {
+  const options: Intl.DateTimeFormatOptions = {
+    month: "long",
+    year: "numeric",
+  };
+  try {
+    return new Intl.DateTimeFormat(language, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+}

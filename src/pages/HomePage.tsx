@@ -42,6 +42,7 @@ import {
 } from "@/utils/feedbackLinks";
 import { showSuccess } from "@/utils/toast";
 import { cn } from "@/lib/utils";
+import { usePriorityNav } from "@/hooks/usePriorityNav";
 import SiteFooter from "@/components/SiteFooter";
 import BrandLockup from "@/components/BrandLockup";
 import HomeDemoCards from "@/components/homepage/HomeDemoCards";
@@ -72,7 +73,12 @@ pnpm run ios:build:simulator`;
 type InstallAction = { label: string; to?: string; href?: string };
 
 const HomePage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const headerRowRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  const headerActionsRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const pillMeasureRef = useRef<HTMLSpanElement>(null);
   const { setTheme, resolvedTheme } = useTheme();
   const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -460,11 +466,73 @@ const HomePage = () => {
     }
   };
 
+  // The desktop menu pill, in order of importance: the last items move into
+  // the menu button first when a language's labels do not fit.
+  const pillItems = [
+    {
+      href: "#buy",
+      label: t("home.nav.buy", { defaultValue: "Buy" }),
+      hoverClassName:
+        "hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-amber-950/60 dark:hover:text-amber-200",
+    },
+    {
+      href: "#search",
+      label: t("home.nav.search", { defaultValue: "Search" }),
+      hoverClassName:
+        "hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-950/60 dark:hover:text-sky-200",
+    },
+    {
+      href: "#differences",
+      label: t("home.nav.differences", { defaultValue: "How it differs" }),
+      hoverClassName:
+        "hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-950/60 dark:hover:text-violet-200",
+    },
+    {
+      href: "#trust",
+      label: t("home.nav.trust", { defaultValue: "Trust" }),
+      hoverClassName:
+        "hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200",
+    },
+    {
+      href: "#roadmap",
+      label: t("home.nav.whatsNew", { defaultValue: "What's new" }),
+      hoverClassName:
+        "hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/60 dark:hover:text-rose-200",
+    },
+    {
+      href: "#install",
+      label: t("home.nav.install", { defaultValue: "Install" }),
+      hoverClassName:
+        "hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-amber-950/60 dark:hover:text-amber-200",
+    },
+    {
+      href: DOCS_SITE_URL,
+      label: t("home.nav.docs", { defaultValue: "Docs" }),
+      hoverClassName:
+        "hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-950/60 dark:hover:text-sky-200",
+    },
+  ];
+  const visiblePillCount = usePriorityNav({
+    rowRef: headerRowRef,
+    besideRefs: [brandRef, headerActionsRef],
+    menuButtonRef,
+    measureRef: pillMeasureRef,
+    itemCount: pillItems.length,
+    gap: 4, // gap-1
+    chrome: 10, // p-1 on both sides and a 1px border
+    menuButtonSpace: 44, // h-9 w-9 button and the gap-2 before it
+    remeasureKey: i18n.language,
+  });
+
   return (
     <main className="min-h-screen overflow-x-hidden bg-background pt-16 text-foreground sm:pt-24">
       <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/90 pl-[calc(0.75rem+var(--safe-area-left))] pr-[calc(0.75rem+var(--safe-area-right))] shadow-sm backdrop-blur dark:border-border/80 dark:bg-slate-950/90 sm:pl-[calc(1rem+var(--safe-area-left))] sm:pr-[calc(1rem+var(--safe-area-right))]">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3">
+        <div
+          ref={headerRowRef}
+          className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3"
+        >
           <Link
+            ref={brandRef}
             to="/"
             className="flex shrink-0 items-center"
             aria-label="Vaulted Money home"
@@ -472,55 +540,43 @@ const HomePage = () => {
             <BrandLockup size="header" />
           </Link>
 
-          {/* Longer translations (Spanish, Dutch) need more room than 1280px
-              gives: the pill then scrolls sideways instead of pushing the
-              buttons on the right off the screen. */}
-          <nav className="hidden min-w-0 items-center gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm [scrollbar-width:none] dark:border-border dark:bg-slate-900/70 xl:flex [&::-webkit-scrollbar]:hidden">
-            <a
-              href="#buy"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
-            >
-              {t("home.nav.buy", { defaultValue: "Buy" })}
-            </a>
-            <a
-              href="#search"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
-            >
-              {t("home.nav.search", { defaultValue: "Search" })}
-            </a>
-            <a
-              href="#differences"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-violet-50 hover:text-violet-700 dark:text-slate-300 dark:hover:bg-violet-950/60 dark:hover:text-violet-200"
-            >
-              {t("home.nav.differences", { defaultValue: "How it differs" })}
-            </a>
-            <a
-              href="#trust"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-200"
-            >
-              {t("home.nav.trust", { defaultValue: "Trust" })}
-            </a>
-            <a
-              href="#roadmap"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-200"
-            >
-              {t("home.nav.whatsNew", { defaultValue: "What's new" })}
-            </a>
-            <a
-              href="#install"
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-800 dark:text-slate-300 dark:hover:bg-amber-950/60 dark:hover:text-amber-200"
-            >
-              {t("home.nav.install", { defaultValue: "Install" })}
-            </a>
-            <a
-              href={DOCS_SITE_URL}
-              className="whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors hover:bg-sky-50 hover:text-sky-700 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-200"
-            >
-              {t("home.nav.docs", { defaultValue: "Docs" })}
-            </a>
-          </nav>
+          {/* The menu keeps to one line in every language: items that do
+              not fit move into the menu button (see usePriorityNav). */}
+          <span
+            ref={pillMeasureRef}
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute left-0 top-0 -z-10 flex gap-1 text-sm"
+          >
+            {pillItems.map((item) => (
+              <span
+                key={item.href}
+                className="whitespace-nowrap px-3 py-2 font-medium"
+              >
+                {item.label}
+              </span>
+            ))}
+          </span>
+          {visiblePillCount > 0 && (
+            <nav className="hidden min-w-0 items-center gap-1 overflow-hidden rounded-full border border-slate-200 bg-white/70 p-1 text-sm shadow-sm dark:border-border dark:bg-slate-900/70 xl:flex">
+              {pillItems.slice(0, visiblePillCount).map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "whitespace-nowrap rounded-full px-3 py-2 font-medium text-slate-600 transition-colors dark:text-slate-300",
+                    item.hoverClassName,
+                  )}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          )}
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div
+            ref={headerActionsRef}
+            className="flex shrink-0 items-center gap-2"
+          >
             <LanguageSwitcher />
             <Button
               variant="ghost"
@@ -551,9 +607,15 @@ const HomePage = () => {
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <SheetTrigger asChild>
                 <Button
+                  ref={menuButtonRef}
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 rounded-full border border-slate-500 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-500 dark:bg-slate-900/80 dark:hover:bg-slate-800 xl:hidden"
+                  className={cn(
+                    "h-9 w-9 rounded-full border border-slate-500 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-500 dark:bg-slate-900/80 dark:hover:bg-slate-800",
+                    // From xl the pill shows the menu; the button stays only
+                    // for the items that did not fit beside it.
+                    visiblePillCount === pillItems.length && "xl:hidden",
+                  )}
                   aria-label={t("home.nav.menu", { defaultValue: "Menu" })}
                 >
                   <Menu className="h-5 w-5 text-slate-600 dark:text-slate-300" />
