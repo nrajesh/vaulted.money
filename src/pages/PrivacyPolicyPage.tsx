@@ -32,7 +32,7 @@ import {
   contactSection,
   policySections,
   privacyHero,
-  privacyStatement,
+  privacySummary,
   type ContactLinkKey,
 } from "@/data/privacyPolicyContent";
 
@@ -115,14 +115,9 @@ const PrivacyPolicyPage = () => {
             <h1 className="app-gradient-title max-w-4xl text-4xl font-black leading-[1.02] tracking-normal sm:text-5xl">
               {privacyHero.title}
             </h1>
-            {privacyHero.paragraphs.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300"
-              >
-                {paragraph}
-              </p>
-            ))}
+            <p className="mt-4 text-base text-slate-600 dark:text-slate-300">
+              {privacyHero.updated}
+            </p>
             <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 shadow-sm dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-50">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/80 text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-200">
@@ -130,13 +125,13 @@ const PrivacyPolicyPage = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-semibold">
-                    {privacyStatement.title}
+                    {privacySummary.title}
                   </h2>
-                  {privacyStatement.paragraphs.map((paragraph) => (
-                    <p key={paragraph} className="mt-2 text-sm leading-7">
-                      {paragraph}
-                    </p>
-                  ))}
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-6">
+                    {privacySummary.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
@@ -161,11 +156,11 @@ const PrivacyPolicyPage = () => {
                     {section.title}
                   </h2>
                 </div>
-                <div className="space-y-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                  {section.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
+                <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {section.points.map((point) => (
+                    <li key={point}>{point}</li>
                   ))}
-                </div>
+                </ul>
               </article>
             );
           })}
@@ -189,7 +184,7 @@ const PrivacyPolicyPage = () => {
               {aiSection.title}
             </h2>
           </div>
-          <div className="space-y-4 text-sm leading-7 text-slate-600 dark:text-slate-300">
+          <div className="space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
             <p>{aiSection.intro}</p>
 
             <h3 className={subheading}>{aiSection.flowsHeading}</h3>
@@ -267,12 +262,18 @@ const PrivacyPolicyPage = () => {
             </ul>
 
             <h3 className={subheading}>{aiSection.afterHeading}</h3>
-            {aiSection.afterParagraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+            <ul className="list-disc space-y-1 pl-5">
+              {aiSection.afterPoints.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
 
             <h3 className={subheading}>{aiSection.agentHeading}</h3>
-            <p>{aiSection.agentParagraph}</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {aiSection.agentPoints.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

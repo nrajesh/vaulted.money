@@ -3,7 +3,7 @@
  *
  * Two things read this file:
  * - `src/pages/PrivacyPolicyPage.tsx` draws the page people see.
- * - `scripts/staticPrivacyPolicy.ts` writes the same words as plain HTML into
+ * - `src/data/staticPrivacyPolicyHtml.ts` writes the same words as plain HTML into
  *   the website build (`dist/privacy.html`), so a checker that does not run
  *   scripts (a store reviewer's crawler, a search engine, a link preview) still
  *   reads the policy. The app is a script-rendered page, so without that copy
@@ -17,79 +17,93 @@ export const PRIVACY_LAST_UPDATED = "December 7, 2026";
 export const privacyHero = {
   eyebrow: "Privacy Policy",
   title: "How Vaulted Money handles your data",
-  paragraphs: [
-    `Last updated on ${PRIVACY_LAST_UPDATED}. This policy is based on the current behavior of Vaulted Money as a local-first budgeting and finance app.`,
-    "The short version: your financial records stay local by default. If you optionally enable a third-party AI provider to suggest categories, the payee, category and sub-category names involved can be sent directly from your device to that provider, but only after you allow it on a screen that names the provider and says what would be sent.",
+  updated: `Last updated on ${PRIVACY_LAST_UPDATED}.`,
+};
+
+export const privacySummary = {
+  title: "In short",
+  points: [
+    "Your money records stay on your device.",
+    "There is no Vaulted Money account and nothing to sign in to.",
+    "No tracking, no analytics and no ads.",
+    "Nobody at Vaulted Money can see your records.",
+    "AI help is optional and off until you turn it on.",
+    "If you use it, payee, category and sub-category names go straight from your device to the AI company you pick, and only after you say yes.",
+    "You can say no, or take your permission back, at any time.",
   ],
 };
 
-export const privacyStatement = {
-  title: "Local-first privacy statement",
-  paragraphs: [
-    "Vaulted Money is designed without centralized financial-data collection, without a required Vaulted Money sign-in, and without transfer of personally identifiable information to a Vaulted Money server. You keep ownership and control of the information you enter.",
-    "Vaulted Money does not claim ownership of, control, or accept responsibility for information you choose to share with any third-party app, browser extension, plugin, AI provider, storage service, or other external tool.",
-  ],
-};
-
-export type PrivacySection = { title: string; body: string[] };
+export type PrivacySection = { title: string; points: string[] };
 
 export const policySections: PrivacySection[] = [
   {
     title: "Overview",
-    body: [
-      "Vaulted Money is a privacy-first, local-first finance tracker. It is designed so that your ledgers, transactions, budgets, categories, and most preferences stay on your device rather than on our servers.",
-      "We do not require you to create a Vaulted Money account to use the app. We also do not run a hosted cloud ledger service for your financial records.",
+    points: [
+      "Vaulted Money is a finance tracker that keeps your data on your device.",
+      "Your ledgers, transactions, budgets, categories and settings are not kept on our servers.",
+      "You do not need an account to use it.",
+      "We do not run a cloud service that holds your records.",
     ],
   },
   {
     title: "What the app stores locally",
-    body: [
-      "Depending on which features you use, Vaulted Money can store ledger names, accounts, transactions, budgets, scheduled transactions, categories, sub-categories, app preferences, exchange-rate caches, AI provider settings, and backup configuration on your device.",
-      "In the web app, this data is primarily stored in your browser storage, including IndexedDB and local storage. In desktop and mobile app shells, local data may also be stored through the app container and local filesystem features you choose to enable.",
+    points: [
+      "Ledgers, accounts, transactions, budgets, scheduled transactions, categories and sub-categories.",
+      "Your settings, saved exchange rates, AI provider settings and backup settings.",
+      "On the web this lives in your browser’s storage. In the desktop and phone apps it may also live in the app’s own storage and in folders you choose to use.",
     ],
   },
   {
     title: "What Vaulted Money collects, and how",
-    body: [
-      "The developer of Vaulted Money collects nothing. The app has no analytics, advertising or tracking code, no Vaulted Money account and no server of ours that receives your data.",
-      "The information the app works with is what you type or import: ledgers, accounts, transactions, payees, categories, budgets, scheduled transactions and your settings. It is stored only on your device and is used only to show you your books, reports and budgets.",
-      'Data leaves your device only through the features listed under "When data may leave your device", each of which you start yourself. The only exchange with a third party that involves your records is the optional AI feature, which needs your permission first.',
+    points: [
+      "We collect nothing. The app has no analytics, ads or tracking.",
+      "The only information the app works with is what you type or import yourself.",
+      "It stays on your device and is used only to show you your books, reports and budgets.",
+      "Data leaves your device only through the features listed under “When data may leave your device”. You start each one yourself.",
+      "The only one that involves your records and a third party is the optional AI feature, which asks your permission first.",
     ],
   },
   {
     title: "Optional AI categorization",
-    body: [
-      "AI features are off until you turn them on, and nothing is sent to any AI service until you have added a provider and allowed it on a screen that names the provider and lists exactly what would be sent.",
-      'Vaulted Money has no AI service of its own and no server that receives your data. Requests go straight from your device to the provider you chose. The full details are in "Third-party AI services" below.',
+    points: [
+      "AI is off until you turn it on.",
+      "Nothing is sent until you add a provider and allow it on a screen that names the provider and lists what would be sent.",
+      "Vaulted Money has no AI of its own. Requests go straight from your device to the provider you chose.",
+      "The details are under “Third-party AI services” below.",
     ],
   },
   {
     title: "When data may leave your device",
-    body: [
-      "Your data can leave your device when you choose features that require external communication: AI category suggestions (only after you allow them, see below), refreshing exchange rates from Frankfurter (this sends no ledger data, only the base currency code), exporting backups, or using a cloud-synced folder that you control for continuity.",
-      "If you open GitHub links for support, bug reports, or security disclosures, any information you submit there is governed by GitHub and whatever details you choose to share.",
+    points: [
+      "AI category suggestions, only after you allow them (see below).",
+      "Refreshing exchange rates from Frankfurter. This sends only a currency code, never your records.",
+      "Exporting a backup, or saving one in a cloud-synced folder that you control.",
+      "Opening GitHub links for support, bug reports or security reports. What you post there is governed by GitHub and by what you choose to share.",
     ],
   },
   {
     title: "Backups, exports, and sync",
-    body: [
-      "Vaulted Money lets you create plain or encrypted backups and import them later. If you export a backup, save a file to a shared folder, or use a cloud-synced directory, that copy is stored wherever you place it and is governed by that storage provider or device setup.",
-      "You are responsible for protecting exported files, backup passwords, and access to any folders you connect to the app.",
+    points: [
+      "You can make plain or password-protected backups and restore them later.",
+      "A backup or export is stored wherever you put it. That place’s own rules apply, not ours.",
+      "Keeping exported files, backup passwords and connected folders safe is up to you.",
     ],
   },
   {
     title: "Retention, deletion and withdrawing consent",
-    body: [
-      "The developer holds none of your data, so there is nothing on our side to keep or delete. Your records stay on your device until you remove them: delete a ledger, clear the app’s data, or uninstall the app.",
-      "You can withdraw your permission for an AI provider at any time under AI & agents (Withdraw permission on the provider). Removing the provider or turning AI off withdraws it too.",
-      "Data a provider has already received is held under that provider’s own terms. To ask for it to be deleted, contact that provider; its privacy policy is linked in “Third-party AI services” below. We cannot delete it for you because we never receive it.",
+    points: [
+      "We hold none of your data, so there is nothing on our side to keep or delete.",
+      "Your records stay on your device until you remove them: delete a ledger, clear the app’s data, or uninstall the app.",
+      "You can take back your permission for an AI provider at any time under AI & agents (Withdraw permission on the provider). Removing the provider or turning AI off does the same.",
+      "Data a provider has already received is kept under that provider’s own terms. To ask for it to be deleted, contact that provider; its privacy policy is linked in “Third-party AI services” below.",
+      "We cannot delete it for you, because we never receive it.",
     ],
   },
   {
     title: "Security and your choices",
-    body: [
-      "No software can promise perfect security. Local-first storage reduces server exposure, but your data can still be affected by device compromise, shared-device access, browser resets, or deletion of local storage.",
-      "You can limit data sharing by keeping AI features disabled, withdrawing your permission for any AI provider, removing stored API keys, deleting ledgers you no longer need, clearing local app data, and removing exported backup files under your control.",
+    points: [
+      "No software is perfectly secure. Keeping data on your device means no server of ours can be breached, but a lost, shared or compromised device, or cleared browser storage, can still affect your data.",
+      "To share less: keep AI off, withdraw permission for any provider, remove stored API keys, delete ledgers you no longer need, clear local app data, and delete exported backups you no longer want.",
     ],
   },
 ];
@@ -144,7 +158,7 @@ export const aiSection = {
   id: "third-party-ai",
   title: "Third-party AI services",
   intro:
-    "This section is about the one place where Vaulted Money can send part of your records to a company other than you. It is optional, off by default, and never starts on its own.",
+    "This is the one place your records can go to another company. It is optional, off by default, and never starts on its own.",
   flowsHeading: "What is sent, and to whom",
   flowColumns: ["When", "What is sent", "Who receives it"],
   neverSent: {
@@ -174,13 +188,18 @@ export const aiSection = {
     "We expect each provider to give this data the same or equal protection as this policy: keep it confidential, use it only to answer your request, and not sell it. We cannot verify or control this.",
   ],
   afterHeading: "After it is sent",
-  afterParagraphs: [
-    "Once data reaches a provider, that provider’s own terms apply (linked above for the listed providers; for a custom address, ask whoever runs it). Vaulted Money does not run these services and does not control, and is not responsible for, how a provider stores, uses (including to improve its products) or shares the data. Terms can differ by plan, so check yours before you allow sending.",
+  afterPoints: [
+    "Once data reaches a provider, that provider’s own terms apply. They are linked above for the listed providers; for a custom address, ask whoever runs it.",
+    "Vaulted Money does not run these services. It does not control, and is not responsible for, how a provider stores, uses (including to improve its products) or shares the data.",
+    "Terms can differ by plan, so check yours before you allow sending.",
     "For full control, use a model on your own computer (desktop app). It sends nothing to a third party.",
   ],
   agentHeading: "Connecting an AI agent (desktop app only)",
-  agentParagraph:
-    "The desktop app can run a local interface that an AI agent on the same computer, such as Claude or Codex, can use if you turn it on. Vaulted Money does not send anything to that agent. The agent app reads what you ask it to read, and then sends it to its own AI provider under that provider’s terms. This is not available in the iPhone, iPad or Android apps.",
+  agentPoints: [
+    "The desktop app can run a local interface that an AI agent on the same computer, such as Claude or Codex, can use if you turn it on.",
+    "Vaulted Money sends nothing to that agent. The agent reads what you ask it to read, then sends it to its own AI provider under that provider’s terms.",
+    "This is not available in the iPhone, iPad or Android apps.",
+  ],
 };
 
 export type ContactLinkKey = "repo" | "issues" | "security";

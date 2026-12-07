@@ -6,7 +6,7 @@ import {
   contactSection,
   policySections,
   privacyHero,
-  privacyStatement,
+  privacySummary,
 } from "./privacyPolicyContent";
 import {
   buildStaticPrivacyPage,
@@ -30,17 +30,20 @@ describe("static privacy policy (for readers that run no scripts)", () => {
 
   it("contains every sentence of the policy the page shows", () => {
     const sentences = [
-      ...privacyHero.paragraphs,
-      ...privacyStatement.paragraphs,
-      ...policySections.flatMap((section) => [section.title, ...section.body]),
+      privacyHero.updated,
+      ...privacySummary.points,
+      ...policySections.flatMap((section) => [
+        section.title,
+        ...section.points,
+      ]),
       aiSection.intro,
       aiSection.neverSent.text,
       aiSection.providersIntro,
       aiSection.customProvider.text,
       ...aiSection.permissionPoints,
       ...aiSection.protectionPoints,
-      ...aiSection.afterParagraphs,
-      aiSection.agentParagraph,
+      ...aiSection.afterPoints,
+      ...aiSection.agentPoints,
       ...aiDataFlows.flatMap((flow) => [flow.when, flow.what, flow.who]),
       ...contactSection.cards.map((card) => card.text),
     ];
@@ -59,7 +62,7 @@ describe("static privacy policy (for readers that run no scripts)", () => {
   });
 
   it("says what is collected, how long it is kept, and how to withdraw or delete", () => {
-    expect(html).toContain("The developer of Vaulted Money collects nothing");
+    expect(html).toContain("We collect nothing.");
     expect(html).toContain("Retention, deletion and withdrawing consent");
     expect(html).toContain("Withdraw permission");
     expect(html).toContain(
@@ -85,7 +88,7 @@ describe("buildStaticPrivacyPage", () => {
     const page = buildStaticPrivacyPage(index);
     expect(page).toContain('<div id="root">\n<main>');
     expect(page).toContain("./assets/index-abc.js");
-    expect(page).toContain("collects nothing");
+    expect(page).toContain("We collect nothing.");
   });
 
   it("gives the page its own title, description and address", () => {

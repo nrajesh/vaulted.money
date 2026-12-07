@@ -7,6 +7,7 @@ import {
   aiSection,
   policySections,
   privacyHero,
+  privacySummary,
 } from "@/data/privacyPolicyContent";
 
 const renderPage = () =>
@@ -123,9 +124,7 @@ describe("Privacy policy: third-party AI services", () => {
         name: "What Vaulted Money collects, and how",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/The developer of Vaulted Money collects nothing/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/We collect nothing\./)).toBeInTheDocument();
   });
 
   it("says how long data is kept and how to withdraw consent or delete it", () => {
@@ -136,7 +135,7 @@ describe("Privacy policy: third-party AI services", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/so there is nothing on our side to keep or delete/),
+      screen.getByText(/there is nothing on our side to keep or delete/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/To ask for it to be deleted, contact that provider/),
@@ -149,12 +148,13 @@ describe("Privacy policy: third-party AI services", () => {
     const { container } = renderPage();
     const text = container.textContent?.replace(/\s+/g, " ") ?? "";
     for (const sentence of [
-      ...privacyHero.paragraphs,
-      ...policySections.flatMap((section) => section.body),
+      privacyHero.updated,
+      ...privacySummary.points,
+      ...policySections.flatMap((section) => section.points),
       ...aiSection.permissionPoints,
       ...aiSection.protectionPoints,
-      ...aiSection.afterParagraphs,
-      aiSection.agentParagraph,
+      ...aiSection.afterPoints,
+      ...aiSection.agentPoints,
     ]) {
       expect(text).toContain(sentence);
     }

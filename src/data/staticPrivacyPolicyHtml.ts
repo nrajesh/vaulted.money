@@ -5,7 +5,7 @@ import {
   contactSection,
   policySections,
   privacyHero,
-  privacyStatement,
+  privacySummary,
   type ContactLinkKey,
 } from "./privacyPolicyContent";
 
@@ -40,9 +40,6 @@ const escapeHtml = (text: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const paragraphs = (items: string[]): string =>
-  items.map((item) => `<p>${escapeHtml(item)}</p>`).join("\n");
-
 const bullets = (items: string[]): string =>
   `<ul>\n${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n")}\n</ul>`;
 
@@ -51,7 +48,7 @@ export const renderStaticPrivacyPolicy = (): string => {
   const sections = policySections
     .map(
       (section) =>
-        `<section>\n<h2>${escapeHtml(section.title)}</h2>\n${paragraphs(section.body)}\n</section>`,
+        `<section>\n<h2>${escapeHtml(section.title)}</h2>\n${bullets(section.points)}\n</section>`,
     )
     .join("\n");
 
@@ -81,9 +78,9 @@ export const renderStaticPrivacyPolicy = (): string => {
 
   return `<main>
 <h1>${escapeHtml(privacyHero.title)}</h1>
-${paragraphs(privacyHero.paragraphs)}
-<h2>${escapeHtml(privacyStatement.title)}</h2>
-${paragraphs(privacyStatement.paragraphs)}
+<p>${escapeHtml(privacyHero.updated)}</p>
+<h2>${escapeHtml(privacySummary.title)}</h2>
+${bullets(privacySummary.points)}
 ${sections}
 <section id="${aiSection.id}">
 <h2>${escapeHtml(aiSection.title)}</h2>
@@ -106,9 +103,9 @@ ${bullets(aiSection.permissionPoints)}
 <h3>${escapeHtml(aiSection.protectionHeading)}</h3>
 ${bullets(aiSection.protectionPoints)}
 <h3>${escapeHtml(aiSection.afterHeading)}</h3>
-${paragraphs(aiSection.afterParagraphs)}
+${bullets(aiSection.afterPoints)}
 <h3>${escapeHtml(aiSection.agentHeading)}</h3>
-<p>${escapeHtml(aiSection.agentParagraph)}</p>
+${bullets(aiSection.agentPoints)}
 </section>
 <section>
 <h2>${escapeHtml(contactSection.title)}</h2>
