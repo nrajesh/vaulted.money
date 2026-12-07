@@ -87,13 +87,18 @@ const SEED_SCRIPT = `(() => {
 const HIDE_TOASTS_CSS = `
 html[data-hide-toasts] [role="region"][aria-label^="Notifications"],
 html[data-hide-toasts] [data-sonner-toaster] { display: none !important; }
+/* The seeded ids repeat after each page load, so the app's safety copy can
+   clash with an earlier one and warn; that is the capture, not the app. */
+[data-sonner-toast][data-type="warning"] { display: none !important; }
 * { caret-color: transparent !important; }`;
 
 async function startVite() {
   const port = await freePort();
   const vite = spawn(
     join(REPO, "node_modules", ".bin", "vite"),
-    ["--port", String(port), "--strictPort", "--host", "127.0.0.1"],
+    // --bypass-lock: Vite 8 refuses a second dev server for the same project,
+    // and this one runs on its own port beside any server already open.
+    ["--port", String(port), "--strictPort", "--host", "127.0.0.1", "--bypass-lock"],
     { cwd: REPO, stdio: ["ignore", "pipe", "pipe"] },
   );
   vite.stdout.resume();
@@ -382,7 +387,9 @@ async function main() {
     // The app reloads the page once generation has finished; a marker on
     // window tells us when that reload has happened.
     await evaluate(`window.__beforeDemoReload = true`);
-    await click("Generate data", "[role=alertdialog] button");
+    // The confirmation only appears when ledgers already exist; a fresh
+    // profile has none, so the data is made straight away.
+    await click("Generate data", "[role=alertdialog] button").catch(() => {});
     await waitFor(
       `window.__beforeDemoReload === undefined && document.readyState === "complete" &&
         document.body.innerText.includes("Home Budget")`,
@@ -415,14 +422,14 @@ async function main() {
       })()`);
       throw new Error(`Demo ledger has too little history: ${sample}`);
     }
-    // Dated the last day of this month so the new rows sort to the top.
-    const monthEnd = await evaluate(`(() => {
+    // Dated today so the new rows sit at the top of the page the list opens
+    // on (it opens on today's page, so rows dated later land a page before).
+    const today = await evaluate(`(() => {
       const now = new Date();
-      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       const pad = (value) => String(value).padStart(2, "0");
-      return last.getFullYear() + "-" + pad(last.getMonth() + 1) + "-" + pad(last.getDate());
+      return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
     })()`);
-    writeFileSync(csvPath, bankExport(payees, monthEnd));
+    writeFileSync(csvPath, bankExport(payees, today));
 
     // ── Desktop, dark ──────────────────────────────────────────────────────
     console.log("• Desktop screens (dark)");
@@ -464,6 +471,10 @@ async function main() {
       queries: { dialog: ["[role=dialog]"] },
     });
     await click("Import transactions", "[role=dialog] button");
+    await wait(1200);
+    // The importer asks first when rows look like ones already in the
+    // ledger; import them all, as the film's story expects.
+    await click("Import all", "[role=alertdialog] button").catch(() => {});
     await wait(2000);
     // The importer narrows the list to the imported accounts; put the
     // account filter back so later screens show the whole ledger.
@@ -556,7 +567,7 @@ async function main() {
     await click("Categorize missing", "[role=menuitem]");
     // With a working provider the app asks before sending payee names; the
     // question can take a moment to appear.
-    const consentButton = `[...document.querySelectorAll("[role=alertdialog] button")].some((b) => b.textContent.trim() === "Send payee names")`;
+    const consentButton = `[...document.querySelectorAll("[role=alertdialog] button")].some((b) => b.textContent.trim() === "Allow")`;
     await waitFor(
       `${consentButton} || !document.querySelector("table")?.innerText.includes("Uncategorized")`,
       15000,
@@ -570,7 +581,7 @@ async function main() {
       throw new Error("Categorize missing did nothing");
     });
     if (await evaluate(consentButton))
-      await click("Send payee names", "[role=alertdialog] button");
+      await click("Allow", "[role=alertdialog] button");
     await waitFor(
       `!document.querySelector("table")?.innerText.includes("Uncategorized")`,
     );
@@ -629,8 +640,10 @@ async function main() {
     await goto("/insights", 2400);
     await shot("desktop-insights-dark", {
       queries: {
-        alertA: ["div", "You have exceeded", 190, null, 0],
-        alertB: ["div", "You have exceeded", 190, null, 1],
+        // The second and third over-budget cards; the page has no separate
+        // alert list any more.
+        alertA: ["div", "over budget", 140, null, 1],
+        alertB: ["div", "over budget", 140, null, 2],
       },
     });
     await goto("/analytics", 2800);
@@ -735,7 +748,7 @@ async function main() {
     });
     await goto("/reports/advanced", 3200);
     const sankey = await evaluate(`(() => {
-      const heading = [...document.querySelectorAll("h1,h2,h3,div")].find((e) => e.textContent.trim().startsWith("Financial Flow"));
+      const heading = [...document.querySelectorAll("h1,h2,h3,div")].find((e) => e.textContent.trim().startsWith("Money flow"));
       let card = heading;
       while (card && card.getBoundingClientRect().height < 500) card = card.parentElement;
       card.scrollIntoView({ block: "center" });

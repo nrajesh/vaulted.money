@@ -35,9 +35,14 @@ describe("the name the desktop app shows", () => {
     const main = fs.readFileSync(path.join(__dirname, "main.ts"), "utf-8");
     expect(main).toMatch(/app\.setName\(APP_DISPLAY_NAME\)/);
     // Named before the single-instance lock, which already reads userData.
-    expect(main.indexOf('app.setPath(\n  "userData"')).toBeGreaterThan(-1);
-    expect(main.indexOf('app.setPath(\n  "userData"')).toBeLessThan(
-      main.indexOf("requestSingleInstanceLock"),
+    const setUserData = main.search(/app\.setPath\(\s*"userData"/);
+    expect(setUserData).toBeGreaterThan(-1);
+    expect(setUserData).toBeLessThan(main.indexOf("requestSingleInstanceLock"));
+    // A data folder given with --user-data-dir (the marketing takes use a
+    // throwaway one) must win over the default, or a take writes into the
+    // real data folder.
+    expect(main).toMatch(
+      /if \(!app\.commandLine\.hasSwitch\("user-data-dir"\)\) \{\s*app\.setPath\(\s*"userData"/,
     );
     expect(main).toMatch(/title: APP_DISPLAY_NAME/);
     expect(main).toMatch(

@@ -2,11 +2,12 @@
 /**
  * Makes every store image from the real app in one command.
  *
- *   pnpm marketing:screenshots [--set <id>|all] [--lang en] [--no-build]
+ *   pnpm marketing:screenshots [--set <id>|all] [--lang en] [--no-build] [--no-capture]
  *
  * Builds the web app, serves it, captures the screens each set needs (both
  * themes, fixed clock and seed), renders the slides and writes
- * out/<set>/<lang>/NN.png. See README.md.
+ * out/<set>/<lang>/NN.png. `--no-capture` re-renders the slides from the
+ * last run's captures (for changing the design or the words). See README.md.
  */
 import { spawn, execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -85,22 +86,23 @@ for (const id of setIds) {
   if (set.store === "apple") needs[set.device].store = "apple";
 }
 
-const app = await startApp();
-try {
-  for (const [device, { shots, store }] of Object.entries(needs)) {
-    console.log(`Capturing ${device} (${[...shots].join(", ")})…`);
-    await captureShots({
-      baseUrl: app.url,
-      device,
-      themes: ["dark", "light"],
-      shotIds: [...shots].sort(),
-      outDir: CAPTURES,
-      store,
-    });
+const app = process.argv.includes("--no-capture") ? null : await startApp();
+if (app)
+  try {
+    for (const [device, { shots, store }] of Object.entries(needs)) {
+      console.log(`Capturing ${device} (${[...shots].join(", ")})…`);
+      await captureShots({
+        baseUrl: app.url,
+        device,
+        themes: ["dark", "light"],
+        shotIds: [...shots].sort(),
+        outDir: CAPTURES,
+        store,
+      });
+    }
+  } finally {
+    app.stop();
   }
-} finally {
-  app.stop();
-}
 copyFileSync(
   path.join(REPO, "assets/brand/mac-icon.png"),
   path.join(CAPTURES, "icon.png"),
@@ -147,15 +149,16 @@ try {
     for (const [i, shot] of set.shots.entries()) {
       // Crops measured during capture (see capture.mjs `cropBelow`).
       const crops = {};
+      const highlights = {};
       for (const theme of ["dark", "light"]) {
         const name = `${set.device}-${theme}-${shot}`;
         const sidecar = path.join(CAPTURES, `${name}.json`);
-        if (existsSync(sidecar))
-          crops[`${name}.png`] = JSON.parse(
-            readFileSync(sidecar, "utf8"),
-          ).visibleFraction;
+        if (!existsSync(sidecar)) continue;
+        const measured = JSON.parse(readFileSync(sidecar, "utf8"));
+        crops[`${name}.png`] = measured.visibleFraction;
+        if (measured.highlight) highlights[`${name}.png`] = measured.highlight;
       }
-      const slide = buildSlide(id, shot, strings, crops);
+      const slide = buildSlide(id, shot, strings, crops, highlights);
       slide.devices = slide.devices.map((d) => ({
         ...d,
         image: `/captures/${d.image}`,

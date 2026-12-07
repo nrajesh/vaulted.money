@@ -334,7 +334,7 @@
    "do": "click",
    "target": {
     "role": "button",
-    "name": "^Send payee names$"
+    "name": "^Allow$"
    }
   },
   {

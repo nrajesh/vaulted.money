@@ -301,7 +301,7 @@ it("records the explainer-video API run", async () => {
     });
     const statement = [
       "Booking Date,Description,Amount,Currency",
-      "2026-09-28,Spotify,\"-9,99\",EUR",
+      "2026-09-28,TuneCloud,\"-9,99\",EUR",
       "2026-09-28,Corner Market,\"-23,40\",EUR",
       "2026-09-29,Cafe Central,\"-4,80\",EUR",
       "2026-09-29,City Transit,\"-62,00\",EUR",

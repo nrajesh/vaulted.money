@@ -9,6 +9,7 @@ npx --prefix marketing playwright install chromium
 pnpm marketing:screenshots                      # every set, English
 pnpm marketing:screenshots --set iphone69       # one set (comma-separate several)
 pnpm marketing:screenshots --no-build           # reuse the last `pnpm build`
+pnpm marketing:screenshots --no-capture         # re-render from the last captures (design or words only)
 CHROME="/path/to/Chrome" pnpm marketing:screenshots   # use an installed Chromium
 ```
 
@@ -24,15 +25,15 @@ different one.
 
 ## Sets
 
-| Set                            | Size                  | Shots     |
-| ------------------------------ | --------------------- | --------- |
-| `iphone69`                     | 1320×2868             | 1–5       |
-| `ipad13`                       | 2064×2752             | 1–6       |
-| `duoInner` / `duoOuter`        | 2007×2853 / 1398×2034 | 1–6 / 1–5 |
-| `playPhone`                    | 1080×1920             | 1–5       |
-| `playTablet7` / `playTablet10` | 1200×1920 / 1600×2560 | 1–6       |
-| `playFeature`                  | 1024×500              | banner    |
-| `mac`                          | 2880×1800             | 1, 2, 6   |
+| Set                            | Size                  | Shots        |
+| ------------------------------ | --------------------- | ------------ |
+| `iphone69`                     | 1320×2868             | 1–5, 7       |
+| `ipad13`                       | 2064×2752             | 1–7          |
+| `duoInner` / `duoOuter`        | 2007×2853 / 1398×2034 | 1–7 / 1–5, 7 |
+| `playPhone`                    | 1080×1920             | 1–5, 7       |
+| `playTablet7` / `playTablet10` | 1200×1920 / 1600×2560 | 1–7          |
+| `playFeature`                  | 1024×500              | banner       |
+| `mac`                          | 2880×1800             | 1, 2, 6      |
 
 ## How it works
 
@@ -47,7 +48,11 @@ different one.
    Google Play images and Android names in Apple images all stop the run
    with the shot and the problem.
 3. **Render** (`slide.mjs`, `templates/slide.html`): each slide is drawn at
-   the exact store size and saved as an opaque PNG.
+   the exact store size and saved as an opaque PNG. Where a shot names a
+   `highlight` in `story.json` and shows one upright device, that part of
+   the capture is shown again, enlarged (up to 1.25× on phones, 1.6× on
+   tablets), in a lens over its own place on the screen, so the feature reads
+   at thumbnail size. It is a crop of the same capture, not a redrawing.
 
 ## Changing the words
 

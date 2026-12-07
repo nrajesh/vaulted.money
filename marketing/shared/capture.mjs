@@ -29,7 +29,7 @@ export const DEVICES = {
   mac: { width: 1440, height: 900, scale: 2, mobile: false },
 };
 
-const loadChromium = async () => {
+export const loadChromium = async () => {
   const { chromium } = await import(
     path.join(import.meta.dirname, "../node_modules/playwright/index.mjs")
   );
@@ -45,7 +45,7 @@ const loadChromium = async () => {
 // Runs in the page before the app: seeded Math.random (mulberry32), and
 // crypto.randomUUID drawn from it, because records get random ids and lists
 // break ties by id.
-const seedRandom = (seed) => {
+export const seedRandom = (seed) => {
   let a = seed >>> 0;
   Math.random = () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -124,11 +124,14 @@ async function runAction(page, action) {
   throw new Error(`Unknown story action: ${JSON.stringify(action)}`);
 }
 
-async function openDemoLedger(page, baseUrl) {
+export async function openDemoLedger(page, baseUrl) {
   await page.goto(`${baseUrl}/ledgers?demo=1`);
+  // With no ledgers yet the demo link makes the data straight away; the
+  // "Generate data" confirmation only appears when ledgers already exist.
   await page
     .getByRole("button", { name: "Generate data" })
-    .click({ timeout: 30_000 });
+    .click({ timeout: 5_000 })
+    .catch(() => {});
   try {
     await page.getByText("Home Budget").first().waitFor({ timeout: 60_000 });
   } catch {

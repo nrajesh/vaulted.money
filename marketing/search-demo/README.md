@@ -40,12 +40,12 @@ settings, imports nine made-up rows without a category
 (`videos/data/ai-uncategorised.csv`) through the real Import CSV dialog,
 filters the list to the last two days and turns AI off again.
 
-The app asks once before anything is sent ("Send payee names to Demo provider (stand-in)?"), and the video shows that prompt being allowed. The captions say payee names go to the provider, which is what the app sent
+The app asks once before anything is sent ("Send data to Demo provider (stand-in) (127.0.0.1:5198)?", with Allow and Don't allow), and the video shows that prompt being allowed. The captions say payee names go to the provider, which is what the app sent
 (`out/standin-requests.json` holds the request: vendor names and the category
 list, no amounts, dates or accounts). They do not say data stays on the device,
 because with a real provider it does not. Vendors the ledger has seen before
-are matched from history without the provider (three older Lidl rows here,
-which is why the app reports 12 categorised for nine new rows). The glow on the
+are matched from history without the provider, which is why the app reports
+more rows categorised than the nine new ones it sent. The glow on the
 rows that were filled in is a video highlight (`glowRows`), not app UI.
 
 This video is filmed in the desktop app (`"app": "desktop"`), because the

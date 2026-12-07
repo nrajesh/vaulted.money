@@ -41,17 +41,21 @@ let tray: Tray | null = null;
 let isQuitting = false;
 
 // Name the app and its data folder before anything reads them (the
-// single-instance lock below already does). See appName.ts.
+// single-instance lock below already does). See appName.ts. A data folder
+// given with --user-data-dir wins: the marketing videos start the app with a
+// throwaway one, so a take never touches the real data folder.
 app.setName(APP_DISPLAY_NAME);
-app.setPath(
-  "userData",
-  chooseDataFolder({
-    appData: app.getPath("appData"),
-    windowsStore: process.windowsStore === true,
-    exists: (folder) => fs.existsSync(folder),
-    rename: (from, to) => fs.renameSync(from, to),
-  }),
-);
+if (!app.commandLine.hasSwitch("user-data-dir")) {
+  app.setPath(
+    "userData",
+    chooseDataFolder({
+      appData: app.getPath("appData"),
+      windowsStore: process.windowsStore === true,
+      exists: (folder) => fs.existsSync(folder),
+      rename: (from, to) => fs.renameSync(from, to),
+    }),
+  );
+}
 
 // One copy of the app at a time: two windows writing the same IndexedDB
 // would trip over each other. Opening the app again (from the Start menu,
