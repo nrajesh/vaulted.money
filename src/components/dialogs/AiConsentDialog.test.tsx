@@ -79,7 +79,7 @@ describe("AI permission prompt", () => {
     expect(
       screen.getByText("Never sent: amounts, dates, accounts, notes."),
     ).toBeVisible();
-    expect(screen.getByText(/We don't control that/)).toBeVisible();
+    expect(screen.getByText(/We don’t control that/)).toBeVisible();
     expect(screen.getByText(/Withdraw any time/)).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Allow" }));
     await expect(answer).resolves.toBe(true);
@@ -104,10 +104,10 @@ describe("AI permission prompt", () => {
         /My server \(llm\.example\.org\) is an address you entered\. Whoever runs it gets this data/,
       ),
     ).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Don't allow" }));
+    await userEvent.click(screen.getByRole("button", { name: "Don’t allow" }));
   });
 
-  it("sends nothing on Don't allow and asks again next time", async () => {
+  it("sends nothing on Don’t allow and asks again next time", async () => {
     render(<AiConsentDialog />);
     let outcome: Promise<unknown> = Promise.resolve();
     act(() => {
@@ -118,7 +118,7 @@ describe("AI permission prompt", () => {
       );
     });
     await userEvent.click(
-      await screen.findByRole("button", { name: "Don't allow" }),
+      await screen.findByRole("button", { name: "Don’t allow" }),
     );
     expect(await outcome).toBeInstanceOf(AiConsentDeclinedError);
     expect(hasAiConsent(gemini)).toBe(false);

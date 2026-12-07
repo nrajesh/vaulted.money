@@ -67,7 +67,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Pair money moved between your own accounts",
         cleanupDuplicates: "Find and remove entries entered twice",
         categorizeMissing:
-          "Let AI suggest categories (only payee and category names are sent)",
+          "Let AI suggest categories (only payee, category and sub-category names are sent)",
         importBankCsv: "Add a file exported from your bank",
         exportView: "Save what you see as a CSV file",
         reconcile: "Match the app's balance to your bank's",
@@ -198,7 +198,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Empareja dinero movido entre tus cuentas",
         cleanupDuplicates: "Busca y quita entradas repetidas",
         categorizeMissing:
-          "La IA sugiere categorías (solo se envían nombres de beneficiarios y de categorías)",
+          "La IA sugiere categorías (solo se envían nombres de beneficiarios, categorías y subcategorías)",
         importBankCsv: "Añade un archivo exportado de tu banco",
         exportView: "Guarda lo que ves como archivo CSV",
         reconcile: "Iguala el saldo de la app al de tu banco",
@@ -327,7 +327,7 @@ export const plainLanguage: AreaTranslations = {
       descriptions: {
         detectTransfers: "配对你自己账户之间的转账",
         cleanupDuplicates: "查找并删除重复录入的条目",
-        categorizeMissing: "让 AI 建议类别（只发送收款方和类别名称）",
+        categorizeMissing: "让 AI 建议类别（只发送收款方、类别和子类别名称）",
         importBankCsv: "添加从银行导出的文件",
         exportView: "将当前视图保存为 CSV 文件",
         reconcile: "让应用余额与银行余额一致",
@@ -457,7 +457,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "Koppel geld tussen je eigen rekeningen",
         cleanupDuplicates: "Vind en verwijder dubbel ingevoerde regels",
         categorizeMissing:
-          "Laat AI categorieën voorstellen (alleen namen van begunstigden en categorieën)",
+          "Laat AI categorieën voorstellen (alleen namen van begunstigden, categorieën en subcategorieën)",
         importBankCsv: "Voeg een bestand van je bank toe",
         exportView: "Bewaar wat je ziet als CSV-bestand",
         reconcile: "Laat het saldo gelijk zijn aan dat van je bank",
@@ -587,7 +587,7 @@ export const plainLanguage: AreaTranslations = {
         detectTransfers: "உங்கள் கணக்குகளுக்கு இடையிலான பணத்தை இணைக்கவும்",
         cleanupDuplicates: "இருமுறை பதிந்தவற்றைக் கண்டு நீக்கவும்",
         categorizeMissing:
-          "AI வகைகளைப் பரிந்துரைக்கும் (பெறுநர் மற்றும் வகை பெயர்கள் மட்டும்)",
+          "AI வகைகளைப் பரிந்துரைக்கும் (பெறுநர், வகை, துணை வகை பெயர்கள் மட்டும்)",
         importBankCsv: "உங்கள் வங்கியிலிருந்து எடுத்த கோப்பைச் சேர்க்கவும்",
         exportView: "காண்பதை CSV கோப்பாகச் சேமிக்கவும்",
         reconcile: "பயன்பாட்டு இருப்பை வங்கியுடன் பொருத்தவும்",

@@ -1,4 +1,4 @@
-import { Check, ShieldAlert } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,10 +10,14 @@ import {
 } from "@/utils/aiConsent";
 
 /**
- * One line next to a provider: is sending allowed or not, and to which
- * address. The only control is "Withdraw permission", shown once it has been
- * allowed. Allowing happens on the permission screen, which appears the first
- * time anything would be sent. Kept to one line on purpose: people skip blocks.
+ * One line next to a provider. Until it is allowed, the line says what using
+ * the provider sends and to which address, and that the person is asked
+ * first. It is neutral on purpose: setting up a provider is how someone
+ * chooses to send data, so a warning saying "nothing is sent" read as
+ * contradicting the feature. Once allowed it says so and offers "Withdraw
+ * permission". Allowing happens on the permission screen, which appears the
+ * first time anything would be sent. Kept to one line on purpose: people
+ * skip blocks.
  */
 export const AiSharingNotice = ({
   provider,
@@ -32,7 +36,7 @@ export const AiSharingNotice = ({
         "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs",
         allowed
           ? "text-green-700 dark:text-green-400"
-          : "text-amber-800 dark:text-amber-300",
+          : "text-muted-foreground",
         className,
       )}
     >
@@ -43,7 +47,7 @@ export const AiSharingNotice = ({
         {allowed ? (
           <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         ) : (
-          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         )}
         <span className="min-w-0 break-words">
           {allowed
@@ -51,10 +55,10 @@ export const AiSharingNotice = ({
                 destination,
                 defaultValue: "Allowed for {{destination}}.",
               })
-            : t("aiPermission.statusNotAllowed", {
+            : t("aiPermission.statusAsk", {
                 destination,
                 defaultValue:
-                  "Not allowed. Nothing is sent to {{destination}}.",
+                  "Using this provider sends payee, category and sub-category names to {{destination}}. You’ll be asked to allow it first.",
               })}
         </span>
       </p>

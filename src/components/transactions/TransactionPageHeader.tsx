@@ -76,7 +76,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
             }),
             description: t("pageActions.descriptions.categorizeMissing", {
               defaultValue:
-                "Let AI suggest categories (only payee and category names are sent)",
+                "Let AI suggest categories (only payee, category and sub-category names are sent)",
             }),
             onSelect: onBulkCategorize,
             disabled: !isBulkCategorizeEnabled,

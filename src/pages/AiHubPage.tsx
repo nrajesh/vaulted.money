@@ -260,9 +260,9 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
       return (
         <section
           id={id}
-          className="flex flex-col items-start gap-3 rounded-lg border border-dashed px-4 py-3 sm:flex-row sm:items-center"
+          className="flex flex-col items-start gap-3 rounded-lg border border-dashed px-4 py-3 xl:flex-row xl:items-center"
         >
-          <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+          <div className="flex min-w-0 items-center gap-3 xl:flex-1">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground">
               {icon}
             </span>
@@ -270,7 +270,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               {title}
             </h2>
           </div>
-          <p className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1.5 text-sm font-semibold text-amber-800 dark:text-amber-300">
+          <p className="inline-flex max-w-full items-center gap-2 rounded-2xl bg-amber-500/15 px-3 py-1.5 text-sm font-semibold text-amber-800 dark:text-amber-300 xl:max-w-[55%]">
             <Laptop className="h-4 w-4 shrink-0" aria-hidden />
             {status}
           </p>
@@ -425,7 +425,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
                 <Store className={FACT_ICON} aria-hidden />,
                 t("aiHub.facts.vendorNamesOnly", {
                   defaultValue:
-                    "Sends payee and category names only, never amounts",
+                    "Sends payee, category and sub-category names only, never amounts",
                 }),
               ],
               [
@@ -441,7 +441,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               <p className="px-3 text-sm text-muted-foreground sm:px-6">
                 {t("aiPermission.hubBody", {
                   defaultValue:
-                    "Nothing is sent until you allow it for a provider.",
+                    "Auto-categorize sends payee, category and sub-category names to the AI provider you choose, and only after you allow it.",
                 })}{" "}
                 <Link
                   to="/privacy"
