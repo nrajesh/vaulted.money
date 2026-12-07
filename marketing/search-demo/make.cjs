@@ -57,7 +57,14 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
     const actions = {
       goto: async (s) => { await setupPage.goto(route(s.path)); await wait(s.wait ?? 2000); },
       wait: async (s) => wait(s.ms),
-      click: async (s) => { await find(setupPage, s.target).click(); await wait(s.wait ?? 600); },
+      click: async (s) => {
+        // A missed target leaves a picture of the screen for the next attempt.
+        await find(setupPage, s.target).click().catch(async (error) => {
+          await setupPage.screenshot({ path: path.join(OUT, "setup-failure.png") }).catch(() => {});
+          throw error;
+        });
+        await wait(s.wait ?? 600);
+      },
       fill: async (s) => { await find(setupPage, s.target).fill(s.text.replace("{{standIn}}", standIn ? standIn.url : "")); },
       keys: async (s) => { await setupPage.keyboard.type(s.text, { delay: 20 }); await wait(s.wait ?? 900); },
       /** Gives a file input a copy of `file` with its date placeholders filled in. */
@@ -386,7 +393,12 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
       const fn = steps[s.do];
       if (!fn) throw new Error("unknown step: " + s.do);
       // Say which step failed; a bare stack trace does not.
-      try { await fn(s); } catch (error) { error.message = "step " + JSON.stringify(s).slice(0, 160) + ": " + error.message; throw error; }
+      try { await fn(s); } catch (error) {
+        error.message = "step " + JSON.stringify(s).slice(0, 160) + ": " + error.message;
+        // And leave a picture of the screen it failed on.
+        await stage.page?.screenshot({ path: path.join(OUT, "step-failure.png") }).catch(() => {});
+        throw error;
+      }
     }
   }
 

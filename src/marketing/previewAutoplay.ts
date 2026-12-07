@@ -195,8 +195,12 @@ const hasSpending = (title: HTMLElement) => {
  * income, spending and a scheduled payment.
  */
 const findRichDay = (): HTMLElement | null => {
+  // The scheduled dot is the day button's decorative round child (it lost
+  // its title when the days became named buttons).
   const days = Array.from(
-    document.querySelectorAll<HTMLElement>('[title="Scheduled Transaction"]'),
+    document.querySelectorAll<HTMLElement>(
+      'button[aria-pressed] > .rounded-full[aria-hidden="true"]',
+    ),
   )
     .map((dot) => dot.parentElement)
     .filter((day): day is HTMLElement => !!day && day.offsetParent !== null);

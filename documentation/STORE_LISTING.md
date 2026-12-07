@@ -217,7 +217,7 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 | Header and Search Results tab: Universal | `store-screenshots/out/appStoreHeader/universal.png` or `universal-swap.png` (5244×2950) | `node marketing/store-screenshots/header.mjs`     |
 
 - **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad and the open Duo 06 list and details side by side, and last the Calendar (06 on iPhone, 07 on iPad and Duo).
-- **Remade 30 November 2026** for the "AI & agents" page (image 04 and the header). Not yet uploaded to any store. The preview video and the Google Play promo video were not remade.
+- **Remade 6 December 2026** after the UI and wording audit (More menu, sidebar, settings tabs, "Repeats", invented payees). Each image now enlarges the feature it is about in a ringed lens over a soft teal and amber glow. The header and the preview video were remade too. Not yet uploaded to any store. The Google Play promo video (YouTube) was not remade.
 - **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI provider form → brand close. A short chapter card covers each cut.
 - **iPhone Duo:** optional. Without it, Apple shows the iPhone images on Duo. Inner and outer images share one slot of 10: upload the open (`duoInner`) set 01–07 first, then the closed (`duoOuter`) 01–03. No Duo preview video or half-open (tabletop) images are needed.
 - **Header and search results:** one universal image covers both: the app icon, name and subtitle in Apple's safe area, with app screens either side that may be cropped. Run `pnpm marketing:screenshots` first (it makes the captures), then `CHROME=… node marketing/store-screenshots/header.mjs`. Apple reviews these images separately; they show on iOS 27 and later.
@@ -411,7 +411,7 @@ Made by `pnpm marketing:screenshots`, in `marketing/store-screenshots/out/`:
 
 **App icon:** use the iOS icon, made 512×512 and opaque, so the listing shows the same dark navy square as the home screen and TestFlight. Do not upload `public/icon-512.png`: it is transparent, so Play shows a small mark on white. Make it with `sips -s format png -Z 512 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --out play-icon-512.png` (that icon has no transparent pixels).
 
-The images were remade on 30 November 2026 for the "AI & agents" page; Play still has the earlier set until they are uploaded.
+The images were remade on 6 December 2026 after the UI and wording audit, with the lens on each feature; Play still has the earlier set until they are uploaded.
 
 **AI asset declaration** (Store listing → Review): "Label assets as created or edited using AI", with every asset labelled (icon, feature graphic and all screenshots), since Claude made them all. Foldable screenshots are left empty.
 

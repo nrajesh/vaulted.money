@@ -143,10 +143,10 @@ export const UPCOMING = [
  * a tall capture to look (0 top, 1 bottom), so the data under a chart shows.
  */
 export const MONTAGE = [
-  ["desktop-dashboard-dark", "Dashboard", 0],
+  ["desktop-dashboard-dark", "Overview", 0],
   ["desktop-analytics-pie-dark", "Spending", 0.75],
   ["desktop-calendar-dark", "Calendar", 0],
-  ["desktop-insights-dark", "Insights", 0],
+  ["desktop-insights-dark", "Spending insights", 0],
   ["desktop-accounts-dark", "Accounts", 0],
   ["desktop-currencies-dark", "Currencies", 0],
   ["desktop-reports-essential-dark", "Reports", 0],

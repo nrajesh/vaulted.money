@@ -27,7 +27,7 @@ export { HANDOVER };
  * tap. Re-check these after re-recording.
  */
 export const RECORDINGS = {
-  ipad: { skip: 2.0 },
+  ipad: { skip: 3.5 },
   duo: { skip: 1.3 },
 };
 

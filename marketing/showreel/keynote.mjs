@@ -1007,7 +1007,13 @@ async function boot() {
       if (res.ok) NOTES[name] = await res.json();
     }),
   );
-  await Promise.all(images.map((img) => img.decode()));
+  // One at a time: decoding dozens of full-size screenshots at once fails in
+  // current Chrome. A loaded image that still refuses is drawn as it paints.
+  for (const img of images) {
+    await img.decode().catch((error) => {
+      if (!(img.complete && img.naturalWidth > 0)) throw error;
+    });
+  }
   await document.fonts.ready;
   window.__render = render;
   render(0);
