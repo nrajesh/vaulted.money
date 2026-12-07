@@ -37,6 +37,42 @@ describe("buildSlide", () => {
     expect(slide("iphone69", 3, en).devices[0].highlight).toBeNull();
   });
 
+  it("keeps the lens to phones", () => {
+    const box = { x: 0.03, y: 0.3, w: 0.94, h: 0.05 };
+    for (const [set, device] of [
+      ["ipad13", "ipad"],
+      ["duoInner", "duoInner"],
+      ["duoOuter", "duoOuter"],
+      ["playTablet7", "androidTablet"],
+    ]) {
+      const four = slide(set, 4, en, {}, { [`${device}-dark-4.png`]: box });
+      expect(four.devices[0].highlight).toBeNull();
+    }
+    const phone = slide("playPhone", 4, en, {}, { "android-dark-4.png": box });
+    expect(phone.devices[0].highlight).toEqual(box);
+  });
+
+  it("leaves the callouts off squat images so the screen shows", () => {
+    for (const set of ["ipad13", "duoInner", "duoOuter"])
+      expect(slide(set, 4, en).callouts).toEqual([]);
+    expect(slide("playTablet7", 4, en).callouts).toHaveLength(2);
+  });
+
+  it("shows the closed Duo in front of the open one in shot 8", () => {
+    const eight = slide("duoInner", 8, en) as Slide & { layout?: string };
+    expect(eight.layout).toBe("fold");
+    expect(eight.devices.map((d) => [d.image, d.transform, d.theme])).toEqual([
+      ["duoInner-dark-8.png", "sideways", "dark"],
+      ["duoOuter-dark-8.png", "straight", "dark"],
+    ]);
+  });
+
+  it("draws the desktop set as one laptop, never a pair of windows", () => {
+    const one = slide("desktop", 1, en);
+    expect(one.devices).toHaveLength(1);
+    expect(one.devices[0].image).toBe("mac-light-1.png");
+  });
+
   it("makes shot 1 a face-off of a dark and a light phone", () => {
     const { devices, page } = slide("iphone69", 1, en);
     expect(page).toBe("dark");

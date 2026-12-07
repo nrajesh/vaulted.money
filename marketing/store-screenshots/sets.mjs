@@ -26,7 +26,9 @@ export const SETS = {
     width: 2007,
     height: 2853,
     device: "duoInner",
-    shots: [1, 2, 3, 4, 5, 6, 7],
+    // Shot 8 shows the closed and the open phone together, in place of the
+    // two-panel shot 6, so the Duo images keep their count.
+    shots: [1, 8, 2, 3, 4, 5, 7],
     store: "apple",
   },
   duoOuter: {
@@ -69,8 +71,10 @@ export const SETS = {
     shots: [],
     store: "play",
   },
-  mac: {
-    label: "Mac (Polar, website)",
+  // One laptop with no maker's marks, so the same images serve Mac, Windows
+  // and Linux: Polar, the Microsoft Store and the website.
+  desktop: {
+    label: "Desktop (Polar, Microsoft Store, website)",
     width: 2880,
     height: 1800,
     device: "mac",

@@ -100,7 +100,7 @@ async function renderBrandCards(dir) {
       font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:#fff;text-align:center">
       <img src="${icon}" style="width:300px;height:300px;border-radius:66px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
       <div style="margin-top:56px;font-size:92px;font-weight:800;letter-spacing:-2px">Vaulted Money</div>
-      <div style="margin-top:18px;font-size:46px;font-weight:700;color:hsl(183 51% 74%)">Private Vault, Open Code</div>
+      <div style="margin-top:18px;font-size:46px;font-weight:700;color:hsl(183 51% 74%)">Secure, private money tracker</div>
       ${extra}
     </div></body></html>`;
   const cards = [

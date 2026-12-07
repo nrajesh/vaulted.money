@@ -120,5 +120,25 @@
         "ms": 1500
       }
     ]
+  },
+  {
+    "id": 8,
+    "page": "light",
+    "appTheme": "dark",
+    "route": "/transactions",
+    "actions": [
+      {
+        "do": "click",
+        "role": "button",
+        "name": "List and details",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 1200
+      }
+    ],
+    "landscape": ["duoInner"],
+    "companion": "duoOuter"
   }
 ]

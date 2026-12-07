@@ -91,15 +91,16 @@
         slide.append(icon);
       }
 
-      const kind =
+      const slideKind =
         {
           ipad: "tablet",
           androidTablet: "tablet",
           duoInner: "tablet",
-          mac: "window",
+          mac: "laptop",
         }[data.device] ?? "phone";
+      const kind = slideKind;
 
-      const statusBar = (theme, widthPx) => {
+      const statusBar = (theme, widthPx, kind) => {
         const bar = document.createElement("div");
         bar.className = `sb ${theme}`;
         // Phones size their status bar from their own width, in a real
@@ -118,28 +119,73 @@
 
       const loads = [];
       const frame = (device, widthPx) => {
+        // A companion device (the closed Duo beside the open one) brings its
+        // own kind and model; everything else takes the set's.
+        const kind = device.kind ?? slideKind;
+        const model = device.model ?? data.device;
         const el = document.createElement("div");
         el.className = `device ${device.theme} ${device.transform} ${kind === "phone" ? "" : kind}`;
         el.style.width = `${widthPx}px`;
         el.style.setProperty("--d", `${widthPx / 100}px`);
         const screen = document.createElement("div");
         screen.className = "screen";
-        if (kind === "window") {
-          el.insertAdjacentHTML(
-            "afterbegin",
-            '<div class="titlebar"><i></i><i></i><i></i></div>',
-          );
+        if (kind === "laptop") {
+          // A plain laptop of our own drawing: no maker's logo, notch or
+          // window buttons, so one image suits Mac, Windows and Linux.
+          const lid = document.createElement("div");
+          lid.className = "lid";
+          lid.innerHTML = '<span class="cam"></span>';
+          const img = new Image();
+          img.src = device.image;
+          loads.push(img.decode());
+          screen.append(img);
+          lid.append(screen);
+          const base = document.createElement("div");
+          base.className = "base";
+          const deck = document.createElement("div");
+          deck.className = "deck";
+          const keys = document.createElement("div");
+          keys.className = "keys";
+          // Key widths per row, in key units (a function row, four rows
+          // of letters and a space bar row), like any laptop keyboard.
+          const rows = [
+            Array(14).fill(1),
+            [...Array(13).fill(1), 1.6],
+            [1.6, ...Array(13).fill(1)],
+            [1.9, ...Array(11).fill(1), 1.9],
+            [2.4, ...Array(10).fill(1), 2.4],
+            [1, 1, 1, 1.3, 5.6, 1.3, 1, 1, 1, 1],
+          ];
+          rows.forEach((row, index) => {
+            const line = document.createElement("div");
+            line.className = index === 0 ? "row fn" : "row";
+            for (const grow of row) {
+              const key = document.createElement("i");
+              key.style.flexGrow = grow;
+              line.append(key);
+            }
+            keys.append(line);
+          });
+          deck.append(keys);
+          deck.insertAdjacentHTML("beforeend", '<div class="pad"></div>');
+          base.append(deck);
+          const lip = document.createElement("div");
+          lip.className = "lip";
+          lip.innerHTML = '<span class="scoop"></span>';
+          el.append(lid, base, lip);
+          slide.append(el);
+          return el;
         } else {
-          screen.append(statusBar(device.theme, widthPx));
+          screen.append(statusBar(device.theme, widthPx, kind));
         }
         // Phones get their maker's look: an iPhone-style frame with the
         // Dynamic Island for App Store sets, a punch-hole camera for Play.
         if (kind === "phone") {
           const cutout = document.createElement("div");
-          if (["iphone", "duoOuter"].includes(data.device)) {
+          if (["iphone", "duoOuter"].includes(model)) {
             el.classList.add("ios");
             cutout.className = "island";
-          } else if (data.device === "android") {
+          } else if (model === "android") {
             el.classList.add("android");
             cutout.className = "punch";
           }
@@ -168,9 +214,8 @@
         const visibleBottom = Math.min(H, r.top + r.height * d.visibleFraction);
         if (top + height > visibleBottom - 4 * u) return;
         const width = box.w * r.width;
-        // Phones fill most of the image already; tablets show a smaller screen,
-        // so their lens can grow further.
-        const maxScale = kind === "phone" ? 1.25 : 1.6;
+        // Only phones get a lens (slide.mjs); a little enlarging is enough.
+        const maxScale = 1.25;
         const scale = Math.max(1, Math.min(maxScale, (W - 20 * u) / width));
         const lensWidth = width * scale;
         const lensHeight = height * scale;
@@ -202,7 +247,25 @@
       };
 
       const devices = data.devices ?? [];
-      if (devices.length === 2 && !wide) {
+      if (data.layout === "fold") {
+        // The open Duo on its side under the caption, and the closed one
+        // standing in front of its lower left corner, on the same screen.
+        const [open, closed] = [
+          frame(devices[0], W * 0.94),
+          frame(devices[1], W * 0.36),
+        ];
+        await Promise.all(loads);
+        const openTop = capBottom + 22 * u;
+        open.style.top = `${openTop}px`;
+        open.style.transform = "translateX(-50%)";
+        closed.style.transform = "none";
+        closed.style.left = `${W * 0.06}px`;
+        closed.style.zIndex = "3";
+        closed.style.top = `${Math.min(
+          openTop + open.offsetHeight * 0.42,
+          H - closed.offsetHeight - 24 * u,
+        )}px`;
+      } else if (devices.length === 2 && !wide) {
         const w = W * 0.455;
         const [left, right] = devices.map((d) => frame(d, w));
         await Promise.all(loads);
@@ -212,16 +275,21 @@
         left.style.top = right.style.top = `${top}px`;
         left.style.transform = "translateX(-104%) rotateY(30deg)";
         right.style.transform = "translateX(4%) rotateY(-30deg)";
-      } else if (devices.length === 2 && wide) {
-        // Mac: two windows, dark behind, light in front.
-        const w = W * 0.5;
-        const [back, front] = devices.map((d) => frame(d, w));
+      } else if (devices.length === 1 && kind === "laptop") {
+        // Desktop: one laptop on the right, beside the caption.
+        const el = frame(devices[0], W * 0.49);
         await Promise.all(loads);
-        back.style.left = `${W * 0.44}px`;
-        back.style.top = `${H * 0.1}px`;
-        front.style.left = `${W * 0.48}px`;
-        front.style.top = `${H * 0.22}px`;
-        back.style.transform = front.style.transform = "none";
+        // The keyboard deck is tilted away in 3D, which layout does not
+        // see: size its box, and the front edge, from what is drawn.
+        const deck = el.querySelector(".deck").getBoundingClientRect();
+        const lid = el.querySelector(".lid").getBoundingClientRect();
+        el.querySelector(".base").style.height = `${deck.height}px`;
+        const lip = el.querySelector(".lip");
+        lip.style.width = `${deck.width}px`;
+        lip.style.marginLeft = `${(lid.width - deck.width) / 2}px`;
+        el.style.transform = "none";
+        el.style.left = `${W * 0.455}px`;
+        el.style.top = `${(H - el.offsetHeight) / 2}px`;
       } else if (devices.length === 1) {
         const d = devices[0];
         const width = wide

@@ -68,7 +68,7 @@ the beat into the end card. Each logo appears on the theme it was drawn for.
 
 Every word on screen lives in `COPY` in `timelines/keynote.mjs`, and the tests
 hold it to the owner's rules: at most six words a line, questions and answers
-in the positive, and taglines quoted from the README.
+in the positive, and the homepage's tagline.
 
 Its score (`keynoteScore.mjs`) uses the relaxed social cut's instruments and
 arc at the same 108 BPM (copied, so the social cuts never change): a riser and
@@ -100,7 +100,7 @@ and a scrubber:
 npx serve marketing/showreel   # then open http://localhost:3000
 ```
 
-### The film: "Private Vault, Open Code" (49 s)
+### The film: "Secure, private money tracker" (49 s)
 
 A separate film in [`vault/`](vault/README.md): six features on five devices
 (iPhone, Android, iPad, iPhone Duo, laptop), each flipping into the next,

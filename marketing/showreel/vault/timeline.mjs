@@ -17,7 +17,7 @@ export const BAR = BEAT * 4;
 export const DUO_OPEN_SECONDS = 1.1;
 
 /** The slogan, the same wherever the name appears, and the badges under it. */
-export const TAGLINE = "Private Vault, Open Code";
+export const TAGLINE = "Secure, private money tracker";
 export const BADGES = ["Privacy-first", "Data-local", "Open-sourced"];
 
 /**
