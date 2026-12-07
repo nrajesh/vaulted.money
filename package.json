@@ -75,7 +75,7 @@
     "idb-keyval": "^6.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-    "lucide-react": "^1.86.0",
+    "lucide-react": "^1.87.0",
     "lucide-react-motion": "^0.5.1",
     "motion": "^14.14.0",
     "papaparse": "^5.7.1",
