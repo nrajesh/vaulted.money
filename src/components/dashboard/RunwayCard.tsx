@@ -55,6 +55,13 @@ export const RunwayCard = () => {
             <h2 className="app-muted-label text-sm font-semibold">
               {cardTitle}
             </h2>
+            {/* Averages and net worth cover the whole ledger, so the filter
+                chips above never change this card. Say so. */}
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              {t("dashboard.filtersNote", {
+                defaultValue: "Not changed by the filters above.",
+              })}
+            </p>
           </div>
           <div
             className={`p-2 rounded-full ${isInfinite ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" : runwayMonths < 3 ? "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400" : "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"}`}

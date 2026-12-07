@@ -79,6 +79,9 @@ export const BudgetStatusCard = () => {
               {t("dashboard.budgetStatus.periodNote", {
                 defaultValue:
                   "Each budget over its own period (month, quarter or year). Transfers are not counted.",
+              })}{" "}
+              {t("dashboard.filtersNote", {
+                defaultValue: "Not changed by the filters above.",
               })}
             </p>
           </div>
