@@ -10,6 +10,7 @@
  * last run's captures (for changing the design or the words). See README.md.
  */
 import { spawn, execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -20,6 +21,7 @@ import { buildSlide, headlineToHtml } from "./slide.mjs";
 import { renderSlide, startAssetServer } from "./render.mjs";
 
 const REPO = path.resolve(import.meta.dirname, "../..");
+const story = createRequire(import.meta.url)("../shared/story.json");
 const OUT = path.join(import.meta.dirname, "out");
 const CAPTURES = path.join(OUT, "captures");
 
@@ -84,6 +86,14 @@ for (const id of setIds) {
   needs[set.device] ??= { shots: new Set(), store: set.store };
   set.shots.forEach((s) => needs[set.device].shots.add(s));
   if (set.store === "apple") needs[set.device].store = "apple";
+  // A shot with a `companion` also shows that device's screen (the closed
+  // Duo beside the open one), so capture it there too.
+  for (const s of set.shots) {
+    const companion = story.find((shot) => shot.id === s)?.companion;
+    if (!companion) continue;
+    needs[companion] ??= { shots: new Set(), store: set.store };
+    needs[companion].shots.add(s);
+  }
 }
 
 const app = process.argv.includes("--no-capture") ? null : await startApp();

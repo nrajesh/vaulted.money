@@ -79,7 +79,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   return (
     <Card className="h-full flex flex-col overflow-hidden">
       <CardHeader className="shrink-0 space-y-0 border-b border-border/60 pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Wraps instead of switching to a row at a fixed width: on iPad the
+            details sit beside the calendar, and a forced row cut off the
+            month arrows. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 rounded-2xl bg-muted/40 p-1">
             <Select
               value={currentDate.getMonth().toString()}
@@ -135,7 +138,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             </Select>
           </div>
 
-          <div className="flex items-center justify-end space-x-2">
+          <div className="ml-auto flex items-center justify-end space-x-2">
             <Button
               variant="ghost"
               onClick={() => onDateChange(new Date())}
@@ -278,9 +281,15 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
                 {count > 0 && (
                   <div className="w-full">
-                    <div className="mx-auto w-fit rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary sm:px-2 sm:text-xs">
-                      <span className="sm:hidden">{count}</span>
-                      <span className="hidden sm:inline">{count} txns</span>
+                    {/* The bare number at every width: the legend says what it
+                        counts, the button's name says it in words, and a word
+                        after it spilled out of narrow days (iPad with the
+                        details beside the calendar). */}
+                    <div
+                      data-testid="calendar-day-count"
+                      className="mx-auto w-fit rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary sm:px-2 sm:text-xs"
+                    >
+                      {count}
                     </div>
                   </div>
                 )}

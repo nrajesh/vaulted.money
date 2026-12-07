@@ -21,7 +21,7 @@ Vaulted Money
 ### Subtitle [30]
 
 ```
-Private Vault, Open Code
+Secure, private money tracker
 ```
 
 ### Promotional Text [170]
@@ -89,7 +89,7 @@ Avoid "Ready for Duo" badges or Apple logos in images, and keep "iPhone Duo" out
 Separate with commas, no spaces. Words already in the name or subtitle are left out, since Apple indexes those anyway.
 
 ```
-budget,expense tracker,personal finance,spending,ledger,bills,savings,cash flow,privacy,categories
+budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,categories,net worth
 ```
 
 ### URLs
@@ -216,12 +216,13 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 | Apple Watch                              | Leave empty (no Watch app)                                                               |                                                   |
 | Header and Search Results tab: Universal | `store-screenshots/out/appStoreHeader/universal.png` or `universal-swap.png` (5244×2950) | `node marketing/store-screenshots/header.mjs`     |
 
-- **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad and the open Duo 06 list and details side by side, and last the Calendar (06 on iPhone, 07 on iPad and Duo).
+- **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad 06 list and details side by side, and last the Calendar (06 on iPhone and the closed Duo, 07 on iPad and the open Duo). The open Duo set puts the closed and the open Duo together second, then search to Budgets (03–06) and the Calendar (07).
+- **7 December 2026 (later):** the subtitle became "Secure, private money tracker", the homepage line since 3 December ("money tracker" is what people search for; "Private Vault, Open Code" said nothing about money). The header image and the Google Play feature graphic say it too. The lens now shows only on phones, and the iPad and Duo images leave out the two callouts under the AI caption so the screen has room. Calendar days show the bare count, as on phones. The open-Duo set's second image now shows the closed and the open Duo together (list when closed, list and details when open), in place of the list-and-details image. The desktop set (folder `desktop`, was `mac`) shows the app on a plain laptop with a keyboard and no maker's marks, for Polar, the Microsoft Store and the website alike.
 - **Remade 6 December 2026** after the UI and wording audit (More menu, sidebar, settings tabs, "Repeats", invented payees). Each image now enlarges the feature it is about in a ringed lens over a soft teal and amber glow. The header and the preview video were remade too. Not yet uploaded to any store. The Google Play promo video (YouTube) was not remade.
 - **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI provider form → brand close. A short chapter card covers each cut.
 - **iPhone Duo:** optional. Without it, Apple shows the iPhone images on Duo. Inner and outer images share one slot of 10: upload the open (`duoInner`) set 01–07 first, then the closed (`duoOuter`) 01–03. No Duo preview video or half-open (tabletop) images are needed.
 - **Header and search results:** one universal image covers both: the app icon, name and subtitle in Apple's safe area, with app screens either side that may be cropped. Run `pnpm marketing:screenshots` first (it makes the captures), then `CHROME=… node marketing/store-screenshots/header.mjs`. Apple reviews these images separately; they show on iOS 27 and later.
-- **Poster frame:** in Edit Poster Frame, pick a frame in the first two seconds, where the app icon, name and "Private Vault, Open Code" show. It cannot be changed after Apple approves the preview.
+- **Poster frame:** in Edit Poster Frame, pick a frame in the first two seconds, where the app icon and name show. The opening card says "Secure, private money tracker", like the subtitle. It cannot be changed after Apple approves the preview.
 - **6.3" iPhone images:** App Store Connect asks for 1206×2622, while the tool makes 1320×2868 (`iphone69`). Resize with `for f in marketing/store-screenshots/out/iphone69/en/*.png; do sips -s format png -z 2622 1206 "$f" --out marketing/store-screenshots/out/iphone63/en/$(basename "$f"); done`.
 - Apple uses the iPhone set for every smaller iPhone size.
 - If the screenshot tool's own browser fails to start, run it with `CHROME="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"` in front.

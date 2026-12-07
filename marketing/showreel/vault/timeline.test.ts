@@ -102,6 +102,6 @@ describe("vault film timeline", () => {
   });
 
   it("signs off with the one slogan", () => {
-    expect(TAGLINE).toBe("Private Vault, Open Code");
+    expect(TAGLINE).toBe("Secure, private money tracker");
   });
 });

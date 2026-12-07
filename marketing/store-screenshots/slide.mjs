@@ -47,8 +47,31 @@ export function buildSlide(
   const crop = (theme) => crops[image(theme)] ?? shot.visibleFraction ?? 1;
   // Tablets (and the open Duo) are too wide to sit two abreast at a
   // readable size: they show one large device instead of the pair.
+  // The desktop set shows one laptop instead of two windows.
   const pair =
-    shot.pair && !["ipad", "androidTablet", "duoInner"].includes(set.device);
+    shot.pair &&
+    !["ipad", "androidTablet", "duoInner", "mac"].includes(set.device);
+  // The lens only on phones. On tablets and the Duo the screen is big enough
+  // to read without it, and enlarging it there looked like a different screen.
+  const lens = ["iphone", "android"].includes(set.device);
+  // Squat images (iPad, both Duo screens) have no room under the caption for
+  // the callouts and the screen: the callouts pushed the AI switch off the
+  // bottom of the Duo's outer screen. They keep the headline and the line.
+  const squat = set.height / set.width < 1.5;
+  // A shot with a `companion` (shot 8 on the open Duo) puts the closed
+  // phone in front of the open one, both on the same screen.
+  const companion =
+    shot.companion && set.device === "duoInner"
+      ? {
+          image: `${shot.companion}-${shot.appTheme}-${shotId}.png`,
+          theme: shot.appTheme,
+          transform: "straight",
+          visibleFraction: 1,
+          highlight: null,
+          kind: "phone",
+          model: shot.companion,
+        }
+      : null;
   const devices = pair
     ? [
         {
@@ -72,8 +95,9 @@ export function buildSlide(
             ? "sideways"
             : "straight",
           visibleFraction: crop(shot.appTheme),
-          highlight: highlights[image(shot.appTheme)] ?? null,
+          highlight: lens ? (highlights[image(shot.appTheme)] ?? null) : null,
         },
+        ...(companion ? [companion] : []),
       ];
 
   return {
@@ -86,9 +110,10 @@ export function buildSlide(
     headline: text.headline,
     sub: text.sub,
     body: text.body,
-    callouts: text.callouts ?? [],
+    callouts: squat ? [] : (text.callouts ?? []),
     breaks: text.breaks,
     devices,
+    layout: companion ? "fold" : undefined,
     statusBar: { time: "9:41", network: "5G" },
   };
 }
