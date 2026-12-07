@@ -77,7 +77,7 @@ The new notes are in `documentation/STORE_LISTING.md`, "App Review Information" 
 1. Launch the app. Say: "No account, no sign-in." Choose **Generate demo data**, open **Home Budget**.
 2. Tap **More**, then **AI & agents**. Say: "AI is off until the person turns it on." Show **AI is off**, tap **Turn on AI**.
 3. Read the one-line note and tap **Add AI provider**.
-4. In the form, show the provider and its address, then the status line: "Not allowed. Nothing is sent to …".
+4. In the form, show the provider and its address, then the status line ("Using this provider sends payee, category and sub-category names to <address>. You’ll be asked to allow it first.").
 5. Type any text as the API key, tap **Test Connection**. Pause on the permission screen. Read the receiver and its address, the data, and "Never sent".
 6. Tap **Don't allow**. Say: "Nothing was sent."
 7. Close the form. Open the privacy policy from the link on this page. Scroll to **Third-party AI services**.
@@ -117,4 +117,4 @@ Apple rejected build 13 on an iPad Air 11-inch (M3) under the same two guideline
 - **A privacy policy that is empty without scripts.** The site is script-rendered, so a crawler saw a blank shell at `/privacy`. The website build now also writes the policy as plain HTML (`dist/privacy.html`, served at `/privacy`), from the same words as the page (`src/data/privacyPolicyContent.ts`). The policy also gained a "Retention, deletion and withdrawing consent" section, which 5.1.1(i) asks for.
 - iPad layout of the AI & agents page was untidy (the desktop-only agent card was squeezed into a narrow column). Fixed.
 
-Needs a new build (2.3.4, build 14), then a reply in the Resolution Center that points to the iPad screenshots and asks for a call.
+Needs a new build (2.4.0, build 14: the owner chose 2.4.0 over 3.0.0 because nothing in it breaks backups, data or the Local API), then a reply in the Resolution Center that points to the iPad screenshots and asks for a call.
