@@ -425,7 +425,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
                 <Store className={FACT_ICON} aria-hidden />,
                 t("aiHub.facts.vendorNamesOnly", {
                   defaultValue:
-                    "Sends payee and category names only, never amounts",
+                    "Sends payee, category and sub-category names only, never amounts",
                 }),
               ],
               [
@@ -441,7 +441,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
               <p className="px-3 text-sm text-muted-foreground sm:px-6">
                 {t("aiPermission.hubBody", {
                   defaultValue:
-                    "Auto-categorize sends payee and category names to the AI provider you choose, and only after you allow it.",
+                    "Auto-categorize sends payee, category and sub-category names to the AI provider you choose, and only after you allow it.",
                 })}{" "}
                 <Link
                   to="/privacy"

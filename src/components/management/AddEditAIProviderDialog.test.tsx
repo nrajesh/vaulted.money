@@ -261,7 +261,7 @@ describe("AddEditAIProviderDialog", () => {
       renderDialog(hostedProvider);
       expect(
         screen.getByText(
-          "Using this provider sends payee and category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
+          "Using this provider sends payee, category and sub-category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
         ),
       ).toBeInTheDocument();
       // A provider form must not claim "nothing is sent": setting one up is
@@ -340,7 +340,7 @@ describe("AddEditAIProviderDialog", () => {
       expect(hasAiConsent(hostedProvider)).toBe(false);
       expect(
         await screen.findByText(
-          "Using this provider sends payee and category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
+          "Using this provider sends payee, category and sub-category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
         ),
       ).toBeInTheDocument();
     });

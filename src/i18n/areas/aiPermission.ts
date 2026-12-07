@@ -25,11 +25,11 @@ export const aiPermission: AreaTranslations = {
       allow: "Allow",
       statusAllowed: "Allowed for {{destination}}.",
       statusAsk:
-        "Using this provider sends payee and category names to {{destination}}. You’ll be asked to allow it first.",
+        "Using this provider sends payee, category and sub-category names to {{destination}}. You’ll be asked to allow it first.",
       withdraw: "Withdraw permission",
       declined: "Nothing was sent.",
       hubBody:
-        "Auto-categorize sends payee and category names to the AI provider you choose, and only after you allow it.",
+        "Auto-categorize sends payee, category and sub-category names to the AI provider you choose, and only after you allow it.",
       hubPolicy: "Privacy policy",
     },
   },
@@ -51,11 +51,11 @@ export const aiPermission: AreaTranslations = {
       allow: "Permitir",
       statusAllowed: "Permitido para {{destination}}.",
       statusAsk:
-        "Usar este proveedor envía nombres de beneficiarios y de categorías a {{destination}}. Se te pedirá permiso antes.",
+        "Usar este proveedor envía nombres de beneficiarios, categorías y subcategorías a {{destination}}. Se te pedirá permiso antes.",
       withdraw: "Retirar permiso",
       declined: "No se envió nada.",
       hubBody:
-        "La categorización automática envía nombres de beneficiarios y de categorías al proveedor de IA que elijas, y solo después de que lo permitas.",
+        "La categorización automática envía nombres de beneficiarios, categorías y subcategorías al proveedor de IA que elijas, y solo después de que lo permitas.",
       hubPolicy: "Política de privacidad",
     },
   },
@@ -74,11 +74,11 @@ export const aiPermission: AreaTranslations = {
       allow: "允许",
       statusAllowed: "已允许 {{destination}}。",
       statusAsk:
-        "使用此提供商会将收款方和类别名称发送给 {{destination}}。发送前会先征求你的许可。",
+        "使用此提供商会将收款方、类别和子类别名称发送给 {{destination}}。发送前会先征求你的许可。",
       withdraw: "撤回许可",
       declined: "未发送任何内容。",
       hubBody:
-        "自动分类会把收款方和类别名称发送给你选择的 AI 提供商，且仅在你允许之后。",
+        "自动分类会把收款方、类别和子类别名称发送给你选择的 AI 提供商，且仅在你允许之后。",
       hubPolicy: "隐私政策",
     },
   },
@@ -100,11 +100,11 @@ export const aiPermission: AreaTranslations = {
       allow: "Toestaan",
       statusAllowed: "Toegestaan voor {{destination}}.",
       statusAsk:
-        "Met deze provider worden namen van begunstigden en categorieën naar {{destination}} gestuurd. Je wordt eerst om toestemming gevraagd.",
+        "Met deze provider worden namen van begunstigden, categorieën en subcategorieën naar {{destination}} gestuurd. Je wordt eerst om toestemming gevraagd.",
       withdraw: "Toestemming intrekken",
       declined: "Er is niets verstuurd.",
       hubBody:
-        "Automatisch categoriseren stuurt namen van begunstigden en categorieën naar de AI-provider die je kiest, en pas nadat je het toestaat.",
+        "Automatisch categoriseren stuurt namen van begunstigden, categorieën en subcategorieën naar de AI-provider die je kiest, en pas nadat je het toestaat.",
       hubPolicy: "Privacybeleid",
     },
   },
@@ -125,11 +125,11 @@ export const aiPermission: AreaTranslations = {
       allow: "அனுமதி",
       statusAllowed: "{{destination}} க்கு அனுமதிக்கப்பட்டது.",
       statusAsk:
-        "இந்த வழங்குநரைப் பயன்படுத்தினால் பெறுநர், வகை பெயர்கள் {{destination}} க்கு அனுப்பப்படும். அதற்கு முன் உங்கள் அனுமதி கேட்கப்படும்.",
+        "இந்த வழங்குநரைப் பயன்படுத்தினால் பெறுநர், வகை, துணை வகை பெயர்கள் {{destination}} க்கு அனுப்பப்படும். அதற்கு முன் உங்கள் அனுமதி கேட்கப்படும்.",
       withdraw: "அனுமதியைத் திரும்பப் பெறு",
       declined: "எதுவும் அனுப்பப்படவில்லை.",
       hubBody:
-        "தானியங்கு வகைப்படுத்தல் நீங்கள் தேர்ந்தெடுக்கும் AI வழங்குநருக்கு பெறுநர், வகை பெயர்களை அனுப்பும்; நீங்கள் அனுமதித்த பிறகே.",
+        "தானியங்கு வகைப்படுத்தல் நீங்கள் தேர்ந்தெடுக்கும் AI வழங்குநருக்கு பெறுநர், வகை, துணை வகை பெயர்களை அனுப்பும்; நீங்கள் அனுமதித்த பிறகே.",
       hubPolicy: "தனியுரிமைக் கொள்கை",
     },
   },

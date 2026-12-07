@@ -58,7 +58,7 @@ export const AiSharingNotice = ({
             : t("aiPermission.statusAsk", {
                 destination,
                 defaultValue:
-                  "Using this provider sends payee and category names to {{destination}}. You’ll be asked to allow it first.",
+                  "Using this provider sends payee, category and sub-category names to {{destination}}. You’ll be asked to allow it first.",
               })}
         </span>
       </p>

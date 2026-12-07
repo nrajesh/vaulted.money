@@ -18,7 +18,7 @@ flowchart LR
     Host["vaulted.money host<br/>(Cloudflare)"]
 
     You --> Ledger
-    Ledger -. "payee and category names,<br/>after you allow it" .-> AI
+    Ledger -. "payee, category and sub-category names,<br/>after you allow it" .-> AI
     Ledger -. "no ledger data:<br/>a request for USD rates" .-> FX
     Ledger -. "encrypted sync file" .-> Cloud
     Ledger -. "what the agent asks for" .-> Agent

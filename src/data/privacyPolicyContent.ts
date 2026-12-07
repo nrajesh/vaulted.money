@@ -19,7 +19,7 @@ export const privacyHero = {
   title: "How Vaulted Money handles your data",
   paragraphs: [
     `Last updated on ${PRIVACY_LAST_UPDATED}. This policy is based on the current behavior of Vaulted Money as a local-first budgeting and finance app.`,
-    "The short version: your financial records stay local by default. If you optionally enable a third-party AI provider to suggest categories, the payee names and category names involved can be sent directly from your device to that provider, but only after you allow it on a screen that names the provider and says what would be sent.",
+    "The short version: your financial records stay local by default. If you optionally enable a third-party AI provider to suggest categories, the payee, category and sub-category names involved can be sent directly from your device to that provider, but only after you allow it on a screen that names the provider and says what would be sent.",
   ],
 };
 
