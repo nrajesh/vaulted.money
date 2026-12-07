@@ -58,6 +58,21 @@ describe("buildSlide", () => {
     expect(slide("playTablet7", 4, en).callouts).toHaveLength(2);
   });
 
+  it("shows the closed Duo in front of the open one in shot 8", () => {
+    const eight = slide("duoInner", 8, en) as Slide & { layout?: string };
+    expect(eight.layout).toBe("fold");
+    expect(eight.devices.map((d) => [d.image, d.transform, d.theme])).toEqual([
+      ["duoInner-dark-8.png", "sideways", "dark"],
+      ["duoOuter-dark-8.png", "straight", "dark"],
+    ]);
+  });
+
+  it("draws the desktop set as one laptop, never a pair of windows", () => {
+    const one = slide("desktop", 1, en);
+    expect(one.devices).toHaveLength(1);
+    expect(one.devices[0].image).toBe("mac-light-1.png");
+  });
+
   it("makes shot 1 a face-off of a dark and a light phone", () => {
     const { devices, page } = slide("iphone69", 1, en);
     expect(page).toBe("dark");

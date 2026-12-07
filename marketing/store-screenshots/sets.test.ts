@@ -24,7 +24,7 @@ describe("store screenshot sets", () => {
       playTablet7: [1200, 1920],
       playTablet10: [1600, 2560],
       playFeature: [1024, 500],
-      mac: [2880, 1800],
+      desktop: [2880, 1800],
     });
   });
 
@@ -34,8 +34,9 @@ describe("store screenshot sets", () => {
     expect(sets.duoOuter.shots).toEqual([1, 2, 3, 4, 5, 7]);
     expect(sets.playPhone.shots).toEqual([1, 2, 3, 4, 5, 7]);
     expect(sets.ipad13.shots).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(sets.duoInner.shots).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(sets.mac.shots).toEqual([1, 2, 6]);
+    // The open Duo shows itself beside the closed one (shot 8) instead.
+    expect(sets.duoInner.shots).toEqual([1, 8, 2, 3, 4, 5, 7]);
+    expect(sets.desktop.shots).toEqual([1, 2, 6]);
   });
 
   it("labels each set with its store", () => {
@@ -48,7 +49,7 @@ describe("store screenshot sets", () => {
       expect(sets[id].store).toBe("play");
     for (const id of ["iphone69", "ipad13", "duoInner", "duoOuter"])
       expect(sets[id].store).toBe("apple");
-    expect(sets.mac.store).toBe("mac");
+    expect(sets.desktop.store).toBe("mac");
   });
 
   it("keeps Play screenshots within a 2:1 aspect ratio", () => {

@@ -1,6 +1,6 @@
 # Store screenshots
 
-Every App Store, Google Play and Mac (Polar) image, made from the real app in
+Every App Store, Google Play and desktop (Polar, Microsoft Store) image, made from the real app in
 one command. Design: `docs/superpowers/specs/2026-11-15-store-screenshots-design.md`.
 
 ```bash
@@ -33,7 +33,7 @@ different one.
 | `playPhone`                    | 1080×1920             | 1–5, 7       |
 | `playTablet7` / `playTablet10` | 1200×1920 / 1600×2560 | 1–7          |
 | `playFeature`                  | 1024×500              | banner       |
-| `mac`                          | 2880×1800             | 1, 2, 6      |
+| `desktop`                      | 2880×1800             | 1, 2, 6      |
 
 ## How it works
 
@@ -55,6 +55,10 @@ different one.
    of the same capture, not a redrawing. Tablets and both Duo screens get no
    lens: their screen reads without it. Squat images (iPad, Duo) also leave
    out a caption's `callouts`, which would push the screen off the bottom.
+   The `desktop` set draws the app on a plain laptop (no logo, notch or
+   window buttons), so one set serves Mac, Windows and Linux. On the open Duo,
+   shot 8 stands the closed Duo (its `companion` in `story.json`, captured
+   too) in front of the open one, both on Transactions.
 
 ## Changing the words
 

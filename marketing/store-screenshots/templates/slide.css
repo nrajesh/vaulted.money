@@ -191,41 +191,110 @@ em {
 .device.tablet .sb .right {
   gap: calc(var(--d) * 0.7);
 }
-.device.window {
-  border-radius: calc(var(--u) * 10);
+/* Desktop: a plain laptop (no logo, notch or window buttons), measured in
+   --d, 1% of the lid's width. The deck is tilted back in 3D so the keyboard
+   and trackpad show, as in a product photo taken from just above. */
+.device.laptop {
   padding: 0;
-  overflow: hidden;
-}
-.device.window .screen {
   border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(
+    0 calc(var(--d) * 2.5) calc(var(--d) * 4) rgba(2, 6, 23, 0.45)
+  );
 }
-.titlebar {
-  height: calc(var(--u) * 14);
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 4);
-  padding-left: calc(var(--u) * 8);
+.dark-page .device.laptop {
+  filter: drop-shadow(
+      0 calc(var(--d) * 2.5) calc(var(--d) * 4) rgba(0, 0, 0, 0.5)
+    )
+    drop-shadow(0 0 calc(var(--d) * 6) rgba(79, 179, 217, 0.22));
 }
-.device.dark .titlebar {
-  background: #1b2433;
+.device.laptop .lid {
+  position: relative;
+  background: #0b0d11;
+  border-radius: calc(var(--d) * 2.2) calc(var(--d) * 2.2) calc(var(--d) * 0.5)
+    calc(var(--d) * 0.5);
+  padding: calc(var(--d) * 2.4) calc(var(--d) * 1.9) calc(var(--d) * 2.6);
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.28) #a9b0b8,
+    inset 0 0 0 calc(var(--d) * 0.14) #2b3038;
 }
-.device.light .titlebar {
-  background: #eceff3;
-}
-.titlebar i {
-  width: calc(var(--u) * 5);
-  height: calc(var(--u) * 5);
+.device.laptop .cam {
+  position: absolute;
+  top: calc(var(--d) * 0.95);
+  left: 50%;
+  width: calc(var(--d) * 0.55);
+  height: calc(var(--d) * 0.55);
+  margin-left: calc(var(--d) * -0.275);
   border-radius: 50%;
-  display: block;
+  background: #1c222b;
+  box-shadow: inset 0 0 0 calc(var(--d) * 0.12) #2f3946;
 }
-.titlebar i:nth-child(1) {
-  background: #ff5f57;
+.device.laptop .screen {
+  border-radius: calc(var(--d) * 0.3);
 }
-.titlebar i:nth-child(2) {
-  background: #febc2e;
+.device.laptop .base {
+  position: relative;
 }
-.titlebar i:nth-child(3) {
-  background: #28c840;
+.device.laptop .deck {
+  position: absolute;
+  top: 0;
+  left: -2%;
+  width: 104%;
+  height: calc(var(--d) * 60);
+  box-sizing: border-box;
+  padding: calc(var(--d) * 3) calc(var(--d) * 6) 0;
+  transform-origin: top center;
+  transform: perspective(calc(var(--d) * 700)) rotateX(77deg);
+  background: linear-gradient(180deg, #b7bdc5 0%, #d3d8de 18%, #dfe3e7 100%);
+  border-radius: calc(var(--d) * 1.2) calc(var(--d) * 1.2) calc(var(--d) * 2.5)
+    calc(var(--d) * 2.5);
+}
+.device.laptop .keys {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--d) * 0.45);
+  padding: calc(var(--d) * 0.8);
+  border-radius: calc(var(--d) * 0.8);
+  background: #c4cad1;
+}
+.device.laptop .row {
+  display: flex;
+  gap: calc(var(--d) * 0.45);
+  height: calc(var(--d) * 4.6);
+}
+.device.laptop .row.fn {
+  height: calc(var(--d) * 2.6);
+}
+.device.laptop .row i {
+  flex-basis: 0;
+  border-radius: calc(var(--d) * 0.5);
+  background: linear-gradient(180deg, #3a3f47, #23272d);
+}
+.device.laptop .pad {
+  width: 42%;
+  height: calc(var(--d) * 17);
+  margin: calc(var(--d) * 2.6) auto 0;
+  border-radius: calc(var(--d) * 1.2);
+  background: #cdd2d8;
+  box-shadow: inset 0 0 0 calc(var(--d) * 0.18) #b3b9c1;
+}
+.device.laptop .lip {
+  position: relative;
+  height: calc(var(--d) * 1.5);
+  background: linear-gradient(180deg, #e6e9ec 0%, #c3c8ce 45%, #8f969f 100%);
+  border-radius: 0 0 calc(var(--d) * 2.4) calc(var(--d) * 2.4) / 0 0
+    calc(var(--d) * 1.5) calc(var(--d) * 1.5);
+}
+.device.laptop .scoop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--d) * 13);
+  height: calc(var(--d) * 0.6);
+  margin-left: calc(var(--d) * -6.5);
+  border-radius: 0 0 calc(var(--d) * 0.8) calc(var(--d) * 0.8);
+  background: #a3aab3;
 }
 .device img {
   display: block;

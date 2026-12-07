@@ -6,7 +6,7 @@
   },
   "2": {
     "headline": "Ask it like *you'd say it.*",
-    "body": "“Groceries over 20 last month”, understood right on your phone."
+    "body": "“Groceries over 20 last month”, understood right on your device."
   },
   "3": {
     "headline": "Your money. Your labels. *Your rules.*",
@@ -27,6 +27,10 @@
   "6": {
     "headline": "Room to breathe on *big screens.*",
     "body": "List and details side by side."
+  },
+  "8": {
+    "headline": "Fold it. *Open it.*",
+    "body": "The list when it's closed. List and details side by side when it's open."
   },
   "feature": {
     "headline": "Secure, private *money tracker*.",
