@@ -40,7 +40,7 @@ node marketing/showreel/soundtrack.mjs                   # just the audio → ou
 ### The keynote cut and the finished files
 
 ```bash
-node marketing/showreel/render.mjs --cut keynote         # the 80 s film, store ending
+node marketing/showreel/render.mjs --cut keynote         # the 82 s film, store ending
 node marketing/showreel/render.mjs --cut keynote --web   # website ending → ...-keynote-site.mp4
 node marketing/showreel/duo/overlay.mjs                  # plays the iPad and Duo recordings on it
 node marketing/showreel/render.mjs --bpm 108             # relaxed social cut (60 s) → ...-relaxed.mp4

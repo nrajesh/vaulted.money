@@ -640,8 +640,8 @@ async function main() {
     await goto("/insights", 2400);
     await shot("desktop-insights-dark", {
       queries: {
-        // Two over-budget cards (Groceries and Dining Out); the page has no
-        // separate alert list any more.
+        // The second and third over-budget cards; the page has no separate
+        // alert list any more.
         alertA: ["div", "over budget", 140, null, 1],
         alertB: ["div", "over budget", 140, null, 2],
       },
