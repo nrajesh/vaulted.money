@@ -3,6 +3,12 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "@/components/theme-provider";
 import PrivacyPolicyPage from "./PrivacyPolicyPage";
+import {
+  aiSection,
+  policySections,
+  privacyHero,
+  privacySummary,
+} from "@/data/privacyPolicyContent";
 
 const renderPage = () =>
   render(
@@ -118,8 +124,39 @@ describe("Privacy policy: third-party AI services", () => {
         name: "What Vaulted Money collects, and how",
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/We collect nothing\./)).toBeInTheDocument();
+  });
+
+  it("says how long data is kept and how to withdraw consent or delete it", () => {
+    renderPage();
     expect(
-      screen.getByText(/The developer of Vaulted Money collects nothing/),
+      screen.getByRole("heading", {
+        name: "Retention, deletion and withdrawing consent",
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/there is nothing on our side to keep or delete/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/To ask for it to be deleted, contact that provider/),
+    ).toBeInTheDocument();
+  });
+
+  it("shows every sentence of the shared policy content", () => {
+    // The static copy for readers without scripts is built from the same
+    // content, so the page must show all of it.
+    const { container } = renderPage();
+    const text = container.textContent?.replace(/\s+/g, " ") ?? "";
+    for (const sentence of [
+      privacyHero.updated,
+      ...privacySummary.points,
+      ...policySections.flatMap((section) => section.points),
+      ...aiSection.permissionPoints,
+      ...aiSection.protectionPoints,
+      ...aiSection.afterPoints,
+      ...aiSection.agentPoints,
+    ]) {
+      expect(text).toContain(sentence);
+    }
   });
 });

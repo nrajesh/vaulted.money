@@ -37,7 +37,7 @@
   "src/pages/HomePage.tsx": 2,
   "src/pages/Insights.tsx": 9,
   "src/pages/LanguagePage.tsx": 4,
-  "src/pages/PrivacyPolicyPage.tsx": 26,
+  "src/pages/PrivacyPolicyPage.tsx": 4,
   "src/pages/reports/AdvancedReports.tsx": 1,
   "src/pages/reports/EssentialReports.tsx": 2,
   "src/pages/reports/IncomeExpenseSummary.tsx": 10,

@@ -141,7 +141,7 @@ describe("nothing is sent before the person allows it", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends only the payee and category names, never anything else", async () => {
+  it("sends only the payee, category and sub-category names, never anything else", async () => {
     fetchMock.mockResolvedValue({
       ok: true,
       json: async () => ({

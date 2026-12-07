@@ -185,7 +185,7 @@ describe("Categorize missing", () => {
   it("records a declined consent as cancelled", async () => {
     await categorizeMissing();
     await userEvent.click(
-      await screen.findByRole("button", { name: "Don't allow" }),
+      await screen.findByRole("button", { name: "Don’t allow" }),
     );
     await waitFor(() =>
       expect(mocks.saveChangeRun).toHaveBeenCalledWith(
