@@ -2,7 +2,7 @@
 
 The pre-submission audit for the Apple App Store (iOS and macOS) and Google Play (Android), written after the November 2026 UX polish. Use the checklist in section 3 on a real device before each submission.
 
-Version checked: 2.3.3 (iOS `MARKETING_VERSION` 2.3.3, build 13; Android `versionCode` 20303, `targetSdkVersion` 36).
+Version checked: 2.4.0 (iOS `MARKETING_VERSION` 2.4.0, build 14; Android `versionCode` 20400, `targetSdkVersion` 36).
 
 ## 1. The five biggest friction points, and what changed
 
@@ -35,7 +35,7 @@ Version checked: 2.3.3 (iOS `MARKETING_VERSION` 2.3.3, build 13; Android `versio
 1. **AI data sharing (App Review 5.1.1(i) and 5.1.2(i)): built, reworked after the 2.0.0 (5) rejection.** Apple's reviewer did not see the permission question in 2.0.0 (5): it only appeared after adding a provider with a working API key and starting "Categorize Missing", and it named the provider but not its address. Now:
    - **One permission screen per address** (`src/utils/aiConsent.ts`, `AiConsentDialog`): "Send data to {provider} ({address})?". It lists what would be sent (payee, category and sub-category names; the API key and a short test message), says who receives it (and warns when the address is one the person typed), says amounts, dates, accounts and notes are never sent, and offers **Allow** or **Don't allow**.
    - **It comes before every send:** test connection and load models in the provider form, category suggestions (one payee or many), and the Local API's `use_ai`. The two functions that send (`categorizeVendorsBulk`, `fetchProviderModels`) also refuse an address that was not allowed.
-   - **Easy to find without a key:** the permission screen appears on **Test Connection** (any text works as the key), **Load models** and the first category run; the provider form and every provider card show one status line ("Allowed for …" or "Not allowed. Nothing is sent to …") and, once allowed, **Withdraw permission**; the AI & agents page has one sentence and a privacy-policy link.
+   - **Easy to find without a key:** the permission screen appears on **Test Connection** (any text works as the key), **Load models** and the first category run; the provider form and every provider card show one status line ("Allowed for …" or "Using this provider sends … to <address>. You’ll be asked to allow it first.") and, once allowed, **Withdraw permission**; the AI & agents page has one sentence and a privacy-policy link.
    - **Withdraw:** the card button, removing the provider, or switching AI features off (forgets all answers). Permission is kept on the device, per address.
    - The privacy policy (`src/pages/PrivacyPolicyPage.tsx`) has a "Third-party AI services" section with what is sent, to whom, the providers and their policy links, how permission works, and that once data reaches a provider its own terms apply and Vaulted Money is not responsible for how it uses it.
    - Demo data has an uncategorised payee with no history ("Quillfeather Studio") so "Categorize Missing" always has something to ask a provider about.

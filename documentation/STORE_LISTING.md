@@ -189,11 +189,14 @@ a) Generate demo data and open the ledger.
 b) More > "AI & agents" > "Turn on AI" > "Add AI provider".
 c) Type any text as the API key and tap "Test Connection". The permission screen appears before any request. "Don't allow" sends nothing.
 Permission can be withdrawn on the provider's card, by removing the provider, or by turning AI off. Privacy policy: https://vaulted.money/privacy ("Third-party AI services").
+
+8. APP LOCK
+Settings > "App lock" is off by default, so a reviewer never meets a lock screen unless they turn it on. When on, it asks for Face ID, a fingerprint or the device passcode (LocalAuthentication) before opening the app and before using the saved AI keys and passwords. Nothing is sent anywhere; Face ID data never leaves the device.
 ```
 
-### App lock (not in 2.3.3)
+### App lock (in 2.4.0)
 
-When App lock ships, add this to the App Review notes: "App lock (Settings, off by default) uses Face ID, a fingerprint or the device passcode through LocalAuthentication. Face ID is used only to unlock the app and the saved secrets on the device; nothing is sent anywhere. Turn it on in Settings → App lock." App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
+The App Review notes above already carry it as item 8 (Settings → App lock, off by default; Face ID, fingerprint or passcode through LocalAuthentication; nothing is sent anywhere). App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
 
 ### Quick hide (desktop and website, not released yet)
 
@@ -201,7 +204,7 @@ Not an iPhone or Android feature, so the App Store and Play listings do not chan
 
 ### What's New
 
-Apple does not show this field for a first release. For the next version, use "Release notes for 2.3.3" in the Google Play section below.
+Apple does not show this field for a first release. For the next version, use "Release notes for 2.4.0" in the Google Play section below.
 
 ### Screenshots and preview video
 
@@ -309,19 +312,18 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
-### Release notes for 2.3.3 [500]
+### Release notes for 2.4.0 [500]
 
-Paste the same text into Google Play ("Release notes") and the App Store ("What's New") for the first store update after 2.0.0 (415 characters). Polar has no release-notes field: desktop buyers see the GitHub release notes.
+Paste the same text into Google Play ("Release notes") and the App Store ("What's New"). Polar has no release-notes field: desktop buyers see the GitHub release notes. 2.4.0 is the first version after 2.3.3, which went to review only (the store listings still show 2.0.0 until a version is approved).
 
 ```
-Your money, now even safer.
+Your money, safer and easier to read.
+• App lock on iPhone and Android: Face ID, fingerprint or passcode
+• AI asks first: a short screen names who gets your data before anything is sent, and you can withdraw it any time
+• Clearer screens, larger text that fits on phones, and better keyboard and screen-reader support
+• Totals now say which period they cover
+• Search keeps its own filters for each ledger
 • Backups never carry your AI keys or passwords
-• Scheduled backups are always encrypted
-• Undo bulk changes, with a safety copy before every big step
-• Import bank CSV files; likely duplicates are flagged
-• Swipe or long press to edit, copy or delete
-• Search amounts like "over 50" or "between 10 and 20"
-• AI asks first: a short screen names who gets your data before anything is sent
 ```
 
 ### Store settings
