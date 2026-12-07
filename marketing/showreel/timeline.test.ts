@@ -145,7 +145,7 @@ describe("keynote cut timeline", () => {
   });
 
   // The owner's rules for the words: short lines, no negatives, and
-  // taglines quoted from the README rather than invented.
+  // taglines quoted from the homepage rather than invented.
   const lines = (copy: unknown): string[] =>
     typeof copy === "string"
       ? [copy]
@@ -169,7 +169,7 @@ describe("keynote cut timeline", () => {
   it("signs off with the one slogan", async () => {
     const { keynote } = await load();
     for (const tagline of keynote.TAGLINES as string[])
-      expect(tagline).toBe("Private Vault, Open Code");
+      expect(tagline).toBe("Secure, private money tracker");
   });
 
   it("adds up the numbers it shows", async () => {

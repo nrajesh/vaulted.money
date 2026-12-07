@@ -3,8 +3,8 @@
 About 49 seconds (1920×1080, 30 fps). The camera sits close on a device
 while it shows one thing, then the device flips over into the next: five
 devices, six features. At the end the camera pulls back once to show all
-five, named, and they fold into the logo and the slogan, "Private Vault.
-Open Code."
+five, named, and they fold into the logo and the slogan, "Secure, private
+money tracker."
 
 | Time | Device     | Words                                | What the app shows                                                             |
 | ---- | ---------- | ------------------------------------ | ------------------------------------------------------------------------------ |
@@ -16,7 +16,7 @@ Open Code."
 | 0:27 | Laptop     | One month, three ways.               | Charts: the month as a line, as bars and as a ring                             |
 | 0:31 | Laptop     | AI, only when you say so.            | The AI switch, off and then on                                                 |
 | 0:36 | All five   | Yours alone, on every device.        | The line-up, each device named; no sign-up, no cloud, AI off until switched on |
-| 0:42 |            | Private Vault, Open Code             | The devices fold into the logo; name, slogan, badges, one action               |
+| 0:42 |            | Secure, private money tracker        | The devices fold into the logo; name, slogan, badges, one action               |
 
 Features, devices and words are `FEATURES` in `timeline.mjs` (a test checks
 every device has a feature and that one of them is AI); the slogan and badges

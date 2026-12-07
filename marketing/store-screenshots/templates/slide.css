@@ -247,8 +247,8 @@ em {
   transform-origin: top center;
   transform: perspective(calc(var(--d) * 700)) rotateX(77deg);
   background: linear-gradient(180deg, #b7bdc5 0%, #d3d8de 18%, #dfe3e7 100%);
-  border-radius: calc(var(--d) * 1.2) calc(var(--d) * 1.2) calc(var(--d) * 2.5)
-    calc(var(--d) * 2.5);
+  /* Square front corners, so the deck meets the front edge without a gap. */
+  border-radius: calc(var(--d) * 1.2) calc(var(--d) * 1.2) 0 0;
 }
 .device.laptop .keys {
   display: flex;
