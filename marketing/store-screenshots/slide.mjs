@@ -49,6 +49,13 @@ export function buildSlide(
   // readable size: they show one large device instead of the pair.
   const pair =
     shot.pair && !["ipad", "androidTablet", "duoInner"].includes(set.device);
+  // The lens only on phones. On tablets and the Duo the screen is big enough
+  // to read without it, and enlarging it there looked like a different screen.
+  const lens = ["iphone", "android"].includes(set.device);
+  // Squat images (iPad, both Duo screens) have no room under the caption for
+  // the callouts and the screen: the callouts pushed the AI switch off the
+  // bottom of the Duo's outer screen. They keep the headline and the line.
+  const squat = set.height / set.width < 1.5;
   const devices = pair
     ? [
         {
@@ -72,7 +79,7 @@ export function buildSlide(
             ? "sideways"
             : "straight",
           visibleFraction: crop(shot.appTheme),
-          highlight: highlights[image(shot.appTheme)] ?? null,
+          highlight: lens ? (highlights[image(shot.appTheme)] ?? null) : null,
         },
       ];
 
@@ -86,7 +93,7 @@ export function buildSlide(
     headline: text.headline,
     sub: text.sub,
     body: text.body,
-    callouts: text.callouts ?? [],
+    callouts: squat ? [] : (text.callouts ?? []),
     breaks: text.breaks,
     devices,
     statusBar: { time: "9:41", network: "5G" },

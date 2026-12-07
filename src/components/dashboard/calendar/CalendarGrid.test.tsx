@@ -53,6 +53,17 @@ describe("CalendarGrid days", () => {
     ).toHaveAttribute("aria-pressed", "false");
   });
 
+  // "3 txns" spilled out of narrow days on iPad and was English in every
+  // language; the badge is now the bare number, as on phones.
+  it("shows only the number on a day, with no word after it", () => {
+    renderGrid();
+    const counts = screen
+      .getAllByTestId("calendar-day-count")
+      .map((badge) => badge.textContent);
+    expect(counts).toEqual(["2", "1"]);
+    expect(screen.queryByText(/txns/)).not.toBeInTheDocument();
+  });
+
   it("lets the keyboard pick a day", async () => {
     const user = userEvent.setup();
     const onSelectDate = renderGrid();

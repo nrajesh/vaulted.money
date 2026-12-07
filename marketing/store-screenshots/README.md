@@ -49,10 +49,12 @@ different one.
    with the shot and the problem.
 3. **Render** (`slide.mjs`, `templates/slide.html`): each slide is drawn at
    the exact store size and saved as an opaque PNG. Where a shot names a
-   `highlight` in `story.json` and shows one upright device, that part of
-   the capture is shown again, enlarged (up to 1.25× on phones, 1.6× on
-   tablets), in a lens over its own place on the screen, so the feature reads
-   at thumbnail size. It is a crop of the same capture, not a redrawing.
+   `highlight` in `story.json` and shows one upright phone, that part of
+   the capture is shown again, enlarged (up to 1.25×), in a lens over its own
+   place on the screen, so the feature reads at thumbnail size. It is a crop
+   of the same capture, not a redrawing. Tablets and both Duo screens get no
+   lens: their screen reads without it. Squat images (iPad, Duo) also leave
+   out a caption's `callouts`, which would push the screen off the bottom.
 
 ## Changing the words
 
