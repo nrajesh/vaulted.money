@@ -107,3 +107,14 @@ Order:
 - **Provider names in the policy.** Apple needs the receivers named, so the policy lists the five providers and their addresses. Everywhere else (App Review notes, Apple reply, recording) the text says "the provider the person picked"; the permission screen names the one selected.
 - **English-only policy.** The new policy text is English only, like the rest of that page, so `hardcodedTextBaseline.json` allows 26 hard-coded strings instead of 11. A machine translation of legal text could change its meaning.
 - **Machine-written translations** of the permission screen (es, zh, nl, ta) need a native speaker's review before they are relied on.
+
+## Second rejection: 2.3.3 (13), 7 December 2026
+
+Apple rejected build 13 on an iPad Air 11-inch (M3) under the same two guidelines, with no new detail. The permission screen does appear on iPad (checked on an iPad Air simulator with the 2.3.3 build). Likely causes, none confirmed by Apple:
+
+- **A line that read as a contradiction.** The provider form said "Not allowed. Nothing is sent to OpenAI" in an amber warning, on the screen whose whole job is setting up a provider that receives data. Now: a neutral line saying what using the provider sends, to which address, and that the person is asked first. The AI & agents page says the same before any provider exists.
+- **The App Privacy label.** It says "No, we do not collect data", while names are sent to a third-party AI the person picked. The owner decides the answer (see "App Privacy" in `STORE_LISTING.md`); it can be changed in App Store Connect without a new build.
+- **A privacy policy that is empty without scripts.** The site is script-rendered, so a crawler saw a blank shell at `/privacy`. The website build now also writes the policy as plain HTML (`dist/privacy.html`, served at `/privacy`), from the same words as the page (`src/data/privacyPolicyContent.ts`). The policy also gained a "Retention, deletion and withdrawing consent" section, which 5.1.1(i) asks for.
+- iPad layout of the AI & agents page was untidy (the desktop-only agent card was squeezed into a narrow column). Fixed.
+
+Needs a new build (2.3.4, build 14), then a reply in the Resolution Center that points to the iPad screenshots and asks for a call.

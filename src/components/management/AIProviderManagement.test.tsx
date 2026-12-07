@@ -125,7 +125,7 @@ describe("AIProviderManagement", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Not allowed. Nothing is sent to Local Agent (localhost:1234).",
+        "Using this provider sends payee and category names to Local Agent (localhost:1234). You’ll be asked to allow it first.",
       ),
     ).toBeInTheDocument();
 
@@ -135,7 +135,7 @@ describe("AIProviderManagement", () => {
     await waitFor(() => expect(hasAiConsent(hosted)).toBe(false));
     expect(
       await screen.findByText(
-        "Not allowed. Nothing is sent to My OpenAI (api.openai.com).",
+        "Using this provider sends payee and category names to My OpenAI (api.openai.com). You’ll be asked to allow it first.",
       ),
     ).toBeInTheDocument();
   });

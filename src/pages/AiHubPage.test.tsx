@@ -231,7 +231,9 @@ describe("AiHubPage", () => {
     win.electron = bridge();
     renderPage();
     expect(
-      screen.getByText(/Nothing is sent until you allow it for a provider/),
+      screen.getByText(
+        /Auto-categorize sends payee and category names to the AI provider you choose, and only after you allow it/,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Privacy policy" }),

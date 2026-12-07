@@ -33,11 +33,11 @@ export const AiConsentDialog = () => {
     <AlertDialog
       open={pending !== null}
       onOpenChange={(open) => {
-        // Escape or clicking away counts as "Don't allow".
+        // Escape or clicking away counts as "Don’t allow".
         if (!open) pending?.answer(false);
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>
             {t("aiPermission.title", {
@@ -96,7 +96,7 @@ export const AiConsentDialog = () => {
                 {t("aiPermission.policy", {
                   destination,
                   defaultValue:
-                    "{{destination}} uses it under its own terms. We don't control that. Withdraw any time in AI & agents.",
+                    "{{destination}} uses it under its own terms. We don’t control that. Withdraw any time in AI & agents.",
                 })}
               </p>
             </div>
@@ -107,7 +107,7 @@ export const AiConsentDialog = () => {
             className="h-11"
             onClick={() => pending?.answer(false)}
           >
-            {t("aiPermission.deny", { defaultValue: "Don't allow" })}
+            {t("aiPermission.deny", { defaultValue: "Don’t allow" })}
           </AlertDialogCancel>
           <AlertDialogAction
             className="h-11"

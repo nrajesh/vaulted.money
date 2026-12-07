@@ -257,13 +257,16 @@ describe("AddEditAIProviderDialog", () => {
         </>,
       );
 
-    it("shows who would receive data, and that nothing is allowed yet", () => {
+    it("shows who would receive data, and that the person is asked first", () => {
       renderDialog(hostedProvider);
       expect(
         screen.getByText(
-          "Not allowed. Nothing is sent to OpenAI (api.openai.com).",
+          "Using this provider sends payee and category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
         ),
       ).toBeInTheDocument();
+      // A provider form must not claim "nothing is sent": setting one up is
+      // how someone chooses to send data.
+      expect(screen.queryByText(/Nothing is sent to/)).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Withdraw permission" }),
       ).not.toBeInTheDocument();
@@ -283,7 +286,7 @@ describe("AddEditAIProviderDialog", () => {
       expect(fetchMock).not.toHaveBeenCalled();
 
       await userEvent.click(
-        screen.getByRole("button", { name: "Don't allow" }),
+        screen.getByRole("button", { name: "Don’t allow" }),
       );
       await waitFor(() =>
         expect(showError).toHaveBeenCalledWith("Nothing was sent."),
@@ -337,7 +340,7 @@ describe("AddEditAIProviderDialog", () => {
       expect(hasAiConsent(hostedProvider)).toBe(false);
       expect(
         await screen.findByText(
-          "Not allowed. Nothing is sent to OpenAI (api.openai.com).",
+          "Using this provider sends payee and category names to OpenAI (api.openai.com). You’ll be asked to allow it first.",
         ),
       ).toBeInTheDocument();
     });

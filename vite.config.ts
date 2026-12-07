@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { createServer, defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import fs from "fs";
 import path from "path";
@@ -50,6 +50,39 @@ export default defineConfig(() => ({
             force: true,
             recursive: true,
           });
+        }
+      },
+    },
+    {
+      // The site is script-rendered, so `/privacy` is an empty shell to a
+      // reader that runs no scripts (an App Review crawler, a search engine).
+      // Write the policy as plain HTML to `privacy.html`, which the host
+      // serves at `/privacy`; the app replaces it as soon as it starts.
+      // Website only: the apps open the policy inside the app.
+      name: "static-privacy-page",
+      apply: (_config, env) => env.command === "build" && env.mode !== "app",
+      async closeBundle() {
+        const indexPath = path.resolve(__dirname, "dist", "index.html");
+        if (!fs.existsSync(indexPath)) return;
+        // Load the TypeScript generator through a throwaway Vite server, so
+        // the config does not have to import app source.
+        const loader = await createServer({
+          configFile: false,
+          root: __dirname,
+          appType: "custom",
+          logLevel: "silent",
+          server: { middlewareMode: true, hmr: false },
+        });
+        try {
+          const { buildStaticPrivacyPage } = await loader.ssrLoadModule(
+            "/src/data/staticPrivacyPolicyHtml.ts",
+          );
+          fs.writeFileSync(
+            path.resolve(__dirname, "dist", "privacy.html"),
+            buildStaticPrivacyPage(fs.readFileSync(indexPath, "utf8")),
+          );
+        } finally {
+          await loader.close();
         }
       },
     },
