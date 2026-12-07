@@ -113,7 +113,7 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 
 ### App Privacy
 
-Choose **"No, we do not collect data from this app."** Everything stays on the device. Payee names sent to an AI provider go directly from the device to a provider the user picks, with the user's own key, after the user agrees; the developer never receives them. After the 2.0.0 (5) rejection under 5.1.2(i), re-check this answer: Apple may count payee and category names sent to a third-party AI as collected data. If so, declare Financial Info → Other Financial Info, not linked to the user, not used for tracking, purpose App Functionality. See `documentation/APP_REVIEW_AI_CONSENT.md`.
+**Published 7 December 2026 (with 2.4.0, build 14):** Data collected = Yes; Financial Info → Other Financial Info; not linked to the user; not used for tracking; purpose App Functionality only. The product page shows "Data Not Linked to You: Financial Info". It was "No, we do not collect data" before, which sat badly next to the AI disclosure after the rejections under 5.1.1(i) and 5.1.2(i). The reason for "Yes": payee, category and sub-category names go directly from the device to a provider the user picks, with the user's own key, after the user agrees, and the developer never receives them, but Apple may still count that as collection. The label is edited in App Store Connect and needs no build. See `documentation/APP_REVIEW_AI_CONSENT.md`.
 
 ### Age rating
 
@@ -196,7 +196,7 @@ Settings > "App lock" is off by default, so a reviewer never meets a lock screen
 
 ### App lock (in 2.4.0)
 
-The App Review notes above already carry it as item 8 (Settings → App lock, off by default; Face ID, fingerprint or passcode through LocalAuthentication; nothing is sent anywhere). App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
+The App Review notes above already carry it as item 8 (Settings → App lock, off by default; Face ID, fingerprint or passcode through LocalAuthentication; nothing is sent anywhere). App lock itself changes nothing in App Privacy (nothing leaves the device; the label is set by the optional AI feature, see App Privacy above). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
 
 ### Quick hide (desktop and website, not released yet)
 
@@ -398,7 +398,7 @@ Console links (old app): the personal account is the second signed-in Google acc
 | Government app     | No                                                                                                                                                |
 | Health             | "My app does not have any health features"                                                                                                        |
 
-**Data safety risk.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. The owner chose "none" and will correct it if Play flags it. The answer would then be: Yes; Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
+**Data safety risk.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. The owner chose "none" for Play, while the Apple label (7 December 2026) now declares Other Financial Info for the same data, so the two stores say different things; correct Play if it flags this, or sooner. The answer would then be: Yes; Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
 
 ### Graphics
 
