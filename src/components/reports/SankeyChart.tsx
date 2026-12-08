@@ -11,6 +11,11 @@ import {
 import { ResponsiveContainer, Sankey, Tooltip } from "recharts";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useElementWidth } from "@/hooks/useElementWidth";
+import {
+  CHART_MARGIN_Y,
+  NODE_PADDING,
+  flowChartHeight,
+} from "@/utils/flowChartHeight";
 
 import { Transaction } from "@/data/finance-data";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
@@ -153,21 +158,8 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   const showList = contentWidth > 0 && contentWidth < LIST_BELOW_WIDTH;
 
   const { sankeyData, chartHeight } = React.useMemo(() => {
-    const nodes: { name: string }[] = [];
-    const linkMap = new Map<
-      string,
-      { source: number; target: number; value: number }
-    >();
-    const nodeMap = new Map<string, number>();
-
-    const addNode = (name: string) => {
-      if (!nodeMap.has(name)) {
-        nodeMap.set(name, nodes.length);
-        nodes.push({ name });
-      }
-    };
-
-    // Define nodes
+    // Only names that carry money get a node: an account with no flow would
+    // be a label with no ribbon, and each one made the chart taller.
     const incomeCategories = new Set<string>();
     const expenseCategories = new Set<string>();
     const accountNames = new Set(accounts.map((a) => a.name));
@@ -183,16 +175,19 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
       }
     });
 
-    incomeCategories.forEach((name) => addNode(`Income: ${name}`));
-    accountNames.forEach((name) => addNode(`Account: ${name}`));
-    expenseCategories.forEach((name) => addNode(`Expense: ${name}`));
-    if (hasTransfers) {
-      addNode("Transfer Out");
-      addNode("Transfer In");
-    }
+    const candidates = [
+      ...[...incomeCategories].map((name) => `Income: ${name}`),
+      ...[...accountNames].map((name) => `Account: ${name}`),
+      ...[...expenseCategories].map((name) => `Expense: ${name}`),
+      ...(hasTransfers ? ["Transfer Out", "Transfer In"] : []),
+    ];
+    const candidateNames = new Set(candidates);
 
-    // Define links
-
+    // Define links, summing the amounts between the same two nodes.
+    const linkTotals = new Map<
+      string,
+      { source: string; target: string; value: number }
+    >();
     transactions.forEach((t) => {
       const convertedAmount = Math.abs(
         convertBetweenCurrencies(t.amount, t.currency, selectedCurrency),
@@ -220,35 +215,35 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
         targetNode = `Expense: ${t.category}`;
       }
 
-      if (nodeMap.has(sourceNode) && nodeMap.has(targetNode)) {
-        const sourceIndex = nodeMap.get(sourceNode)!;
-        const targetIndex = nodeMap.get(targetNode)!;
-        const linkKey = `${sourceIndex}-${targetIndex}`;
-
-        if (linkMap.has(linkKey)) {
-          linkMap.get(linkKey)!.value += convertedAmount;
-        } else {
-          linkMap.set(linkKey, {
-            source: sourceIndex,
-            target: targetIndex,
+      if (candidateNames.has(sourceNode) && candidateNames.has(targetNode)) {
+        const key = `${sourceNode}\u0000${targetNode}`;
+        const existing = linkTotals.get(key);
+        if (existing) existing.value += convertedAmount;
+        else
+          linkTotals.set(key, {
+            source: sourceNode,
+            target: targetNode,
             value: convertedAmount,
           });
-        }
       }
     });
 
-    // Convert map to array
-    const links = Array.from(linkMap.values());
-
-    // Filter out links with zero value
-    const filteredLinks = links.filter((link) => link.value > 0);
-
-    // Calculate dynamic height based on the number of nodes to prevent excessive white space
-    const dynamicHeight = Math.max(150, nodes.length * 40);
+    // Filter out links with zero value, then keep the nodes they touch.
+    const flowing = [...linkTotals.values()].filter((link) => link.value > 0);
+    const used = new Set(flowing.flatMap((link) => [link.source, link.target]));
+    const nodes = candidates
+      .filter((name) => used.has(name))
+      .map((name) => ({ name }));
+    const indexOf = new Map(nodes.map((node, i) => [node.name, i]));
+    const links = flowing.map((link) => ({
+      source: indexOf.get(link.source)!,
+      target: indexOf.get(link.target)!,
+      value: link.value,
+    }));
 
     return {
-      sankeyData: { nodes, links: filteredLinks },
-      chartHeight: dynamicHeight,
+      sankeyData: { nodes, links },
+      chartHeight: flowChartHeight(links, nodes.length),
     };
   }, [transactions, accounts, selectedCurrency, convertBetweenCurrencies]);
 
@@ -343,12 +338,12 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
                 <ResponsiveContainer width="100%" height={chartHeight}>
                   <Sankey
                     data={sankeyData}
-                    nodePadding={50}
+                    nodePadding={NODE_PADDING}
                     margin={{
                       left: 120,
                       right: 130,
-                      top: 5,
-                      bottom: 5,
+                      top: CHART_MARGIN_Y,
+                      bottom: CHART_MARGIN_Y,
                     }}
                     link={<FlowLink />}
                     node={<FlowNode />}
