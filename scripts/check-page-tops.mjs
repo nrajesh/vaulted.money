@@ -15,6 +15,8 @@
  *    search box instead of the chips, switch and Reset rows; its count reads
  *    the saved filters on load; the sheet shows the chips, the switch (not on
  *    Upcoming bills) and Reset; from 640px the chips row is back;
+ *  - from 640px the applied filters share the switch row (the search row on
+ *    Upcoming bills) instead of having a row above the search box;
  *  - Budgets' select-all is an icon in the search row;
  *  - Calendar's month, year, Today and arrows are one row at 360px;
  *  - nothing overflows sideways, and tap targets are at least 44px.
@@ -408,6 +410,89 @@ for (const [name, route] of filterScreens.map(([n, r]) => [n, r])) {
   );
   await noSidewaysScroll(page, where);
 }
+
+// 3c. From 640px the applied filters share a row with the controls instead of
+// taking one of their own above the search box (F2, desktop). Saved filters
+// still show at once and Reset stays. "Saved height" is the bottom of the
+// filter block minus the top of the search box (two chips may wrap inside the
+// middle zone at 640 to 1024px, so up to 108px there): old layout 132px (chips 32 +
+// 16 gap + search 44 + 8 gap + switch row 32) on switch screens, 92px on
+// Upcoming bills; new 84px and 44px.
+const blockHeights = [];
+for (const [width, size] of [
+  [640, "default"],
+  [768, "default"],
+  [1024, "default"],
+  [1280, "default"],
+  [1600, "default"],
+  [640, "larger"],
+]) {
+  for (const [name, route, [key, value], , hasSwitch] of filterScreens) {
+    const where = `${name} ${width}px ${size} (desktop filters)`;
+    const page = await open(width, size, route);
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
+    await page.reload();
+    await page
+      .waitForLoadState("networkidle", { timeout: 8000 })
+      .catch(() => {});
+    await page.waitForTimeout(1200);
+    const search = await box(page.locator('[role="combobox"]:visible'));
+    const chipsGroup = page.locator("[role=group][aria-live]:visible");
+    const chips = await box(chipsGroup);
+    const title = await box(page.locator("h1"));
+    report(
+      !!search && !!chips,
+      `${where}: search box and applied filters show`,
+    );
+    if (!search || !chips) continue;
+    // Not on a row of its own above the search box.
+    report(
+      chips.y >= search.y - 2,
+      `${where}: the applied filters are not a row above the search box`,
+      `chips y ${Math.round(chips.y)}, search y ${Math.round(search.y)}`,
+    );
+    report(
+      (await chipsGroup.locator("[data-filter-chip]").count()) >= 1 ||
+        name === "upcoming",
+      `${where}: saved filters show at once`,
+    );
+    const lowest = [search, chips];
+    let sharesRow = sameRow(search, chips);
+    if (hasSwitch) {
+      const sw = await box(page.locator("#exclude-transfers"));
+      const reset = await box(page.getByRole("button", { name: "Reset" }));
+      report(!!sw && !!reset, `${where}: switch and Reset are visible`);
+      if (sw && reset) {
+        lowest.push(sw, reset);
+        sharesRow = sameRow(sw, chips) && sameRow(chips, reset);
+      }
+    }
+    // Wider than 640px the row must hold them all (a 640px phone-width row
+    // with Larger text may wrap, which is allowed).
+    if (width >= 768 || size === "default")
+      report(
+        LANG !== "en" || sharesRow,
+        `${where}: chips share a row with the ${hasSwitch ? "switch and Reset" : "search box"}`,
+        sharesRow ? "one row" : "wraps",
+      );
+    else report(true, `${where}: ${sharesRow ? "one row" : "wraps"}`);
+    const bottom = Math.max(...lowest.map((b) => b.y + b.height));
+    const height = Math.round(bottom - search.y);
+    blockHeights.push(
+      `${name} ${width}${size === "larger" ? "L" : ""}: ${height}px (top of page ${Math.round(bottom - title.y)}px)`,
+    );
+    if (size === "default")
+      report(
+        height <= (hasSwitch ? 108 : 64),
+        `${where}: filter block is compact`,
+        `${height}px`,
+      );
+    await insideScreen(page, chipsGroup, where);
+    await noSidewaysScroll(page, where);
+    await page.evaluate((k) => localStorage.removeItem(k), key);
+  }
+}
+console.log("\nDesktop filter block heights:\n  " + blockHeights.join("\n  "));
 
 // 4. Budgets: select-all as an icon in the search row.
 for (const size of ["default", "larger"]) {

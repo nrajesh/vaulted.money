@@ -30,7 +30,22 @@ vi.mock("@/hooks/transactions/useTransactionFilters", () => ({
   }),
 }));
 vi.mock("@/components/filters/TransactionSearchBox", () => ({
-  TransactionSearchBox: () => <div>search box</div>,
+  // The toolbar row is what these tests are about: switch, then Reset.
+  TransactionSearchBox: ({
+    toolbar,
+  }: {
+    toolbar?: { leading: React.ReactNode; end: React.ReactNode };
+  }) => (
+    <div>
+      <div>search box</div>
+      {toolbar && (
+        <div className="justify-between">
+          {toolbar.leading}
+          {toolbar.end}
+        </div>
+      )}
+    </div>
+  ),
 }));
 vi.mock("@/contexts/ThemeContext", () => ({
   useTheme: () => ({ isFinancialPulse: false }),
