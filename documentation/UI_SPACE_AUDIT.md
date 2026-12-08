@@ -88,7 +88,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:**
   - Upcoming bills: drop "No filters applied" (an empty status should be hidden, per the "empty selection bar is hidden" rule) and make Reset an icon button inside the search row, shown only when a filter is set. Saves about 100px on phones (12%).
   - From 640px up, put the date chip on the same row as "Exclude transfers" and Reset (switch left, chip in the middle, Reset right). Saves 44px (5.5% of 800px) on five screens.
-  - Phones, optional and larger (L): one **Filters** button next to the search box that opens the chips and the switch in a sheet, leaving one row. Needs an owner decision because it hides the date chip.
+  - Phones, optional and larger (L): one **Filters** button next to the search box that opens the chips and the switch in a sheet, leaving one row. Needs an owner decision because it hides the date chip; the owner is keeping the chip visible until then (see Owner decisions).
 - **Standards check:** Reset as an icon keeps a 44px hit area and an `aria-label`. Do not hide the date chip without a replacement, because totals depend on it.
 - **Effort and priority:** S for the first two, L for the sheet. P1.
 
@@ -121,7 +121,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 
 - **Seen in:** `default/light/360/insights.png`, `default/light/390/insights.png`.
 - **Measured (seen):** 12 budget cards at about 184px each (title, period, spent line, bar, status line), about 2,200px, 297% of a 740px screen.
-- **Proposal:** 100px rows: name and period on one line, "Spent €408 of €330" and the bar below, status as a colour word. Saves about 1,000px. From 768px the grid already uses two or four columns well (see [Where space is used well](#where-space-is-used-well)).
+- **Proposal:** expandable cards (owner decision): a closed card is a 100px row, name and period on one line, "Spent €408 of €330" and the bar below, status as a colour word. Saves about 1,000px. From 768px the grid already uses two or four columns well (see [Where space is used well](#where-space-is-used-well)).
 - **Effort and priority:** M, P1. Keep the red, amber and green states and their text (colour alone is not enough).
 
 ### F7 Open source licences
@@ -188,7 +188,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 
 - **Seen in:** `default/light/360/scheduled.png` (reviewer, confirmed by eye).
 - **Measured (reviewer):** cards are 170 to 215px for four facts, because Date and Repeats sit side by side on some cards and stacked on others. Ten cards cost about 2,000px.
-- **Proposal:** one fixed layout of about 110px: payee and amount, then date, repeat and account on one line, then chips. Saves about 900px over ten cards.
+- **Proposal:** expandable cards (owner decision), one fixed closed layout of about 110px: payee and amount, then date, repeat and account on one line, then chips. Saves about 900px over ten cards.
 - **Effort and priority:** M, P2.
 
 ### F16 Overview: Budget status card stretched
@@ -321,6 +321,15 @@ Dark mode has the same layout as light. Across 144 light and dark pairs (24 scre
 - Hover and focus states; real use of the pages with other data sizes (the demo ledger is mid-sized).
 - The Local API cards that appear only in the desktop app.
 
+## Owner decisions (after the first review)
+
+- **Text size:** no global font shrink. Only secondary text (dates, helper lines, card captions) may go down one step, never below 12px, and only where it saves a lot. Everything else is fixed by rearranging.
+- **Tall cards (F6 Insights, F15 Upcoming bills, Budgets):** expandable cards. Each card shows its name, amount and bar in one short row; tapping it opens the rest, and tapping it again closes it. Add a "Collapse all" button where a list is long. Expanding is never the only route to something important: status and the amount stay visible when closed. Hover to reveal is for desktop only, never the only route (touch has no hover).
+- **F2 Filters button on phones:** undecided. The date chip stays visible until the owner decides (mockup: `.cache/space-audit/mockups/F02-filters-button.png`, not committed).
+- **Where the fixes go:** `pre-prod` only, one pull request per batch, nothing merged without the owner's go-ahead and green checks. Transactions' header stays with task_83a7bbea.
+- **Languages:** before shots exist in English, Dutch and Tamil (Tamil and Dutch text is longer; check every change in both).
+- **Where the shots live:** `.cache/space-audit/` in the project (gitignored). English shots are in `before/en/`, Dutch in `before/nl/`, Tamil in `before/ta/`, the scripts in `scripts/`, the full capture of every route in `audit/`.
+
 ## Batch plan
 
 One pull request each into `pre-prod`, checked at 360px, 360px with Larger text and 1280px in both themes, as in the earlier audits.
@@ -346,4 +355,4 @@ Do batches 1 and 2 first: they cover the trigger case and F1 to F3, the largest 
 - **Scanner:** `impeccable detect --cdp <port> --target 127.0.0.1:8081 --json --no-config --no-inline-ignores --no-design-system`, with `DO_NOT_TRACK=1`, on a Chromium started with `--remote-debugging-port`. Engine 0.1.35, the same as the earlier re-audit; nothing left the computer. 168 page states: 7 settings of width, theme and text size, 24 screens each.
 - **Reviewer:** a general agent given only the screenshots and Impeccable's critique and layout lens, with no repository access and none of this report or the scanner output. It viewed 54 screenshots. Its ranked list agreed with what I saw and measured on F3, F4, F6, F7 and F8, and added F13, F14, F15, F23 and F26, which are marked "reviewer" where I did not re-measure.
 - **Caveats:** full-page captures show the fixed bottom tab bar and the round + button mid-page; they are not layout faults. The measuring script flags right-aligned buttons in a header as a "lone control", so every flagged row was checked against its screenshot before it went into this report. Demo amounts are seeded, so figures match between runs.
-- **Screenshots** are kept out of git (`CLAUDE.md`: reproducible outputs stay out of the repository). Shot names are `<text size>/<theme>/<width>/<page>.png` and `dialogs/<width>-<name>.png`.
+- **Screenshots** are kept out of git (`CLAUDE.md`: reproducible outputs stay out of the repository) in `.cache/space-audit/`, which is gitignored. The full capture is `audit/out/<text size>/<theme>/<width>/<page>.png` (Larger text in `audit/out-larger/`, dialogs in `audit/out/dialogs/`). One before shot per finding is in `before/<en|nl|ta>/`, with `INDEX.md` and `manifest.json`; `scripts/finding-shots.mjs` retakes them (`LANG_CODE=nl EN_DIR=<en folder> OUT=<folder>`) and `scripts/compare.py` makes before and after pairs. The folder is rebuilt by the scripts, so delete it when the work is done.
