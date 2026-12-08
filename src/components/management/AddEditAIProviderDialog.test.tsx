@@ -345,4 +345,22 @@ describe("AddEditAIProviderDialog", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("sets the example addresses apart from the words around them", () => {
+    renderDialog(localProvider);
+    const addresses = [...document.querySelectorAll("code")].map(
+      (node) => node.textContent,
+    );
+    expect(addresses).toEqual([
+      "http://localhost:1234/v1",
+      "http://localhost:11434/v1",
+    ]);
+  });
+
+  it("suggests a local address, not OpenAI's, for a model on this computer", () => {
+    renderDialog({ ...localProvider, baseUrl: "" });
+    expect(
+      screen.getByLabelText("Base URL (endpoint)").getAttribute("placeholder"),
+    ).toBe("http://localhost:1234/v1");
+  });
 });
