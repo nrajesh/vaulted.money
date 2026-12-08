@@ -2,8 +2,13 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import SankeyChart from "./SankeyChart";
+import { CHART_MARGIN_Y, NODE_PADDING } from "@/utils/flowChartHeight";
 
 const width = vi.hoisted(() => ({ value: 400 }));
+const drawn = vi.hoisted(() => ({
+  nodes: [] as { name: string }[],
+  height: 0,
+}));
 
 vi.mock("@/hooks/useElementWidth", () => ({
   useElementWidth: () => [() => undefined, width.value],
@@ -18,10 +23,20 @@ vi.mock("@/contexts/CurrencyContext", () => ({
 }));
 
 vi.mock("recharts", () => ({
-  ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="sankey-chart">{children}</div>
-  ),
-  Sankey: () => null,
+  ResponsiveContainer: ({
+    children,
+    height,
+  }: {
+    children: React.ReactNode;
+    height: number;
+  }) => {
+    drawn.height = height;
+    return <div data-testid="sankey-chart">{children}</div>;
+  },
+  Sankey: ({ data }: { data: { nodes: { name: string }[] } }) => {
+    drawn.nodes = data.nodes;
+    return null;
+  },
   Tooltip: () => null,
 }));
 
@@ -86,5 +101,27 @@ describe("SankeyChart", () => {
     render(<SankeyChart transactions={transactions} accounts={accounts} />);
     expect(screen.getByTestId("sankey-chart")).toBeInTheDocument();
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("draws no node for an account that carries no money", () => {
+    width.value = 900;
+    render(
+      <SankeyChart
+        transactions={transactions}
+        accounts={[{ name: "Checking" }, { name: "Savings" }] as never}
+      />,
+    );
+    const names = drawn.nodes.map((node) => node.name);
+    expect(names).toContain("Account: Checking");
+    expect(names).not.toContain("Account: Savings");
+  });
+
+  it("is only as tall as its fullest column needs", () => {
+    width.value = 900;
+    render(<SankeyChart transactions={transactions} accounts={accounts} />);
+    // Fullest column: Rent, Groceries and Transfer out (3 nodes).
+    expect(drawn.height).toBe(
+      Math.max(160, 3 * (NODE_PADDING + 16) + 2 * CHART_MARGIN_Y),
+    );
   });
 });
