@@ -24,10 +24,12 @@ A screen is a title and its content. Sentences that explain a screen belong in t
 - **No card heading that repeats the page title** ("Manage Your Accounts" on Accounts), and no card description that restates its own title or button.
 - **Status is a figure and a colour**, such as "€20.26 over budget" in red, not a sentence about it.
 - **Controls that belong together share one row** (the transfers switch and Reset), and an empty selection bar is hidden.
+- **Reset is an icon in the search row, shown only while a filter is set** (Upcoming bills; `TransactionSearchBox` takes it as `trailing`). It is 44px with an `aria-label`. The "No filters applied" row stays mounted.
+- **Select all on a phone is an icon beside the search box** (Budgets), named by `aria-label`; from 640px it shows its words.
 - **Lists of things are cards, not tables**, at every size (`EntityCardGrid`): a name, one figure and one quiet line. Mark a column `card: "primary"` or `card: "meta"`; the rest shows in the details that open when the card is clicked.
 - How-to text ("Open Actions, then…") goes in a `FeatureHint` (the ⓘ beside a title) or a help card, never inline.
 
-The title/tagline must not share a row with dense action groups on mobile. Keep the title aligned to the same left edge as the filter and table shell.
+The title/tagline must not share a row with dense action groups on mobile. A bar with **one button** is not a dense group: `PageActionBar` sizes itself to the button (`data-lone-button`) and `.app-page-header-row` wraps, so the button sits beside the title when it fits and falls under it when it does not (long title, Larger text, Dutch, Tamil). A bar with two or more buttons stays full width on its own row. `scripts/check-page-tops.mjs` measures this in a browser. Keep the title aligned to the same left edge as the filter and table shell.
 
 ## AI & Agents Pages
 

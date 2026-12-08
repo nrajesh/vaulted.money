@@ -20,6 +20,8 @@ export interface TransactionSearchFilters extends ActiveFilters {
 interface Props {
   filters: TransactionSearchFilters;
   placeholder?: string;
+  /** A control that sits in the search row, after the box (e.g. Reset). */
+  trailing?: React.ReactNode;
 }
 
 /**
@@ -27,7 +29,11 @@ interface Props {
  * (transactions, analytics, dashboard, reports, scheduled): the same parser,
  * the same "Understood as" suggestions and the same chips for what is applied.
  */
-export const TransactionSearchBox = ({ filters, placeholder }: Props) => {
+export const TransactionSearchBox = ({
+  filters,
+  placeholder,
+  trailing,
+}: Props) => {
   const { categories, subCategories, accounts, vendors, transactions } =
     useTransactions();
 
@@ -103,19 +109,32 @@ export const TransactionSearchBox = ({ filters, placeholder }: Props) => {
     [accounts, categories, subCategories, vendors, transactions],
   );
 
+  const searchInput = (
+    <ConversationalSearchInput
+      onUpdate={handleUpdate}
+      placeholder={placeholder}
+      categories={entities.categories}
+      subCategories={entities.subCategories}
+      accounts={entities.accounts}
+      vendors={entities.vendors}
+    />
+  );
+
   return (
     <div className="w-full space-y-4">
       {/* Above the box, so what was picked shows where the eyes are, and the
           suggestion list opening below never covers it. */}
       <ActiveFilterChips filters={filters} />
-      <ConversationalSearchInput
-        onUpdate={handleUpdate}
-        placeholder={placeholder}
-        categories={entities.categories}
-        subCategories={entities.subCategories}
-        accounts={entities.accounts}
-        vendors={entities.vendors}
-      />
+      {/* The row only exists when something sits beside the box, so every
+          other screen keeps the box as its own direct child. */}
+      {trailing ? (
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">{searchInput}</div>
+          {trailing}
+        </div>
+      ) : (
+        searchInput
+      )}
     </div>
   );
 };

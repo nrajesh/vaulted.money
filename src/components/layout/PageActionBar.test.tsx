@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -52,5 +54,63 @@ describe("PageActionBar", () => {
     expect(
       screen.getByRole("button", { name: "Add transaction" }).className,
     ).toContain("hidden md:inline-flex");
+  });
+});
+
+describe("PageActionBar on a phone header", () => {
+  const bar = (container: HTMLElement) =>
+    container.firstElementChild as HTMLElement;
+
+  it("sizes a bar with one button to the button, so it can share the title's row", () => {
+    const { container } = render(
+      <PageActionBar
+        menuLabel="Export"
+        secondary={[
+          { id: "pdf", label: "PDF", onSelect: vi.fn() },
+          { id: "csv", label: "CSV", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+    expect(bar(container)).toHaveAttribute("data-lone-button");
+    expect(bar(container).className).toContain("ml-auto");
+    expect(bar(container).className).not.toContain("w-full");
+  });
+
+  it("counts the menu as one button, and the hidden primary as none", () => {
+    const { container } = render(
+      <PageActionBar
+        hidePrimaryOnPhone
+        primary={{ id: "add", label: "Add transaction", onSelect: vi.fn() }}
+        secondary={[
+          { id: "a", label: "A", onSelect: vi.fn() },
+          { id: "b", label: "B", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+    expect(bar(container)).toHaveAttribute("data-lone-button");
+  });
+
+  it("keeps two buttons full width, so they take their own row", () => {
+    const { container } = render(
+      <PageActionBar
+        primary={{ id: "add", label: "Add account", onSelect: vi.fn() }}
+        secondary={[{ id: "x", label: "Export", onSelect: vi.fn() }]}
+      />,
+    );
+    expect(bar(container)).not.toHaveAttribute("data-lone-button");
+    expect(bar(container).className).toContain("w-full");
+  });
+
+  it("lets the header row wrap on phones instead of stacking", () => {
+    const css = readFileSync(
+      path.join(process.cwd(), "src/globals.css"),
+      "utf8",
+    );
+    const rule = css.slice(css.indexOf(".app-page-header-row {"));
+    const body = rule.slice(0, rule.indexOf("}"));
+    expect(body).toContain("flex-wrap");
+    expect(body).not.toContain("flex-col");
+    // From 640px up the title and bar stay on one line.
+    expect(body).toContain("sm:flex-nowrap");
   });
 });

@@ -96,10 +96,20 @@ export const PageActionBar = ({
   const { t } = useTranslation();
   const menuId = useId();
 
+  // Buttons a phone shows: the primary one (unless hidden) and one for the
+  // rest, whether that is a single action or the Actions menu. A bar with one
+  // button is as wide as the button, so the page header can put it beside the
+  // title; a bar with more takes the full width and so its own row.
+  const phoneButtonCount =
+    (primary && !hidePrimaryOnPhone ? 1 : 0) + (secondary.length > 0 ? 1 : 0);
+  const sharesTitleRow = phoneButtonCount === 1;
+
   return (
     <div
+      data-lone-button={sharesTitleRow ? "" : undefined}
       className={cn(
-        "flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0",
+        "flex flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0",
+        sharesTitleRow ? "ml-auto" : "w-full",
         className,
       )}
     >
