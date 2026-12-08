@@ -41,22 +41,22 @@ Nothing overflows sideways at any width, including 360px with Larger text, and d
 | F9  | Ledger list                                                | 360 to 1600      | Large logo block before the first ledger; narrow centred column           | First ledger at 62% to 66% of the screen; 52% of width empty at 1600 | Compact heading, three columns from 1280px                         | S      | P2       |
 | F10 | Settings                                                   | 360, 768 to 1600 | Centred 768px column; two-row tab strip on phones                         | 288px blank each side at 1600; 78px strip                            | Left aligned, two columns from 1024px; one-row tabs                | M      | P2       |
 | F11 | Categories, Payees                                         | 1280             | Paged by 10 with room for more                                            | 109 payees need 11 pages                                             | Three columns, 25 or all per page                                  | S      | P2       |
-| F12 | Transactions                                               | 768              | One column of 670px cards, 40% empty                                      | About 700px of extra scrolling                                       | Two cards per row from 640px                                       | M      | P2       |
+| F12 | Transactions (done)                                        | 768              | One column of 670px cards, 40% empty                                      | About 700px of extra scrolling                                       | Two cards per row from 640px                                       | M      | P2       |
 | F13 | Reports: Detailed                                          | 1280, 1600       | Trend chart mostly blank; Money flow sized by a fixed height              | About 400px                                                          | Crop the axis to the data; size by node count                      | M      | P2       |
-| F14 | Transactions cards                                         | 360, Larger text | Right column steals width and leaves blank under the amount               | 30 to 40px per card                                                  | Menu on the amount line, tags full width                           | M      | P2       |
-| F15 | Upcoming bills cards                                       | 360              | Cards 170 to 215px for four facts                                         | About 900px over ten cards                                           | One fixed 110px layout                                             | M      | P2       |
+| F14 | Transactions cards (done)                                  | 360, Larger text | Right column steals width and leaves blank under the amount               | 30 to 40px per card                                                  | Menu on the amount line, tags full width                           | M      | P2       |
+| F15 | Upcoming bills cards (done)                                | 360              | Cards 170 to 215px for four facts                                         | About 900px over ten cards                                           | One fixed 110px layout                                             | M      | P2       |
 | F16 | Overview                                                   | 768 to 1600      | Budget status card stretched to match its neighbour                       | 105px empty in the card (36% of 291px)                               | Bar under the amount; use the room                                 | S      | P3       |
 | F17 | Calendar                                                   | 360, 1280        | Two header rows; day panel taller than its list                           | About 100px of header; 235px empty (34% of the panel)                | One header row; panel ends with its list                           | S      | P3       |
 | F18 | Transactions                                               | 768 to 1600      | Layout toggle alone on a row                                              | 52px tall, 789px empty at 1280 (62%)                                 | Move it into the switch row                                        | S      | P3       |
-| F19 | Upcoming bills table                                       | 768, 1024        | Date wraps onto three lines, rows 80 to 90px                              | About 40px extra per row                                             | Date column does not wrap                                          | S      | P3       |
+| F19 | Upcoming bills table (done)                                | 768, 1024        | Date wraps onto three lines, rows 80 to 90px                              | About 40px extra per row                                             | Date column does not wrap                                          | S      | P3       |
 | F20 | Budgets                                                    | 360              | Select all alone on a row; goal card icons on their own row               | About 50px at the top; 45px per goal card                            | Icon in the search row; icons beside the figure                    | S      | P3       |
 | F21 | Your data, Settings                                        | 360              | Buttons one per row at 40% width                                          | 135 to 165px empty beside each                                       | Two-column button grid                                             | S      | P3       |
 | F22 | AI and agents                                              | all              | A switch bar and a status card for one setting                            | About 60px; card 976px wide with 30% filled                          | Put the switch inside the card                                     | S      | P3       |
 | F23 | Backup                                                     | 360, 1280        | Card that only says "No active backups."                                  | 165px                                                                | One line inside the create card                                    | S      | P3       |
 | F24 | Accounts, Categories, Payees cards                         | 360, Larger text | Edit and delete icons on their own row                                    | About 45px per card                                                  | Icons in the top right corner                                      | S      | P3       |
-| F25 | Create budget dialog                                       | 1280             | Single column that scrolls inside a 720px box                             | 512px wide box, scrolls                                              | Two columns from 1024px                                            | M      | P3       |
+| F25 | Create budget dialog (done)                                | 1280             | Single column that scrolls inside a 720px box                             | 512px wide box, scrolls                                              | Two columns from 1024px                                            | M      | P3       |
 | F26 | Charts (done)                                              | 1280, 1600       | By-category rows with 65% empty                                           | About 320px                                                          | Proportion bar or two columns                                      | S      | P3       |
-| F27 | Homepage                                                   | 360, 1280        | Empty slot in the video grid; film below the fold on phones               | One 420 by 280px cell; film at 66% of the screen                     | Fill the slot; shorter hero                                        | S      | P3       |
+| F27 | Homepage (done)                                            | 360, 1280        | Empty slot in the video grid; film below the fold on phones               | One 420 by 280px cell; film at 66% of the screen                     | Fill the slot; shorter hero                                        | S      | P3       |
 
 ## Findings
 
@@ -162,7 +162,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** three columns from 1280px, 25 per page for payees, all of the categories on one page. About 40% less height.
 - **Effort and priority:** S, P2.
 
-### F12 Transactions at 768px
+### F12 Transactions at 768px (done, batch 6)
 
 - **Seen in:** `default/light/768/transactions.png`.
 - **Measured (seen):** the list and details split needs a 720px list area (`SPLIT_MIN_WIDTH`), and at 768px the area is 672px, so the page shows one column of 670px cards about 140px tall with about 40% of each empty on the right. The list runs about 1,500px for ten rows.
@@ -176,7 +176,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** crop the x axis to the data plus the forecast actually drawn, drop nodes with no flow, and size Money flow by node count (about 500px instead of 880px). Saves about 400px.
 - **Effort and priority:** M, P2.
 
-### F14 Transaction cards on phones
+### F14 Transaction cards on phones (done, batch 6)
 
 - **Seen in:** `default/light/360/transactions.png`, `larger/light/360/transactions.png`.
 - **Measured (seen):** the scheduled icon and the three-dot button stack in a 40px right column beside the amount, with blank under the amount. At Larger text the text column shrinks to about 190px and cards run about 210px with three to five wrapped lines.
@@ -184,7 +184,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Standards check:** the menu button stays 44px; `SwipeableCard` rules (`min-w-0`, opaque layer) unchanged.
 - **Effort and priority:** M, P2.
 
-### F15 Upcoming bills cards on phones
+### F15 Upcoming bills cards on phones (done, batch 6)
 
 - **Seen in:** `default/light/360/scheduled.png` (reviewer, confirmed by eye).
 - **Measured (reviewer):** cards are 170 to 215px for four facts, because Date and Repeats sit side by side on some cards and stacked on others. Ten cards cost about 2,000px.
@@ -212,7 +212,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** move the two buttons to the end of the "Exclude transfers" and Reset row. Saves 52px.
 - **Effort and priority:** S, P3.
 
-### F19 Upcoming bills table at 768 and 1024px
+### F19 Upcoming bills table at 768 and 1024px (done, batch 6)
 
 - **Seen in:** `default/light/768/scheduled.png`, `default/light/1024/scheduled.png`.
 - **Measured (seen):** dates break onto three lines ("Nov / 22, / 2026") and payee and account onto three, so rows are 80 to 90px instead of about 48px. This is the reverse of the others: too little width in some columns while the Repeats and Category columns have room.
@@ -254,7 +254,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** keep the two icons in the top right corner (44px each) and let the text wrap around them. Saves about 45px per card (24%).
 - **Effort and priority:** S, P3.
 
-### F25 Create budget dialog on desktop
+### F25 Create budget dialog on desktop (done, batch 6)
 
 - **Seen in:** `dialogs/1280-create-budget.png`.
 - **Measured:** 512 by 720px box (90% of an 800px window), one column, and the body scrolls inside. Add transaction (672 by 720px) uses two columns and does not scroll.
@@ -268,7 +268,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** a thin proportion bar between name and amount, or two columns.
 - **Effort and priority:** S, P3.
 
-### F27 Homepage
+### F27 Homepage (done, batch 6)
 
 - **Seen in:** `default/light/1280/home.png`, `default/light/360/home.png`.
 - **Measured:** five videos in three columns leave one 420 by 280px cell empty (reviewer). On phones the two stacked hero buttons push the film to `y` 490 (66% of 740px).
@@ -339,7 +339,13 @@ One pull request each into `pre-prod`, checked at 360px, 360px with Larger text 
 3. **Reports and summary tiles** (S to M): F4, F5, F13 (one theme: "Reports"). Touches `ReportLayout`, Overview summary cards, and the chart components.
 4. **Long lists** (S): F7, F8, F26, F6 (phone Insights). All turn tall cards into rows. Each is a separate screen, so they can be split if a reviewer prefers. **Done.** Measured with `scripts/check-long-lists.mjs`: Insights closed cards 184px to about 100px at 360px (12 budgets, about 2,200px to about 1,240px); licences 147px to 54px a row, page 13,084px to 3,031px at 1280px (two columns) and 15,672px to 5,845px at 360px; currencies rows 110px to 53px at 360px, delete icon beside the rate, list no longer scrolls inside itself, two columns from 1024px; by-category rows carry a proportion bar from 640px.
 5. **Settings family, ledgers and small cards** (M): F9, F10, F21, F22, F23. Mostly Settings, AI hub, Backup, Your data and the ledger list.
-6. **Tablet and wide** (M): F12, F14, F15, F19, F25, F27 and the desktop part of F2 (chip row). Needs viewing at 768, 1024 and 1280px.
+6. **Tablet and wide** (M): F12, F14, F15, F19, F25, F27 and the desktop part of F2 (chip row). Needs viewing at 768, 1024 and 1280px. **Done, except F2's desktop chip row**, which waits for the phone Filters button ([#452](https://github.com/nrajesh/vaulted.money/pull/452)) to reach `pre-prod`. Measured with `scripts/check-tablet-wide.mjs`:
+   - F12: at 768px the cards sit two to a row (330px wide) and ten cards take 745px instead of about 1,500px; at 360px they stay in one column. The rule is a container query (576px of list width), so the narrow list inside the list and details split stays one column.
+   - F14: the "…" menu shares the amount's line and the tags, date and notes use the card's full width (10 of 10 cards at 360, 390 and Larger text). The scheduled icon sits beside the date.
+   - F15: Upcoming bills cards on a phone are about 105 to 125px (146px when a payee wraps) instead of 170 to 215px; ten cards about 1,290px instead of about 1,900px. Payee, amount and menu share the first line; date, repeat and account flow on the next; no card is expandable because they are short enough closed.
+   - F19: dates stay on one line at 768 and 1024px and rows are 73 to 81px instead of up to 113px. Below 1100px the Repeats column moves under the date and Sub-category under Category, so Payee keeps its room.
+   - F25: Create budget from 1024px is two columns in a 768px box, 527px tall instead of 720px, with nothing scrolling inside it.
+   - F27: the video grid has six tiles (a "Try it yourself" tile fills the empty slot) and the phone hero is shorter (film top at 430px, was about 490px).
 
 Do batches 1 and 2 first: they cover the trigger case and F1 to F3, the largest repeat offenders. Each batch should add a test or a Playwright check that measures the changed gap (for example, the Actions button shares the title's row at 390px and wraps at Larger text), and none changes behaviour.
 
