@@ -6,12 +6,12 @@ import { Capacitor } from "@capacitor/core";
 import AiHubPage from "./AiHubPage";
 import type { AIProvider } from "@/types/dataProvider";
 
-const aiFeatures = vi.hoisted(() => ({ enabled: true }));
+const aiFeatures = vi.hoisted(() => ({ enabled: true, setEnabled: vi.fn() }));
 vi.mock("@/hooks/useAiFeatures", () => ({
   useAiFeatures: () => ({
     enabled: aiFeatures.enabled,
     ready: true,
-    setEnabled: vi.fn(),
+    setEnabled: aiFeatures.setEnabled,
   }),
 }));
 
@@ -107,6 +107,31 @@ describe("AiHubPage", () => {
         name: "Chat with your money using an external AI agent",
       }),
     ).toBeNull();
+  });
+
+  it("holds the switch and the off message in one card, not two bars (F22)", () => {
+    aiFeatures.enabled = false;
+    aiFeatures.setEnabled.mockClear();
+    renderPage();
+    const toggle = screen.getByRole("switch", { name: "AI features" });
+    const heading = screen.getByRole("heading", { name: "AI is off" });
+    const card = toggle.closest(".rounded-lg") as HTMLElement;
+    expect(card).toContainElement(heading);
+    // The button for the same setting is in that card too, and still works.
+    const turnOn = screen.getByRole("button", { name: "Turn on AI" });
+    expect(card).toContainElement(turnOn);
+    fireEvent.click(turnOn);
+    expect(aiFeatures.setEnabled).toHaveBeenCalledWith(true);
+    // The switch does the same without the button.
+    fireEvent.click(toggle);
+    expect(aiFeatures.setEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it("shows only the switch in its card while AI is on", () => {
+    renderPage();
+    expect(screen.getByRole("switch", { name: "AI features" })).toBeChecked();
+    expect(screen.queryByRole("heading", { name: "AI is off" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Turn on AI" })).toBeNull();
   });
 
   it("explains an older desktop build without the API bridge", () => {

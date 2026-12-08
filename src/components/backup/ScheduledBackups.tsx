@@ -398,7 +398,7 @@ const ScheduledBackups = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="freq">
                   {t("backup.create.frequency", { defaultValue: "Frequency" })}
@@ -445,277 +445,300 @@ const ScheduledBackups = () => {
                       !getElectronAPI()
                     }
                   >
-                    <FolderOpen className="mr-2 h-4 w-4" />
-                    {backupPath
-                      ? backupPath
-                      : dirHandle
-                        ? dirHandle.name
-                        : t("backup.create.selectFolder", {
-                            defaultValue: "Select folder",
-                          })}
+                    <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="min-w-0 truncate">
+                      {backupPath
+                        ? backupPath
+                        : dirHandle
+                          ? dirHandle.name
+                          : t("backup.create.selectFolder", {
+                              defaultValue: "Select folder",
+                            })}
+                    </span>
                   </Button>
                 </div>
               </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">
+                  {t("backup.create.password", {
+                    defaultValue: "Backup password",
+                  })}
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("backup.create.passwordPlaceholder", {
+                    defaultValue: "Enter encryption password",
+                  })}
+                  disabled={
+                    !Capacitor.isNativePlatform() &&
+                    !("showDirectoryPicker" in window) &&
+                    !getElectronAPI()
+                  }
+                  aria-describedby="password-hint"
+                />
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">
-                {t("backup.create.password", {
-                  defaultValue: "Backup password",
-                })}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t("backup.create.passwordPlaceholder", {
-                  defaultValue: "Enter encryption password",
-                })}
-                disabled={
-                  !Capacitor.isNativePlatform() &&
-                  !("showDirectoryPicker" in window) &&
-                  !getElectronAPI()
-                }
-                aria-describedby="password-hint"
-              />
-              <p id="password-hint" className="text-sm text-muted-foreground">
-                {t("backup.create.alwaysEncrypted", {
-                  defaultValue:
-                    "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
-                })}
-              </p>
-            </div>
-
-            <Button
-              onClick={handleCreateBackup}
-              disabled={
-                !parsedFreq ||
-                (!dirHandle && !backupPath) ||
-                !password ||
-                (!Capacitor.isNativePlatform() &&
-                  !("showDirectoryPicker" in window) &&
-                  !getElectronAPI())
-              }
-            >
-              <Play className="mr-2 h-4 w-4" />
-              {t("backup.create.start", {
-                defaultValue: "Start scheduled backup",
+            <p id="password-hint" className="text-sm text-muted-foreground">
+              {t("backup.create.alwaysEncrypted", {
+                defaultValue:
+                  "Scheduled backups are always encrypted. Keep this password safe: you need it to restore a backup.",
               })}
-            </Button>
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Button
+                onClick={handleCreateBackup}
+                disabled={
+                  !parsedFreq ||
+                  (!dirHandle && !backupPath) ||
+                  !password ||
+                  (!Capacitor.isNativePlatform() &&
+                    !("showDirectoryPicker" in window) &&
+                    !getElectronAPI())
+                }
+              >
+                <Play className="mr-2 h-4 w-4" />
+                {t("backup.create.start", {
+                  defaultValue: "Start scheduled backup",
+                })}
+              </Button>
+              {/* With nothing scheduled, one line here instead of a card of
+                  its own that only said so. */}
+              {displayBackups.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {t("backup.active.empty", {
+                    defaultValue: "No active backups.",
+                  })}
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle as="h2">
-            {t("backup.active.title", { defaultValue: "Active schedules" })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {displayBackups.length === 0 ? (
-            <div className="text-center py-6 text-muted-foreground">
-              {t("backup.active.empty", { defaultValue: "No active backups." })}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    {t("backup.active.configId", { defaultValue: "Config ID" })}
-                  </TableHead>
-                  <TableHead>
-                    {t("backup.create.frequency", {
-                      defaultValue: "Frequency",
-                    })}
-                  </TableHead>
-                  <TableHead>
-                    {t("backup.active.folder", { defaultValue: "Folder" })}
-                  </TableHead>
-                  <TableHead>
-                    {t("backup.active.encryption", {
-                      defaultValue: "Encryption",
-                    })}
-                  </TableHead>
-                  <TableHead className="text-center">
-                    {t("backup.active.status", { defaultValue: "Status" })}
-                  </TableHead>
-                  <TableHead>
-                    {t("backup.active.nextRun", { defaultValue: "Next run" })}
-                  </TableHead>
-                  <TableHead className="text-right">
-                    {t("backup.active.actions", { defaultValue: "Actions" })}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {displayBackups.map((b: BackupConfig) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="font-mono text-xs">
-                      {b.id.substring(0, 8)}...
-                    </TableCell>
-                    <TableCell>{formatFrequency(b.frequency)}</TableCell>
-                    <TableCell>
-                      {b.path ? (
-                        <div className="flex items-center gap-1">
-                          <FolderOpen className="h-3 w-3 text-muted-foreground" />
-                          <span
-                            className="font-mono text-xs truncate max-w-[150px]"
-                            title={b.path}
-                          >
-                            {b.path}
-                          </span>
-                        </div>
-                      ) : (
+      {(displayBackups.length > 0 || browserUnsupported) && (
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2">
+              {t("backup.active.title", { defaultValue: "Active schedules" })}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {displayBackups.length === 0 ? (
+              <div className="text-center py-6 text-muted-foreground">
+                {t("backup.active.empty", {
+                  defaultValue: "No active backups.",
+                })}
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>
+                      {t("backup.active.configId", {
+                        defaultValue: "Config ID",
+                      })}
+                    </TableHead>
+                    <TableHead>
+                      {t("backup.create.frequency", {
+                        defaultValue: "Frequency",
+                      })}
+                    </TableHead>
+                    <TableHead>
+                      {t("backup.active.folder", { defaultValue: "Folder" })}
+                    </TableHead>
+                    <TableHead>
+                      {t("backup.active.encryption", {
+                        defaultValue: "Encryption",
+                      })}
+                    </TableHead>
+                    <TableHead className="text-center">
+                      {t("backup.active.status", { defaultValue: "Status" })}
+                    </TableHead>
+                    <TableHead>
+                      {t("backup.active.nextRun", { defaultValue: "Next run" })}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {t("backup.active.actions", { defaultValue: "Actions" })}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {displayBackups.map((b: BackupConfig) => (
+                    <TableRow key={b.id}>
+                      <TableCell className="font-mono text-xs">
+                        {b.id.substring(0, 8)}...
+                      </TableCell>
+                      <TableCell>{formatFrequency(b.frequency)}</TableCell>
+                      <TableCell>
+                        {b.path ? (
+                          <div className="flex items-center gap-1">
+                            <FolderOpen className="h-3 w-3 text-muted-foreground" />
+                            <span
+                              className="font-mono text-xs truncate max-w-[150px]"
+                              title={b.path}
+                            >
+                              {b.path}
+                            </span>
+                          </div>
+                        ) : (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center gap-1 cursor-help underline decoration-dotted underline-offset-4 decoration-muted-foreground/30">
+                                <FolderOpen className="h-3 w-3 text-muted-foreground" />
+                                <span className="truncate max-w-[120px]">
+                                  {(
+                                    b.directoryHandle as FileSystemDirectoryHandle
+                                  )?.name ||
+                                    t("backup.active.unknown", {
+                                      defaultValue: "Unknown",
+                                    })}
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="font-medium">
+                                {
+                                  (
+                                    b.directoryHandle as FileSystemDirectoryHandle
+                                  )?.name
+                                }
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {t("backup.active.pathHidden", {
+                                  defaultValue:
+                                    "Full path is hidden by browser security.",
+                                })}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {b.encrypted ? (
+                          <Badge variant="default">
+                            {t("backup.active.encrypted", {
+                              defaultValue: "Encrypted",
+                            })}
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary">
+                            {t("backup.active.plain", {
+                              defaultValue: "Plain",
+                            })}
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <div className="flex items-center gap-1 cursor-help underline decoration-dotted underline-offset-4 decoration-muted-foreground/30">
-                              <FolderOpen className="h-3 w-3 text-muted-foreground" />
-                              <span className="truncate max-w-[120px]">
-                                {(
-                                  b.directoryHandle as FileSystemDirectoryHandle
-                                )?.name ||
-                                  t("backup.active.unknown", {
-                                    defaultValue: "Unknown",
-                                  })}
-                              </span>
+                            <div className="flex justify-center">
+                              {b.isActive ? (
+                                <CheckCircle className="h-5 w-5 text-green-700 dark:text-green-400" />
+                              ) : (
+                                <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                              )}
                             </div>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p className="font-medium">
-                              {
-                                (b.directoryHandle as FileSystemDirectoryHandle)
-                                  ?.name
-                              }
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {t("backup.active.pathHidden", {
-                                defaultValue:
-                                  "Full path is hidden by browser security.",
-                              })}
-                            </p>
+                            {b.isActive ? (
+                              <p>
+                                {t("backup.active.statusOk", {
+                                  defaultValue:
+                                    "Backup active and permission granted.",
+                                })}
+                              </p>
+                            ) : (
+                              <p>
+                                {t("backup.active.statusOff", {
+                                  defaultValue:
+                                    "Backup disabled. Info: Folder missing or permission denied.",
+                                })}
+                              </p>
+                            )}
                           </TooltipContent>
                         </Tooltip>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {b.encrypted ? (
-                        <Badge variant="default">
-                          {t("backup.active.encrypted", {
-                            defaultValue: "Encrypted",
-                          })}
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary">
-                          {t("backup.active.plain", { defaultValue: "Plain" })}
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="flex justify-center">
-                            {b.isActive ? (
-                              <CheckCircle className="h-5 w-5 text-green-700 dark:text-green-400" />
-                            ) : (
-                              <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                      </TableCell>
+                      <TableCell>
+                        {b.isActive ? (
+                          <>
+                            {new Date(b.nextBackup).toLocaleString()}
+                            {b.lastBackup && (
+                              <div className="text-xs text-muted-foreground">
+                                {t("backup.active.last", {
+                                  time: new Date(
+                                    b.lastBackup,
+                                  ).toLocaleTimeString(),
+                                  defaultValue: "Last: {{time}}",
+                                })}
+                              </div>
                             )}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {b.isActive ? (
-                            <p>
-                              {t("backup.active.statusOk", {
-                                defaultValue:
-                                  "Backup active and permission granted.",
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {t("backup.active.notAvailable", {
+                              defaultValue: "NA",
+                            })}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {!b.path && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => verifyPermission(b)}
+                                className="text-amber-700 dark:text-amber-400 hover:text-amber-600"
+                                aria-label={t("backup.active.verify", {
+                                  defaultValue: "Verify permission",
+                                })}
+                              >
+                                <ShieldCheck className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {t("backup.active.verify", {
+                                defaultValue: "Verify permission",
                               })}
-                            </p>
-                          ) : (
-                            <p>
-                              {t("backup.active.statusOff", {
-                                defaultValue:
-                                  "Backup disabled. Info: Folder missing or permission denied.",
-                              })}
-                            </p>
-                          )}
-                        </TooltipContent>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell>
-                      {b.isActive ? (
-                        <>
-                          {new Date(b.nextBackup).toLocaleString()}
-                          {b.lastBackup && (
-                            <div className="text-xs text-muted-foreground">
-                              {t("backup.active.last", {
-                                time: new Date(
-                                  b.lastBackup,
-                                ).toLocaleTimeString(),
-                                defaultValue: "Last: {{time}}",
-                              })}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">
-                          {t("backup.active.notAvailable", {
-                            defaultValue: "NA",
-                          })}
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {!b.path && (
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => verifyPermission(b)}
-                              className="text-amber-700 dark:text-amber-400 hover:text-amber-600"
-                              aria-label={t("backup.active.verify", {
-                                defaultValue: "Verify permission",
+                              onClick={() => handleDelete(b.id)}
+                              className="text-red-600 dark:text-red-400 hover:text-red-600"
+                              aria-label={t("backup.active.delete", {
+                                defaultValue: "Delete schedule",
                               })}
                             >
-                              <ShieldCheck className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
-                            {t("backup.active.verify", {
-                              defaultValue: "Verify permission",
+                            {t("backup.active.delete", {
+                              defaultValue: "Delete schedule",
                             })}
                           </TooltipContent>
                         </Tooltip>
-                      )}
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDelete(b.id)}
-                            className="text-red-600 dark:text-red-400 hover:text-red-600"
-                            aria-label={t("backup.active.delete", {
-                              defaultValue: "Delete schedule",
-                            })}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          {t("backup.active.delete", {
-                            defaultValue: "Delete schedule",
-                          })}
-                        </TooltipContent>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };

@@ -88,3 +88,23 @@ describe("DataManagementPage reset flow", () => {
     expect(mockClearAllData).not.toHaveBeenCalled();
   });
 });
+
+describe("DataManagementPage buttons on a phone (F21)", () => {
+  it("lays Export JSON, Export encrypted and Import JSON out as a two-column grid", () => {
+    render(<DataManagementPage />);
+    const exportJson = screen.getByRole("button", { name: "Export JSON" });
+    const encrypted = screen.getByRole("button", { name: "Export encrypted" });
+    const importJson = screen.getByRole("button", { name: "Import JSON" });
+    const grid = exportJson.parentElement as HTMLElement;
+    expect(grid).toBe(encrypted.parentElement);
+    expect(grid).toBe(importJson.parentElement);
+    expect(grid.className).toContain("grid-cols-2");
+    // Import takes the second row whole, so no button leaves a half row empty.
+    expect(importJson.className).toContain("col-span-2");
+    // Long labels wrap instead of being cut, and every button is 44px.
+    for (const button of [exportJson, encrypted, importJson]) {
+      expect(button.className).toContain("whitespace-normal");
+      expect(button.className).toContain("min-h-11");
+    }
+  });
+});

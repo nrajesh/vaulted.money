@@ -88,4 +88,31 @@ describe("SettingsPage", () => {
     expect(screen.getByText("Default currency")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Choose a ledger" })).toBeNull();
   });
+
+  it("sits left, with the two sections side by side from 1024px (F10)", () => {
+    ledger.active = { id: "l1", name: "Home" };
+    renderPage();
+    const first = screen
+      .getByRole("heading", { name: "This ledger: Home" })
+      .closest("section") as HTMLElement;
+    const second = screen
+      .getByRole("heading", { name: "Every ledger on this device" })
+      .closest("section") as HTMLElement;
+    // Both sections are in one grid that gets two columns at lg.
+    expect(first.parentElement).toBe(second.parentElement);
+    expect(first.parentElement?.className).toContain("lg:grid-cols-2");
+    // The column no longer centres itself in a 768px strip.
+    const page = first.parentElement?.parentElement as HTMLElement;
+    expect(page.className).not.toContain("mx-auto");
+    expect(page.className).not.toContain("max-w-3xl");
+  });
+
+  it("puts Edit and Create ledger side by side on a phone (F21)", () => {
+    ledger.active = { id: "l1", name: "Home" };
+    renderPage();
+    const edit = screen.getByRole("button", { name: "Edit current ledger" });
+    const create = screen.getByRole("button", { name: "Create new ledger" });
+    expect(edit.parentElement).toBe(create.parentElement);
+    expect(edit.parentElement?.className).toContain("grid-cols-2");
+  });
 });
