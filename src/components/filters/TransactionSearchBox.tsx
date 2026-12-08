@@ -7,12 +7,14 @@ import {
   ActiveFilterChips,
   type ActiveFilters,
 } from "@/components/filters/ActiveFiltersDisplay";
+import { PhoneFilters } from "@/components/filters/PhoneFilters";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { buildSearchEntities } from "@/utils/searchInterpretation";
 import type { ParsedFilterState } from "@/utils/searchParser";
 
 /** The filter state this box writes to: the global one or a page's own. */
 export interface TransactionSearchFilters extends ActiveFilters {
+  excludeTransfers: boolean;
   setExcludeTransfers: (exclude: boolean) => void;
   setRawSearchQuery: (query: string) => void;
 }
@@ -22,6 +24,10 @@ interface Props {
   placeholder?: string;
   /** A control that sits in the search row, after the box (e.g. Reset). */
   trailing?: React.ReactNode;
+  /** What Reset does on this screen; the phone Filters sheet offers it. */
+  onReset: () => void;
+  /** False where the screen has no "Exclude transfers" switch. */
+  showExcludeTransfers?: boolean;
 }
 
 /**
@@ -33,6 +39,8 @@ export const TransactionSearchBox = ({
   filters,
   placeholder,
   trailing,
+  onReset,
+  showExcludeTransfers = true,
 }: Props) => {
   const { categories, subCategories, accounts, vendors, transactions } =
     useTransactions();
@@ -123,18 +131,22 @@ export const TransactionSearchBox = ({
   return (
     <div className="w-full space-y-4">
       {/* Above the box, so what was picked shows where the eyes are, and the
-          suggestion list opening below never covers it. */}
-      <ActiveFilterChips filters={filters} />
-      {/* The row only exists when something sits beside the box, so every
-          other screen keeps the box as its own direct child. */}
-      {trailing ? (
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">{searchInput}</div>
-          {trailing}
-        </div>
-      ) : (
-        searchInput
-      )}
+          suggestion list opening below never covers it. Phones show the same
+          chips in the Filters sheet instead, and a count on its button. */}
+      <div className="hidden sm:block">
+        <ActiveFilterChips filters={filters} />
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">{searchInput}</div>
+        {/* Wide screens keep the page's own control (Upcoming bills' Reset);
+            phones have Reset in the Filters sheet. */}
+        {trailing && <div className="hidden sm:block">{trailing}</div>}
+        <PhoneFilters
+          filters={filters}
+          onReset={onReset}
+          showExcludeTransfers={showExcludeTransfers}
+        />
+      </div>
     </div>
   );
 };

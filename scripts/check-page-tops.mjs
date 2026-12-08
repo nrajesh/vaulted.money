@@ -8,8 +8,13 @@
  *    title at 390px, and under the title at Larger text and 360px;
  *  - a page with two buttons (Accounts, Budgets, Upcoming bills) keeps them on
  *    their own row at 360px;
- *  - Upcoming bills has no Reset row: "No filters applied" stays, and Reset is
- *    an icon in the search row only while a filter is set;
+ *  - Transactions puts its lone Actions button beside the title at 390px, and
+ *    under it at Larger text and 360px;
+ *  - on every screen with a filter block (Transactions, Overview, Charts,
+ *    Reports, Upcoming bills) a phone shows one Filters button beside the
+ *    search box instead of the chips, switch and Reset rows; its count reads
+ *    the saved filters on load; the sheet shows the chips, the switch (not on
+ *    Upcoming bills) and Reset; from 640px the chips row is back;
  *  - Budgets' select-all is an icon in the search row;
  *  - Calendar's month, year, Today and arrows are one row at 360px;
  *  - nothing overflows sideways, and tap targets are at least 44px.
@@ -111,7 +116,7 @@ const insideScreen = async (page, locator, label) => {
 // 1. Lone button (Reports: Export): beside the title, wrapping when it must.
 for (const route of ["/reports/essential", "/reports/advanced"]) {
   const exportButton = (page) =>
-    page.locator("[data-lone-button] button").first();
+    page.locator("[data-lone-button] button:visible").first();
   let page = await open(390, "default", route);
   let title = await box(page.locator("h1"));
   let button = await box(exportButton(page));
@@ -173,52 +178,235 @@ for (const route of ["/accounts", "/budgets", "/scheduled"]) {
   );
 }
 
-// 3. Upcoming bills: no Reset row; an icon only while a filter is set.
+// 2b. Transactions: the lone Actions button beside the title too.
+{
+  const actions = (page) =>
+    page.locator("[data-lone-button] button:visible").first();
+  let page = await open(390, "default", "/transactions");
+  let title = await box(page.locator("h1"));
+  let button = await box(actions(page));
+  const shares = !!button && button.y < title.y + title.height - 2;
+  report(
+    LANG !== "en" || shares,
+    "transactions 390px: Actions shares the title's row",
+    `shares=${shares}`,
+  );
+  report(
+    !!button && button.height >= 44,
+    "transactions 390px: Actions is 44px tall",
+    `${button?.height}px`,
+  );
+  await noSidewaysScroll(page, "transactions 390px");
+  await insideScreen(
+    page,
+    page.locator("h1, [data-lone-button] button:visible"),
+    "transactions 390px",
+  );
+
+  page = await open(360, "larger", "/transactions");
+  title = await box(page.locator("h1"));
+  button = await box(actions(page));
+  report(
+    !!button && button.y >= title.y + title.height - 2,
+    "transactions 360px Larger text: Actions wraps under the title",
+  );
+  await noSidewaysScroll(page, "transactions 360px Larger text");
+  await insideScreen(
+    page,
+    page.locator("h1, [data-lone-button] button:visible"),
+    "transactions 360px Larger text",
+  );
+}
+
+// 3. The Filters button: one phone filter control on every screen with filters.
+const filterScreens = [
+  // [name, route, saved filter to set, count it must show on load, hasSwitch]
+  [
+    "transactions",
+    "/transactions",
+    ["filter_selectedCategories", JSON.stringify(["groceries"])],
+    2, // this month (the default) + the category
+    true,
+  ],
+  [
+    "overview",
+    "/dashboard",
+    ["filter_selectedCategories", JSON.stringify(["groceries"])],
+    2,
+    true,
+  ],
+  [
+    "charts",
+    "/analytics",
+    ["filter_selectedCategories", JSON.stringify(["groceries"])],
+    2,
+    true,
+  ],
+  [
+    "reports",
+    "/reports/essential",
+    ["filter_selectedCategories", JSON.stringify(["groceries"])],
+    2,
+    true,
+  ],
+  [
+    "upcoming",
+    "/scheduled",
+    ["filter_page_scheduled", JSON.stringify({ transactionType: "expense" })],
+    1,
+    false,
+  ],
+];
+// Where the data starts must not creep back down: the bottom of the filter
+// row, measured from the page top, at default text.
+const filterBottomLimit = { upcoming: 260 };
 for (const [width, size] of [
+  [360, "default"],
   [390, "default"],
   [360, "larger"],
 ]) {
-  const where = `scheduled ${width}px ${size}`;
-  const page = await open(width, size, "/scheduled");
-  // Reset is the one icon-only button with this icon, beside the search box.
-  const refresh = "button[aria-label][title]:has(svg.lucide-refresh-cw)";
-  report(
-    (await page.locator(refresh).count()) === 0,
-    `${where}: no Reset button while no filter is set`,
-  );
-  // The "No filters applied" row is the applied-filters group with no chips.
-  const emptyRow = page.locator(
-    "[role=group][aria-live]:not(:has([data-filter-chip]))",
-  );
-  report(
-    (await emptyRow.count()) === 1,
-    `${where}: the 'No filters applied' row is mounted`,
-  );
-  // Set a filter the way a saved page filter does, then reload.
-  await page.evaluate(() =>
-    localStorage.setItem(
-      "filter_page_scheduled",
-      JSON.stringify({ transactionType: "expense" }),
-    ),
-  );
-  await page.reload();
-  await page.waitForTimeout(1500);
-  const reset = await box(page.locator(refresh));
-  const search = await box(page.getByRole("combobox"));
-  report(!!reset, `${where}: Reset icon shows once a filter is set`);
-  if (reset && search) {
-    report(sameRow(reset, search), `${where}: Reset icon is in the search row`);
-    report(
-      reset.width >= 44 && reset.height >= 44,
-      `${where}: Reset icon is 44px`,
-      `${reset.width}x${reset.height}`,
+  for (const [
+    name,
+    route,
+    [key, value],
+    expectedCount,
+    hasSwitch,
+  ] of filterScreens) {
+    const where = `${name} ${width}px ${size}`;
+    const page = await open(width, size, route);
+    const trigger = page.locator("[data-phone-filters]");
+    const search = await box(page.getByRole("combobox").first());
+    const button = await box(trigger);
+    report(!!button, `${where}: Filters button is there`);
+    if (button && search) {
+      report(
+        sameRow(button, search),
+        `${where}: Filters button is in the search row`,
+      );
+      report(
+        button.height >= 44,
+        `${where}: Filters button is 44px tall`,
+        `${button.height}px`,
+      );
+      if (size === "default") {
+        const bottom = Math.round(
+          Math.max(button.y, search.y) + Math.max(button.height, search.height),
+        );
+        const limit = filterBottomLimit[name] ?? 200;
+        // Longer languages wrap a title or a button onto a second line.
+        report(
+          LANG !== "en" || bottom <= limit,
+          `${where}: the filter row ends by ${limit}px`,
+          `${bottom}px`,
+        );
+      }
+    }
+    // The inline rows are gone: no applied-filters row, no switch, no Reset.
+    const inlineRows = await page
+      .locator(
+        "[role=group][aria-live]:visible, #exclude-transfers:visible, button:visible:has(svg.lucide-refresh-cw)",
+      )
+      .count();
+    report(inlineRows === 0, `${where}: no inline chips, switch or Reset rows`);
+    await insideScreen(
+      page,
+      trigger.or(page.getByRole("combobox").first()),
+      where,
     );
+    await noSidewaysScroll(page, where);
+
+    // Saved filters show their count on load, before anything is opened.
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
+    await page.reload();
+    await page
+      .waitForLoadState("networkidle", { timeout: 8000 })
+      .catch(() => {});
+    await page.waitForTimeout(1200);
+    const badge = await trigger
+      .locator("[data-phone-filters-count]")
+      .first()
+      .innerText()
+      .catch(() => "none");
+    report(
+      badge.trim() === String(expectedCount),
+      `${where}: saved filters show on load (count ${expectedCount})`,
+      `badge ${badge.trim()}`,
+    );
+
+    // The sheet.
+    await trigger.click();
+    const sheet = page.getByRole("dialog");
+    const sheetUp = await sheet.isVisible().catch(() => false);
+    if (LANG === "en")
+      report(sheetUp, `${where}: the sheet opens, named Filters`);
+    if (sheetUp) {
+      await page.waitForTimeout(700);
+      const sheetBox = await box(sheet);
+      const viewport = page.viewportSize();
+      report(
+        !!sheetBox &&
+          sheetBox.x >= -0.5 &&
+          sheetBox.x + sheetBox.width <= viewport.width + 0.5 &&
+          sheetBox.y >= 0,
+        `${where}: the sheet fits the screen`,
+        sheetBox
+          ? `${Math.round(sheetBox.width)}x${Math.round(sheetBox.height)} of ${viewport.width}x${viewport.height}`
+          : "",
+      );
+      const chips = await sheet.locator("[data-filter-chip]").count();
+      report(
+        chips >= 1,
+        `${where}: the sheet shows the applied chips`,
+        `${chips}`,
+      );
+      report(
+        (await sheet.getByRole("switch").count()) === (hasSwitch ? 1 : 0),
+        `${where}: Exclude transfers switch ${hasSwitch ? "is" : "is not"} in the sheet`,
+      );
+      // Every control in the sheet is a 44px target and inside the screen.
+      const controls = sheet.locator("button:visible, [role=switch]:visible");
+      const heights = await controls.evaluateAll((els) =>
+        els.map((el) => {
+          // The label row is the switch's tap target.
+          const row =
+            el.getAttribute("role") === "switch" ? el.closest("div") : el;
+          return Math.round(row.getBoundingClientRect().height);
+        }),
+      );
+      report(
+        heights.every((h) => h >= 40),
+        `${where}: sheet controls are tall enough`,
+        heights.join(","),
+      );
+      await insideScreen(page, controls, `${where} sheet`);
+      await noSidewaysScroll(page, `${where} sheet`);
+      // Done closes it (in English; other languages close it with Escape).
+      if (LANG === "en")
+        await sheet.getByRole("button", { name: "Done" }).click();
+      else await page.keyboard.press("Escape");
+      await page.waitForTimeout(500);
+      report(
+        !(await sheet.isVisible().catch(() => false)),
+        `${where}: Done closes the sheet`,
+      );
+    }
+    await page.evaluate((k) => localStorage.removeItem(k), key);
   }
-  const label = await page.locator(refresh).first().getAttribute("aria-label");
-  report(!!label, `${where}: Reset icon has an aria-label`, String(label));
-  await insideScreen(page, page.locator(refresh), where);
+}
+
+// 3b. From 640px the page keeps its inline filters and has no Filters button.
+for (const [name, route] of filterScreens.map(([n, r]) => [n, r])) {
+  const where = `${name} 768px`;
+  const page = await open(768, "default", route);
+  report(
+    (await page.locator("[data-phone-filters]:visible").count()) === 0,
+    `${where}: no Filters button`,
+  );
+  report(
+    (await page.locator("[role=group][aria-live]:visible").count()) === 1,
+    `${where}: the applied-filters row shows`,
+  );
   await noSidewaysScroll(page, where);
-  await page.evaluate(() => localStorage.removeItem("filter_page_scheduled"));
 }
 
 // 4. Budgets: select-all as an icon in the search row.

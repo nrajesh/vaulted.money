@@ -46,6 +46,7 @@ import { totalsLabels } from "./totalsLabels";
 import { dashboardScope } from "./dashboardScope";
 import { chartsReadable } from "./chartsReadable";
 import { gridsAndCards } from "./gridsAndCards";
+import { phoneFilters } from "./phoneFilters";
 import { longLists } from "./longLists";
 import { tabletAndWide } from "./tabletAndWide";
 import type { AreaLanguage, AreaTranslations } from "./types";
@@ -97,6 +98,7 @@ export const areaTranslations: AreaTranslations[] = [
   dashboardScope,
   chartsReadable,
   gridsAndCards,
+  phoneFilters,
   longLists,
   tabletAndWide,
 ];

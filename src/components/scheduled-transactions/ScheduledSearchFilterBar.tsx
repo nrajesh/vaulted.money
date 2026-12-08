@@ -41,6 +41,8 @@ export const ScheduledSearchFilterBar: React.FC<Props> = ({
     <div ref={containerRef} className="w-full space-y-4">
       <TransactionSearchBox
         filters={filterState}
+        onReset={handleReset}
+        showExcludeTransfers={false}
         placeholder={t("filters.scheduled.placeholder", {
           defaultValue: "Search future transactions...",
         })}
