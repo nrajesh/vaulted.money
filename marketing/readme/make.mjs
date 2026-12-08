@@ -8,7 +8,7 @@
  *   node marketing/readme/make.mjs --only hero  (or --only gif)
  *
  * Writes documentation/readme/hero-light.png and hero-dark.png (2400×1260),
- * public/og-image.png (1200×630, the dark card) and
+ * public/og-image.png (2400×1260, the share card) and
  * documentation/readme/add-transaction-flow.gif. Needs ffmpeg.
  *
  * Every picture of the app is the app: the demo data, the clock and random
@@ -66,6 +66,8 @@ async function openApp(browser, { theme, viewport, scale, mobile = false }) {
 // ── Hero and share card ─────────────────────────────────────────────────────
 
 const QUERY = "groceries over 50 last month";
+/** The share card's phone: two filters that fit in one row of chips. */
+const SHARE_QUERY = "groceries over 50";
 
 /** The tagline and its supporting line, as on the homepage (HomePage.tsx). */
 const TAGLINE_SUPPORT =
@@ -235,97 +237,144 @@ async function renderCard(browser, theme, shot, file, scale) {
 }
 
 /**
- * The share card (public/og-image.png): one picture in both themes. A slanted
- * edge splits dark from light; the dark-theme search box sits mostly on the
- * light side and the light-theme one mostly on the dark side, so each stands
- * out and both themes show.
+ * Two real screens for the share card: a wide dark screen (the Money flow
+ * diagram, the busiest picture the app draws) and a light phone showing the
+ * plain-English search after "Apply all". Returns two PNG paths.
  */
-function grandCardHtml(dark, light) {
+async function captureShareScreens(browser) {
+  // The wide screen: the Overview with its stacked spending bars, menu and
+  // branding included, a tooltip open on one bar.
+  const wide = await browser.newContext({
+    viewport: { width: 1360, height: 850 },
+    // Captured at about the size it is shown (1456px wide at 2x) so the
+    // tilt does not have to shrink it much; a big downscale looks jagged.
+    deviceScaleFactor: 1.07,
+    colorScheme: "light",
+  });
+  await wide.addInitScript(seedRandom, SEED);
+  await wide.addInitScript(
+    (t) => localStorage.setItem("vite-ui-theme", t),
+    "light",
+  );
+  const desk = await wide.newPage();
+  await desk.clock.setFixedTime(FIXED_NOW);
+  await openDemoLedger(desk, BASE);
+  await desk.goto(`${BASE}/dashboard`);
+  await desk.waitForLoadState("networkidle");
+  await desk.waitForTimeout(2500);
+  await desk.evaluate(() => window.scrollBy(0, 560));
+  await desk.waitForTimeout(1200);
+  await desk.mouse.move(763, 540);
+  await desk.waitForTimeout(800);
+  const deskFile = path.join(OUT, "share-desktop.png");
+  await desk.screenshot({ path: deskFile });
+  await wide.close();
+
+  // The phone.
+  const { context, page } = await openApp(browser, {
+    theme: "dark",
+    viewport: { width: 390, height: 844 },
+    scale: 1,
+    mobile: true,
+  });
+  await page.goto(`${BASE}/transactions`);
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1500);
+  // Clear the default month so the sentence's own filters are all that show.
+  await page.getByRole("button", { name: /^Remove filter: Date:/ }).click();
+  await page.waitForTimeout(800);
+  await page.getByRole("combobox").first().click();
+  await page.keyboard.type(`${SHARE_QUERY} `, { delay: 20 });
+  await page.waitForTimeout(1200);
+  await page.getByText(/Apply all \d/).click();
+  await page.waitForTimeout(600);
+  const done = page.getByRole("button", { name: "Done" });
+  if (await done.count()) await done.click();
+  await page.waitForTimeout(1000);
+  const phoneFile = path.join(OUT, "share-phone.png");
+  await page.screenshot({ path: phoneFile });
+  await context.close();
+  return { deskFile, phoneFile };
+}
+
+/**
+ * The share card (public/og-image.png): the headline on the left, a wide dark
+ * screen running off the right edge, and a light phone in front of it. Two
+ * themes, one accent, nothing else.
+ */
+function shareCardHtml({ deskFile, phoneFile }) {
   const d = CARD.dark;
-  const l = CARD.light;
-  const WIDTH = 600;
-  const panel = (shot, extra) => `<div class="panel" style="${extra}">
-      <img src="${dataUrl(shot.file, "image/png")}" alt="" style="width:100%;display:block;border-radius:16px"></div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:1200px;height:630px;overflow:hidden}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;
-    -webkit-font-smoothing:antialiased;background:${d.page};color:${d.ink};position:relative}
-  .light{position:absolute;inset:0;background:${l.page};
-    clip-path:polygon(900px 0,1200px 0,1200px 630px,700px 630px)}
-  .glowD{position:absolute;inset:0;background:radial-gradient(40% 60% at 14% 96%,${d.glowB},transparent 70%),
-    radial-gradient(34% 50% at 40% 8%,${d.glowA},transparent 70%)}
-  .glowL{position:absolute;inset:0;background:radial-gradient(34% 50% at 92% 12%,${l.glowB},transparent 70%);
-    clip-path:polygon(900px 0,1200px 0,1200px 630px,700px 630px)}
-  .edge{position:absolute;inset:0}
-  .brand{position:absolute;left:66px;top:54px;display:flex;align-items:center;gap:18px;
-    font-size:31px;font-weight:800;letter-spacing:-0.01em}
-  .brand img{width:52px;height:52px}
+    -webkit-font-smoothing:antialiased;background:#070d18;color:${d.ink};position:relative}
+  .glow{position:absolute;inset:0;background:
+    radial-gradient(50% 70% at 78% 40%,rgba(94,234,212,0.13),transparent 70%)}
+  .brand{position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:16px;
+    font-size:28px;font-weight:800;letter-spacing:-0.01em}
+  .brand img{width:46px;height:46px}
   .accent{background:${d.accent};-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{position:absolute;left:64px;top:140px;font-size:78px;line-height:1.0;font-weight:900;letter-spacing:-0.045em}
-  p{position:absolute;left:66px;top:326px;width:500px;font-size:23px;line-height:1.45;color:${d.muted}}
-  .chips{position:absolute;left:66px;bottom:58px;display:flex;gap:12px}
-  .chips span{font-size:19px;font-weight:600;padding:9px 18px;border-radius:999px;
-    background:${d.chip};border:1.5px solid ${d.chipBorder}}
-  .panel{position:absolute;width:${WIDTH}px;padding:2.5px;border-radius:18px}
-  .pd{left:620px;top:58px;background:${d.ring};transform:rotate(-2.5deg);
-    box-shadow:0 30px 70px rgba(2,8,23,0.55),0 0 60px ${d.glowA}}
-  .pl{left:566px;top:330px;background:${l.ring};transform:rotate(1.8deg);
-    box-shadow:0 30px 70px rgba(2,8,23,0.45),0 0 60px ${l.glowA}}
-  .url{position:absolute;right:56px;top:560px;font-size:22px;font-weight:700;padding:9px 20px;
-    border-radius:999px;color:${l.ink};background:${l.chip};border:1.5px solid ${l.chipBorder}}
+  h1{position:absolute;left:62px;top:128px;font-size:46px;line-height:1.04;font-weight:900;letter-spacing:-0.045em}
+  ul{position:absolute;left:64px;top:236px;list-style:none;font-size:21px;line-height:1.45;font-weight:500;color:${d.muted}}
+  li{display:flex;gap:12px;white-space:nowrap}
+  li span{width:26px;text-align:center}
+  li.devices{white-space:normal;align-items:flex-start}
+  li small{display:block;font-size:16px;line-height:1.45;font-weight:500;color:${d.muted};opacity:1}
+  .url{position:absolute;left:64px;bottom:52px;font-size:22px;font-weight:700;color:${d.ink}}
+  .screen{position:absolute;left:440px;top:72px;width:728px;height:455px;transform-origin:left center;transform:perspective(2200px) rotateY(-9deg) rotateX(1.5deg);border-radius:16px;
+    overflow:hidden;border-radius:16px 0 0 16px;border:1.5px solid rgba(148,197,255,0.28);border-right:0;
+    box-shadow:0 40px 90px rgba(0,0,0,0.6),0 0 80px rgba(94,234,212,0.10)}
+  .screen img{display:block;width:100%;height:100%;object-fit:cover}
+  .phone{position:absolute;left:408px;top:330px;width:200px;transform-origin:left center;transform:perspective(1400px) rotateY(-9deg);padding:7px;border-radius:40px;
+    background:#0f172a;border:1.5px solid rgba(255,255,255,0.22);
+    box-shadow:0 36px 80px rgba(0,0,0,0.65)}
+  .phone img{display:block;width:100%;border-radius:33px}
   </style></head><body>
-  <div class="glowD"></div>
-  <div class="light"></div><div class="glowL"></div>
-  <svg class="edge" width="1200" height="630" viewBox="0 0 1200 630"><defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5eead4"/><stop offset="0.55" stop-color="#93c5fd"/>
-      <stop offset="1" stop-color="#d97706"/></linearGradient></defs>
-    <line x1="900" y1="0" x2="700" y2="630" stroke="url(#g)" stroke-width="4"/></svg>
+  <div class="glow"></div>
   <div class="brand"><img src="${dataUrl(path.join(REPO, d.logo), "image/svg+xml")}" alt="">
     <span>Vaulted <span class="accent">Money</span></span></div>
   <h1>Secure, private<br><span class="accent">money tracker</span></h1>
-  <p>${TAGLINE_SUPPORT}</p>
-  <div class="chips"><span>No account</span><span>Works offline</span><span>Open source</span></div>
-  ${panel(dark, "").replace('class="panel"', 'class="panel pd"')}
-  ${panel(light, "").replace('class="panel"', 'class="panel pl"')}
+  <ul>
+    <li><span>🔍</span>Natural language search</li>
+    <li><span>🔒</span>Own your data</li>
+    <li><span>📴</span>Works offline</li>
+    <li><span>🌐</span>Open source</li>
+    <li class="devices"><span>📱</span><div>Device support
+      <small>Android · iPad · iPhone · Linux<br>MacBook · Web · Windows</small></div></li>
+  </ul>
   <div class="url">vaulted.money</div>
+  <div class="screen"><img src="${dataUrl(deskFile, "image/png")}" alt=""></div>
+  <div class="phone"><img src="${dataUrl(phoneFile, "image/png")}" alt=""></div>
   </body></html>`;
 }
 
-async function renderGrandCard(browser, dark, light, file, scale) {
+async function makeShareCard(browser) {
+  const screens = await captureShareScreens(browser);
   const context = await browser.newContext({
     viewport: { width: 1200, height: 630 },
-    deviceScaleFactor: scale,
+    deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.setContent(grandCardHtml(dark, light));
+  await page.setContent(shareCardHtml(screens));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: path.join(REPO, "public/og-image.png") });
   await context.close();
-  console.log(`✓ ${path.relative(REPO, file)}`);
+  console.log("✓ public/og-image.png");
 }
 
 async function makeHero(browser) {
-  const shots = {};
   for (const theme of ["light", "dark"]) {
-    shots[theme] = await captureSearch(browser, theme);
+    const shot = await captureSearch(browser, theme);
     await renderCard(
       browser,
       theme,
-      shots[theme],
+      shot,
       path.join(REPO, `documentation/readme/hero-${theme}.png`),
       2,
     );
   }
-  await renderGrandCard(
-    browser,
-    shots.dark,
-    shots.light,
-    path.join(REPO, "public/og-image.png"),
-    1,
-  );
 }
 
 // ── Add-transaction GIF ─────────────────────────────────────────────────────
@@ -440,6 +489,7 @@ async function makeGif(browser) {
 const browser = await loadChromium();
 try {
   if (!only || only === "hero") await makeHero(browser);
+  if (!only || only === "share") await makeShareCard(browser);
   if (!only || only === "gif") await makeGif(browser);
 } finally {
   await browser.close();
