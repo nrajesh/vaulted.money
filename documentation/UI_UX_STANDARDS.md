@@ -24,12 +24,12 @@ A screen is a title and its content. Sentences that explain a screen belong in t
 - **No card heading that repeats the page title** ("Manage Your Accounts" on Accounts), and no card description that restates its own title or button.
 - **Status is a figure and a colour**, such as "€20.26 over budget" in red, not a sentence about it.
 - **Controls that belong together share one row** (the transfers switch and Reset), and an empty selection bar is hidden.
-- **Reset is an icon in the search row, shown only while a filter is set** (Upcoming bills; `TransactionSearchBox` takes it as `trailing`). It is 44px with an `aria-label`. The "No filters applied" row stays mounted.
+- **Reset is an icon in the search row, shown only while a filter is set** (Upcoming bills, from 640px; `TransactionSearchBox` takes it as `trailing`). It is 44px with an `aria-label`. The "No filters applied" row stays mounted. On phones Reset lives in the Filters sheet (see Search And Filters).
 - **Select all on a phone is an icon beside the search box** (Budgets), named by `aria-label`; from 640px it shows its words.
 - **Lists of things are cards, not tables**, at every size (`EntityCardGrid`): a name, one figure and one quiet line. Mark a column `card: "primary"` or `card: "meta"`; the rest shows in the details that open when the card is clicked.
 - How-to text ("Open Actions, then…") goes in a `FeatureHint` (the ⓘ beside a title) or a help card, never inline.
 
-The title/tagline must not share a row with dense action groups on mobile. A bar with **one button** is not a dense group: a page can opt in with `besideTitleOnPhone` (Reports' Export does): `PageActionBar` then sizes itself to the button (`data-lone-button`) and `.app-page-header-row` wraps, so the button sits beside the title when it fits and falls under it when it does not (long title, Larger text, Dutch, Tamil). A bar with two or more buttons stays full width on its own row. `scripts/check-page-tops.mjs` measures this in a browser. Keep the title aligned to the same left edge as the filter and table shell.
+The title/tagline must not share a row with dense action groups on mobile. A bar with **one button** is not a dense group: a page can opt in with `besideTitleOnPhone` (Reports' Export and Transactions' Actions do): `PageActionBar` then sizes itself to the button (`data-lone-button`) and `.app-page-header-row` wraps, so the button sits beside the title when it fits and falls under it when it does not (long title, Larger text, Dutch, Tamil). A bar with two or more buttons stays full width on its own row. `scripts/check-page-tops.mjs` measures this in a browser. Keep the title aligned to the same left edge as the filter and table shell.
 
 ## AI & Agents Pages
 
@@ -61,6 +61,15 @@ Use one search/filter area per screen:
 - Management modules: `app-filter-panel` with the module search input. The Accounts list reads its query with the same parser (`filterAccounts` in `src/utils/searchFilters.ts`).
 
 The applied-filters row sits **directly above** the search box and is always there: it reads "No filters applied" when empty, so nothing shifts when the first filter is added (only a long list wrapping onto more rows moves the page). It goes above the box, not below, so a pick shows where the eyes already are and the suggestion list opening under the box never covers it. Every applied filter (date, accounts, categories, vendors, amount, income/expense, top-N, text) has a chip that removes it.
+
+**One filter style on phones: the Filters button.** Below 640px every screen with a filter block (Transactions, Overview, Charts, Reports, Upcoming bills) shows the search box with one **Filters** button beside it (`PhoneFilters`, built into `TransactionSearchBox`, so no screen has loose chips). The button is 44px, shows a count of what is applied (one per chip, plus the "Exclude transfers" switch when it is on) and is named "Filters, N applied". It opens a bottom sheet titled "Filters" with the applied chips (wrapped, the date chip included), the "Exclude transfers" switch (not on Upcoming bills), **Reset filters** and **Done**. Rules:
+
+- The count and the sheet read the page's current filters (the ledger's saved set, or Upcoming bills' own), so a page that opens with saved filters shows the count at once; nothing is hidden silently. Never keep a second copy of the filters for the sheet.
+- The count comes from the same list as the chips (`useActiveFilterItems`), so the two cannot disagree.
+- From 640px the page keeps the inline chips row, switch and Reset exactly as before; the phone pieces are `sm:hidden` and the inline ones `hidden sm:...`, so a screen never shows both.
+- The sheet starts focused on itself (not on a chip, so one keypress cannot remove a filter), and removing the last chip moves focus to Done.
+- Import and Export are not filters: they stay in the page's Actions menu.
+- `scripts/check-page-tops.mjs` checks all five screens at 360px, 390px and 360px with Larger text: the button shares the search row, the count shows saved filters on load, the sheet fits and its controls are 44px, and at 768px the inline row is back.
 
 The suggestion list never applies anything on its own. Picking a piece applies only that piece and keeps the rest on offer; **Apply all** takes what is left and **Clear** / **Done** end the interaction. Say how filters combine in as few words as possible, on the "Understood as" line itself ("all filters must match"); the fuller explanation belongs in the user guide, not on screen.
 

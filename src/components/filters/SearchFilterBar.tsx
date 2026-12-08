@@ -26,10 +26,11 @@ export const SearchFilterBar = ({ trailing }: { trailing?: ReactNode }) => {
 
   return (
     <div className="w-full space-y-2">
-      <TransactionSearchBox filters={filters} />
+      <TransactionSearchBox filters={filters} onReset={handleReset} />
 
-      {/* One compact row: the switch on the left, reset as an icon. */}
-      <div className="flex items-center justify-between gap-3 px-1">
+      {/* One compact row: the switch on the left, reset as an icon. Phones
+          have both in the Filters sheet beside the search box. */}
+      <div className="hidden items-center justify-between gap-3 px-1 sm:flex">
         <div className="flex min-w-0 items-center gap-2">
           <Switch
             id="exclude-transfers"

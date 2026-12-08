@@ -25,6 +25,7 @@ const filters = (over: Partial<ActiveFilters> = {}) => {
     selectedSubCategories: [] as string[],
     selectedVendors: [] as string[],
     searchTerm: "",
+    excludeTransfers: false,
     minAmount: undefined,
     maxAmount: undefined,
     transactionType: undefined,
@@ -87,7 +88,7 @@ describe("applied filters row", () => {
   });
 
   it("sits above the search box, so a pick shows where the eyes are", () => {
-    render(<TransactionSearchBox filters={filters()} />);
+    render(<TransactionSearchBox filters={filters()} onReset={vi.fn()} />);
     const row = screen.getByRole("group", { name: "Applied filters" });
     const box = screen.getByRole("combobox");
     // DOCUMENT_POSITION_FOLLOWING: the search box comes after the row.
