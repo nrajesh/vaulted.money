@@ -50,7 +50,9 @@ export function buildSlide(
   // The desktop set shows one laptop instead of two windows.
   const pair =
     shot.pair &&
-    !["ipad", "androidTablet", "duoInner", "mac"].includes(set.device);
+    !["ipad", "androidTablet", "duoInner", "mac", "windows"].includes(
+      set.device,
+    );
   // The lens only on phones. On tablets and the Duo the screen is big enough
   // to read without it, and enlarging it there looked like a different screen.
   const lens = ["iphone", "android"].includes(set.device);

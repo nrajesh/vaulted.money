@@ -191,6 +191,89 @@ em {
 .device.tablet .sb .right {
   gap: calc(var(--d) * 0.7);
 }
+/* Windows: a Windows 11 window (title bar with the app icon and name, then
+   minimise, maximise and close), measured in --d, 1% of the window's width.
+   Nothing from macOS or a laptop, which the Microsoft Store rejects. */
+.device.window {
+  padding: 0;
+  border-radius: calc(var(--d) * 0.7);
+  overflow: hidden;
+  background: #202020;
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.12) #5a5a5a,
+    0 calc(var(--d) * 2.2) calc(var(--d) * 5) rgba(0, 0, 0, 0.45);
+}
+.device.window.light {
+  background: #f3f3f3;
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.12) #b9b9b9,
+    0 calc(var(--d) * 2.2) calc(var(--d) * 5) rgba(15, 23, 42, 0.3);
+}
+.device.window .screen {
+  border-radius: 0;
+}
+.device.window .titlebar {
+  display: flex;
+  align-items: center;
+  height: calc(var(--d) * 2.1);
+  padding-left: calc(var(--d) * 0.8);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--d) * 0.82);
+  background: #202020;
+  color: #ffffff;
+}
+.device.window.light .titlebar {
+  background: #f3f3f3;
+  color: #1b1b1b;
+}
+.device.window .wicon {
+  width: calc(var(--d) * 1.1);
+  height: calc(var(--d) * 1.1);
+  margin-right: calc(var(--d) * 0.7);
+}
+.device.window .wctl {
+  display: flex;
+  height: 100%;
+  margin-left: auto;
+}
+.device.window .wctl b {
+  position: relative;
+  width: calc(var(--d) * 3.1);
+  height: 100%;
+}
+.device.window .wctl b::before,
+.device.window .wctl b::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.device.window .wctl .min::before {
+  width: calc(var(--d) * 0.85);
+  height: 0;
+  margin: 0 0 0 calc(var(--d) * -0.425);
+  border-top: calc(var(--d) * 0.1) solid currentColor;
+}
+.device.window .wctl .max::before {
+  width: calc(var(--d) * 0.75);
+  height: calc(var(--d) * 0.75);
+  margin: calc(var(--d) * -0.375) 0 0 calc(var(--d) * -0.375);
+  box-sizing: border-box;
+  border: calc(var(--d) * 0.1) solid currentColor;
+  border-radius: calc(var(--d) * 0.12);
+}
+.device.window .wctl .close::before,
+.device.window .wctl .close::after {
+  width: calc(var(--d) * 1.05);
+  height: calc(var(--d) * 0.1);
+  margin: calc(var(--d) * -0.05) 0 0 calc(var(--d) * -0.525);
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.device.window .wctl .close::after {
+  transform: rotate(-45deg);
+}
+
 /* Desktop: a plain laptop (no logo, notch or window buttons), measured in
    --d, 1% of the lid's width. The deck is tilted back in 3D so the keyboard
    and trackpad show, as in a product photo taken from just above. */
