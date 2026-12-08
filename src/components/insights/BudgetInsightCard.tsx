@@ -202,7 +202,7 @@ export function BudgetInsightCard({
               <span>{statusWord}</span>
             </span>
           </div>
-          <div className="-mr-1 flex shrink-0 items-center">
+          <div className="-mr-1 flex shrink-0 items-center gap-2">
             {editButton}
             <Button
               type="button"
