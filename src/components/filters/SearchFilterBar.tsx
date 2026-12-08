@@ -49,7 +49,7 @@ export const SearchFilterBar = ({ trailing }: { trailing?: ReactNode }) => {
           </label>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
           {trailing}
           <Button
             variant="ghost"

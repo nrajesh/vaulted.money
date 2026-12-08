@@ -95,8 +95,10 @@ export function BudgetCardGrid({
       {/* items-start: a card that is open (or has a long name or a note) is
           taller than its neighbours; stretching them all to match left empty
           space in the rest. Closed, the cards are level, so nothing is left
-          over under the short ones. */}
-      <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+          over under the short ones. grid-cols-1 is minmax(0, 1fr): the
+          default column grew to the widest content and cut off the right side
+          of every card at Larger text on a 360px phone (seen in Tamil). */}
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {budgets.map((budget) => (
           <BudgetCard
             key={budget.id}

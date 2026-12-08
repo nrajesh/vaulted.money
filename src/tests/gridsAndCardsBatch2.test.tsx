@@ -82,10 +82,10 @@ describe("expandable goal cards (Budgets)", () => {
     renderGrid();
     expect(screen.getByText("Holiday fund")).toBeInTheDocument();
     expect(screen.getAllByText(/^Saved:/)).toHaveLength(2);
-    expect(toggle("Holiday fund", false)).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    const closed = toggle("Holiday fund", false);
+    expect(closed).toHaveAttribute("aria-expanded", "false");
+    // Nothing to control while the details are not in the page.
+    expect(closed).not.toHaveAttribute("aria-controls");
     // The tall parts wait in the details.
     expect(screen.queryByText("Pace 0%")).not.toBeInTheDocument();
     expect(screen.queryByText(/Context:/)).not.toBeInTheDocument();

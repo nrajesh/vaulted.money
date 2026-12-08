@@ -8,6 +8,8 @@
  *
  * F3   Budgets at 1280px: cards in a row differ in height by 40px or less.
  * F11  Categories at 1280px: three columns, no pager. Payees: 25 per page.
+ * F16  Overview at 1280px and 1600px: the Budget status bar sits right under
+ *      the "remaining" line (it was pushed to the card's bottom, 105px away).
  * F18  Transactions at 1280px: the layout switch shares Reset's row.
  * F24  Accounts at 360px, Larger text: Edit sits in the card's top corner.
  */
@@ -103,6 +105,31 @@ const visit = async (page, route) => {
   await visit(page, "/vendors");
   const shown = await page.locator("li [data-card-name]").count();
   check(shown === 25, `Payees: ${shown} on the first page (want 25)`);
+  await page.context().close();
+}
+
+// F16
+for (const width of [1280, 1600]) {
+  const page = await open(width, 900);
+  await visit(page, "/dashboard");
+  const gap = await page.evaluate(() => {
+    const title = [...document.querySelectorAll("h2")].find(
+      (h) => h.textContent.trim() === "Budget status",
+    );
+    const card = title.closest("div.rounded-2xl");
+    const remaining = [...card.querySelectorAll("p")].find((p) =>
+      /remaining|over budget/.test(p.textContent),
+    );
+    const bar = card.querySelector('[role="progressbar"]');
+    return Math.round(
+      bar.getBoundingClientRect().top -
+        remaining.getBoundingClientRect().bottom,
+    );
+  });
+  check(
+    gap <= 20,
+    `Overview ${width}px: Budget status bar is ${gap}px under the remaining line (max 20)`,
+  );
   await page.context().close();
 }
 

@@ -314,7 +314,7 @@ export function BudgetCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2 p-4 pt-0">
-        <div className="flex justify-between text-sm font-medium text-slate-700 dark:text-slate-300">
+        <div className="flex flex-wrap justify-between gap-x-3 text-sm font-medium text-slate-700 dark:text-slate-300">
           <span>
             {t("budgets.card.spent", {
               amount: formatCurrency(budget.spent_amount, budget.currency),
@@ -460,9 +460,9 @@ function GoalCard({
         </div>
       )}
       <CardHeader className="p-4 pb-2 pr-14">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle
-            className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer hover:underline hover:text-emerald-600 transition-colors text-emerald-900 dark:text-emerald-100"
+            className="flex min-w-0 flex-1 basis-40 items-center gap-2 cursor-pointer hover:underline hover:text-emerald-600 transition-colors text-emerald-900 dark:text-emerald-100"
             onClick={onTitleClick}
           >
             <Target className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
@@ -507,7 +507,7 @@ function GoalCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2 p-4 pt-0">
-        <div className="flex justify-between text-sm font-medium text-emerald-800 dark:text-emerald-200">
+        <div className="flex flex-wrap justify-between gap-x-3 text-sm font-medium text-emerald-800 dark:text-emerald-200">
           <span>
             {t("budgets.card.saved", {
               amount: formatCurrency(accumulatedAmount, budget.currency),
@@ -622,7 +622,7 @@ function GoalCard({
               size="icon"
               className="h-9 w-9"
               aria-expanded={expanded}
-              aria-controls={detailsId}
+              aria-controls={expanded ? detailsId : undefined}
               aria-label={
                 expanded
                   ? t("budgets.card.hideDetails", {
