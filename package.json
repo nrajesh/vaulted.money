@@ -141,7 +141,8 @@
     "afterAllArtifactBuild": "scripts/notarize-dmg.cjs",
     "files": [
       "dist/**/*",
-      "dist-electron/**/*"
+      "dist-electron/**/*",
+      "!**/node_modules/**"
     ],
     "extraResources": [
       {
