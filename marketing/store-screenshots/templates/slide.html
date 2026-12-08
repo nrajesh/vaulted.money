@@ -97,6 +97,7 @@
           androidTablet: "tablet",
           duoInner: "tablet",
           mac: "laptop",
+          windows: "window",
         }[data.device] ?? "phone";
       const kind = slideKind;
 
@@ -129,6 +130,23 @@
         el.style.setProperty("--d", `${widthPx / 100}px`);
         const screen = document.createElement("div");
         screen.className = "screen";
+        if (kind === "window") {
+          // A Windows 11 window of our own drawing: the app icon and name on
+          // the left, minimise, maximise and close on the right. Nothing from
+          // macOS, so the Microsoft Store accepts it.
+          const bar = document.createElement("div");
+          bar.className = "titlebar";
+          bar.innerHTML =
+            '<img class="wicon" src="/captures/icon.png" alt=""><span class="wtitle">Vaulted Money</span>' +
+            '<span class="wctl"><b class="min"></b><b class="max"></b><b class="close"></b></span>';
+          const img = new Image();
+          img.src = device.image;
+          loads.push(img.decode());
+          screen.append(img);
+          el.append(bar, screen);
+          slide.append(el);
+          return el;
+        }
         if (kind === "laptop") {
           // A plain laptop of our own drawing: no maker's logo, notch or
           // window buttons, so one image suits Mac, Windows and Linux.
@@ -293,14 +311,14 @@
       } else if (devices.length === 1) {
         const d = devices[0];
         const width = wide
-          ? W * 0.56
+          ? W * (kind === "window" ? 0.53 : 0.56)
           : kind === "tablet" || d.transform === "sideways"
             ? W * 0.94
             : W * 0.78;
         const el = frame(d, width);
         await Promise.all(loads);
         if (wide) {
-          el.style.left = `${W * 0.4}px`;
+          el.style.left = `${W * (kind === "window" ? 0.435 : 0.4)}px`;
           el.style.transform = "none";
           el.style.top = `${(H - el.offsetHeight) / 2}px`;
         } else {

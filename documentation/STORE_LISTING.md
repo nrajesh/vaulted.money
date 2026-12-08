@@ -113,7 +113,7 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 
 ### App Privacy
 
-Choose **"No, we do not collect data from this app."** Everything stays on the device. Payee names sent to an AI provider go directly from the device to a provider the user picks, with the user's own key, after the user agrees; the developer never receives them. After the 2.0.0 (5) rejection under 5.1.2(i), re-check this answer: Apple may count payee and category names sent to a third-party AI as collected data. If so, declare Financial Info → Other Financial Info, not linked to the user, not used for tracking, purpose App Functionality. See `documentation/APP_REVIEW_AI_CONSENT.md`.
+**Published 7 December 2026 (with 2.4.0, build 14):** Data collected = Yes; Financial Info → Other Financial Info; not linked to the user; not used for tracking; purpose App Functionality only. The product page shows "Data Not Linked to You: Financial Info". It was "No, we do not collect data" before, which sat badly next to the AI disclosure after the rejections under 5.1.1(i) and 5.1.2(i). The reason for "Yes": payee, category and sub-category names go directly from the device to a provider the user picks, with the user's own key, after the user agrees, and the developer never receives them, but Apple may still count that as collection. The label is edited in App Store Connect and needs no build. See `documentation/APP_REVIEW_AI_CONSENT.md`.
 
 ### Age rating
 
@@ -196,7 +196,7 @@ Settings > "App lock" is off by default, so a reviewer never meets a lock screen
 
 ### App lock (in 2.4.0)
 
-The App Review notes above already carry it as item 8 (Settings → App lock, off by default; Face ID, fingerprint or passcode through LocalAuthentication; nothing is sent anywhere). App Privacy is unchanged (nothing leaves the device). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
+The App Review notes above already carry it as item 8 (Settings → App lock, off by default; Face ID, fingerprint or passcode through LocalAuthentication; nothing is sent anywhere). App lock itself changes nothing in App Privacy (nothing leaves the device; the label is set by the optional AI feature, see App Privacy above). Google Play Data safety is unchanged; the `USE_BIOMETRIC` permission needs no declaration form. Add a screenshot of the lock screen or the card if the listing mentions it.
 
 ### Quick hide (desktop and website, not released yet)
 
@@ -221,10 +221,11 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 
 - **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad 06 list and details side by side, and last the Calendar (06 on iPhone and the closed Duo, 07 on iPad and the open Duo). The open Duo set puts the closed and the open Duo together second, then search to Budgets (03–06) and the Calendar (07).
 - **7 December 2026 (later):** the subtitle became "Secure, private money tracker", the homepage line since 3 December ("money tracker" is what people search for; "Private Vault, Open Code" said nothing about money). The header image and the Google Play feature graphic say it too. The lens now shows only on phones, and the iPad and Duo images leave out the two callouts under the AI caption so the screen has room. Calendar days show the bare count, as on phones. The open-Duo set's second image now shows the closed and the open Duo together (list when closed, list and details when open), in place of the list-and-details image. The desktop set (folder `desktop`, was `mac`) shows the app on a plain laptop with a keyboard and no maker's marks, for Polar, the Microsoft Store and the website alike.
-- **Remade 6 December 2026** after the UI and wording audit (More menu, sidebar, settings tabs, "Repeats", invented payees). Each image now enlarges the feature it is about in a ringed lens over a soft teal and amber glow. The header and the preview video were remade too. Not yet uploaded to any store. The Google Play promo video (YouTube) was not remade.
+- **Remade 6 December 2026** after the UI and wording audit (More menu, sidebar, settings tabs, "Repeats", invented payees). Each image now enlarges the feature it is about in a ringed lens over a soft teal and amber glow. The header and the preview video were remade too. Uploaded to Google Play on 7 December 2026 (see Graphics below); not yet to the App Store, whose review was still running. The Google Play promo video is now the new film; the old YouTube videos are unlisted.
 - **Preview video (under 30 s):** brand opening → Overview → search "groceries in checking last month over 25" applied to the list → Budgets, tapping the first budget with spending through to its transactions → Calendar → AI switched on and the Add AI provider form → brand close. A short chapter card covers each cut.
 - **iPhone Duo:** optional. Without it, Apple shows the iPhone images on Duo. Inner and outer images share one slot of 10: upload the open (`duoInner`) set 01–07 first, then the closed (`duoOuter`) 01–03. No Duo preview video or half-open (tabletop) images are needed.
 - **Header and search results:** one universal image covers both: the app icon, name and subtitle in Apple's safe area, with app screens either side that may be cropped. Run `pnpm marketing:screenshots` first (it makes the captures), then `CHROME=… node marketing/store-screenshots/header.mjs`. Apple reviews these images separately; they show on iOS 27 and later.
+- **Share card:** the link-preview image (`public/og-image.png`, also the Twitter card) now says "Secure, private money tracker" like the subtitle, with the dark and light themes side by side. Its address ends `?v=2` so sites that cached the old image fetch the new one; raise the number when the image changes again.
 - **Poster frame:** in Edit Poster Frame, pick a frame in the first two seconds, where the app icon and name show. The opening card says "Secure, private money tracker", like the subtitle. It cannot be changed after Apple approves the preview.
 - **6.3" iPhone images:** App Store Connect asks for 1206×2622, while the tool makes 1320×2868 (`iphone69`). Resize with `for f in marketing/store-screenshots/out/iphone69/en/*.png; do sips -s format png -z 2622 1206 "$f" --out marketing/store-screenshots/out/iphone63/en/$(basename "$f"); done`.
 - Apple uses the iPhone set for every smaller iPhone size.
@@ -398,7 +399,7 @@ Console links (old app): the personal account is the second signed-in Google acc
 | Government app     | No                                                                                                                                                |
 | Health             | "My app does not have any health features"                                                                                                        |
 
-**Data safety risk.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. The owner chose "none" and will correct it if Play flags it. The answer would then be: Yes; Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
+**Data safety risk.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. The owner chose "none" for Play, while the Apple label (7 December 2026) now declares Other Financial Info for the same data, so the two stores say different things; correct Play if it flags this, or sooner. The answer would then be: Yes; Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
 
 ### Graphics
 
@@ -414,7 +415,7 @@ Made by `pnpm marketing:screenshots`, in `marketing/store-screenshots/out/`:
 
 **App icon:** use the iOS icon, made 512×512 and opaque, so the listing shows the same dark navy square as the home screen and TestFlight. Do not upload `public/icon-512.png`: it is transparent, so Play shows a small mark on white. Make it with `sips -s format png -Z 512 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --out play-icon-512.png` (that icon has no transparent pixels).
 
-The images were remade on 6 December 2026 after the UI and wording audit, with the lens on each feature; Play still has the earlier set until they are uploaded.
+The images were remade on 6 and 7 December 2026 after the UI and wording audit. The 7 December set (feature graphic, phone and both tablet sets) was uploaded to Play and sent for review on 7 December 2026, with the promo video switched to the new film (https://www.youtube.com/watch?v=mHIwJSJ8LEU).
 
 **AI asset declaration** (Store listing → Review): "Label assets as created or edited using AI", with every asset labelled (icon, feature graphic and all screenshots), since Claude made them all. Foldable screenshots are left empty.
 

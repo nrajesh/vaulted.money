@@ -123,3 +123,11 @@ Found while building phase 1 on phones. None of it changes the data; the first t
 - **iOS session context.** `SecretStore.sessionContext` is touched from the main thread and the Keychain queue. Guard it with the queue.
 - **Cover look.** Check `PrivacyCover` (background colour plus the Splash image) in light and dark mode on a device; use a plain brand screen if the Splash image does not fit.
 - **Privacy wording.** Add the Keychain/Keystore sentence to the in-app privacy policy (five languages) and `.github/SECURITY.md`.
+
+## After the 2.4.0 review (2026-12-07)
+
+Agreed with the owner for later this week. Nothing here blocks the 2.4.0 submission.
+
+- **Dashboard: say what the filters leave alone.** On Overview, the "Saved per month" and "Budget status" cards ignore the filter chips and the search box (they describe the whole ledger and the budgets), while Net, Income, Expenses, the category chart and the activity list follow them. Nothing says so, so it reads as a bug ("groceries last month" changes the lower figures only). Add a short label to both cards, such as "Not affected by filters", in all five languages, and check both themes and a 360px phone at Larger text. Needs a new build.
+- **Rebuild the store images from the current UI.** The header image (`header.mjs`) and the store screenshots still show older wording on the dashboard cards ("Financial runway", "Total Savings" instead of "Saved per month", "Net worth"). Rebuild them after the dashboard labels change, then upload the header, iPhone, Duo and iPad sets again (and the Google Play and Microsoft Store sets). Keep the subtitle "Secure, private money tracker" on the header.
+- **Play Data safety vs the Apple label.** Apple now declares Other Financial Info (see `documentation/STORE_LISTING.md`, App Privacy); Play still says "No data collected". Decide whether to match them.

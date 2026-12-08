@@ -34,6 +34,7 @@ different one.
 | `playTablet7` / `playTablet10` | 1200×1920 / 1600×2560 | 1–7          |
 | `playFeature`                  | 1024×500              | banner       |
 | `desktop`                      | 2880×1800             | 1, 2, 6      |
+| `windowsStore`                 | 2560×1440             | 1, 2, 6      |
 
 ## How it works
 
@@ -56,7 +57,10 @@ different one.
    lens: their screen reads without it. Squat images (iPad, Duo) also leave
    out a caption's `callouts`, which would push the screen off the bottom.
    The `desktop` set draws the app on a plain laptop (no logo, notch or
-   window buttons), so one set serves Mac, Windows and Linux. On the open Duo,
+   window buttons), so one set serves Mac, Windows and Linux. The Microsoft
+   Store rejected that set on 8 December 2026 (policy 10.1.1.3, no non-Windows
+   devices), so `windowsStore` draws the app in a Windows 11 window instead:
+   use it for the Store only. On the open Duo,
    shot 8 stands the closed Duo (its `companion` in `story.json`, captured
    too) in front of the open one, both on Transactions.
 
