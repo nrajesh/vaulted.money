@@ -4,7 +4,7 @@
 
 - `documentation/readme/hero-light.png` and `hero-dark.png` (2400×1260), the
   README's opening picture, chosen by the reader's theme;
-- `public/og-image.png` (1200×630), the share card, dark and light together, shown when vaulted.money
+- `public/og-image.png` (2400×1260), the share card (big light screen, dark phone), shown when vaulted.money
   or the repository is shared (upload it as the GitHub social preview too);
 - `documentation/readme/add-transaction-flow.gif`, adding one expense
   through the real dialog (the payee's usual category fills itself in).
