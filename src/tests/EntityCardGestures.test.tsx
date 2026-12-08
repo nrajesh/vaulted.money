@@ -95,12 +95,14 @@ describe("EntityCardGrid card gestures (accounts, payees, categories)", () => {
     // ...and then the amount wraps below the name instead of squeezing it.
     const heading = item.querySelector("[data-card-heading]") as HTMLElement;
     expect(heading.className).toContain("flex-wrap");
-    // The name keeps 8rem; the inline buttons wrap below it instead.
+    // The inline buttons stay in the top right corner (they no longer wrap
+    // onto a row of their own at Larger text); the name takes the room left.
     const name = item.querySelector("[data-card-name]") as HTMLElement;
-    expect(name.className).toContain("min-w-[8rem]");
-    expect(item.querySelector(".app-mobile-row")!.className).toContain(
-      "flex-wrap",
-    );
+    expect(name.className).toContain("min-w-0");
+    const row = item.querySelector(".app-mobile-row") as HTMLElement;
+    expect(row.className).not.toContain("flex-wrap");
+    const edit = within(row).getByRole("button", { name: /^Edit /i });
+    expect(edit.parentElement!.className).toContain("self-start");
   });
 
   it("swipe left reveals Delete and tapping it calls handleDeleteClick (the existing confirmation)", async () => {

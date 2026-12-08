@@ -176,7 +176,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
           disabled={!deletable || selectionActive || editing}
         >
           <div
-            className={`app-mobile-row relative flex flex-wrap items-center gap-3 ${groupBy ? "" : "h-full"} ${
+            className={`app-mobile-row relative flex items-center gap-3 ${groupBy ? "" : "h-full"} ${
               selected ? "app-row-selected" : ""
             }`}
           >
@@ -191,10 +191,11 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
               disabled={!deletable}
               className="touch-target relative z-10 shrink-0"
             />
-            {/* The name keeps at least 8rem; when the card is too narrow
-                (Larger text, 360px), the Edit and Delete buttons wrap onto
-                their own line instead of breaking the name mid-word. */}
-            <div data-card-name="" className="min-w-[8rem] flex-1">
+            {/* The Edit and Delete buttons stay in the top right corner at
+                every text size (they used to wrap onto a row of their own at
+                Larger text on a phone, about 45px per card); the name and
+                amount wrap in the room that is left. */}
+            <div data-card-name="" className="min-w-0 flex-1">
               {/* Wraps: when the name and the amount don't fit side by side
                   (Larger text, 360px), the amount moves below the name
                   rather than squeezing it to a letter per line. */}
@@ -226,7 +227,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
             {isUpdating && editing ? (
               <Loader2 className="m-2 h-4 w-4 shrink-0 animate-spin" />
             ) : (
-              <div className="relative z-10 ml-auto flex shrink-0 gap-1">
+              <div className="relative z-10 ml-auto flex shrink-0 gap-1 self-start">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -324,9 +325,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
             )}
             <ul
               className={
-                groupBy
-                  ? undefined
-                  : "grid gap-3 md:grid-cols-2 2xl:grid-cols-3"
+                groupBy ? undefined : "grid gap-3 md:grid-cols-2 xl:grid-cols-3"
               }
             >
               {items.map(card)}

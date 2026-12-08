@@ -247,6 +247,9 @@ const CategoriesPage = () => {
         searchPlaceholder={t("management.search.categories", {
           defaultValue: "Search categories",
         })}
+        // A short list is shown whole, not in pages (20 categories were
+        // shown 10 at a time, and Select all then skipped the rest).
+        disablePagination={true}
       />
       <ManageSubCategoriesDialog
         isOpen={!!managingSubCategory}

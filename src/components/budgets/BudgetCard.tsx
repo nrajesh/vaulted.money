@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { formatDisplayDate } from "@/utils/dateFormat";
@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -26,6 +25,8 @@ import {
   Target,
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { startOfMonth, endOfMonth, endOfDay, parseISO } from "date-fns";
@@ -45,6 +46,13 @@ interface BudgetCardProps {
   transactions?: Transaction[];
   /** Something is selected (bulk mode): the card does not swipe. */
   selectionActive?: boolean;
+  /**
+   * Goal cards are tall, so they sit closed (name, amounts and bar) until
+   * opened. The grid owns the state so it can offer "Collapse all"; without
+   * it the card keeps its own.
+   */
+  expanded?: boolean;
+  onToggleExpanded?: (budgetId: string) => void;
 }
 
 function frequencyLabel(
@@ -65,11 +73,19 @@ export function BudgetCard({
   onToggleSelection,
   transactions = [],
   selectionActive = false,
+  expanded,
+  onToggleExpanded,
 }: BudgetCardProps) {
   const { accounts } = useTransactions();
   const { t, i18n } = useTranslation();
   // Phones show the frequency only; a tap on it reveals the dates and scope.
   const [showWhen, setShowWhen] = useState(false);
+  const [ownExpanded, setOwnExpanded] = useState(false);
+  const isExpanded = expanded ?? ownExpanded;
+  const toggleExpanded = () =>
+    onToggleExpanded
+      ? onToggleExpanded(budget.id)
+      : setOwnExpanded((open) => !open);
   const navigate = useNavigate();
 
   // Goal progress (only computed when is_goal)
@@ -195,6 +211,8 @@ export function BudgetCard({
         onTitleClick={handleTitleClick}
         isSelected={isSelected}
         onToggleSelection={onToggleSelection}
+        expanded={isExpanded}
+        onToggleExpanded={toggleExpanded}
       />,
     );
   }
@@ -385,6 +403,8 @@ interface GoalCardProps {
   isSelected?: boolean;
   onToggleSelection?: (budgetId: string) => void;
   onTitleClick: () => void;
+  expanded: boolean;
+  onToggleExpanded: () => void;
 }
 
 function GoalCard({
@@ -395,8 +415,16 @@ function GoalCard({
   isSelected = false,
   onToggleSelection,
   onTitleClick,
+  expanded,
+  onToggleExpanded,
 }: GoalCardProps) {
   const { t, i18n } = useTranslation();
+  const detailsId = useId();
+  const goalName =
+    (budget.budget_scope || "category") !== "category" &&
+    budget.budget_scope_name
+      ? budget.budget_scope_name
+      : budget.category_name;
   const {
     accumulatedAmount,
     progressPercentage,
@@ -431,7 +459,7 @@ function GoalCard({
           />
         </div>
       )}
-      <CardHeader className="pr-14">
+      <CardHeader className="p-4 pb-2 pr-14">
         <div className="flex items-center justify-between gap-2">
           <CardTitle
             className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer hover:underline hover:text-emerald-600 transition-colors text-emerald-900 dark:text-emerald-100"
@@ -476,20 +504,9 @@ function GoalCard({
             end: formattedTargetDate,
             defaultValue: "🎯 Goal • {{start}} → {{end}}",
           })}
-          {budget.goal_context && (
-            <>
-              <br />
-              <span className="text-xs">
-                {t("budgets.card.context", {
-                  context: budget.goal_context,
-                  defaultValue: "Context: {{context}}",
-                })}
-              </span>
-            </>
-          )}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-2 p-4 pt-0">
         <div className="flex justify-between text-sm font-medium text-emerald-800 dark:text-emerald-200">
           <span>
             {t("budgets.card.saved", {
@@ -505,118 +522,164 @@ function GoalCard({
           </span>
         </div>
 
-        {/* Progress bar with pacing marker. The top margin holds the Pace
-            label, which sits above the bar and is 12px or more. */}
-        <div className="relative mt-6">
+        {/* Progress bar. Closed, it is just the bar; open, it also shows the
+            pacing marker, whose label sits above the bar (the top margin
+            holds it, and it is 12px or more). */}
+        <div className={cn("relative", expanded && "mt-6")}>
           <Progress
             value={progressPercentage}
-            className="bg-emerald-200/50 dark:bg-emerald-900/50 h-4"
+            className={cn(
+              "bg-emerald-200/50 dark:bg-emerald-900/50",
+              expanded ? "h-4" : "h-2",
+            )}
             indicatorClassName="bg-gradient-to-r from-emerald-500 to-teal-500"
           />
-          {/* Pacing marker – vertical line showing expected progress */}
-          <div
-            className="absolute top-0 h-full w-0.5 transition-all duration-500"
-            style={{ left: `${Math.min(expectedProgress, 100)}%` }}
-            title={t("budgets.card.paceTitle", {
-              percent: expectedProgress.toFixed(0),
-              defaultValue: "Expected pace: {{percent}}% by today",
-            })}
-          >
-            {/* The line is faded; the label is not, so it keeps full contrast. */}
+          {expanded && (
+            // Pacing marker: a vertical line showing expected progress.
             <div
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-slate-800 opacity-70 dark:bg-white"
-            />
-            {/* Centred on the marker, but anchored inward near either end so
-                the label never spills out of the card. */}
-            <div
-              className={cn(
-                "absolute -top-6 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap",
-                expectedProgress < 15
-                  ? "left-0"
-                  : expectedProgress > 85
-                    ? "right-0"
-                    : "left-1/2 -translate-x-1/2",
-              )}
-            >
-              {t("budgets.card.pace", {
+              className="absolute top-0 h-full w-0.5 transition-all duration-500"
+              style={{ left: `${Math.min(expectedProgress, 100)}%` }}
+              title={t("budgets.card.paceTitle", {
                 percent: expectedProgress.toFixed(0),
-                defaultValue: "Pace {{percent}}%",
+                defaultValue: "Expected pace: {{percent}}% by today",
               })}
+            >
+              {/* The line is faded; the label is not, so it keeps full contrast. */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-slate-800 opacity-70 dark:bg-white"
+              />
+              {/* Centred on the marker, but anchored inward near either end so
+                  the label never spills out of the card. */}
+              <div
+                className={cn(
+                  "absolute -top-6 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap",
+                  expectedProgress < 15
+                    ? "left-0"
+                    : expectedProgress > 85
+                      ? "right-0"
+                      : "left-1/2 -translate-x-1/2",
+                )}
+              >
+                {t("budgets.card.pace", {
+                  percent: expectedProgress.toFixed(0),
+                  defaultValue: "Pace {{percent}}%",
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
+          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
             {t("budgets.card.complete", {
               percent: progressPercentage.toFixed(1),
               defaultValue: "{{percent}}% complete",
             })}
           </span>
-          {monthlyContribution !== null && monthlyContribution > 0 && (
-            <span className="text-emerald-700 dark:text-emerald-400 text-xs">
-              {t("budgets.card.perMonthNeeded", {
-                amount: formatCurrency(monthlyContribution, budget.currency),
-                defaultValue: "~{{amount}}/mo needed",
-              })}
-            </span>
-          )}
-        </div>
-
-        {/* Off track warning */}
-        {!isOnTrack && (
-          <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-md p-2">
-            <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
-            <span>
-              {t("budgets.card.behind", {
-                expected: expectedProgress.toFixed(0),
-                actual: progressPercentage.toFixed(0),
-                defaultValue:
-                  "You're behind schedule. Expected {{expected}}% but at {{actual}}%.",
-              })}
-            </span>
-          </div>
-        )}
-      </CardContent>
-      <CardFooter className="flex justify-end">
-        <Tooltip>
-          <TooltipTrigger asChild>
+          <div className="ml-auto flex shrink-0 gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9"
+                  onClick={() => onEdit(budget)}
+                  aria-label={t("budgets.card.edit", {
+                    defaultValue: "Edit budget",
+                  })}
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {t("budgets.card.edit", { defaultValue: "Edit budget" })}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
+                  onClick={() => onDelete(budget.id)}
+                  aria-label={t("budgets.card.delete", {
+                    defaultValue: "Delete budget",
+                  })}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {t("budgets.card.delete", { defaultValue: "Delete budget" })}
+              </TooltipContent>
+            </Tooltip>
+            {/* A real button (not a gesture), so the card opens and closes by
+                keyboard and screen reader as well. */}
             <Button
+              type="button"
               variant="ghost"
               size="icon"
               className="h-9 w-9"
-              onClick={() => onEdit(budget)}
-              aria-label={t("budgets.card.edit", {
-                defaultValue: "Edit budget",
-              })}
+              aria-expanded={expanded}
+              aria-controls={detailsId}
+              aria-label={
+                expanded
+                  ? t("budgets.card.hideDetails", {
+                      name: goalName,
+                      defaultValue: "Hide details for {{name}}",
+                    })
+                  : t("budgets.card.showDetails", {
+                      name: goalName,
+                      defaultValue: "Show details for {{name}}",
+                    })
+              }
+              onClick={onToggleExpanded}
             >
-              <Edit className="h-4 w-4" />
+              {expanded ? (
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {t("budgets.card.edit", { defaultValue: "Edit budget" })}
-          </TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
-              onClick={() => onDelete(budget.id)}
-              aria-label={t("budgets.card.delete", {
-                defaultValue: "Delete budget",
-              })}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {t("budgets.card.delete", { defaultValue: "Delete budget" })}
-          </TooltipContent>
-        </Tooltip>
-      </CardFooter>
+          </div>
+        </div>
+
+        {expanded && (
+          <div id={detailsId} className="space-y-2 text-sm">
+            {monthlyContribution !== null && monthlyContribution > 0 && (
+              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                {t("budgets.card.perMonthNeeded", {
+                  amount: formatCurrency(monthlyContribution, budget.currency),
+                  defaultValue: "~{{amount}}/mo needed",
+                })}
+              </p>
+            )}
+            {budget.goal_context && (
+              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                {t("budgets.card.context", {
+                  context: budget.goal_context,
+                  defaultValue: "Context: {{context}}",
+                })}
+              </p>
+            )}
+            {/* Off track warning */}
+            {!isOnTrack && (
+              <div className="flex items-center gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
+                <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
+                <span>
+                  {t("budgets.card.behind", {
+                    expected: expectedProgress.toFixed(0),
+                    actual: progressPercentage.toFixed(0),
+                    defaultValue:
+                      "You're behind schedule. Expected {{expected}}% but at {{actual}}%.",
+                  })}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </CardContent>
     </Card>
   );
 }

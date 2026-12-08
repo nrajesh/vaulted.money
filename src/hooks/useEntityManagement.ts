@@ -17,6 +17,8 @@ interface UseEntityManagementProps<T> {
    * records are cleaned up.
    */
   customDeleteHandler: (ids: string[]) => void;
+  /** Rows per page; the default is 10. Payees page by 25 (109 payees took 11 pages of 10). */
+  pageSize?: number;
 }
 
 export const useEntityManagement = <T extends { id: string; name: string }>({
@@ -25,13 +27,14 @@ export const useEntityManagement = <T extends { id: string; name: string }>({
   isDeletable = () => true,
   onSuccess,
   customDeleteHandler,
+  pageSize = 10,
 }: UseEntityManagementProps<T>) => {
   const queryClient = useQueryClient();
 
   // State Management
   const [searchTerm, setSearchTerm] = React.useState("");
   const [currentPage, setCurrentPage] = React.useState(1);
-  const [itemsPerPage] = React.useState(10);
+  const itemsPerPage = pageSize;
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [selectedEntity, setSelectedEntity] = React.useState<T | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);

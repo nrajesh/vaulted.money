@@ -117,6 +117,25 @@ Every selectable data surface should include:
 
 Desktop tables can use table rows. Mobile tables should render cards, but selection behavior must remain visually equivalent: the selected state should outline all edges of the row/card. Avoid dashed borders for normal data rows because they read like inconsistent selection or incomplete data.
 
+## Card Grids With Unequal Cards
+
+A CSS grid makes every card in a row as tall as the tallest, so one tall card leaves a hole under each short neighbour (Budgets once had two 187px cards beside a 404px savings goal: a 217px hole under each). Pick the fix by what makes the cards unequal:
+
+- **One kind of card is much taller than the rest (a goal among budgets):** make it expandable. Closed, it shows what the other cards show (name, amount, bar, status) and is about their height; the rest waits in the details. Keep `items-start` so an open card does not stretch its neighbours. See `BudgetCard` and `BudgetCardGrid`.
+  - The toggle is a real `<button>` with `aria-expanded`, `aria-controls` and a name that says what it opens ("Show details for Savings"), with the 48px hit area of `Button size="icon"`. A swipe or long press is never the only route.
+  - The state lives in the grid, so a "Collapse all" button can close every card at once. Show it only while a card is open.
+  - Status stays text as well as colour when closed ("Off track" badge, "29.7% complete").
+  - Edit and Delete stay in the closed card; do not hide an action behind the toggle.
+- **A list grouped under headings, or items of unpredictable height:** flow it in CSS columns (`md:columns-2`, `break-inside-avoid` on each group and card, `pb-*` instead of a margin for the gap), as `EntityCardGrid` does for Accounts. Columns read down then across, so use them only where the order is by group, not a ranking the eye follows row by row.
+- **Equal cards:** keep the grid. Do not use columns for it, and do not stretch cards to fill a row.
+- **A card stretched to match its neighbour (Overview):** put its content together (the bar right under the amount) and use the room for something real, such as the two budgets closest to their limit, from tablet width up. On a phone the card stays as short as its content.
+
+A card's own buttons stay in its top right corner at every text size (`self-start`, no `flex-wrap` on the row); the name and amount wrap in the room that is left. Do not let them drop onto a row of their own at Larger text.
+
+Short lists are shown whole: Categories has no pager. Long ones (payees, 25 a page) fill three columns from 1280px. A control that belongs to a page's content (the Transactions layout switch) shares the filter row with Reset instead of getting a row of its own.
+
+`scripts/check-grid-gaps.mjs` measures these gaps in a browser against the demo ledger (see its header); run it when you change a card grid.
+
 ## Section Cards
 
 Section cards should use a visible header divider through `app-section-header`. Section titles should use `app-section-title`, which is intentionally smaller than `app-page-title`.

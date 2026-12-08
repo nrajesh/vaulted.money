@@ -6,9 +6,18 @@ import { PlusCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+const barColour = (percent: number) =>
+  percent > 100 ? "bg-rose-500" : percent > 85 ? "bg-amber-500" : "bg-blue-500";
+
 export const BudgetStatusCard = () => {
-  const { totalBudget, totalSpent, percentage, hasBudgets, isLoading } =
-    useBudgetStatus();
+  const {
+    totalBudget,
+    totalSpent,
+    percentage,
+    hasBudgets,
+    isLoading,
+    topBudgets = [],
+  } = useBudgetStatus();
   const { formatCurrency } = useCurrency();
   const { t } = useTranslation();
 
@@ -57,7 +66,7 @@ export const BudgetStatusCard = () => {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between">
+    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition-all duration-300 md:h-full flex flex-col">
       {/* Background Indicator */}
       <div className={`absolute top-0 right-0 p-2 opacity-50`}>
         {isOverBudget ? (
@@ -67,7 +76,7 @@ export const BudgetStatusCard = () => {
         )}
       </div>
 
-      <div className="flex-1">
+      <div>
         <div className="flex justify-between items-start mb-2">
           <div>
             <h2 className="app-muted-label text-sm font-semibold">
@@ -95,7 +104,7 @@ export const BudgetStatusCard = () => {
           </div>
         </div>
 
-        <div className="mt-4 mb-4">
+        <div className="mt-4 mb-3">
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
               {formatCurrency(totalSpent)}
@@ -120,19 +129,52 @@ export const BudgetStatusCard = () => {
         </div>
       </div>
 
-      <div className="mt-2">
+      {/* The bar sits right under the amount (it used to be pushed to the
+          bottom, leaving a gap when the card was stretched to match the
+          Runway card). The room that is left holds the two budgets closest
+          to their limit, from tablet width up. */}
+      <div>
         <Progress
           value={Math.min(percentage, 100)}
           className={`h-2 ${isOverBudget ? "bg-rose-100" : "bg-slate-100"}`}
-          indicatorClassName={
-            isOverBudget
-              ? "bg-rose-500"
-              : percentage > 85
-                ? "bg-amber-500"
-                : "bg-blue-500"
-          }
+          indicatorClassName={barColour(percentage)}
         />
       </div>
+
+      {topBudgets.length > 0 && (
+        <div className="mt-4 hidden border-t border-slate-100 pt-3 dark:border-slate-800 md:block">
+          <h3 className="app-muted-label mb-2 text-xs font-semibold">
+            {t("dashboard.budgetStatus.closest", {
+              defaultValue: "Closest to its limit",
+            })}
+          </h3>
+          <ul className="space-y-2.5">
+            {topBudgets.map((budget) => (
+              <li key={budget.id}>
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 break-words font-medium text-slate-800 dark:text-slate-200">
+                    {budget.name}
+                  </span>
+                  {/* The percent is text as well as the bar's colour. */}
+                  <span
+                    className={`shrink-0 text-xs font-medium tabular-nums ${budget.percent > 100 ? "text-rose-700 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"}`}
+                  >
+                    {t("dashboard.budgetStatus.used", {
+                      percent: budget.percent.toFixed(0),
+                      defaultValue: "{{percent}}% used",
+                    })}
+                  </span>
+                </div>
+                <Progress
+                  value={Math.min(budget.percent, 100)}
+                  className={`mt-1 h-1.5 ${budget.percent > 100 ? "bg-rose-100" : "bg-slate-100"}`}
+                  indicatorClassName={barColour(budget.percent)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };
