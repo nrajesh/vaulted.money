@@ -81,4 +81,15 @@ export const SETS = {
     shots: [1, 2, 6],
     store: "mac",
   },
+  // The Microsoft Store rejected the laptop and Mac window buttons (policy
+  // 10.1.1.3: no non-Windows UI or devices). This set draws the app in a
+  // Windows 11 window, with nothing from another platform.
+  windowsStore: {
+    label: "Windows (Microsoft Store)",
+    width: 2560,
+    height: 1440,
+    device: "windows",
+    shots: [1, 2, 6],
+    store: "mac",
+  },
 };

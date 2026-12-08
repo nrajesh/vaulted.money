@@ -27,6 +27,8 @@ export const DEVICES = {
   ipad: { width: 1032, height: 1376, scale: 2, mobile: true },
   androidTablet: { width: 800, height: 1280, scale: 2, mobile: true },
   mac: { width: 1440, height: 900, scale: 2, mobile: false },
+  // A 16:9 Windows window (1536x864 is a 1920x1080 screen at 125% scaling).
+  windows: { width: 1536, height: 864, scale: 2, mobile: false },
 };
 
 export const loadChromium = async () => {
