@@ -24,6 +24,13 @@ interface Props {
   placeholder?: string;
   /** A control that sits in the search row, after the box (e.g. Reset). */
   trailing?: React.ReactNode;
+  /**
+   * A second row under the box, from 640px, shared with the applied-filter
+   * chips: `leading` (the "Exclude transfers" switch) on the left, the chips
+   * in the middle, `end` (layout toggle, Reset) on the right. Without it the
+   * chips sit in the search row, before `trailing`.
+   */
+  toolbar?: { leading: React.ReactNode; end: React.ReactNode };
   /** What Reset does on this screen; the phone Filters sheet offers it. */
   onReset: () => void;
   /** False where the screen has no "Exclude transfers" switch. */
@@ -39,9 +46,11 @@ export const TransactionSearchBox = ({
   filters,
   placeholder,
   trailing,
+  toolbar,
   onReset,
   showExcludeTransfers = true,
 }: Props) => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const { categories, subCategories, accounts, vendors, transactions } =
     useTransactions();
 
@@ -128,16 +137,27 @@ export const TransactionSearchBox = ({
     />
   );
 
+  // The chips leave the page for the Filters sheet on phones; from 640px they
+  // share a row with the controls instead of taking one of their own. When the
+  // last chip is removed, focus goes back to the search box.
+  const chips = (
+    <ActiveFilterChips
+      filters={filters}
+      focusWhenEmpty={() =>
+        containerRef.current?.querySelector<HTMLElement>('[role="combobox"]')
+      }
+    />
+  );
+
   return (
-    <div className="w-full space-y-4">
-      {/* Above the box, so what was picked shows where the eyes are, and the
-          suggestion list opening below never covers it. Phones show the same
-          chips in the Filters sheet instead, and a count on its button. */}
-      <div className="hidden sm:block">
-        <ActiveFilterChips filters={filters} />
-      </div>
+    <div ref={containerRef} className={toolbar ? "w-full space-y-2" : "w-full"}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">{searchInput}</div>
+        {/* Without a toolbar row the chips sit here, after the box, and take
+            at most 45% of the row so the box keeps its room. */}
+        {!toolbar && (
+          <div className="hidden min-w-0 sm:block sm:max-w-[45%]">{chips}</div>
+        )}
         {/* Wide screens keep the page's own control (Upcoming bills' Reset);
             phones have Reset in the Filters sheet. */}
         {trailing && <div className="hidden sm:block">{trailing}</div>}
@@ -147,6 +167,18 @@ export const TransactionSearchBox = ({
           showExcludeTransfers={showExcludeTransfers}
         />
       </div>
+      {toolbar && (
+        <div
+          data-filter-toolbar=""
+          className="hidden flex-wrap items-center gap-x-3 gap-y-1 px-1 sm:flex"
+        >
+          <div className="shrink-0">{toolbar.leading}</div>
+          <div className="min-w-0 flex-1 basis-48">{chips}</div>
+          <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
+            {toolbar.end}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
