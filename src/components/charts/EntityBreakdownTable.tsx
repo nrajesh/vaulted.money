@@ -436,7 +436,7 @@ export function EntityBreakdownTable({
                     style={{ backgroundColor: colorByName.get(item.name) }}
                   />
                 )}
-                <span className="flex flex-col min-w-0 flex-1 mr-4">
+                <span className="mr-4 flex min-w-0 flex-1 flex-col sm:flex-none sm:basis-48 lg:basis-64">
                   <span className="text-sm font-medium text-foreground truncate">
                     {item.name}
                   </span>
@@ -447,8 +447,23 @@ export function EntityBreakdownTable({
                     })}
                   </span>
                 </span>
+                {/* Share of the total, drawn in the space between the name
+                    and the amount on wider screens. The percentage beside the
+                    amount says the same in words, so the bar is decoration. */}
+                <span
+                  aria-hidden="true"
+                  data-testid="breakdown-bar"
+                  className="mr-4 hidden h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-muted sm:block"
+                >
+                  <span
+                    className="block h-full rounded-full bg-primary"
+                    style={{
+                      width: `${Math.min(100, Math.max(item.percentage, 1))}%`,
+                    }}
+                  />
+                </span>
                 <span className="flex items-center gap-2 shrink-0">
-                  <span className="flex flex-col items-end">
+                  <span className="flex flex-col items-end sm:min-w-28">
                     <span className="text-sm font-semibold text-foreground">
                       {formatCurrency(-item.amount)}
                     </span>

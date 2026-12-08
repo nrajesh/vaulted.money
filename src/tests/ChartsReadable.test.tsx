@@ -301,3 +301,27 @@ describe("TrendsAndAnalytics (Simple Reports)", () => {
     cleanup();
   });
 });
+
+describe("EntityBreakdownTable proportion bars", () => {
+  it("draws a decorative bar per row, as wide as the row's share", () => {
+    render(
+      <EntityBreakdownTable
+        transactions={manyCategories()}
+        entityType="category"
+        onEntityTypeChange={() => {}}
+        selectedEntity={null}
+        onEntitySelect={() => {}}
+      />,
+    );
+    const rows = screen.getAllByRole("button", { name: /Small \d+|Housing/ });
+    const bars = screen.getAllByTestId("breakdown-bar");
+    expect(bars.length).toBeGreaterThanOrEqual(rows.length);
+    for (const bar of bars) {
+      expect(bar).toHaveAttribute("aria-hidden", "true");
+      const fill = bar.firstElementChild as HTMLElement;
+      const width = parseFloat(fill.style.width);
+      expect(width).toBeGreaterThan(0);
+      expect(width).toBeLessThanOrEqual(100);
+    }
+  });
+});

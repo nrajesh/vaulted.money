@@ -119,6 +119,8 @@ Every selectable data surface should include:
 
 Desktop tables can use table rows. Mobile tables should render cards, but selection behavior must remain visually equivalent: the selected state should outline all edges of the row/card. Avoid dashed borders for normal data rows because they read like inconsistent selection or incomplete data.
 
+**Long lists of small facts are rows, not cards.** A list of dozens of items with a name and one or two values (Open source licences, Currencies) is a column of short rows, in two columns from 1024px, with `items-start` so an opened row does not stretch its neighbour. The list never scrolls inside itself: the page scrolls once. Keep each row's controls beside the name (Currencies keeps the delete icon next to the rate) and let long names wrap. On Spending insights a closed budget is a phone-only short row (name, status word, amounts, bar) that opens by a real chevron button with `aria-expanded`; "Collapse all" closes them. `scripts/check-long-lists.mjs` measures these in a browser.
+
 ## Card Grids With Unequal Cards
 
 A CSS grid makes every card in a row as tall as the tallest, so one tall card leaves a hole under each short neighbour (Budgets once had two 187px cards beside a 404px savings goal: a 217px hole under each). Pick the fix by what makes the cards unequal:
