@@ -257,42 +257,52 @@ const DataManagementPage = () => {
             </AlertDescription>
           </Alert>
 
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={handleExportPlain} variant="outline">
-                <FileJson className="mr-2 h-4 w-4" />
-                {t("dataManagement.manual.exportJson", {
-                  defaultValue: "Export JSON",
-                })}
-              </Button>
-              <Button
-                onClick={() => setIsExportPasswordOpen(true)}
-                variant="outline"
-              >
-                <FileLock className="mr-2 h-4 w-4" />
-                {t("dataManagement.manual.exportEncrypted", {
-                  defaultValue: "Export encrypted",
-                })}
-              </Button>
-            </div>
+          {/* Two columns on a phone (one button per row left 40% of every row
+              empty); one row from 640px. Import takes the second row whole. */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <Button
+              onClick={handleExportPlain}
+              variant="outline"
+              className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
+            >
+              <FileJson className="mr-2 h-4 w-4 shrink-0" />
+              {t("dataManagement.manual.exportJson", {
+                defaultValue: "Export JSON",
+              })}
+            </Button>
+            <Button
+              onClick={() => setIsExportPasswordOpen(true)}
+              variant="outline"
+              className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
+            >
+              <FileLock className="mr-2 h-4 w-4 shrink-0" />
+              {t("dataManagement.manual.exportEncrypted", {
+                defaultValue: "Export encrypted",
+              })}
+            </Button>
 
-            <div className="w-px bg-border hidden sm:block"></div>
+            <div
+              className="mx-2 hidden h-8 w-px bg-border sm:block"
+              aria-hidden="true"
+            ></div>
 
-            <div className="flex gap-2">
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept=".json,.lock"
-              />
-              <Button onClick={handleImportClick} variant="outline">
-                <Upload className="mr-2 h-4 w-4" />
-                {t("dataManagement.manual.importJson", {
-                  defaultValue: "Import JSON",
-                })}
-              </Button>
-            </div>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              accept=".json,.lock"
+            />
+            <Button
+              onClick={handleImportClick}
+              variant="outline"
+              className="col-span-2 h-auto min-h-11 whitespace-normal px-3 sm:col-span-1 sm:h-10 sm:min-h-0 sm:px-4"
+            >
+              <Upload className="mr-2 h-4 w-4 shrink-0" />
+              {t("dataManagement.manual.importJson", {
+                defaultValue: "Import JSON",
+              })}
+            </Button>
           </div>
         </ThemedCardContent>
       </ThemedCard>

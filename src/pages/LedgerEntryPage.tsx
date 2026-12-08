@@ -498,6 +498,11 @@ const LedgerEntryPage = () => {
     setIsSelectionMode(true);
   };
 
+  const hasLedgers = ledgers.length > 0;
+  // The big stacked logo is a welcome for a first visit. Once there are
+  // ledgers to pick from, the name shrinks to one row.
+  const compactHeading = hasLedgers && !isHomepageMobilePreview;
+
   return (
     <div
       className={cn(
@@ -682,13 +687,21 @@ const LedgerEntryPage = () => {
       >
         <div
           className={cn(
-            "w-full max-w-3xl space-y-5",
+            "w-full max-w-3xl",
+            compactHeading ? "space-y-3" : "space-y-5",
+            // Three columns of ledgers from 1280px need the room.
+            hasLedgers && !isHomepageMobilePreview && "xl:max-w-5xl",
             isHomepageMobilePreview
               ? "motion-safe:animate-none"
               : "animate-in fade-in zoom-in duration-500",
           )}
         >
-          <div className="space-y-2 px-2 text-center">
+          <div
+            className={cn(
+              "px-2 text-center",
+              compactHeading ? "space-y-1" : "space-y-2",
+            )}
+          >
             {/* The brand lockup is a picture of the name; this is the page's
             own title for screen readers, the same one the tab shows. The
             homepage preview already sits under the homepage's own title. */}
@@ -697,13 +710,26 @@ const LedgerEntryPage = () => {
                 {t("a11y.pageTitle.ledgers", { defaultValue: "Ledgers" })}
               </h1>
             )}
+            {/* With ledgers to pick from, the name is a one-row heading (the
+                big stacked logo pushed the first ledger past half the
+                screen). A first visit keeps the big welcome. */}
             <BrandLockup
-              size="hero"
+              size={compactHeading ? "mobile" : "hero"}
               className="justify-center"
               iconWrapperClassName={
-                isHomepageMobilePreview ? "h-40 w-40" : undefined
+                isHomepageMobilePreview
+                  ? "h-40 w-40"
+                  : compactHeading
+                    ? "h-14 w-14"
+                    : undefined
               }
-              nameClassName={isHomepageMobilePreview ? "text-5xl" : undefined}
+              nameClassName={
+                isHomepageMobilePreview
+                  ? "text-5xl"
+                  : compactHeading
+                    ? "text-[min(1.6rem,7vw)] sm:text-3xl"
+                    : undefined
+              }
             />
             <p className="app-page-subtitle mx-auto flex max-w-xl items-center justify-center gap-1">
               {t("ledgerEntry.subtitle", {
@@ -719,37 +745,38 @@ const LedgerEntryPage = () => {
           )}
 
           <div className="sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-20 rounded-2xl border border-slate-200/80 bg-white/90 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-slate-800/80 dark:bg-slate-950/85">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder={t("ledgerEntry.searchPlaceholder", {
-                  defaultValue: "Search ledgers...",
-                })}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-11 rounded-xl border-slate-200 bg-background/70 pl-10 pr-11 dark:border-input"
-              />
-              {searchTerm && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full"
-                  onClick={() => setSearchTerm("")}
-                  aria-label={t("ledgerEntry.clearSearch", {
-                    defaultValue: "Clear search",
+            {/* Wraps at Larger text, so the search box keeps room to show its
+                hint. */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[10rem] flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder={t("ledgerEntry.searchPlaceholder", {
+                    defaultValue: "Search ledgers...",
                   })}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="h-11 rounded-xl border-slate-200 bg-background/70 pl-10 pr-11 dark:border-input"
+                />
+                {searchTerm && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full"
+                    onClick={() => setSearchTerm("")}
+                    aria-label={t("ledgerEntry.clearSearch", {
+                      defaultValue: "Clear search",
+                    })}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+              {/* Beside the search box, not on a row of its own. */}
               <Button
                 variant={isSelectionMode ? "default" : "outline"}
-                size="sm"
                 onClick={toggleSelectionMode}
-                className="rounded-full"
+                className="h-auto min-h-11 shrink-0 whitespace-normal rounded-xl px-4"
               >
                 {isSelectionMode
                   ? t("ledgerEntry.doneManaging", {
@@ -757,35 +784,37 @@ const LedgerEntryPage = () => {
                     })
                   : t("ledgerEntry.manage", { defaultValue: "Manage" })}
               </Button>
-              {isSelectionMode ? (
-                <>
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {t("ledgerEntry.selectedCount", {
-                      count: selectedLedgers.size,
-                      defaultValue: "{{count}} selected",
-                    })}
-                  </span>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={handleMassDeleteClick}
-                    disabled={selectedLedgers.size === 0}
-                    className="rounded-full"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    {t("ledgerEntry.deleteSelected", {
-                      defaultValue: "Delete selected",
-                    })}
-                  </Button>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t("ledgerEntry.tapToOpen", {
-                    defaultValue: "Tap a ledger to open it.",
-                  })}
-                </p>
-              )}
             </div>
+
+            {isSelectionMode ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-muted-foreground">
+                  {t("ledgerEntry.selectedCount", {
+                    count: selectedLedgers.size,
+                    defaultValue: "{{count}} selected",
+                  })}
+                </span>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={handleMassDeleteClick}
+                  disabled={selectedLedgers.size === 0}
+                  className="rounded-full"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  {t("ledgerEntry.deleteSelected", {
+                    defaultValue: "Delete selected",
+                  })}
+                </Button>
+              </div>
+            ) : (
+              // The heading already says it; kept for screen readers.
+              <p className="sr-only">
+                {t("ledgerEntry.tapToOpen", {
+                  defaultValue: "Tap a ledger to open it.",
+                })}
+              </p>
+            )}
           </div>
 
           <input
@@ -808,7 +837,7 @@ const LedgerEntryPage = () => {
               "",
               filteredLedgers.length === 0 && ledgers.length > 0
                 ? "py-10 text-center text-muted-foreground"
-                : "space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0",
+                : "space-y-3 md:grid md:grid-cols-2 md:items-start md:gap-3 md:space-y-0 xl:grid-cols-3",
             )}
           >
             {filteredLedgers.length === 0 && ledgers.length > 0 && (
@@ -924,7 +953,7 @@ const LedgerEntryPage = () => {
                               <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                 {ledger.currency}
                               </span>
-                              <span className="text-sm text-muted-foreground">
+                              <span className="whitespace-nowrap text-sm text-muted-foreground">
                                 {t("ledgerEntry.lastOpenedOn", {
                                   date: formatLastAccessed(
                                     ledger.last_accessed,
@@ -971,7 +1000,10 @@ const LedgerEntryPage = () => {
                               <div
                                 data-open-hint=""
                                 className={cn(
-                                  "hidden sm:flex",
+                                  // Hidden once ledgers sit three across
+                                  // (xl): the card is narrower there and the
+                                  // buttons would drop under the name.
+                                  "hidden sm:flex xl:hidden",
                                   ledgerOpenHintClass,
                                 )}
                               >
@@ -1005,8 +1037,8 @@ const LedgerEntryPage = () => {
               className={cn(
                 "h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 px-4 py-3 text-left hover:border-emerald-500 hover:bg-emerald-100/40 dark:border-emerald-800 dark:bg-emerald-950/15 dark:hover:bg-emerald-900/25",
                 filteredLedgers.length === 0 && ledgers.length > 0
-                  ? "mx-auto max-w-md md:col-span-2"
-                  : "md:col-span-2",
+                  ? "mx-auto max-w-md md:col-span-2 xl:col-span-3"
+                  : "md:col-span-2 xl:col-span-3",
               )}
               onClick={() => setIsCreateOpen(true)}
             >
