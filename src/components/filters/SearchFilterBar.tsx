@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { RefreshCw } from "lucide-react";
@@ -9,8 +10,10 @@ import { useTranslation } from "react-i18next";
 /**
  * Common component for Search and Filtering across the app.
  * Persists state via useTransactionFilters hook.
+ * `trailing` is a control for the page (Transactions puts its layout switch
+ * there) that shares the row with Reset instead of taking a row of its own.
  */
-export const SearchFilterBar = () => {
+export const SearchFilterBar = ({ trailing }: { trailing?: ReactNode }) => {
   const { t } = useTranslation();
   const filters = useTransactionFilters();
   const { excludeTransfers, setExcludeTransfers, setRawSearchQuery } = filters;
@@ -46,15 +49,18 @@ export const SearchFilterBar = () => {
           </label>
         </div>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleReset}
-          className="h-9 shrink-0 px-2 text-muted-foreground sm:h-8"
-        >
-          <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          {t("filters.searchBar.reset", { defaultValue: "Reset" })}
-        </Button>
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
+          {trailing}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            className="h-9 shrink-0 px-2 text-muted-foreground sm:h-8"
+          >
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            {t("filters.searchBar.reset", { defaultValue: "Reset" })}
+          </Button>
+        </div>
       </div>
     </div>
   );

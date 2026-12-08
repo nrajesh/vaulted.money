@@ -8,6 +8,14 @@ import { Account } from "@/types/dataProvider";
 import { useEffect, useState } from "react";
 import { Budget } from "@/types/budgets";
 
+/** One budget's use of its own limit, for the "closest to its limit" rows. */
+export interface BudgetUse {
+  id: string;
+  name: string;
+  /** Spent over target, in percent; may pass 100. */
+  percent: number;
+}
+
 export const useBudgetStatus = () => {
   const { transactions, accounts, vendors } = useTransactions();
   const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
@@ -41,6 +49,7 @@ export const useBudgetStatus = () => {
         totalSpent: 0,
         percentage: 0,
         hasBudgets: false,
+        topBudgets: [] as BudgetUse[],
       };
 
     // Filter active and spending budgets (ignore goals for now?)
@@ -55,6 +64,7 @@ export const useBudgetStatus = () => {
         totalSpent: 0,
         percentage: 0,
         hasBudgets: false,
+        topBudgets: [] as BudgetUse[],
       };
 
     const adaptedAccounts = accounts.map((a) => ({
@@ -69,6 +79,7 @@ export const useBudgetStatus = () => {
 
     let totalBudget = 0;
     let totalSpent = 0;
+    const uses: BudgetUse[] = [];
 
     spendingBudgets.forEach((budget) => {
       // Calculate spent for this budget
@@ -97,6 +108,19 @@ export const useBudgetStatus = () => {
       // A budget in net credit (refunds or income in its category) must not
       // cancel out another budget's real overspending in this total.
       totalSpent += Math.max(0, spentAmount);
+
+      if (budgetAmount > 0) {
+        const scoped =
+          (budget.budget_scope || "category") !== "category" &&
+          budget.budget_scope_name;
+        uses.push({
+          id: budget.id,
+          name: scoped
+            ? String(budget.budget_scope_name)
+            : budget.category_name,
+          percent: (Math.max(0, spentAmount) / budgetAmount) * 100,
+        });
+      }
     });
 
     const percentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
@@ -106,6 +130,8 @@ export const useBudgetStatus = () => {
       totalSpent,
       percentage,
       hasBudgets: true,
+      // The two budgets nearest (or furthest past) their limit.
+      topBudgets: uses.sort((a, b) => b.percent - a.percent).slice(0, 2),
     };
   }, [
     budgets,

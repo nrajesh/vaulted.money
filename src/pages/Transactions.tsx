@@ -903,6 +903,38 @@ const Transactions = () => {
     [setEditingTransaction, setIsDialogOpen],
   );
 
+  // The List and details / Table switch shares the filter row with Reset
+  // (it used to sit alone on a row of its own, 52px tall). It shows only when
+  // the page is wide enough for the split, as before.
+  const layoutToggle =
+    tableShellWidth >= SPLIT_MIN_WIDTH ? (
+      <div
+        role="group"
+        aria-label={t("transactionsTable.layout.label", {
+          defaultValue: "Layout",
+        })}
+        className="flex flex-wrap justify-end gap-1"
+      >
+        {(["split", "table"] as const).map((option) => (
+          <Button
+            key={option}
+            size="sm"
+            variant={layout === option ? "secondary" : "ghost"}
+            aria-pressed={layout === option}
+            onClick={() => chooseLayout(option)}
+          >
+            {option === "split"
+              ? t("transactionsTable.layout.split", {
+                  defaultValue: "List and details",
+                })
+              : t("transactionsTable.layout.table", {
+                  defaultValue: "Table",
+                })}
+          </Button>
+        ))}
+      </div>
+    ) : null;
+
   return (
     <div className="page-container">
       <div className="app-page-header flex flex-col gap-6">
@@ -925,7 +957,7 @@ const Transactions = () => {
         </div>
 
         <div>
-          <SearchFilterBar />
+          <SearchFilterBar trailing={layoutToggle} />
         </div>
       </div>
 
@@ -938,33 +970,6 @@ const Transactions = () => {
           layout === "split" && "overflow-visible",
         )}
       >
-        {tableShellWidth >= SPLIT_MIN_WIDTH && (
-          <div
-            role="group"
-            aria-label={t("transactionsTable.layout.label", {
-              defaultValue: "Layout",
-            })}
-            className="mb-4 flex justify-end gap-1"
-          >
-            {(["split", "table"] as const).map((option) => (
-              <Button
-                key={option}
-                size="sm"
-                variant={layout === option ? "secondary" : "ghost"}
-                aria-pressed={layout === option}
-                onClick={() => chooseLayout(option)}
-              >
-                {option === "split"
-                  ? t("transactionsTable.layout.split", {
-                      defaultValue: "List and details",
-                    })
-                  : t("transactionsTable.layout.table", {
-                      defaultValue: "Table",
-                    })}
-              </Button>
-            ))}
-          </div>
-        )}
         <div
           className={cn(
             layout === "split" && "grid grid-cols-2 items-start gap-4",
