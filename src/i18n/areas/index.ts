@@ -48,6 +48,7 @@ import { chartsReadable } from "./chartsReadable";
 import { gridsAndCards } from "./gridsAndCards";
 import { phoneFilters } from "./phoneFilters";
 import { longLists } from "./longLists";
+import { tabletAndWide } from "./tabletAndWide";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -99,6 +100,7 @@ export const areaTranslations: AreaTranslations[] = [
   gridsAndCards,
   phoneFilters,
   longLists,
+  tabletAndWide,
 ];
 
 /**

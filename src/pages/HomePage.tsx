@@ -708,7 +708,7 @@ const HomePage = () => {
       <section className="border-b border-slate-200 bg-[linear-gradient(180deg,hsl(var(--background)),rgba(248,250,252,0.72))] px-4 pt-6 pb-2 dark:border-border dark:bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--secondary)/0.45))] sm:py-8 lg:py-10">
         <div className="mx-auto grid max-w-7xl items-center gap-7 sm:gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(28rem,1.1fr)]">
           <div className="max-w-2xl">
-            <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium sm:mb-5">
               <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200">
                 {t("home.badges.private", { defaultValue: "Privacy-first" })}
               </span>
@@ -720,20 +720,24 @@ const HomePage = () => {
               </span>
             </div>
 
-            <h1 className="max-w-3xl text-4xl font-black leading-[1.02] tracking-tight text-[hsl(var(--brand-accent-text))] sm:text-5xl dark:text-[hsl(var(--brand-accent-soft))] lg:text-6xl">
+            <h1 className="max-w-3xl text-3xl font-black leading-[1.05] tracking-tight text-[hsl(var(--brand-accent-text))] min-[400px]:text-4xl sm:text-5xl dark:text-[hsl(var(--brand-accent-soft))] lg:text-6xl">
               {t("home.hero.headline", {
                 defaultValue: "Secure, private money tracker",
               })}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-700 dark:text-slate-200 sm:text-xl">
+            <p className="mt-3 max-w-xl text-base leading-7 text-slate-700 dark:text-slate-200 sm:mt-5 sm:text-xl sm:leading-8">
               {t("home.hero.positioning", {
                 defaultValue:
                   "Private, local-first money tracking. No account. Open source. Plain-English search needs no AI or cloud.",
               })}
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-12 rounded-md px-5">
+            <div className="mt-5 flex flex-col gap-2 sm:mt-7 sm:flex-row sm:gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-11 rounded-md px-5 sm:h-12"
+              >
                 <Link to="/ledgers?demo=1">
                   {t("home.hero.tryDemo", {
                     defaultValue: "Try it with demo data",
@@ -745,7 +749,7 @@ const HomePage = () => {
                 asChild
                 variant="outline"
                 size="lg"
-                className="h-12 rounded-md border-slate-500 px-5 dark:border-slate-500"
+                className="h-11 rounded-md border-slate-500 px-5 sm:h-12 dark:border-slate-500"
               >
                 <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
                   <GitFork className="h-4 w-4" />
