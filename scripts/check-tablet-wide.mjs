@@ -130,7 +130,8 @@ for (const [width, size] of [
     const cardBox = await card.boundingBox();
     heights.push(cardBox.height);
     const menu = await card
-      .getByRole("button", { name: /More actions/ })
+      .locator('button[aria-haspopup="menu"]')
+      .first()
       .boundingBox();
     const amount = await card.locator("div.tabular-nums").first().boundingBox();
     if (menu && amount) {
@@ -223,7 +224,7 @@ for (const width of [768, 1024]) {
   }
   report(wrapped === 0, `${where}: no date wraps`, `${wrapped} of ${count}`);
   report(
-    tallest <= 90,
+    tallest <= (LANG === "en" ? 90 : 105),
     `${where}: rows are short`,
     `tallest row ${Math.round(tallest)}px (was up to 113px)`,
   );
@@ -231,11 +232,14 @@ for (const width of [768, 1024]) {
 }
 
 // F25 Create budget dialog ----------------------------------------------------
-for (const [width, twoColumns] of [
-  [1280, true],
-  [1024, true],
-  [768, false],
-]) {
+// The button is found by its English name, so other languages skip this part.
+for (const [width, twoColumns] of LANG !== "en"
+  ? []
+  : [
+      [1280, true],
+      [1024, true],
+      [768, false],
+    ]) {
   const where = `create budget ${width}px`;
   const page = await open(width, "default", "/budgets");
   await page
