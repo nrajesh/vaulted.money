@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Transaction } from "@/types/dataProvider";
+import { cn } from "@/lib/utils";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
@@ -554,27 +555,30 @@ const TransactionMobileCard = React.memo(
               if (onRowDoubleClick) openOrEdit(e);
             }}
           >
-            <div className="flex min-w-0 items-start justify-between gap-3">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
-                <Checkbox
-                  aria-label={t("transactionsTable.selectTransaction", {
-                    name:
-                      transaction.vendor ||
-                      t("transactionsTable.noPayee", {
-                        defaultValue: "No payee",
-                      }),
-                    defaultValue: "Select transaction: {{name}}",
-                  })}
-                  checked={isSelected}
-                  onCheckedChange={() => onToggleSelect(transaction.id)}
-                  onClick={(e) => e.stopPropagation()}
-                  className="touch-target mt-1 flex-shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex min-w-0 items-center gap-2">
-                    {/* Wraps rather than truncates, so long payee names stay
-                        readable at larger text sizes. */}
-                    <div className="min-w-0 break-words text-base font-bold leading-tight">
+            <div className="flex min-w-0 items-start gap-3">
+              <Checkbox
+                aria-label={t("transactionsTable.selectTransaction", {
+                  name:
+                    transaction.vendor ||
+                    t("transactionsTable.noPayee", {
+                      defaultValue: "No payee",
+                    }),
+                  defaultValue: "Select transaction: {{name}}",
+                })}
+                checked={isSelected}
+                onCheckedChange={() => onToggleSelect(transaction.id)}
+                onClick={(e) => e.stopPropagation()}
+                className="touch-target mt-1 flex-shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                {/* First line: payee, amount and the "…" menu. The menu sits
+                    on the amount's line (it used to stack under it and leave
+                    blank space), so the date, tags and notes below can use
+                    the card's whole width. The payee wraps (never cut off)
+                    and keeps the room that is left at Larger text. */}
+                <div className="flex min-w-0 items-start gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <div className="min-w-0 break-words text-base font-bold leading-snug">
                       {transaction.vendor ||
                         t("transactionsTable.noPayee", {
                           defaultValue: "No payee",
@@ -582,7 +586,7 @@ const TransactionMobileCard = React.memo(
                     </div>
                     {transaction.transfer_id && isValidTransfer && (
                       <button
-                        className="touch-target flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
+                        className="touch-target flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
                         title={t("transactionsTable.unlink", {
                           defaultValue: "Unlink transfer",
                         })}
@@ -599,7 +603,24 @@ const TransactionMobileCard = React.memo(
                       </button>
                     )}
                   </div>
-                  <div className="mb-2 min-w-0 break-words text-sm text-slate-500 dark:text-slate-400">
+                  <div
+                    className={`whitespace-nowrap text-right text-base font-bold tabular-nums leading-snug sm:text-lg ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
+                  >
+                    {formattedAmount}
+                  </div>
+                  {/* The "…" menu (the same actions as swipe and long press).
+                      Clicks stop here so choosing from it never opens the
+                      card. It is 44px tall; the negative margins keep it
+                      from making the line taller. */}
+                  <div
+                    className="-mr-2 -my-3 shrink-0"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {menuButton}
+                  </div>
+                </div>
+                <div className="mb-2 mt-1 flex min-w-0 flex-wrap items-center gap-x-1 break-words text-sm text-slate-500 dark:text-slate-400">
+                  <span>
                     {formatDisplayDate(transaction.date, i18n.language)}{" "}
                     {" \u00b7 "}
                     <span
@@ -611,67 +632,50 @@ const TransactionMobileCard = React.memo(
                     >
                       {transaction.account}
                     </span>
-                    {!accountCurrencyMap?.has(transaction.account) && (
-                      <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
-                        {t("transactionsTable.former", {
-                          defaultValue: "Former",
-                        })}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                      {transaction.category}
+                  </span>
+                  {!accountCurrencyMap?.has(transaction.account) && (
+                    <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
+                      {t("transactionsTable.former", {
+                        defaultValue: "Former",
+                      })}
                     </span>
-                    {transaction.sub_category && (
-                      <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                        {transaction.sub_category}
-                      </span>
-                    )}
-                  </div>
-
-                  {transaction.remarks && (
-                    <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
-                      {transaction.remarks}
-                    </div>
+                  )}
+                  {transaction.is_scheduled_origin && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openScheduledTransaction();
+                      }}
+                      title={t("transactionsTable.goToSchedule", {
+                        defaultValue: "Go to scheduled transaction",
+                      })}
+                      aria-label={t("transactionsTable.goToSchedule", {
+                        defaultValue: "Go to scheduled transaction",
+                      })}
+                      className="touch-target ml-1 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                    >
+                      <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                    </button>
                   )}
                 </div>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <div
-                  className={`whitespace-nowrap text-right text-base font-bold sm:text-lg ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
-                >
-                  {formattedAmount}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                    {transaction.category}
+                  </span>
+                  {transaction.sub_category && (
+                    <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                      {transaction.sub_category}
+                    </span>
+                  )}
                 </div>
-                {transaction.is_scheduled_origin && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openScheduledTransaction();
-                    }}
-                    title={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to scheduled transaction",
-                    })}
-                    aria-label={t("transactionsTable.goToSchedule", {
-                      defaultValue: "Go to scheduled transaction",
-                    })}
-                    className="touch-target rounded-full bg-blue-100 p-1.5 dark:bg-blue-900/30"
-                  >
-                    <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                  </button>
+
+                {transaction.remarks && (
+                  <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
+                    {transaction.remarks}
+                  </div>
                 )}
-                {/* The "…" menu (the same actions as swipe and long press).
-                    Clicks stop here so choosing from it never opens the
-                    card. It sits below the amount, so the payee column keeps
-                    its width at Larger text on a narrow phone. */}
-                <div
-                  className="-mb-2 -mr-2"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  {menuButton}
-                </div>
               </div>
             </div>
           </div>
@@ -1005,40 +1009,48 @@ const TransactionTable = ({
       </div>
 
       {/* Mobile View */}
-      <div className={cardsOnly ? "space-y-3" : "block md:hidden space-y-3"}>
-        {sortedData.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground border rounded-md">
-            <EmptyState kind="transactions" />
-          </div>
-        ) : (
-          paginatedData.map((transaction) => (
-            <TransactionMobileCard
-              key={transaction.id}
-              transaction={transaction}
-              isSelected={selectedIds.has(transaction.id)}
-              isActive={activeTransactionId === transaction.id}
-              onCardClick={onCardClick}
-              onToggleSelect={toggleSelect}
-              onRowDoubleClick={onRowDoubleClick}
-              onUnlinkTransaction={onUnlinkTransaction}
-              onAddTransaction={onAddTransaction}
-              onScheduleTransactions={onScheduleTransactions}
-              onDeleteTransactions={onDeleteTransactions}
-              accountCurrencyMap={accountCurrencyMap}
-              selectedCurrency={selectedCurrency}
-              today={today}
-              navigate={navigate}
-              toast={toast}
-              isValidTransfer={
-                !!(
-                  transaction.transfer_id &&
-                  !transaction.transfer_id.startsWith("split-")
-                )
-              }
-              selectionActive={numSelected > 0}
-            />
-          ))
-        )}
+      {/* The cards sit in one column, and in two from 576px of list width
+          (a container query, so the list inside the split's narrow pane stays
+          one column while a 768px tablet gets two cards per row). */}
+      <div
+        className={cn("@container", cardsOnly ? "" : "block md:hidden")}
+        data-testid="transaction-card-list"
+      >
+        <div className="grid items-start gap-3 @xl:grid-cols-2 [&>*]:min-w-0">
+          {sortedData.length === 0 ? (
+            <div className="text-center py-10 text-muted-foreground border rounded-md @xl:col-span-2">
+              <EmptyState kind="transactions" />
+            </div>
+          ) : (
+            paginatedData.map((transaction) => (
+              <TransactionMobileCard
+                key={transaction.id}
+                transaction={transaction}
+                isSelected={selectedIds.has(transaction.id)}
+                isActive={activeTransactionId === transaction.id}
+                onCardClick={onCardClick}
+                onToggleSelect={toggleSelect}
+                onRowDoubleClick={onRowDoubleClick}
+                onUnlinkTransaction={onUnlinkTransaction}
+                onAddTransaction={onAddTransaction}
+                onScheduleTransactions={onScheduleTransactions}
+                onDeleteTransactions={onDeleteTransactions}
+                accountCurrencyMap={accountCurrencyMap}
+                selectedCurrency={selectedCurrency}
+                today={today}
+                navigate={navigate}
+                toast={toast}
+                isValidTransfer={
+                  !!(
+                    transaction.transfer_id &&
+                    !transaction.transfer_id.startsWith("split-")
+                  )
+                }
+                selectionActive={numSelected > 0}
+              />
+            ))
+          )}
+        </div>
       </div>
 
       {/* Desktop View */}

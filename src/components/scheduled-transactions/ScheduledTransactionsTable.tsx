@@ -360,109 +360,95 @@ export function ScheduledTransactionsTable({
               >
                 {({ menuButton }) => (
                   <div
-                    className={`app-mobile-row flex flex-col gap-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
+                    className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
                       selectedIds.has(transaction.id) ? "app-row-selected" : ""
                     } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <Checkbox
-                          checked={selectedIds.has(transaction.id)}
-                          onCheckedChange={() => toggleSelect(transaction.id)}
-                          aria-label={t("scheduled.table.selectOne", {
-                            name: transaction.vendor,
-                            defaultValue:
-                              "Select scheduled transaction for {{name}}",
-                          })}
-                          className="mt-1 flex-shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="min-w-0 break-words font-bold text-base text-slate-800 dark:text-slate-100">
+                    {/* One fixed layout, about 110px tall: payee, amount and
+                        the "…" menu on the first line, then date, repeat and
+                        account as one flowing line, then the category chips.
+                        The line wraps (never a two-column grid) so Larger
+                        text on a 360px phone cannot push a date into the
+                        next fact. */}
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Checkbox
+                        checked={selectedIds.has(transaction.id)}
+                        onCheckedChange={() => toggleSelect(transaction.id)}
+                        aria-label={t("scheduled.table.selectOne", {
+                          name: transaction.vendor,
+                          defaultValue:
+                            "Select scheduled transaction for {{name}}",
+                        })}
+                        className="touch-target mt-1 flex-shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex min-w-0 items-start gap-2">
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
+                            <span className="min-w-0 break-words text-base font-bold leading-snug text-slate-800 dark:text-slate-100">
                               {transaction.vendor ||
                                 t("scheduled.table.unknown", {
                                   defaultValue: "Unknown",
                                 })}
                             </span>
                             {transaction.transfer_id && (
-                              <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                              <Link className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
                             )}
                           </div>
-                          <div className="mb-2 break-words text-sm text-slate-500 dark:text-slate-400">
+                          <span
+                            className={`whitespace-nowrap text-lg font-bold tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                          >
+                            {formatCurrency(
+                              transaction.amount,
+                              currentAccountCurrency,
+                            )}
+                          </span>
+                          {/* The button is 44px tall; the negative margins
+                              keep it from making the line taller. */}
+                          <div className="-mr-2 -my-3 shrink-0">
+                            {menuButton}
+                          </div>
+                        </div>
+
+                        <div
+                          data-schedule-facts=""
+                          className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600 dark:text-slate-400"
+                        >
+                          <span className="font-medium text-slate-700 dark:text-slate-300">
+                            {renderNextDate(transaction)}
+                          </span>
+                          <span>
+                            {transaction.frequency
+                              ? repeatLabel(transaction.frequency, t)
+                              : t("scheduled.table.na", {
+                                  defaultValue: "N/A",
+                                })}
+                          </span>
+                          <span className="min-w-0 break-words">
                             {transaction.account ||
                               t("scheduled.table.unknown", {
                                 defaultValue: "Unknown",
                               })}
-                          </div>
-
-                          {/* Wraps rather than a two-column grid: at Larger
-                          text on a 360px phone the columns were narrower than
-                          the date, which ran into the frequency. */}
-                          <div
-                            data-schedule-facts=""
-                            className="flex flex-wrap gap-y-2 gap-x-4 text-sm mt-1"
-                          >
-                            <div className="flex flex-col">
-                              <span className="app-muted-label">
-                                {t("scheduled.table.headers.date", {
-                                  defaultValue: "Date",
-                                })}
-                              </span>
-                              <span className="font-medium text-slate-700 dark:text-slate-300">
-                                {renderNextDate(transaction)}
-                              </span>
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="app-muted-label">
-                                {t("scheduled.table.headers.freq", {
-                                  defaultValue: "Repeats",
-                                })}
-                              </span>
-                              <span className="text-slate-700 dark:text-slate-300">
-                                {transaction.frequency
-                                  ? repeatLabel(transaction.frequency, t)
-                                  : t("scheduled.table.na", {
-                                      defaultValue: "N/A",
-                                    })}
-                              </span>
-                            </div>
-                            <div className="flex flex-col basis-full mt-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span
-                                  className={cn(
-                                    badgeVariants({ variant: "outline" }),
-                                    "text-xs",
-                                  )}
-                                >
-                                  {transaction.category ||
-                                    t("scheduled.table.uncategorized", {
-                                      defaultValue: "Uncategorized",
-                                    })}
-                                </span>
-                                {transaction.sub_category && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-xs"
-                                  >
-                                    {transaction.sub_category}
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          </div>
+                          </span>
                         </div>
-                      </div>
 
-                      <div className="flex flex-col items-end shrink-0 gap-2">
-                        <span
-                          className={`whitespace-nowrap font-bold text-lg tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
-                        >
-                          {formatCurrency(
-                            transaction.amount,
-                            currentAccountCurrency,
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              badgeVariants({ variant: "outline" }),
+                              "text-xs",
+                            )}
+                          >
+                            {transaction.category ||
+                              t("scheduled.table.uncategorized", {
+                                defaultValue: "Uncategorized",
+                              })}
+                          </span>
+                          {transaction.sub_category && (
+                            <Badge variant="secondary" className="text-xs">
+                              {transaction.sub_category}
+                            </Badge>
                           )}
-                        </span>
-                        {menuButton}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -490,12 +476,12 @@ export function ScheduledTransactionsTable({
                   })}
                 />
               </TableHead>
-              <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
+              <TableHead className="whitespace-nowrap text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.nextDate", {
                   defaultValue: "Next date",
                 })}
               </TableHead>
-              <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
+              <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.frequency", {
                   defaultValue: "Repeats",
                 })}
@@ -510,7 +496,7 @@ export function ScheduledTransactionsTable({
                   defaultValue: "Category",
                 })}
               </TableHead>
-              <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
+              <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
                 {t("scheduled.table.headers.subCategory", {
                   defaultValue: "Sub-category",
                 })}
@@ -564,10 +550,22 @@ export function ScheduledTransactionsTable({
                             })}
                           />
                         </TableCell>
-                        <TableCell className="text-slate-700 dark:text-slate-300 font-medium">
+                        {/* The date never breaks across lines; Payee takes
+                            the slack instead (it wraps by words). */}
+                        <TableCell className="whitespace-nowrap text-slate-700 dark:text-slate-300 font-medium">
                           {renderNextDate(transaction)}
+                          {/* Below 1100px the Repeats column is hidden so
+                              Payee keeps its room; the repeat sits under the
+                              date instead. */}
+                          <div className="min-[1100px]:hidden text-xs font-normal text-slate-500 dark:text-slate-400">
+                            {transaction.frequency
+                              ? repeatLabel(transaction.frequency, t)
+                              : t("scheduled.table.na", {
+                                  defaultValue: "N/A",
+                                })}
+                          </div>
                         </TableCell>
-                        <TableCell className="text-slate-500 dark:text-slate-400 text-sm">
+                        <TableCell className="hidden min-[1100px]:table-cell text-slate-500 dark:text-slate-400 text-sm">
                           {transaction.frequency
                             ? repeatLabel(transaction.frequency, t)
                             : t("scheduled.table.na", { defaultValue: "N/A" })}
@@ -639,8 +637,20 @@ export function ScheduledTransactionsTable({
                                 defaultValue: "Uncategorized",
                               })}
                           </button>
+                          {/* Below 1100px the Sub-category column is hidden
+                              to give the others room; its badge moves here. */}
+                          {transaction.sub_category && (
+                            <div className="mt-1 min-[1100px]:hidden">
+                              <Badge
+                                variant="outline"
+                                className="text-xs text-slate-700 dark:text-slate-300 font-normal"
+                              >
+                                {transaction.sub_category}
+                              </Badge>
+                            </div>
+                          )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden min-[1100px]:table-cell">
                           {transaction.sub_category && (
                             <Badge
                               variant="outline"
@@ -651,7 +661,7 @@ export function ScheduledTransactionsTable({
                           )}
                         </TableCell>
                         <TableCell
-                          className={`text-right font-medium ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                          className={`whitespace-nowrap tabular-nums text-right font-medium ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
                         >
                           {formatCurrency(
                             transaction.amount,

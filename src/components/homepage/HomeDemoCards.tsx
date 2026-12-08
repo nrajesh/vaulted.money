@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Clock, Play } from "lucide-react";
+import { ArrowRight, Clock, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import searchDemoVideo from "../../../marketing/search-demo/final/vaulted-money-search.mp4";
 import searchDemoPoster from "@/assets/search-demo-poster.svg";
@@ -11,6 +12,7 @@ import apiDemoVideo from "../../../marketing/search-demo/final/vaulted-money-api
 import apiDemoPoster from "@/assets/api-demo-poster.jpg";
 import syncDemoVideo from "../../../marketing/search-demo/final/vaulted-money-sync.mp4";
 import syncDemoPoster from "@/assets/sync-demo-poster.jpg";
+import { Button } from "@/components/ui/button";
 import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 
 interface DemoCard {
@@ -177,6 +179,34 @@ const HomeDemoCards = () => {
               </p>
             </li>
           ))}
+          {/* The sixth slot of the three-column grid: a way in, instead of an
+              empty cell. */}
+          <li className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto lg:min-w-0">
+            <div className="flex aspect-video w-full flex-col items-start justify-center gap-3 rounded-xl border border-slate-300 bg-slate-50 p-5 dark:border-slate-600 dark:bg-slate-900/60">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {t("home.demos.tryDemo.title", {
+                  defaultValue: "Try it yourself",
+                })}
+              </h3>
+              <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                {t("home.demos.tryDemo.body", {
+                  defaultValue:
+                    "Open a ledger full of demo data. Nothing leaves your device.",
+                })}
+              </p>
+              <Button
+                asChild
+                className="h-auto min-h-11 whitespace-normal rounded-md px-4 py-2 text-left"
+              >
+                <Link to="/ledgers?demo=1">
+                  {t("home.hero.tryDemo", {
+                    defaultValue: "Try it with demo data",
+                  })}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </Button>
+            </div>
+          </li>
         </ul>
       </div>
     </section>
