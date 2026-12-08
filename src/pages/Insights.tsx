@@ -5,21 +5,14 @@ import { useDataProvider } from "@/context/DataProviderContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { Budget } from "@/types/budgets";
 import { calculateBudgetSpent } from "@/utils/budgetUtils";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { BudgetInsightCard } from "@/components/insights/BudgetInsightCard";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { EditButton } from "@/components/EditButton";
 import {
   Lightbulb,
   TrendingUp,
-  AlertTriangle,
-  CheckCircle2,
+  ChevronsUp,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
@@ -55,6 +48,9 @@ export default function Insights() {
 
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Phones show each budget as a short row that opens on tap.
+  const isMobile = useIsMobile();
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   // Dialog State
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -159,6 +155,18 @@ export default function Insights() {
       return priority[b.status] - priority[a.status];
     });
   }, [insights]);
+
+  const toggleExpanded = useCallback((budgetId: string) => {
+    setExpandedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(budgetId)) next.delete(budgetId);
+      else next.add(budgetId);
+      return next;
+    });
+  }, []);
+  const openCount = sortedInsights.filter((i) =>
+    expandedIds.has(i.budget.id),
+  ).length;
 
   const handleCardClick = (budget: Budget) => {
     setSelectedBudget(budget);
@@ -520,9 +528,24 @@ export default function Insights() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="app-section-title">Budget analysis</h2>
-          <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-            {sortedInsights.length} active budgets
-          </span>
+          <div className="flex items-center gap-2">
+            {isMobile && openCount > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setExpandedIds(new Set())}
+              >
+                <ChevronsUp className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                {t("budgets.page.collapseAll", {
+                  defaultValue: "Collapse all",
+                })}
+              </Button>
+            )}
+            <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+              {sortedInsights.length} active budgets
+            </span>
+          </div>
         </div>
 
         {sortedInsights.length === 0 ? (
@@ -536,94 +559,16 @@ export default function Insights() {
         ) : (
           <>
             {/* Every budget is shown: a short list needs no pages. */}
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid items-start gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
               {sortedInsights.map((item) => (
-                <Card
+                <BudgetInsightCard
                   key={item.budget.id}
-                  className={cn(
-                    // A tinted border all round, not a coloured bar on one
-                    // side; the icon and the message also say the status.
-                    "shadow-sm transition-all hover:shadow-md cursor-pointer group relative overflow-hidden",
-                    item.status === "critical"
-                      ? "border-red-300 bg-red-50/50 dark:border-red-500/40 dark:bg-red-950/20"
-                      : item.status === "warning"
-                        ? "border-amber-300 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-950/20"
-                        : "border-emerald-300 bg-emerald-50/50 dark:border-emerald-500/40 dark:bg-emerald-950/20",
-                  )}
-                  onClick={() => handleCardClick(item.budget)}
-                >
-                  <CardHeader className="pb-2">
-                    {/* The name wraps (never cut off at Larger text); the status
-                        icon and the Edit button sit side by side beside it. */}
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="min-w-0 break-words text-lg font-semibold group-hover:text-primary transition-colors">
-                        {item.budget.category_name}
-                      </CardTitle>
-                      <div className="-mr-2 -mt-1 flex shrink-0 items-center gap-1">
-                        {item.status === "critical" ? (
-                          <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-                        ) : item.status === "warning" ? (
-                          <TrendingUp className="h-5 w-5 text-yellow-700 dark:text-yellow-400" />
-                        ) : (
-                          <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-                        )}
-                        <EditButton
-                          label={t("management.actions.editNamed", {
-                            name: item.budget.category_name,
-                            defaultValue: "Edit {{name}}",
-                          })}
-                          onEdit={() => handleCardClick(item.budget)}
-                        />
-                      </div>
-                    </div>
-                    <CardDescription>
-                      {item.budget.frequency} Budget
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-sm">
-                          <span>
-                            Spent:{" "}
-                            {formatCurrency(item.spent, item.budget.currency)}
-                          </span>
-                          <span className="text-muted-foreground">
-                            of{" "}
-                            {formatCurrency(
-                              item.budget.target_amount,
-                              item.budget.currency,
-                            )}
-                          </span>
-                        </div>
-                        <Progress
-                          value={item.percentage}
-                          className={cn(
-                            "h-2",
-                            item.status === "critical"
-                              ? "bg-red-100 dark:bg-red-900/20 [&>div]:bg-red-500"
-                              : item.status === "warning"
-                                ? "bg-yellow-100 dark:bg-yellow-900/20 [&>div]:bg-yellow-500"
-                                : "bg-emerald-100 dark:bg-emerald-900/20 [&>div]:bg-emerald-500",
-                          )}
-                        />
-                      </div>
-
-                      <p
-                        className={cn(
-                          "text-sm font-semibold",
-                          item.status === "critical"
-                            ? "text-red-700 dark:text-red-400"
-                            : item.status === "warning"
-                              ? "text-amber-700 dark:text-amber-400"
-                              : "text-emerald-700 dark:text-emerald-400",
-                        )}
-                      >
-                        {item.message}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                  item={item}
+                  compact={isMobile}
+                  expanded={expandedIds.has(item.budget.id)}
+                  onToggleExpanded={toggleExpanded}
+                  onEdit={handleCardClick}
+                />
               ))}
             </div>
           </>

@@ -35,9 +35,9 @@ Nothing overflows sideways at any width, including 360px with Larger text, and d
 | F3  | Budgets                                                    | 768 to 1600      | Grid row stretched by a goal card                                         | 217px hole under short cards at 1280 (27% of height)                 | CSS columns with `break-inside-avoid`                              | S      | P1       |
 | F4  | Reports: Simple                                            | 768 to 1600      | Income table beside a much taller Expenses table; Variance column cut off | About 450px empty, 70% of the Expenses block                         | Stack Income over Expenses, or a 1 to 2 split                      | S      | P1       |
 | F5  | Overview, Reports: Simple                                  | 360, 390         | Three stacked tiles for three numbers                                     | About 115px per tile, 340px to 455px in all                          | One card, three 44px rows                                          | S      | P1       |
-| F6  | Spending insights                                          | 360, 390         | One 184px card per budget                                                 | About 2,200px, 297% of the screen                                    | 100px rows, period beside the name                                 | M      | P1       |
-| F7  | Open source licences                                       | all              | One 147px card per library                                                | 13,084px, 87 libraries                                               | One 52px row each, two columns from 1024px                         | S      | P2       |
-| F8  | Currencies                                                 | 360, 1280        | Delete icon alone on a row; name far from rate                            | About 40px per row on phones; 650px gap on desktop                   | Icon beside the rate; two columns from 1024px                      | S      | P2       |
+| F6  | Spending insights (done)                                   | 360, 390         | One 184px card per budget                                                 | About 2,200px, 297% of the screen                                    | 100px rows, period beside the name                                 | M      | P1       |
+| F7  | Open source licences (done)                                | all              | One 147px card per library                                                | 13,084px, 87 libraries                                               | One 52px row each, two columns from 1024px                         | S      | P2       |
+| F8  | Currencies (done)                                          | 360, 1280        | Delete icon alone on a row; name far from rate                            | About 40px per row on phones; 650px gap on desktop                   | Icon beside the rate; two columns from 1024px                      | S      | P2       |
 | F9  | Ledger list                                                | 360 to 1600      | Large logo block before the first ledger; narrow centred column           | First ledger at 62% to 66% of the screen; 52% of width empty at 1600 | Compact heading, three columns from 1280px                         | S      | P2       |
 | F10 | Settings                                                   | 360, 768 to 1600 | Centred 768px column; two-row tab strip on phones                         | 288px blank each side at 1600; 78px strip                            | Left aligned, two columns from 1024px; one-row tabs                | M      | P2       |
 | F11 | Categories, Payees                                         | 1280             | Paged by 10 with room for more                                            | 109 payees need 11 pages                                             | Three columns, 25 or all per page                                  | S      | P2       |
@@ -55,7 +55,7 @@ Nothing overflows sideways at any width, including 360px with Larger text, and d
 | F23 | Backup                                                     | 360, 1280        | Card that only says "No active backups."                                  | 165px                                                                | One line inside the create card                                    | S      | P3       |
 | F24 | Accounts, Categories, Payees cards                         | 360, Larger text | Edit and delete icons on their own row                                    | About 45px per card                                                  | Icons in the top right corner                                      | S      | P3       |
 | F25 | Create budget dialog                                       | 1280             | Single column that scrolls inside a 720px box                             | 512px wide box, scrolls                                              | Two columns from 1024px                                            | M      | P3       |
-| F26 | Charts                                                     | 1280, 1600       | By-category rows with 65% empty                                           | About 320px                                                          | Proportion bar or two columns                                      | S      | P3       |
+| F26 | Charts (done)                                              | 1280, 1600       | By-category rows with 65% empty                                           | About 320px                                                          | Proportion bar or two columns                                      | S      | P3       |
 | F27 | Homepage                                                   | 360, 1280        | Empty slot in the video grid; film below the fold on phones               | One 420 by 280px cell; film at 66% of the screen                     | Fill the slot; shorter hero                                        | S      | P3       |
 
 ## Findings
@@ -119,14 +119,14 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Standards check:** removes a nested card; amounts keep `whitespace-nowrap tabular-nums`.
 - **Effort and priority:** S, P1.
 
-### F6 Spending insights on phones
+### F6 Spending insights on phones (done, batch 4)
 
 - **Seen in:** `default/light/360/insights.png`, `default/light/390/insights.png`.
 - **Measured (seen):** 12 budget cards at about 184px each (title, period, spent line, bar, status line), about 2,200px, 297% of a 740px screen.
 - **Proposal:** expandable cards (owner decision): a closed card is a 100px row, name and period on one line, "Spent €408 of €330" and the bar below, status as a colour word. Saves about 1,000px. From 768px the grid already uses two or four columns well (see [Where space is used well](#where-space-is-used-well)).
 - **Effort and priority:** M, P1. Keep the red, amber and green states and their text (colour alone is not enough).
 
-### F7 Open source licences
+### F7 Open source licences (done, batch 4)
 
 - **Seen in:** `default/light/1280/acknowledgments.png`, `default/light/360/acknowledgments.png`.
 - **Measured:** 87 libraries. Page height 15,672px at 360px (2,118% of 740px), 15,409px at 390px, and 13,084px at every width from 768px up (1,636% of 800px at 1280px). Each card is 147px tall from 768px up and 171px at 360px, holding a name, a version, a licence word and a "Show license text" button on its own 60px row; 531px to 1,155px of that row is empty on desktop.
@@ -134,7 +134,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Standards check:** at Larger text the scanner reports names overflowing their card by up to 67px (`text-overflow`), so rows must wrap names rather than truncate.
 - **Effort and priority:** S, P2 (a rarely opened page, but the largest saving in the app).
 
-### F8 Currencies
+### F8 Currencies (done, batch 4)
 
 - **Seen in:** `default/light/360/currencies.png`, `default/light/1280/currencies.png`.
 - **Measured (seen):** at 360px each row is about 110px because the delete icon sits alone under the name, leaving about 40px of blank; about 400px over ten rows. The list also scrolls inside its card. At 1280px the name is far left and the rate and delete icon far right, with about 650px empty between them (70% of the 925px table).
@@ -263,7 +263,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Proposal:** the same two-column body as Add transaction from 1024px.
 - **Effort and priority:** M, P3.
 
-### F26 Charts: by-category rows
+### F26 Charts: by-category rows (done, batch 4)
 
 - **Seen in:** `default/light/1280/charts.png` (reviewer).
 - **Measured (reviewer):** ten 64px rows with the name far left and the amount far right, about 65% of each row empty, about 320px in all.
@@ -339,7 +339,7 @@ One pull request each into `pre-prod`, checked at 360px, 360px with Larger text 
 1. **Phone page tops** (S to M): F1, the Upcoming bills part of F2, F20, F17's phone header. All edit `.app-page-header-row`, `PageActionBar`, `ScheduledSearchFilterBar` and the calendar header, so they conflict if split. Transactions is task_83a7bbea's: do it there, or drop it here.
 2. **Grids and cards** (S): F3, F11, F16, F24, F18. Layout changes to `BudgetCardGrid`, `EntityCardGrid`, the Overview cards and the Transactions toolbar. Add `documentation/UI_UX_STANDARDS.md` notes on columns for lists with unequal cards.
 3. **Reports and summary tiles** (S to M): F4, F5, F13 (one theme: "Reports"). Touches `ReportLayout`, Overview summary cards, and the chart components.
-4. **Long lists** (S): F7, F8, F26, F6 (phone Insights). All turn tall cards into rows. Each is a separate screen, so they can be split if a reviewer prefers.
+4. **Long lists** (S): F7, F8, F26, F6 (phone Insights). All turn tall cards into rows. Each is a separate screen, so they can be split if a reviewer prefers. **Done.** Measured with `scripts/check-long-lists.mjs`: Insights closed cards 184px to about 100px at 360px (12 budgets, about 2,200px to about 1,240px); licences 147px to 54px a row, page 13,084px to 3,031px at 1280px (two columns) and 15,672px to 5,845px at 360px; currencies rows 110px to 53px at 360px, delete icon beside the rate, list no longer scrolls inside itself, two columns from 1024px; by-category rows carry a proportion bar from 640px.
 5. **Settings family, ledgers and small cards** (M): F9, F10, F21, F22, F23. Mostly Settings, AI hub, Backup, Your data and the ledger list.
 6. **Tablet and wide** (M): F12, F14, F15, F19, F25, F27 and the desktop part of F2 (chip row). Needs viewing at 768, 1024 and 1280px.
 

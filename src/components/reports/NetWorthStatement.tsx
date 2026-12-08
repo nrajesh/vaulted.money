@@ -123,51 +123,55 @@ const NetWorthStatement: React.FC<NetWorthStatementProps> = ({
         </ThemedCardDescription>
       </ThemedCardHeader>
       <ThemedCardContent>
-        <div className="grid gap-6 md:grid-cols-3">
-          <ThemedCard>
-            <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <ThemedCardTitle className="text-sm font-medium">
-                Total assets
-              </ThemedCardTitle>
-              <TrendingUp className="h-4 w-4 text-green-700 dark:text-green-400" />
-            </ThemedCardHeader>
-            <ThemedCardContent>
-              <div className="text-2xl font-bold text-green-700 dark:text-green-400">
-                {formatCurrency(assets)}
-              </div>
-            </ThemedCardContent>
-          </ThemedCard>
-          <ThemedCard>
-            <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <ThemedCardTitle className="text-sm font-medium">
-                Total liabilities
-              </ThemedCardTitle>
-              <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
-            </ThemedCardHeader>
-            <ThemedCardContent>
-              <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                {formatCurrency(liabilities)}
-              </div>
-            </ThemedCardContent>
-          </ThemedCard>
-          <ThemedCard>
-            <ThemedCardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <ThemedCardTitle className="text-sm font-medium">
+        {/* One card with three rows on a phone (label left, figure right,
+            44px each), three columns from md up. No card inside the card. */}
+        <div
+          className="grid gap-0 md:grid-cols-3 md:gap-6 md:divide-x md:divide-slate-200 md:dark:divide-slate-800"
+          data-testid="net-worth-figures"
+        >
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 md:min-h-0 md:flex-col md:items-stretch md:gap-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <TrendingUp
+                className="h-4 w-4 text-green-700 dark:text-green-400"
+                aria-hidden="true"
+              />
+              Total assets
+            </div>
+            <div className="whitespace-nowrap text-xl font-bold tabular-nums text-green-700 dark:text-green-400 md:text-2xl">
+              {formatCurrency(assets)}
+            </div>
+          </div>
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 md:min-h-0 md:flex-col md:items-stretch md:gap-2 md:pl-6">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <TrendingDown
+                className="h-4 w-4 text-red-600 dark:text-red-400"
+                aria-hidden="true"
+              />
+              Total liabilities
+            </div>
+            <div className="whitespace-nowrap text-xl font-bold tabular-nums text-red-600 dark:text-red-400 md:text-2xl">
+              {formatCurrency(liabilities)}
+            </div>
+          </div>
+          <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 md:min-h-0 md:flex-col md:items-stretch md:gap-2 md:pl-6">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Scale
+                className="h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span>
                 Net worth{" "}
                 {isProjected && (
                   <span className="text-muted-foreground text-xs font-normal">
                     (projected)
                   </span>
                 )}
-              </ThemedCardTitle>
-              <Scale className="h-4 w-4 text-muted-foreground" />
-            </ThemedCardHeader>
-            <ThemedCardContent>
-              <div className="text-2xl font-bold">
-                {formatCurrency(netWorth)}
-              </div>
-            </ThemedCardContent>
-          </ThemedCard>
+              </span>
+            </div>
+            <div className="whitespace-nowrap text-xl font-bold tabular-nums md:text-2xl">
+              {formatCurrency(netWorth)}
+            </div>
+          </div>
         </div>
       </ThemedCardContent>
     </ThemedCard>

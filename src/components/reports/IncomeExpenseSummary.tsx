@@ -143,7 +143,13 @@ const IncomeExpenseSummary: React.FC<IncomeExpenseSummaryProps> = ({
           }
         />
       </ThemedCardHeader>
-      <ThemedCardContent className="grid gap-6 md:grid-cols-2">
+      {/* Income and Expenses stack at full width: side by side, a two-row
+          Income table sat beside an eleven-row Expenses table, leaving the
+          left half empty and squeezing the Expenses columns off the card. */}
+      <ThemedCardContent
+        className="grid gap-6"
+        data-testid="income-expense-sections"
+      >
         <div>
           <h3 className="app-section-title mb-2">Income</h3>
           {/* Mobile View */}
