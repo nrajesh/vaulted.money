@@ -194,7 +194,10 @@ const HomeDemoCards = () => {
                     "Open a ledger full of demo data. Nothing leaves your device.",
                 })}
               </p>
-              <Button asChild className="h-11 rounded-md px-4">
+              <Button
+                asChild
+                className="h-auto min-h-11 whitespace-normal rounded-md px-4 py-2 text-left"
+              >
                 <Link to="/ledgers?demo=1">
                   {t("home.hero.tryDemo", {
                     defaultValue: "Try it with demo data",
