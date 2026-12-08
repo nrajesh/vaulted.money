@@ -67,9 +67,9 @@ const SettingsPage = () => {
 
   return (
     <div className="page-container">
-      {/* One column at a readable width, centred, so a wide screen shares the
-          space on both sides instead of leaving the right half empty. */}
-      <div className="mx-auto w-full max-w-3xl space-y-8">
+      {/* Left aligned with the tab strip above. From 1024px the two sections
+          sit side by side, so a wide screen is used instead of left empty. */}
+      <div className="w-full space-y-8">
         <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
           <div>
             <h1 className="app-gradient-title app-page-title">
@@ -84,266 +84,281 @@ const SettingsPage = () => {
           </div>
         </div>
 
-        <section aria-labelledby="settings-this-ledger" className="space-y-3">
-          <h2 id="settings-this-ledger" className="text-lg font-semibold">
-            {activeLedger
-              ? t("appSettings.thisLedger", {
-                  name: activeLedger.name,
-                  defaultValue: "This ledger: {{name}}",
-                })
-              : t("appSettings.thisLedgerNone", {
-                  defaultValue: "This ledger",
-                })}
-          </h2>
-          {activeLedger ? (
-            <SettingsGroup>
-              <SettingsRow
-                title={t("settings.cards.currency.title", {
-                  defaultValue: "Default currency",
-                })}
-                htmlFor="settings-currency"
-                control={
-                  <Select
-                    value={selectedCurrency}
-                    onValueChange={handleCurrencyChange}
-                  >
-                    <SelectTrigger
-                      id="settings-currency"
-                      className="w-full sm:w-[220px] bg-white/80 dark:bg-slate-950/50 border-slate-300 dark:border-input text-slate-900 dark:text-slate-100"
+        <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+          <section
+            aria-labelledby="settings-this-ledger"
+            className="min-w-0 space-y-3"
+          >
+            <h2 id="settings-this-ledger" className="text-lg font-semibold">
+              {activeLedger
+                ? t("appSettings.thisLedger", {
+                    name: activeLedger.name,
+                    defaultValue: "This ledger: {{name}}",
+                  })
+                : t("appSettings.thisLedgerNone", {
+                    defaultValue: "This ledger",
+                  })}
+            </h2>
+            {activeLedger ? (
+              <SettingsGroup>
+                <SettingsRow
+                  title={t("settings.cards.currency.title", {
+                    defaultValue: "Default currency",
+                  })}
+                  htmlFor="settings-currency"
+                  control={
+                    <Select
+                      value={selectedCurrency}
+                      onValueChange={handleCurrencyChange}
                     >
-                      <SelectValue
-                        placeholder={t(
-                          "dialogs.missingCurrency.selectCurrency",
-                          { defaultValue: "Select currency" },
-                        )}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableCurrencies.map((currency) => (
-                        <SelectItem key={currency.code} value={currency.code}>
-                          {currency.name} ({currency.code})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                }
-              />
-              <SettingsRow
-                title={t("settings.cards.ledger.title", {
-                  defaultValue: "Ledger settings",
-                })}
-                control={
-                  <>
+                      <SelectTrigger
+                        id="settings-currency"
+                        className="w-full sm:w-[220px] bg-white/80 dark:bg-slate-950/50 border-slate-300 dark:border-input text-slate-900 dark:text-slate-100"
+                      >
+                        <SelectValue
+                          placeholder={t(
+                            "dialogs.missingCurrency.selectCurrency",
+                            { defaultValue: "Select currency" },
+                          )}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableCurrencies.map((currency) => (
+                          <SelectItem key={currency.code} value={currency.code}>
+                            {currency.name} ({currency.code})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  }
+                />
+                <SettingsRow
+                  title={t("settings.cards.ledger.title", {
+                    defaultValue: "Ledger settings",
+                  })}
+                  control={
+                    // Side by side on a phone too: stacked, each button left
+                    // 40% of its row empty.
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+                      <Button
+                        onClick={() => setIsManageLedgerOpen(true)}
+                        className="h-auto min-h-11 whitespace-normal bg-primary text-primary-foreground"
+                      >
+                        {t("settings.cards.ledger.edit", {
+                          defaultValue: "Edit current ledger",
+                        })}
+                      </Button>
+                      <Button
+                        onClick={() => setIsCreateLedgerOpen(true)}
+                        variant="outline"
+                        className="h-auto min-h-11 whitespace-normal"
+                      >
+                        {t("settings.cards.ledger.create", {
+                          defaultValue: "Create new ledger",
+                        })}
+                      </Button>
+                    </div>
+                  }
+                />
+              </SettingsGroup>
+            ) : (
+              <SettingsGroup>
+                <SettingsRow
+                  title={t("appSettings.noLedger", {
+                    defaultValue:
+                      "No ledger is open. Open one to change its currency and details.",
+                  })}
+                  control={
                     <Button
-                      onClick={() => setIsManageLedgerOpen(true)}
-                      className="h-auto min-h-11 whitespace-normal bg-primary text-primary-foreground"
-                    >
-                      {t("settings.cards.ledger.edit", {
-                        defaultValue: "Edit current ledger",
-                      })}
-                    </Button>
-                    <Button
-                      onClick={() => setIsCreateLedgerOpen(true)}
+                      asChild
                       variant="outline"
                       className="h-auto min-h-11 whitespace-normal"
                     >
-                      {t("settings.cards.ledger.create", {
-                        defaultValue: "Create new ledger",
-                      })}
-                    </Button>
-                  </>
-                }
-              />
-            </SettingsGroup>
-          ) : (
-            <SettingsGroup>
-              <SettingsRow
-                title={t("appSettings.noLedger", {
-                  defaultValue:
-                    "No ledger is open. Open one to change its currency and details.",
-                })}
-                control={
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="h-auto min-h-11 whitespace-normal"
-                  >
-                    <Link to="/ledgers">
-                      {t("appSettings.chooseLedger", {
-                        defaultValue: "Choose a ledger",
-                      })}
-                    </Link>
-                  </Button>
-                }
-              />
-            </SettingsGroup>
-          )}
-        </section>
-
-        <section aria-labelledby="settings-all-ledgers" className="space-y-3">
-          <h2 id="settings-all-ledgers" className="text-lg font-semibold">
-            {t("appSettings.allLedgers", {
-              defaultValue: "Every ledger on this device",
-            })}
-          </h2>
-          <div className="space-y-4">
-            <AppLockCard />
-            <QuickHideCard />
-
-            {/* AI lives on its own page; this row says what is set up and
-                links there. */}
-            <SettingsGroup>
-              <SettingsRow
-                icon={Brain}
-                title={t("nav.items.aiAssistant", {
-                  defaultValue: "AI & agents",
-                })}
-                description={
-                  aiConfig.provider
-                    ? t("appSettings.ai.inUse", {
-                        name: aiConfig.provider.name,
-                        defaultValue: "In use: {{name}}",
-                      })
-                    : t("appSettings.ai.notSetUp", {
-                        defaultValue: "No AI provider is in use.",
-                      })
-                }
-                control={
-                  <Button asChild className="h-auto min-h-11 whitespace-normal">
-                    <Link to="/ai-providers">
-                      {t("nav.openAiAssistant", {
-                        defaultValue: "Open AI & agents",
-                      })}
-                    </Link>
-                  </Button>
-                }
-              />
-            </SettingsGroup>
-
-            {/* Sync. The id is a stable hook for the marketing video scripts
-                (marketing/search-demo/videos/sync*.json). */}
-            <SettingsGroup id="settings-sync">
-              <SettingsRow
-                title={t("settings.sync.title", {
-                  defaultValue: "Cross-device continuity",
-                })}
-                description={t("settings.sync.description", {
-                  defaultValue:
-                    "Keep your data in sync across devices by choosing a shared location.",
-                })}
-                control={
-                  <Switch
-                    aria-label={t("settings.sync.toggle", {
-                      defaultValue: "Automatically sync across devices",
-                    })}
-                    checked={syncConfig.config.autoSyncEnabled}
-                    onCheckedChange={(checked) =>
-                      syncConfig.toggleAutoSync(checked)
-                    }
-                  />
-                }
-              >
-                {syncConfig.config.autoSyncEnabled && (
-                  <div className="space-y-4">
-                    <div className="max-w-xl space-y-2">
-                      <Label>
-                        {t("settings.sync.location", {
-                          defaultValue: "Sync location",
+                      <Link to="/ledgers">
+                        {t("appSettings.chooseLedger", {
+                          defaultValue: "Choose a ledger",
                         })}
-                      </Label>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant={
-                            syncConfig.config.syncDirectoryHandle
-                              ? "secondary"
-                              : "outline"
-                          }
-                          onClick={async () => {
-                            if (await syncConfig.selectFolder()) {
-                              showSuccess(
-                                t("settings.sync.folderUpdated", {
-                                  defaultValue: "Sync folder location updated.",
-                                }),
-                              );
-                            }
-                          }}
-                          className="h-auto min-h-11 min-w-0 flex-1 justify-start whitespace-normal font-normal"
-                        >
-                          <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
-                          <span className="min-w-0 break-all text-left">
-                            {syncConfig.config.syncDirectoryHandle
-                              ? syncConfig.isElectron || syncConfig.isCapacitor
-                                ? (syncConfig.config
-                                    .syncDirectoryHandle as unknown as string)
-                                : (
-                                    syncConfig.config
-                                      .syncDirectoryHandle as FileSystemDirectoryHandle
-                                  ).name
-                              : t("settings.sync.selectFolder", {
-                                  defaultValue: "Select folder",
-                                })}
-                          </span>
-                        </Button>
+                      </Link>
+                    </Button>
+                  }
+                />
+              </SettingsGroup>
+            )}
+          </section>
 
-                        {syncConfig.needsPermission && (
+          <section
+            aria-labelledby="settings-all-ledgers"
+            className="min-w-0 space-y-3"
+          >
+            <h2 id="settings-all-ledgers" className="text-lg font-semibold">
+              {t("appSettings.allLedgers", {
+                defaultValue: "Every ledger on this device",
+              })}
+            </h2>
+            <div className="space-y-4">
+              <AppLockCard />
+              <QuickHideCard />
+
+              {/* AI lives on its own page; this row says what is set up and
+                links there. */}
+              <SettingsGroup>
+                <SettingsRow
+                  icon={Brain}
+                  title={t("nav.items.aiAssistant", {
+                    defaultValue: "AI & agents",
+                  })}
+                  description={
+                    aiConfig.provider
+                      ? t("appSettings.ai.inUse", {
+                          name: aiConfig.provider.name,
+                          defaultValue: "In use: {{name}}",
+                        })
+                      : t("appSettings.ai.notSetUp", {
+                          defaultValue: "No AI provider is in use.",
+                        })
+                  }
+                  control={
+                    <Button
+                      asChild
+                      className="h-auto min-h-11 whitespace-normal"
+                    >
+                      <Link to="/ai-providers">
+                        {t("nav.openAiAssistant", {
+                          defaultValue: "Open AI & agents",
+                        })}
+                      </Link>
+                    </Button>
+                  }
+                />
+              </SettingsGroup>
+
+              {/* Sync. The id is a stable hook for the marketing video scripts
+                (marketing/search-demo/videos/sync*.json). */}
+              <SettingsGroup id="settings-sync">
+                <SettingsRow
+                  title={t("settings.sync.title", {
+                    defaultValue: "Cross-device continuity",
+                  })}
+                  description={t("settings.sync.description", {
+                    defaultValue:
+                      "Keep your data in sync across devices by choosing a shared location.",
+                  })}
+                  control={
+                    <Switch
+                      aria-label={t("settings.sync.toggle", {
+                        defaultValue: "Automatically sync across devices",
+                      })}
+                      checked={syncConfig.config.autoSyncEnabled}
+                      onCheckedChange={(checked) =>
+                        syncConfig.toggleAutoSync(checked)
+                      }
+                    />
+                  }
+                >
+                  {syncConfig.config.autoSyncEnabled && (
+                    <div className="space-y-4">
+                      <div className="max-w-xl space-y-2">
+                        <Label>
+                          {t("settings.sync.location", {
+                            defaultValue: "Sync location",
+                          })}
+                        </Label>
+                        <div className="flex flex-wrap gap-2">
                           <Button
-                            variant="destructive"
+                            variant={
+                              syncConfig.config.syncDirectoryHandle
+                                ? "secondary"
+                                : "outline"
+                            }
                             onClick={async () => {
-                              if (await syncConfig.requestPermission()) {
+                              if (await syncConfig.selectFolder()) {
                                 showSuccess(
-                                  t("settings.sync.accessRestored", {
+                                  t("settings.sync.folderUpdated", {
                                     defaultValue:
-                                      "Access restored to sync folder.",
+                                      "Sync folder location updated.",
                                   }),
                                 );
                               }
                             }}
-                            className="h-auto min-h-11 animate-pulse whitespace-normal"
+                            className="h-auto min-h-11 min-w-0 flex-1 justify-start whitespace-normal font-normal"
                           >
-                            <ShieldAlert className="mr-2 h-4 w-4" />
-                            {t("settings.sync.grantAccess", {
-                              defaultValue: "Grant access",
-                            })}
+                            <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
+                            <span className="min-w-0 break-all text-left">
+                              {syncConfig.config.syncDirectoryHandle
+                                ? syncConfig.isElectron ||
+                                  syncConfig.isCapacitor
+                                  ? (syncConfig.config
+                                      .syncDirectoryHandle as unknown as string)
+                                  : (
+                                      syncConfig.config
+                                        .syncDirectoryHandle as FileSystemDirectoryHandle
+                                    ).name
+                                : t("settings.sync.selectFolder", {
+                                    defaultValue: "Select folder",
+                                  })}
+                            </span>
                           </Button>
-                        )}
-                      </div>
-                    </div>
-                    <SyncSecurityPanel />
-                  </div>
-                )}
-              </SettingsRow>
-            </SettingsGroup>
 
-            <SettingsGroup
-              title={t("settings.about.title", { defaultValue: "About" })}
-              icon={Info}
-            >
-              <SettingsLinkRow to="/acknowledgments" icon={Scale}>
-                {t("settings.about.licenses", {
-                  defaultValue: "Open source licenses",
-                })}
-              </SettingsLinkRow>
-              {!Capacitor.isNativePlatform() && (
-                <SettingsLinkRow to="/donate" icon={Heart}>
-                  {t("settings.about.support", {
-                    defaultValue: "Support development",
+                          {syncConfig.needsPermission && (
+                            <Button
+                              variant="destructive"
+                              onClick={async () => {
+                                if (await syncConfig.requestPermission()) {
+                                  showSuccess(
+                                    t("settings.sync.accessRestored", {
+                                      defaultValue:
+                                        "Access restored to sync folder.",
+                                    }),
+                                  );
+                                }
+                              }}
+                              className="h-auto min-h-11 animate-pulse whitespace-normal"
+                            >
+                              <ShieldAlert className="mr-2 h-4 w-4" />
+                              {t("settings.sync.grantAccess", {
+                                defaultValue: "Grant access",
+                              })}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                      <SyncSecurityPanel />
+                    </div>
+                  )}
+                </SettingsRow>
+              </SettingsGroup>
+
+              <SettingsGroup
+                title={t("settings.about.title", { defaultValue: "About" })}
+                icon={Info}
+              >
+                <SettingsLinkRow to="/acknowledgments" icon={Scale}>
+                  {t("settings.about.licenses", {
+                    defaultValue: "Open source licenses",
                   })}
                 </SettingsLinkRow>
-              )}
-              {/* The footer's badges and links. Phones and the apps have no
+                {!Capacitor.isNativePlatform() && (
+                  <SettingsLinkRow to="/donate" icon={Heart}>
+                    {t("settings.about.support", {
+                      defaultValue: "Support development",
+                    })}
+                  </SettingsLinkRow>
+                )}
+                {/* The footer's badges and links. Phones and the apps have no
                   footer, so they are here; the website's desktop footer
                   already shows them. */}
-              <div
-                className={cn(
-                  "px-4 py-4 sm:px-6",
-                  !isAppBuild() && "md:hidden",
-                )}
-              >
-                <SiteFooterContent />
-              </div>
-            </SettingsGroup>
-          </div>
-        </section>
+                <div
+                  className={cn(
+                    "px-4 py-4 sm:px-6",
+                    !isAppBuild() && "md:hidden",
+                  )}
+                >
+                  <SiteFooterContent />
+                </div>
+              </SettingsGroup>
+            </div>
+          </section>
+        </div>
       </div>
 
       <ManageLedgerDialog

@@ -373,38 +373,51 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
             })}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-2">
-          <Switch
-            id="ai-features"
-            checked={enabled}
-            onCheckedChange={change}
-            disabled={!ready}
-          />
-          <label htmlFor="ai-features" className="text-sm font-medium">
-            {t("settings.agent.hubSwitch", { defaultValue: "AI features" })}
-          </label>
+        {/* One card for the one setting: the switch on top and, while AI is
+            off, what that means right under it. */}
+        <div className="rounded-lg border">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-2">
+            <Switch
+              id="ai-features"
+              checked={enabled}
+              onCheckedChange={change}
+              disabled={!ready}
+            />
+            <label htmlFor="ai-features" className="text-sm font-medium">
+              {t("settings.agent.hubSwitch", { defaultValue: "AI features" })}
+            </label>
+          </div>
+          {ready && !enabled && (
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-4 py-3">
+              <div className="flex min-w-0 flex-1 basis-[14rem] items-start gap-3">
+                <Power
+                  className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <div className="min-w-0 space-y-1">
+                  <h2 className="text-base font-semibold">
+                    {t("settings.agent.hubOffTitle", {
+                      defaultValue: "AI is off",
+                    })}
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {t("settings.agent.hubOffBody", {
+                      defaultValue:
+                        "Nothing is sent to any AI provider and no agent can connect.",
+                    })}
+                  </p>
+                </div>
+              </div>
+              <Button
+                onClick={() => change(true)}
+                className="h-auto min-h-11 whitespace-normal"
+              >
+                {t("settings.agent.hubTurnOn", { defaultValue: "Turn on AI" })}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
-
-      {ready && !enabled && (
-        <div className="page-container">
-          <div className="flex flex-col items-start gap-3 rounded-lg border p-6">
-            <Power className="h-5 w-5 text-muted-foreground" aria-hidden />
-            <h2 className="text-lg font-semibold">
-              {t("settings.agent.hubOffTitle", { defaultValue: "AI is off" })}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {t("settings.agent.hubOffBody", {
-                defaultValue:
-                  "Nothing is sent to any AI provider and no agent can connect.",
-              })}
-            </p>
-            <Button onClick={() => change(true)}>
-              {t("settings.agent.hubTurnOn", { defaultValue: "Turn on AI" })}
-            </Button>
-          </div>
-        </div>
-      )}
 
       {showContent && (
         <div className="space-y-3 bg-background px-3 py-4 sm:px-6">

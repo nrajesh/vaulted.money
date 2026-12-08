@@ -146,6 +146,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Measured:** the logo, the wordmark and the tagline take about 270px at 360px before the search box, so the first ledger card starts at about `y` 460 (62% of 740px); reviewer estimate for 1280px is `y` 528 (66% of 800px). "Manage" sits alone under the search box (36px tall, 507px empty at 1280). "Last opened Nov 20, 2026" wraps to two lines even in 380px cards. At 1600px the list is a centred 768px column with 832px (52%) blank, and the ledgers sit in two 370px columns.
 - **Proposal:** once a ledger exists, a compact heading (logo and wordmark on one row, about 90px), "Manage" beside the search box, the date on one line, and three columns from 1280px (`max-w-5xl`). This is the screen shown every time the app opens, so it reaches every user.
 - **Effort and priority:** S, P2.
+- **Done (batch 5, `scripts/check-settings-space.mjs`):** With ledgers, the name is a one-row heading (a 48px logo beside the wordmark), "Manage" sits in the search row, "Last opened" stays on one line, and the list runs three across from 1280px (`max-w-5xl`; the chevron is hidden there so the buttons stay beside the name). First ledger now starts at 36% of a 740px phone and 32% of an 800px screen (was 62% to 66%). A first visit with no ledgers keeps the big welcome.
 
 ### F10 Settings
 
@@ -153,6 +154,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Measured:** on desktop the cards sit in a `max-w-3xl` (768px) column centred in a 1344px content area: 288px blank on each side (43% in all), while the tab strip above spans the full width and the page title is indented to the column edge (an inconsistency with every other page). The page is 1,318px tall from 768px up. On phones the five-tab strip wraps to two rows (78px, 10.5% of 740px) with only two tabs on the second row.
 - **Proposal:** left align the content with the tab strip and put "This ledger" and "Every ledger on this device" side by side from 1024px (about 800px tall). On phones use a single scrolling tab row with the active tab scrolled into view, about 40px saved; at Larger text it wraps to as many rows as it needs.
 - **Effort and priority:** M, P2.
+- **Done (batch 5, `scripts/check-settings-space.mjs`):** Content is left aligned with the tab strip (no centred 768px column); "This ledger" and "Every ledger on this device" sit side by side from 1024px. The phone tab strip is one scrolling row of about 50px (was two rows, 78px) with the selected tab scrolled into view; at Large and Larger text it wraps. Tabs keep a 48px tap area (`touch-target`).
 
 ### F11 Categories and Payees
 
@@ -232,6 +234,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Measured:** Export JSON (151px), Export encrypted and Import JSON each take a 40px row of a 336px width, leaving 135 to 187px empty (37% to 48%); Reset all data and Generate data also take a row each. From 768px they already share a row. On Settings the "Edit current ledger" and "Create new ledger" pair stacks at 360px (147px empty, 41%) but shares a row at 390px.
 - **Proposal:** a two-column button grid on phones. Saves about 48px per page.
 - **Effort and priority:** S, P3.
+- **Done (batch 5, `scripts/check-settings-space.mjs`):** Your data: Export JSON and Export encrypted share a row, Import JSON fills the row below (two rows instead of three). Settings: Edit current ledger and Create new ledger are a two-column grid at every phone width. The Reset and Generate cards are separate cards with their own text, so they were left alone.
 
 ### F22 AI and agents: two bars for one setting
 
@@ -239,6 +242,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Measured:** the "AI features" switch sits in its own 42px bar (191 to 1,151px of empty width, 53% to 72%) above an "AI is off" card that carries a "Turn on AI" button for the same setting. At 1280px the card is 976px wide and 30% filled.
 - **Proposal:** put the switch inside the card's header and keep one control for the setting.
 - **Effort and priority:** S, P3.
+- **Done (batch 5, `scripts/check-settings-space.mjs`):** The switch and the "AI is off" message are one card (the message sits 21px under the switch, was 78 to 90px apart in two boxes). "Turn on AI" stays inside that card because the App Review notes, store listing and the showreel scripts click it by name.
 
 ### F23 Backup: an empty card
 
@@ -246,6 +250,7 @@ Screenshots are named `<text size>/<theme>/<width>/<page>.png` inside the captur
 - **Measured (reviewer):** "Active schedules" is a 165px card that says only "No active backups." At 1280px the password and Start button each take a full row.
 - **Proposal:** a one-line empty state inside the create card (56px) and the password beside the other two fields. Saves about 110px on phones and 180px on desktop.
 - **Effort and priority:** S, P3.
+- **Done (batch 5, `scripts/check-settings-space.mjs`):** With nothing scheduled the "Active schedules" card is gone: "No active backups." is one line beside the Start button in the create card, and the password sits beside Frequency and Target folder from 768px (the always-encrypted note spans the row below). Where scheduling is not possible (browser without folder access) the card stays, because there is no create card to hold the line. Backup is 190px shorter at 360px.
 
 ### F24 Entity cards at Larger text
 
@@ -338,7 +343,7 @@ One pull request each into `pre-prod`, checked at 360px, 360px with Larger text 
 2. **Grids and cards** (S): F3, F11, F16, F24, F18. Layout changes to `BudgetCardGrid`, `EntityCardGrid`, the Overview cards and the Transactions toolbar. Add `documentation/UI_UX_STANDARDS.md` notes on columns for lists with unequal cards.
 3. **Reports and summary tiles** (S to M): F4, F5, F13 (one theme: "Reports"). Touches `ReportLayout`, Overview summary cards, and the chart components.
 4. **Long lists** (S): F7, F8, F26, F6 (phone Insights). All turn tall cards into rows. Each is a separate screen, so they can be split if a reviewer prefers.
-5. **Settings family, ledgers and small cards** (M): F9, F10, F21, F22, F23. Mostly Settings, AI hub, Backup, Your data and the ledger list.
+5. **Settings family, ledgers and small cards** (M): F9, F10, F21, F22, F23. Mostly Settings, AI hub, Backup, Your data and the ledger list. **Done.**
 6. **Tablet and wide** (M): F12, F14, F15, F19, F25, F27 and the desktop part of F2 (chip row). Needs viewing at 768, 1024 and 1280px.
 
 Do batches 1 and 2 first: they cover the trigger case and F1 to F3, the largest repeat offenders. Each batch should add a test or a Playwright check that measures the changed gap (for example, the Actions button shares the title's row at 390px and wraps at Larger text), and none changes behaviour.
