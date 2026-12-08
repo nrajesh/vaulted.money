@@ -64,6 +64,7 @@ describe("PageActionBar on a phone header", () => {
   it("sizes a bar with one button to the button, so it can share the title's row", () => {
     const { container } = render(
       <PageActionBar
+        besideTitleOnPhone
         menuLabel="Export"
         secondary={[
           { id: "pdf", label: "PDF", onSelect: vi.fn() },
@@ -79,6 +80,7 @@ describe("PageActionBar on a phone header", () => {
   it("counts the menu as one button, and the hidden primary as none", () => {
     const { container } = render(
       <PageActionBar
+        besideTitleOnPhone
         hidePrimaryOnPhone
         primary={{ id: "add", label: "Add transaction", onSelect: vi.fn() }}
         secondary={[
@@ -90,9 +92,25 @@ describe("PageActionBar on a phone header", () => {
     expect(bar(container)).toHaveAttribute("data-lone-button");
   });
 
-  it("keeps two buttons full width, so they take their own row", () => {
+  it("stays full width unless the page opts in (Transactions keeps its row)", () => {
     const { container } = render(
       <PageActionBar
+        hidePrimaryOnPhone
+        primary={{ id: "add", label: "Add transaction", onSelect: vi.fn() }}
+        secondary={[
+          { id: "a", label: "A", onSelect: vi.fn() },
+          { id: "b", label: "B", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+    expect(bar(container)).not.toHaveAttribute("data-lone-button");
+    expect(bar(container).className).toContain("w-full");
+  });
+
+  it("keeps two buttons full width even when the page opts in", () => {
+    const { container } = render(
+      <PageActionBar
+        besideTitleOnPhone
         primary={{ id: "add", label: "Add account", onSelect: vi.fn() }}
         secondary={[{ id: "x", label: "Export", onSelect: vi.fn() }]}
       />,
