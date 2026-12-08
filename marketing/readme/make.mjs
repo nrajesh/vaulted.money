@@ -67,6 +67,10 @@ async function openApp(browser, { theme, viewport, scale, mobile = false }) {
 
 const QUERY = "groceries over 50 last month";
 
+/** The tagline and its supporting line, as on the homepage (HomePage.tsx). */
+const TAGLINE_SUPPORT =
+  "Private, local-first money tracking. No account. Open source. Plain-English search needs no AI or cloud.";
+
 /** The search box understanding a sentence: a 2× picture of that part only. */
 async function captureSearch(browser, theme) {
   const { context, page } = await openApp(browser, {
@@ -185,7 +189,7 @@ function cardHtml(theme, shot) {
     font-size:31px;font-weight:800;letter-spacing:-0.01em}
   .brand img{width:52px;height:52px}
   .accent{background:${c.accent};-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{position:absolute;left:64px;top:150px;font-size:68px;line-height:1.02;font-weight:900;letter-spacing:-0.045em}
+  h1{position:absolute;left:64px;top:150px;font-size:62px;line-height:1.02;font-weight:900;letter-spacing:-0.045em}
   p{position:absolute;left:66px;top:315px;width:470px;font-size:23px;line-height:1.45;color:${c.muted}}
   .chips{position:absolute;left:66px;bottom:62px;display:flex;gap:12px}
   .chips span{font-size:19px;font-weight:600;padding:9px 18px;border-radius:999px;
@@ -205,8 +209,8 @@ function cardHtml(theme, shot) {
   <div class="glow"></div>
   <div class="brand"><img src="${dataUrl(path.join(REPO, c.logo), "image/svg+xml")}" alt="">
     <span>Vaulted <span class="accent">Money</span></span></div>
-  <h1>Ask your ledger.<br><span class="accent">Keep control.</span></h1>
-  <p>Private money tracking that lives on your device. Search it in plain English, no AI or cloud.</p>
+  <h1>Secure, private<br><span class="accent">money tracker</span></h1>
+  <p>${TAGLINE_SUPPORT}</p>
   <div class="chips"><span>No account</span><span>Works offline</span><span>Open source</span></div>
   <div class="stage"><div class="shot"><img src="${src}" alt=""></div></div>
   <div class="lens"><div class="lens-in" style="width:${LENS_W}px;height:${lens.h * fullHeight}px">
@@ -230,25 +234,98 @@ async function renderCard(browser, theme, shot, file, scale) {
   console.log(`✓ ${path.relative(REPO, file)}`);
 }
 
+/**
+ * The share card (public/og-image.png): one picture in both themes. A slanted
+ * edge splits dark from light; the dark-theme search box sits mostly on the
+ * light side and the light-theme one mostly on the dark side, so each stands
+ * out and both themes show.
+ */
+function grandCardHtml(dark, light) {
+  const d = CARD.dark;
+  const l = CARD.light;
+  const WIDTH = 600;
+  const panel = (shot, extra) => `<div class="panel" style="${extra}">
+      <img src="${dataUrl(shot.file, "image/png")}" alt="" style="width:100%;display:block;border-radius:16px"></div>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;
+    -webkit-font-smoothing:antialiased;background:${d.page};color:${d.ink};position:relative}
+  .light{position:absolute;inset:0;background:${l.page};
+    clip-path:polygon(900px 0,1200px 0,1200px 630px,700px 630px)}
+  .glowD{position:absolute;inset:0;background:radial-gradient(40% 60% at 14% 96%,${d.glowB},transparent 70%),
+    radial-gradient(34% 50% at 40% 8%,${d.glowA},transparent 70%)}
+  .glowL{position:absolute;inset:0;background:radial-gradient(34% 50% at 92% 12%,${l.glowB},transparent 70%);
+    clip-path:polygon(900px 0,1200px 0,1200px 630px,700px 630px)}
+  .edge{position:absolute;inset:0}
+  .brand{position:absolute;left:66px;top:54px;display:flex;align-items:center;gap:18px;
+    font-size:31px;font-weight:800;letter-spacing:-0.01em}
+  .brand img{width:52px;height:52px}
+  .accent{background:${d.accent};-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{position:absolute;left:64px;top:140px;font-size:78px;line-height:1.0;font-weight:900;letter-spacing:-0.045em}
+  p{position:absolute;left:66px;top:326px;width:500px;font-size:23px;line-height:1.45;color:${d.muted}}
+  .chips{position:absolute;left:66px;bottom:58px;display:flex;gap:12px}
+  .chips span{font-size:19px;font-weight:600;padding:9px 18px;border-radius:999px;
+    background:${d.chip};border:1.5px solid ${d.chipBorder}}
+  .panel{position:absolute;width:${WIDTH}px;padding:2.5px;border-radius:18px}
+  .pd{left:620px;top:58px;background:${d.ring};transform:rotate(-2.5deg);
+    box-shadow:0 30px 70px rgba(2,8,23,0.55),0 0 60px ${d.glowA}}
+  .pl{left:566px;top:330px;background:${l.ring};transform:rotate(1.8deg);
+    box-shadow:0 30px 70px rgba(2,8,23,0.45),0 0 60px ${l.glowA}}
+  .url{position:absolute;right:56px;top:560px;font-size:22px;font-weight:700;padding:9px 20px;
+    border-radius:999px;color:${l.ink};background:${l.chip};border:1.5px solid ${l.chipBorder}}
+  </style></head><body>
+  <div class="glowD"></div>
+  <div class="light"></div><div class="glowL"></div>
+  <svg class="edge" width="1200" height="630" viewBox="0 0 1200 630"><defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5eead4"/><stop offset="0.55" stop-color="#93c5fd"/>
+      <stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+    <line x1="900" y1="0" x2="700" y2="630" stroke="url(#g)" stroke-width="4"/></svg>
+  <div class="brand"><img src="${dataUrl(path.join(REPO, d.logo), "image/svg+xml")}" alt="">
+    <span>Vaulted <span class="accent">Money</span></span></div>
+  <h1>Secure, private<br><span class="accent">money tracker</span></h1>
+  <p>${TAGLINE_SUPPORT}</p>
+  <div class="chips"><span>No account</span><span>Works offline</span><span>Open source</span></div>
+  ${panel(dark, "").replace('class="panel"', 'class="panel pd"')}
+  ${panel(light, "").replace('class="panel"', 'class="panel pl"')}
+  <div class="url">vaulted.money</div>
+  </body></html>`;
+}
+
+async function renderGrandCard(browser, dark, light, file, scale) {
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: scale,
+  });
+  const page = await context.newPage();
+  await page.setContent(grandCardHtml(dark, light));
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: file });
+  await context.close();
+  console.log(`✓ ${path.relative(REPO, file)}`);
+}
+
 async function makeHero(browser) {
+  const shots = {};
   for (const theme of ["light", "dark"]) {
-    const shot = await captureSearch(browser, theme);
+    shots[theme] = await captureSearch(browser, theme);
     await renderCard(
       browser,
       theme,
-      shot,
+      shots[theme],
       path.join(REPO, `documentation/readme/hero-${theme}.png`),
       2,
     );
-    if (theme === "dark")
-      await renderCard(
-        browser,
-        theme,
-        shot,
-        path.join(REPO, "public/og-image.png"),
-        1,
-      );
   }
+  await renderGrandCard(
+    browser,
+    shots.dark,
+    shots.light,
+    path.join(REPO, "public/og-image.png"),
+    1,
+  );
 }
 
 // ── Add-transaction GIF ─────────────────────────────────────────────────────
