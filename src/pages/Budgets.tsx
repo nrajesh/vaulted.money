@@ -10,7 +10,7 @@ import { AddEditBudgetDialog } from "../components/budgets/AddEditBudgetDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
-import { PlusCircle, Wand2, Trash2 } from "lucide-react";
+import { PlusCircle, Wand2, Trash2, ListChecks } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -244,6 +244,13 @@ export default function BudgetsPage() {
     }
   }, [selectedBudgetIds.size, filteredBudgets]);
 
+  const allSelected =
+    selectedBudgetIds.size === filteredBudgets.length &&
+    filteredBudgets.length > 0;
+  const selectAllLabel = allSelected
+    ? t("budgets.page.deselectAll", { defaultValue: "Deselect all" })
+    : t("budgets.page.selectAll", { defaultValue: "Select all" });
+
   return (
     <div className="page-container">
       <div className="app-page-header app-page-header-row">
@@ -289,19 +296,19 @@ export default function BudgetsPage() {
               })}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full sm:max-w-md"
+              className="min-w-[10rem] flex-1 sm:max-w-md sm:flex-none"
             />
+            {/* An icon beside the search box on phones; named in words from
+                640px up, where there is room. The name is on the button either way. */}
             <Button
               variant="outline"
               onClick={handleSelectAll}
-              className="animate-in fade-in zoom-in duration-300"
+              aria-label={selectAllLabel}
+              title={selectAllLabel}
+              className="touch-target h-11 w-11 shrink-0 px-0 animate-in fade-in zoom-in duration-300 sm:h-10 sm:w-auto sm:px-4"
             >
-              {selectedBudgetIds.size === filteredBudgets.length &&
-              filteredBudgets.length > 0
-                ? t("budgets.page.deselectAll", {
-                    defaultValue: "Deselect all",
-                  })
-                : t("budgets.page.selectAll", { defaultValue: "Select all" })}
+              <ListChecks className="h-4 w-4 sm:mr-2" aria-hidden="true" />
+              <span className="hidden sm:inline">{selectAllLabel}</span>
             </Button>
             {selectedBudgetIds.size > 0 && (
               <Button

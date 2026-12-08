@@ -78,12 +78,13 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
   return (
     <Card className="h-full flex flex-col overflow-hidden">
-      <CardHeader className="shrink-0 space-y-0 border-b border-border/60 pb-4">
-        {/* Wraps instead of switching to a row at a fixed width: on iPad the
+      <CardHeader className="shrink-0 space-y-0 border-b border-border/60 p-3 sm:p-6 sm:pb-4">
+        {/* Month, year, Today and the arrows share one row on a phone. It still
+            wraps instead of switching to a row at a fixed width: on iPad the
             details sit beside the calendar, and a forced row cut off the
             month arrows. */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 rounded-2xl bg-muted/40 p-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:gap-3">
+          <div className="flex items-center gap-1 rounded-2xl bg-muted/40 p-1 sm:gap-2">
             <Select
               value={currentDate.getMonth().toString()}
               onValueChange={(value) => {
@@ -92,7 +93,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 onDateChange(newDate);
               }}
             >
-              <SelectTrigger className="h-11 min-w-[6.75rem] justify-center gap-1 rounded-xl border-none bg-transparent px-3 font-semibold text-base shadow-none focus:ring-0 sm:min-w-[8rem]">
+              <SelectTrigger className="h-11 min-w-[4.25rem] justify-center gap-1 rounded-xl border-none bg-transparent px-2 font-semibold text-base shadow-none focus:ring-0 sm:min-w-[8rem] sm:px-3">
                 <SelectValue className="text-center">
                   {/* A short month name on narrow screens, so "December" is not cut off at Larger text. */}
                   <span className="sm:hidden">
@@ -120,7 +121,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 onDateChange(newDate);
               }}
             >
-              <SelectTrigger className="h-11 min-w-[5.5rem] justify-center gap-1 rounded-xl border-none bg-transparent px-3 font-semibold text-base shadow-none focus:ring-0 sm:min-w-[6rem]">
+              <SelectTrigger className="h-11 min-w-[4.75rem] justify-center gap-1 rounded-xl border-none bg-transparent px-2 font-semibold text-base shadow-none focus:ring-0 sm:min-w-[6rem] sm:px-3">
                 <SelectValue className="text-center">
                   {format(currentDate, "yyyy")}
                 </SelectValue>
@@ -138,11 +139,11 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             </Select>
           </div>
 
-          <div className="ml-auto flex items-center justify-end space-x-2">
+          <div className="ml-auto flex items-center justify-end gap-1 sm:gap-2">
             <Button
               variant="ghost"
               onClick={() => onDateChange(new Date())}
-              className="h-10 rounded-xl px-3 text-sm font-medium"
+              className="h-10 rounded-xl px-2 text-sm font-medium sm:px-3"
             >
               Today
             </Button>

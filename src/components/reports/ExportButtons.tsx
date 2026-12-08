@@ -19,6 +19,7 @@ const ExportButtons: React.FC<ExportButtonsProps> = ({
   const { t } = useTranslation();
   return (
     <PageActionBar
+      besideTitleOnPhone
       menuLabel={t("reports.export.menu", { defaultValue: "Export" })}
       secondary={[
         {
