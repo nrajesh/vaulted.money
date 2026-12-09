@@ -9,6 +9,10 @@ import type { AreaTranslations } from "./types";
 export const attachments: AreaTranslations = {
   en: {
     attachments: {
+      dropped: "Bill attached to {{name}}.",
+      replaceConfirm: "Replace the bill on {{name}}?",
+      removeConfirmShort: "Remove the bill? The transaction stays.",
+      dropTip: "Tip: drop a file on a transaction to attach it.",
       storageNearlyFull:
         "Storage on this device is nearly full. Save a backup, and remove bills you no longer need.",
       pageLabel: "{{name}}, page {{page}} of {{count}}",
@@ -68,6 +72,11 @@ export const attachments: AreaTranslations = {
   },
   es: {
     attachments: {
+      dropped: "Factura adjuntada a {{name}}.",
+      replaceConfirm: "¿Reemplazar la factura de {{name}}?",
+      removeConfirmShort: "¿Quitar la factura? La transacción se mantiene.",
+      dropTip:
+        "Consejo: suelta un archivo sobre una transacción para adjuntarlo.",
       storageNearlyFull:
         "El almacenamiento de este dispositivo está casi lleno. Guarda una copia de seguridad y quita las facturas que ya no necesites.",
       pageLabel: "{{name}}, página {{page}} de {{count}}",
@@ -129,6 +138,10 @@ export const attachments: AreaTranslations = {
   },
   nl: {
     attachments: {
+      dropped: "Bon toegevoegd aan {{name}}.",
+      replaceConfirm: "De bon bij {{name}} vervangen?",
+      removeConfirmShort: "Bon verwijderen? De transactie blijft.",
+      dropTip: "Tip: sleep een bestand op een transactie om het toe te voegen.",
       storageNearlyFull:
         "De opslag op dit apparaat is bijna vol. Maak een back-up en verwijder bonnen die je niet meer nodig hebt.",
       pageLabel: "{{name}}, pagina {{page}} van {{count}}",
@@ -190,6 +203,10 @@ export const attachments: AreaTranslations = {
   },
   zh: {
     attachments: {
+      dropped: "已将账单附加到 {{name}}。",
+      replaceConfirm: "替换 {{name}} 的账单？",
+      removeConfirmShort: "移除账单？交易会保留。",
+      dropTip: "提示：把文件拖到交易上即可附加。",
       storageNearlyFull:
         "此设备的存储空间快满了。请保存备份，并移除不再需要的账单。",
       pageLabel: "{{name}}，第 {{page}} 页，共 {{count}} 页",
@@ -245,6 +262,10 @@ export const attachments: AreaTranslations = {
   },
   ta: {
     attachments: {
+      dropped: "{{name}} உடன் பில் இணைக்கப்பட்டது.",
+      replaceConfirm: "{{name}} இன் பில்லை மாற்றவா?",
+      removeConfirmShort: "பில்லை நீக்கவா? பரிவர்த்தனை அப்படியே இருக்கும்.",
+      dropTip: "குறிப்பு: இணைக்க ஒரு கோப்பைப் பரிவர்த்தனையின் மீது விடுங்கள்.",
       storageNearlyFull:
         "இந்தச் சாதனத்தின் சேமிப்பிடம் கிட்டத்தட்ட நிரம்பிவிட்டது. காப்புப்பிரதியைச் சேமித்து, இனி தேவையில்லாத பில்களை நீக்கவும்.",
       pageLabel: "{{name}}, பக்கம் {{page}} / {{count}}",

@@ -7,7 +7,6 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -91,10 +90,12 @@ export const AttachmentField = ({
           label={t("attachments.fieldInfoLabel", {
             defaultValue: "About attaching a bill",
           })}
-          text={t("attachments.fieldInfo", {
+          text={`${t("attachments.fieldInfo", {
             defaultValue:
               "A clip appears on the transaction. Tap it to view the bill. Deleting the transaction deletes the bill; duplicating it does not copy the bill.",
-          })}
+          })} ${t("attachments.dropTip", {
+            defaultValue: "Tip: drop a file on a transaction to attach it.",
+          })}`}
         />
       </div>
       <input
@@ -174,19 +175,13 @@ export const AttachmentField = ({
       )}
 
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
-        <AlertDialogContent>
+        <AlertDialogContent aria-describedby={undefined}>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t("attachments.removeConfirm.title", {
-                defaultValue: "Remove the attached bill?",
+              {t("attachments.removeConfirmShort", {
+                defaultValue: "Remove the bill? The transaction stays.",
               })}
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("attachments.removeConfirm.description", {
-                defaultValue:
-                  "The file is deleted from this device when you save. The transaction stays.",
-              })}
-            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>

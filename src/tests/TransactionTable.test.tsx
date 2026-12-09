@@ -9,6 +9,9 @@ import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { firePointer, swipe } from "@/tests/pointerEvents";
 
 const attachments = vi.hoisted(() => ({ ids: new Set<string>() }));
+vi.mock("@/components/attachments/useDropAttachment", () => ({
+  useDropAttachment: () => ({ dropFile: () => {}, confirmDialog: null }),
+}));
 vi.mock("@/hooks/useAttachments", () => ({
   useAttachmentIds: () => attachments.ids,
 }));

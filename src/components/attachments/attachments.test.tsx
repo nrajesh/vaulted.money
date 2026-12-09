@@ -19,6 +19,7 @@ vi.mock("@/utils/attachments/convertAttachment", async () => {
 const { AttachmentButton } = await import("./AttachmentButton");
 const { AttachmentViewerDialog } = await import("./AttachmentViewerDialog");
 const { AttachmentField } = await import("./AttachmentField");
+const { useFileDrop } = await import("./useFileDrop");
 const { AttachmentTooLargeError } = await import("@/utils/attachments/errors");
 type Change = import("./AttachmentField").AttachmentChange;
 
@@ -208,5 +209,44 @@ describe("AttachmentField", () => {
       expect(onChange).toHaveBeenCalledWith({ kind: "remove" }),
     );
     expect(screen.getByRole("button", { name: /Attach file/ })).toBeTruthy();
+  });
+});
+
+describe("dropping a file on a transaction", () => {
+  const DropTarget = ({ onFile }: { onFile: (f: File) => void }) => {
+    const { dropping, dropProps } = useFileDrop(onFile);
+    return (
+      <div
+        data-testid="target"
+        data-dropping={dropping || undefined}
+        {...dropProps}
+      />
+    );
+  };
+  const files = (file: File, types = ["Files"]) => ({
+    dataTransfer: { types, files: [file], dropEffect: "none" },
+  });
+
+  it("highlights while a file is over it and hands the file over on drop", () => {
+    const onFile = vi.fn();
+    render(<DropTarget onFile={onFile} />);
+    const target = screen.getByTestId("target");
+    const file = new File(["x"], "lunch.jpg", { type: "image/jpeg" });
+    fireEvent.dragEnter(target, files(file));
+    expect(target).toHaveAttribute("data-dropping");
+    fireEvent.drop(target, files(file));
+    expect(target).not.toHaveAttribute("data-dropping");
+    expect(onFile).toHaveBeenCalledWith(file);
+  });
+
+  it("ignores drags that carry no file", () => {
+    const onFile = vi.fn();
+    render(<DropTarget onFile={onFile} />);
+    const target = screen.getByTestId("target");
+    const file = new File(["x"], "a.txt");
+    fireEvent.dragEnter(target, files(file, ["text/plain"]));
+    fireEvent.drop(target, files(file, ["text/plain"]));
+    expect(target).not.toHaveAttribute("data-dropping");
+    expect(onFile).not.toHaveBeenCalled();
   });
 });
