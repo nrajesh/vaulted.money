@@ -34,6 +34,32 @@ export interface Transaction {
   created_at: string;
 }
 
+/** MIME types an attachment is stored as after conversion. */
+export type AttachmentMimeType = "image/webp" | "image/jpeg" | "application/pdf";
+
+/**
+ * A bill attached to a transaction (spec 036). The file is a copy kept on the
+ * device, never a link. `id` is its own UUID and `sha256` hashes the file as
+ * picked (before conversion), so the same bill added twice can be recognised
+ * while two different bills with the same date, payee and amount never clash.
+ */
+export interface Attachment {
+  id: string;
+  transaction_id: string;
+  ledger_id: string;
+  file_name: string;
+  mime_type: AttachmentMimeType;
+  size_bytes: number;
+  original_size_bytes: number;
+  sha256: string;
+  /** Stored as raw bytes: Blobs do not survive IndexedDB on every platform. */
+  data: ArrayBuffer;
+  created_at: string;
+}
+
+/** An attachment without its file data, for lists and summaries. */
+export type AttachmentInfo = Omit<Attachment, "data">;
+
 export interface Budget {
   id: string;
   user_id: string;
@@ -241,6 +267,26 @@ export interface DataProvider {
   ): Promise<void>;
   clearBudgets(ledgerId: string): Promise<void>;
   clearScheduledTransactions(ledgerId: string): Promise<void>;
+
+  // Attachments (spec 036). One per transaction. Deleting a transaction or a
+  // ledger deletes its attachments; duplicating a transaction does not copy it.
+  /** Adds the transaction's attachment, replacing any it already has. */
+  saveAttachment(
+    attachment: Omit<Attachment, "id" | "created_at" | "ledger_id">,
+  ): Promise<AttachmentInfo>;
+  getAttachment(transactionId: string): Promise<Attachment | undefined>;
+  /** Which of these transactions have an attachment. No file data is read. */
+  listAttachmentTransactionIds(transactionIds: string[]): Promise<string[]>;
+  /** Attachments in the ledger with this file hash (the same bill twice). */
+  findAttachmentsByHash(
+    ledgerId: string,
+    sha256: string,
+  ): Promise<AttachmentInfo[]>;
+  deleteAttachment(transactionId: string): Promise<void>;
+  /** Count and total size of the ledger's attachments. */
+  getAttachmentStorage(
+    ledgerId: string,
+  ): Promise<{ count: number; size_bytes: number }>;
 
   /**
    * Removes payees, categories and sub-categories that have no transactions in

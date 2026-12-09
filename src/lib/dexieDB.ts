@@ -10,6 +10,7 @@ import {
   BackupConfig,
   SafetyBackup,
   AIProvider,
+  Attachment,
 } from "@/types/dataProvider";
 import type { ChangeRun } from "@/types/changeHistory";
 
@@ -42,6 +43,7 @@ export class FinanceDatabase extends Dexie {
   ai_providers!: Table<AIProvider>;
   safety_backups!: Table<SafetyBackup>;
   change_runs!: Table<ChangeRun>;
+  attachments!: Table<Attachment>;
 
   constructor() {
     super("FinanceTrackerDB");
@@ -70,6 +72,12 @@ export class FinanceDatabase extends Dexie {
     // History of bulk actions
     this.version(12).stores({
       change_runs: "id, ledger_id, created_at",
+    });
+
+    // Bills attached to transactions (spec 036). Kept apart from the
+    // transactions table so lists never load file data.
+    this.version(13).stores({
+      attachments: "id, transaction_id, ledger_id, sha256, created_at",
     });
   }
 }

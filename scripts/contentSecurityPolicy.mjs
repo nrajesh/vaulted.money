@@ -26,7 +26,7 @@ export function buildContentSecurityPolicy({ vercelPreview = false } = {}) {
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${toolbar}`,
       `style-src 'self' 'unsafe-inline'${toolbar}`,
-      "img-src 'self' data: https:",
+      "img-src 'self' data: blob: https:",
       `connect-src ${connectSrc}`,
       `frame-src 'self'${toolbar}`,
       `font-src 'self' data:${toolbar}${vercelPreview ? " https://assets.vercel.com" : ""}`,
