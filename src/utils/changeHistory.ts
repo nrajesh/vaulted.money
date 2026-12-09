@@ -99,6 +99,15 @@ const diff = (
   });
 };
 
+/**
+ * Sent on `window` each time a run is saved, by whatever screen or script
+ * saved it. The Change history page listens and reloads, so a cleanup (remove
+ * duplicates, categorize, detect transfers...) shows up even when the page was
+ * already open. Without it, only the one save that remembered to invalidate
+ * the query refreshed the page.
+ */
+export const CHANGE_RUN_SAVED_EVENT = "vm:change-run-saved";
+
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
@@ -125,6 +134,9 @@ const save = async (
       ...(meta.safetyBackupId && { safety_backup_id: meta.safetyBackupId }),
       ...(error && { error }),
     });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(CHANGE_RUN_SAVED_EVENT));
+    }
     return run.id;
   } catch (failure) {
     console.error("Could not save the change history", failure);

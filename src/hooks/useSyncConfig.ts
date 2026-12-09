@@ -160,6 +160,11 @@ export const useSyncConfig = () => {
     needsPermission,
     isElectron: isElectron(),
     isCapacitor: Capacitor.isNativePlatform(),
+    /** False in a browser without the folder picker (Safari, Firefox, most phones). */
+    folderSyncSupported:
+      isElectron() ||
+      Capacitor.isNativePlatform() ||
+      (typeof window !== "undefined" && "showDirectoryPicker" in window),
     selectFolder,
     toggleAutoSync,
     updateLastSync,

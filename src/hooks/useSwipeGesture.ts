@@ -5,7 +5,11 @@ import type React from "react";
  * Swipe-to-reveal and long press for phone cards, built on pointer events.
  *
  * Rules (see docs/superpowers/specs/2026-11-22-card-gestures-design.md):
- * - Only touch and pen pointers take part; a mouse keeps its buttons and menus.
+ * - Touch and pen pointers take part. A mouse takes part only at phone width
+ *   (under 768px, the same line useIsMobile draws): browser device emulation
+ *   (Chrome, Brave, Edge "mobile mode") and desktop windows narrowed to a
+ *   phone drive the page with mouse pointers, and the owner could not see the
+ *   gestures there. A wide desktop keeps its buttons and menus.
  * - Vertical scrolling wins. The card claims the gesture only once horizontal
  *   movement passes 12px and is at least 1.5 times the vertical movement; a
  *   drag that goes vertical first is left to the browser for the whole press.
@@ -28,6 +32,17 @@ const LONG_PRESS_SLOP = 8;
 const SNAP_OPEN_DISTANCE = 40;
 /** How long after a gesture a stray click is swallowed. */
 const CLICK_SUPPRESS_MS = 500;
+
+const PHONE_WIDTH_QUERY = "(max-width: 767px)";
+
+/** True when a mouse press should count as a finger: only on a phone-sized viewport. */
+function mouseActsAsTouch(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof window.matchMedia === "function") {
+    return window.matchMedia(PHONE_WIDTH_QUERY).matches;
+  }
+  return window.innerWidth < 768;
+}
 
 const IGNORED_TARGETS = "input, textarea, a, button, [data-selectable-text]";
 
@@ -155,7 +170,9 @@ export function useSwipeGesture({
       const target = event.target as Element;
       const blocker = target.closest?.(IGNORED_TARGETS);
       const ignored =
-        (event.pointerType !== "touch" && event.pointerType !== "pen") ||
+        (event.pointerType === "mouse"
+          ? event.button !== 0 || !mouseActsAsTouch()
+          : event.pointerType !== "touch" && event.pointerType !== "pen") ||
         event.clientX < EDGE_GUARD ||
         (blocker &&
           event.currentTarget.contains(blocker) &&

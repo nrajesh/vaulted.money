@@ -5,6 +5,7 @@ import SettingsPage from "./SettingsPage";
 
 const ledger = vi.hoisted(() => ({
   active: null as { id: string; name: string } | null,
+  folderSyncSupported: true,
 }));
 
 vi.mock("@/contexts/CurrencyContext", () => ({
@@ -22,7 +23,8 @@ vi.mock("@/contexts/LedgerContext", () => ({
 }));
 vi.mock("@/hooks/useSyncConfig", () => ({
   useSyncConfig: () => ({
-    config: { autoSyncEnabled: false },
+    config: { autoSyncEnabled: true, syncDirectoryHandle: null },
+    folderSyncSupported: ledger.folderSyncSupported,
     toggleAutoSync: vi.fn(),
   }),
 }));
@@ -40,7 +42,37 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
+vi.mock("@/components/settings/SyncSecurityPanel", () => ({
+  SyncSecurityPanel: () => <div>Sync passphrase panel</div>,
+}));
+
 describe("SettingsPage", () => {
+  it("hides the sync location, steps and passphrase when the browser cannot sync to a folder", () => {
+    ledger.active = null;
+    ledger.folderSyncSupported = false;
+    renderPage();
+    expect(
+      screen.getByText(/does not support local folder sync/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Sync location")).toBeNull();
+    expect(screen.queryByText("Sync passphrase panel")).toBeNull();
+    expect(
+      screen.queryByRole("switch", {
+        name: "Automatically sync across devices",
+      }),
+    ).toBeNull();
+    ledger.folderSyncSupported = true;
+  });
+
+  it("keeps the sync location and passphrase where folder sync works", () => {
+    ledger.active = null;
+    ledger.folderSyncSupported = true;
+    renderPage();
+    expect(screen.getByText("Sync location")).toBeInTheDocument();
+    expect(screen.getByText("Sync passphrase panel")).toBeInTheDocument();
+    expect(screen.queryByText(/does not support local folder sync/)).toBeNull();
+  });
+
   it("sends everything AI to the one AI page instead of holding keys itself", () => {
     ledger.active = null;
     renderPage();

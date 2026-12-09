@@ -335,7 +335,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           </li>
           <li>
             {t("a11y.calendar.legendCount", {
-              defaultValue: "Number: how many transactions that day",
+              defaultValue:
+                "Number: transactions that day, scheduled ones included",
             })}
           </li>
         </ul>

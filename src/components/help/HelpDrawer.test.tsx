@@ -85,6 +85,15 @@ describe("HelpDrawer", () => {
     ).toHaveAttribute("href", expect.stringContaining("USER_GUIDE.md#backups"));
   });
 
+  it("opens the docs site from the User guide link", async () => {
+    renderDrawer();
+    await userEvent.click(screen.getByText("open help"));
+    const dialog = await screen.findByRole("dialog", { name: "Help" });
+    const link = within(dialog).getByRole("link", { name: /User guide/ });
+    expect(link).toHaveAttribute("href", "https://docs.vaulted.money/");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("applies text size, contrast and motion settings and remembers them", async () => {
     renderDrawer();
     await userEvent.click(screen.getByText("open help"));

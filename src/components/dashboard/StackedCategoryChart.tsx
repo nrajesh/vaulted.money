@@ -22,6 +22,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { Transaction } from "@/data/finance-data";
 import { ChartFigure } from "@/components/charts/ChartFigure";
 import { SERIES_COLORS } from "@/components/charts/seriesColors";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { legendLabel } from "@/components/charts/legendLabel";
 
 interface StackedCategoryChartProps {
@@ -36,6 +37,11 @@ export const StackedCategoryChart = ({
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const { t: translate } = useTranslation();
+  // Phones get smaller chart text so a long legend does not fill the screen.
+  // 11px is the floor (WCAG has no minimum, but below it figures stop being
+  // readable); text stays in the page's text colour for contrast.
+  const isMobile = useIsMobile();
+  const textSize = isMobile ? 11 : 12;
   const uncategorizedLabel = translate(
     "dashboard.spendingByCategory.uncategorized",
     { defaultValue: "Uncategorized" },
@@ -157,26 +163,31 @@ export const StackedCategoryChart = ({
             <BarChart
               accessibilityLayer={false}
               data={data}
-              margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+              margin={
+                isMobile
+                  ? { top: 12, right: 8, left: 0, bottom: 0 }
+                  : { top: 20, right: 30, left: 20, bottom: 5 }
+              }
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="category"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: textSize }}
                 tickMargin={10}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value: number) => formatCurrency(value)}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: textSize }}
               />
               <Tooltip
                 cursor={{ fill: "transparent" }}
                 formatter={(value: unknown) => formatCurrency(value as number)}
                 contentStyle={{
+                  fontSize: `${textSize}px`,
                   borderRadius: "8px",
                   border: "none",
                   boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
@@ -185,8 +196,9 @@ export const StackedCategoryChart = ({
               {/* The colours name the sub-categories; without a legend they were colour only. */}
               <Legend
                 iconType="circle"
-                wrapperStyle={{ fontSize: "12px" }}
-                formatter={legendLabel("12px")}
+                iconSize={isMobile ? 8 : 14}
+                wrapperStyle={{ fontSize: `${textSize}px` }}
+                formatter={legendLabel(`${textSize}px`)}
               />
 
               {subCategories.map((sub, index) => (
@@ -196,7 +208,7 @@ export const StackedCategoryChart = ({
                   stackId="a"
                   fill={SERIES_COLORS[index % SERIES_COLORS.length]}
                   radius={[0, 0, 0, 0]}
-                  barSize={50}
+                  barSize={isMobile ? 36 : 50}
                 />
               ))}
               {/* Just to ensure top radius for the last one? Recharts stack handles this poorly with standard radius... 

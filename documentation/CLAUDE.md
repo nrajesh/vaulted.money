@@ -157,6 +157,8 @@ These came from adding swipe and long press to phone cards (2.1).
 
 **A swipe never commits.** It only reveals a button; the action runs on a tap and keeps any confirmation the menu has. Swipe left is Delete, swipe right is Duplicate or Edit, never anything destructive.
 
+**Mouse counts at phone width.** Browser device emulation (Chrome, Brave, Edge mobile mode) sends mouse pointers, so `useSwipeGesture` accepts a primary-button mouse press under 768px wide; a wide desktop keeps its buttons and menus. Do not reintroduce a touch-only check.
+
 **Fields, buttons and links are excluded.** A press that starts on an input, textarea, link, button or `[data-selectable-text]` does not swipe or long-press, so text stays selectable. A full-card button that should still swipe carries `data-swipe-surface`.
 
 **Gestures are never the only route.** Keep the "…" button or inline buttons. Tests of "the gesture did not open the card" must send the click the phone fires on lift (`fireEvent.click`), or they prove nothing.

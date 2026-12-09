@@ -79,6 +79,14 @@ describe("Change history", () => {
     expect(await screen.findByText(/No changes yet/)).toBeInTheDocument();
   });
 
+  it("shows a run saved while the page is already open, without leaving it", async () => {
+    open();
+    expect(await screen.findByText(/No changes yet/)).toBeInTheDocument();
+    // A cleanup finishes elsewhere (Remove duplicates, categorize, ...).
+    await categorized("Fresh");
+    expect(await screen.findByText(/Categorize missing/)).toBeInTheDocument();
+  });
+
   it("lists runs newest first and opens one", async () => {
     await categorized("Alpha");
     await provider.saveChangeRun({

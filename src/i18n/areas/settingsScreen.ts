@@ -42,6 +42,8 @@ export const settingsScreen: AreaTranslations = {
         recommendation:
           "Pick a folder that iCloud, Google Drive or Dropbox syncs to have your backups on your other devices too.",
         location: "Sync location",
+        unsupported:
+          "Your browser does not support local folder sync. Please use Chrome, Edge, or the Vaulted Money desktop app.",
         selectFolder: "Select folder",
         folderUpdated: "Sync folder location updated.",
         grantAccess: "Grant access",
@@ -92,6 +94,8 @@ export const settingsScreen: AreaTranslations = {
         recommendation:
           "Elige una carpeta que sincronice iCloud, Google Drive o Dropbox para tener tus copias también en tus otros dispositivos.",
         location: "Ubicación de sincronización",
+        unsupported:
+          "Tu navegador no admite la sincronización de carpetas locales. Usa Chrome, Edge o la aplicación de escritorio de Vaulted Money.",
         selectFolder: "Seleccionar carpeta",
         folderUpdated: "Ubicación de la carpeta de sincronización actualizada.",
         grantAccess: "Conceder acceso",
@@ -140,6 +144,8 @@ export const settingsScreen: AreaTranslations = {
         recommendation:
           "选择由 iCloud、Google Drive 或 Dropbox 同步的文件夹，备份就会同时出现在您的其他设备上。",
         location: "同步位置",
+        unsupported:
+          "您的浏览器不支持本地文件夹同步。请使用 Chrome、Edge 或 Vaulted Money 桌面应用。",
         selectFolder: "选择文件夹",
         folderUpdated: "同步文件夹位置已更新。",
         grantAccess: "授予访问权限",
@@ -190,6 +196,8 @@ export const settingsScreen: AreaTranslations = {
         recommendation:
           "Kies een map die iCloud, Google Drive of Dropbox synchroniseert, dan staan je back-ups ook op je andere apparaten.",
         location: "Synchronisatielocatie",
+        unsupported:
+          "Je browser ondersteunt geen synchronisatie met een lokale map. Gebruik Chrome, Edge of de Vaulted Money-desktopapp.",
         selectFolder: "Map kiezen",
         folderUpdated: "Locatie van de synchronisatiemap bijgewerkt.",
         grantAccess: "Toegang verlenen",
@@ -240,6 +248,8 @@ export const settingsScreen: AreaTranslations = {
         recommendation:
           "iCloud, Google Drive அல்லது Dropbox ஒத்திசைக்கும் கோப்புறையைத் தேர்ந்தெடுத்தால், உங்கள் காப்புப்பிரதிகள் மற்ற சாதனங்களிலும் கிடைக்கும்.",
         location: "ஒத்திசைவு இடம்",
+        unsupported:
+          "உங்கள் உலாவி உள்ளூர் கோப்புறை ஒத்திசைவை ஆதரிக்கவில்லை. Chrome, Edge அல்லது Vaulted Money டெஸ்க்டாப் பயன்பாட்டைப் பயன்படுத்தவும்.",
         selectFolder: "கோப்புறையைத் தேர்ந்தெடு",
         folderUpdated: "ஒத்திசைவு கோப்புறை இடம் புதுப்பிக்கப்பட்டது.",
         grantAccess: "அணுகலை வழங்கு",
