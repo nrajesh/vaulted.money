@@ -85,6 +85,9 @@ export default function CalendarView() {
         data[dateKey] = { count: 0, netAmount: 0, hasScheduled: false };
 
       data[dateKey].hasScheduled = true;
+      // The number on a day counts scheduled items too, so it matches the
+      // list shown for that day (entered and scheduled together).
+      data[dateKey].count += 1;
 
       // Add to net amount if not a transfer
       if (occo.original.category !== "Transfer") {

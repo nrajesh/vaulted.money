@@ -244,87 +244,102 @@ const SettingsPage = () => {
                       "Keep your data in sync across devices by choosing a shared location.",
                   })}
                   control={
-                    <Switch
-                      aria-label={t("settings.sync.toggle", {
-                        defaultValue: "Automatically sync across devices",
-                      })}
-                      checked={syncConfig.config.autoSyncEnabled}
-                      onCheckedChange={(checked) =>
-                        syncConfig.toggleAutoSync(checked)
-                      }
-                    />
+                    syncConfig.folderSyncSupported ? (
+                      <Switch
+                        aria-label={t("settings.sync.toggle", {
+                          defaultValue: "Automatically sync across devices",
+                        })}
+                        checked={syncConfig.config.autoSyncEnabled}
+                        onCheckedChange={(checked) =>
+                          syncConfig.toggleAutoSync(checked)
+                        }
+                      />
+                    ) : undefined
                   }
                 >
-                  {syncConfig.config.autoSyncEnabled && (
-                    <div className="space-y-4">
-                      <div className="max-w-xl space-y-2">
-                        <Label>
-                          {t("settings.sync.location", {
-                            defaultValue: "Sync location",
-                          })}
-                        </Label>
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variant={
-                              syncConfig.config.syncDirectoryHandle
-                                ? "secondary"
-                                : "outline"
-                            }
-                            onClick={async () => {
-                              if (await syncConfig.selectFolder()) {
-                                showSuccess(
-                                  t("settings.sync.folderUpdated", {
-                                    defaultValue:
-                                      "Sync folder location updated.",
-                                  }),
-                                );
-                              }
-                            }}
-                            className="h-auto min-h-11 min-w-0 flex-1 justify-start whitespace-normal font-normal"
-                          >
-                            <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
-                            <span className="min-w-0 break-all text-left">
-                              {syncConfig.config.syncDirectoryHandle
-                                ? syncConfig.isElectron ||
-                                  syncConfig.isCapacitor
-                                  ? (syncConfig.config
-                                      .syncDirectoryHandle as unknown as string)
-                                  : (
-                                      syncConfig.config
-                                        .syncDirectoryHandle as FileSystemDirectoryHandle
-                                    ).name
-                                : t("settings.sync.selectFolder", {
-                                    defaultValue: "Select folder",
-                                  })}
-                            </span>
-                          </Button>
-
-                          {syncConfig.needsPermission && (
+                  {/* No folder picker here (Safari, Firefox, most phone
+                    browsers): the location field, the steps and the
+                    passphrase panel would all be dead ends, so only the
+                    reason is shown. */}
+                  {!syncConfig.folderSyncSupported && (
+                    <p className="text-sm text-muted-foreground">
+                      {t("settings.sync.unsupported", {
+                        defaultValue:
+                          "Your browser does not support local folder sync. Please use Chrome, Edge, or the Vaulted Money desktop app.",
+                      })}
+                    </p>
+                  )}
+                  {syncConfig.folderSyncSupported &&
+                    syncConfig.config.autoSyncEnabled && (
+                      <div className="space-y-4">
+                        <div className="max-w-xl space-y-2">
+                          <Label>
+                            {t("settings.sync.location", {
+                              defaultValue: "Sync location",
+                            })}
+                          </Label>
+                          <div className="flex flex-wrap gap-2">
                             <Button
-                              variant="destructive"
+                              variant={
+                                syncConfig.config.syncDirectoryHandle
+                                  ? "secondary"
+                                  : "outline"
+                              }
                               onClick={async () => {
-                                if (await syncConfig.requestPermission()) {
+                                if (await syncConfig.selectFolder()) {
                                   showSuccess(
-                                    t("settings.sync.accessRestored", {
+                                    t("settings.sync.folderUpdated", {
                                       defaultValue:
-                                        "Access restored to sync folder.",
+                                        "Sync folder location updated.",
                                     }),
                                   );
                                 }
                               }}
-                              className="h-auto min-h-11 animate-pulse whitespace-normal"
+                              className="h-auto min-h-11 min-w-0 flex-1 justify-start whitespace-normal font-normal"
                             >
-                              <ShieldAlert className="mr-2 h-4 w-4" />
-                              {t("settings.sync.grantAccess", {
-                                defaultValue: "Grant access",
-                              })}
+                              <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
+                              <span className="min-w-0 break-all text-left">
+                                {syncConfig.config.syncDirectoryHandle
+                                  ? syncConfig.isElectron ||
+                                    syncConfig.isCapacitor
+                                    ? (syncConfig.config
+                                        .syncDirectoryHandle as unknown as string)
+                                    : (
+                                        syncConfig.config
+                                          .syncDirectoryHandle as FileSystemDirectoryHandle
+                                      ).name
+                                  : t("settings.sync.selectFolder", {
+                                      defaultValue: "Select folder",
+                                    })}
+                              </span>
                             </Button>
-                          )}
+
+                            {syncConfig.needsPermission && (
+                              <Button
+                                variant="destructive"
+                                onClick={async () => {
+                                  if (await syncConfig.requestPermission()) {
+                                    showSuccess(
+                                      t("settings.sync.accessRestored", {
+                                        defaultValue:
+                                          "Access restored to sync folder.",
+                                      }),
+                                    );
+                                  }
+                                }}
+                                className="h-auto min-h-11 animate-pulse whitespace-normal"
+                              >
+                                <ShieldAlert className="mr-2 h-4 w-4" />
+                                {t("settings.sync.grantAccess", {
+                                  defaultValue: "Grant access",
+                                })}
+                              </Button>
+                            )}
+                          </div>
                         </div>
+                        <SyncSecurityPanel />
                       </div>
-                      <SyncSecurityPanel />
-                    </div>
-                  )}
+                    )}
                 </SettingsRow>
               </SettingsGroup>
 
