@@ -576,7 +576,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+        className="max-h-[90vh] overflow-y-auto sm:max-w-lg lg:max-w-3xl"
         // No field is focused (a phone keyboard would pop up), but focus still
         // moves into the window, so keyboard and screen reader users are in it.
         onOpenAutoFocus={(e) => {
@@ -620,423 +620,468 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            {/* ── Mode Toggle ── */}
-            <FormField
-              control={form.control}
-              name="is_goal"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-950/20 dark:to-teal-950/20 border-emerald-200/60 dark:border-emerald-800/60">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-sm flex items-center gap-2 cursor-pointer">
-                      <Target className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                      {t("budgets.dialog.savingsGoal", {
-                        defaultValue: "Savings goal",
-                      })}
-                    </FormLabel>
-                    <FormDescription className="text-xs">
-                      {t("budgets.dialog.savingsGoalHint", {
-                        defaultValue:
-                          "Track as a saving target instead of a spending limit.",
-                      })}
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* ── Track Transactions Towards ── */}
-            <div className={`rounded-lg border p-3 space-y-3 ${sectionBg}`}>
-              <h4 className={`text-sm font-semibold ${sectionHeaderColor}`}>
-                {t("budgets.dialog.trackTowards", {
-                  defaultValue: "Track transactions towards",
-                })}
-              </h4>
-
-              {/* Scope pill buttons */}
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            // One column up to 1024px; from there two columns (what to track
+            // and how much on the left, when and who on the right), so the
+            // dialog fits the window instead of scrolling inside it.
+            className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-x-6"
+          >
+            <div className="space-y-5">
+              {/* ── Mode Toggle ── */}
               <FormField
                 control={form.control}
-                name="budget_scope"
+                name="is_goal"
                 render={({ field }) => (
-                  <FormItem>
-                    <div className="flex flex-wrap gap-1.5">
-                      <ScopePill
-                        value="category"
-                        label={t("budgets.dialog.scope.category", {
-                          defaultValue: "Category",
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-emerald-950/20 dark:to-teal-950/20 border-emerald-200/60 dark:border-emerald-800/60">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-sm flex items-center gap-2 cursor-pointer">
+                        <Target className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+                        {t("budgets.dialog.savingsGoal", {
+                          defaultValue: "Savings goal",
                         })}
-                        icon={Tag}
-                        active={field.value === "category"}
-                        onClick={() => {
-                          field.onChange("category");
-                          form.setValue("budget_scope_name", null);
-                        }}
-                        activeColor={pillColor}
-                      />
-
-                      <ScopePill
-                        value="account"
-                        label={t("budgets.dialog.scope.account", {
-                          defaultValue: "Account",
+                      </FormLabel>
+                      <FormDescription className="text-xs">
+                        {t("budgets.dialog.savingsGoalHint", {
+                          defaultValue:
+                            "Track as a saving target instead of a spending limit.",
                         })}
-                        icon={Wallet}
-                        active={field.value === "account"}
-                        onClick={() => {
-                          field.onChange("account");
-                          form.setValue("budget_scope_name", null);
-                          form.setValue("category_id", "");
-                          form.setValue("sub_category_id", null);
-                        }}
-                        activeColor={pillColor}
-                      />
-                      <ScopePill
-                        value="vendor"
-                        label={t("budgets.dialog.scope.vendor", {
-                          defaultValue: "Payee",
-                        })}
-                        icon={Store}
-                        active={field.value === "vendor"}
-                        onClick={() => {
-                          field.onChange("vendor");
-                          form.setValue("budget_scope_name", null);
-                          form.setValue("category_id", "");
-                          form.setValue("sub_category_id", null);
-                        }}
-                        activeColor={pillColor}
-                      />
+                      </FormDescription>
                     </div>
-                    <FormMessage />
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
 
-              {/* Dropdown based on scope */}
-              {budgetScope === "category" ? (
-                <>
+              {/* ── Track Transactions Towards ── */}
+              <div className={`rounded-lg border p-3 space-y-3 ${sectionBg}`}>
+                <h4 className={`text-sm font-semibold ${sectionHeaderColor}`}>
+                  {t("budgets.dialog.trackTowards", {
+                    defaultValue: "Track transactions towards",
+                  })}
+                </h4>
+
+                {/* Scope pill buttons */}
+                <FormField
+                  control={form.control}
+                  name="budget_scope"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="flex flex-wrap gap-1.5">
+                        <ScopePill
+                          value="category"
+                          label={t("budgets.dialog.scope.category", {
+                            defaultValue: "Category",
+                          })}
+                          icon={Tag}
+                          active={field.value === "category"}
+                          onClick={() => {
+                            field.onChange("category");
+                            form.setValue("budget_scope_name", null);
+                          }}
+                          activeColor={pillColor}
+                        />
+
+                        <ScopePill
+                          value="account"
+                          label={t("budgets.dialog.scope.account", {
+                            defaultValue: "Account",
+                          })}
+                          icon={Wallet}
+                          active={field.value === "account"}
+                          onClick={() => {
+                            field.onChange("account");
+                            form.setValue("budget_scope_name", null);
+                            form.setValue("category_id", "");
+                            form.setValue("sub_category_id", null);
+                          }}
+                          activeColor={pillColor}
+                        />
+                        <ScopePill
+                          value="vendor"
+                          label={t("budgets.dialog.scope.vendor", {
+                            defaultValue: "Payee",
+                          })}
+                          icon={Store}
+                          active={field.value === "vendor"}
+                          onClick={() => {
+                            field.onChange("vendor");
+                            form.setValue("budget_scope_name", null);
+                            form.setValue("category_id", "");
+                            form.setValue("sub_category_id", null);
+                          }}
+                          activeColor={pillColor}
+                        />
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Dropdown based on scope */}
+                {budgetScope === "category" ? (
+                  <>
+                    <FormField
+                      control={form.control}
+                      name="category_id"
+                      render={({ field }) => (
+                        <FormItem>
+                          <Combobox
+                            options={categories
+                              .filter((c) => c.name !== "Transfer")
+                              .map((cat) => ({
+                                value: cat.id,
+                                label: cat.name,
+                              }))
+                              .sort((a, b) => a.label.localeCompare(b.label))}
+                            value={field.value || ""}
+                            onChange={(val) => {
+                              field.onChange(val);
+                              form.setValue("sub_category_id", null);
+                            }}
+                            placeholder={t("budgets.dialog.selectCategory", {
+                              defaultValue: "Select a category...",
+                            })}
+                            searchPlaceholder={t(
+                              "budgets.dialog.searchCategories",
+                              { defaultValue: "Search categories..." },
+                            )}
+                            emptyPlaceholder={t("budgets.dialog.noCategory", {
+                              defaultValue: "No category found.",
+                            })}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    {filteredSubCategories.length > 0 && (
+                      <FormField
+                        control={form.control}
+                        name="sub_category_id"
+                        render={({ field }) => (
+                          <FormItem>
+                            <Combobox
+                              options={filteredSubCategories
+                                .map((sub) => ({
+                                  value: sub.id,
+                                  label: sub.name,
+                                }))
+                                .sort((a, b) => a.label.localeCompare(b.label))}
+                              value={field.value || ""}
+                              onChange={(val) => field.onChange(val || null)}
+                              placeholder={t(
+                                "budgets.dialog.allSubCategories",
+                                {
+                                  defaultValue: "All sub-categories",
+                                },
+                              )}
+                              searchPlaceholder={t("budgets.dialog.search", {
+                                defaultValue: "Search...",
+                              })}
+                              emptyPlaceholder={t(
+                                "budgets.dialog.noSubCategories",
+                                { defaultValue: "No sub-categories" },
+                              )}
+                            />
+                            <FormDescription className="text-xs">
+                              {t("budgets.dialog.narrowToSub", {
+                                defaultValue:
+                                  "Optionally narrow to a sub-category.",
+                              })}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </>
+                ) : (
                   <FormField
                     control={form.control}
-                    name="category_id"
+                    name="budget_scope_name"
                     render={({ field }) => (
                       <FormItem>
                         <Combobox
-                          options={categories
-                            .filter((c) => c.name !== "Transfer")
-                            .map((cat) => ({ value: cat.id, label: cat.name }))
-                            .sort((a, b) => a.label.localeCompare(b.label))}
+                          options={trackingScopeOptions}
                           value={field.value || ""}
-                          onChange={(val) => {
-                            field.onChange(val);
-                            form.setValue("sub_category_id", null);
-                          }}
-                          placeholder={t("budgets.dialog.selectCategory", {
-                            defaultValue: "Select a category...",
+                          onChange={(val) => field.onChange(val || null)}
+                          placeholder={
+                            budgetScope === "account"
+                              ? t("budgets.dialog.selectAccount", {
+                                  defaultValue: "Select an account...",
+                                })
+                              : budgetScope === "vendor"
+                                ? t("budgets.dialog.selectVendor", {
+                                    defaultValue: "Select a payee...",
+                                  })
+                                : t("budgets.dialog.selectCategory", {
+                                    defaultValue: "Select a category...",
+                                  })
+                          }
+                          searchPlaceholder={t("budgets.dialog.search", {
+                            defaultValue: "Search...",
                           })}
-                          searchPlaceholder={t(
-                            "budgets.dialog.searchCategories",
-                            { defaultValue: "Search categories..." },
-                          )}
-                          emptyPlaceholder={t("budgets.dialog.noCategory", {
-                            defaultValue: "No category found.",
+                          emptyPlaceholder={t("budgets.dialog.noMatches", {
+                            defaultValue: "No matches found.",
                           })}
                         />
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  {filteredSubCategories.length > 0 && (
-                    <FormField
-                      control={form.control}
-                      name="sub_category_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <Combobox
-                            options={filteredSubCategories
-                              .map((sub) => ({
-                                value: sub.id,
-                                label: sub.name,
-                              }))
-                              .sort((a, b) => a.label.localeCompare(b.label))}
-                            value={field.value || ""}
-                            onChange={(val) => field.onChange(val || null)}
-                            placeholder={t("budgets.dialog.allSubCategories", {
-                              defaultValue: "All sub-categories",
-                            })}
-                            searchPlaceholder={t("budgets.dialog.search", {
-                              defaultValue: "Search...",
-                            })}
-                            emptyPlaceholder={t(
-                              "budgets.dialog.noSubCategories",
-                              { defaultValue: "No sub-categories" },
-                            )}
-                          />
-                          <FormDescription className="text-xs">
-                            {t("budgets.dialog.narrowToSub", {
-                              defaultValue:
-                                "Optionally narrow to a sub-category.",
-                            })}
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  )}
-                </>
-              ) : (
+                )}
+              </div>
+
+              {/* ── How Much ── */}
+              <div className="grid grid-cols-5 gap-3">
                 <FormField
                   control={form.control}
-                  name="budget_scope_name"
+                  name="target_amount"
                   render={({ field }) => (
-                    <FormItem>
-                      <Combobox
-                        options={trackingScopeOptions}
-                        value={field.value || ""}
-                        onChange={(val) => field.onChange(val || null)}
-                        placeholder={
-                          budgetScope === "account"
-                            ? t("budgets.dialog.selectAccount", {
-                                defaultValue: "Select an account...",
-                              })
-                            : budgetScope === "vendor"
-                              ? t("budgets.dialog.selectVendor", {
-                                  defaultValue: "Select a payee...",
-                                })
-                              : t("budgets.dialog.selectCategory", {
-                                  defaultValue: "Select a category...",
-                                })
-                        }
-                        searchPlaceholder={t("budgets.dialog.search", {
-                          defaultValue: "Search...",
-                        })}
-                        emptyPlaceholder={t("budgets.dialog.noMatches", {
-                          defaultValue: "No matches found.",
-                        })}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
-
-            {/* ── How Much ── */}
-            <div className="grid grid-cols-5 gap-3">
-              <FormField
-                control={form.control}
-                name="target_amount"
-                render={({ field }) => (
-                  <FormItem className="col-span-3">
-                    <FormLabel className="app-muted-label">
-                      {isGoal
-                        ? t("budgets.dialog.goalAmount", {
-                            defaultValue: "Goal amount",
-                          })
-                        : t("budgets.dialog.spendingLimit", {
-                            defaultValue: "Spending limit",
-                          })}
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="currency"
-                render={({ field }) => (
-                  <FormItem className="col-span-2">
-                    <FormLabel className="app-muted-label">
-                      {t("budgets.dialog.currency", {
-                        defaultValue: "Currency",
-                      })}
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {availableCurrencies.map((c) => (
-                          <SelectItem key={c.code} value={c.code}>
-                            {c.code}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* ── When ── */}
-            <div className="grid grid-cols-2 gap-3">
-              <FormField
-                control={form.control}
-                name="start_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="app-muted-label">
-                      {t("budgets.dialog.startDate", {
-                        defaultValue: "Start date",
-                      })}
-                    </FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {isGoal ? (
-                <FormField
-                  control={form.control}
-                  name="target_date"
-                  render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="col-span-3">
                       <FormLabel className="app-muted-label">
-                        {t("budgets.dialog.targetDate", {
-                          defaultValue: "Target date",
-                        })}
+                        {isGoal
+                          ? t("budgets.dialog.goalAmount", {
+                              defaultValue: "Goal amount",
+                            })
+                          : t("budgets.dialog.spendingLimit", {
+                              defaultValue: "Spending limit",
+                            })}
                       </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="date"
-                          {...field}
-                          value={field.value || ""}
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs">
-                        {t("budgets.dialog.targetDateHint", {
-                          defaultValue: "Defaults to end of month if empty",
-                        })}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ) : (
-                <FormField
-                  control={form.control}
-                  name="end_date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="app-muted-label">
-                        {t("budgets.dialog.endDate", {
-                          defaultValue: "End date",
-                        })}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="date"
-                          {...field}
-                          value={field.value || ""}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
-
-            {/* ── Frequency (budgets only) ── */}
-            {!isGoal && (
-              <FormField
-                control={form.control}
-                name="frequency_value"
-                render={({ field }) => (
-                  <FormItem className="min-w-0">
-                    <FormLabel className="app-muted-label">
-                      {t("budgets.dialog.repeatEvery", {
-                        defaultValue: "Repeat Every",
-                      })}
-                    </FormLabel>
-                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_7rem] items-start gap-2">
                       <FormControl>
                         <Input
                           type="number"
-                          min="1"
-                          className="h-10"
+                          step="0.01"
+                          placeholder="0.00"
                           {...field}
                         />
                       </FormControl>
-                      <FormField
-                        control={form.control}
-                        name="frequency_unit"
-                        render={({ field: unitField }) => (
-                          <FormItem className="min-w-0 space-y-0">
-                            <Select
-                              onValueChange={unitField.onChange}
-                              value={unitField.value}
-                            >
-                              <FormControl>
-                                <SelectTrigger
-                                  aria-label={t(
-                                    "budgets.dialog.frequencyUnit",
-                                    {
-                                      defaultValue: "Unit",
-                                    },
-                                  )}
-                                  className="h-10 w-full"
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="d">
-                                  {t("budgets.dialog.days", {
-                                    defaultValue: "Days",
-                                  })}
-                                </SelectItem>
-                                <SelectItem value="w">
-                                  {t("budgets.dialog.weeks", {
-                                    defaultValue: "Weeks",
-                                  })}
-                                </SelectItem>
-                                <SelectItem value="m">
-                                  {t("budgets.dialog.months", {
-                                    defaultValue: "Months",
-                                  })}
-                                </SelectItem>
-                                <SelectItem value="y">
-                                  {t("budgets.dialog.years", {
-                                    defaultValue: "Years",
-                                  })}
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <FormMessage />
-                  </FormItem>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <FormLabel className="app-muted-label">
+                        {t("budgets.dialog.currency", {
+                          defaultValue: "Currency",
+                        })}
+                      </FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {availableCurrencies.map((c) => (
+                            <SelectItem key={c.code} value={c.code}>
+                              {c.code}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+            <div className="space-y-5">
+              {/* ── When ── */}
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="start_date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="app-muted-label">
+                        {t("budgets.dialog.startDate", {
+                          defaultValue: "Start date",
+                        })}
+                      </FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {isGoal ? (
+                  <FormField
+                    control={form.control}
+                    name="target_date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="app-muted-label">
+                          {t("budgets.dialog.targetDate", {
+                            defaultValue: "Target date",
+                          })}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormDescription className="text-xs">
+                          {t("budgets.dialog.targetDateHint", {
+                            defaultValue: "Defaults to end of month if empty",
+                          })}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : (
+                  <FormField
+                    control={form.control}
+                    name="end_date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="app-muted-label">
+                          {t("budgets.dialog.endDate", {
+                            defaultValue: "End date",
+                          })}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
-              />
-            )}
+              </div>
 
-            {/* ── Monthly contribution callout (Category Scope) ── */}
-            {isGoal &&
-              budgetScope === "category" &&
-              computedMonthlyContribution !== null &&
-              computedMonthlyContribution > 0 && (
-                <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10 p-3 space-y-3">
-                  <div className="flex items-center justify-between">
+              {/* ── Frequency (budgets only) ── */}
+              {!isGoal && (
+                <FormField
+                  control={form.control}
+                  name="frequency_value"
+                  render={({ field }) => (
+                    <FormItem className="min-w-0">
+                      <FormLabel className="app-muted-label">
+                        {t("budgets.dialog.repeatEvery", {
+                          defaultValue: "Repeat Every",
+                        })}
+                      </FormLabel>
+                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_7rem] items-start gap-2">
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="1"
+                            className="h-10"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormField
+                          control={form.control}
+                          name="frequency_unit"
+                          render={({ field: unitField }) => (
+                            <FormItem className="min-w-0 space-y-0">
+                              <Select
+                                onValueChange={unitField.onChange}
+                                value={unitField.value}
+                              >
+                                <FormControl>
+                                  <SelectTrigger
+                                    aria-label={t(
+                                      "budgets.dialog.frequencyUnit",
+                                      {
+                                        defaultValue: "Unit",
+                                      },
+                                    )}
+                                    className="h-10 w-full"
+                                  >
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="d">
+                                    {t("budgets.dialog.days", {
+                                      defaultValue: "Days",
+                                    })}
+                                  </SelectItem>
+                                  <SelectItem value="w">
+                                    {t("budgets.dialog.weeks", {
+                                      defaultValue: "Weeks",
+                                    })}
+                                  </SelectItem>
+                                  <SelectItem value="m">
+                                    {t("budgets.dialog.months", {
+                                      defaultValue: "Months",
+                                    })}
+                                  </SelectItem>
+                                  <SelectItem value="y">
+                                    {t("budgets.dialog.years", {
+                                      defaultValue: "Years",
+                                    })}
+                                  </SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {/* ── Monthly contribution callout (Category Scope) ── */}
+              {isGoal &&
+                budgetScope === "category" &&
+                computedMonthlyContribution !== null &&
+                computedMonthlyContribution > 0 && (
+                  <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10 p-3 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        {t("budgets.dialog.suggestedMonthly", {
+                          defaultValue: "Suggested monthly saving",
+                        })}
+                      </span>
+                      <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
+                        {new Intl.NumberFormat(undefined, {
+                          style: "currency",
+                          currency: form.watch("currency") || "USD",
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                        }).format(computedMonthlyContribution)}
+                        <span className="text-xs font-normal ml-0.5 opacity-70">
+                          {t("budgets.dialog.perMonthShort", {
+                            defaultValue: "/mo",
+                          })}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+              {/* Monthly contribution callout for non-category goals */}
+              {isGoal &&
+                budgetScope !== "category" &&
+                computedMonthlyContribution !== null &&
+                computedMonthlyContribution > 0 && (
+                  <div className="flex items-center justify-between rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10 p-3">
                     <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                       {t("budgets.dialog.suggestedMonthly", {
                         defaultValue: "Suggested monthly saving",
@@ -1056,151 +1101,127 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                       </span>
                     </span>
                   </div>
-                </div>
-              )}
+                )}
 
-            {/* Monthly contribution callout for non-category goals */}
-            {isGoal &&
-              budgetScope !== "category" &&
-              computedMonthlyContribution !== null &&
-              computedMonthlyContribution > 0 && (
-                <div className="flex items-center justify-between rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/10 p-3">
-                  <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                    {t("budgets.dialog.suggestedMonthly", {
-                      defaultValue: "Suggested monthly saving",
-                    })}
-                  </span>
-                  <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                    {new Intl.NumberFormat(undefined, {
-                      style: "currency",
-                      currency: form.watch("currency") || "USD",
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                    }).format(computedMonthlyContribution)}
-                    <span className="text-xs font-normal ml-0.5 opacity-70">
-                      {t("budgets.dialog.perMonthShort", {
-                        defaultValue: "/mo",
+              {/* ── Scope (Always visible Multi-select) ── */}
+              <FormField
+                control={form.control}
+                name="account_scope_values"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel className="app-muted-label">
+                      {t("budgets.dialog.fromAccounts", {
+                        defaultValue: "From accounts (optional)",
                       })}
-                    </span>
-                  </span>
-                </div>
-              )}
-
-            {/* ── Scope (Always visible Multi-select) ── */}
-            <FormField
-              control={form.control}
-              name="account_scope_values"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel className="app-muted-label">
-                    {t("budgets.dialog.fromAccounts", {
-                      defaultValue: "From accounts (optional)",
-                    })}
-                  </FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className={cn(
-                            "w-full justify-between",
-                            !field.value || field.value.length === 0
-                              ? "text-muted-foreground font-normal"
-                              : "",
-                          )}
-                        >
-                          {field.value && field.value.length > 0 ? (
-                            <div className="flex gap-1 flex-wrap">
-                              {field.value.map((val) => (
-                                <Badge
-                                  variant="secondary"
-                                  key={val}
-                                  className="mr-1 mb-1"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    const newValue = field.value?.filter(
-                                      (v) => v !== val,
-                                    );
+                    </FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            className={cn(
+                              "w-full justify-between",
+                              !field.value || field.value.length === 0
+                                ? "text-muted-foreground font-normal"
+                                : "",
+                            )}
+                          >
+                            {field.value && field.value.length > 0 ? (
+                              <div className="flex gap-1 flex-wrap">
+                                {field.value.map((val) => (
+                                  <Badge
+                                    variant="secondary"
+                                    key={val}
+                                    className="mr-1 mb-1"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const newValue = field.value?.filter(
+                                        (v) => v !== val,
+                                      );
+                                      field.onChange(newValue);
+                                    }}
+                                  >
+                                    {val}
+                                    <X className="ml-1 h-3 w-3 hover:text-destructive-text cursor-pointer" />
+                                  </Badge>
+                                ))}
+                              </div>
+                            ) : (
+                              t("budgets.dialog.allAccounts", {
+                                defaultValue: "All accounts",
+                              })
+                            )}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[300px] p-0" align="start">
+                        <Command>
+                          <CommandInput
+                            placeholder={t(
+                              "budgets.dialog.selectAccountTypes",
+                              {
+                                defaultValue: "Select account types...",
+                              },
+                            )}
+                          />
+                          <CommandList>
+                            <CommandEmpty>
+                              {t("budgets.dialog.noAccountType", {
+                                defaultValue: "No account type found.",
+                              })}
+                            </CommandEmpty>
+                            <CommandGroup>
+                              {accountTypes.map((type) => (
+                                <CommandItem
+                                  value={type}
+                                  key={type}
+                                  onSelect={() => {
+                                    let newValue;
+                                    if (field.value?.includes(type)) {
+                                      newValue = field.value.filter(
+                                        (v) => v !== type,
+                                      );
+                                    } else {
+                                      newValue = [...(field.value || []), type];
+                                    }
                                     field.onChange(newValue);
                                   }}
                                 >
-                                  {val}
-                                  <X className="ml-1 h-3 w-3 hover:text-destructive-text cursor-pointer" />
-                                </Badge>
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4",
+                                      field.value?.includes(type)
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  {type}
+                                </CommandItem>
                               ))}
-                            </div>
-                          ) : (
-                            t("budgets.dialog.allAccounts", {
-                              defaultValue: "All accounts",
-                            })
-                          )}
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-0" align="start">
-                      <Command>
-                        <CommandInput
-                          placeholder={t("budgets.dialog.selectAccountTypes", {
-                            defaultValue: "Select account types...",
-                          })}
-                        />
-                        <CommandList>
-                          <CommandEmpty>
-                            {t("budgets.dialog.noAccountType", {
-                              defaultValue: "No account type found.",
-                            })}
-                          </CommandEmpty>
-                          <CommandGroup>
-                            {accountTypes.map((type) => (
-                              <CommandItem
-                                value={type}
-                                key={type}
-                                onSelect={() => {
-                                  let newValue;
-                                  if (field.value?.includes(type)) {
-                                    newValue = field.value.filter(
-                                      (v) => v !== type,
-                                    );
-                                  } else {
-                                    newValue = [...(field.value || []), type];
-                                  }
-                                  field.onChange(newValue);
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    field.value?.includes(type)
-                                      ? "opacity-100"
-                                      : "opacity-0",
-                                  )}
-                                />
-                                {type}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormDescription className="text-xs">
-                    {t("budgets.dialog.allAccountsHint", {
-                      defaultValue:
-                        "Leave empty to include transactions from all accounts.",
-                    })}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormDescription className="text-xs">
+                      {t("budgets.dialog.allAccountsHint", {
+                        defaultValue:
+                          "Leave empty to include transactions from all accounts.",
+                      })}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* ── Active toggle + Save ──
                 Stays at the bottom edge of the scrolling dialog, so the button
                 is visible without scrolling past every field. The negative bottom
                 offset cancels the dialog's own padding, which sticky respects. */}
-            <div className="sticky -bottom-4 -mx-4 -mb-4 sm:-bottom-6 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+            <div className="sticky -bottom-4 -mx-4 -mb-4 sm:-bottom-6 lg:col-span-2 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
               <FormField
                 control={form.control}
                 name="is_active"

@@ -33,6 +33,7 @@ import { useAiFeatures } from "@/hooks/useAiFeatures";
 import { useAIConfig } from "@/hooks/useAIConfig";
 import { useLocalApi } from "@/hooks/useLocalApi";
 import { isElectron } from "@/utils/electron";
+import { DOCS_SITE_URL } from "@/utils/feedbackLinks";
 import { showError, showSuccess } from "@/utils/toast";
 import { cn } from "@/lib/utils";
 import { InlinePreview } from "./InlinePreview";
@@ -40,7 +41,6 @@ import {
   GUIDE_SECTIONS,
   HELP_CARDS,
   SAMPLE_QUESTIONS,
-  USER_GUIDE_URL,
   guideUrl,
   helpCardsForPath,
   screenAboutForPath,
@@ -243,7 +243,7 @@ const HelpTab = () => {
             })}
           </Button>
           <Button asChild variant="outline" className="h-11 justify-start">
-            <a href={USER_GUIDE_URL} target="_blank" rel="noreferrer">
+            <a href={DOCS_SITE_URL} target="_blank" rel="noreferrer">
               <BookOpen className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("helpDrawer.userGuide", { defaultValue: "User guide" })}
               <ExternalLink

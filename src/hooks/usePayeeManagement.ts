@@ -45,6 +45,9 @@ export const usePayeeManagement = (isAccount: boolean) => {
     onSuccess: invalidateAllData,
     customDeleteHandler: (ids) =>
       deleteEntity(isAccount ? "account" : "vendor", ids),
+    // Three columns at 1280px make a page of 10 a short list; payees can
+    // number in the hundreds, so they still page, 25 at a time.
+    pageSize: 25,
   });
 
   // Persist imported payees/accounts to the local data store.

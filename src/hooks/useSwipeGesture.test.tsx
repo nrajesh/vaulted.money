@@ -79,6 +79,28 @@ describe("useSwipeGesture", () => {
     expect(offset()).toBe(0);
   });
 
+  it("a mouse swipes at phone width, as in browser device emulation", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("max-width: 767px"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(<Harness />);
+      swipe(
+        screen.getByTestId("card"),
+        { x: 200, y: 100 },
+        { x: 100, y: 100 },
+        { pointerType: "mouse" },
+      );
+      expect(offset()).toBe(-88);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("a pen swipes like a finger", () => {
     render(<Harness />);
     swipe(

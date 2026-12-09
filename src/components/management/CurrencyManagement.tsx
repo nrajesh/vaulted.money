@@ -50,6 +50,35 @@ import {
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
+/** The "Currency / Rate" heading over one column of the list. */
+const CurrencyListHeader = ({
+  selectedCurrency,
+  className,
+  hidden = false,
+}: {
+  selectedCurrency: string;
+  className?: string;
+  /** The second copy only repeats the first for the right-hand column. */
+  hidden?: boolean;
+}) => (
+  <div
+    aria-hidden={hidden || undefined}
+    className={cn(
+      "flex flex-wrap items-end gap-x-3 gap-y-1 px-3 py-3 sm:px-4",
+      className,
+    )}
+  >
+    <div className="min-w-0 flex-1">Currency</div>
+    <div className="ml-auto w-24 shrink-0 text-right sm:w-28">
+      Rate (1 {selectedCurrency} =)
+    </div>
+    {/* Same width as the delete button below, so the rate lines up. */}
+    <div className="w-8 shrink-0">
+      {!hidden && <span className="sr-only">Action</span>}
+    </div>
+  </div>
+);
+
 export const CurrencyManagement = () => {
   const { t } = useTranslation();
   const {
@@ -193,7 +222,7 @@ export const CurrencyManagement = () => {
         </ThemedCardHeader>
         <ThemedCardContent className="space-y-6">
           {/* Top Section: Search/Add */}
-          <div className="space-y-4 border rounded-md p-4 bg-muted/30">
+          <div className="space-y-4 border-b pb-4">
             <div className="flex flex-col gap-2">
               <Label className="text-sm font-medium">Add new currency</Label>
               <div className="flex gap-2">
@@ -412,105 +441,115 @@ export const CurrencyManagement = () => {
           </div>
 
           <div className="rounded-md border">
-            <div className="flex flex-wrap items-end gap-x-3 gap-y-1 p-4 border-b bg-muted/50 text-sm font-medium text-muted-foreground">
-              <div className="min-w-[8rem] flex-1">Currency</div>
-              <div className="ml-auto w-28 shrink-0 text-right">
-                Rate (1 {selectedCurrency} =)
-              </div>
-              <div className="w-10 shrink-0">
-                <span className="sr-only">Action</span>
-              </div>
+            {/* One header per column: the list has two columns from 1024px. */}
+            <div className="grid grid-cols-1 border-b bg-muted/50 text-sm font-medium text-muted-foreground lg:grid-cols-2">
+              <CurrencyListHeader selectedCurrency={selectedCurrency} />
+              <CurrencyListHeader
+                selectedCurrency={selectedCurrency}
+                className="hidden border-l lg:flex"
+                hidden
+              />
             </div>
-            <div className="divide-y max-h-[600px] overflow-y-auto">
-              {availableCurrencies
-                .filter((c) => c.code !== selectedCurrency)
-                .map((currency) => {
-                  const rateUSD = exchangeRates[currency.code] || 1;
-                  const rateRelativeToSelected =
-                    rateUSD / selectedCurrencyRateUSD;
-                  // Swipe left reveals Delete, which removes the currency as
-                  // the Trash button does (no confirmation, as before). No
-                  // right swipe: a currency has no harmless quick action.
-                  const deleteAction: CardAction = {
-                    id: "delete",
-                    label: t("management.actions.delete", {
-                      defaultValue: "Delete",
-                    }),
-                    ariaLabel: t("management.actions.deleteNamed", {
-                      name: currency.code,
-                      defaultValue: "Delete {{name}}",
-                    }),
-                    icon: Trash2,
-                    destructive: true,
-                    onSelect: () => removeCurrency(currency.code),
-                  };
+            {/* The page scrolls, not this list. Each row carries its own
+                bottom border (the list is clipped by 1px at the foot so the
+                last row does not double the footer's border), which keeps
+                the rows level in two columns. */}
+            <div className="overflow-hidden">
+              <div className="-mb-px grid grid-cols-1 lg:grid-cols-2">
+                {availableCurrencies
+                  .filter((c) => c.code !== selectedCurrency)
+                  .map((currency) => {
+                    const rateUSD = exchangeRates[currency.code] || 1;
+                    const rateRelativeToSelected =
+                      rateUSD / selectedCurrencyRateUSD;
+                    // Swipe left reveals Delete, which removes the currency as
+                    // the Trash button does (no confirmation, as before). No
+                    // right swipe: a currency has no harmless quick action.
+                    const deleteAction: CardAction = {
+                      id: "delete",
+                      label: t("management.actions.delete", {
+                        defaultValue: "Delete",
+                      }),
+                      ariaLabel: t("management.actions.deleteNamed", {
+                        name: currency.code,
+                        defaultValue: "Delete {{name}}",
+                      }),
+                      icon: Trash2,
+                      destructive: true,
+                      onSelect: () => removeCurrency(currency.code),
+                    };
 
-                  return (
-                    <SwipeableCard
-                      key={currency.code}
-                      leftAction={deleteAction}
-                      menuActions={[deleteAction]}
-                    >
-                      {/* The sliding layer is the page colour; this repeats
+                    return (
+                      <SwipeableCard
+                        key={currency.code}
+                        className="lg:odd:border-r"
+                        leftAction={deleteAction}
+                        menuActions={[deleteAction]}
+                      >
+                        {/* The sliding layer is the page colour; this repeats
                           the glass card's tint on top so the row looks the
                           same as the card around it. */}
-                      <div className="bg-white/50 dark:bg-black/20">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4 hover:bg-muted/30 transition-colors">
-                          {/* The name keeps at least 8rem; when the row is too
-                          narrow, the rate and delete wrap onto their own line. */}
-                          <div className="flex min-w-[8rem] flex-1 flex-col">
-                            <span className="font-semibold text-sm flex items-center gap-2">
-                              <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-xs font-mono">
-                                {currencySymbols[currency.code]}
+                        <div className="border-b bg-white/50 dark:bg-black/20">
+                          {/* The rate and the delete icon stay beside the name
+                            at every width; a long name wraps beneath itself
+                            instead of pushing them onto a row of their own. */}
+                          <div className="flex items-center gap-x-2 px-3 py-2 hover:bg-muted/30 transition-colors sm:gap-x-3 sm:px-4">
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <span className="font-semibold text-sm flex items-center gap-2">
+                                <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-xs font-mono">
+                                  {currencySymbols[currency.code]}
+                                </span>
+                                {currency.code}
                               </span>
-                              {currency.code}
-                            </span>
-                            <span className="break-words text-xs text-muted-foreground">
-                              {currency.name}
-                            </span>
-                          </div>
+                              <span className="break-words text-xs text-muted-foreground">
+                                {currency.name}
+                              </span>
+                            </div>
 
-                          {/* The rate field and the box around it never swipe
+                            {/* The rate field and the box around it never swipe
                           or long press, so the rate stays easy to edit. */}
-                          <div
-                            data-selectable-text=""
-                            className="ml-auto flex w-28 shrink-0 items-center justify-end"
-                          >
-                            <Input
-                              type="number"
-                              className="h-8 w-full text-right text-base md:text-sm"
-                              value={rateRelativeToSelected.toFixed(4)}
-                              step="0.0001"
-                              onChange={(e) => {
-                                const val = parseFloat(e.target.value);
-                                if (!isNaN(val) && val > 0) {
-                                  handleRateChange(currency.code, val);
-                                }
-                              }}
-                            />
-                          </div>
+                            <div
+                              data-selectable-text=""
+                              className="flex w-24 shrink-0 items-center justify-end sm:w-28"
+                            >
+                              <Input
+                                type="number"
+                                className="h-8 w-full text-right text-base md:text-sm"
+                                value={rateRelativeToSelected.toFixed(4)}
+                                step="0.0001"
+                                onChange={(e) => {
+                                  const val = parseFloat(e.target.value);
+                                  if (!isNaN(val) && val > 0) {
+                                    handleRateChange(currency.code, val);
+                                  }
+                                }}
+                              />
+                            </div>
 
-                          <div className="flex w-10 shrink-0 justify-center">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-8 w-8 text-destructive-text hover:text-destructive-text hover:bg-destructive/10"
-                                  onClick={() => removeCurrency(currency.code)}
-                                  aria-label="Remove currency"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>Remove currency</TooltipContent>
-                            </Tooltip>
+                            <div className="flex shrink-0 justify-center">
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-destructive-text hover:text-destructive-text hover:bg-destructive/10"
+                                    onClick={() =>
+                                      removeCurrency(currency.code)
+                                    }
+                                    aria-label="Remove currency"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>Remove currency</TooltipContent>
+                              </Tooltip>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </SwipeableCard>
-                  );
-                })}
+                      </SwipeableCard>
+                    );
+                  })}
+              </div>
               {availableCurrencies.length <= 1 && (
                 <div className="p-8 text-center text-muted-foreground">
                   No other active currencies. Add one above.

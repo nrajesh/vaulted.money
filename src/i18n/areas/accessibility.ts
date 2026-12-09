@@ -25,7 +25,7 @@ export const accessibility: AreaTranslations = {
         legendIncome: "Green: more came in than went out",
         legendSpending: "Red: more went out than came in",
         legendScheduled: "Blue dot: a scheduled transaction is due",
-        legendCount: "Number: how many transactions that day",
+        legendCount: "Number: transactions that day, scheduled ones included",
       },
       filters: {
         remove: "Remove filter: {{label}}",
@@ -76,7 +76,8 @@ export const accessibility: AreaTranslations = {
         legendIncome: "Verde: entró más de lo que salió",
         legendSpending: "Rojo: salió más de lo que entró",
         legendScheduled: "Punto azul: hay una transacción programada",
-        legendCount: "Número: cuántas transacciones ese día",
+        legendCount:
+          "Número: transacciones de ese día, incluidas las programadas",
       },
       filters: {
         remove: "Quitar filtro: {{label}}",
@@ -126,7 +127,7 @@ export const accessibility: AreaTranslations = {
         legendIncome: "绿色：收入多于支出",
         legendSpending: "红色：支出多于收入",
         legendScheduled: "蓝点：有计划交易到期",
-        legendCount: "数字：当天的交易笔数",
+        legendCount: "数字：当天的交易笔数，包含计划中的交易",
       },
       filters: {
         remove: "移除筛选：{{label}}",
@@ -172,7 +173,7 @@ export const accessibility: AreaTranslations = {
         legendIncome: "Groen: er kwam meer binnen dan er uitging",
         legendSpending: "Rood: er ging meer uit dan er binnenkwam",
         legendScheduled: "Blauwe stip: er staat een geplande transactie",
-        legendCount: "Getal: aantal transacties die dag",
+        legendCount: "Getal: transacties die dag, inclusief geplande",
       },
       filters: {
         remove: "Filter verwijderen: {{label}}",
@@ -223,7 +224,7 @@ export const accessibility: AreaTranslations = {
         legendIncome: "பச்சை: செலவை விட வரவு அதிகம்",
         legendSpending: "சிவப்பு: வரவை விட செலவு அதிகம்",
         legendScheduled: "நீலப் புள்ளி: திட்டமிட்ட பரிவர்த்தனை உள்ளது",
-        legendCount: "எண்: அந்த நாளின் பரிவர்த்தனைகள்",
+        legendCount: "எண்: அந்த நாளின் பரிவர்த்தனைகள், திட்டமிடப்பட்டவை உட்பட",
       },
       filters: {
         remove: "வடிகட்டியை நீக்கு: {{label}}",

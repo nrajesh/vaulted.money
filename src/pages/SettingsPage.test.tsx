@@ -5,6 +5,7 @@ import SettingsPage from "./SettingsPage";
 
 const ledger = vi.hoisted(() => ({
   active: null as { id: string; name: string } | null,
+  folderSyncSupported: true,
 }));
 
 vi.mock("@/contexts/CurrencyContext", () => ({
@@ -22,12 +23,10 @@ vi.mock("@/contexts/LedgerContext", () => ({
 }));
 vi.mock("@/hooks/useSyncConfig", () => ({
   useSyncConfig: () => ({
-    config: { autoSyncEnabled: false },
+    config: { autoSyncEnabled: true, syncDirectoryHandle: null },
+    folderSyncSupported: ledger.folderSyncSupported,
     toggleAutoSync: vi.fn(),
   }),
-}));
-vi.mock("@/hooks/useAIConfig", () => ({
-  useAIConfig: () => ({ config: { provider: null, apiKey: "" } }),
 }));
 vi.mock("@/components/dialogs/ManageLedgerDialog", () => ({
   ManageLedgerDialog: () => null,
@@ -40,14 +39,41 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
+vi.mock("@/components/settings/SyncSecurityPanel", () => ({
+  SyncSecurityPanel: () => <div>Sync passphrase panel</div>,
+}));
+
 describe("SettingsPage", () => {
-  it("sends everything AI to the one AI page instead of holding keys itself", () => {
+  it("hides the sync location, steps and passphrase when the browser cannot sync to a folder", () => {
     ledger.active = null;
+    ledger.folderSyncSupported = false;
     renderPage();
     expect(
-      screen.getByRole("link", { name: "Open AI & agents" }),
-    ).toHaveAttribute("href", "/ai-providers");
-    expect(screen.getByText("No AI provider is in use.")).toBeInTheDocument();
+      screen.getByText(/does not support local folder sync/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Sync location")).toBeNull();
+    expect(screen.queryByText("Sync passphrase panel")).toBeNull();
+    expect(
+      screen.queryByRole("switch", {
+        name: "Automatically sync across devices",
+      }),
+    ).toBeNull();
+    ledger.folderSyncSupported = true;
+  });
+
+  it("keeps the sync location and passphrase where folder sync works", () => {
+    ledger.active = null;
+    ledger.folderSyncSupported = true;
+    renderPage();
+    expect(screen.getByText("Sync location")).toBeInTheDocument();
+    expect(screen.getByText("Sync passphrase panel")).toBeInTheDocument();
+    expect(screen.queryByText(/does not support local folder sync/)).toBeNull();
+  });
+
+  it("leaves AI to the top menu instead of repeating it as a row", () => {
+    ledger.active = null;
+    renderPage();
+    expect(screen.queryByRole("link", { name: "Open AI & agents" })).toBeNull();
     expect(screen.queryByLabelText(/API Key/i)).toBeNull();
     expect(screen.queryByText("Local API")).toBeNull();
   });
@@ -87,5 +113,32 @@ describe("SettingsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Default currency")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Choose a ledger" })).toBeNull();
+  });
+
+  it("sits left, with the two sections side by side from 1024px (F10)", () => {
+    ledger.active = { id: "l1", name: "Home" };
+    renderPage();
+    const first = screen
+      .getByRole("heading", { name: "This ledger: Home" })
+      .closest("section") as HTMLElement;
+    const second = screen
+      .getByRole("heading", { name: "Every ledger on this device" })
+      .closest("section") as HTMLElement;
+    // Both sections are in one grid that gets two columns at lg.
+    expect(first.parentElement).toBe(second.parentElement);
+    expect(first.parentElement?.className).toContain("lg:grid-cols-2");
+    // The column no longer centres itself in a 768px strip.
+    const page = first.parentElement?.parentElement as HTMLElement;
+    expect(page.className).not.toContain("mx-auto");
+    expect(page.className).not.toContain("max-w-3xl");
+  });
+
+  it("puts Edit and Create ledger side by side on a phone (F21)", () => {
+    ledger.active = { id: "l1", name: "Home" };
+    renderPage();
+    const edit = screen.getByRole("button", { name: "Edit current ledger" });
+    const create = screen.getByRole("button", { name: "Create new ledger" });
+    expect(edit.parentElement).toBe(create.parentElement);
+    expect(edit.parentElement?.className).toContain("grid-cols-2");
   });
 });

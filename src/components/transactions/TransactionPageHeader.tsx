@@ -136,6 +136,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
       </div>
       <PageActionBar
         hidePrimaryOnPhone
+        besideTitleOnPhone
         primary={{
           id: "add-transaction",
           icon: Plus,

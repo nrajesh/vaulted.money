@@ -22,6 +22,8 @@ import {
 } from "@/constants/aiApiKeyStorage";
 import { looksLikeEmbeddingModel, providerNeedsApiKey } from "@/utils/aiModels";
 import { cn } from "@/lib/utils";
+import { SwipeableCard } from "@/components/cards/SwipeableCard";
+import type { CardAction } from "@/components/cards/cardActions";
 import { canUseLocalModels, providerLocation } from "@/utils/localModels";
 import { AiSharingNotice } from "@/components/ai/AiSharingNotice";
 import { revokeAiConsent } from "@/utils/aiConsent";
@@ -161,143 +163,176 @@ const AIProviderManagement = ({
               const hasKey = !!readAiApiKeyFromStorage(item.id);
               const needsKey = providerNeedsApiKey(item) && !hasKey;
               const wrongModel = looksLikeEmbeddingModel(item.model);
+              // One list for the swipe buttons and the long-press menu.
+              const editAction: CardAction = {
+                id: "edit",
+                label: t("aiHub.providers.edit", { defaultValue: "Edit" }),
+                ariaLabel: t("aiHub.providers.editNamed", {
+                  name: item.name,
+                  defaultValue: "Edit {{name}}",
+                }),
+                icon: Pencil,
+                onSelect: () => handleEditClick(item),
+              };
+              const removeAction: CardAction = {
+                id: "remove",
+                label: t("aiHub.providers.remove", { defaultValue: "Remove" }),
+                ariaLabel: t("aiHub.providers.removeNamed", {
+                  name: item.name,
+                  defaultValue: "Remove {{name}}",
+                }),
+                icon: Trash2,
+                destructive: true,
+                onSelect: () => handleDeleteClick(item),
+              };
               return (
-                <li
-                  key={item.id}
-                  className={cn(
-                    "flex flex-col gap-3 rounded-lg border bg-card p-4",
-                    item.isDefault && "border-primary",
-                  )}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="break-words text-base font-semibold">
-                        {item.name}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        {TYPE_LABELS[item.type] ||
-                          t("aiProviders.dialog.customOption", {
-                            defaultValue: "Custom (OpenAI compatible)",
+                <li key={item.id} className="min-w-0">
+                  <SwipeableCard
+                    className="rounded-lg"
+                    contentClassName={cn(
+                      "flex flex-col gap-3 rounded-lg border bg-card p-4",
+                      item.isDefault && "border-primary",
+                    )}
+                    leftAction={removeAction}
+                    rightAction={editAction}
+                    menuActions={[editAction, removeAction]}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="break-words text-base font-semibold">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          {TYPE_LABELS[item.type] ||
+                            t("aiProviders.dialog.customOption", {
+                              defaultValue: "Custom (OpenAI compatible)",
+                            })}
+                        </p>
+                        <ProviderLocationBadge baseUrl={item.baseUrl} />
+                      </div>
+                      {item.isDefault ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-green-600/15 px-2 py-0.5 text-xs font-medium text-green-700 dark:text-green-400">
+                          <Check className="h-3 w-3" aria-hidden />
+                          {t("aiHub.providers.inUse", {
+                            defaultValue: "In use",
                           })}
-                      </p>
-                      <ProviderLocationBadge baseUrl={item.baseUrl} />
+                        </span>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="shrink-0"
+                          onClick={() => putToUse(item.id)}
+                        >
+                          {t("aiHub.providers.useThis", {
+                            defaultValue: "Use this one",
+                          })}
+                        </Button>
+                      )}
                     </div>
-                    {item.isDefault ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-green-600/15 px-2 py-0.5 text-xs font-medium text-green-700 dark:text-green-400">
-                        <Check className="h-3 w-3" aria-hidden />
-                        {t("aiHub.providers.inUse", { defaultValue: "In use" })}
-                      </span>
-                    ) : (
+
+                    <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+                      {fact(
+                        t("aiProviders.columns.model", {
+                          defaultValue: "Model",
+                        }),
+                        item.model ||
+                          (AI_DEFAULT_MODELS[item.type]
+                            ? t("aiProviders.columns.defaultModel", {
+                                defaultValue: "Default: {{model}}",
+                                model: AI_DEFAULT_MODELS[item.type],
+                              })
+                            : t("aiProviders.columns.serverModel", {
+                                defaultValue: "Server default",
+                              })),
+                      )}
+                      {fact(
+                        t("aiHub.providers.keyColumn", {
+                          defaultValue: "API key",
+                        }),
+                        hasKey
+                          ? t("aiHub.providers.keySaved", {
+                              defaultValue: "Saved",
+                            })
+                          : needsKey
+                            ? t("aiHub.providers.keyMissingLong", {
+                                defaultValue: "Missing",
+                              })
+                            : t("aiHub.providers.keyNotNeeded", {
+                                defaultValue: "Not needed",
+                              }),
+                      )}
+                      <div className="min-w-0 sm:col-span-2">
+                        <dt className="text-xs text-muted-foreground">
+                          {t("aiProviders.columns.endpoint", {
+                            defaultValue: "Endpoint",
+                          })}
+                        </dt>
+                        <dd className="break-all font-mono text-xs">
+                          {item.baseUrl}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <AiSharingNotice provider={item} />
+
+                    {(needsKey || wrongModel) && (
+                      <p className="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                        <AlertTriangle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          aria-hidden
+                        />
+                        <span>
+                          {needsKey
+                            ? t("aiHub.providers.needsKeyNote", {
+                                defaultValue:
+                                  "This provider cannot be used until you add its API key.",
+                              })
+                            : t("aiHub.providers.embeddingNote", {
+                                defaultValue:
+                                  "This looks like an embedding model, which cannot answer questions or suggest categories. Pick a chat model instead.",
+                              })}
+                        </span>
+                      </p>
+                    )}
+
+                    <div className="mt-auto flex flex-wrap gap-2">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant={needsKey || wrongModel ? "default" : "outline"}
                         size="sm"
-                        className="shrink-0"
-                        onClick={() => putToUse(item.id)}
+                        onClick={() => handleEditClick(item)}
+                        aria-label={t("aiHub.providers.editNamed", {
+                          name: item.name,
+                          defaultValue: "Edit {{name}}",
+                        })}
                       >
-                        {t("aiHub.providers.useThis", {
-                          defaultValue: "Use this one",
+                        <Pencil className="mr-2 h-3.5 w-3.5" aria-hidden />
+                        {needsKey
+                          ? t("aiHub.providers.keyMissing", {
+                              defaultValue: "Add key",
+                            })
+                          : t("aiHub.providers.edit", { defaultValue: "Edit" })}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive-text hover:text-destructive-text"
+                        onClick={() => handleDeleteClick(item)}
+                        aria-label={t("aiHub.providers.removeNamed", {
+                          name: item.name,
+                          defaultValue: "Remove {{name}}",
+                        })}
+                      >
+                        <Trash2 className="mr-2 h-3.5 w-3.5" aria-hidden />
+                        {t("aiHub.providers.remove", {
+                          defaultValue: "Remove",
                         })}
                       </Button>
-                    )}
-                  </div>
-
-                  <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
-                    {fact(
-                      t("aiProviders.columns.model", { defaultValue: "Model" }),
-                      item.model ||
-                        (AI_DEFAULT_MODELS[item.type]
-                          ? t("aiProviders.columns.defaultModel", {
-                              defaultValue: "Default: {{model}}",
-                              model: AI_DEFAULT_MODELS[item.type],
-                            })
-                          : t("aiProviders.columns.serverModel", {
-                              defaultValue: "Server default",
-                            })),
-                    )}
-                    {fact(
-                      t("aiHub.providers.keyColumn", {
-                        defaultValue: "API key",
-                      }),
-                      hasKey
-                        ? t("aiHub.providers.keySaved", {
-                            defaultValue: "Saved",
-                          })
-                        : needsKey
-                          ? t("aiHub.providers.keyMissingLong", {
-                              defaultValue: "Missing",
-                            })
-                          : t("aiHub.providers.keyNotNeeded", {
-                              defaultValue: "Not needed",
-                            }),
-                    )}
-                    <div className="min-w-0 sm:col-span-2">
-                      <dt className="text-xs text-muted-foreground">
-                        {t("aiProviders.columns.endpoint", {
-                          defaultValue: "Endpoint",
-                        })}
-                      </dt>
-                      <dd className="break-all font-mono text-xs">
-                        {item.baseUrl}
-                      </dd>
                     </div>
-                  </dl>
-
-                  <AiSharingNotice provider={item} />
-
-                  {(needsKey || wrongModel) && (
-                    <p className="flex items-start gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-                      <AlertTriangle
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                        aria-hidden
-                      />
-                      <span>
-                        {needsKey
-                          ? t("aiHub.providers.needsKeyNote", {
-                              defaultValue:
-                                "This provider cannot be used until you add its API key.",
-                            })
-                          : t("aiHub.providers.embeddingNote", {
-                              defaultValue:
-                                "This looks like an embedding model, which cannot answer questions or suggest categories. Pick a chat model instead.",
-                            })}
-                      </span>
-                    </p>
-                  )}
-
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant={needsKey || wrongModel ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handleEditClick(item)}
-                      aria-label={t("aiHub.providers.editNamed", {
-                        name: item.name,
-                        defaultValue: "Edit {{name}}",
-                      })}
-                    >
-                      <Pencil className="mr-2 h-3.5 w-3.5" aria-hidden />
-                      {needsKey
-                        ? t("aiHub.providers.keyMissing", {
-                            defaultValue: "Add key",
-                          })
-                        : t("aiHub.providers.edit", { defaultValue: "Edit" })}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive-text hover:text-destructive-text"
-                      onClick={() => handleDeleteClick(item)}
-                      aria-label={t("aiHub.providers.removeNamed", {
-                        name: item.name,
-                        defaultValue: "Remove {{name}}",
-                      })}
-                    >
-                      <Trash2 className="mr-2 h-3.5 w-3.5" aria-hidden />
-                      {t("aiHub.providers.remove", { defaultValue: "Remove" })}
-                    </Button>
-                  </div>
+                  </SwipeableCard>
                 </li>
               );
             })}

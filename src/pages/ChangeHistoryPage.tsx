@@ -13,7 +13,7 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useContinuitySync } from "@/hooks/useContinuitySync";
 import { formatDisplayDate } from "@/utils/dateFormat";
-import { undoRun } from "@/utils/changeHistory";
+import { CHANGE_RUN_SAVED_EVENT, undoRun } from "@/utils/changeHistory";
 import type { ChangeRun } from "@/types/changeHistory";
 import type { Transaction } from "@/types/dataProvider";
 
@@ -40,6 +40,13 @@ const ChangeHistoryPage = () => {
     // Runs are written outside this screen, so never show a cached list.
     gcTime: 0,
   });
+  // Any save (a cleanup finishing while this page is open) reloads the list.
+  React.useEffect(() => {
+    const reload = () =>
+      void queryClient.invalidateQueries({ queryKey: ["changeRuns"] });
+    window.addEventListener(CHANGE_RUN_SAVED_EVENT, reload);
+    return () => window.removeEventListener(CHANGE_RUN_SAVED_EVENT, reload);
+  }, [queryClient]);
   const selected = runs?.find((run) => run.id === params.get("run"));
 
   /** Row ids waiting for confirmation; "all" for the whole run. */

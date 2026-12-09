@@ -132,6 +132,26 @@ interface AddEditAIProviderDialogProps {
   isFirstProvider?: boolean;
 }
 
+/**
+ * Shows each web address in a help sentence as code with a dotted underline,
+ * so the one to copy stands out from the words around it. A full stop after an
+ * address is not part of it. Works on translated text too, because the
+ * addresses are the same in every language.
+ */
+const highlightAddresses = (text: string): React.ReactNode[] =>
+  text.split(/(https?:\/\/[^\s]+?)(?=[.,;]?(?:\s|$))/g).map((part, index) =>
+    index % 2 === 1 ? (
+      <code
+        key={index}
+        className="whitespace-nowrap rounded bg-muted px-0.5 py-0.5 font-mono text-[0.85em] font-medium text-foreground underline decoration-dotted underline-offset-4"
+      >
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+
 const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
   isOpen,
   onOpenChange,
@@ -606,7 +626,11 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                       </FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="https://api.openai.com/v1"
+                          placeholder={
+                            keyNeeded
+                              ? "https://api.openai.com/v1"
+                              : "http://localhost:1234/v1"
+                          }
                           inputMode="url"
                           autoCapitalize="none"
                           spellCheck={false}
@@ -619,10 +643,12 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                               defaultValue:
                                 "Filled in for you. Change it only if you use a proxy.",
                             })
-                          : t("aiHub.dialog.urlHintLocal", {
-                              defaultValue:
-                                "The address your model server shows. LM Studio uses http://localhost:1234/v1 and Ollama http://localhost:11434/v1.",
-                            })}
+                          : highlightAddresses(
+                              t("aiHub.dialog.urlHintLocal", {
+                                defaultValue:
+                                  "The address your model server shows. LM Studio uses http://localhost:1234/v1 and Ollama http://localhost:11434/v1.",
+                              }),
+                            )}
                       </p>
                       <FormMessage />
                     </FormItem>

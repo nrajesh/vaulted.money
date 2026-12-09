@@ -25,6 +25,7 @@ const filters = (over: Partial<ActiveFilters> = {}) => {
     selectedSubCategories: [] as string[],
     selectedVendors: [] as string[],
     searchTerm: "",
+    excludeTransfers: false,
     minAmount: undefined,
     maxAmount: undefined,
     transactionType: undefined,
@@ -86,14 +87,16 @@ describe("applied filters row", () => {
     expect(f.setSelectedCategories).toHaveBeenCalledWith([]);
   });
 
-  it("sits above the search box, so a pick shows where the eyes are", () => {
-    render(<TransactionSearchBox filters={filters()} />);
+  it("shares the search row with the box, so it costs no row of its own", () => {
+    render(<TransactionSearchBox filters={filters()} onReset={vi.fn()} />);
     const row = screen.getByRole("group", { name: "Applied filters" });
     const box = screen.getByRole("combobox");
-    // DOCUMENT_POSITION_FOLLOWING: the search box comes after the row.
+    // DOCUMENT_POSITION_FOLLOWING: the row comes after the search box, in the
+    // same flex row (from 640px; phones show the chips in the Filters sheet).
     expect(
-      row.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
+      box.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(box.closest(".flex.items-center")?.contains(row)).toBe(true);
   });
 });
 

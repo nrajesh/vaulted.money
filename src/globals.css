@@ -382,9 +382,15 @@ html[data-reduce-motion="true"] *::after {
     @apply mb-4 sm:mb-6 animate-in fade-in duration-700 slide-in-from-bottom-4;
   }
 
-  /* Title on the left, PageActionBar on the right; stacked on phones. */
+  /*
+   * Title on the left, PageActionBar on the right. On phones the row wraps
+   * instead of stacking: a bar with one button (PageActionBar drops its
+   * w-full) sits beside the title when it fits and falls under it when it
+   * does not (long titles, Larger text, Dutch or Tamil). A bar with two or
+   * more buttons stays full width, so it always takes its own row.
+   */
   .app-page-header-row {
-    @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+    @apply flex flex-wrap items-end justify-between gap-x-2 gap-y-4 sm:flex-nowrap sm:gap-4;
   }
 
   .app-action-panel {
