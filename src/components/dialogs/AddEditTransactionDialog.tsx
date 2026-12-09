@@ -57,6 +57,7 @@ import {
   ATTACHMENTS_QUERY_KEY,
 } from "@/hooks/useAttachments";
 import { useQuery } from "@tanstack/react-query";
+import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
@@ -310,16 +311,29 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     enabled: Boolean(isOpen && editedId),
   });
 
+  // Runs after the transaction itself is saved. If the bill cannot be
+  // stored (a full device, say), the transaction stays saved and the dialog
+  // still closes, so trying again never adds a second transaction.
   const applyAttachmentChange = async (transactionId: string) => {
-    if (attachmentChange.kind === "set") {
-      await dataProvider.saveAttachment({
-        ...attachmentChange.file,
-        transaction_id: transactionId,
-      });
-    } else if (attachmentChange.kind === "remove") {
-      await dataProvider.deleteAttachment(transactionId);
-    } else {
-      return;
+    if (attachmentChange.kind === "keep") return;
+    try {
+      if (attachmentChange.kind === "set") {
+        await dataProvider.saveAttachment({
+          ...attachmentChange.file,
+          transaction_id: transactionId,
+        });
+        void requestPersistentStorage();
+      } else {
+        await dataProvider.deleteAttachment(transactionId);
+      }
+    } catch (error) {
+      console.error("Saving the attached bill failed", error);
+      showError(
+        t("attachments.errors.saveFailed", {
+          defaultValue:
+            "The transaction was saved, but the bill was not. There may be no space left on this device. Open the transaction to try again.",
+        }),
+      );
     }
     await refreshAttachments();
   };

@@ -62,8 +62,8 @@ How bills are stored:
 
 - The app keeps its own copy on this device. Nothing is uploaded. If the original file is moved or deleted later, the copy is still there.
 - Photos are made smaller (to about 1600 pixels on the long side, WebP or JPEG). Small PDFs (up to 500 KB) are kept as they are; bigger ones are kept as an image of their first five pages.
-- Deleting a transaction deletes its bill. Duplicating a transaction does not copy the bill. Undoing a delete in Change history brings the transaction back without its bill.
-- **Your data** shows how much space this ledger's bills use.
+- Deleting a transaction deletes its bill. **Undo** in the message after a delete brings both back. Undoing **Delete all** in Change history brings the transactions back without their bills. Duplicating a transaction does not copy the bill.
+- **Your data** shows how much space this ledger's bills use, and warns when the device's storage is nearly full. The first time you attach a bill, the app asks the browser to keep its storage (so it is not cleared to free space).
 - If a bill's file cannot be found, the viewer says so; the transaction itself is never affected.
 
 ## Searching And Filtering

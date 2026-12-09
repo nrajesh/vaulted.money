@@ -9,6 +9,8 @@ import type { AreaTranslations } from "./types";
 export const attachments: AreaTranslations = {
   en: {
     attachments: {
+      storageNearlyFull:
+        "Storage on this device is nearly full. Save a backup, and remove bills you no longer need.",
       pageLabel: "{{name}}, page {{page}} of {{count}}",
       view: "View attached bill",
       viewFor: "View attached bill: {{name}}",
@@ -35,6 +37,8 @@ export const attachments: AreaTranslations = {
           "The file is deleted from this device when you save. The transaction stays.",
       },
       errors: {
+        saveFailed:
+          "The transaction was saved, but the bill was not. There may be no space left on this device. Open the transaction to try again.",
         tooLarge: "This file is {{size}}. Files up to 25 MB can be attached.",
         unreadable:
           "This file could not be read. Attach a photo (JPEG, PNG, HEIC, WebP) or a PDF.",
@@ -64,6 +68,8 @@ export const attachments: AreaTranslations = {
   },
   es: {
     attachments: {
+      storageNearlyFull:
+        "El almacenamiento de este dispositivo está casi lleno. Guarda una copia de seguridad y quita las facturas que ya no necesites.",
       pageLabel: "{{name}}, página {{page}} de {{count}}",
       view: "Ver factura adjunta",
       viewFor: "Ver factura adjunta: {{name}}",
@@ -90,6 +96,8 @@ export const attachments: AreaTranslations = {
           "El archivo se elimina de este dispositivo al guardar. La transacción se mantiene.",
       },
       errors: {
+        saveFailed:
+          "La transacción se guardó, pero la factura no. Puede que no quede espacio en este dispositivo. Abre la transacción para intentarlo de nuevo.",
         tooLarge:
           "Este archivo ocupa {{size}}. Se pueden adjuntar archivos de hasta 25 MB.",
         unreadable:
@@ -121,6 +129,8 @@ export const attachments: AreaTranslations = {
   },
   nl: {
     attachments: {
+      storageNearlyFull:
+        "De opslag op dit apparaat is bijna vol. Maak een back-up en verwijder bonnen die je niet meer nodig hebt.",
       pageLabel: "{{name}}, pagina {{page}} van {{count}}",
       view: "Bijgevoegde bon bekijken",
       viewFor: "Bijgevoegde bon bekijken: {{name}}",
@@ -147,6 +157,8 @@ export const attachments: AreaTranslations = {
           "Het bestand wordt van dit apparaat verwijderd als je opslaat. De transactie blijft.",
       },
       errors: {
+        saveFailed:
+          "De transactie is opgeslagen, maar de bon niet. Mogelijk is er geen ruimte meer op dit apparaat. Open de transactie om het opnieuw te proberen.",
         tooLarge:
           "Dit bestand is {{size}}. Bestanden tot 25 MB kunnen worden bijgevoegd.",
         unreadable:
@@ -178,6 +190,8 @@ export const attachments: AreaTranslations = {
   },
   zh: {
     attachments: {
+      storageNearlyFull:
+        "此设备的存储空间快满了。请保存备份，并移除不再需要的账单。",
       pageLabel: "{{name}}，第 {{page}} 页，共 {{count}} 页",
       view: "查看附加的账单",
       viewFor: "查看附加的账单：{{name}}",
@@ -202,6 +216,8 @@ export const attachments: AreaTranslations = {
         description: "保存时会从此设备删除该文件。交易会保留。",
       },
       errors: {
+        saveFailed:
+          "交易已保存，但账单未保存。此设备可能没有剩余空间。请打开该交易后重试。",
         tooLarge: "此文件大小为 {{size}}。最多可附加 25 MB 的文件。",
         unreadable:
           "无法读取此文件。请附加照片（JPEG、PNG、HEIC、WebP）或 PDF。",
@@ -229,6 +245,8 @@ export const attachments: AreaTranslations = {
   },
   ta: {
     attachments: {
+      storageNearlyFull:
+        "இந்தச் சாதனத்தின் சேமிப்பிடம் கிட்டத்தட்ட நிரம்பிவிட்டது. காப்புப்பிரதியைச் சேமித்து, இனி தேவையில்லாத பில்களை நீக்கவும்.",
       pageLabel: "{{name}}, பக்கம் {{page}} / {{count}}",
       view: "இணைத்த பில்லைப் பார்க்க",
       viewFor: "இணைத்த பில்லைப் பார்க்க: {{name}}",
@@ -254,6 +272,8 @@ export const attachments: AreaTranslations = {
           "சேமிக்கும்போது கோப்பு இந்தச் சாதனத்திலிருந்து நீக்கப்படும். பரிவர்த்தனை அப்படியே இருக்கும்.",
       },
       errors: {
+        saveFailed:
+          "பரிவர்த்தனை சேமிக்கப்பட்டது, ஆனால் பில் சேமிக்கப்படவில்லை. இந்தச் சாதனத்தில் இடம் இல்லாமல் இருக்கலாம். மீண்டும் முயல பரிவர்த்தனையைத் திறக்கவும்.",
         tooLarge:
           "இந்தக் கோப்பின் அளவு {{size}}. 25 MB வரையிலான கோப்புகளை இணைக்கலாம்.",
         unreadable:

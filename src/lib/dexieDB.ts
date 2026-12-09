@@ -10,8 +10,14 @@ import {
   BackupConfig,
   SafetyBackup,
   AIProvider,
-  Attachment,
+  AttachmentInfo,
 } from "@/types/dataProvider";
+
+/** The bytes of an attachment, apart from its details (see version 13). */
+export interface AttachmentFile {
+  id: string;
+  data: ArrayBuffer;
+}
 import type { ChangeRun } from "@/types/changeHistory";
 
 // Extend the interfaces to include Dexie-specific keys (optional, but good for TS)
@@ -43,7 +49,8 @@ export class FinanceDatabase extends Dexie {
   ai_providers!: Table<AIProvider>;
   safety_backups!: Table<SafetyBackup>;
   change_runs!: Table<ChangeRun>;
-  attachments!: Table<Attachment>;
+  attachments!: Table<AttachmentInfo>;
+  attachment_files!: Table<AttachmentFile>;
 
   constructor() {
     super("FinanceTrackerDB");
@@ -74,10 +81,12 @@ export class FinanceDatabase extends Dexie {
       change_runs: "id, ledger_id, created_at",
     });
 
-    // Bills attached to transactions (spec 036). Kept apart from the
-    // transactions table so lists never load file data.
+    // Bills attached to transactions (spec 036). Details and bytes live in
+    // separate tables (same id) so lists, totals and restores never load file
+    // data; both are kept apart from transactions so lists stay fast.
     this.version(13).stores({
       attachments: "id, transaction_id, ledger_id, sha256, created_at",
+      attachment_files: "id",
     });
   }
 }

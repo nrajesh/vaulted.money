@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Vaulted Money gebruikt Face ID om de app en je opgeslagen AI-sleutels en wachtwoorden te ontgrendelen.";
+"NSCameraUsageDescription" = "Vaulted Money gebruikt de camera alleen als je een foto van een bon maakt om bij een transactie te voegen. De foto blijft op dit apparaat.";
