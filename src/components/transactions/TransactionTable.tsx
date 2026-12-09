@@ -46,6 +46,9 @@ import {
 import { Transaction } from "@/types/dataProvider";
 import { cn } from "@/lib/utils";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
+import { AttachmentButton } from "@/components/attachments/AttachmentButton";
+import { AttachmentViewerDialog } from "@/components/attachments/AttachmentViewerDialog";
+import { useAttachmentIds } from "@/hooks/useAttachments";
 import type { CardAction } from "@/components/cards/cardActions";
 
 interface TransactionTableProps {
@@ -126,8 +129,12 @@ const TransactionRow = React.memo(
     navigate,
     toast,
     isValidTransfer,
+    hasAttachment,
+    onOpenAttachment,
   }: {
     transaction: Transaction;
+    hasAttachment?: boolean;
+    onOpenAttachment?: (transaction: Transaction) => void;
     isSelected: boolean;
     onToggleSelect: (id: string) => void;
     onRowDoubleClick?: (
@@ -278,6 +285,12 @@ const TransactionRow = React.memo(
             <TableCell className="text-slate-700 dark:text-slate-300">
               <div className="flex items-center gap-2">
                 {renderCell("date", transaction.date)}
+                {hasAttachment && onOpenAttachment && (
+                  <AttachmentButton
+                    payee={transaction.vendor}
+                    onOpen={() => onOpenAttachment(transaction)}
+                  />
+                )}
                 {transaction.is_scheduled_origin && (
                   <button
                     type="button"
@@ -403,8 +416,12 @@ const TransactionMobileCard = React.memo(
     toast,
     isValidTransfer,
     selectionActive,
+    hasAttachment,
+    onOpenAttachment,
   }: {
     transaction: Transaction;
+    hasAttachment?: boolean;
+    onOpenAttachment?: (transaction: Transaction) => void;
     isSelected: boolean;
     isActive?: boolean;
     onCardClick?: (transaction: Transaction) => void;
@@ -658,6 +675,13 @@ const TransactionMobileCard = React.memo(
                       <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                     </button>
                   )}
+                  {hasAttachment && onOpenAttachment && (
+                    <AttachmentButton
+                      payee={transaction.vendor}
+                      onOpen={() => onOpenAttachment(transaction)}
+                      className="ml-1"
+                    />
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -753,6 +777,21 @@ const TransactionTable = ({
   const paginatedData = useMemo(
     () => sortedData.slice(offset, offset + pageSize),
     [sortedData, offset, pageSize],
+  );
+
+  // Clip icons: one lookup for the visible page, ids only.
+  const visibleIds = useMemo(
+    () => paginatedData.filter((t) => !t.is_projected).map((t) => t.id),
+    [paginatedData],
+  );
+  const attachmentIds = useAttachmentIds(visibleIds);
+  const [viewing, setViewing] = useState<{ id: string; payee: string } | null>(
+    null,
+  );
+  const openAttachment = useCallback(
+    (transaction: Transaction) =>
+      setViewing({ id: transaction.id, payee: transaction.vendor }),
+    [],
   );
 
   // Selection Handlers (Updated for Pagination)
@@ -1047,6 +1086,8 @@ const TransactionTable = ({
                   )
                 }
                 selectionActive={numSelected > 0}
+                hasAttachment={attachmentIds.has(transaction.id)}
+                onOpenAttachment={openAttachment}
               />
             ))
           )}
@@ -1173,6 +1214,8 @@ const TransactionTable = ({
                       !transaction.transfer_id.startsWith("split-")
                     )
                   }
+                  hasAttachment={attachmentIds.has(transaction.id)}
+                  onOpenAttachment={openAttachment}
                 />
               ))
             )}
@@ -1256,6 +1299,11 @@ const TransactionTable = ({
           </Pagination>
         </div>
       )}
+      <AttachmentViewerDialog
+        transactionId={viewing?.id ?? null}
+        payee={viewing?.payee ?? ""}
+        onOpenChange={(open) => !open && setViewing(null)}
+      />
     </div>
   );
 };

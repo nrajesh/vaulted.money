@@ -457,6 +457,56 @@ describe("ledgers, accounts, vendors, categories", () => {
 describe("transactions", () => {
   beforeEach(clearAll);
 
+  it("reports has_attachment and deletes the bill with its transaction", async () => {
+    const ledger = await createLedger();
+    const create = () =>
+      ok<Entity>(
+        call("POST", `/ledgers/${ledger.id}/transactions`, {
+          date: "2020-05-01",
+          amount: -12,
+          account: "Bank",
+          vendor: "Bakery",
+          category: "Food",
+        }),
+        201,
+      );
+    const withBill = await create();
+    const without = await create();
+    await dataProvider.saveAttachment({
+      transaction_id: withBill.id,
+      file_name: "bill.pdf",
+      mime_type: "application/pdf",
+      size_bytes: 3,
+      original_size_bytes: 3,
+      sha256: "abc",
+      data: new Uint8Array([1, 2, 3]).buffer,
+    });
+
+    const list = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    const flags = Object.fromEntries(
+      list.data.map((t) => [t.id, t.has_attachment]),
+    );
+    expect(flags).toEqual({ [withBill.id]: true, [without.id]: false });
+    const one = await ok<Entity>(
+      call("GET", `/ledgers/${ledger.id}/transactions/${withBill.id}`),
+    );
+    expect(one.has_attachment).toBe(true);
+    // No file data in API responses.
+    expect(JSON.stringify(one)).not.toContain("sha256");
+
+    await ok(
+      call("DELETE", `/ledgers/${ledger.id}/transactions/${withBill.id}`),
+      204,
+    );
+    expect(await dataProvider.getAttachment(withBill.id)).toBeUndefined();
+    expect(
+      (await call("GET", `/ledgers/${ledger.id}/transactions/${withBill.id}`))
+        .status,
+    ).toBe(404);
+  });
+
   it("filters, paginates and validates", async () => {
     const ledger = await createLedger();
     const bulk = Array.from({ length: 5 }, (_, i) => ({

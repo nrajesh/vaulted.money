@@ -50,6 +50,22 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
 
+## Attached Bills
+
+You can keep a photo or PDF of a bill with a transaction.
+
+- Open the transaction (or add a new one) and choose **Attach file**. Pick a photo or a PDF, up to 25 MB.
+- A clip appears on the transaction in the list. Tap or click it to view the bill. From there you can **Download** it.
+- In the transaction, **Replace** swaps the file and **Remove** deletes it (you are asked first).
+
+How bills are stored:
+
+- The app keeps its own copy on this device. Nothing is uploaded. If the original file is moved or deleted later, the copy is still there.
+- Photos are made smaller (to about 1600 pixels on the long side, WebP or JPEG). Small PDFs (up to 500 KB) are kept as they are; bigger ones are kept as an image of their first five pages.
+- Deleting a transaction deletes its bill. Duplicating a transaction does not copy the bill. Undoing a delete in Change history brings the transaction back without its bill.
+- **Your data** shows how much space this ledger's bills use.
+- If a bill's file cannot be found, the viewer says so; the transaction itself is never affected.
+
 ## Searching And Filtering
 
 The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:

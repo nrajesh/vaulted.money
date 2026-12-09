@@ -53,7 +53,8 @@ export const encodeCanvas = async (
 ): Promise<{ blob: Blob; mimeType: "image/webp" | "image/jpeg" }> => {
   try {
     const webp = await toBlob(canvas, "image/webp", WEBP_QUALITY);
-    if (webp?.type === "image/webp") return { blob: webp, mimeType: "image/webp" };
+    if (webp?.type === "image/webp")
+      return { blob: webp, mimeType: "image/webp" };
     const jpeg = await toBlob(canvas, "image/jpeg", JPEG_QUALITY);
     if (!jpeg) throw new Error("Canvas could not be encoded");
     return { blob: jpeg, mimeType: "image/jpeg" };

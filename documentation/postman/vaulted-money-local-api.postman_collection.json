@@ -5090,6 +5090,10 @@
                   "",
                   "pm.test(\"Limit equals the requested value (10)\", () => {",
                   "    pm.expect(json.limit).to.equal(10);",
+                  "});",
+                  "",
+                  "pm.test(\"Each transaction says whether a bill is attached\", () => {",
+                  "    json.data.forEach(t => pm.expect(t.has_attachment).to.be.a(\"boolean\"));",
                   "});"
                 ]
               }
@@ -5736,6 +5740,10 @@
                   "    pm.expect(json.amount).to.be.a(\"number\");",
                   "    pm.expect(json.date).to.be.a(\"string\").and.to.match(/^\\d{4}-\\d{2}-\\d{2}/);",
                   "    pm.expect(json.currency).to.be.a(\"string\").and.to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"has_attachment is false (no bill attached through the API)\", () => {",
+                  "    pm.expect(pm.response.json().has_attachment).to.equal(false);",
                   "});"
                 ]
               }

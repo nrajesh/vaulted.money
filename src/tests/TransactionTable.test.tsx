@@ -8,6 +8,12 @@ import { Transaction } from "@/types/dataProvider";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { firePointer, swipe } from "@/tests/pointerEvents";
 
+vi.mock("@/hooks/useAttachments", () => ({
+  useAttachmentIds: () => new Set<string>(),
+}));
+vi.mock("@/components/attachments/AttachmentViewerDialog", () => ({
+  AttachmentViewerDialog: () => null,
+}));
 vi.mock("@/utils/haptics", () => ({
   lightHaptic: vi.fn(() => Promise.resolve()),
 }));

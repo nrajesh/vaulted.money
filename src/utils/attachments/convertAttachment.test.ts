@@ -15,12 +15,14 @@ const {
   AttachmentTooLargeError,
   UnreadableAttachmentError,
 } = await import("./convertAttachment");
-const { fitWithin, MAX_ATTACHMENT_BYTES, KEEP_PDF_MAX_BYTES } = await import(
-  "./limits"
-);
+const { fitWithin, MAX_ATTACHMENT_BYTES, KEEP_PDF_MAX_BYTES } =
+  await import("./limits");
 
-const fileOf = (bytes: Uint8Array | string, name: string, type: string) =>
-  new File([bytes], name, { type });
+const fileOf = (
+  bytes: Uint8Array<ArrayBuffer> | string,
+  name: string,
+  type: string,
+) => new File([bytes], name, { type });
 
 /** A File whose reported size is `size` without allocating it. */
 const fileOfSize = (size: number, name: string, type: string) => {
@@ -74,7 +76,11 @@ describe("convertAttachment", () => {
   });
 
   it("refuses a file over 25 MB before reading it", async () => {
-    const file = fileOfSize(MAX_ATTACHMENT_BYTES + 1, "big.pdf", "application/pdf");
+    const file = fileOfSize(
+      MAX_ATTACHMENT_BYTES + 1,
+      "big.pdf",
+      "application/pdf",
+    );
     const read = vi.spyOn(file, "arrayBuffer");
     await expect(convertAttachment(file)).rejects.toBeInstanceOf(
       AttachmentTooLargeError,
@@ -92,7 +98,11 @@ describe("convertAttachment", () => {
   });
 
   it("turns a large PDF into an image", async () => {
-    const file = fileOfSize(KEEP_PDF_MAX_BYTES + 1, "big.pdf", "application/pdf");
+    const file = fileOfSize(
+      KEEP_PDF_MAX_BYTES + 1,
+      "big.pdf",
+      "application/pdf",
+    );
     const result = await convertAttachment(file);
     expect(renderPdfToCanvas).toHaveBeenCalledOnce();
     expect(result).toMatchObject({

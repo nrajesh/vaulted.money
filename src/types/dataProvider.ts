@@ -35,7 +35,8 @@ export interface Transaction {
 }
 
 /** MIME types an attachment is stored as after conversion. */
-export type AttachmentMimeType = "image/webp" | "image/jpeg" | "application/pdf";
+export type AttachmentMimeType =
+  "image/webp" | "image/jpeg" | "application/pdf";
 
 /**
  * A bill attached to a transaction (spec 036). The file is a copy kept on the

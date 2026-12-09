@@ -3,6 +3,7 @@ import { drawImageFileScaled, encodeCanvas } from "./imageCodec";
 import { renderPdfToCanvas } from "./pdfPages";
 import { KEEP_PDF_MAX_BYTES, MAX_ATTACHMENT_BYTES } from "./limits";
 import { AttachmentTooLargeError, UnreadableAttachmentError } from "./errors";
+import { sha256Hex } from "./hash";
 
 export { AttachmentTooLargeError, UnreadableAttachmentError } from "./errors";
 
@@ -16,13 +17,7 @@ export interface ConvertedAttachment {
   data: ArrayBuffer;
 }
 
-/** SHA-256 of the file as picked, in hex: how the same bill is recognised. */
-export const sha256Hex = async (data: ArrayBuffer): Promise<string> => {
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
-};
+export { sha256Hex } from "./hash";
 
 const EXTENSIONS: Record<AttachmentMimeType, string> = {
   "image/webp": "webp",
@@ -84,7 +79,9 @@ export const convertAttachment = async (
 };
 
 const startsWithPdfHeader = (data: ArrayBuffer) =>
-  new TextDecoder().decode(new Uint8Array(data.slice(0, 1024))).includes("%PDF-");
+  new TextDecoder()
+    .decode(new Uint8Array(data.slice(0, 1024)))
+    .includes("%PDF-");
 
 const fromCanvas = async (
   canvas: HTMLCanvasElement,

@@ -357,30 +357,24 @@ export class LocalDataProvider implements DataProvider {
   async saveAttachment(
     attachment: Omit<Attachment, "id" | "created_at" | "ledger_id">,
   ): Promise<AttachmentInfo> {
-    return db.transaction(
-      "rw",
-      [db.transactions, db.attachments],
-      async () => {
-        const transaction = await db.transactions.get(
-          attachment.transaction_id,
-        );
-        if (!transaction) throw new Error("Transaction not found");
-        await db.attachments
-          .where("transaction_id")
-          .equals(attachment.transaction_id)
-          .delete();
-        const stored: Attachment = {
-          ...attachment,
-          id: uuidv4(),
-          ledger_id: transaction.user_id,
-          created_at: new Date().toISOString(),
-        };
-        await db.attachments.add(stored);
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { data, ...info } = stored;
-        return info;
-      },
-    );
+    return db.transaction("rw", [db.transactions, db.attachments], async () => {
+      const transaction = await db.transactions.get(attachment.transaction_id);
+      if (!transaction) throw new Error("Transaction not found");
+      await db.attachments
+        .where("transaction_id")
+        .equals(attachment.transaction_id)
+        .delete();
+      const stored: Attachment = {
+        ...attachment,
+        id: uuidv4(),
+        ledger_id: transaction.user_id,
+        created_at: new Date().toISOString(),
+      };
+      await db.attachments.add(stored);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { data, ...info } = stored;
+      return info;
+    });
   }
 
   async getAttachment(transactionId: string): Promise<Attachment | undefined> {
