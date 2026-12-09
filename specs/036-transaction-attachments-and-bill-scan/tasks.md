@@ -87,3 +87,7 @@ Breakdown of `plan.md` in its shipping order. Each PR goes into `pre-prod` from 
 2. PR A and PR B as two PRs held back from `main` until both land (proposed), or one PR?
 
 Answered 2026-12-09: sync leaves attachments out for now; two PRs, not promoted until both are in.
+
+## Owner rule (2026-12-09)
+
+A bill's amount never has to match its transaction (group lunch, part payment, team event). Attaching, dropping or replacing a file never compares amounts, warns or blocks. Only scanning (PR C/D) reads an amount, and then only to prefill a new transaction.
