@@ -28,9 +28,6 @@ vi.mock("@/hooks/useSyncConfig", () => ({
     toggleAutoSync: vi.fn(),
   }),
 }));
-vi.mock("@/hooks/useAIConfig", () => ({
-  useAIConfig: () => ({ config: { provider: null, apiKey: "" } }),
-}));
 vi.mock("@/components/dialogs/ManageLedgerDialog", () => ({
   ManageLedgerDialog: () => null,
 }));
@@ -73,13 +70,10 @@ describe("SettingsPage", () => {
     expect(screen.queryByText(/does not support local folder sync/)).toBeNull();
   });
 
-  it("sends everything AI to the one AI page instead of holding keys itself", () => {
+  it("leaves AI to the top menu instead of repeating it as a row", () => {
     ledger.active = null;
     renderPage();
-    expect(
-      screen.getByRole("link", { name: "Open AI & agents" }),
-    ).toHaveAttribute("href", "/ai-providers");
-    expect(screen.getByText("No AI provider is in use.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open AI & agents" })).toBeNull();
     expect(screen.queryByLabelText(/API Key/i)).toBeNull();
     expect(screen.queryByText("Local API")).toBeNull();
   });
