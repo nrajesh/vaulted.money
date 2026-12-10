@@ -284,6 +284,21 @@ export interface DataProvider {
     sha256: string,
   ): Promise<AttachmentInfo[]>;
   deleteAttachment(transactionId: string): Promise<void>;
+  /** Details of every attachment (no bytes), for the sync file's list. */
+  listAttachmentInfos(): Promise<AttachmentInfo[]>;
+  /** Details of attachments whose bytes have not arrived yet (sync). */
+  listAttachmentsWithoutFile(): Promise<AttachmentInfo[]>;
+  /** The bytes of one attachment, or undefined when they are not here. */
+  getAttachmentFile(id: string): Promise<ArrayBuffer | undefined>;
+  /** Stores the bytes for an attachment whose details are already here. */
+  putAttachmentFile(id: string, data: ArrayBuffer): Promise<boolean>;
+  /**
+   * Makes the attachment list match the sync file's (spec 036): removes
+   * attachments it no longer lists and adds the details of new ones (their
+   * bytes follow separately). Entries whose transaction is not here are left
+   * out.
+   */
+  syncAttachmentRows(infos: AttachmentInfo[]): Promise<void>;
   /** Every attachment with its bytes, for a backup (one ledger or all). */
   exportAttachments(
     ledgerId?: string,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DataProvider } from "@/types/dataProvider";
+import type { AttachmentInfo, DataProvider } from "@/types/dataProvider";
 import {
   canonicalJson,
   conflictFileName,
@@ -25,10 +25,36 @@ type Books = { transactions: { id: string; amount: number }[] } & Record<
 const makeDevice = (initial: Books) => {
   let books: Books = structuredClone(initial);
   let lastHash: string | null = null;
+  // Attached bills: details and bytes, kept apart as the app keeps them.
+  let bills: AttachmentInfo[] = [];
+  const billFiles = new Map<string, ArrayBuffer>();
   const dataProvider = {
     exportData: vi.fn(async () => structuredClone(books)),
     importData: vi.fn(async (data: unknown) => {
-      books = structuredClone(data as Books);
+      // The real import ignores the bill list; bills are synced apart.
+      const { attachments: _ignored, ...rest } = structuredClone(data as Books);
+      books = rest as Books;
+      const ids = new Set(books.transactions.map((t) => t.id));
+      bills = bills.filter((b) => ids.has(b.transaction_id));
+    }),
+    listAttachmentInfos: vi.fn(async () => structuredClone(bills)),
+    listAttachmentsWithoutFile: vi.fn(async () =>
+      bills.filter((b) => !billFiles.has(b.id)),
+    ),
+    getAttachmentFile: vi.fn(async (id: string) => billFiles.get(id)),
+    putAttachmentFile: vi.fn(async (id: string, data: ArrayBuffer) => {
+      if (!bills.some((b) => b.id === id)) return false;
+      billFiles.set(id, data);
+      return true;
+    }),
+    syncAttachmentRows: vi.fn(async (infos: AttachmentInfo[]) => {
+      const wanted = new Set(infos.map((i) => i.id));
+      for (const b of bills) if (!wanted.has(b.id)) billFiles.delete(b.id);
+      const have = new Set(bills.map((b) => b.id));
+      bills = [
+        ...bills.filter((b) => wanted.has(b.id)),
+        ...infos.filter((i) => !have.has(i.id)),
+      ];
     }),
   } as unknown as DataProvider;
   const memory: SyncMemory = {
@@ -42,6 +68,21 @@ const makeDevice = (initial: Books) => {
     memory,
     get books() {
       return books;
+    },
+    get bills() {
+      return bills;
+    },
+    billFiles,
+    attach(info: AttachmentInfo, data: ArrayBuffer) {
+      bills = [
+        ...bills.filter((b) => b.transaction_id !== info.transaction_id),
+        info,
+      ];
+      billFiles.set(info.id, data);
+    },
+    removeBill(id: string) {
+      bills = bills.filter((b) => b.id !== id);
+      billFiles.delete(id);
     },
     edit(update: (current: Books) => Books) {
       books = update(structuredClone(books));
@@ -584,3 +625,160 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     expect(write).toHaveBeenCalledTimes(1);
   });
 });
+
+describe(
+  "attached bills between two partners (spec 036)",
+  { timeout: 30_000 },
+  () => {
+    const bill = (id: string, transactionId: string): AttachmentInfo => ({
+      id,
+      transaction_id: transactionId,
+      ledger_id: "l1",
+      file_name: "bill.webp",
+      mime_type: "image/webp",
+      size_bytes: 3,
+      original_size_bytes: 3,
+      sha256: `hash-${id}`,
+      created_at: "2026-12-10T10:00:00.000Z",
+    });
+    const bytes = (n: number) => new Uint8Array([n, n, n]).buffer;
+    const billFiles = (folder: ReturnType<typeof makeFolder>) =>
+      [...folder.files.keys()].filter((name) => name.startsWith("vm-bill-"));
+
+    /** Both partners in step with one shared purchase. */
+    const pair = async (passphrase: string | null = null) => {
+      const folder = makeFolder();
+      const mine = makeDevice({ transactions: [coffee] });
+      const theirs = makeDevice({ transactions: [coffee] });
+      const mySync = startSync(mine, folder, passphrase);
+      const theirSync = startSync(theirs, folder, passphrase);
+      await mySync.engine.syncNow();
+      await theirSync.engine.syncNow();
+      return { folder, mine, theirs, mySync, theirSync };
+    };
+
+    it("books without bills keep the fingerprint they had before", async () => {
+      const books = { ledgers: [], transactions: [coffee] };
+      expect(await fingerprintBooks({ ...books, attachments: [] })).toBe(
+        await fingerprintBooks(books),
+      );
+      expect(
+        await fingerprintBooks({ ...books, attachments: [bill("b1", "t1")] }),
+      ).not.toBe(await fingerprintBooks(books));
+    });
+
+    it("a bill one partner attaches reaches the other, bytes and all", async () => {
+      const { folder, mine, theirs, mySync, theirSync } = await pair("secret");
+      mine.attach(bill("b1", "t1"), bytes(7));
+      await mySync.engine.syncNow();
+      expect(billFiles(folder)).toEqual(["vm-bill-b1.json"]);
+      // Encrypted like the sync file.
+      expect(folder.files.get("vm-bill-b1.json")).toContain("ciphertext");
+
+      await theirSync.engine.syncNow();
+      expect(theirs.bills.map((b) => b.id)).toEqual(["b1"]);
+      expect(new Uint8Array(theirs.billFiles.get("b1")!)).toEqual(
+        new Uint8Array([7, 7, 7]),
+      );
+
+      // Next round on both sides: in step, nothing written again.
+      const writes = folder.files.size;
+      const before = folder.files.get(SYNC_FILE_NAME);
+      await theirSync.engine.syncNow();
+      await mySync.engine.syncNow();
+      expect(folder.files.size).toBe(writes);
+      expect(folder.files.get(SYNC_FILE_NAME)).toBe(before);
+      expect(mySync.engine.getStatus().state).toBe("idle");
+    });
+
+    it("a bill file that has not arrived yet is waited for, not deleted", async () => {
+      const { folder, mine, theirs, mySync, theirSync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      // The cloud delivered ledger.json first; the bill file is late.
+      const late = folder.files.get("vm-bill-b1.json")!;
+      folder.files.delete("vm-bill-b1.json");
+
+      await theirSync.engine.syncNow();
+      expect(theirs.bills.map((b) => b.id)).toEqual(["b1"]);
+      expect(theirs.billFiles.has("b1")).toBe(false);
+      // Still in step, so the partner's next sync does not remove it.
+      await theirSync.engine.syncNow();
+      await mySync.engine.syncNow();
+      expect(mine.bills.map((b) => b.id)).toEqual(["b1"]);
+      expect(mine.billFiles.has("b1")).toBe(true);
+
+      // The file arrives; the next sync fills it in.
+      folder.files.set("vm-bill-b1.json", late);
+      await theirSync.engine.syncNow();
+      expect(theirs.billFiles.has("b1")).toBe(true);
+    });
+
+    it("a damaged bill file is skipped and the rest goes on", async () => {
+      const { folder, mine, theirs, mySync, theirSync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      folder.files.set(
+        "vm-bill-b1.json",
+        '{"version":1,"id":"b1","data":"AAAA","data_sha256":"x"}',
+      );
+      await theirSync.engine.syncNow();
+      expect(theirSync.engine.getStatus().state).toBe("idle");
+      expect(theirs.billFiles.has("b1")).toBe(false);
+    });
+
+    it("removing a bill on one device removes it on the other", async () => {
+      const { mine, theirs, mySync, theirSync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      await theirSync.engine.syncNow();
+      expect(theirs.bills).toHaveLength(1);
+
+      mine.removeBill("b1");
+      await mySync.engine.syncNow();
+      await theirSync.engine.syncNow();
+      expect(theirs.bills).toEqual([]);
+      expect(theirs.billFiles.size).toBe(0);
+    });
+
+    it("a file from an app before bills removes none", async () => {
+      const { folder, mine, mySync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      // An older partner app rewrote ledger.json without the list and with a new purchase.
+      const old = makeDevice({ transactions: [coffee, rent] });
+      folder.files.set(
+        SYNC_FILE_NAME,
+        await encodeSyncFile(
+          { appVersion: "old", schemaVersion: 8, data: old.books },
+          null,
+        ),
+      );
+      await mySync.engine.syncNow();
+      expect(mine.books.transactions).toEqual([coffee, rent]);
+      expect(mine.bills.map((b) => b.id)).toEqual(["b1"]);
+    });
+
+    it("conflict: either choice keeps the bills of the copy kept", async () => {
+      for (const choice of ["this-device", "sync-folder"] as const) {
+        const { folder, mine, theirs, mySync, theirSync } = await pair();
+        mine.attach(bill("mine", "t1"), bytes(1));
+        theirs.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+        theirs.attach(bill("theirs", "t3"), bytes(2));
+        await theirSync.engine.syncNow();
+        await mySync.engine.syncNow();
+        expect(mySync.engine.getStatus().state).toBe("conflict");
+
+        await mySync.engine.resolveConflict(choice);
+        expect(mySync.engine.getStatus().state).toBe("idle");
+        if (choice === "this-device") {
+          expect(mine.bills.map((b) => b.id)).toEqual(["mine"]);
+          expect(billFiles(folder)).toContain("vm-bill-mine.json");
+        } else {
+          expect(mine.bills.map((b) => b.id)).toEqual(["theirs"]);
+          expect(mine.billFiles.has("theirs")).toBe(true);
+        }
+      }
+    });
+  },
+);

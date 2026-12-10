@@ -15,19 +15,19 @@ Vaulted Money is like a notebook for your money, but searchable and visual. A le
 
 ## What it can do
 
-| Area | In plain words |
-| --- | --- |
-| Ledgers | Keep separate money books, such as Personal, Business or Joint. |
-| Transactions | Record money coming in or going out. |
-| Accounts | Track where money lives: checking, savings, cash or credit. |
-| Categories | Say what the money was for. |
-| Budgets | Set limits or goals and see progress. |
-| Imports | Bring in bank CSV exports. |
-| Search | Type "groceries over 50 last month" and pick what it understood. |
-| Reports | See income, spending, net worth and trends. |
-| Backups | Export JSON or encrypted backups. Safety copies are made before imports, AI changes and sync. |
-| Sync | Keep devices in step through your own cloud folder, encrypted with your passphrase. |
-| Optional AI | Use your own API key, or a model on your own computer, to suggest categories. |
+| Area         | In plain words                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Ledgers      | Keep separate money books, such as Personal, Business or Joint.                               |
+| Transactions | Record money coming in or going out.                                                          |
+| Accounts     | Track where money lives: checking, savings, cash or credit.                                   |
+| Categories   | Say what the money was for.                                                                   |
+| Budgets      | Set limits or goals and see progress.                                                         |
+| Imports      | Bring in bank CSV exports.                                                                    |
+| Search       | Type "groceries over 50 last month" and pick what it understood.                              |
+| Reports      | See income, spending, net worth and trends.                                                   |
+| Backups      | Export JSON or encrypted backups. Safety copies are made before imports, AI changes and sync. |
+| Sync         | Keep devices in step through your own cloud folder, encrypted with your passphrase.           |
+| Optional AI  | Use your own API key, or a model on your own computer, to suggest categories.                 |
 
 You don't need to install anything to try it: open [vaulted.money](https://vaulted.money/ledgers?demo=1) for a ledger full of demo data. To install it on a computer or phone, see [Install and check your download](INSTALL.md). The rest of this page is for running it from source.
 
@@ -35,11 +35,11 @@ You don't need to install anything to try it: open [vaulted.money](https://vault
 
 Install these once on your computer:
 
-| Tool | Why You Need It |
-| --- | --- |
+| Tool        | Why You Need It                  |
+| ----------- | -------------------------------- |
 | Node.js 18+ | Runs the app development server. |
-| pnpm 8+ | Installs the app's packages. |
-| Git | Downloads the project. |
+| pnpm 8+     | Installs the app's packages.     |
+| Git         | Downloads the project.           |
 
 If you already have Node.js, install pnpm with:
 

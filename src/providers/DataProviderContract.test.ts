@@ -1930,6 +1930,43 @@ describe("DataProvider contract: attachments", () => {
     });
   });
 
+  it("sync helpers: list, bytes later, and the list decides what stays", async () => {
+    const one = await provider.addTransaction(newTransaction());
+    const two = await provider.addTransaction(newTransaction());
+    await attach(one.id);
+    const [info] = await provider.listAttachmentInfos();
+    expect(await provider.listAttachmentsWithoutFile()).toEqual([]);
+    expect(await provider.getAttachmentFile(info.id)).toBeDefined();
+
+    // A partner's new bill arrives as details first, bytes later.
+    const incoming = { ...info, id: "incoming-1", transaction_id: two.id };
+    await provider.syncAttachmentRows([info, incoming]);
+    expect(
+      (await provider.listAttachmentsWithoutFile()).map((a) => a.id),
+    ).toEqual(["incoming-1"]);
+    expect(await provider.getAttachment(two.id)).toBeUndefined();
+    expect(
+      await provider.putAttachmentFile(
+        "incoming-1",
+        new Uint8Array([5]).buffer,
+      ),
+    ).toBe(true);
+    expect(await provider.getAttachment(two.id)).toBeDefined();
+    expect(
+      await provider.putAttachmentFile("unknown", new Uint8Array([5]).buffer),
+    ).toBe(false);
+
+    // A list without a bill removes it; one for a missing transaction is skipped.
+    await provider.syncAttachmentRows([
+      { ...incoming },
+      { ...info, id: "orphan", transaction_id: "nope" },
+    ]);
+    expect((await provider.listAttachmentInfos()).map((a) => a.id)).toEqual([
+      "incoming-1",
+    ]);
+    expect(await provider.getAttachmentFile(info.id)).toBeUndefined();
+  });
+
   it("exports bills with their bytes and restores them, skipping missing transactions", async () => {
     const one = await provider.addTransaction(newTransaction());
     const other = await provider.addTransaction(

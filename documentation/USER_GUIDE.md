@@ -172,7 +172,7 @@ Use backup exports before:
 
 Encrypted backups are recommended when the file may live in cloud storage or on a shared computer.
 
-**Attached bills in backups.** When you have attached bills, **Export JSON** saves a `.zip` instead: the usual backup plus every bill. Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept. Syncing between devices does not carry bills yet.
+**Attached bills in backups.** When you have attached bills, **Export JSON** saves a `.zip` instead: the usual backup plus every bill. Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept.
 
 **Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
 
@@ -209,6 +209,8 @@ Things to know:
 3. Work as usual. Changes are written to the folder as you go and picked up when you open or return to the app on another device.
 
 If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup** if you need it.
+
+**Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 
 If a device says the file is encrypted or the passphrase is wrong, enter the passphrase you set on the other device. If the passphrase is lost everywhere, choose an empty folder to start again.
 

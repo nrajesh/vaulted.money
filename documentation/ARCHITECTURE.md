@@ -4,25 +4,25 @@ How Vaulted Money is put together, starting with the picture a non-developer nee
 
 **On this page**
 
-| If you want to know… | Read |
-| --- | --- |
-| Where my data lives and who can see it | [The 60-second version](#the-60-second-version) |
-| How one codebase becomes a web, desktop and phone app | [One app, three shells](#one-app-three-shells) |
-| What happens when I add a transaction | [Data flow](#data-flow) |
-| How search understands a sentence | [Search](#search) |
-| How scripts and AI agents talk to the app | [Local API](#local-api-desktop-only) and [AI & agents hub](#ai--agents-hub) |
-| Why it was built this way | [Architectural decisions](#architectural-decisions) |
+| If you want to know…                                  | Read                                                                        |
+| ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| Where my data lives and who can see it                | [The 60-second version](#the-60-second-version)                             |
+| How one codebase becomes a web, desktop and phone app | [One app, three shells](#one-app-three-shells)                              |
+| What happens when I add a transaction                 | [Data flow](#data-flow)                                                     |
+| How search understands a sentence                     | [Search](#search)                                                           |
+| How scripts and AI agents talk to the app             | [Local API](#local-api-desktop-only) and [AI & agents hub](#ai--agents-hub) |
+| Why it was built this way                             | [Architectural decisions](#architectural-decisions)                         |
 
 **Colour key used in every diagram**
 
-| Colour | Means |
-| --- | --- |
-| 🟦 Blue | What you see: screens and windows |
-| 🟪 Purple | App logic |
-| 🟩 Teal and green | The data layer, and data stored on your device |
-| 🟧 Amber | The desktop or phone shell |
-| 🟥 Red | Outside your device, reached only if you opt in |
-| ⬛ Slate | Files and build outputs |
+| Colour            | Means                                           |
+| ----------------- | ----------------------------------------------- |
+| 🟦 Blue           | What you see: screens and windows               |
+| 🟪 Purple         | App logic                                       |
+| 🟩 Teal and green | The data layer, and data stored on your device  |
+| 🟧 Amber          | The desktop or phone shell                      |
+| 🟥 Red            | Outside your device, reached only if you opt in |
+| ⬛ Slate          | Files and build outputs                         |
 
 ---
 
@@ -123,11 +123,11 @@ flowchart TB
 
 The application uses `react-router-dom` with two distinct route trees:
 
-| Route | Component | Needs an open ledger? | Purpose |
-|---|---|---|---|
-| `/` | `HomePage.tsx` | No | Public landing page: trust signals, install commands, backup guidance, links to `/ledgers` |
-| `/ledgers` | `LedgerEntryPage.tsx` | No | Ledger selector, the entry point to the app |
-| `/dashboard`, `/transactions`, `/budgets`, etc. | `Layout` (nested) | Yes | Dashboard, transactions, budgets, reports, settings |
+| Route                                           | Component             | Needs an open ledger? | Purpose                                                                                    |
+| ----------------------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                             | `HomePage.tsx`        | No                    | Public landing page: trust signals, install commands, backup guidance, links to `/ledgers` |
+| `/ledgers`                                      | `LedgerEntryPage.tsx` | No                    | Ledger selector, the entry point to the app                                                |
+| `/dashboard`, `/transactions`, `/budgets`, etc. | `Layout` (nested)     | Yes                   | Dashboard, transactions, budgets, reports, settings                                        |
 
 On Electron and Capacitor, the app uses `HashRouter` so native shells can boot directly into `/#/ledgers` without server-side route handling. The browser build uses `BrowserRouter`.
 
@@ -323,7 +323,7 @@ sequenceDiagram
     TQ-->>UI: Render the confirmed view
 ```
 
-Names act as links between records: a transaction stores the vendor, account and category *names*. Renames and deletes therefore go through `DataProvider` methods that update every record holding the name, inside one ledger and one database transaction.
+Names act as links between records: a transaction stores the vendor, account and category _names_. Renames and deletes therefore go through `DataProvider` methods that update every record holding the name, inside one ledger and one database transaction.
 
 ---
 
@@ -469,35 +469,35 @@ sequenceDiagram
 Each entry records why something was built the way it was, and what it cost.
 
 - **[2026-10] Opt-in local REST API served by the Electron main process**
-    - **Context**: Users want to script the app, import and export data without the GUI, and build their own interfaces. All data lives in the renderer's IndexedDB, which the main process cannot read.
-    - **Decision**: The main process hosts a loopback-only HTTP server and relays requests over IPC to the renderer, which executes them against the same data layer as the UI. It is off by default and protected by a bearer token.
-    - **Consequences**:
-        - **Pros**: No second data store to keep in sync. UI and API behave identically. The API itself sends nothing off the machine; an AI agent connected to it sends what it reads to its AI provider, unless it is a local model.
-        - **Cons**: The app window must be running (the API answers `503 ui_not_ready` otherwise). Desktop only. The API is a public contract, so changes must update tests, docs and the Postman collection (see `documentation/CLAUDE.md`).
+  - **Context**: Users want to script the app, import and export data without the GUI, and build their own interfaces. All data lives in the renderer's IndexedDB, which the main process cannot read.
+  - **Decision**: The main process hosts a loopback-only HTTP server and relays requests over IPC to the renderer, which executes them against the same data layer as the UI. It is off by default and protected by a bearer token.
+  - **Consequences**:
+    - **Pros**: No second data store to keep in sync. UI and API behave identically. The API itself sends nothing off the machine; an AI agent connected to it sends what it reads to its AI provider, unless it is a local model.
+    - **Cons**: The app window must be running (the API answers `503 ui_not_ready` otherwise). Desktop only. The API is a public contract, so changes must update tests, docs and the Postman collection (see `documentation/CLAUDE.md`).
 - **[2024-03] Direct browser-to-AI-provider communication**
-    - **Context**: We want users to be able to use AI features without creating a centralized backend that could store their API keys or financial data, maintaining the "local-first" privacy ethos.
-    - **Decision**: Implemented BYOK (Bring Your Own Key) where the React app communicates directly with AI provider APIs (Gemini, Anthropic, Mistral, etc.).
-    - **Consequences**:
-        - **Pros**: Complete privacy for the user. No backend infrastructure required. Zero server costs.
-        - **Cons**: Susceptible to CORS issues with certain providers if they don't allow browser requests, requiring users to sometimes handle configuration quirks.
+  - **Context**: We want users to be able to use AI features without creating a centralized backend that could store their API keys or financial data, maintaining the "local-first" privacy ethos.
+  - **Decision**: Implemented BYOK (Bring Your Own Key) where the React app communicates directly with AI provider APIs (Gemini, Anthropic, Mistral, etc.).
+  - **Consequences**:
+    - **Pros**: Complete privacy for the user. No backend infrastructure required. Zero server costs.
+    - **Cons**: Susceptible to CORS issues with certain providers if they don't allow browser requests, requiring users to sometimes handle configuration quirks.
 - **[2024-03] Robust client-side JSON parsing for AI outputs**
-    - **Context**: Different AI models have wildly varying tendencies to wrap requested JSON in markdown or add conversational fluff ("Sure, here is your JSON:").
-    - **Decision**: Added a central `parseAIResponse` utility that manually extracts substrings between `{` and `}` if standard `JSON.parse` fails.
-    - **Consequences**: Reduces the rate of categorization failures significantly across different LLM providers without needing complex prompt engineering for every single model type.
+  - **Context**: Different AI models have wildly varying tendencies to wrap requested JSON in markdown or add conversational fluff ("Sure, here is your JSON:").
+  - **Decision**: Added a central `parseAIResponse` utility that manually extracts substrings between `{` and `}` if standard `JSON.parse` fails.
+  - **Consequences**: Reduces the rate of categorization failures significantly across different LLM providers without needing complex prompt engineering for every single model type.
 
 - **[2026-12] App lock and secure secrets on phones, with the phone's own passcode as the fallback**
-    - **Context**: Someone holding an unlocked phone could open the app, and secrets sat in app storage that a device backup can copy.
-    - **Decision**: An opt-in lock (Face ID, fingerprint or passcode) and secrets in the Keychain or Keystore through one `SecureSecrets` interface, with an in-repo plugin. No app PIN: a short app PIN can be guessed offline, while the phone rate-limits its passcode in hardware. Files that leave the device (backups, the sync file) keep their password or passphrase; the lock only guards that password.
-    - **Consequences**:
-        - **Pros**: Nothing new leaves the device. Few dependencies (only `@capacitor/app` and Google's `androidx.biometric`).
-        - **Cons**: Removing the phone's passcode makes protected secrets unreadable, so they must be entered again. It is a lock, not encryption: the books are not encrypted (that is phase 2). The native code needs a real phone to verify.
+  - **Context**: Someone holding an unlocked phone could open the app, and secrets sat in app storage that a device backup can copy.
+  - **Decision**: An opt-in lock (Face ID, fingerprint or passcode) and secrets in the Keychain or Keystore through one `SecureSecrets` interface, with an in-repo plugin. No app PIN: a short app PIN can be guessed offline, while the phone rate-limits its passcode in hardware. Files that leave the device (backups, the sync file) keep their password or passphrase; the lock only guards that password.
+  - **Consequences**:
+    - **Pros**: Nothing new leaves the device. Few dependencies (only `@capacitor/app` and Google's `androidx.biometric`).
+    - **Cons**: Removing the phone's passcode makes protected secrets unreadable, so they must be entered again. It is a lock, not encryption: the books are not encrypted (that is phase 2). The native code needs a real phone to verify.
 
 - **[2026-12] Quick hide is a privacy screen, with a way past a broken unlock method**
-    - **Context**: People look at their books in places where others can see the screen, on a computer that stays unlocked. The books are not encrypted, so a lock on the screen cannot be a security boundary.
-    - **Decision**: One press covers the app on desktop and the website; unlocking uses Touch ID or a passkey where the device has one, otherwise a click. The Local API answers `423 locked` while hidden. The hidden state lives where the API lives, and survives a restart. There is no way past Touch ID or the passkey (the OS falls back to the PIN or password); a website passkey that is lost means erasing that browser's data and restoring a backup.
-    - **Consequences**:
-        - **Pros**: Nothing new leaves the device and no dependency was added. Nobody is shut out of their own data.
-        - **Cons**: A lost website passkey costs that browser's books unless a backup exists (the set-up card warns), anyone at the screen can erase a browser's books from the cover (not read them), a device with no screen lock gets only a click, and developer tools on the website can step round the cover, so it must never be described as security. Windows Hello and the Mac Watch or password fallback are not built.
+  - **Context**: People look at their books in places where others can see the screen, on a computer that stays unlocked. The books are not encrypted, so a lock on the screen cannot be a security boundary.
+  - **Decision**: One press covers the app on desktop and the website; unlocking uses Touch ID or a passkey where the device has one, otherwise a click. The Local API answers `423 locked` while hidden. The hidden state lives where the API lives, and survives a restart. There is no way past Touch ID or the passkey (the OS falls back to the PIN or password); a website passkey that is lost means erasing that browser's data and restoring a backup.
+  - **Consequences**:
+    - **Pros**: Nothing new leaves the device and no dependency was added. Nobody is shut out of their own data.
+    - **Cons**: A lost website passkey costs that browser's books unless a backup exists (the set-up card warns), anyone at the screen can erase a browser's books from the cover (not read them), a device with no screen lock gets only a click, and developer tools on the website can step round the cover, so it must never be described as security. Windows Hello and the Mac Watch or password fallback are not built.
 
 <!--
 Template for a new entry:

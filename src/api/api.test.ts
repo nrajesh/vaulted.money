@@ -1246,6 +1246,96 @@ describe("backups", () => {
     expect(await dataProvider.getAttachment(tx.id)).toBeDefined();
   });
 
+  it("exports and imports attached bills as a zip when asked", async () => {
+    const ledger = await ok<{ id: string }>(
+      call("POST", "/ledgers", { name: "Zip", currency: "EUR" }),
+      201,
+    );
+    const tx = await ok<{ id: string }>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-06-01",
+        amount: -9,
+        account: "Bank",
+        vendor: "Shop",
+        category: "Misc",
+      }),
+      201,
+    );
+    // Without the flag (or without bills) the backup stays JSON.
+    const plain = await call("GET", "/backups/export", undefined, {
+      include_attachments: "true",
+    });
+    expect(plain.file?.filename).toMatch(/\.json$/);
+    await dataProvider.saveAttachment({
+      transaction_id: tx.id,
+      file_name: "bill.webp",
+      mime_type: "image/webp",
+      size_bytes: 3,
+      original_size_bytes: 3,
+      sha256: "h",
+      data: new Uint8Array([4, 5, 6]).buffer,
+    });
+    expect((await call("GET", "/backups/export")).file?.filename).toMatch(
+      /\.json$/,
+    );
+
+    const zip = await call("GET", "/backups/export", undefined, {
+      include_attachments: "true",
+    });
+    expect(zip.file).toMatchObject({
+      contentType: "application/zip",
+      encoding: "base64",
+    });
+    expect(zip.file?.filename).toMatch(/\.zip$/);
+    const locked = await call("POST", "/backups/export", {
+      include_attachments: true,
+      password: "pw",
+    });
+    expect(locked.file?.filename).toMatch(/\.lock$/);
+
+    await dataProvider.clearAllData();
+    const restored = await call("POST", "/backups/import", {
+      content_base64: zip.file!.content,
+      confirm_replace: true,
+      force: true,
+    });
+    expect(restored.status).toBe(200);
+    expect(restored.body).toMatchObject({
+      attachments: { restored: 1, not_found: 0 },
+    });
+    expect(
+      new Uint8Array((await dataProvider.getAttachment(tx.id))!.data),
+    ).toEqual(new Uint8Array([4, 5, 6]));
+
+    // Add mode: the bill follows its transaction into the added ledger.
+    const added = await call("POST", "/backups/import", {
+      content_base64: zip.file!.content,
+      mode: "add",
+      force: true,
+    });
+    expect(added.body).toMatchObject({
+      attachments: { restored: 1, not_found: 0 },
+    });
+
+    expect(
+      (
+        await call("POST", "/backups/import", {
+          content_base64: "%%%",
+          confirm_replace: true,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", "/backups/import", {
+          content: "{}",
+          content_base64: zip.file!.content,
+          confirm_replace: true,
+        })
+      ).status,
+    ).toBe(400);
+  });
+
   it("manages scheduled backup configs without exposing secrets", async () => {
     await db.backup_configs.add({
       id: "sched-1",

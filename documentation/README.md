@@ -64,71 +64,71 @@ flowchart LR
 
 ### Using the app
 
-| Page | What you get |
-| --- | --- |
-| [README](../README.md) | What the app is, where to get it, and how to support it. |
-| [Install and check your download](INSTALL.md) | Which file to pick, which features work where, checksums and attestations, updates. |
-| [Where your data goes](DATA_FLOWS.md) | Every way data can leave your device, and when. |
-| [Getting Started](GETTING_STARTED.md) | What it can do, then a first run from source. |
-| [User Guide](USER_GUIDE.md) | The main workflows, screen by screen. |
-| [Why Vaulted Money Exists](WHY_VAULTED_MONEY.md) | Motivation and privacy stance. |
-| [Support](SUPPORT.md) | How to get help. |
+| Page                                             | What you get                                                                        |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [README](../README.md)                           | What the app is, where to get it, and how to support it.                            |
+| [Install and check your download](INSTALL.md)    | Which file to pick, which features work where, checksums and attestations, updates. |
+| [Where your data goes](DATA_FLOWS.md)            | Every way data can leave your device, and when.                                     |
+| [Getting Started](GETTING_STARTED.md)            | What it can do, then a first run from source.                                       |
+| [User Guide](USER_GUIDE.md)                      | The main workflows, screen by screen.                                               |
+| [Why Vaulted Money Exists](WHY_VAULTED_MONEY.md) | Motivation and privacy stance.                                                      |
+| [Support](SUPPORT.md)                            | How to get help.                                                                    |
 
 ### Scripting it and connecting agents
 
-| Page | What you get |
-| --- | --- |
-| [Local API](API.md) | Reference for the desktop REST API: endpoints, filters, errors, security model. |
-| [API Cookbook](API_COOKBOOK.md) | Recipes: month-end routines, using the app without the GUI, building your own interface. |
-| [Postman collection](postman/README.md) | A ready-made collection that doubles as the API's test suite. |
-| [MCP server](../mcp/README.md) | How an AI agent (Claude, Codex, a local model) reaches your ledger. |
-| [Claude Code plugin](../plugins/vaulted-money/README.md) | The plugin and its skills (budget check, bank CSV import, spending review). |
+| Page                                                     | What you get                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Local API](API.md)                                      | Reference for the desktop REST API: endpoints, filters, errors, security model.          |
+| [API Cookbook](API_COOKBOOK.md)                          | Recipes: month-end routines, using the app without the GUI, building your own interface. |
+| [Postman collection](postman/README.md)                  | A ready-made collection that doubles as the API's test suite.                            |
+| [MCP server](../mcp/README.md)                           | How an AI agent (Claude, Codex, a local model) reaches your ledger.                      |
+| [Claude Code plugin](../plugins/vaulted-money/README.md) | The plugin and its skills (budget check, bank CSV import, spending review).              |
 
 ### Building and changing it
 
-| Page | What you get |
-| --- | --- |
-| [Setup and Builds](SETUP.md) | Every install, run and build command, with a picture of what each one produces. |
-| [Developer Guide](DEVELOPER_GUIDE.md) | Project structure, quality checks, state and data conventions, deployment. |
-| [Architecture](ARCHITECTURE.md) | Diagrams of the web, desktop and phone apps, search, the Local API and AI. |
-| [Contributing](../CONTRIBUTING.md) | How to propose a change. |
-| [Code of Conduct](../CODE_OF_CONDUCT.md) | How we treat each other. |
-| [Security policy](../.github/SECURITY.md) | How to report a vulnerability. |
+| Page                                      | What you get                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| [Setup and Builds](SETUP.md)              | Every install, run and build command, with a picture of what each one produces. |
+| [Developer Guide](DEVELOPER_GUIDE.md)     | Project structure, quality checks, state and data conventions, deployment.      |
+| [Architecture](ARCHITECTURE.md)           | Diagrams of the web, desktop and phone apps, search, the Local API and AI.      |
+| [Contributing](../CONTRIBUTING.md)        | How to propose a change.                                                        |
+| [Code of Conduct](../CODE_OF_CONDUCT.md)  | How we treat each other.                                                        |
+| [Security policy](../.github/SECURITY.md) | How to report a vulnerability.                                                  |
 
 ### House rules and standards
 
-| Page | What you get |
-| --- | --- |
-| [AI agent rules](CLAUDE.md) | The rules an AI coding agent must follow here, and the lessons behind them. Useful for humans too. |
-| [UI/UX Standards](UI_UX_STANDARDS.md) | Layout, contrast and interaction rules. |
-| [Brand Design](DESIGN.md) | Logo geometry, colours and icon usage. |
-| [Translations](I18N.md) | How text is translated into the five shipped languages. |
-| [Demo Data](DEMO_DATA.md) | What "Generate demo data" creates and how to extend it. |
-| [iOS rules](IOS_RULES.md) and [Android rules](ANDROID_RULES.md) | Platform-specific constraints. |
+| Page                                                            | What you get                                                                                       |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [AI agent rules](CLAUDE.md)                                     | The rules an AI coding agent must follow here, and the lessons behind them. Useful for humans too. |
+| [UI/UX Standards](UI_UX_STANDARDS.md)                           | Layout, contrast and interaction rules.                                                            |
+| [Brand Design](DESIGN.md)                                       | Logo geometry, colours and icon usage.                                                             |
+| [Translations](I18N.md)                                         | How text is translated into the five shipped languages.                                            |
+| [Demo Data](DEMO_DATA.md)                                       | What "Generate demo data" creates and how to extend it.                                            |
+| [iOS rules](IOS_RULES.md) and [Android rules](ANDROID_RULES.md) | Platform-specific constraints.                                                                     |
 
 ### Behind the scenes
 
-| Page | What you get |
-| --- | --- |
-| [Search demo video](../marketing/search-demo/README.md) | How the natural-language search video is recorded. |
-| [API demo video](../marketing/api-demo/README.md) | How the Local API video is rendered. |
-| [Launch kit](../marketing/LAUNCH_KIT.md) | Ready-to-post announcement copy and listing sites. |
-| [`specs/`](../specs) | One folder per feature: the original spec and plan, kept as a history of decisions. |
+| Page                                                    | What you get                                                                        |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Search demo video](../marketing/search-demo/README.md) | How the natural-language search video is recorded.                                  |
+| [API demo video](../marketing/api-demo/README.md)       | How the Local API video is rendered.                                                |
+| [Launch kit](../marketing/LAUNCH_KIT.md)                | Ready-to-post announcement copy and listing sites.                                  |
+| [`specs/`](../specs)                                    | One folder per feature: the original spec and plan, kept as a history of decisions. |
 
 ### Internal (not user documentation)
 
 Working notes for the maintainer and the stores. They stay here for the record and are left out of the docs site.
 
-| Page | What it is |
-| --- | --- |
-| [Backlog](BACKLOG.md) | Deferred fixes and ideas. |
-| [Store Listing](STORE_LISTING.md) | Text and assets submitted to the app stores. |
-| [Store Readiness](STORE_READINESS.md) | Checklist before a store submission. |
-| [App Review: AI consent](APP_REVIEW_AI_CONSENT.md) | How the app meets Apple's AI data-sharing rules. |
-| [Microsoft Store](MICROSOFT_STORE.md) | Packaging and submitting the Windows app. |
-| [Migration Specs](MIGRATION_SPECS.md) | The old Supabase-to-local migration. |
-| [Code Review report](CODE_REVIEW.md) | A past review and refactoring report. |
-| [UI and wording audit](UI_UX_AUDIT.md) | Ranked layout, contrast and wording problems, with a batch plan. |
+| Page                                               | What it is                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| [Backlog](BACKLOG.md)                              | Deferred fixes and ideas.                                        |
+| [Store Listing](STORE_LISTING.md)                  | Text and assets submitted to the app stores.                     |
+| [Store Readiness](STORE_READINESS.md)              | Checklist before a store submission.                             |
+| [App Review: AI consent](APP_REVIEW_AI_CONSENT.md) | How the app meets Apple's AI data-sharing rules.                 |
+| [Microsoft Store](MICROSOFT_STORE.md)              | Packaging and submitting the Windows app.                        |
+| [Migration Specs](MIGRATION_SPECS.md)              | The old Supabase-to-local migration.                             |
+| [Code Review report](CODE_REVIEW.md)               | A past review and refactoring report.                            |
+| [UI and wording audit](UI_UX_AUDIT.md)             | Ranked layout, contrast and wording problems, with a batch plan. |
 
 ## Which page links to which
 
