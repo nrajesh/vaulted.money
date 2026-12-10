@@ -1205,6 +1205,47 @@ describe("backups", () => {
     ).toBe(1);
   });
 
+  it("imports an app-made encrypted backup that carries attached bills", async () => {
+    const ledger = await ok<{ id: string }>(
+      call("POST", "/ledgers", { name: "Bills", currency: "EUR" }),
+      201,
+    );
+    const tx = await ok<{ id: string }>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-06-01",
+        amount: -9,
+        account: "Bank",
+        vendor: "Shop",
+        category: "Misc",
+      }),
+      201,
+    );
+    await dataProvider.saveAttachment({
+      transaction_id: tx.id,
+      file_name: "bill.webp",
+      mime_type: "image/webp",
+      size_bytes: 3,
+      original_size_bytes: 3,
+      sha256: "h",
+      data: new Uint8Array([1, 2, 3]).buffer,
+    });
+    const { buildBackupFile } = await import("@/utils/backupUtils");
+    const file = await buildBackupFile(dataProvider, { password: "pw" });
+    await dataProvider.clearAllData();
+
+    const restored = await call("POST", "/backups/import", {
+      content: file.content,
+      password: "pw",
+      confirm_replace: true,
+      force: true,
+    });
+    expect(restored.status).toBe(200);
+    expect(restored.body).toMatchObject({
+      attachments: { restored: 1, not_found: 0 },
+    });
+    expect(await dataProvider.getAttachment(tx.id)).toBeDefined();
+  });
+
   it("manages scheduled backup configs without exposing secrets", async () => {
     await db.backup_configs.add({
       id: "sched-1",

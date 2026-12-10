@@ -395,9 +395,14 @@ export const processEncryptedImport = async (
   options: RestoreFileOptions = {},
 ): Promise<ImportResult> => {
   try {
-    const decryptedParams = await decryptData(content, password);
-    const data = unwrapBackupEnvelope(JSON.parse(decryptedParams));
+    const plaintext = await decryptData(content, password);
+    const zip = zipFromDecryptedPlaintext(plaintext);
+    const archive = zip ? await readBackupArchive(zip) : null;
+    const data = unwrapBackupEnvelope(
+      JSON.parse(archive ? archive.backupText : plaintext),
+    );
     await restoreWithSafetyCopy(dataProvider, data, options);
+    if (archive) await dataProvider.restoreAttachments(archive.attachments);
     return { type: "success" };
   } catch (e: unknown) {
     if (e instanceof SafetyBackupFailedError) throw e;

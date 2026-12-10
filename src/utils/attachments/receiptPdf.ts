@@ -10,9 +10,18 @@ export interface ReceiptLines {
   lines?: string[];
 }
 
-/** PDF strings: escape backslashes and parentheses; keep to plain ASCII. */
+/**
+ * PDF strings: escape backslashes and parentheses. Accented Latin letters
+ * (é in "Café") are written as octal escapes in WinAnsi, so the file stays
+ * plain ASCII; anything beyond that becomes "?".
+ */
 const pdfText = (text: string) =>
-  text.replace(/[^\x20-\x7e]/g, "?").replace(/[\\()]/g, (c) => `\\${c}`);
+  text
+    .replace(/[\\()]/g, (c) => `\\${c}`)
+    .replace(/[^\x20-\x7e]/g, (c) => {
+      const code = c.charCodeAt(0);
+      return code >= 0xa0 && code <= 0xff ? `\\${code.toString(8)}` : "?";
+    });
 
 export const buildReceiptPdf = ({
   payee,
@@ -40,7 +49,7 @@ export const buildReceiptPdf = ({
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
   ];
   let pdf = "%PDF-1.4\n";
