@@ -24,7 +24,12 @@ export interface RelayRequest {
 export interface RelayResponse {
   status: number;
   body?: unknown;
-  file?: { content: string; contentType: string; filename: string };
+  file?: {
+    content: string;
+    contentType: string;
+    filename: string;
+    encoding?: "base64";
+  };
 }
 
 export type Relay = (request: RelayRequest) => Promise<RelayResponse>;
@@ -228,14 +233,14 @@ export class ApiServer {
     });
 
     if (response.file) {
-      const { content, contentType, filename } = response.file;
+      const { content, contentType, filename, encoding } = response.file;
       res.writeHead(response.status, {
         "Content-Type": contentType,
         "Content-Disposition": `attachment; filename="${safeFilename(filename)}"`,
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       });
-      res.end(content);
+      res.end(encoding === "base64" ? Buffer.from(content, "base64") : content);
       return;
     }
     send(

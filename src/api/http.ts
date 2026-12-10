@@ -22,6 +22,8 @@ export interface ApiFile {
   content: string;
   contentType: string;
   filename: string;
+  /** "base64": `content` holds binary bytes (a zip) as base64. */
+  encoding?: "base64";
 }
 
 export interface ApiResponse {
@@ -66,7 +68,11 @@ export const fileResponse = (
   content: string,
   contentType: string,
   filename: string,
-): ApiResponse => ({ status: 200, file: { content, contentType, filename } });
+  encoding?: "base64",
+): ApiResponse => ({
+  status: 200,
+  file: { content, contentType, filename, ...(encoding && { encoding }) },
+});
 
 /** Validates `data` against `schema`, turning failures into a 400 ApiError. */
 export function parse<S extends z.ZodType>(

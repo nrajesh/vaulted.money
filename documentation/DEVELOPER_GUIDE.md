@@ -41,13 +41,13 @@ vaulted.money/
 
 ## Quality Checks
 
-| Check | Command | Purpose |
-| --- | --- | --- |
-| Lint | `pnpm lint` | ESLint checks. |
-| Type safety | `tsc --noEmit` | TypeScript verification. |
-| Formatting | `pnpm format:check` | Prettier verification for source files. |
-| Tests | `pnpm test:coverage` | Vitest with coverage. |
-| Build | `pnpm build` | Production compile check. |
+| Check       | Command              | Purpose                                 |
+| ----------- | -------------------- | --------------------------------------- |
+| Lint        | `pnpm lint`          | ESLint checks.                          |
+| Type safety | `tsc --noEmit`       | TypeScript verification.                |
+| Formatting  | `pnpm format:check`  | Prettier verification for source files. |
+| Tests       | `pnpm test:coverage` | Vitest with coverage.                   |
+| Build       | `pnpm build`         | Production compile check.               |
 
 Run the combined local validation with:
 
@@ -61,15 +61,15 @@ pnpm validate
 
 The [documentation map](README.md) shows every page, who it is for, and how the pages link to each other.
 
-| File | Purpose |
-| --- | --- |
-| [API.md](API.md) | Local API reference (desktop app). |
-| [API_COOKBOOK.md](API_COOKBOOK.md) | Recipes and client examples for the Local API. |
-| [postman/README.md](postman/README.md) | Postman collection, setup and test suite. |
-| [DESIGN.md](DESIGN.md) | Brand identity, logo geometry, and color strategy. |
-| [WHY_VAULTED_MONEY.md](WHY_VAULTED_MONEY.md) | Motivation and privacy philosophy. |
-| [SUPPORT.md](SUPPORT.md) | How to get help. |
-| [UI_UX_STANDARDS.md](UI_UX_STANDARDS.md) | UI and UX expectations. |
+| File                                         | Purpose                                            |
+| -------------------------------------------- | -------------------------------------------------- |
+| [API.md](API.md)                             | Local API reference (desktop app).                 |
+| [API_COOKBOOK.md](API_COOKBOOK.md)           | Recipes and client examples for the Local API.     |
+| [postman/README.md](postman/README.md)       | Postman collection, setup and test suite.          |
+| [DESIGN.md](DESIGN.md)                       | Brand identity, logo geometry, and color strategy. |
+| [WHY_VAULTED_MONEY.md](WHY_VAULTED_MONEY.md) | Motivation and privacy philosophy.                 |
+| [SUPPORT.md](SUPPORT.md)                     | How to get help.                                   |
+| [UI_UX_STANDARDS.md](UI_UX_STANDARDS.md)     | UI and UX expectations.                            |
 
 ## Phone Security Plugin
 
