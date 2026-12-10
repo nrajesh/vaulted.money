@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  readBackupArchive,
+  zipFromDecryptedPlaintext,
+} from "@/utils/attachments/backupArchive";
 import type { BackupConfig } from "@/types/dataProvider";
 import {
   generateBackupData,
@@ -224,6 +228,7 @@ export const backupRoutes: RouteDef[] = [
       if (input.ledger_id) await requireLedger(ctx.services, input.ledger_id);
 
       let content = input.content ?? JSON.stringify(input.backup);
+      let bills: Awaited<ReturnType<typeof readBackupArchive>> | null = null;
       let parsed = parseJson(content);
       if (isEncryptedBackup(parsed)) {
         if (!input.password) {
@@ -235,6 +240,16 @@ export const backupRoutes: RouteDef[] = [
           throw badRequest(
             "Could not decrypt the backup: wrong password or corrupt file",
           );
+        }
+        // A backup made in the app with attached bills carries a zip
+        // inside (spec 036). Its data imports as usual; the bills follow.
+        const zip = zipFromDecryptedPlaintext(content);
+        if (zip) {
+          const archive = await readBackupArchive(zip).catch(() => {
+            throw badRequest("The backup's attachments archive is damaged");
+          });
+          content = archive.backupText;
+          bills = archive;
         }
         parsed = parseJson(content);
       }
@@ -270,18 +285,23 @@ export const backupRoutes: RouteDef[] = [
             'The backup is from a different app or schema version. Retry with "force": true to proceed.',
           );
         }
-        const { added, tidied, tidyFailed } = await importBackup(
+        const { added, tidied, tidyFailed, attachments } = await importBackup(
           read.data,
           dp,
           {
             reset: false,
             removeUnused: input.remove_unused,
           },
+          {
+            attachments: bills?.attachments ?? [],
+            notFound: bills?.notFound ?? 0,
+          },
         );
         return {
           ...json({
             restored: true,
             ledgers_added: added,
+            ...(bills && { attachments }),
             ...(input.remove_unused && { tidied }),
             ...(tidyFailed && { tidy_failed: true }),
           }),
@@ -319,6 +339,12 @@ export const backupRoutes: RouteDef[] = [
       if (result.type === "error") {
         throw new ApiError(400, "import_failed", result.message);
       }
+      // Bills from an app-made encrypted backup, put back after the data.
+      let attachments: { restored: number; not_found: number } | undefined;
+      if (bills) {
+        attachments = await dp.restoreAttachments(bills.attachments);
+        attachments.not_found += bills.notFound;
+      }
       const tidied = input.remove_unused
         ? await tidy(
             input.ledger_id
@@ -327,7 +353,11 @@ export const backupRoutes: RouteDef[] = [
           )
         : undefined;
       return {
-        ...json({ restored: true, ...(tidied && { tidied }) }),
+        ...json({
+          restored: true,
+          ...(tidied && { tidied }),
+          ...(attachments && { attachments }),
+        }),
         reloadUi: true,
       };
     },

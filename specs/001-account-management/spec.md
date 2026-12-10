@@ -24,20 +24,23 @@ Accounts have types (Checking, Savings, Credit Card, Investment) that may affect
 ## Requirements
 
 ### Functional Requirements
+
 - **FR-001**: System MUST create accounts with Name, Type, Initial Balance (optional), and Currency.
 - **FR-002**: System MUST list all accounts for the **active ledger**.
 - **FR-003**: System MUST calculate current balance based on initial balance + sum of transactions.
 - **FR-004**: System MUST support account groups (e.g. "Liquid Assets", "Credit Cards").
 
 ### Key Entities (Vaulted Money Core)
+
 - **Account**:
-    - `id`: UUID
-    - `ledger_id`: UUID (Foreign Key)
-    - `name`: string
-    - `type`: enum (checking, savings, credit, etc.)
-    - `currency`: string
-    - `initial_balance`: number (default 0)
-    - `group`: string (optional grouping)
+  - `id`: UUID
+  - `ledger_id`: UUID (Foreign Key)
+  - `name`: string
+  - `type`: enum (checking, savings, credit, etc.)
+  - `currency`: string
+  - `initial_balance`: number (default 0)
+  - `group`: string (optional grouping)
 
 ## Success Criteria
+
 - **SC-001**: Account balance updates instantly when a transaction is added.

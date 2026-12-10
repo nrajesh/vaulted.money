@@ -26,6 +26,7 @@ Dependabot helps keep dependencies up to date by automatically creating pull req
 ### .github
 
 #### [NEW] [dependabot.yml](file:///Users/nrajesh/Github/vaulted-money/.github/dependabot.yml)
+
 - Create `.github` directory if it does not exist.
 - Add `dependabot.yml` with the following configuration:
   - **package-ecosystem**: `npm`
@@ -39,9 +40,11 @@ Dependabot helps keep dependencies up to date by automatically creating pull req
 ## Verification Plan
 
 ### Automated Tests
+
 - Verify file creation and content using `view_file`.
 - No automated tests required for this configuration change.
 
 ### Manual Verification
+
 - Check that `.github/dependabot.yml` exists.
 - Verify the content matches the specified configuration.

@@ -4,8 +4,8 @@
 
 - [x] Add `isHovered` state to `Sidebar` context/component <!-- id: 100 -->
 - [x] Implement `Layout` changes for "Floating Expansion" logic <!-- id: 101 -->
-    - [x] Update `useSidebar` to handle hover interactions
-    - [x] Add CSS/Tailwind classes for floating overlay behavior
+  - [x] Update `useSidebar` to handle hover interactions
+  - [x] Add CSS/Tailwind classes for floating overlay behavior
 - [x] Fix: Set `collapsible="icon"` in `Layout.tsx` to ensure visibility <!-- id: 103 -->
 - [ ] Verify Hover Expansion (Manual) <!-- id: 102 -->
 

@@ -12,28 +12,29 @@ The Analytics page was completely reimagined for mobile-first use. Nine new comp
 
 ### New Components
 
-| File | Purpose |
-|------|---------|
-| `AnalyticsChartView.tsx` | Top-level container - chart type toggles, swipe nav, period selector, table |
-| `SpendingLineChart.tsx` | Line chart with current vs previous period, green/red delta markers |
-| `SpendingBarChart.tsx` | Bar chart with avg/max/mean dotted lines, dark-mode-aware labels |
-| `SpendingPieChart.tsx` | Pie chart with focus mode, center display, gray-out, and reset |
-| `SpendingSummaryHeader.tsx` | Header showing total spent + delta vs previous period |
-| `PeriodSelector.tsx` | 1W / 1M / 6M / 1Y + custom date range picker |
-| `EntityBreakdownTable.tsx` | 3-level drill-down table: categories → sub-categories → transactions |
+| File                        | Purpose                                                                     |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `AnalyticsChartView.tsx`    | Top-level container - chart type toggles, swipe nav, period selector, table |
+| `SpendingLineChart.tsx`     | Line chart with current vs previous period, green/red delta markers         |
+| `SpendingBarChart.tsx`      | Bar chart with avg/max/mean dotted lines, dark-mode-aware labels            |
+| `SpendingPieChart.tsx`      | Pie chart with focus mode, center display, gray-out, and reset              |
+| `SpendingSummaryHeader.tsx` | Header showing total spent + delta vs previous period                       |
+| `PeriodSelector.tsx`        | 1W / 1M / 6M / 1Y + custom date range picker                                |
+| `EntityBreakdownTable.tsx`  | 3-level drill-down table: categories → sub-categories → transactions        |
 
 ### New Hooks
 
-| File | Purpose |
-|------|---------|
+| File                    | Purpose                                                               |
+| ----------------------- | --------------------------------------------------------------------- |
 | `useAnalyticsPeriod.ts` | Period management, current vs previous window computation, navigation |
-| `useSwipeNavigation.ts` | Touch swipe + keyboard arrow period navigation |
+| `useSwipeNavigation.ts` | Touch swipe + keyboard arrow period navigation                        |
 
 ---
 
 ## Pie Chart - Focus Mode
 
 When clicking a pie segment:
+
 - **Selected segment** stays coloured at full opacity
 - **All other segments** fade to gray (`opacity: 0.35`, zinc-700 / zinc-300 per theme)
 - **Center** shows: category name (dynamic font size) + amount + period label
@@ -58,6 +59,7 @@ Level 1  By Category ▾         (default - all categories; clicking syncs pie c
 ```
 
 Navigation controls:
+
 - **‹ back** button - goes one level up
 - **Clear** button (top-right) - resets to Level 1 and deselects pie
 - **Breadcrumb** row (`All › Housing › Rent`) - click any node to jump to it
