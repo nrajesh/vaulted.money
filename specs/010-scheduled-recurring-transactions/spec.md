@@ -12,6 +12,7 @@
 Users can set up recurring transactions (e.g., Rent, Netflix) to be automatically added or flagged for approval.
 
 **Acceptance Scenarios**:
+
 1. **Given** a transaction "Rent", **When** user sets recurrence to "Monthly", **Then** the system projects future rent payments.
 2. **Given** a scheduled transaction, **When** the due date arrives, **Then** the system prompts to "Post" it to the real ledger.
 
@@ -20,21 +21,25 @@ Users can set up recurring transactions (e.g., Rent, Netflix) to be automaticall
 Users can see future balances based on scheduled transactions.
 
 **Acceptance Scenarios**:
+
 1. **Given** a calendar view, **When** user looks at next month, **Then** they see projected entries for all scheduled items.
 
 ## Requirements
 
 ### Functional Requirements
+
 - **FR-001**: System MUST support frequencies: Daily, Weekly, Monthly, Yearly.
 - **FR-002**: System MUST support "Next Due Date" calculation logic.
 - **FR-003**: System MUST allow converting a Scheduled Transaction into a Real Transaction (`processScheduledTransactions`).
 
 ### Key Entities (Vaulted Money Core)
+
 - **ScheduledTransaction**:
-    - `id`: UUID
-    - `recurrence_frequency`: string
-    - `next_date`: ISO Date
-    - `auto_pay`: boolean (optional)
+  - `id`: UUID
+  - `recurrence_frequency`: string
+  - `next_date`: ISO Date
+  - `auto_pay`: boolean (optional)
 
 ## Success Criteria
+
 - **SC-001**: "Post Transaction" action correctly copies all details to a real transaction.

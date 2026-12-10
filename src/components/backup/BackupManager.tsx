@@ -2,8 +2,7 @@ import { useEffect } from "react";
 import { showSuccess, showError } from "@/utils/toast";
 import type { BackupConfig } from "@/types/dataProvider";
 import { useDataProvider } from "@/context/DataProviderContext";
-import { generateBackupData } from "@/utils/backupUtils";
-import { encryptData } from "@/utils/crypto";
+import { buildBackupFile } from "@/utils/backupUtils";
 import { writeSyncFile } from "@/utils/fs-adapter";
 import { useTranslation } from "react-i18next";
 import { secretsAvailable } from "@/lib/secureSecrets";
@@ -63,13 +62,14 @@ const BackupManager = () => {
           console.log(`[BackupManager] Running backup for config ${backup.id}`);
 
           // 1. Generate Data
-          const data = await generateBackupData(dataProvider);
-          let content = JSON.stringify(data, null, 2);
-          let filename = `backup_${backup.id.substring(0, 8)}_${now.toISOString().replace(/[:.]/g, "-")}.json`;
-
-          // 2. Encrypt (always; checked above)
-          content = await encryptData(content, backup.passwordHash);
-          filename = filename.replace(".json", ".lock");
+          // 2. Encrypt (always; checked above). Attached bills travel
+          // inside, so the file stays text (spec 036).
+          const content = (
+            await buildBackupFile(dataProvider, {
+              password: backup.passwordHash,
+            })
+          ).content as string;
+          const filename = `backup_${backup.id.substring(0, 8)}_${now.toISOString().replace(/[:.]/g, "-")}.lock`;
 
           // 3. Write to File System using Adapter
           const handleOrPath = backup.path || backup.directoryHandle;

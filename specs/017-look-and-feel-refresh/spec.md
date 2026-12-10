@@ -5,7 +5,7 @@
 **Status**: Draft
 **Input**: User description: "Look and feel of insights is not matching other screens. Correct the header, section borders etc to be uniform with other modules"
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Consistent UI Experience (Priority: P1)
 
@@ -23,26 +23,31 @@ As a user, I want the Insights page to look and feel like the rest of the applic
 
 ---
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
+
 - **FR-001**: The `Insights` page main container MUST match the styling of `Analytics` and `Transactions` pages (background color, rounded corners, min-height, transition).
 - **FR-002**: The `Insights` page header MUST use the shared gradient styling found in `Analytics`.
 - **FR-003**: The "Budget Analysis" and "Trends" sections MUST be visually separated in a way that aligns with the app's design language (currently `Analytics` uses Cards for charts, `Transactions` uses a bordered container for the table).
 
 ### Standard Requirements (Vaulted Money)
+
 - **FR-STD-01**: Feature MUST be fully responsive and usable on mobile (375px+) and desktop.
 - **FR-STD-02**: Feature MUST support both Light and Dark modes using Tailwind CSS variables.
 
 ### Component Impact
+
 - **Modified Components**: `src/pages/Insights.tsx`
 
 ### Key Entities (Vaulted Money Core)
+
 - **Budget**: Displayed in the Budget Analysis section.
 - **Transaction**: Used to calculate trends.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
+
 - **SC-001**: Visual regression testing (manual) verifies that Insights Header matches Analytics Header.
 - **SC-002**: Visual regression testing (manual) verifies the background and container match.

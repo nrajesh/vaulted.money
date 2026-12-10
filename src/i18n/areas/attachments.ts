@@ -9,6 +9,8 @@ import type { AreaTranslations } from "./types";
 export const attachments: AreaTranslations = {
   en: {
     attachments: {
+      restoreNotFound_one: "{{count}} attached bill was not found.",
+      restoreNotFound_other: "{{count}} attached bills were not found.",
       dropped: "Bill attached to {{name}}.",
       replaceConfirm: "Replace the bill on {{name}}?",
       removeConfirmShort: "Remove the bill? The transaction stays.",
@@ -72,6 +74,8 @@ export const attachments: AreaTranslations = {
   },
   es: {
     attachments: {
+      restoreNotFound_one: "No se encontró {{count}} factura adjunta.",
+      restoreNotFound_other: "No se encontraron {{count}} facturas adjuntas.",
       dropped: "Factura adjuntada a {{name}}.",
       replaceConfirm: "¿Reemplazar la factura de {{name}}?",
       removeConfirmShort: "¿Quitar la factura? La transacción se mantiene.",
@@ -138,6 +142,8 @@ export const attachments: AreaTranslations = {
   },
   nl: {
     attachments: {
+      restoreNotFound_one: "{{count}} bijgevoegde bon is niet gevonden.",
+      restoreNotFound_other: "{{count}} bijgevoegde bonnen zijn niet gevonden.",
       dropped: "Bon toegevoegd aan {{name}}.",
       replaceConfirm: "De bon bij {{name}} vervangen?",
       removeConfirmShort: "Bon verwijderen? De transactie blijft.",
@@ -203,6 +209,7 @@ export const attachments: AreaTranslations = {
   },
   zh: {
     attachments: {
+      restoreNotFound_other: "有 {{count}} 张附加的账单未找到。",
       dropped: "已将账单附加到 {{name}}。",
       replaceConfirm: "替换 {{name}} 的账单？",
       removeConfirmShort: "移除账单？交易会保留。",
@@ -262,6 +269,8 @@ export const attachments: AreaTranslations = {
   },
   ta: {
     attachments: {
+      restoreNotFound_one: "{{count}} இணைத்த பில் கிடைக்கவில்லை.",
+      restoreNotFound_other: "{{count}} இணைத்த பில்கள் கிடைக்கவில்லை.",
       dropped: "{{name}} உடன் பில் இணைக்கப்பட்டது.",
       replaceConfirm: "{{name}} இன் பில்லை மாற்றவா?",
       removeConfirmShort: "பில்லை நீக்கவா? பரிவர்த்தனை அப்படியே இருக்கும்.",

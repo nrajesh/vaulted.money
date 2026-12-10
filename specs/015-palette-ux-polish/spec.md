@@ -25,9 +25,11 @@ Many interactive icon-only buttons across the application lack `aria-label` attr
 ## User Stories
 
 ### Before
+
 A screen reader user navigating the budget cards footer hears: "button… button…" with no indication of what each button does.
 
 ### After
+
 The same user hears: "Edit budget, button… Delete budget, button…" - immediately clear and actionable.
 
 ## Functional Requirements

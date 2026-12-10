@@ -444,6 +444,57 @@ export class LocalDataProvider implements DataProvider {
     await this.deleteAttachmentsWhere("transaction_id", [transactionId]);
   }
 
+  async exportAttachments(
+    ledgerId?: string,
+  ): Promise<{ info: AttachmentInfo; data: ArrayBuffer }[]> {
+    const infos = ledgerId
+      ? await db.attachments.where("ledger_id").equals(ledgerId).toArray()
+      : await db.attachments.toArray();
+    const files = await db.attachment_files.bulkGet(infos.map((a) => a.id));
+    // Details whose bytes are gone are left out: never a broken file.
+    return infos.flatMap((info, i) =>
+      files[i] ? [{ info, data: files[i]!.data }] : [],
+    );
+  }
+
+  async restoreAttachments(
+    items: { info: AttachmentInfo; data: ArrayBuffer }[],
+    transactionIdMap?: Record<string, string>,
+  ): Promise<{ restored: number; not_found: number }> {
+    let restored = 0;
+    let notFound = 0;
+    // One bill at a time, so a large backup never holds every file twice.
+    for (const { info, data } of items) {
+      const transactionId = transactionIdMap
+        ? transactionIdMap[info.transaction_id]
+        : info.transaction_id;
+      const transaction = transactionId
+        ? await db.transactions.get(transactionId)
+        : undefined;
+      if (!transaction) {
+        notFound += 1;
+        continue;
+      }
+      await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+        await this.deleteAttachmentsWhere("transaction_id", [transaction.id]);
+        // Added ledgers get new ids throughout, so their bills do too.
+        const id =
+          transactionIdMap || (await db.attachment_files.get(info.id))
+            ? uuidv4()
+            : info.id;
+        await db.attachments.add({
+          ...info,
+          id,
+          transaction_id: transaction.id,
+          ledger_id: transaction.user_id,
+        });
+        await db.attachment_files.add({ id, data });
+      });
+      restored += 1;
+    }
+    return { restored, not_found: notFound };
+  }
+
   async getAttachmentStorage(
     ledgerId: string,
   ): Promise<{ count: number; size_bytes: number }> {
@@ -1535,6 +1586,7 @@ export class LocalDataProvider implements DataProvider {
 
   async addLedgersFromBackup(
     data: unknown,
+    options?: Parameters<DataProvider["addLedgersFromBackup"]>[1],
   ): Promise<{ id: string; name: string }[]> {
     const rows = await db.transaction(
       "rw",
@@ -1565,6 +1617,13 @@ export class LocalDataProvider implements DataProvider {
       },
     );
     addMissingCurrencies(data as Record<string, unknown>);
+    if (options?.attachments?.length) {
+      const result = await this.restoreAttachments(
+        options.attachments,
+        rows.transactionIds,
+      );
+      if (options.report) Object.assign(options.report, result);
+    }
     return rows.ledgers.map(({ id, name }) => ({ id, name }));
   }
 

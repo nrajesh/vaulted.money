@@ -21,9 +21,11 @@ src/
 ## Implementation Strategy
 
 ### Data Integrity
+
 - `ensureCategoryExists`: Checks by name + user_id. If not found, creates.
 - `mergeCategories`: Complex transaction. Updates transactions, updates budgets, moves sub-categories, deletes source categories.
 
 ### Hierarchy
+
 - Sub-categories are strictly children of Categories.
 - UI typically shows them as `Category: Sub-Category` or grouped.

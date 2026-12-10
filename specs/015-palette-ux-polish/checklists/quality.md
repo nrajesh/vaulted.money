@@ -3,7 +3,7 @@
 ## Palette-Specific Checks
 
 - [ ] All modified buttons have ARIA labels present
-- [ ] Labels are concise and action-oriented  
+- [ ] Labels are concise and action-oriented
 - [ ] Keyboard navigable - no regressions (buttons remain focusable)
 - [ ] Existing design patterns followed (`aria-label` consistent with existing `Checkbox` usage)
 - [ ] No backend logic changes

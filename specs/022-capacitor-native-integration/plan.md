@@ -12,11 +12,11 @@ This plan outlines the steps to wrap the existing Vaulted Money Web Application 
 ```mermaid
 flowchart TD
     A[Vaulted Money App \n React / Hooks] --> B(fs-adapter.ts \n Unified API Layer)
-    
+
     B -->|isElectron() === true| C(fs-electron.ts)
     B -->|Capacitor.isNativePlatform() === true| D(fs-capacitor.ts)
     B -->|Fallback| E(fs-web.ts)
-    
+
     C --> F[(Node \n fs module)]
     D --> G[(Capacitor \n Filesystem API)]
     E --> H[(Web \n File System Access API)]
@@ -34,7 +34,7 @@ flowchart TD
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - **Privacy First / Local First**: Passes. Capacitor writes directly to the local device storage. No cloud servers are involved from the App's perspective.
 - **Platform Agnostic**: Passes. The `fs-adapter.ts` unified layer will appropriately route `Web`, `Electron`, and now `Capacitor` file system API calls.
@@ -87,14 +87,16 @@ vaulted-money/
 
 ## Verification Plan
 
-Because Capacitor requires native emulators to test *native* features, verification will be done manually by running the iOS Simulator via Xcode, or via automated Web testing to ensure regressions were not introduced to the Web build.
+Because Capacitor requires native emulators to test _native_ features, verification will be done manually by running the iOS Simulator via Xcode, or via automated Web testing to ensure regressions were not introduced to the Web build.
 
 ### Automated Tests (Web Regression)
+
 - `npm run lint` - Ensure no TS/ESLint errors introduced by Capacitor plugins.
 - `npx tsc --noEmit` - Ensure type safety across the new adapter.
 - `npm run build` - Ensure Vite builds the project successfully.
 
 ### Manual Verification (iOS Simulator)
+
 1. Run `npx cap sync ios`.
 2. Open `ios/App/App.xcworkspace` in Xcode.
 3. Select an iOS Simulator (e.g., iPhone 15 Pro) and click Run.
