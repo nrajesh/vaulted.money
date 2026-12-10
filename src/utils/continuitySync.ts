@@ -1,4 +1,6 @@
-import type { DataProvider } from "@/types/dataProvider";
+import type { AttachmentInfo, DataProvider } from "@/types/dataProvider";
+import { isValidInfo } from "./attachments/backupArchive";
+import { sha256Hex } from "./attachments/hash";
 import {
   getSecret,
   setSecret,
@@ -40,6 +42,17 @@ import { makeSafetyBackup } from "./safetyBackup";
  * transactions, schedules, budgets). Settings that ride along in the file
  * (theme, currencies, AI providers) and the "last opened" time of a ledger do
  * not count as a change, so opening the app on two devices never conflicts.
+ *
+ * Attached bills (spec 036)
+ * -------------------------
+ * `ledger.json` lists the bills (details only, under `data.attachments`), so
+ * adding or removing one changes the fingerprint. Each bill's bytes travel in
+ * a file of its own, `vm-bill-<id>.json` (encrypted with the passphrase like
+ * the sync file), written once and never rewritten: a replaced bill gets a new
+ * id. Cloud folders deliver files in any order, so a bill whose file has not
+ * arrived is "not here yet", never "deleted": its details are kept and the
+ * file is fetched on a later sync. Only a list without the bill removes it.
+ * A file from an app before bills (no `attachments` list) removes nothing.
  */
 
 export const SYNC_FILE_NAME = "ledger.json";
@@ -54,6 +67,10 @@ const COMPARED_TABLES = [
   "scheduled_transactions",
   "budgets",
 ] as const;
+
+/** Bills are compared only when there are some, so books without bills
+ * keep the fingerprint they had before bills existed. */
+const ATTACHMENTS_TABLE = "attachments";
 
 /** Fields that change just by using the app, not by editing the books. */
 const IGNORED_FIELDS = new Set(["last_accessed"]);
@@ -93,6 +110,10 @@ export const fingerprintBooks = async (data: unknown): Promise<string> => {
   for (const table of COMPARED_TABLES) {
     const rows = source[table];
     books[table] = Array.isArray(rows) ? sortById(rows) : [];
+  }
+  const bills = source[ATTACHMENTS_TABLE];
+  if (Array.isArray(bills) && bills.length > 0) {
+    books[ATTACHMENTS_TABLE] = sortById(bills);
   }
   const bytes = new TextEncoder().encode(canonicalJson(books));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -206,6 +227,77 @@ export const encodeSyncFile = async (
   return passphrase ? encryptData(json, passphrase) : json;
 };
 
+export const billFileName = (id: string) => `vm-bill-${id}.json`;
+
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+};
+
+/** Text of a bill file: its bytes as base64 with a hash, encrypted with a passphrase. */
+export const encodeBillFile = async (
+  id: string,
+  data: ArrayBuffer,
+  passphrase: string | null,
+): Promise<string> => {
+  const json = JSON.stringify({
+    version: 1,
+    id,
+    data_sha256: await sha256Hex(data),
+    data: toBase64(new Uint8Array(data)),
+  });
+  return passphrase ? encryptData(json, passphrase) : json;
+};
+
+/**
+ * Bytes from a bill file, or null when it cannot be used: damaged, for
+ * another bill, locked with a passphrase this device does not have, or plain
+ * while a passphrase is set (anyone with the folder could have dropped it).
+ */
+export const decodeBillFile = async (
+  content: string,
+  id: string,
+  passphrases: Array<string | null>,
+): Promise<ArrayBuffer | null> => {
+  try {
+    let parsed = JSON.parse(content);
+    const candidates = passphrases.filter((p): p is string => Boolean(p));
+    if (isEncryptedPackage(parsed)) {
+      parsed = null;
+      for (const candidate of new Set(candidates)) {
+        try {
+          parsed = JSON.parse(await decryptData(content, candidate));
+          break;
+        } catch {
+          // Try the next one.
+        }
+      }
+      if (!parsed) return null;
+    } else if (passphrases[0]) {
+      return null;
+    }
+    if (parsed?.id !== id || typeof parsed.data !== "string") return null;
+    const binary = atob(parsed.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const data = bytes.buffer as ArrayBuffer;
+    if ((await sha256Hex(data)) !== parsed.data_sha256) return null;
+    return data;
+  } catch {
+    return null;
+  }
+};
+
+/** The bill list in a sync file, or null for a file from before bills. */
+const billList = (data: unknown): AttachmentInfo[] | null => {
+  const list = (data as Record<string, unknown> | null)?.[ATTACHMENTS_TABLE];
+  if (!Array.isArray(list)) return null;
+  return list.filter((info) => isValidInfo(info as AttachmentInfo));
+};
+
 const isMissingFileError = (error: unknown) => {
   if (error instanceof Error && error.name === "NotFoundError") return true;
   const message = error instanceof Error ? error.message : String(error);
@@ -258,9 +350,13 @@ export interface SyncSettings {
 export interface SyncMemory {
   getLastHash: () => string | null;
   setLastHash: (hash: string | null) => void;
+  /** Ids of bills whose file this device knows is in the folder. */
+  getBillsInFolder?: () => string[];
+  setBillsInFolder?: (ids: string[]) => void;
 }
 
 const LAST_HASH_KEY = "vm.sync.lastHash";
+const BILLS_KEY = "vm.sync.billsInFolder";
 
 /** Per-device memory of the last synced fingerprint (localStorage, guarded). */
 export const localSyncMemory: SyncMemory = {
@@ -279,7 +375,25 @@ export const localSyncMemory: SyncMemory = {
       // Not remembered; the next sync compares without it and may ask.
     }
   },
+  getBillsInFolder: () => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(BILLS_KEY) ?? "[]");
+      return Array.isArray(ids) ? ids : [];
+    } catch {
+      return [];
+    }
+  },
+  setBillsInFolder: (ids) => {
+    try {
+      localStorage.setItem(BILLS_KEY, JSON.stringify(ids));
+    } catch {
+      // Not remembered; the files are written again next time.
+    }
+  },
 };
+
+/** At most this many bill files are fetched in one sync, to keep it short. */
+const BILLS_PER_SYNC = 25;
 
 // Looked up on each call, not bound once, so tests can mock the adapter.
 const defaultIO: SyncFileIO = {
@@ -334,6 +448,81 @@ export const createContinuitySync = ({
     await io.write(settings.folder, name, text);
   };
 
+  // Memory of the bill files already in the folder (in-memory fallback).
+  let billsFallback: string[] = [];
+  const billsInFolder = () =>
+    new Set(memory.getBillsInFolder?.() ?? billsFallback);
+  const rememberBills = (ids: Set<string>) => {
+    billsFallback = [...ids];
+    memory.setBillsInFolder?.([...ids]);
+  };
+
+  /** This device's books, with the bill list the sync file carries. */
+  const localBooks = async () => {
+    if (!settings) throw new Error("Sync is not set up");
+    const envelope = await generateBackupData(settings.dataProvider);
+    // Always listed, even empty: an empty list removes the partner's last
+    // bill, while a file with no list at all (an older app) removes none.
+    const bills = await settings.dataProvider.listAttachmentInfos();
+    return {
+      ...envelope,
+      data: {
+        ...(envelope.data as Record<string, unknown>),
+        [ATTACHMENTS_TABLE]: bills,
+      },
+    };
+  };
+
+  /** Writes bill files the folder does not have yet, before `ledger.json`. */
+  const writeBillFiles = async (isStale: () => boolean) => {
+    if (!settings) return;
+    const known = billsInFolder();
+    const bills = await settings.dataProvider.listAttachmentInfos();
+    for (const bill of bills) {
+      if (known.has(bill.id)) continue;
+      const data = await settings.dataProvider.getAttachmentFile(bill.id);
+      if (!data || isStale() || !settings) continue;
+      await io.write(
+        settings.folder,
+        billFileName(bill.id),
+        await encodeBillFile(bill.id, data, settings.passphrase),
+      );
+      known.add(bill.id);
+    }
+    rememberBills(known);
+  };
+
+  /** Fetches bill files that have arrived since; best effort, never fails a sync. */
+  const fetchMissingBills = async (isStale: () => boolean) => {
+    if (!settings) return;
+    const missing = (
+      await settings.dataProvider.listAttachmentsWithoutFile()
+    ).slice(0, BILLS_PER_SYNC);
+    if (missing.length === 0) return;
+    const known = billsInFolder();
+    let fetched = 0;
+    for (const bill of missing) {
+      if (isStale() || !settings) return;
+      let text: string;
+      try {
+        text = await io.read(settings.folder, billFileName(bill.id));
+      } catch {
+        continue; // Not here yet.
+      }
+      const data = await decodeBillFile(text, bill.id, [
+        settings.passphrase,
+        previousPassphrase,
+      ]);
+      if (!data || isStale() || !settings) continue;
+      if (await settings.dataProvider.putAttachmentFile(bill.id, data)) {
+        known.add(bill.id);
+        fetched += 1;
+      }
+    }
+    rememberBills(known);
+    if (fetched > 0) await settings?.onLoaded();
+  };
+
   const markSynced = (hash: string) => {
     memory.setLastHash(hash);
     lastSyncedAt = now().getTime();
@@ -355,9 +544,7 @@ export const createContinuitySync = ({
      * A failed copy does not block the sync (only restores and demo data
      * require one); the person is warned through `onSafetyCopyFailed`.
      */
-    const localHash = await fingerprintBooks(
-      (await generateBackupData(settings.dataProvider)).data,
-    );
+    const localHash = await fingerprintBooks((await localBooks()).data);
     if (localHash !== hash) {
       const copy = await makeSafetyBackup(settings.dataProvider, {
         reason: "sync",
@@ -366,8 +553,12 @@ export const createContinuitySync = ({
     }
     if (isStale()) return;
     await settings.dataProvider.importData(data);
+    // Bills follow the file's list; a file from before bills removes none.
+    const bills = billList(data);
+    if (bills) await settings.dataProvider.syncAttachmentRows(bills);
     markSynced(hash);
     await settings.onLoaded();
+    await fetchMissingBills(isStale);
   };
 
   const readFileText = async (): Promise<string | null> => {
@@ -405,7 +596,7 @@ export const createContinuitySync = ({
     if (decoded.kind === "unreadable")
       return setStatus({ state: "error", message: decoded.message });
 
-    const localEnvelope = await generateBackupData(settings.dataProvider);
+    const localEnvelope = await localBooks();
     const localHash = await fingerprintBooks(localEnvelope.data);
     const fileHash =
       decoded.kind === "ok" ? await fingerprintBooks(decoded.data) : null;
@@ -424,15 +615,21 @@ export const createContinuitySync = ({
         decoded.kind === "ok" &&
         decoded.usedPassphrase !== settings.passphrase
       ) {
+        await writeBillFiles(isStale);
         await writeFile(SYNC_FILE_NAME, localEnvelope);
       }
       if (isStale()) return;
-      return markSynced(localHash);
+      markSynced(localHash);
+      return fetchMissingBills(isStale);
     }
     if (decision === "push") {
+      // Bill files first, so the list never names a file that was not written.
+      await writeBillFiles(isStale);
+      if (isStale()) return;
       await writeFile(SYNC_FILE_NAME, localEnvelope);
       if (isStale()) return;
-      return markSynced(localHash);
+      markSynced(localHash);
+      return fetchMissingBills(isStale);
     }
     /*
      * With a passphrase set, a plain (unencrypted) file in the folder is never
@@ -476,6 +673,8 @@ export const createContinuitySync = ({
     configure(next: SyncSettings | null) {
       if (settings && next && settings.passphrase !== next.passphrase) {
         previousPassphrase = settings.passphrase;
+        // Bill files are written again under the new passphrase.
+        rememberBills(new Set());
       }
       if (!next || !settings || settings.folder !== next.folder) generation++;
       settings = next;
@@ -519,12 +718,13 @@ export const createContinuitySync = ({
         conflict = null;
         // Read this device's books again: edits made while the question was
         // open belong to the copy being kept or set aside, too.
-        const localEnvelope = await generateBackupData(settings.dataProvider);
+        const localEnvelope = await localBooks();
         if (choice === "this-device") {
           await writeFile(keepAside, {
             ...localEnvelope,
             data: pending.fileData,
           });
+          await writeBillFiles(() => false);
           await writeFile(SYNC_FILE_NAME, localEnvelope);
           markSynced(await fingerprintBooks(localEnvelope.data));
         } else {
@@ -538,6 +738,7 @@ export const createContinuitySync = ({
     forget() {
       generation++;
       memory.setLastHash(null);
+      rememberBills(new Set());
       conflict = null;
       if (status.state !== "off") setStatus({ state: "idle", lastSyncedAt });
     },
