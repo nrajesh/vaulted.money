@@ -19,7 +19,7 @@ Implement an auto-import/export continuity feature allowing users to designate a
 
 ## Constitution Check
 
-*GATE: Passed. Complies with Privacy First and Local-First (uses user's own synced folders instead of a cloud database).*
+_GATE: Passed. Complies with Privacy First and Local-First (uses user's own synced folders instead of a cloud database)._
 
 ## Project Structure
 
@@ -55,22 +55,27 @@ vaulted-money/
 ## Proposed Changes
 
 ### Phase 1: Storage and API Wrappers
+
 Create abstract file system utilities that work across both Web (File System Access API) and Electron (`fs`). These functions will handle reading and writing the canonical `ledger.json` to the user's selected directory.
 Update the existing export/import utilities (e.g., `backupUtils.ts` and `finance-data.ts`) to wrap the exported data in a `SyncPayloadEnvelope` containing the application and database schema version. Implement validation logic to warn users when importing data from an incompatible version.
 
 ### Phase 2: React Hooks and State Integration
+
 Implement `useContinuitySync.ts` to hook into the application's boot sequence (to trigger an import) and into the save/mutation sequence (to trigger an export). It will manage permissions (e.g., prompting the user on Web to re-grant access if the handle is dormant).
 
 ### Phase 3: Settings UI
+
 Add a new section in the settings to let users designate the sync folder. It will display the current folder status (e.g., "Active", "Permission Needed").
 
 ## Verification Plan
 
 ### Automated Tests
+
 - Test the `fs-web` and `fs-electron` wrapper interfaces with mocked handles/IPC.
 - Test `useContinuitySync` to ensure it requests imports correctly on load.
 
 ### Manual Verification
+
 1. Open the app in a web browser.
 2. Go to Settings -> Select Sync Folder. Pick a local folder.
 3. Make a test transaction. Verify sync data (e.g. `ledger.json` in the sync folder) is created as expected.

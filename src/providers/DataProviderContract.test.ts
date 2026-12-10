@@ -1930,6 +1930,35 @@ describe("DataProvider contract: attachments", () => {
     });
   });
 
+  it("exports bills with their bytes and restores them, skipping missing transactions", async () => {
+    const one = await provider.addTransaction(newTransaction());
+    const other = await provider.addTransaction(
+      newTransaction({ user_id: OTHER_LEDGER }),
+    );
+    await attach(one.id);
+    await attach(other.id, "hash-b");
+
+    expect(await provider.exportAttachments(LEDGER)).toHaveLength(1);
+    const all = await provider.exportAttachments();
+    expect(all).toHaveLength(2);
+
+    await provider.deleteAttachment(one.id);
+    await provider.deleteTransaction(other.id);
+    expect(await provider.restoreAttachments(all)).toEqual({
+      restored: 1,
+      not_found: 1,
+    });
+    expect((await provider.getAttachment(one.id))!.ledger_id).toBe(LEDGER);
+
+    // With an id map (ledgers added with new ids) bills follow the new ids.
+    const copy = await provider.addTransaction(newTransaction());
+    expect(
+      await provider.restoreAttachments(all, { [one.id]: copy.id }),
+    ).toEqual({ restored: 1, not_found: 1 });
+    expect(await provider.getAttachment(copy.id)).toBeDefined();
+    expect(await provider.getAttachment(one.id)).toBeDefined();
+  });
+
   it("deleteAttachment removes only the file, not the transaction", async () => {
     const transaction = await provider.addTransaction(newTransaction());
     await attach(transaction.id);

@@ -1,5 +1,14 @@
 import { DataProvider, type TidyUpResult } from "@/types/dataProvider";
-import { decryptData } from "./crypto";
+import { decryptData, encryptData } from "./crypto";
+import {
+  buildBackupArchive,
+  isZip,
+  readBackupArchive,
+  zipFromDecryptedPlaintext,
+  zipToEncryptablePlaintext,
+  type BackupAttachment,
+} from "./attachments/backupArchive";
+import { sha256Hex } from "./attachments/hash";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { showSuccess } from "./toast";
@@ -106,6 +115,43 @@ export const generateBackupData = async (dataProvider: DataProvider) => {
 };
 
 /**
+ * A full backup as a file to save (spec 036). Without attached bills it is the
+ * usual JSON; with bills it is a zip (backup.json, manifest.json and the
+ * files). With a password both become the usual encrypted text file, the zip
+ * carried inside, so `.lock` files and scheduled backups stay text.
+ */
+export const buildBackupFile = async (
+  dataProvider: DataProvider,
+  options: { password?: string; pretty?: boolean } = {},
+): Promise<{ content: string | Uint8Array; extension: string }> => {
+  const envelope = await generateBackupData(dataProvider);
+  const bills = await dataProvider.exportAttachments();
+  if (bills.length === 0) {
+    const json = JSON.stringify(envelope, null, options.pretty ? 2 : undefined);
+    return options.password
+      ? {
+          content: await encryptData(json, options.password),
+          extension: "lock",
+        }
+      : { content: json, extension: "json" };
+  }
+  const withHashes: BackupAttachment[] = [];
+  for (const bill of bills) {
+    withHashes.push({ ...bill, data_sha256: await sha256Hex(bill.data) });
+  }
+  const zip = buildBackupArchive(envelope, withHashes);
+  return options.password
+    ? {
+        content: await encryptData(
+          zipToEncryptablePlaintext(zip),
+          options.password,
+        ),
+        extension: "lock",
+      }
+    : { content: zip, extension: "zip" };
+};
+
+/**
  * Backups (from the app and from the Local API) wrap the data in a
  * `{ appVersion, schemaVersion, exportTimestamp, data }` envelope, while
  * `importData` expects the bare data. Returns the inner data for an envelope
@@ -169,19 +215,42 @@ export type ReadBackupResult =
       /** False for a single-ledger file, which cannot replace everything. */
       canReset: boolean;
       versionMismatch: boolean;
+      /** Bills from a zip backup (none for a JSON one). */
+      attachments: BackupAttachment[];
+      /** Bills the zip lists whose file is missing, renamed or damaged. */
+      attachmentsNotFound: number;
     }
   | { type: "error"; message: string };
 
-/** Reads a backup file's text without writing anything. */
+/**
+ * Reads a backup file (JSON, zip with bills, or encrypted) without writing
+ * anything. Pass the file's bytes or its text.
+ */
 export const readBackup = async (
-  content: string,
+  file: string | Uint8Array,
   password?: string,
 ): Promise<ReadBackupResult> => {
   try {
+    let archive: Awaited<ReturnType<typeof readBackupArchive>> | null = null;
+    let content: string;
+    if (typeof file !== "string" && isZip(file)) {
+      archive = await readBackupArchive(file);
+      content = archive.backupText;
+    } else {
+      content =
+        typeof file === "string" ? file : new TextDecoder().decode(file);
+    }
     let parsed = JSON.parse(content);
     if (parsed?.ciphertext && parsed.iv && parsed.salt) {
       if (!password) return { type: "encrypted" };
-      parsed = JSON.parse(await decryptData(content, password));
+      const plaintext = await decryptData(content, password);
+      const zip = zipFromDecryptedPlaintext(plaintext);
+      if (zip) {
+        archive = await readBackupArchive(zip);
+        parsed = JSON.parse(archive.backupText);
+      } else {
+        parsed = JSON.parse(plaintext);
+      }
     }
     const data = unwrapBackupEnvelope(parsed) as {
       transactions?: unknown;
@@ -200,6 +269,8 @@ export const readBackup = async (
         data !== parsed &&
         (parsed.appVersion !== __APP_VERSION__ ||
           parsed.schemaVersion !== SYNC_SCHEMA_VERSION),
+      attachments: archive?.attachments ?? [],
+      attachmentsNotFound: archive?.notFound ?? 0,
     };
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : "Invalid file format";
@@ -220,8 +291,15 @@ export const importBackup = async (
     removeUnused: boolean;
     continueWithoutCopy?: boolean;
   },
+  /** Bills from a zip backup, put back after the data (spec 036). */
+  bills: { attachments: BackupAttachment[]; notFound: number } = {
+    attachments: [],
+    notFound: 0,
+  },
 ): Promise<{
   added: { id: string; name: string }[];
+  /** Bills put back, and bills skipped because a file or transaction was missing. */
+  attachments: { restored: number; not_found: number };
   tidied: TidyUpResult[];
   /** False when "add" went ahead without a safety copy. */
   backedUp: boolean;
@@ -231,17 +309,29 @@ export const importBackup = async (
   let backedUp = true;
   let added: { id: string; name: string }[] = [];
   let importedIds: string[];
+  const report = { restored: 0, not_found: 0 };
   if (options.reset) {
     await restoreWithSafetyCopy(dataProvider, data, options);
     importedIds = (await dataProvider.getLedgers()).map((l) => l.id);
+    if (bills.attachments.length > 0) {
+      Object.assign(
+        report,
+        await dataProvider.restoreAttachments(bills.attachments),
+      );
+    }
   } else {
     ({ result: added, backedUp } = await withSafetyBackup(
       dataProvider,
       { reason: "restore_file" },
-      () => dataProvider.addLedgersFromBackup(data),
+      () =>
+        dataProvider.addLedgersFromBackup(data, {
+          attachments: bills.attachments,
+          report,
+        }),
     ));
     importedIds = added.map((l) => l.id);
   }
+  report.not_found += bills.notFound;
 
   const tidied: TidyUpResult[] = [];
   let tidyFailed = false;
@@ -255,7 +345,7 @@ export const importBackup = async (
       tidyFailed = true;
     }
   }
-  return { added, tidied, backedUp, tidyFailed };
+  return { added, attachments: report, tidied, backedUp, tidyFailed };
 };
 
 export const processImport = async (

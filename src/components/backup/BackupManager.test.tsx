@@ -16,7 +16,12 @@ vi.mock("@/context/DataProviderContext", () => ({
   }),
 }));
 vi.mock("@/utils/backupUtils", () => ({
-  generateBackupData: vi.fn().mockResolvedValue({ data: {} }),
+  buildBackupFile: vi.fn(
+    async (_dp: unknown, options: { password?: string }) => ({
+      content: options.password ? "ciphertext" : "{}",
+      extension: options.password ? "lock" : "json",
+    }),
+  ),
 }));
 vi.mock("@/utils/crypto", () => ({
   encryptData: vi.fn().mockResolvedValue("ciphertext"),

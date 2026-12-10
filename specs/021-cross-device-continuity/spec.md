@@ -6,14 +6,17 @@
 **Input**: User description: "Implement a continuity feature across devices in best possible manner. consider a default import location when loading the app across devices. Ensure this location is part of overall data import/ export"
 
 ## Problem Statement
+
 The application encourages local-only storage, which creates a disconnected experience between mobile and desktop devices. Users find it frustrating to have mismatched data across their devices because there is no automated way to pick up where they left off.
 
 ## Goals
+
 - Provide a seamless cross-device continuity experience while maintaining the local-first architecture.
 - Allow users to designate a default directory (such as an iCloud or Google Drive synced folder) for data storage.
 - Automatically import data from this default location on app load and ensure it is part of the overall data export strategy.
 
 ## Non-Goals
+
 - Building a custom backend server or database for syncing.
 - Implementing real-time collaborative editing (CRDTs/WebSockets) between devices simultaneously.
 
@@ -72,6 +75,7 @@ As a user, I want my changes to be automatically exported to the default sync fo
 ## Requirements
 
 ### Functional Requirements
+
 - **FR-001**: System MUST provide an `autoSyncEnabled` toggle. All auto-import and auto-export functionality is strictly gated behind this toggle being `true`.
 - **FR-002**: System MUST allow the user to select and save a default directory path for data synchronization.
 - **FR-003**: System MUST provide an informational notification or helper text when enabling sync or selecting a folder, stating that a cloud-accessible location (like iCloud/Google Drive) is recommended for cross-device continuity, but any local folder is acceptable.
@@ -83,6 +87,7 @@ As a user, I want my changes to be automatically exported to the default sync fo
 - **FR-009**: System MUST integrate the default location as an option in the manual Import/Export UI flows.
 
 ### Standard Requirements (Vaulted Money)
+
 - **FR-STD-01**: Feature MUST be fully responsive and usable on mobile (375px+) and desktop.
 - **FR-STD-02**: Feature MUST support both Light and Dark modes using Tailwind CSS variables.
 - **FR-STD-03**: Feature MUST work offline without any network dependency (unless explicitly stating otherwise).
@@ -90,16 +95,19 @@ As a user, I want my changes to be automatically exported to the default sync fo
 - **FR-STD-05**: All user inputs MUST be validated using Zod schemas.
 
 ### Component Impact
+
 - **New Components**: Directory picker or configuration UI in settings.
 - **Modified Components**: App bootstrap/initialization logic, Import/Export screens.
 - **Context Updates**: Global state or LedgerContext to trigger exports on change.
 
 ### Key Entities (Vaulted Money Core)
+
 - **Ledger**: The central storage which hosts user's finance. The sync feature will act on the Ledger file.
 
 ## Success Criteria
 
 ### Measurable Outcomes
+
 - **SC-001**: Users can designate a sync folder in under 3 clicks from the settings menu.
 - **SC-002**: The application completes auto-import from the local sync folder within 2 seconds of launch.
 - **SC-003**: 100% of data modifications are reflected in the sync folder within 5 seconds of the change.

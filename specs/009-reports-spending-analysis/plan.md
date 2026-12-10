@@ -6,6 +6,7 @@
 ## Technical Context
 
 **Components**:
+
 - `ReportsDashboard`: Main container.
 - `CategoryBreakdown`: Pie/Bar charts.
 - `CashFlowChart`: Bar chart for Income/Expense.
@@ -30,6 +31,7 @@ src/
 ## Implementation Strategy
 
 ### Client-Side Aggregation
+
 - Reports fetch ALL transactions for the active ledger.
 - Filtering and aggregation happens in functional components or custom hooks (e.g. `useReportData`).
 - **Optimization**: Memoize aggregations (`useMemo`) to prevent re-calc on UI renders.

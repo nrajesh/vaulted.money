@@ -19,11 +19,11 @@ Constraints (4) and (5) together rule out any client-side license check on a des
 
 ## Strategic Position: Donationware via Stores
 
-The chosen approach exploits *distribution channels* rather than *code restrictions* as the entitlement mechanism:
+The chosen approach exploits _distribution channels_ rather than _code restrictions_ as the entitlement mechanism:
 
 - The **public GitHub repository** continues to host the full MIT-licensed source. Anyone may clone, build, and run any platform target locally. All current build scripts (`pnpm run electron:build`, `pnpm run android:build:apk`, `pnpm run ios:build:simulator`, the CircleCI release pipeline) remain unchanged. Free `.dmg` / `.exe` / `.AppImage` / `.apk` artifacts continue to be published to GitHub Releases.
-- **App Store (iOS, optionally macOS)** and **Google Play Store** receive the *same* binary, listed as a **paid app at €9.99 one-time** (Pattern B: paid up-front, no in-app purchase, no subscription, no trial logic in code). Apple/Google handle payment, refunds, tax compliance, and cryptographically validate receipts at the OS level on non-jailbroken devices. App Store's standard 14-day refund window covers buyer's remorse without custom code.
-- **Lemon Squeezy** (or Polar.sh as alternative) hosts the *same* Electron binary as a paid digital download for desktop users who prefer not to build from source. Merchant-of-record storefronts handle global VAT/sales tax. Per-customer download URLs provide soft fingerprinting without baking identifying data into the binary.
+- **App Store (iOS, optionally macOS)** and **Google Play Store** receive the _same_ binary, listed as a **paid app at €9.99 one-time** (Pattern B: paid up-front, no in-app purchase, no subscription, no trial logic in code). Apple/Google handle payment, refunds, tax compliance, and cryptographically validate receipts at the OS level on non-jailbroken devices. App Store's standard 14-day refund window covers buyer's remorse without custom code.
+- **Lemon Squeezy** (or Polar.sh as alternative) hosts the _same_ Electron binary as a paid digital download for desktop users who prefer not to build from source. Merchant-of-record storefronts handle global VAT/sales tax. Per-customer download URLs provide soft fingerprinting without baking identifying data into the binary.
 - **GitHub Sponsors / Ko-fi** and the existing `DonationPage.tsx` remain as direct-donation channels.
 
 The store listings explicitly state that the same code is freely available at the public GitHub repository and that the purchase supports continued development. This is honest, MIT-compliant, and aligned with how Joplin, Standard Notes, Aegis, Bitwarden, and Signal handle the same situation.
@@ -49,6 +49,7 @@ There is **no feature difference** between the GitHub free build and the paid st
   - The in-app report ExportButtons (PDF / CSV export from reporting modules) are hidden on native iOS and Android because the export output is not yet production-quality and should not be exposed to App Store / Play Store reviewers and end users until it is. See FR-022.
 
   Both decisions are made via runtime `Capacitor.isNativePlatform()` checks — not build flags, env vars, or any build-time variation. The same compiled binary behaves correctly on each platform.
+
 - **No entity caps** (transactions, accounts, ledgers, categories, vendors).
 - **No session timeouts or nag dialogs.**
 - **No relicensing.** The project stays MIT.
@@ -68,6 +69,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** users who prefer to pay rather than build from source provide revenue that supports continued development.
 
 **Acceptance Scenarios**:
+
 1. **Given** a published store listing on App Store/Play Store, **When** a user purchases and installs, **Then** they receive the same Vaulted Money build as is available on GitHub, with all features unlocked.
 2. **Given** a published Lemon Squeezy listing, **When** a user pays, **Then** they receive a unique download URL for the current Electron release.
 3. **Given** a purchase via any paid channel, **When** the user opens the app, **Then** no license entry screen, license file dialog, or activation flow appears.
@@ -79,6 +81,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** I can install and use it without configuring a build toolchain.
 
 **Acceptance Scenarios**:
+
 1. **Given** an iOS user, **When** they search for "Vaulted Money" on the App Store, **Then** they see the paid listing and can purchase via standard Apple flow.
 2. **Given** an Android user, **When** they search Play Store, **Then** they see the paid listing and can purchase via standard Google flow.
 3. **Given** a macOS user uncomfortable with `pnpm install`, **When** they visit vaultedmoney.com (or the GitHub readme), **Then** they see a "Buy on App Store" or "Buy on Lemon Squeezy" link in addition to the free download.
@@ -90,6 +93,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** I have full control over the binary and the project's open-source promise is honored.
 
 **Acceptance Scenarios**:
+
 1. **Given** the public GitHub repository at any tag, **When** the user runs `pnpm install && pnpm run electron:build`, **Then** they produce a working desktop binary with all features available, no nags, no purchase prompts.
 2. **Given** an Android user who enables sideloading, **When** they download the GitHub Release `.apk`, **Then** they get the same functionality as the Play Store paid version.
 3. **Given** any user of any build, **When** they navigate the app, **Then** they encounter no "upgrade to Pro" prompts, gated menu items, or feature differences keyed to a license state.
@@ -101,6 +105,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** the binary satisfies the attribution clause of each bundled MIT license and meets App Store / Play Store policy requirements for OSS attribution.
 
 **Acceptance Scenarios**:
+
 1. **Given** the running app, **When** the user opens Settings, **Then** an "Acknowledgments" or "Open Source Licenses" entry is visible.
 2. **Given** the Acknowledgments view, **When** the user opens it, **Then** they see a generated list of bundled dependencies with names, versions, and license texts.
 3. **Given** a CI build, **When** the Acknowledgments file is generated, **Then** it reflects the current `pnpm-lock.yaml` contents (no stale entries).
@@ -112,6 +117,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** the project's identity reads cleanly across web, app, and stores.
 
 **Acceptance Scenarios**:
+
 1. **Given** the HomePage, SiteFooter, and i18n resources, **When** any pillar is rendered, **Then** it appears as one of `Privacy-first`, `Data-local`, or `Open-sourced` (all hyphenated in parallel).
 2. **Given** the README, **When** the pillars are described, **Then** they match the in-app wording.
 3. **Given** a non-English translation (initially Dutch), **When** the pillars are rendered, **Then** they appear in the locale's parallel form.
@@ -123,6 +129,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** I have an easy path to contribute financially if I find the app valuable.
 
 **Acceptance Scenarios**:
+
 1. **Given** the existing DonationPage (visible on non-native platforms — web and Electron — per FR-021), **When** the user opens it, **Then** it lists App Store / Play Store / Lemon Squeezy purchase as a supported channel alongside GitHub Sponsors, PayPal, and bank.
 2. **Given** the user clicks a store link, **When** the platform permits, **Then** the appropriate store page opens externally; otherwise the URL is shown for the user to visit manually.
 3. **Given** the HomePage in any build, **When** the user scrolls to the "Get Vaulted Money" section, **Then** they see all four store placeholders (Apple App Store, Google Play Store, Lemon Squeezy, Polar.sh) with their current state (Coming Soon or active link).
@@ -134,6 +141,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** the submission complies with Apple App Store Review Guideline 3.1.1 (which prohibits in-app links to external payment methods for digital services) and does not get rejected during review — and I achieve this without introducing any build-time flag, env var, or release-time configuration friction.
 
 **Acceptance Scenarios**:
+
 1. **Given** the app running on iOS (App Store install), **When** the user navigates the app, **Then** there is no in-app DonationPage accessible via menu, deep link, or Settings, and no link to PayPal/bank/GitHub Sponsors visible inside the app.
 2. **Given** the app running on Android (Play Store install or sideloaded `.apk`), **When** the user navigates the app, **Then** the DonationPage is similarly unreachable.
 3. **Given** the app running in a web browser at vaulted.money, **When** the user navigates the app, **Then** the DonationPage behaves as it does today — fully present, all support channels listed.
@@ -147,6 +155,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 **So that** App Store reviewers and end users do not encounter a half-finished feature that could harm the listing's reputation or trigger review concerns about quality.
 
 **Acceptance Scenarios**:
+
 1. **Given** the app running on iOS (App Store install) or Android (Play Store install or sideloaded `.apk`), **When** the user navigates to any report page (`ReportLayout`), **Then** the export buttons / export controls do not appear anywhere on the page.
 2. **Given** the app running in a web browser at vaulted.money or in the Electron desktop app, **When** the user navigates to a report page, **Then** the export buttons render exactly as they do today.
 3. **Given** the source code, **When** searched, **Then** the conditional that hides ExportButtons is a runtime check using `Capacitor.isNativePlatform()`, not a build-time flag or env var. Removing the conditional (a one-line change) restores the buttons on native platforms.
@@ -157,7 +166,7 @@ There is **no feature difference** between the GitHub free build and the paid st
 
 #### Pillars and copy updates
 
-- **FR-001**: Replace the existing English pillar strings `"Privacy-first"` / `"Data local"` / `"Open sourced"` with `"Privacy-first"` / `"Data-local"` / `"Open-sourced"` (adding hyphens between *Data/local* and *Open/sourced*) in:
+- **FR-001**: Replace the existing English pillar strings `"Privacy-first"` / `"Data local"` / `"Open sourced"` with `"Privacy-first"` / `"Data-local"` / `"Open-sourced"` (adding hyphens between _Data/local_ and _Open/sourced_) in:
   - `src/pages/HomePage.tsx`
   - `src/components/SiteFooter.tsx`
   - `src/i18n/resources.ts` (English tagline and any other English references)
@@ -221,14 +230,14 @@ The HomePage is already web-only: `src/App.tsx` routes `/` to `<HomePage />` onl
 
 ### Distribution Channel Matrix
 
-| Channel | Artifact | Audience | Price | Maintainer cost |
-|---|---|---|---|---|
-| Public GitHub `pnpm install` | Source build any platform | Developers, tinkerers, privacy advocates | Free | $0 |
-| GitHub Releases | `.dmg` / `.exe` / `.AppImage` / `.apk` | Linux users, Android sideloaders, OSS supporters | Free | $0 (existing CI) |
-| Apple App Store (iOS, optionally macOS) | `.ipa` (signed) | Mainstream Apple users | €9.99 one-time | $99/year Apple Developer Program |
-| Google Play Store | `.aab` (signed) | Mainstream Android users | €9.99 one-time | $25 one-time Play Console |
-| Lemon Squeezy / Polar.sh | Same Electron `.dmg` / `.exe` / `.AppImage` | Desktop users who prefer storefront purchase | €9.99 one-time | ~5% + payment processor fees, no fixed cost |
-| GitHub Sponsors / Ko-fi / PayPal | N/A (direct support) | Users who want to give directly | Variable | $0 |
+| Channel                                 | Artifact                                    | Audience                                         | Price          | Maintainer cost                             |
+| --------------------------------------- | ------------------------------------------- | ------------------------------------------------ | -------------- | ------------------------------------------- |
+| Public GitHub `pnpm install`            | Source build any platform                   | Developers, tinkerers, privacy advocates         | Free           | $0                                          |
+| GitHub Releases                         | `.dmg` / `.exe` / `.AppImage` / `.apk`      | Linux users, Android sideloaders, OSS supporters | Free           | $0 (existing CI)                            |
+| Apple App Store (iOS, optionally macOS) | `.ipa` (signed)                             | Mainstream Apple users                           | €9.99 one-time | $99/year Apple Developer Program            |
+| Google Play Store                       | `.aab` (signed)                             | Mainstream Android users                         | €9.99 one-time | $25 one-time Play Console                   |
+| Lemon Squeezy / Polar.sh                | Same Electron `.dmg` / `.exe` / `.AppImage` | Desktop users who prefer storefront purchase     | €9.99 one-time | ~5% + payment processor fees, no fixed cost |
+| GitHub Sponsors / Ko-fi / PayPal        | N/A (direct support)                        | Users who want to give directly                  | Variable       | $0                                          |
 
 ### Pricing
 
@@ -284,7 +293,7 @@ The HomePage is already web-only: `src/App.tsx` routes `/` to `<HomePage />` onl
 - **SC-006**: The in-app Settings page contains a working link to an Acknowledgments view that lists all bundled OSS dependencies with versions and license texts, auto-generated from the current lockfile during build.
 - **SC-007**: The DonationPage lists App Store, Play Store, and Lemon Squeezy as support channels alongside existing options, with copy that frames the purchase as supporting development.
 - **SC-008**: HomePage, SiteFooter, README, and the English entries in `src/i18n/resources.ts` all render the pillars as `Privacy-first. Data-local. Open-sourced.`. Non-English locales (initially Dutch) remain unchanged unless a clean idiomatic parallel-hyphenated form exists in that locale (per FR-002).
-- **SC-009**: Application source contains no license-check code, license file parser, license server client, hardware fingerprint, or activation flow. Verifiable by inspecting the diff introduced by this spec: no new runtime code paths that read a license file, hit a license server, evaluate a per-user entitlement, fingerprint hardware, or branch the app's behavior on purchase state. Mechanical `grep` over the full repository is not a reliable check on its own, because terms like `license`, `purchase`, `entitlement`, and `activation` legitimately appear in (a) the existing `LICENSE` file, (b) the generated Acknowledgments content that renders bundled dependency licenses, (c) i18n strings and DonationPage copy referencing the store purchase as a support channel, and (d) Apple/Google store-side terminology in user-visible text. The success criterion is met if no *new runtime logic* of the listed kinds is introduced.
+- **SC-009**: Application source contains no license-check code, license file parser, license server client, hardware fingerprint, or activation flow. Verifiable by inspecting the diff introduced by this spec: no new runtime code paths that read a license file, hit a license server, evaluate a per-user entitlement, fingerprint hardware, or branch the app's behavior on purchase state. Mechanical `grep` over the full repository is not a reliable check on its own, because terms like `license`, `purchase`, `entitlement`, and `activation` legitimately appear in (a) the existing `LICENSE` file, (b) the generated Acknowledgments content that renders bundled dependency licenses, (c) i18n strings and DonationPage copy referencing the store purchase as a support channel, and (d) Apple/Google store-side terminology in user-visible text. The success criterion is met if no _new runtime logic_ of the listed kinds is introduced.
 - **SC-010**: No new environment variables, build flags, runtime configuration, or API keys are introduced beyond platform-native code-signing requirements, which live in local developer config and not in source. The same `pnpm run build` command produces every distribution channel's binary; no per-channel build incantation exists. (Note: the existing `import.meta.env.DEV` and similar Vite-built-in vars are not "new" — they are part of the existing build system.)
 - **SC-011**: The same compiled binary, when run on iOS or Android (Capacitor native platforms), does not expose the DonationPage via route navigation, deep link, or Settings entry. When the same binary is run in a web browser or in Electron, the DonationPage is reachable as it is today. Verifiable behaviorally: a single source tree + a single `pnpm run build` invocation produces artifacts whose runtime behavior differs only on the dimension of `Capacitor.isNativePlatform()`.
 - **SC-012**: A visitor to the live web app at https://vaulted.money (the only context in which HomePage is rendered, per existing `usesAppShellRouting` logic at `src/App.tsx:61`) sees a "Get Vaulted Money" section on HomePage containing exactly four placeholder cards (Apple App Store, Google Play Store, Lemon Squeezy, Polar.sh). Each card displays the store name and a "Coming Soon" indicator, is visually de-emphasized, and is non-interactive in placeholder state. Electron and native (iOS/Android) users do not see this section because they do not see HomePage at all.

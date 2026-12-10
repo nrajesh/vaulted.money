@@ -62,6 +62,7 @@ A user imports a JSON backup file on the Ledger Select screen. This is typically
 ## Requirements
 
 ### Functional Requirements
+
 - **FR-001**: `LedgerEntryPage` MUST display a progress modal during demo data generation, CSV import, and JSON backup import operations.
 - **FR-002**: The progress modal MUST reuse the existing `GlobalProgressDialog` component and `operationProgress` from `TransactionsContext`.
 - **FR-003**: CSV import MUST report progress at meaningful stages: ledger creation, account setup, category setup, transaction insertion.
@@ -69,17 +70,20 @@ A user imports a JSON backup file on the Ledger Select screen. This is typically
 - **FR-005**: The modal MUST not be dismissible during active operations (matching existing behavior).
 
 ### Standard Requirements (Vaulted Money)
+
 - **FR-STD-01**: Feature MUST be fully responsive and usable on mobile (375px+) and desktop.
 - **FR-STD-02**: Feature MUST support both Light and Dark modes using Tailwind CSS variables.
 - **FR-STD-03**: Feature MUST work offline without any network dependency.
 - **FR-STD-04**: Feature MUST be compatible with both Web and Electron environments.
 
 ### Component Impact
+
 - **Modified Components**: `src/pages/LedgerEntryPage.tsx` (add `GlobalProgressDialog` + progress calls)
 - **Reused Components**: `src/components/dialogs/GlobalProgressDialog.tsx` (no changes needed)
 - **Context Used**: `src/contexts/TransactionsContext.tsx` (existing `setOperationProgress` - no changes needed)
 
 ### Key Entities
+
 - No new entities introduced. This feature is purely a UX enhancement.
 
 ## Success Criteria

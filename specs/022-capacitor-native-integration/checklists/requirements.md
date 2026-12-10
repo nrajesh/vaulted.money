@@ -30,6 +30,7 @@
 - [x] No implementation details leak into specification
 
 ## Notes
+
 - Spec effectively covers the Capacitor integration for mobile sync.
 - It appropriately abstracts the "how" (using Capacitor plugins) into the "what" (user needs to pick a folder on mobile).
 - Validation passes. Ready for Technical Planning.

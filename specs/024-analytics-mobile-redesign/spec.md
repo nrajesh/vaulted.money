@@ -6,7 +6,7 @@
 **Input**: User description: "Reimagine the analytics graphics esp. the 'Balance Over Time' and 'Spending by Category' graphs to be more intuitive for mobile devices using attached references."  
 **Completed**: 2026-03-03
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Three-Graph Analytics View with Period Comparison (Priority: P1)
 
@@ -46,6 +46,7 @@ Below the x-axis of any chart, the user sees period buttons: **1W**, **1M**, **6
 ### User Story 3 - Interactive Line Chart Tooltip with Period Comparison (Priority: P1)
 
 When the user touches/clicks on a data point on the line chart, a tooltip appears showing:
+
 - The date label (e.g., "Today" or "Mon")
 - Current period amount (e.g., € 5,81)
 - Previous period amount on the corresponding day (e.g., € 28)
@@ -67,6 +68,7 @@ When the user touches/clicks on a data point on the line chart, a tooltip appear
 Below the charts, the user sees a section header like "By Category ▾". Tapping this dropdown toggles the bottom table view between: **Category** (includes sub-categories when drilled), **Vendor**, **Currency**, and **Account**. Each row shows the entity name, transaction count, the contributing amount, and the percentage of total for the selected period.
 
 When the **category** entity type is active and a category is selected (either via pie click or table row click):
+
 - Level 1: **Category list** - clicking a row selects it and syncs the pie chart
 - Level 2: **Sub-category list** - clicking a sub-category drills into transactions
 - Level 3: **Transaction list** - shows vendor, date, amount for individual transactions
@@ -87,6 +89,7 @@ A **breadcrumb** (`All › Housing › Coffee`) and **← back** + **Clear** but
 ### User Story 5 - Swipeable Month Navigation (Priority: P2)
 
 The main chart area is swipeable:
+
 - **Swipe right** moves to the previous month (or period).
 - **Swipe left** moves to the next month (or period).
 - **Arrow keys (← →)** and a mouse-accessible left/right chevron control also work for desktop/keyboard users.
@@ -108,6 +111,7 @@ The header label updates to show the active period (e.g., "February 2026", "This
 ### User Story 6 - Spending Summary Header with Comparison (Priority: P2)
 
 At the top of the analytics page, a summary header shows:
+
 - **"Spent"** label
 - **Total amount** for the current period (e.g., € 5,81)
 - **Delta** from the previous period (e.g., "▼ € 22 · This week") - green if lower, red if higher
@@ -133,9 +137,10 @@ At the top of the analytics page, a summary header shows:
 - What happens on very narrow screens (< 375px)? → Period buttons should wrap or scroll horizontally.
 - What happens when swiping at the boundary (no earlier/later data)? → Disable swipe/show no-op feedback.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
+
 - **FR-001**: System MUST display three chart types (line, bar, pie) switchable via icon toggles.
 - **FR-002**: Line chart MUST show current period (dark) vs. previous period (light) spending over time.
 - **FR-003**: Bar chart MUST show average values as solid bars with dotted lines for max and mean.
@@ -153,6 +158,7 @@ At the top of the analytics page, a summary header shows:
 - **FR-015**: Table MUST show a back (‹) button and a Clear button when in sub-category or transaction view.
 
 ### Standard Requirements (Vaulted Money)
+
 - **FR-STD-01**: Feature MUST be fully responsive and usable on mobile (375px+) and desktop.
 - **FR-STD-02**: Feature MUST support both Light and Dark modes using Tailwind CSS variables.
 - **FR-STD-03**: Feature MUST work offline without any network dependency.
@@ -160,6 +166,7 @@ At the top of the analytics page, a summary header shows:
 - **FR-STD-05**: All user inputs MUST be validated using Zod schemas.
 
 ### Component Impact
+
 - **Modified Components**: `src/pages/Analytics.tsx`, `src/components/charts/BalanceOverTimeChart.tsx`, `src/components/charts/SpendingCategoriesChart.tsx`
 - **New Components**: `src/components/charts/AnalyticsChartView.tsx` (container with swipe/toggle), `src/components/charts/SpendingLineChart.tsx`, `src/components/charts/SpendingBarChart.tsx`, `src/components/charts/SpendingPieChart.tsx`, `src/components/charts/PeriodSelector.tsx`, `src/components/charts/EntityBreakdownTable.tsx`, `src/components/charts/SpendingSummaryHeader.tsx`
 - **New Hooks**: `src/hooks/useAnalyticsPeriod.ts` (period management, comparison data), `src/hooks/useSwipeNavigation.ts` (touch swipe + keyboard handling)
@@ -172,7 +179,7 @@ At the top of the analytics page, a summary header shows:
 - **Vendor**: Merchant/payee. Used as an entity toggle in the bottom table.
 - **Category**: Hierarchical classification. Default entity view with sub-category drilldown.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
