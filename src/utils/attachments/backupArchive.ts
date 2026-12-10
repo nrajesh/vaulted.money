@@ -60,6 +60,20 @@ export const buildBackupArchive = (
   return zipSync(files, { level: 0 });
 };
 
+const ID = /^[A-Za-z0-9-]{1,64}$/;
+const MIME_TYPES = new Set(Object.keys(EXTENSIONS));
+
+/** A manifest entry comes from a file: accept only well-formed details. */
+export const isValidInfo = (info: Partial<AttachmentInfo>) =>
+  typeof info.id === "string" &&
+  ID.test(info.id) &&
+  typeof info.transaction_id === "string" &&
+  ID.test(info.transaction_id) &&
+  MIME_TYPES.has(info.mime_type as string) &&
+  typeof info.file_name === "string" &&
+  !/[\\/]/.test(info.file_name) &&
+  info.file_name.length <= 255;
+
 /** Result of reading a zip backup. */
 export interface ReadArchive {
   backupText: string;
@@ -97,7 +111,7 @@ export const readBackupArchive = async (
     const { path, data_sha256, ...info } = entry;
     const base = typeof path === "string" ? path.split("/").pop()! : "";
     const file = files[path] ?? byBaseName.get(base);
-    if (!file || !info.id || !info.transaction_id) {
+    if (!file || !isValidInfo(info)) {
       notFound += 1;
       continue;
     }
