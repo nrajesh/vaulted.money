@@ -51,10 +51,10 @@ Breakdown of `plan.md` in its shipping order. Each PR goes into `pre-prod` from 
 
 ## PR B — Phase 5 backup and restore
 
-- [x] B1 Backup becomes a zip (`fflate`) when there are bills: `backup.json` (current format), `attachments/<id>.<ext>`, `manifest.json` (details plus a hash of the stored bytes). Without bills it stays JSON. `SYNC_SCHEMA_VERSION` is not bumped: the JSON inside is unchanged, and an older app refuses a zip rather than losing data.
+- [x] B1 Backup becomes a zip (`fflate`) when there are bills: `backup.json` (current format), `attachments/<id>.<ext>`, `manifest.json` (details plus a hash of the stored bytes). Without bills it stays JSON. `SYNC_SCHEMA_VERSION` 8 → 9 in PR B2, where sync starts carrying bills.
 - [x] B2 Encrypted backups encrypt the whole zip with the existing scheme, carried as base64 text, so `.lock` files and scheduled backups stay text.
 - [x] B3 Restore reads zip or plain JSON (old backups restore without attachments). Skipped silently and counted ("N attachments not found"): file missing, renamed, wrong place, transaction missing, hash mismatch.
-- [x] B4 (manual export, import, scheduled backups; sync leaves bills out as agreed; safety copies keep the bills of transactions that come back) Every user of the backup format checked: `BackupManager`, `useBackupImport`, `safetyBackup` / `SafetyBackups` / `safetyCompare`, `backupMerge`, `continuitySync`, `transferSync`, `DataManagementPage`, the backups API route. Default: safety backups include attachments; sync carries them only if the owner agrees (see open question). A restore or merge without attachments never deletes ones already on the device for transactions that survive.
+- [x] B4 (manual export, import, scheduled backups; sync carries bills (PR B2); safety copies keep the bills of transactions that come back) Every user of the backup format checked: `BackupManager`, `useBackupImport`, `safetyBackup` / `SafetyBackups` / `safetyCompare`, `backupMerge`, `continuitySync`, `transferSync`, `DataManagementPage`, the backups API route. Default: safety backups include attachments; sync carries them only if the owner agrees (see open question). A restore or merge without attachments never deletes ones already on the device for transactions that survive.
 - [x] B5 Electron: not needed. Scheduled backups stay `.lock` text; the manual `.zip` export is a normal download.
 - [x] B6 Local API backups: documented JSON-only mode (no bills); restoring keeps bills of returning transactions.
 - [x] B7 Docs: user docs on backups with attachments; `API.md`.
@@ -86,7 +86,7 @@ Breakdown of `plan.md` in its shipping order. Each PR goes into `pre-prod` from 
 1. Sync between devices: carry attachments too (bigger sync file), or leave them on the device they were added on for now?
 2. PR A and PR B as two PRs held back from `main` until both land (proposed), or one PR?
 
-Answered 2026-12-09: sync leaves attachments out for now; two PRs, not promoted until both are in.
+Answered 2026-12-09: two PRs, not promoted until both are in. Corrected 2026-12-10: the owner wants sync to carry bills (partners sharing a ledger see the same bills); done in PR B2, stacked on B, held with A and B. `SYNC_SCHEMA_VERSION` 8 → 9 there, so an older partner app stops instead of dropping bills.
 
 ## Owner rule (2026-12-09)
 

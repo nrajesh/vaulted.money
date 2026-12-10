@@ -444,6 +444,55 @@ export class LocalDataProvider implements DataProvider {
     await this.deleteAttachmentsWhere("transaction_id", [transactionId]);
   }
 
+  async listAttachmentInfos(): Promise<AttachmentInfo[]> {
+    return db.attachments.toArray();
+  }
+
+  async listAttachmentsWithoutFile(): Promise<AttachmentInfo[]> {
+    const infos = await db.attachments.toArray();
+    const have = new Set(
+      (await db.attachment_files.toCollection().primaryKeys()) as string[],
+    );
+    return infos.filter((info) => !have.has(info.id));
+  }
+
+  async getAttachmentFile(id: string): Promise<ArrayBuffer | undefined> {
+    return (await db.attachment_files.get(id))?.data;
+  }
+
+  async putAttachmentFile(id: string, data: ArrayBuffer): Promise<boolean> {
+    return db.transaction(
+      "rw",
+      [db.attachments, db.attachment_files],
+      async () => {
+        if (!(await db.attachments.get(id))) return false;
+        await db.attachment_files.put({ id, data });
+        return true;
+      },
+    );
+  }
+
+  async syncAttachmentRows(infos: AttachmentInfo[]): Promise<void> {
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      const wanted = new Map(infos.map((info) => [info.id, info]));
+      const existing = await db.attachments.toArray();
+      const gone = existing
+        .filter((row) => !wanted.has(row.id))
+        .map((row) => row.id);
+      await db.attachments.bulkDelete(gone);
+      await db.attachment_files.bulkDelete(gone);
+      const have = new Set(existing.map((row) => row.id));
+      for (const info of infos) {
+        if (have.has(info.id)) continue;
+        const transaction = await db.transactions.get(info.transaction_id);
+        if (!transaction) continue;
+        // One bill per transaction: a newer one replaces the old.
+        await this.deleteAttachmentsWhere("transaction_id", [transaction.id]);
+        await db.attachments.add(info);
+      }
+    });
+  }
+
   async exportAttachments(
     ledgerId?: string,
   ): Promise<{ info: AttachmentInfo; data: ArrayBuffer }[]> {
