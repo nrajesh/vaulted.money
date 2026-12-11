@@ -908,33 +908,53 @@ const HomePage = () => {
           </p>
           <Tabs defaultValue="web" className="mt-6">
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-slate-900 p-1 sm:grid-cols-4">
-              <TabsTrigger value="web">Web app</TabsTrigger>
-              <TabsTrigger value="desktop">Desktop app</TabsTrigger>
-              <TabsTrigger value="android">Android app</TabsTrigger>
-              <TabsTrigger value="ios">iOS simulator</TabsTrigger>
+              <TabsTrigger value="web">
+                {t("home.build.tabs.web", { defaultValue: "Web app" })}
+              </TabsTrigger>
+              <TabsTrigger value="desktop">
+                {t("home.build.tabs.desktop", {
+                  defaultValue: "Desktop app (Electron)",
+                })}
+              </TabsTrigger>
+              <TabsTrigger value="android">
+                {t("home.build.tabs.android", {
+                  defaultValue: "Android app",
+                })}
+              </TabsTrigger>
+              <TabsTrigger value="ios">
+                {t("home.build.tabs.ios", {
+                  defaultValue: "iOS simulator",
+                })}
+              </TabsTrigger>
             </TabsList>
             {[
               {
                 id: "web",
-                title: "Web app",
+                title: t("home.build.tabs.web", { defaultValue: "Web app" }),
                 command:
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm dev",
               },
               {
                 id: "desktop",
-                title: "Desktop app (Electron)",
+                title: t("home.build.tabs.desktop", {
+                  defaultValue: "Desktop app (Electron)",
+                }),
                 command:
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run electron:dev",
               },
               {
                 id: "android",
-                title: "Android app",
+                title: t("home.build.tabs.android", {
+                  defaultValue: "Android app",
+                }),
                 command:
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run android:build:apk",
               },
               {
                 id: "ios",
-                title: "iOS simulator app",
+                title: t("home.build.tabs.ios", {
+                  defaultValue: "iOS simulator",
+                }),
                 command:
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run ios:build:simulator",
               },

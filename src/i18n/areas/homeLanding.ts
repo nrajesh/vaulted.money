@@ -4,6 +4,14 @@ import type { AreaTranslations } from "./types";
 export const homeLanding: AreaTranslations = {
   en: {
     home: {
+      build: {
+        tabs: {
+          web: "Web app",
+          desktop: "Desktop app (Electron)",
+          android: "Android app",
+          ios: "iOS simulator",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -133,6 +141,14 @@ export const homeLanding: AreaTranslations = {
   },
   es: {
     home: {
+      build: {
+        tabs: {
+          web: "Aplicación web",
+          desktop: "Aplicación de escritorio (Electron)",
+          android: "Aplicación Android",
+          ios: "Simulador de iOS",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -264,6 +280,14 @@ export const homeLanding: AreaTranslations = {
   },
   zh: {
     home: {
+      build: {
+        tabs: {
+          web: "网页应用",
+          desktop: "桌面应用（Electron）",
+          android: "Android 应用",
+          ios: "iOS 模拟器",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -388,6 +412,14 @@ export const homeLanding: AreaTranslations = {
   },
   nl: {
     home: {
+      build: {
+        tabs: {
+          web: "Webapp",
+          desktop: "Desktop-app (Electron)",
+          android: "Android-app",
+          ios: "iOS-simulator",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -520,6 +552,14 @@ export const homeLanding: AreaTranslations = {
   },
   ta: {
     home: {
+      build: {
+        tabs: {
+          web: "வலைச் செயலி",
+          desktop: "டெஸ்க்டாப் செயலி (Electron)",
+          android: "Android செயலி",
+          ios: "iOS சிமுலேட்டர்",
+        },
+      },
       commands: {
         source: {
           detail:
