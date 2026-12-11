@@ -240,7 +240,7 @@ const HomePage = () => {
       }),
       summary: t("home.milestones.stores.summary", {
         defaultValue:
-          "Install on iPhone, iPad and Android from their stores, or get the free Windows edition from Microsoft Store. Desktop installers are available on Polar.",
+          "Buy the iPhone, iPad and Android apps in their stores, the Windows app in Microsoft Store, or desktop installers on Polar. Store prices vary by country.",
       }),
       label: t("home.milestones.stores.label", { defaultValue: "Available" }),
       status: t("home.status.released", { defaultValue: "Released" }),

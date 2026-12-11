@@ -28,15 +28,14 @@ describe("HomeStoreLinks", () => {
     ).toHaveLength(3);
   });
 
-  it("links only the live desktop listing, with its price", () => {
+  it("links all paid stores and shows regional pricing", () => {
     render(<HomeStoreLinks />);
-    const links = screen.getAllByRole("link", { name: /desktop app/i });
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute(
+    const desktopLink = screen.getByRole("link", { name: /desktop app/i });
+    expect(desktopLink).toHaveAttribute(
       "href",
       expect.stringContaining("buy.polar.sh"),
     );
-    expect(links[0]).toHaveTextContent("€9.99");
+    expect(desktopLink).toHaveTextContent("Paid · price varies by country");
     expect(
       screen.getByRole("link", { name: /apple app store/i }),
     ).toHaveAttribute(

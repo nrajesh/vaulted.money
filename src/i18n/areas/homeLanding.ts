@@ -17,12 +17,12 @@ export const homeLanding: AreaTranslations = {
           "Get Vaulted Money on Google Play for Android phones and tablets.",
       },
       stores: {
-        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. Free web and Windows editions are available too; the Android and iPhone apps are sold in their stores.",
+        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
         checkoutBy: "Checkout by Polar",
         desktopTitle: "Desktop app",
       },
       actions: {
-        buyDesktop: "Buy the desktop app (€9.99)",
+        buyDesktop: "Buy the desktop app",
       },
       hero: {
         headline: "Secure, private money tracker",
@@ -149,7 +149,7 @@ export const homeLanding: AreaTranslations = {
         desktopTitle: "App de escritorio",
       },
       actions: {
-        buyDesktop: "Compra la app de escritorio (9,99 €)",
+        buyDesktop: "Compra la app de escritorio",
       },
       hero: {
         headline: "Control de dinero seguro y privado",
@@ -236,7 +236,7 @@ export const homeLanding: AreaTranslations = {
           window: "Diciembre de 2026",
           title: "Vaulted Money en las tiendas de aplicaciones",
           summary:
-            "Descarga las apps para iPhone, iPad y Android en sus tiendas, la edición gratuita para Windows en Microsoft Store y los instaladores de escritorio en Polar.",
+            "Compra las apps para iPhone, iPad y Android en sus tiendas, la app para Windows en Microsoft Store y los instaladores de escritorio en Polar. El precio varía según el país.",
           label: "Disponible",
         },
         search: {
@@ -279,7 +279,7 @@ export const homeLanding: AreaTranslations = {
         desktopTitle: "桌面版",
       },
       actions: {
-        buyDesktop: "购买桌面版应用（€9.99）",
+        buyDesktop: "购买桌面版应用",
       },
       hero: {
         headline: "安全、私密的记账工具",
@@ -360,7 +360,7 @@ export const homeLanding: AreaTranslations = {
           window: "2026 年 12 月",
           title: "Vaulted Money 已在应用商店上架",
           summary:
-            "在相应商店获取 iPhone、iPad 和 Android 应用，在 Microsoft Store 获取免费的 Windows 版，并从 Polar 下载桌面安装包。",
+            "在相应商店购买 iPhone、iPad 和 Android 应用，在 Microsoft Store 获取 Windows 版，并从 Polar 下载桌面安装包。价格因国家/地区而异。",
           label: "现已推出",
         },
         search: {
@@ -403,7 +403,7 @@ export const homeLanding: AreaTranslations = {
         desktopTitle: "Desktop-app",
       },
       actions: {
-        buyDesktop: "Koop de desktop-app (€9,99)",
+        buyDesktop: "Koop de desktop-app",
       },
       hero: {
         headline: "Veilig, privé geldbeheer",
@@ -490,7 +490,7 @@ export const homeLanding: AreaTranslations = {
           window: "December 2026",
           title: "Vaulted Money in de appstores",
           summary:
-            "Download de apps voor iPhone, iPad en Android in hun stores, de gratis Windows-versie in Microsoft Store en desktopinstallers via Polar.",
+            "Koop de apps voor iPhone, iPad en Android in hun stores, de Windows-app in Microsoft Store en desktopinstallers via Polar. De prijs verschilt per land.",
           label: "Beschikbaar",
         },
         search: {
@@ -534,7 +534,7 @@ export const homeLanding: AreaTranslations = {
         desktopTitle: "டெஸ்க்டாப் செயலி",
       },
       actions: {
-        buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள் (€9.99)",
+        buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள்",
       },
       hero: {
         headline: "பாதுகாப்பான, தனிப்பட்ட பணக் கண்காணிப்பு",
@@ -619,7 +619,7 @@ export const homeLanding: AreaTranslations = {
           window: "டிசம்பர் 2026",
           title: "ஆப் ஸ்டோர்களில் Vaulted Money",
           summary:
-            "iPhone, iPad, Android செயலிகளை அவற்றின் ஸ்டோர்களிலும், இலவச Windows பதிப்பை Microsoft Store-லும், டெஸ்க்டாப் நிறுவிகளை Polar-லும் பெறுங்கள்.",
+            "iPhone, iPad, Android செயலிகளை அவற்றின் ஸ்டோர்களிலும், Windows செயலியை Microsoft Store-லும், டெஸ்க்டாப் நிறுவிகளை Polar-லும் வாங்குங்கள். நாட்டைப் பொறுத்து விலை மாறும்.",
           label: "கிடைக்கிறது",
         },
         search: {

@@ -79,7 +79,7 @@ export default function HomeStoreLinks() {
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; Windows and mobile store apps are paid.",
+              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -108,7 +108,7 @@ export default function HomeStoreLinks() {
                   <span className="mt-1 text-sm font-semibold">
                     {isActive
                       ? t("home.stores.desktopPrice", {
-                          defaultValue: "€9.99 one-time",
+                          defaultValue: "Paid · price varies by country",
                         })
                       : t("home.stores.comingSoon", {
                           defaultValue: "Coming soon",

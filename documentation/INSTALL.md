@@ -4,15 +4,15 @@ The app is the same everywhere. The web edition is free; store apps and desktop 
 
 ## Pick your file
 
-| Where           | How to get it                                                                                                                                                                                              |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser         | Open [vaulted.money](https://vaulted.money). Nothing to install.                                                                                                                                           |
-| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (€9.99, all systems); [Windows app in the Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4) (€9.99). |
-| Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android) (€9.99 one-time; not available in mainland China).                                                                   |
-| iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703) (€9.99 one-time; not available in mainland China).                                                                                |
-| From source     | See [Setup and builds](SETUP.md).                                                                                                                                                                          |
+| Where           | How to get it                                                                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser         | Open [vaulted.money](https://vaulted.money). Nothing to install.                                                                                                                                                      |
+| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) or get the [Windows app in Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4). Paid; price varies by country. |
+| Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android). Paid; price varies by country; not available in mainland China.                                                                |
+| iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703). Paid; price varies by country; not available in mainland China.                                                                             |
+| From source     | See [Setup and builds](SETUP.md).                                                                                                                                                                                     |
 
-Polar provides the paid macOS, Windows and Linux installers. The Windows Store app is also €9.99. GitHub Releases keep source code, the MCP bundle and store screenshots.
+Polar provides the paid macOS, Windows and Linux installers. The Microsoft Store app is also paid; prices vary by country. GitHub Releases keep source code, the MCP bundle and store screenshots.
 
 Which Polar desktop file:
 
@@ -20,7 +20,7 @@ Which Polar desktop file:
 - **Windows:** `win-x64.exe` for most PCs, `win-arm64.exe` for Windows on Arm. Windows may warn on first launch: choose **More info**, then **Run anyway**.
 - **Linux:** `.deb` for Debian and Ubuntu, `.AppImage` for other systems. Most PCs need `amd64` (`.deb`) or `x86_64` (`.AppImage`); Arm needs `arm64`.
 
-Windows desktop installers and checksums are in the Polar customer portal. The Microsoft Store listing is the paid Windows app. GitHub Releases provide the MCP bundle and store screenshots, not installers.
+Windows desktop installers and checksums are in the Polar customer portal. The Microsoft Store listing is also paid; prices vary by country. GitHub Releases provide the MCP bundle and store screenshots, not installers.
 
 ## Where each feature works
 

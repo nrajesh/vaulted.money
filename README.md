@@ -40,12 +40,12 @@
 
 ## Get it
 
-| Where           | How                                                                                                                                                                                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser         | Open [vaulted.money](https://vaulted.money). Free, nothing to install.                                                                                                                                                                                                       |
-| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (€9.99); [Windows app in Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4) (€9.99). GitHub Releases provide source code, the MCP bundle and store screenshots. |
-| Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android) (€9.99 one-time; not available in mainland China).                                                                                                                                     |
-| iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703) (€9.99 one-time; not available in mainland China).                                                                                                                                                  |
+| Where           | How                                                                                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Browser         | Open [vaulted.money](https://vaulted.money). Free, nothing to install.                                                                                                                                                                                                                           |
+| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) or get the [Windows app in Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4). Paid; price varies by country. GitHub Releases provide source code, the MCP bundle and store screenshots. |
+| Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android). Paid; price varies by country; not available in mainland China.                                                                                                                                           |
+| iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703). Paid; price varies by country; not available in mainland China.                                                                                                                                                        |
 
 Which file to pick, which features work where, and how to check a download: [Install and check your download](documentation/INSTALL.md).
 
@@ -61,14 +61,15 @@ Every page is also published, with a menu and search, at [docs.vaulted.money](ht
 
 ## Support the project
 
-The web edition is free. The desktop and mobile apps are paid one-time purchases that fund development.
+The browser edition is always free. Apps from the Microsoft Store, Apple App Store, Google Play and Polar are paid one-time purchases; prices vary by country.
 
-| Channel                                                                                                                    | Status |
-| -------------------------------------------------------------------------------------------------------------------------- | ------ |
-| [Buy the desktop app on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (€9.99 one-time) | Active |
-| [GitHub Sponsors](https://github.com/sponsors/nrajesh)                                                                     | Active |
-| [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703) (€9.99 one-time)                                  | Active |
-| [Google Play Store](https://play.google.com/store/apps/details?id=com.vaultedmoney.android) (€9.99 one-time)               | Active |
+| Channel                                                                                                                                   | Status |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| [Buy the desktop app on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (paid; price varies by country) | Active |
+| [Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4) (paid; price varies by country)                                         | Active |
+| [GitHub Sponsors](https://github.com/sponsors/nrajesh)                                                                                    | Active |
+| [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703) (paid; price varies by country)                                  | Active |
+| [Google Play Store](https://play.google.com/store/apps/details?id=com.vaultedmoney.android) (paid; price varies by country)               | Active |
 
 ## Privacy
 

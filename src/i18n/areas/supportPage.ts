@@ -10,7 +10,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Support the project",
       subtitle:
-        "Vaulted Money is free, open source and private. Supporting it is optional.",
+        "The browser edition is free, open source and private. Store apps and desktop installers are paid; prices vary by country.",
       why: {
         title: "Why Vaulted Money exists",
         docsButton: "Read the docs",
@@ -48,7 +48,7 @@ export const supportPage: AreaTranslations = {
         playStore: "Android phones and tablets",
         polar: "Mac, Windows and Linux",
         microsoftStore: "Windows devices",
-        note: "Choose a store to get the app.",
+        note: "Store apps and desktop installers are paid; prices vary by country. The browser edition is always free.",
       },
     },
   },
@@ -56,7 +56,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Apoyar el proyecto",
       subtitle:
-        "Vaulted Money es gratuito, de código abierto y privado. Apoyarlo es opcional.",
+        "La versión del navegador es gratuita, de código abierto y privada. Las apps de las tiendas y los instaladores de escritorio son de pago; el precio varía según el país.",
       why: {
         title: "Por qué existe Vaulted Money",
         docsButton: "Leer la documentación",
@@ -94,14 +94,15 @@ export const supportPage: AreaTranslations = {
         playStore: "Teléfonos y tabletas Android",
         polar: "Mac, Windows y Linux",
         microsoftStore: "Dispositivos Windows",
-        note: "Los enlaces aparecerán aquí cuando cada ficha esté publicada.",
+        note: "Las apps de las tiendas y los instaladores de escritorio son de pago; el precio varía según el país. La versión web siempre es gratuita.",
       },
     },
   },
   zh: {
     supportPage: {
       title: "支持本项目",
-      subtitle: "Vaulted Money 免费、开源且注重隐私。是否支持完全由你决定。",
+      subtitle:
+        "浏览器版免费、开源并保护隐私。商店应用和桌面安装包需要付费，价格因国家/地区而异。",
       why: {
         title: "Vaulted Money 为什么存在",
         docsButton: "阅读文档",
@@ -135,7 +136,7 @@ export const supportPage: AreaTranslations = {
         playStore: "Android 手机和平板",
         polar: "Mac、Windows 和 Linux",
         microsoftStore: "Windows 设备",
-        note: "各商店上架后，链接会显示在这里。",
+        note: "商店应用和桌面安装包需要付费，价格因国家/地区而异。浏览器版始终免费。",
       },
     },
   },
@@ -143,7 +144,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Steun het project",
       subtitle:
-        "Vaulted Money is gratis, open source en privé. Steunen is vrijwillig.",
+        "De browsereditie is gratis, open source en privé. Store-apps en desktopinstallers zijn betaald; de prijs verschilt per land.",
       why: {
         title: "Waarom Vaulted Money bestaat",
         docsButton: "Lees de documentatie",
@@ -182,7 +183,7 @@ export const supportPage: AreaTranslations = {
         playStore: "Android-telefoons en -tablets",
         polar: "Mac, Windows en Linux",
         microsoftStore: "Windows-apparaten",
-        note: "Links verschijnen hier zodra elke vermelding live staat.",
+        note: "Store-apps en desktopinstallers zijn betaald; de prijs verschilt per land. De browsereditie is altijd gratis.",
       },
     },
   },
@@ -190,7 +191,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "திட்டத்தை ஆதரிக்கவும்",
       subtitle:
-        "Vaulted Money இலவசமானது, திறந்த மூலமானது, தனியுரிமையானது. ஆதரிப்பது உங்கள் விருப்பம்.",
+        "உலாவி பதிப்பு இலவசம், திறந்த மூலம், தனியுரிமையானது. ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை; நாட்டைப் பொறுத்து விலை மாறும்.",
       why: {
         title: "Vaulted Money ஏன் உருவானது",
         docsButton: "ஆவணங்களைப் படிக்கவும்",
@@ -229,7 +230,7 @@ export const supportPage: AreaTranslations = {
         playStore: "Android தொலைபேசிகள் மற்றும் டேப்லெட்டுகள்",
         polar: "Mac, Windows மற்றும் Linux",
         microsoftStore: "Windows சாதனங்கள்",
-        note: "ஒவ்வொரு பட்டியலும் வெளியானதும் இணைப்புகள் இங்கே தோன்றும்.",
+        note: "ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை; நாட்டைப் பொறுத்து விலை மாறும். உலாவி பதிப்பு எப்போதும் இலவசம்.",
       },
     },
   },

@@ -36,7 +36,7 @@ describe("Support the project page", () => {
     ).toHaveAttribute("href", "https://github.com/sponsors/nrajesh");
   });
 
-  it("lists the phone stores as coming soon and Polar as live", async () => {
+  it("links all three live stores, including Polar", async () => {
     await i18n.changeLanguage("en");
     renderPage();
 
@@ -46,15 +46,25 @@ describe("Support the project page", () => {
     expect(stores.getByText("Apple App Store")).toBeInTheDocument();
     expect(stores.getByText("Google Play Store")).toBeInTheDocument();
     expect(stores.getByText("Polar")).toBeInTheDocument();
-    expect(stores.getAllByText("Coming soon")).toHaveLength(2);
+    expect(stores.queryByText("Coming soon")).not.toBeInTheDocument();
     expect(screen.queryByText(/lemon squeezy/i)).not.toBeInTheDocument();
-    // Only the live desktop listing is a link; no store logos until the
-    // phone listings are live.
+    // All three current store listings are live.
     const links = stores.getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute(
+    expect(links).toHaveLength(3);
+    expect(
+      links.find((link) => link.textContent?.includes("Polar")),
+    ).toHaveAttribute("href", expect.stringContaining("buy.polar.sh"));
+    expect(
+      links.find((link) => link.textContent?.includes("Apple App Store")),
+    ).toHaveAttribute(
       "href",
-      expect.stringContaining("buy.polar.sh"),
+      "https://apps.apple.com/app/vaulted-money/id6837669703",
+    );
+    expect(
+      links.find((link) => link.textContent?.includes("Google Play Store")),
+    ).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
     );
   });
 
@@ -67,6 +77,10 @@ describe("Support the project page", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "திட்டத்தை ஆதரிக்கவும்" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("விரைவில்")).toHaveLength(2);
+    const stores = within(
+      screen.getByRole("region", { name: "ஸ்டோரில் ஒருமுறை பணம் செலுத்துங்கள்" }),
+    );
+    expect(stores.queryByText("விரைவில்")).not.toBeInTheDocument();
+    expect(stores.getAllByRole("link")).toHaveLength(3);
   });
 });
