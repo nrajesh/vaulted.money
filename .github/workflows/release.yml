@@ -543,11 +543,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          if [[ -z "$RELEASE_TAG" ]]; then
+            echo "::error::A release tag is required for a live Polar upload"
+            exit 1
+          fi
+          if ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Invalid release tag: '$RELEASE_TAG'"
+            exit 1
+          fi
           actual_tag=$(gh release view "$RELEASE_TAG" --json tagName --jq '.tagName')
           if [[ "$actual_tag" != "$RELEASE_TAG" ]]; then
             echo "::error::Release tag '$RELEASE_TAG' does not match '$actual_tag'"
             exit 1
           fi
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          release_commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          build_commit=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          node scripts/verify-release-build-ref.mjs "$release_commit" "$build_commit"
 
       - name: Upload installers and checksums to Polar
         env:
