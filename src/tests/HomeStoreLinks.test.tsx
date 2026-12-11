@@ -59,7 +59,7 @@ describe("HomeStoreLinks", () => {
     expect(third).toHaveTextContent("Desktop app");
   });
 
-  it("offers current free routes without a retired TestFlight link", () => {
+  it("offers current free routes without Android or retired TestFlight links", () => {
     render(<HomeStoreLinks />);
     expect(
       screen.getByRole("heading", { name: "Buy Vaulted Money" }),
@@ -76,11 +76,8 @@ describe("HomeStoreLinks", () => {
       }),
     ).toHaveAttribute("href", "https://apps.microsoft.com/detail/9PHL3WTBL6C4");
     expect(
-      screen.getByRole("link", { name: /android devices.*google play/i }),
-    ).toHaveAttribute(
-      "href",
-      "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
-    );
+      screen.queryByRole("link", { name: /android devices.*google play/i }),
+    ).toBeNull();
     expect(screen.queryByRole("link", { name: /testflight/i })).toBeNull();
     expect(
       screen.getByRole("link", { name: /apple app store/i }),

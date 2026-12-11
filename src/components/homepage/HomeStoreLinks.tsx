@@ -33,7 +33,7 @@ const CHANNEL_DETAILS: Record<
   },
 };
 
-/** Free routes for the web app and store editions. */
+/** Free routes for the web app and Microsoft Store edition. */
 const FREE_ROUTES: {
   key: string;
   icon: LucideIcon;
@@ -62,16 +62,6 @@ const FREE_ROUTES: {
     actionKey: "home.stores.freeDesktopAction",
     actionDefault: "Get it from Microsoft Store",
     href: "https://apps.microsoft.com/detail/9PHL3WTBL6C4",
-    kind: "external",
-  },
-  {
-    key: "android",
-    icon: Smartphone,
-    titleKey: "home.stores.freeAndroidTitle",
-    titleDefault: "Android devices",
-    actionKey: "home.stores.freeAndroidAction",
-    actionDefault: "Get it on Google Play",
-    href: "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
     kind: "external",
   },
 ];

@@ -17,7 +17,7 @@ export const homeLanding: AreaTranslations = {
           "Get Vaulted Money on Google Play for Android phones and tablets.",
       },
       stores: {
-        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The free Windows, Android, iPhone and iPad editions are available in their stores too.",
+        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. Free web and Windows editions are available too; the Android and iPhone apps are sold in their stores.",
         checkoutBy: "Checkout by Polar",
         desktopTitle: "Desktop app",
       },
