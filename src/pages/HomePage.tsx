@@ -28,6 +28,7 @@ import {
   Wallet,
 } from "lucide-react-motion";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
@@ -247,21 +248,6 @@ const HomePage = () => {
       accent: "orange",
     },
     {
-      window: t("home.milestones.desktopOnPolar.window", {
-        defaultValue: "November 2026",
-      }),
-      title: t("home.milestones.desktopOnPolar.title", {
-        defaultValue: "Desktop app on Polar",
-      }),
-      summary: t("home.milestones.desktopOnPolar.summary", {
-        defaultValue:
-          "One purchase covers Mac, Windows and Linux. Private and offline, with no licence check and no update check.",
-      }),
-      label: t("home.commands.desktop.label", { defaultValue: "Desktop" }),
-      status: t("home.status.released", { defaultValue: "Released" }),
-      accent: "orange",
-    },
-    {
       window: t("home.milestones.recent", { defaultValue: "Recent release" }),
       title: t("home.milestones.search.title", {
         defaultValue: "Natural-language search",
@@ -318,12 +304,6 @@ const HomePage = () => {
         "hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-amber-950/60 dark:hover:text-amber-200",
     },
     {
-      href: "#search",
-      label: t("home.nav.search", { defaultValue: "Search" }),
-      hoverClassName:
-        "hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-950/60 dark:hover:text-sky-200",
-    },
-    {
       href: "#differences",
       label: t("home.nav.differences", { defaultValue: "How it differs" }),
       hoverClassName:
@@ -343,9 +323,7 @@ const HomePage = () => {
     },
     {
       href: "#build",
-      label: t("home.commands.source.label", {
-        defaultValue: "Build from source",
-      }),
+      label: t("home.nav.build", { defaultValue: "Build" }),
       hoverClassName:
         "hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-amber-950/60 dark:hover:text-amber-200",
     },
@@ -482,12 +460,6 @@ const HomePage = () => {
                       label: t("home.nav.buy", { defaultValue: "Buy" }),
                     },
                     {
-                      href: "#search",
-                      label: t("home.nav.search", {
-                        defaultValue: "Search",
-                      }),
-                    },
-                    {
                       href: "#differences",
                       label: t("home.nav.differences", {
                         defaultValue: "How it differs",
@@ -511,9 +483,7 @@ const HomePage = () => {
                     },
                     {
                       href: "#build",
-                      label: t("home.commands.source.label", {
-                        defaultValue: "Build from source",
-                      }),
+                      label: t("home.nav.build", { defaultValue: "Build" }),
                     },
                     {
                       href: DOCS_SITE_URL,
@@ -649,55 +619,6 @@ const HomePage = () => {
 
       {/* ── Demo videos, one card per selling point ─────────────────────── */}
       <HomeDemoCards />
-
-      {/* ── Search examples ──────────────────────────────────────────────── */}
-      <section
-        id="search"
-        className="scroll-mt-24 border-b border-slate-200 bg-slate-50 px-4 py-10 dark:border-border dark:bg-slate-900/55 sm:scroll-mt-28 sm:py-12"
-      >
-        <div className="mx-auto grid max-w-7xl gap-7 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div>
-            <h2 className="text-3xl font-bold tracking-normal text-[hsl(var(--brand-accent-text))] sm:text-4xl dark:text-[hsl(var(--brand-accent-soft))]">
-              {t("home.search.title", {
-                defaultValue: "Search in plain English",
-              })}
-            </h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
-              {t("home.search.intro", {
-                defaultValue:
-                  "It understands dates, amounts and typos. In the app, the filters it finds show above your results, and you pick suggestions one at a time.",
-              })}
-            </p>
-          </div>
-          <div>
-            <p className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
-              {t("home.search.languageLabel", {
-                defaultValue:
-                  "Examples to type in the app's search box (English)",
-              })}
-            </p>
-            <ul className="space-y-3 border-l-4 border-[hsl(var(--brand-accent-text))] pl-4 dark:border-[hsl(var(--brand-accent-soft))]">
-              {[
-                t("home.search.example1", {
-                  defaultValue: "expenses over 20 last month in groceries",
-                }),
-                t("home.search.example2", {
-                  defaultValue: "corner roast cofee since 2020",
-                }),
-                t("home.search.example3", {
-                  defaultValue: "largest expense 2 weeks from today",
-                }),
-              ].map((query) => (
-                <li key={query}>
-                  <q className="break-words text-base font-medium text-slate-800 dark:text-slate-100 sm:text-lg">
-                    {query}
-                  </q>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
 
       {/* ── Product differences ──────────────────────────────────────────── */}
       <section
@@ -985,7 +906,13 @@ const HomePage = () => {
                 "For developers. Needs Git, Node and pnpm. Each command builds one platform from the same code.",
             })}
           </p>
-          <div className="mt-6 space-y-4">
+          <Tabs defaultValue="web" className="mt-6">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-slate-900 p-1 sm:grid-cols-4">
+              <TabsTrigger value="web">Web app</TabsTrigger>
+              <TabsTrigger value="desktop">Desktop app</TabsTrigger>
+              <TabsTrigger value="android">Android app</TabsTrigger>
+              <TabsTrigger value="ios">iOS simulator</TabsTrigger>
+            </TabsList>
             {[
               {
                 id: "web",
@@ -995,7 +922,7 @@ const HomePage = () => {
               },
               {
                 id: "desktop",
-                title: "Desktop app",
+                title: "Desktop app (Electron)",
                 command:
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run electron:dev",
               },
@@ -1012,19 +939,18 @@ const HomePage = () => {
                   "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run ios:build:simulator",
               },
             ].map((item) => (
-              <article
-                key={item.id}
-                className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900"
-              >
-                <h3 className="border-b border-slate-800 px-4 py-3 text-[0.95rem] font-semibold text-slate-50">
-                  {item.title}
-                </h3>
-                <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft))]">
-                  <code>{item.command}</code>
-                </pre>
-              </article>
+              <TabsContent key={item.id} value={item.id} className="mt-3">
+                <article className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+                  <h3 className="border-b border-slate-800 px-4 py-3 text-[0.95rem] font-semibold text-slate-50">
+                    {item.title}
+                  </h3>
+                  <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft))]">
+                    <code>{item.command}</code>
+                  </pre>
+                </article>
+              </TabsContent>
             ))}
-          </div>
+          </Tabs>
         </div>
       </section>
 
