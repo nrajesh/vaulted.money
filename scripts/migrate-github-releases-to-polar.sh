@@ -220,7 +220,7 @@ done
 # installable packages. Purge them across all historical runs so only MCPB and
 # store screenshots remain downloadable anywhere in Actions.
 echo "Checking GitHub Actions artifacts..."
-ARTIFACTS_JSON=$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" | jq -s 'add // []')
+ARTIFACTS_JSON=$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" | jq -s '[.[].artifacts[]?]')
 echo "$ARTIFACTS_JSON" | jq -c '.[]' | while IFS= read -r artifact; do
   ARTIFACT_ID=$(echo "$artifact" | jq -r '.id')
   ARTIFACT_NAME=$(echo "$artifact" | jq -r '.name')
