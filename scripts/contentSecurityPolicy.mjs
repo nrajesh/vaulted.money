@@ -24,11 +24,13 @@ export function buildContentSecurityPolicy({ vercelPreview = false } = {}) {
   return (
     [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${toolbar}`,
+      // wasm-unsafe-eval: bill scanning compiles its OCR engine (WebAssembly).
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${toolbar}`,
       `style-src 'self' 'unsafe-inline'${toolbar}`,
       "img-src 'self' data: blob: https:",
       `connect-src ${connectSrc}`,
       `frame-src 'self'${toolbar}`,
+      "worker-src 'self' blob:",
       `font-src 'self' data:${toolbar}${vercelPreview ? " https://assets.vercel.com" : ""}`,
     ].join("; ") + ";"
   );
