@@ -67,7 +67,7 @@ flowchart LR
 | Page | What you get |
 | --- | --- |
 | [README](../README.md) | What the app is, where to get it, and how to support it. |
-| [Install and check your download](INSTALL.md) | Which file to pick, which features work where, checksums and attestations, updates. |
+| [Get the app](INSTALL.md) | Store links, desktop downloads from Polar, checksums, and updates. |
 | [Where your data goes](DATA_FLOWS.md) | Every way data can leave your device, and when. |
 | [Getting Started](GETTING_STARTED.md) | What it can do, then a first run from source. |
 | [User Guide](USER_GUIDE.md) | The main workflows, screen by screen. |

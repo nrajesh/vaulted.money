@@ -237,6 +237,8 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 
 **Current app (from 24 November 2026):** package `com.vaultedmoney.android`, in the **organisation** developer account "Imaginest, NL" (Google account admin@imaginest.nl, verified with D-U-N-S 473960705 and the imaginest.nl website through a DNS TXT record in Vercel; keep that record). Organisation accounts need no closed test, so the first release goes straight to Production. New app: https://play.google.com/console/u/2/developers/4878850358013753151/app/4975167201219820004/app-dashboard (developer ID 4878850358013753151, app ID 4975167201219820004, created as Paid; the account is the third signed-in Google account, `/u/2/`).
 
+**Public listing:** https://play.google.com/store/apps/details?id=com.vaultedmoney.android
+
 - Status on 24 November 2026: store settings, listing text, privacy policy, app access, ads, content rating (all "No"; same ratings as the old app), target audience 18+, government, financial features, health, Data safety, advertising ID, trader status and 173 countries (as the old app's closed test: all except China, Cuba, Iran, Sudan and Rest of World) are entered. Since then: payments profile (organisation, Imaginest), account group with the personal account and the 15% service fee, all 174 prices entered per country as in the old app, graphics uploaded. Family Library needs no setting: apps bought after July 2016 are shared automatically. Then: screenshots reordered to headline order, AI asset labels, promo video https://youtu.be/yE3uL3M3eL4, and a Production release draft (bundle 20000 from the library, Play App Signing, no closed test since organisation accounts are exempt). A read-only check of all 11 changes in Publishing overview found nothing blocking. The bank account in the payments profile was still "Verification pending" (needed for payouts, not for review). Pre-launch report languages: en-US, es-ES, zh-CN, nl-NL, ta-IN (neither app had a pre-launch report before review). Sent for review on 24 November 2026 (11 changes, Production full rollout of 2.0.0) with managed publishing on, so approval publishes nothing until "Publish" is clicked.
 
 - Build the first release from the `v2.0.0` tag (what App Store build 5 is) with `applicationId "com.vaultedmoney.android"`; `pre-prod` and later versions already use it. The Java namespace and the iOS bundle ID stay `com.vaultedmoney.app`. Bundle: `release/android/VaultedMoney-2.0.0-20000-com.vaultedmoney.android.aab`, signed with the same upload key.
@@ -427,14 +429,14 @@ Upload screenshots in headline order: 1 "Your money never leaves your device", 2
 
 Windows packages for the Microsoft Store, published by Imaginest. Account, package identity, how the package is built and how to submit it: `MICROSOFT_STORE.md`.
 
-| Field          | Value                                                                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name           | Vaulted Money (reserved 3 Dec 2026)                                                                                                                  |
-| Category       | Personal finance                                                                                                                                     |
-| Description    | The Google Play full description, plus the backup note below                                                                                         |
-| Privacy policy | https://vaulted.money/privacy                                                                                                                        |
-| Price          | Not decided. Polar sells the desktop app for €9.99 tax included; the Store takes 15%                                                                 |
-| Status         | **To do:** install the package on a Windows PC and check it, then make the first submission. No Store link on the website or README until it is live |
+| Field          | Value                                                                |
+| -------------- | -------------------------------------------------------------------- |
+| Name           | Vaulted Money (reserved 3 Dec 2026)                                  |
+| Category       | Personal finance                                                     |
+| Description    | The Google Play full description, plus the backup note below         |
+| Privacy policy | https://vaulted.money/privacy                                        |
+| Price          | €9.99 in the Netherlands, one-time; paid prices vary by country      |
+| Status         | Live; public listing: https://apps.microsoft.com/detail/9PHL3WTBL6C4 |
 
 Backup note for the end of the description: "Your data is stored only on this PC. Make a backup (Backup in the menu) before you uninstall the app or move to a new PC, because uninstalling removes the app's data."
 
@@ -448,7 +450,7 @@ The desktop app (macOS, Windows, Linux) is sold only through Polar, not the Mac 
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Name         | Vaulted Money Desktop                                                                                                                          |
 | Type         | One-time purchase, no subscription                                                                                                             |
-| Price        | €9.99, **tax included** (set on the price itself, not left to the organisation default)                                                        |
+| Price        | €9.99 in the Netherlands, **tax included**; paid prices vary by country (set on the price itself, not left to the organisation default)        |
 | Delivery     | Polar file downloads: Mac (Apple Silicon and Intel), Windows, Linux                                                                            |
 | Licence keys | None. The app is MIT-licensed and free to build, and there is no Vaulted Money licensing or update server, so there is no in-app licence check |
 | Updates      | Buyers download new versions from their Polar customer portal. There is no automatic in-app updater, because it would have to phone home       |
@@ -468,17 +470,17 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 
 ### Status
 
-| Step                                                                              | Status                                                                                                                                                                                                                                  |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sandbox product, file downloads and test purchase                                 | Done (22 Nov 2026)                                                                                                                                                                                                                      |
-| Installers from `main` (2.0.0, App Store build 5)                                 | Done: Mac signed and notarised, Windows and Linux built on GitHub's machines (Windows unsigned, SmartScreen warns on first launch)                                                                                                      |
-| Live product and checkout link                                                    | Created, price €9.99 tax included                                                                                                                                                                                                       |
-| Live file downloads (8 installers)                                                | Uploaded                                                                                                                                                                                                                                |
-| Polar organisation review                                                         | Approved (22 Nov 2026)                                                                                                                                                                                                                  |
-| README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                                                                                                                                   |
-| Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                                                                                                                                |
-| In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                                                                                                                            |
-| Polar files for 2.3.3                                                             | **To do:** replace the 8 installers with the 2.3.3 files from the GitHub release, and check each against `SHA256SUMS.txt` before uploading. The Windows installers from 2.0.0 to 2.3.1 crash at start, so the Windows files matter most |
+| Step                                                                              | Status                                                                                                                             |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Sandbox product, file downloads and test purchase                                 | Done (22 Nov 2026)                                                                                                                 |
+| Installers from `main` (2.0.0, App Store build 5)                                 | Done: Mac signed and notarised, Windows and Linux built on GitHub's machines (Windows unsigned, SmartScreen warns on first launch) |
+| Live product and checkout link                                                    | Created; €9.99 tax included in the Netherlands, prices vary by country                                                             |
+| Live file downloads (8 installers)                                                | Uploaded                                                                                                                           |
+| Polar organisation review                                                         | Approved (22 Nov 2026)                                                                                                             |
+| README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                              |
+| Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                           |
+| In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                       |
+| Polar files for the latest release                                                | Uploaded automatically by the release workflow, including Windows installers and `SHA256SUMS.txt`                                  |
 
 GitHub releases 2.1.0 to 2.3.3 are published (1–3 December 2026). From 2.3.0 the Mac apps are notarized; from 2.3.1 the DMGs are too, and the Android APK is signed with the GitHub release key. 2.3.2 fixes the Windows app, which crashed at start in every earlier release. 2.3.3 adds the AI permission screen for App Review and renames the desktop app and its data folder to "Vaulted Money". The App Store, Google Play and Polar still offer 2.0.0.
 

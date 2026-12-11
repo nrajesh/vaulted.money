@@ -83,15 +83,18 @@ describe("EntityCardGrid layout", () => {
 });
 
 describe("Support the project stores", () => {
-  it("lists the stores in one list, with a badge for the ones not live yet", () => {
+  it("lists the three app stores and Polar in one list", () => {
     render(
       <MemoryRouter>
         <DonationPage />
       </MemoryRouter>,
     );
     const list = screen.getByText("Apple App Store").closest("ul")!;
-    expect(list.querySelectorAll(":scope > li")).toHaveLength(3);
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
+    expect(list.querySelectorAll(":scope > li")).toHaveLength(4);
+    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Get it on Microsoft Store" }),
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: "Get it on Polar" })).toBeVisible();
   });
 });

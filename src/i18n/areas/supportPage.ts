@@ -10,7 +10,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Support the project",
       subtitle:
-        "Vaulted Money is free, open source and private. Supporting it is optional.",
+        "The browser edition is free, open source and private. Store apps and desktop installers are paid; prices vary by country.",
       why: {
         title: "Why Vaulted Money exists",
         docsButton: "Read the docs",
@@ -28,9 +28,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Supporting it is optional",
         allFree:
-          "Every feature stays free. Paying unlocks nothing extra, and nothing is held back.",
+          "The free browser edition and paid apps have the same features. Paying does not unlock extras.",
         payOnce:
-          "You can pay once for the desktop app now, and for the phone apps when they reach the stores, to support solo development. Same app, no subscription.",
+          "Buy the desktop or phone apps once from Polar or their app stores to support solo development. The browser edition is free; there is no subscription.",
         private:
           "Paying never links to your money data. There's no account to link it to.",
         sponsors:
@@ -47,7 +47,8 @@ export const supportPage: AreaTranslations = {
         appStore: "iPhone and iPad",
         playStore: "Android phones and tablets",
         polar: "Mac, Windows and Linux",
-        note: "Links appear here once each listing is live.",
+        microsoftStore: "Windows devices",
+        note: "Store apps and desktop installers are paid; prices vary by country. The browser edition is always free.",
       },
     },
   },
@@ -55,7 +56,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Apoyar el proyecto",
       subtitle:
-        "Vaulted Money es gratuito, de código abierto y privado. Apoyarlo es opcional.",
+        "La versión del navegador es gratuita, de código abierto y privada. Las apps de las tiendas y los instaladores de escritorio son de pago; el precio varía según el país.",
       why: {
         title: "Por qué existe Vaulted Money",
         docsButton: "Leer la documentación",
@@ -73,9 +74,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Apoyarlo es opcional",
         allFree:
-          "Todas las funciones siguen siendo gratuitas. Pagar no desbloquea nada extra y nada se retiene.",
+          "La versión gratuita del navegador y las apps de pago tienen las mismas funciones. Pagar no desbloquea extras.",
         payOnce:
-          "Ya puedes pagar una sola vez por la app de escritorio, y por las apps móviles cuando lleguen a las tiendas, para apoyar el desarrollo independiente. La misma app, sin suscripción.",
+          "Compra una vez las apps de escritorio o móviles en Polar o en sus tiendas para apoyar el desarrollo independiente. La versión web es gratuita y no hay suscripción.",
         private:
           "Pagar nunca se vincula con tus datos financieros. No hay ninguna cuenta con la que vincularlo.",
         sponsors:
@@ -92,14 +93,16 @@ export const supportPage: AreaTranslations = {
         appStore: "iPhone y iPad",
         playStore: "Teléfonos y tabletas Android",
         polar: "Mac, Windows y Linux",
-        note: "Los enlaces aparecerán aquí cuando cada ficha esté publicada.",
+        microsoftStore: "Dispositivos Windows",
+        note: "Las apps de las tiendas y los instaladores de escritorio son de pago; el precio varía según el país. La versión web siempre es gratuita.",
       },
     },
   },
   zh: {
     supportPage: {
       title: "支持本项目",
-      subtitle: "Vaulted Money 免费、开源且注重隐私。是否支持完全由你决定。",
+      subtitle:
+        "浏览器版免费、开源并保护隐私。商店应用和桌面安装包需要付费，价格因国家/地区而异。",
       why: {
         title: "Vaulted Money 为什么存在",
         docsButton: "阅读文档",
@@ -114,10 +117,9 @@ export const supportPage: AreaTranslations = {
       },
       help: {
         title: "支持是自愿的",
-        allFree:
-          "所有功能都保持免费。付费不会解锁额外内容，也没有任何功能被保留。",
+        allFree: "免费浏览器版和付费应用拥有相同功能。付费不会解锁额外内容。",
         payOnce:
-          "现在就可以一次性购买桌面版，手机版上架应用商店后也可以，以支持独立开发。同一个应用，没有订阅。",
+          "可通过 Polar 或应用商店一次性购买桌面版或手机版，以支持独立开发。浏览器版免费，没有订阅。",
         private: "付费永远不会与你的财务数据关联，因为根本没有可关联的账户。",
         sponsors: "想现在就支持？GitHub Sponsors 接受一次性或按月支持。",
         freeWays:
@@ -132,7 +134,8 @@ export const supportPage: AreaTranslations = {
         appStore: "iPhone 和 iPad",
         playStore: "Android 手机和平板",
         polar: "Mac、Windows 和 Linux",
-        note: "各商店上架后，链接会显示在这里。",
+        microsoftStore: "Windows 设备",
+        note: "商店应用和桌面安装包需要付费，价格因国家/地区而异。浏览器版始终免费。",
       },
     },
   },
@@ -140,7 +143,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "Steun het project",
       subtitle:
-        "Vaulted Money is gratis, open source en privé. Steunen is vrijwillig.",
+        "De browsereditie is gratis, open source en privé. Store-apps en desktopinstallers zijn betaald; de prijs verschilt per land.",
       why: {
         title: "Waarom Vaulted Money bestaat",
         docsButton: "Lees de documentatie",
@@ -159,9 +162,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Steunen is vrijwillig",
         allFree:
-          "Elke functie blijft gratis. Betalen ontgrendelt niets extra's en er wordt niets achtergehouden.",
+          "De gratis browserversie en de betaalde apps hebben dezelfde functies. Betalen ontgrendelt niets extra's.",
         payOnce:
-          "Je kunt nu één keer betalen voor de desktop-app, en voor de telefoon-apps zodra ze in de stores staan, om de ontwikkeling door één persoon te steunen. Dezelfde app, geen abonnement.",
+          "Koop de desktop- of telefoonapps eenmalig via Polar of hun stores om de ontwikkeling te steunen. De browserversie is gratis; er is geen abonnement.",
         private:
           "Betalen wordt nooit gekoppeld aan je financiële gegevens. Er is geen account om het aan te koppelen.",
         sponsors:
@@ -178,7 +181,8 @@ export const supportPage: AreaTranslations = {
         appStore: "iPhone en iPad",
         playStore: "Android-telefoons en -tablets",
         polar: "Mac, Windows en Linux",
-        note: "Links verschijnen hier zodra elke vermelding live staat.",
+        microsoftStore: "Windows-apparaten",
+        note: "Store-apps en desktopinstallers zijn betaald; de prijs verschilt per land. De browsereditie is altijd gratis.",
       },
     },
   },
@@ -186,7 +190,7 @@ export const supportPage: AreaTranslations = {
     supportPage: {
       title: "திட்டத்தை ஆதரிக்கவும்",
       subtitle:
-        "Vaulted Money இலவசமானது, திறந்த மூலமானது, தனியுரிமையானது. ஆதரிப்பது உங்கள் விருப்பம்.",
+        "உலாவி பதிப்பு இலவசம், திறந்த மூலம், தனியுரிமையானது. ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை; நாட்டைப் பொறுத்து விலை மாறும்.",
       why: {
         title: "Vaulted Money ஏன் உருவானது",
         docsButton: "ஆவணங்களைப் படிக்கவும்",
@@ -205,9 +209,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "ஆதரிப்பது உங்கள் விருப்பம்",
         allFree:
-          "எல்லா அம்சங்களும் இலவசமாகவே இருக்கும். பணம் செலுத்துவதால் கூடுதல் எதுவும் திறக்கப்படாது, எதுவும் தடுக்கப்படவும் இல்லை.",
+          "இலவச உலாவி பதிப்பிலும் கட்டணச் செயலிகளிலும் ஒரே அம்சங்கள் உள்ளன. பணம் செலுத்துவதால் கூடுதல் அம்சங்கள் திறக்கப்படாது.",
         payOnce:
-          "தனி டெவலப்பரின் பணியை ஆதரிக்க, டெஸ்க்டாப் செயலிக்கு இப்போதே ஒருமுறை பணம் செலுத்தலாம்; கைபேசி செயலிகள் ஸ்டோர்களில் வெளியானதும் அவற்றுக்கும் செலுத்தலாம். அதே செயலி, சந்தா இல்லை.",
+          "தனி டெவலப்பரை ஆதரிக்க Polar அல்லது அவற்றின் ஸ்டோர்களில் டெஸ்க்டாப் அல்லது கைபேசி செயலிகளை ஒருமுறை வாங்கலாம். உலாவி பதிப்பு இலவசம்; சந்தா இல்லை.",
         private:
           "பணம் செலுத்துவது உங்கள் பணத் தரவுடன் ஒருபோதும் இணைக்கப்படாது. இணைக்க எந்தக் கணக்கும் இல்லை.",
         sponsors:
@@ -224,7 +228,8 @@ export const supportPage: AreaTranslations = {
         appStore: "iPhone மற்றும் iPad",
         playStore: "Android தொலைபேசிகள் மற்றும் டேப்லெட்டுகள்",
         polar: "Mac, Windows மற்றும் Linux",
-        note: "ஒவ்வொரு பட்டியலும் வெளியானதும் இணைப்புகள் இங்கே தோன்றும்.",
+        microsoftStore: "Windows சாதனங்கள்",
+        note: "ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை; நாட்டைப் பொறுத்து விலை மாறும். உலாவி பதிப்பு எப்போதும் இலவசம்.",
       },
     },
   },
