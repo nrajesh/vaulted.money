@@ -107,7 +107,7 @@ export const homeLanding: AreaTranslations = {
           window: "December 2026",
           title: "Vaulted Money in the app stores",
           summary:
-            "Get the iPhone, iPad and Android apps in their stores, the free Windows edition in Microsoft Store, and desktop installers on Polar.",
+            "Get the iPhone, iPad and Android apps in their stores, the Windows app in Microsoft Store, and desktop installers on Polar.",
           label: "Available",
         },
         search: {

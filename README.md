@@ -43,7 +43,7 @@
 | Where           | How                                                                                                                                                                                                                                                                          |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Browser         | Open [vaulted.money](https://vaulted.money). Free, nothing to install.                                                                                                                                                                                                       |
-| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (€9.99); free Windows edition in the [Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4). GitHub Releases provide source code, the MCP bundle and store screenshots. |
+| Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) (€9.99); [Windows app in Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4) (€9.99). GitHub Releases provide source code, the MCP bundle and store screenshots. |
 | Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android) (€9.99 one-time; not available in mainland China).                                                                                                                                     |
 | iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703) (€9.99 one-time; not available in mainland China).                                                                                                                                                  |
 
@@ -61,7 +61,7 @@ Every page is also published, with a menu and search, at [docs.vaulted.money](ht
 
 ## Support the project
 
-The app is free everywhere. Buying it makes installing easier and funds development.
+The web edition is free. The desktop and mobile apps are paid one-time purchases that fund development.
 
 | Channel                                                                                                                    | Status |
 | -------------------------------------------------------------------------------------------------------------------------- | ------ |

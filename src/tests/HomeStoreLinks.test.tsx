@@ -59,7 +59,7 @@ describe("HomeStoreLinks", () => {
     expect(third).toHaveTextContent("Desktop app");
   });
 
-  it("offers current free routes without Android or retired TestFlight links", () => {
+  it("offers only the free web route, without paid store or retired TestFlight links", () => {
     render(<HomeStoreLinks />);
     expect(
       screen.getByRole("heading", { name: "Buy Vaulted Money" }),
@@ -71,10 +71,10 @@ describe("HomeStoreLinks", () => {
       screen.getByRole("link", { name: /web app.*open in your browser/i }),
     ).toHaveAttribute("href", "/ledgers");
     expect(
-      screen.getByRole("link", {
+      screen.queryByRole("link", {
         name: /windows devices.*microsoft store/i,
       }),
-    ).toHaveAttribute("href", "https://apps.microsoft.com/detail/9PHL3WTBL6C4");
+    ).toBeNull();
     expect(
       screen.queryByRole("link", { name: /android devices.*google play/i }),
     ).toBeNull();

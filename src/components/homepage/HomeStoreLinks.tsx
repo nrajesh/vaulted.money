@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * "Buy Vaulted Money" section for the website homepage: one card per place
- * the paid app is sold, then a row with the free route for web, the Microsoft
- * Store and web app. Every card links to its current public route.
+ * the paid app is sold, then a row with the free web route. Every card links
+ * to its current public route.
  *
  * Generic device icons keep the three purchase options visually consistent.
  */
@@ -33,7 +33,7 @@ const CHANNEL_DETAILS: Record<
   },
 };
 
-/** Free routes for the web app and Microsoft Store edition. */
+/** Free route for the web app. */
 const FREE_ROUTES: {
   key: string;
   icon: LucideIcon;
@@ -53,16 +53,6 @@ const FREE_ROUTES: {
     actionDefault: "Open in your browser",
     href: "/ledgers",
     kind: "route",
-  },
-  {
-    key: "desktop",
-    icon: Monitor,
-    titleKey: "supportPage.stores.microsoftStore",
-    titleDefault: "Windows devices",
-    actionKey: "home.stores.freeDesktopAction",
-    actionDefault: "Get it from Microsoft Store",
-    href: "https://apps.microsoft.com/detail/9PHL3WTBL6C4",
-    kind: "external",
   },
 ];
 
@@ -89,7 +79,7 @@ export default function HomeStoreLinks() {
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The free Windows, Android, iPhone and iPad editions are available in their stores too.",
+              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; Windows and mobile store apps are paid.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">

@@ -155,7 +155,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Buy Vaulted Money",
-      lead: "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. Free web and Windows editions are available too; the Android and iPhone apps are sold in their stores.",
+      lead: "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. The web edition is free; Windows and mobile store apps are paid.",
       openStore: "Open store →",
       comingSoon: "Coming soon",
       desktopPrice: "€9.99 one-time",
@@ -331,7 +331,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Compra Vaulted Money",
-      lead: "Paga una vez por la app de escritorio para Mac, Windows y Linux. También hay versiones web y para Windows gratuitas; las apps de Android y iPhone se venden en sus tiendas.",
+      lead: "Paga una vez por la app de escritorio para Mac, Windows y Linux. La versión web es gratuita; las apps de Windows y móviles de las tiendas son de pago.",
       openStore: "Abrir tienda →",
       comingSoon: "Próximamente",
       desktopPrice: "9,99 € pago único",
