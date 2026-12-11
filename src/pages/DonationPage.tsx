@@ -43,6 +43,11 @@ const STORE_DETAILS: Record<
     descriptionKey: "supportPage.stores.playStore",
     descriptionDefault: "Android phones and tablets",
   },
+  microsoftStore: {
+    icon: Monitor,
+    descriptionKey: "supportPage.stores.microsoftStore",
+    descriptionDefault: "Windows devices",
+  },
   polar: {
     icon: Monitor,
     descriptionKey: "supportPage.stores.polar",

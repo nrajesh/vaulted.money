@@ -125,7 +125,7 @@ The application uses `react-router-dom` with two distinct route trees:
 
 | Route | Component | Needs an open ledger? | Purpose |
 |---|---|---|---|
-| `/` | `HomePage.tsx` | No | Public landing page: trust signals, install commands, backup guidance, links to `/ledgers` |
+| `/` | `HomePage.tsx` | No | Public landing page: trust signals, store links, developer build commands, links to `/ledgers` |
 | `/ledgers` | `LedgerEntryPage.tsx` | No | Ledger selector, the entry point to the app |
 | `/dashboard`, `/transactions`, `/budgets`, etc. | `Layout` (nested) | Yes | Dashboard, transactions, budgets, reports, settings |
 

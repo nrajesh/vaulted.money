@@ -1,49 +1,48 @@
 import type { LucideIcon } from "lucide-react";
-import { ExternalLink, Globe, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
-import {
-  GITHUB_LATEST_RELEASE_URL,
-  TESTFLIGHT_BETA_URL,
-} from "@/utils/feedbackLinks";
 import { cn } from "@/lib/utils";
+import appleStoreIcon from "../../../documentation/store-icons/apple-app-store.svg";
+import googlePlayIcon from "../../../documentation/store-icons/google-play.svg";
+import microsoftStoreIcon from "../../../documentation/store-icons/microsoft-store.svg";
+import polarIcon from "../../../documentation/store-icons/polar.svg";
 
 /**
  * "Buy Vaulted Money" section for the website homepage: one card per place
- * the paid app is sold, then a row with the free route for every platform
- * (web app, desktop and Android downloads on GitHub, building the iPhone app)
- * so it is clear that each platform also has a free option. A card is a link only once its listing is live
- * (`active` and `url` in `storeChannels`); until then it is a dashed,
- * non-clickable "Coming soon" card.
+ * the paid app is sold, then a row with the free web route. Every card links
+ * to its current public route.
  *
- * Generic device icons, not the stores' logos: Apple's and Google's badges
- * may only be shown once a listing is live (and link to it). When a phone
- * listing goes live, replace its icon with the store's official badge.
+ * Store marks identify each purchase option at a glance.
  */
 const CHANNEL_DETAILS: Record<
   StoreChannelKey,
-  { icon: LucideIcon; descriptionKey: string; descriptionDefault: string }
+  { logo: string; descriptionKey: string; descriptionDefault: string }
 > = {
   appStore: {
-    icon: Smartphone,
+    logo: appleStoreIcon,
     descriptionKey: "supportPage.stores.appStore",
     descriptionDefault: "iPhone and iPad",
   },
   playStore: {
-    icon: Smartphone,
+    logo: googlePlayIcon,
     descriptionKey: "supportPage.stores.playStore",
     descriptionDefault: "Android phones and tablets",
   },
+  microsoftStore: {
+    logo: microsoftStoreIcon,
+    descriptionKey: "supportPage.stores.microsoftStore",
+    descriptionDefault: "Windows devices",
+  },
   polar: {
-    icon: Monitor,
+    logo: polarIcon,
     descriptionKey: "supportPage.stores.polar",
     descriptionDefault: "Mac, Windows and Linux",
   },
 };
 
-/** The free route for every platform. Desktop and Android files come from
- *  the latest GitHub release; the iPhone app can only be built from source. */
+/** Free route for the web app. */
 const FREE_ROUTES: {
   key: string;
   icon: LucideIcon;
@@ -64,42 +63,12 @@ const FREE_ROUTES: {
     href: "/ledgers",
     kind: "route",
   },
-  {
-    key: "desktop",
-    icon: Monitor,
-    titleKey: "home.stores.freeDesktopTitle",
-    titleDefault: "Desktop devices",
-    actionKey: "home.stores.freeDesktopAction",
-    actionDefault: "Download from GitHub",
-    href: GITHUB_LATEST_RELEASE_URL,
-    kind: "external",
-  },
-  {
-    key: "android",
-    icon: Smartphone,
-    titleKey: "home.stores.freeAndroidTitle",
-    titleDefault: "Android devices",
-    actionKey: "home.stores.freeAndroidAction",
-    actionDefault: "Download the APK from GitHub",
-    href: GITHUB_LATEST_RELEASE_URL,
-    kind: "external",
-  },
-  {
-    key: "ios",
-    icon: Tablet,
-    titleKey: "supportPage.stores.appStore",
-    titleDefault: "iPhone and iPad",
-    actionKey: "home.stores.freeIosAction",
-    actionDefault: "Join the beta on TestFlight",
-    href: TESTFLIGHT_BETA_URL,
-    kind: "external",
-  },
 ];
 
 const freeCardClass =
   "flex h-full items-center gap-4 rounded-xl border border-slate-300 bg-white/60 px-5 py-4 text-slate-800 transition-colors hover:border-slate-500 hover:bg-white dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-900";
 
-/** The one you can buy now comes first; the "Coming soon" cards follow. */
+/** Live store and Polar cards come first, followed by any pending channels. */
 const orderedChannels = [...storeChannels].sort(
   (a, b) =>
     Number(Boolean(b.active && b.url)) - Number(Boolean(a.active && a.url)),
@@ -119,17 +88,21 @@ export default function HomeStoreLinks() {
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. It is the same app as the free versions, so buying pays one developer to keep improving it. The phone apps are coming soon.",
+              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
           })}
         </p>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {orderedChannels.map((channel) => {
             const details = CHANNEL_DETAILS[channel.key];
-            const Icon = details.icon;
             const isActive = Boolean(channel.active && channel.url);
             const body = (
               <>
-                <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
+                <img
+                  src={details.logo}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-8 w-8 shrink-0 object-contain"
+                />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="break-words text-base font-semibold">
                     {/* The desktop card is named for what it is, not for the
@@ -148,13 +121,13 @@ export default function HomeStoreLinks() {
                   <span className="mt-1 text-sm font-semibold">
                     {isActive
                       ? t("home.stores.desktopPrice", {
-                          defaultValue: "€9.99 one-time",
+                          defaultValue: "Paid · price varies by country",
                         })
                       : t("home.stores.comingSoon", {
                           defaultValue: "Coming soon",
                         })}
                   </span>
-                  {isActive && (
+                  {isActive && channel.key === "polar" && (
                     <span className="text-xs">
                       {t("home.stores.checkoutBy", {
                         defaultValue: "Checkout by Polar",

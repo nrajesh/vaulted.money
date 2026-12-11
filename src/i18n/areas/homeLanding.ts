@@ -4,6 +4,14 @@ import type { AreaTranslations } from "./types";
 export const homeLanding: AreaTranslations = {
   en: {
     home: {
+      build: {
+        tabs: {
+          web: "Web app",
+          desktop: "Desktop app (Electron)",
+          android: "Android app",
+          ios: "iOS simulator",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -12,17 +20,17 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone and iPad are in beta on TestFlight. An App Store listing is coming soon.",
+        iosDetail: "Get Vaulted Money on the App Store for iPhone and iPad.",
         androidDetail:
-          "Install the APK on any Android device. A Google Play listing is coming soon.",
+          "Get Vaulted Money on Google Play for Android phones and tablets.",
       },
       stores: {
+        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
         checkoutBy: "Checkout by Polar",
         desktopTitle: "Desktop app",
       },
       actions: {
-        buyDesktop: "Buy the desktop app (€9.99)",
+        buyDesktop: "Buy the desktop app",
       },
       hero: {
         headline: "Secure, private money tracker",
@@ -63,6 +71,7 @@ export const homeLanding: AreaTranslations = {
         buy: "Buy",
         docs: "Docs",
         whatsNew: "What's new",
+        build: "Build",
         search: "Search",
         differences: "How it differs",
       },
@@ -103,6 +112,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Recent release",
         agentLabel: "AI & agents",
+        stores: {
+          window: "December 2026",
+          title: "Vaulted Money in the app stores",
+          summary:
+            "Get the iPhone, iPad and Android apps in their stores, the Windows app in Microsoft Store, and desktop installers on Polar.",
+          label: "Available",
+        },
         search: {
           title: "Natural-language search",
           summary:
@@ -125,6 +141,14 @@ export const homeLanding: AreaTranslations = {
   },
   es: {
     home: {
+      build: {
+        tabs: {
+          web: "Aplicación web",
+          desktop: "Aplicación de escritorio (Electron)",
+          android: "Aplicación Android",
+          ios: "Simulador de iOS",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -133,17 +157,16 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone y iPad están en beta en TestFlight. Próximamente en la App Store.",
+        iosDetail: "Obtén Vaulted Money en la App Store para iPhone y iPad.",
         androidDetail:
-          "Instala el APK en cualquier dispositivo Android. Próximamente en Google Play.",
+          "Obtén Vaulted Money en Google Play para teléfonos y tabletas Android.",
       },
       stores: {
         checkoutBy: "Pago a través de Polar",
         desktopTitle: "App de escritorio",
       },
       actions: {
-        buyDesktop: "Compra la app de escritorio (9,99 €)",
+        buyDesktop: "Compra la app de escritorio",
       },
       hero: {
         headline: "Control de dinero seguro y privado",
@@ -184,6 +207,7 @@ export const homeLanding: AreaTranslations = {
         buy: "Comprar",
         docs: "Documentación",
         whatsNew: "Novedades",
+        build: "Compilar",
         search: "Búsqueda",
         differences: "Qué lo hace diferente",
       },
@@ -226,6 +250,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Lanzamiento reciente",
         agentLabel: "IA y agentes",
+        stores: {
+          window: "Diciembre de 2026",
+          title: "Vaulted Money en las tiendas de aplicaciones",
+          summary:
+            "Compra las apps para iPhone, iPad y Android en sus tiendas, la app para Windows en Microsoft Store y los instaladores de escritorio en Polar. El precio varía según el país.",
+          label: "Disponible",
+        },
         search: {
           title: "Búsqueda en lenguaje natural",
           summary:
@@ -249,6 +280,14 @@ export const homeLanding: AreaTranslations = {
   },
   zh: {
     home: {
+      build: {
+        tabs: {
+          web: "网页应用",
+          desktop: "桌面应用（Electron）",
+          android: "Android 应用",
+          ios: "iOS 模拟器",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -257,16 +296,16 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone 和 iPad 版在 TestFlight 测试中。App Store 上架即将推出。",
-        androidDetail: "在任何安卓设备上安装 APK。Google Play 上架即将推出。",
+        iosDetail: "在 App Store 获取适用于 iPhone 和 iPad 的 Vaulted Money。",
+        androidDetail:
+          "在 Google Play 获取适用于 Android 手机和平板的 Vaulted Money。",
       },
       stores: {
         checkoutBy: "通过 Polar 结账",
         desktopTitle: "桌面版",
       },
       actions: {
-        buyDesktop: "购买桌面版应用（€9.99）",
+        buyDesktop: "购买桌面版应用",
       },
       hero: {
         headline: "安全、私密的记账工具",
@@ -306,6 +345,7 @@ export const homeLanding: AreaTranslations = {
         buy: "购买",
         docs: "文档",
         whatsNew: "新动态",
+        build: "构建",
         search: "搜索",
         differences: "产品特点",
       },
@@ -343,6 +383,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "近期发布",
         agentLabel: "AI 与助手",
+        stores: {
+          window: "2026 年 12 月",
+          title: "Vaulted Money 已在应用商店上架",
+          summary:
+            "在相应商店购买 iPhone、iPad 和 Android 应用，在 Microsoft Store 获取 Windows 版，并从 Polar 下载桌面安装包。价格因国家/地区而异。",
+          label: "现已推出",
+        },
         search: {
           title: "自然语言搜索",
           summary:
@@ -365,6 +412,14 @@ export const homeLanding: AreaTranslations = {
   },
   nl: {
     home: {
+      build: {
+        tabs: {
+          web: "Webapp",
+          desktop: "Desktop-app (Electron)",
+          android: "Android-app",
+          ios: "iOS-simulator",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -374,16 +429,16 @@ export const homeLanding: AreaTranslations = {
       },
       install: {
         iosDetail:
-          "iPhone en iPad zijn in bèta via TestFlight. De App Store volgt binnenkort.",
+          "Download Vaulted Money voor iPhone en iPad in de App Store.",
         androidDetail:
-          "Installeer de APK op elk Android-apparaat. Google Play volgt binnenkort.",
+          "Download Vaulted Money voor Android-telefoons en -tablets via Google Play.",
       },
       stores: {
         checkoutBy: "Afrekenen via Polar",
         desktopTitle: "Desktop-app",
       },
       actions: {
-        buyDesktop: "Koop de desktop-app (€9,99)",
+        buyDesktop: "Koop de desktop-app",
       },
       hero: {
         headline: "Veilig, privé geldbeheer",
@@ -424,6 +479,7 @@ export const homeLanding: AreaTranslations = {
         buy: "Kopen",
         docs: "Documentatie",
         whatsNew: "Wat is nieuw",
+        build: "Bouwen",
         search: "Zoeken",
         differences: "Wat maakt het anders",
       },
@@ -466,6 +522,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Recent uitgebracht",
         agentLabel: "AI en agents",
+        stores: {
+          window: "December 2026",
+          title: "Vaulted Money in de appstores",
+          summary:
+            "Koop de apps voor iPhone, iPad en Android in hun stores, de Windows-app in Microsoft Store en desktopinstallers via Polar. De prijs verschilt per land.",
+          label: "Beschikbaar",
+        },
         search: {
           title: "Zoeken in natuurlijke taal",
           summary:
@@ -489,6 +552,14 @@ export const homeLanding: AreaTranslations = {
   },
   ta: {
     home: {
+      build: {
+        tabs: {
+          web: "வலைச் செயலி",
+          desktop: "டெஸ்க்டாப் செயலி (Electron)",
+          android: "Android செயலி",
+          ios: "iOS சிமுலேட்டர்",
+        },
+      },
       commands: {
         source: {
           detail:
@@ -498,16 +569,16 @@ export const homeLanding: AreaTranslations = {
       },
       install: {
         iosDetail:
-          "iPhone, iPad பதிப்புகள் TestFlight-இல் பீட்டாவில் உள்ளன. App Store பட்டியல் விரைவில்.",
+          "iPhone மற்றும் iPad-க்கான Vaulted Money-ஐ App Store-இல் பெறுங்கள்.",
         androidDetail:
-          "எந்த Android சாதனத்திலும் APK-வை நிறுவலாம். Google Play பட்டியல் விரைவில்.",
+          "Android தொலைபேசிகள் மற்றும் டேப்லெட்டுகளுக்கான Vaulted Money-ஐ Google Play-இல் பெறுங்கள்.",
       },
       stores: {
         checkoutBy: "Polar மூலம் பணம் செலுத்தல்",
         desktopTitle: "டெஸ்க்டாப் செயலி",
       },
       actions: {
-        buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள் (€9.99)",
+        buyDesktop: "டெஸ்க்டாப் செயலியை வாங்குங்கள்",
       },
       hero: {
         headline: "பாதுகாப்பான, தனிப்பட்ட பணக் கண்காணிப்பு",
@@ -547,6 +618,7 @@ export const homeLanding: AreaTranslations = {
         buy: "வாங்க",
         docs: "ஆவணங்கள்",
         whatsNew: "புதியவை",
+        build: "உருவாக்கு",
         search: "தேடல்",
         differences: "இதன் வேறுபாடு",
       },
@@ -588,6 +660,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "சமீபத்திய வெளியீடு",
         agentLabel: "AI மற்றும் முகவர்கள்",
+        stores: {
+          window: "டிசம்பர் 2026",
+          title: "ஆப் ஸ்டோர்களில் Vaulted Money",
+          summary:
+            "iPhone, iPad, Android செயலிகளை அவற்றின் ஸ்டோர்களிலும், Windows செயலியை Microsoft Store-லும், டெஸ்க்டாப் நிறுவிகளை Polar-லும் வாங்குங்கள். நாட்டைப் பொறுத்து விலை மாறும்.",
+          label: "கிடைக்கிறது",
+        },
         search: {
           title: "இயல்பான மொழித் தேடல்",
           summary:

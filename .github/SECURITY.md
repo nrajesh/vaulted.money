@@ -38,9 +38,10 @@ What is stored on the device, and how:
 
 ## Downloads and the website
 
-- Download the apps only from the [GitHub Releases page](https://github.com/nrajesh/vaulted.money/releases) or the app's official App Store and Google Play listings.
-- The macOS app is signed with our Apple Developer ID and notarized by Apple. The Android APK on GitHub is signed with our GitHub release key; its fingerprint is in the release notes. The Windows and Linux builds are not code-signed, so your system may warn when you open them.
-- Every release lists a SHA-256 checksum for each file in `SHA256SUMS.txt`, and files from releases after 2.2.2 carry a GitHub build attestation. [Check your download](../documentation/INSTALL.md#check-your-download) has the commands for each system.
+- Get the iPhone and iPad apps from the [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703), the Android app from [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android), and the Windows Store app from the [Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4). Desktop installers for macOS, Windows and Linux are available through [Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB). Store apps and desktop installers are paid; prices vary by country.
+- GitHub Releases contain source code, the MCP bundle and store screenshots, not app installers or a direct-install Android APK.
+- Polar desktop downloads include `SHA256SUMS.txt`; desktop installers from releases after 2.2.2 also carry a GitHub build attestation. The macOS app is signed with our Apple Developer ID and notarized by Apple. Polar Windows and Linux installers are not code-signed, so your system may warn when you open them. Microsoft signs and updates the Store edition of the Windows app.
+- [Check a Polar desktop download](../documentation/INSTALL.md#check-a-polar-desktop-download) explains how to verify its checksum, build attestation and macOS signature.
 - The website is served over HTTPS only. Its DNS is signed (DNSSEC) and traffic between the CDN and the site's origin is encrypted and certificate-checked.
 
 ## Bug bounty
