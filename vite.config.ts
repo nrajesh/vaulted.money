@@ -6,6 +6,8 @@ import path from "path";
 import { buildContentSecurityPolicy } from "./scripts/contentSecurityPolicy.mjs";
 // @ts-expect-error -- plain .mjs script without type declarations
 import { buildJourney } from "./scripts/build-journey.mjs";
+// @ts-expect-error -- plain .mjs script without type declarations
+import { ocrAssetsPlugin } from "./scripts/ocrAssets.mjs";
 
 /**
  * Website-only files in `public/` (share image, large logos for other sites,
@@ -43,6 +45,8 @@ export default defineConfig(() => ({
   base: "./",
   plugins: [
     react(),
+    // Bill scanning's offline OCR engine and language data (spec 036).
+    ocrAssetsPlugin(),
     {
       name: "app-build-drop-web-only-files",
       apply: (_config, env) => env.command === "build" && env.mode === "app",

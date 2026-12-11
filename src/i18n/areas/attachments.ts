@@ -61,13 +61,13 @@ export const attachments: AreaTranslations = {
         attachments: {
           title: "Attached bills",
           summary:
-            "Attach a photo or PDF of a bill to a transaction. A clip shows on it; tap the clip to view the bill. The copy stays on this device.",
+            "Attach a photo or PDF of a bill to a transaction, or use Scan bill when adding one to read the date, total and payee on this device. Tap the clip on the row to view it.",
         },
       },
       cards: {
         attachBill: {
           title: "Keep the bill with it",
-          body: "Open a transaction and use Attach file. The clip on the row opens the bill.",
+          body: "Open a transaction and use Attach file, or use Scan bill when adding one to read the date, total and payee.",
         },
       },
     },
@@ -129,13 +129,13 @@ export const attachments: AreaTranslations = {
         attachments: {
           title: "Facturas adjuntas",
           summary:
-            "Adjunta una foto o un PDF de una factura a una transacción. Aparece un clip; tócalo para ver la factura. La copia se queda en este dispositivo.",
+            "Adjunta una foto o un PDF de una factura a una transacción, o usa Escanear factura al añadir una para leer la fecha, el total y el beneficiario en este dispositivo. Toca el clip de la fila para verla.",
         },
       },
       cards: {
         attachBill: {
           title: "Guarda la factura con ella",
-          body: "Abre una transacción y usa Adjuntar archivo. El clip de la fila abre la factura.",
+          body: "Abre una transacción y usa Adjuntar archivo, o usa Escanear factura al añadir una para leer la fecha, el total y el beneficiario.",
         },
       },
     },
@@ -196,13 +196,13 @@ export const attachments: AreaTranslations = {
         attachments: {
           title: "Bijgevoegde bonnen",
           summary:
-            "Voeg een foto of pdf van een bon toe aan een transactie. Er verschijnt een paperclip; tik erop om de bon te bekijken. De kopie blijft op dit apparaat.",
+            "Voeg een foto of pdf van een bon toe aan een transactie, of kies Bon scannen bij het toevoegen om de datum, het totaal en de begunstigde op dit apparaat te lezen. Tik op de paperclip in de rij om hem te bekijken.",
         },
       },
       cards: {
         attachBill: {
           title: "Bewaar de bon erbij",
-          body: "Open een transactie en kies Bestand bijvoegen. De paperclip in de rij opent de bon.",
+          body: "Open een transactie en kies Bestand bijvoegen, of kies Bon scannen bij het toevoegen om de datum, het totaal en de begunstigde te lezen.",
         },
       },
     },
@@ -256,13 +256,13 @@ export const attachments: AreaTranslations = {
         attachments: {
           title: "附加的账单",
           summary:
-            "为交易附加账单的照片或 PDF。交易上会显示回形针；点按即可查看账单。副本保存在此设备上。",
+            "为交易附加账单的照片或 PDF，或在添加交易时使用“扫描账单”在本设备上读取日期、总额和收款方。点按该行的回形针即可查看。",
         },
       },
       cards: {
         attachBill: {
           title: "把账单和交易放在一起",
-          body: "打开一笔交易并使用“附加文件”。点按该行的回形针即可打开账单。",
+          body: "打开一笔交易并使用“附加文件”，或在添加交易时使用“扫描账单”读取日期、总额和收款方。",
         },
       },
     },
@@ -320,13 +320,13 @@ export const attachments: AreaTranslations = {
         attachments: {
           title: "இணைத்த பில்கள்",
           summary:
-            "ஒரு பரிவர்த்தனையுடன் பில்லின் புகைப்படம் அல்லது PDF-ஐ இணைக்கவும். அதில் ஒரு கிளிப் தோன்றும்; பில்லைப் பார்க்க அதைத் தட்டவும். நகல் இந்தச் சாதனத்திலேயே இருக்கும்.",
+            "ஒரு பரிவர்த்தனையுடன் பில்லின் புகைப்படம் அல்லது PDF-ஐ இணைக்கவும், அல்லது சேர்க்கும்போது தேதி, மொத்தம், பெறுநரை இந்தச் சாதனத்திலேயே படிக்க 'பில்லை ஸ்கேன் செய்' என்பதைப் பயன்படுத்தவும். பார்க்க வரிசையில் உள்ள கிளிப்பைத் தட்டவும்.",
         },
       },
       cards: {
         attachBill: {
           title: "பில்லை அதனுடன் வைத்திருங்கள்",
-          body: "ஒரு பரிவர்த்தனையைத் திறந்து 'கோப்பை இணை' என்பதைப் பயன்படுத்தவும். வரிசையில் உள்ள கிளிப் பில்லைத் திறக்கும்.",
+          body: "ஒரு பரிவர்த்தனையைத் திறந்து 'கோப்பை இணை' என்பதைப் பயன்படுத்தவும், அல்லது சேர்க்கும்போது தேதி, மொத்தம், பெறுநரைப் படிக்க 'பில்லை ஸ்கேன் செய்' என்பதைப் பயன்படுத்தவும்.",
         },
       },
     },
