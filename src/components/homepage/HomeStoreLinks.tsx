@@ -1,38 +1,42 @@
 import type { LucideIcon } from "lucide-react";
-import { ExternalLink, Globe, Monitor, Smartphone } from "lucide-react";
+import { ExternalLink, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
 import { cn } from "@/lib/utils";
+import appleStoreIcon from "../../../documentation/store-icons/apple-app-store.svg";
+import googlePlayIcon from "../../../documentation/store-icons/google-play.svg";
+import microsoftStoreIcon from "../../../documentation/store-icons/microsoft-store.svg";
+import polarIcon from "../../../documentation/store-icons/polar.svg";
 
 /**
  * "Buy Vaulted Money" section for the website homepage: one card per place
  * the paid app is sold, then a row with the free web route. Every card links
  * to its current public route.
  *
- * Generic device icons keep the three purchase options visually consistent.
+ * Store marks identify each purchase option at a glance.
  */
 const CHANNEL_DETAILS: Record<
   StoreChannelKey,
-  { icon: LucideIcon; descriptionKey: string; descriptionDefault: string }
+  { logo: string; descriptionKey: string; descriptionDefault: string }
 > = {
   appStore: {
-    icon: Smartphone,
+    logo: appleStoreIcon,
     descriptionKey: "supportPage.stores.appStore",
     descriptionDefault: "iPhone and iPad",
   },
   playStore: {
-    icon: Smartphone,
+    logo: googlePlayIcon,
     descriptionKey: "supportPage.stores.playStore",
     descriptionDefault: "Android phones and tablets",
   },
   microsoftStore: {
-    icon: Monitor,
+    logo: microsoftStoreIcon,
     descriptionKey: "supportPage.stores.microsoftStore",
     descriptionDefault: "Windows devices",
   },
   polar: {
-    icon: Monitor,
+    logo: polarIcon,
     descriptionKey: "supportPage.stores.polar",
     descriptionDefault: "Mac, Windows and Linux",
   },
@@ -90,11 +94,15 @@ export default function HomeStoreLinks() {
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {orderedChannels.map((channel) => {
             const details = CHANNEL_DETAILS[channel.key];
-            const Icon = details.icon;
             const isActive = Boolean(channel.active && channel.url);
             const body = (
               <>
-                <Icon className="h-7 w-7 shrink-0" aria-hidden="true" />
+                <img
+                  src={details.logo}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-8 w-8 shrink-0 object-contain"
+                />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="break-words text-base font-semibold">
                     {/* The desktop card is named for what it is, not for the
