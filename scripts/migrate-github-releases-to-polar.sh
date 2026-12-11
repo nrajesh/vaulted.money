@@ -107,9 +107,11 @@ ANDROID_LINE="[![Google Play](https://img.shields.io/badge/Google_Play-Download-
 
 POLAR_NOTICE=$(cat <<EOF
 $NOTICE_MARKER
-> **Downloads have moved to Polar & the App Stores**
+> **Paid downloads have moved to Polar & the App Stores**
 >
-> - **Desktop (macOS, Windows, Linux):** [Buy on Polar (€9.99 one-time)]($POLAR_CHECKOUT_URL) · Already bought? [Polar customer portal]($POLAR_PORTAL_URL)
+> Store apps and desktop installers are paid; prices vary by country. [The browser edition remains free](https://vaulted.money/ledgers).
+>
+> - **Desktop (macOS, Windows, Linux):** [Buy on Polar (paid)]($POLAR_CHECKOUT_URL) · Already bought? [Polar customer portal]($POLAR_PORTAL_URL)
 > - **Windows (Microsoft Store):** $MS_LINE
 > - **iPhone & iPad (App Store):** $IOS_LINE
 > - **Android (Google Play):** $ANDROID_LINE

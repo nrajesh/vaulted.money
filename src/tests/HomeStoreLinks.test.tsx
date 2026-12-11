@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render as rtlRender, screen } from "@testing-library/react";
+import { render as rtlRender, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
@@ -19,13 +19,13 @@ describe("HomeStoreLinks", () => {
     expect(screen.queryByText(/lemon squeezy/i)).not.toBeInTheDocument();
   });
 
-  it("links all three live stores", () => {
+  it("links all three app stores and Polar", () => {
     render(<HomeStoreLinks />);
     expect(
       screen.getAllByRole("link", {
-        name: /desktop app|apple app store|google play store/i,
+        name: /desktop app|apple app store|google play store|microsoft store/i,
       }),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 
   it("links all paid stores and shows regional pricing", () => {
@@ -48,14 +48,18 @@ describe("HomeStoreLinks", () => {
       "href",
       "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
     );
+    expect(
+      screen.getByRole("link", { name: /microsoft store/i }),
+    ).toHaveAttribute("href", "https://apps.microsoft.com/detail/9PHL3WTBL6C4");
   });
 
-  it("puts mobile store cards before the desktop purchase card", () => {
+  it("puts mobile and Windows store cards before the desktop purchase card", () => {
     render(<HomeStoreLinks />);
-    const [first, second, third] = screen.getAllByRole("listitem");
+    const [first, second, third, fourth] = screen.getAllByRole("listitem");
     expect(first).toHaveTextContent("Apple App Store");
     expect(second).toHaveTextContent("Google Play Store");
-    expect(third).toHaveTextContent("Desktop app");
+    expect(third).toHaveTextContent("Microsoft Store");
+    expect(fourth).toHaveTextContent("Desktop app");
   });
 
   it("offers only the free web route, without paid store or retired TestFlight links", () => {
@@ -69,14 +73,9 @@ describe("HomeStoreLinks", () => {
     expect(
       screen.getByRole("link", { name: /web app.*open in your browser/i }),
     ).toHaveAttribute("href", "/ledgers");
-    expect(
-      screen.queryByRole("link", {
-        name: /windows devices.*microsoft store/i,
-      }),
-    ).toBeNull();
-    expect(
-      screen.queryByRole("link", { name: /android devices.*google play/i }),
-    ).toBeNull();
+    const lists = screen.getAllByRole("list");
+    expect(lists).toHaveLength(2);
+    expect(within(lists[1]).getAllByRole("link")).toHaveLength(1);
     expect(screen.queryByRole("link", { name: /testflight/i })).toBeNull();
     expect(
       screen.getByRole("link", { name: /apple app store/i }),

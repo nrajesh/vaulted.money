@@ -435,7 +435,7 @@ Windows packages for the Microsoft Store, published by Imaginest. Account, packa
 | Category       | Personal finance                                                     |
 | Description    | The Google Play full description, plus the backup note below         |
 | Privacy policy | https://vaulted.money/privacy                                        |
-| Price          | €9.99, one-time                                                      |
+| Price          | €9.99 in the Netherlands, one-time; paid prices vary by country      |
 | Status         | Live; public listing: https://apps.microsoft.com/detail/9PHL3WTBL6C4 |
 
 Backup note for the end of the description: "Your data is stored only on this PC. Make a backup (Backup in the menu) before you uninstall the app or move to a new PC, because uninstalling removes the app's data."
@@ -450,7 +450,7 @@ The desktop app (macOS, Windows, Linux) is sold only through Polar, not the Mac 
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Name         | Vaulted Money Desktop                                                                                                                          |
 | Type         | One-time purchase, no subscription                                                                                                             |
-| Price        | €9.99, **tax included** (set on the price itself, not left to the organisation default)                                                        |
+| Price        | €9.99 in the Netherlands, **tax included**; paid prices vary by country (set on the price itself, not left to the organisation default)        |
 | Delivery     | Polar file downloads: Mac (Apple Silicon and Intel), Windows, Linux                                                                            |
 | Licence keys | None. The app is MIT-licensed and free to build, and there is no Vaulted Money licensing or update server, so there is no in-app licence check |
 | Updates      | Buyers download new versions from their Polar customer portal. There is no automatic in-app updater, because it would have to phone home       |
@@ -474,7 +474,7 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Sandbox product, file downloads and test purchase                                 | Done (22 Nov 2026)                                                                                                                 |
 | Installers from `main` (2.0.0, App Store build 5)                                 | Done: Mac signed and notarised, Windows and Linux built on GitHub's machines (Windows unsigned, SmartScreen warns on first launch) |
-| Live product and checkout link                                                    | Created, price €9.99 tax included                                                                                                  |
+| Live product and checkout link                                                    | Created; €9.99 tax included in the Netherlands, prices vary by country                                                             |
 | Live file downloads (8 installers)                                                | Uploaded                                                                                                                           |
 | Polar organisation review                                                         | Approved (22 Nov 2026)                                                                                                             |
 | README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                              |

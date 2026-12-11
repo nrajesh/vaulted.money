@@ -36,7 +36,7 @@ describe("Support the project page", () => {
     ).toHaveAttribute("href", "https://github.com/sponsors/nrajesh");
   });
 
-  it("links all three live stores, including Polar", async () => {
+  it("links all three paid app stores and Polar", async () => {
     await i18n.changeLanguage("en");
     renderPage();
 
@@ -45,12 +45,13 @@ describe("Support the project page", () => {
     );
     expect(stores.getByText("Apple App Store")).toBeInTheDocument();
     expect(stores.getByText("Google Play Store")).toBeInTheDocument();
+    expect(stores.getByText("Microsoft Store")).toBeInTheDocument();
     expect(stores.getByText("Polar")).toBeInTheDocument();
     expect(stores.queryByText("Coming soon")).not.toBeInTheDocument();
     expect(screen.queryByText(/lemon squeezy/i)).not.toBeInTheDocument();
-    // All three current store listings are live.
+    // All three paid app-store listings and Polar are live.
     const links = stores.getAllByRole("link");
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     expect(
       links.find((link) => link.textContent?.includes("Polar")),
     ).toHaveAttribute("href", expect.stringContaining("buy.polar.sh"));
@@ -66,6 +67,9 @@ describe("Support the project page", () => {
       "href",
       "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
     );
+    expect(
+      links.find((link) => link.textContent?.includes("Microsoft Store")),
+    ).toHaveAttribute("href", "https://apps.microsoft.com/detail/9PHL3WTBL6C4");
   });
 
   it("is translated", async () => {
@@ -81,6 +85,6 @@ describe("Support the project page", () => {
       screen.getByRole("region", { name: "ஸ்டோரில் ஒருமுறை பணம் செலுத்துங்கள்" }),
     );
     expect(stores.queryByText("விரைவில்")).not.toBeInTheDocument();
-    expect(stores.getAllByRole("link")).toHaveLength(3);
+    expect(stores.getAllByRole("link")).toHaveLength(4);
   });
 });

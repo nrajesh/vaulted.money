@@ -538,6 +538,17 @@ jobs:
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Verify the target GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          actual_tag=$(gh release view "$RELEASE_TAG" --json tagName --jq '.tagName')
+          if [[ "$actual_tag" != "$RELEASE_TAG" ]]; then
+            echo "::error::Release tag '$RELEASE_TAG' does not match '$actual_tag'"
+            exit 1
+          fi
+
       - name: Upload installers and checksums to Polar
         env:
           POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
@@ -589,9 +600,11 @@ jobs:
 
           notice=$(cat <<EOF
           $marker
-          > **Downloads have moved to Polar & the App Stores**
+          > **Paid downloads have moved to Polar & the App Stores**
           >
-          > - **Desktop (macOS, Windows, Linux):** [Buy on Polar (€9.99 one-time)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
+          > Store apps and desktop installers are paid; prices vary by country. [The browser edition remains free](https://vaulted.money/ledgers).
+          >
+          > - **Desktop (macOS, Windows, Linux):** [Buy on Polar (paid)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
           > - **Windows (Microsoft Store):** $ms_line
           > - **iPhone & iPad (App Store):** $ios_line
           > - **Android (Google Play):** $android_line

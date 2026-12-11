@@ -1,8 +1,8 @@
 import { DESKTOP_CHECKOUT_URL } from "@/utils/feedbackLinks";
 
-/** Where Vaulted Money can be bought once: the two phone stores, and Polar
- *  for the desktop app. */
-export type StoreChannelKey = "appStore" | "playStore" | "polar";
+/** Paid purchase channels: three app stores and Polar for the desktop app. */
+export type StoreChannelKey =
+  "appStore" | "playStore" | "microsoftStore" | "polar";
 
 export interface StoreChannel {
   key: StoreChannelKey;
@@ -22,6 +22,12 @@ export const storeChannels: readonly StoreChannel[] = [
     key: "playStore",
     label: "Google Play Store",
     url: "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
+    active: true,
+  },
+  {
+    key: "microsoftStore",
+    label: "Microsoft Store",
+    url: "https://apps.microsoft.com/detail/9PHL3WTBL6C4",
     active: true,
   },
   {

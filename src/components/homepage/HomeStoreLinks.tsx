@@ -26,6 +26,11 @@ const CHANNEL_DETAILS: Record<
     descriptionKey: "supportPage.stores.playStore",
     descriptionDefault: "Android phones and tablets",
   },
+  microsoftStore: {
+    icon: Monitor,
+    descriptionKey: "supportPage.stores.microsoftStore",
+    descriptionDefault: "Windows devices",
+  },
   polar: {
     icon: Monitor,
     descriptionKey: "supportPage.stores.polar",
@@ -59,7 +64,7 @@ const FREE_ROUTES: {
 const freeCardClass =
   "flex h-full items-center gap-4 rounded-xl border border-slate-300 bg-white/60 px-5 py-4 text-slate-800 transition-colors hover:border-slate-500 hover:bg-white dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-900";
 
-/** The desktop purchase card comes first, followed by mobile store options. */
+/** Live store and Polar cards come first, followed by any pending channels. */
 const orderedChannels = [...storeChannels].sort(
   (a, b) =>
     Number(Boolean(b.active && b.url)) - Number(Boolean(a.active && a.url)),
@@ -82,7 +87,7 @@ export default function HomeStoreLinks() {
               "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
           })}
         </p>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {orderedChannels.map((channel) => {
             const details = CHANNEL_DETAILS[channel.key];
             const Icon = details.icon;

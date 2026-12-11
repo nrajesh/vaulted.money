@@ -28,9 +28,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Supporting it is optional",
         allFree:
-          "Every feature stays free. Paying unlocks nothing extra, and nothing is held back.",
+          "The free browser edition and paid apps have the same features. Paying does not unlock extras.",
         payOnce:
-          "You can pay once for the desktop app now, and for the phone apps when they reach the stores, to support solo development. Same app, no subscription.",
+          "Buy the desktop or phone apps once from Polar or their app stores to support solo development. The browser edition is free; there is no subscription.",
         private:
           "Paying never links to your money data. There's no account to link it to.",
         sponsors:
@@ -74,9 +74,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Apoyarlo es opcional",
         allFree:
-          "Todas las funciones siguen siendo gratuitas. Pagar no desbloquea nada extra y nada se retiene.",
+          "La versión gratuita del navegador y las apps de pago tienen las mismas funciones. Pagar no desbloquea extras.",
         payOnce:
-          "Ya puedes pagar una sola vez por la app de escritorio, y por las apps móviles cuando lleguen a las tiendas, para apoyar el desarrollo independiente. La misma app, sin suscripción.",
+          "Compra una vez las apps de escritorio o móviles en Polar o en sus tiendas para apoyar el desarrollo independiente. La versión web es gratuita y no hay suscripción.",
         private:
           "Pagar nunca se vincula con tus datos financieros. No hay ninguna cuenta con la que vincularlo.",
         sponsors:
@@ -117,10 +117,9 @@ export const supportPage: AreaTranslations = {
       },
       help: {
         title: "支持是自愿的",
-        allFree:
-          "所有功能都保持免费。付费不会解锁额外内容，也没有任何功能被保留。",
+        allFree: "免费浏览器版和付费应用拥有相同功能。付费不会解锁额外内容。",
         payOnce:
-          "现在就可以一次性购买桌面版，手机版上架应用商店后也可以，以支持独立开发。同一个应用，没有订阅。",
+          "可通过 Polar 或应用商店一次性购买桌面版或手机版，以支持独立开发。浏览器版免费，没有订阅。",
         private: "付费永远不会与你的财务数据关联，因为根本没有可关联的账户。",
         sponsors: "想现在就支持？GitHub Sponsors 接受一次性或按月支持。",
         freeWays:
@@ -163,9 +162,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "Steunen is vrijwillig",
         allFree:
-          "Elke functie blijft gratis. Betalen ontgrendelt niets extra's en er wordt niets achtergehouden.",
+          "De gratis browserversie en de betaalde apps hebben dezelfde functies. Betalen ontgrendelt niets extra's.",
         payOnce:
-          "Je kunt nu één keer betalen voor de desktop-app, en voor de telefoon-apps zodra ze in de stores staan, om de ontwikkeling door één persoon te steunen. Dezelfde app, geen abonnement.",
+          "Koop de desktop- of telefoonapps eenmalig via Polar of hun stores om de ontwikkeling te steunen. De browserversie is gratis; er is geen abonnement.",
         private:
           "Betalen wordt nooit gekoppeld aan je financiële gegevens. Er is geen account om het aan te koppelen.",
         sponsors:
@@ -210,9 +209,9 @@ export const supportPage: AreaTranslations = {
       help: {
         title: "ஆதரிப்பது உங்கள் விருப்பம்",
         allFree:
-          "எல்லா அம்சங்களும் இலவசமாகவே இருக்கும். பணம் செலுத்துவதால் கூடுதல் எதுவும் திறக்கப்படாது, எதுவும் தடுக்கப்படவும் இல்லை.",
+          "இலவச உலாவி பதிப்பிலும் கட்டணச் செயலிகளிலும் ஒரே அம்சங்கள் உள்ளன. பணம் செலுத்துவதால் கூடுதல் அம்சங்கள் திறக்கப்படாது.",
         payOnce:
-          "தனி டெவலப்பரின் பணியை ஆதரிக்க, டெஸ்க்டாப் செயலிக்கு இப்போதே ஒருமுறை பணம் செலுத்தலாம்; கைபேசி செயலிகள் ஸ்டோர்களில் வெளியானதும் அவற்றுக்கும் செலுத்தலாம். அதே செயலி, சந்தா இல்லை.",
+          "தனி டெவலப்பரை ஆதரிக்க Polar அல்லது அவற்றின் ஸ்டோர்களில் டெஸ்க்டாப் அல்லது கைபேசி செயலிகளை ஒருமுறை வாங்கலாம். உலாவி பதிப்பு இலவசம்; சந்தா இல்லை.",
         private:
           "பணம் செலுத்துவது உங்கள் பணத் தரவுடன் ஒருபோதும் இணைக்கப்படாது. இணைக்க எந்தக் கணக்கும் இல்லை.",
         sponsors:

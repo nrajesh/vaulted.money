@@ -6,7 +6,7 @@ The app is the same everywhere. The web edition is free; store apps and desktop 
 
 | Where           | How to get it                                                                                                                                                                                                         |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser         | Open [vaulted.money](https://vaulted.money). Nothing to install.                                                                                                                                                      |
+| Browser         | Open the [free browser edition](https://vaulted.money/ledgers). Nothing to install.                                                                                                                                   |
 | Desktop         | [Buy on Polar](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) or get the [Windows app in Microsoft Store](https://apps.microsoft.com/detail/9PHL3WTBL6C4). Paid; price varies by country. |
 | Android         | [Google Play](https://play.google.com/store/apps/details?id=com.vaultedmoney.android). Paid; price varies by country; not available in mainland China.                                                                |
 | iPhone and iPad | [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703). Paid; price varies by country; not available in mainland China.                                                                             |
