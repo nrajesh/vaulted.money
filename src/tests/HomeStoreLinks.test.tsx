@@ -19,9 +19,13 @@ describe("HomeStoreLinks", () => {
     expect(screen.queryByText(/lemon squeezy/i)).not.toBeInTheDocument();
   });
 
-  it("shows Coming Soon on the two phone stores only", () => {
+  it("links all three live stores", () => {
     render(<HomeStoreLinks />);
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("link", {
+        name: /desktop app|apple app store|google play store/i,
+      }),
+    ).toHaveLength(3);
   });
 
   it("links only the live desktop listing, with its price", () => {
@@ -33,21 +37,29 @@ describe("HomeStoreLinks", () => {
       expect.stringContaining("buy.polar.sh"),
     );
     expect(links[0]).toHaveTextContent("€9.99");
-    // The phone stores stay plain, non-clickable cards until their listings are live.
     expect(
-      screen.queryAllByRole("link", { name: /apple app store|google play/i }),
-    ).toHaveLength(0);
+      screen.getByRole("link", { name: /apple app store/i }),
+    ).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/app/vaulted-money/id6837669703",
+    );
+    expect(
+      screen.getByRole("link", { name: /google play store/i }),
+    ).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
+    );
   });
 
-  it("puts the card you can buy before the Coming Soon cards", () => {
+  it("puts mobile store cards before the desktop purchase card", () => {
     render(<HomeStoreLinks />);
-    const [first, second, third] = screen.getAllByRole("listitem").slice(0, 3);
-    expect(first).toHaveTextContent("Desktop app");
-    expect(second).toHaveTextContent("Coming soon");
-    expect(third).toHaveTextContent("Coming soon");
+    const [first, second, third] = screen.getAllByRole("listitem");
+    expect(first).toHaveTextContent("Apple App Store");
+    expect(second).toHaveTextContent("Google Play Store");
+    expect(third).toHaveTextContent("Desktop app");
   });
 
-  it("says it is for buying and offers a free route for every platform", () => {
+  it("offers current free routes without a retired TestFlight link", () => {
     render(<HomeStoreLinks />);
     expect(
       screen.getByRole("heading", { name: "Buy Vaulted Money" }),
@@ -55,21 +67,26 @@ describe("HomeStoreLinks", () => {
     expect(
       screen.getByRole("heading", { name: "Or get it free" }),
     ).toBeInTheDocument();
-    const latestRelease =
-      "https://github.com/nrajesh/vaulted.money/releases/latest";
     expect(
       screen.getByRole("link", { name: /web app.*open in your browser/i }),
     ).toHaveAttribute("href", "/ledgers");
     expect(
       screen.getByRole("link", {
-        name: /desktop devices.*download from github/i,
+        name: /windows devices.*microsoft store/i,
       }),
-    ).toHaveAttribute("href", latestRelease);
+    ).toHaveAttribute("href", "https://apps.microsoft.com/detail/9PHL3WTBL6C4");
     expect(
-      screen.getByRole("link", { name: /android devices.*apk from github/i }),
-    ).toHaveAttribute("href", latestRelease);
+      screen.getByRole("link", { name: /android devices.*google play/i }),
+    ).toHaveAttribute(
+      "href",
+      "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
+    );
+    expect(screen.queryByRole("link", { name: /testflight/i })).toBeNull();
     expect(
-      screen.getByRole("link", { name: /iphone and ipad.*testflight/i }),
-    ).toHaveAttribute("href", "https://testflight.apple.com/join/U96ZgPyY");
+      screen.getByRole("link", { name: /apple app store/i }),
+    ).toHaveAttribute(
+      "href",
+      "https://apps.apple.com/app/vaulted-money/id6837669703",
+    );
   });
 });

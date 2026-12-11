@@ -27,7 +27,7 @@ export const ROUTES = [
   { repoPath: "documentation/README.md", route: "all-pages", group: "start", title: "All pages" },
 
   { repoPath: "documentation/GETTING_STARTED.md", route: "getting-started", group: "use" },
-  { repoPath: "documentation/INSTALL.md", route: "install", group: "use", label: "Install and check" },
+  { repoPath: "documentation/INSTALL.md", route: "install", group: "use", label: "Get the app" },
   { repoPath: "documentation/USER_GUIDE.md", route: "user-guide", group: "use" },
   { repoPath: "documentation/DATA_FLOWS.md", route: "data-flows", group: "use" },
   { repoPath: "documentation/WHY_VAULTED_MONEY.md", route: "why", group: "use" },

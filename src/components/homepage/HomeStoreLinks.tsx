@@ -1,25 +1,16 @@
 import type { LucideIcon } from "lucide-react";
-import { ExternalLink, Globe, Monitor, Smartphone, Tablet } from "lucide-react";
+import { ExternalLink, Globe, Monitor, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { storeChannels, type StoreChannelKey } from "@/data/storeChannels";
-import {
-  GITHUB_LATEST_RELEASE_URL,
-  TESTFLIGHT_BETA_URL,
-} from "@/utils/feedbackLinks";
 import { cn } from "@/lib/utils";
 
 /**
  * "Buy Vaulted Money" section for the website homepage: one card per place
- * the paid app is sold, then a row with the free route for every platform
- * (web app, desktop and Android downloads on GitHub, building the iPhone app)
- * so it is clear that each platform also has a free option. A card is a link only once its listing is live
- * (`active` and `url` in `storeChannels`); until then it is a dashed,
- * non-clickable "Coming soon" card.
+ * the paid app is sold, then a row with the free route for web, the Microsoft
+ * Store and web app. Every card links to its current public route.
  *
- * Generic device icons, not the stores' logos: Apple's and Google's badges
- * may only be shown once a listing is live (and link to it). When a phone
- * listing goes live, replace its icon with the store's official badge.
+ * Generic device icons keep the three purchase options visually consistent.
  */
 const CHANNEL_DETAILS: Record<
   StoreChannelKey,
@@ -42,8 +33,7 @@ const CHANNEL_DETAILS: Record<
   },
 };
 
-/** The free route for every platform. Desktop and Android files come from
- *  the latest GitHub release; the iPhone app can only be built from source. */
+/** Free routes for the web app and store editions. */
 const FREE_ROUTES: {
   key: string;
   icon: LucideIcon;
@@ -67,11 +57,11 @@ const FREE_ROUTES: {
   {
     key: "desktop",
     icon: Monitor,
-    titleKey: "home.stores.freeDesktopTitle",
-    titleDefault: "Desktop devices",
+    titleKey: "supportPage.stores.microsoftStore",
+    titleDefault: "Windows devices",
     actionKey: "home.stores.freeDesktopAction",
-    actionDefault: "Download from GitHub",
-    href: GITHUB_LATEST_RELEASE_URL,
+    actionDefault: "Get it from Microsoft Store",
+    href: "https://apps.microsoft.com/detail/9PHL3WTBL6C4",
     kind: "external",
   },
   {
@@ -80,18 +70,8 @@ const FREE_ROUTES: {
     titleKey: "home.stores.freeAndroidTitle",
     titleDefault: "Android devices",
     actionKey: "home.stores.freeAndroidAction",
-    actionDefault: "Download the APK from GitHub",
-    href: GITHUB_LATEST_RELEASE_URL,
-    kind: "external",
-  },
-  {
-    key: "ios",
-    icon: Tablet,
-    titleKey: "supportPage.stores.appStore",
-    titleDefault: "iPhone and iPad",
-    actionKey: "home.stores.freeIosAction",
-    actionDefault: "Join the beta on TestFlight",
-    href: TESTFLIGHT_BETA_URL,
+    actionDefault: "Get it on Google Play",
+    href: "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
     kind: "external",
   },
 ];
@@ -99,7 +79,7 @@ const FREE_ROUTES: {
 const freeCardClass =
   "flex h-full items-center gap-4 rounded-xl border border-slate-300 bg-white/60 px-5 py-4 text-slate-800 transition-colors hover:border-slate-500 hover:bg-white dark:border-slate-600 dark:bg-slate-900/40 dark:text-slate-100 dark:hover:border-slate-400 dark:hover:bg-slate-900";
 
-/** The one you can buy now comes first; the "Coming soon" cards follow. */
+/** The desktop purchase card comes first, followed by mobile store options. */
 const orderedChannels = [...storeChannels].sort(
   (a, b) =>
     Number(Boolean(b.active && b.url)) - Number(Boolean(a.active && a.url)),
@@ -119,7 +99,7 @@ export default function HomeStoreLinks() {
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. It is the same app as the free versions, so buying pays one developer to keep improving it. The phone apps are coming soon.",
+              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The free Windows, Android, iPhone and iPad editions are available in their stores too.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -154,7 +134,7 @@ export default function HomeStoreLinks() {
                           defaultValue: "Coming soon",
                         })}
                   </span>
-                  {isActive && (
+                  {isActive && channel.key === "polar" && (
                     <span className="text-xs">
                       {t("home.stores.checkoutBy", {
                         defaultValue: "Checkout by Polar",

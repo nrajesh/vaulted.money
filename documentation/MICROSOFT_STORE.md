@@ -1,6 +1,6 @@
 # Microsoft Store
 
-Windows users can install Vaulted Money from the Microsoft Store as well as from the GitHub `.exe`. Microsoft signs Store packages itself, so the Store version opens without the SmartScreen "unknown publisher" warning and is updated by the Store. The `.exe` on GitHub stays unsigned (SignPath Foundation declined free signing on 3 December 2026 because the project is still young; reapply once it has more public adoption).
+Windows users can install Vaulted Money from the Microsoft Store or buy the desktop edition on Polar. Microsoft signs Store packages itself, so the Store version opens without the SmartScreen "unknown publisher" warning and is updated by the Store. Polar provides the paid Windows installers.
 
 ## Account
 
@@ -22,13 +22,13 @@ The release workflow's **Microsoft Store package** job (`.github/workflows/relea
 1. `scripts/make-store-tiles.ps1` draws the Start menu and Store tiles from `assets/brand/mac-icon.png` into `build/appx/` (generated, so git-ignored).
 2. `pnpm run electron:build:store` builds two packages, `Vaulted-Money-<version>-store-x64.appx` and `-store-arm64.appx`. The version gets `.0` on the end (2.3.1 → 2.3.1.0), as the Store requires.
 3. `scripts/check-store-package.ps1` checks each manifest carries the identity above and the right version, then installs the x64 package with a throwaway self-signed certificate, checks the package family name, starts it and waits for its settings file in the package folder, and removes it. Before that, `scripts/check-windows-start.ps1` starts the unpacked app the same way.
-4. The packages are kept as the workflow artifact **microsoft-store-packages** for 90 days. They are not release downloads: an unsigned Store package cannot be installed directly.
+4. The workflow validates the packages but does not publish them as artifacts. The Store packages are unsigned and cannot be installed directly.
 
 The packages only build on Windows (they need the Windows SDK), which is why they have their own script instead of being a target in `build.win`.
 
 ## Uploading a new version
 
-1. Open the release run under Actions → Release Assets, scroll to **Artifacts** and download **microsoft-store-packages**. Unzip it.
+1. Build the packages locally by following the build steps above, or use the validated build outputs in the release job's workspace before artifact upload (the workflow no longer retains them).
 2. Partner Center → Vaulted Money → **Start update** (or the first submission).
 3. **Packages:** upload both `.appx` files. Tick Windows 10/11 desktop.
 4. Check the other sections (below), then **Submit for certification**. Certification usually takes a few hours to three business days.

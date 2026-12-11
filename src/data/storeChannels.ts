@@ -15,14 +15,14 @@ export const storeChannels: readonly StoreChannel[] = [
   {
     key: "appStore",
     label: "Apple App Store",
-    url: null,
-    active: false,
+    url: "https://apps.apple.com/app/vaulted-money/id6837669703",
+    active: true,
   },
   {
     key: "playStore",
     label: "Google Play Store",
-    url: null,
-    active: false,
+    url: "https://play.google.com/store/apps/details?id=com.vaultedmoney.android",
+    active: true,
   },
   {
     key: "polar",

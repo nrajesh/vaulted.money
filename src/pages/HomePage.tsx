@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   Check,
-  Copy,
   ExternalLink,
   Maximize,
   Menu,
@@ -30,17 +29,9 @@ import {
 } from "lucide-react-motion";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import HomeStoreLinks from "@/components/homepage/HomeStoreLinks";
 import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
-import {
-  DESKTOP_CHECKOUT_URL,
-  DOCS_SITE_URL,
-  GITHUB_LATEST_RELEASE_URL,
-  GITHUB_REPO_URL,
-  TESTFLIGHT_BETA_URL,
-} from "@/utils/feedbackLinks";
-import { showSuccess } from "@/utils/toast";
+import { DOCS_SITE_URL, GITHUB_REPO_URL } from "@/utils/feedbackLinks";
 import { cn } from "@/lib/utils";
 import { usePriorityNav } from "@/hooks/usePriorityNav";
 import SiteFooter from "@/components/SiteFooter";
@@ -50,28 +41,6 @@ import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 import productFilm from "../../marketing/showreel/final/vaulted-money-film.mp4";
 import productFilmPoster from "@/assets/product-film-poster.jpg";
 
-const webInstallCommand = `git clone https://github.com/nrajesh/vaulted.money.git
-cd vaulted.money
-pnpm install
-pnpm dev`;
-
-const desktopInstallCommand = `git clone https://github.com/nrajesh/vaulted.money.git
-cd vaulted.money
-pnpm install
-pnpm run electron:dev`;
-
-const androidInstallCommand = `git clone https://github.com/nrajesh/vaulted.money.git
-cd vaulted.money
-pnpm install
-pnpm run android:build:apk`;
-
-const iosInstallCommand = `git clone https://github.com/nrajesh/vaulted.money.git
-cd vaulted.money
-pnpm install
-pnpm run ios:build:simulator`;
-
-type InstallAction = { label: string; to?: string; href?: string };
-
 const HomePage = () => {
   const { t, i18n } = useTranslation();
   const headerRowRef = useRef<HTMLDivElement>(null);
@@ -80,7 +49,6 @@ const HomePage = () => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pillMeasureRef = useRef<HTMLSpanElement>(null);
   const { setTheme, resolvedTheme } = useTheme();
-  const [copiedCommand, setCopiedCommand] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const demoVideoRef = useRef<HTMLVideoElement>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
@@ -262,135 +230,22 @@ const HomePage = () => {
     },
   ];
 
-  const openAppLabel = t("home.actions.openApp", { defaultValue: "Open app" });
-
-  const commands = [
-    {
-      id: "web",
-      label: t("home.commands.web.label", { defaultValue: "Web" }),
-      title: t("home.commands.web.title", { defaultValue: "Run the web app" }),
-      detail: t("home.commands.web.detail", {
-        defaultValue: "Best for trying Vaulted Money in a browser.",
-      }),
-      prereq: "",
-      command: webInstallCommand,
-      installTitle: t("home.stores.freeWebAction", {
-        defaultValue: "Open in your browser",
-      }),
-      installDetail: t("home.commands.web.detail", {
-        defaultValue: "Best for trying Vaulted Money in a browser.",
-      }),
-      actions: [{ label: openAppLabel, to: "/ledgers" }] as InstallAction[],
-    },
-    {
-      id: "desktop",
-      label: t("home.commands.desktop.label", { defaultValue: "Desktop" }),
-      title: t("home.commands.desktop.title", {
-        defaultValue: "Run the desktop app",
-      }),
-      detail: t("home.commands.desktop.detail", {
-        defaultValue:
-          "Best for a local app window with desktop backup support.",
-      }),
-      prereq: "",
-      command: desktopInstallCommand,
-      installTitle: t("supportPage.stores.polar", {
-        defaultValue: "Mac, Windows and Linux",
-      }),
-      installDetail: t("home.commands.desktop.detail", {
-        defaultValue:
-          "Best for a local app window with desktop backup support.",
-      }),
-      actions: [
-        {
-          label: t("home.actions.buyDesktop", {
-            defaultValue: "Buy the desktop app (€9.99)",
-          }),
-          href: DESKTOP_CHECKOUT_URL,
-        },
-        {
-          label: t("home.stores.freeDesktopAction", {
-            defaultValue: "Download from GitHub",
-          }),
-          href: GITHUB_LATEST_RELEASE_URL,
-        },
-      ] as InstallAction[],
-    },
-    {
-      id: "android",
-      label: t("home.commands.android.label", { defaultValue: "Android" }),
-      title: t("home.commands.android.title", {
-        defaultValue: "Build the Android app",
-      }),
-      detail: t("home.commands.android.detail", {
-        defaultValue:
-          "Produces a debug APK you can install on any Android device.",
-      }),
-      prereq: t("home.commands.android.prereq", {
-        defaultValue: "Requires Android Studio and Java SDK on your machine.",
-      }),
-      command: androidInstallCommand,
-      installTitle: t("supportPage.stores.playStore", {
-        defaultValue: "Android phones and tablets",
-      }),
-      installDetail: t("home.install.androidDetail", {
-        defaultValue:
-          "Install the APK on any Android device. A Google Play listing is coming soon.",
-      }),
-      actions: [
-        {
-          label: t("home.stores.freeAndroidAction", {
-            defaultValue: "Download the APK from GitHub",
-          }),
-          href: GITHUB_LATEST_RELEASE_URL,
-        },
-      ] as InstallAction[],
-    },
-    {
-      id: "ios",
-      label: t("home.commands.ios.label", { defaultValue: "iOS" }),
-      title: t("home.commands.ios.title", {
-        defaultValue: "Build the iOS app",
-      }),
-      detail: t("home.commands.ios.detail", {
-        defaultValue: "Builds for the iOS Simulator (macOS only).",
-      }),
-      prereq: t("home.commands.ios.prereq", {
-        defaultValue:
-          "Requires Xcode and macOS. Not available on Windows or Linux.",
-      }),
-      command: iosInstallCommand,
-      installTitle: t("supportPage.stores.appStore", {
-        defaultValue: "iPhone and iPad",
-      }),
-      installDetail: t("home.install.iosDetail", {
-        defaultValue:
-          "iPhone and iPad are in beta on TestFlight. An App Store listing is coming soon.",
-      }),
-      actions: [
-        {
-          label: t("home.stores.freeIosAction", {
-            defaultValue: "Join the beta on TestFlight",
-          }),
-          href: TESTFLIGHT_BETA_URL,
-        },
-      ] as InstallAction[],
-    },
-  ];
-
-  // Building from source comes last: it is for developers, not for most people.
-  const sourceTab = {
-    id: "source",
-    label: t("home.commands.source.label", {
-      defaultValue: "Build from source",
-    }),
-    detail: t("home.commands.source.detail", {
-      defaultValue:
-        "For developers. Needs Git, Node and pnpm. Each command builds one platform from the same code.",
-    }),
-  };
-
   const roadmapMilestones = [
+    {
+      window: t("home.milestones.stores.window", {
+        defaultValue: "December 2026",
+      }),
+      title: t("home.milestones.stores.title", {
+        defaultValue: "Vaulted Money in the app stores",
+      }),
+      summary: t("home.milestones.stores.summary", {
+        defaultValue:
+          "Install on iPhone, iPad and Android from their stores, or get the free Windows edition from Microsoft Store. Desktop installers are available on Polar.",
+      }),
+      label: t("home.milestones.stores.label", { defaultValue: "Available" }),
+      status: t("home.status.released", { defaultValue: "Released" }),
+      accent: "orange",
+    },
     {
       window: t("home.milestones.desktopOnPolar.window", {
         defaultValue: "November 2026",
@@ -453,19 +308,6 @@ const HomePage = () => {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
-  const copyCommand = async (id: string, command: string) => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopiedCommand(id);
-      showSuccess(
-        t("home.commands.copied", { defaultValue: "Install command copied." }),
-      );
-      window.setTimeout(() => setCopiedCommand(null), 1800);
-    } catch {
-      setCopiedCommand(null);
-    }
-  };
-
   // The desktop menu pill, in order of importance: the last items move into
   // the menu button first when a language's labels do not fit.
   const pillItems = [
@@ -500,8 +342,10 @@ const HomePage = () => {
         "hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/60 dark:hover:text-rose-200",
     },
     {
-      href: "#install",
-      label: t("home.nav.install", { defaultValue: "Install" }),
+      href: "#build",
+      label: t("home.commands.source.label", {
+        defaultValue: "Build from source",
+      }),
       hoverClassName:
         "hover:bg-amber-50 hover:text-amber-800 dark:hover:bg-amber-950/60 dark:hover:text-amber-200",
     },
@@ -666,8 +510,10 @@ const HomePage = () => {
                       }),
                     },
                     {
-                      href: "#install",
-                      label: t("home.nav.install", { defaultValue: "Install" }),
+                      href: "#build",
+                      label: t("home.commands.source.label", {
+                        defaultValue: "Build from source",
+                      }),
                     },
                     {
                       href: DOCS_SITE_URL,
@@ -1122,122 +968,63 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* ── Install ───────────────────────────────────────────────────────── */}
+      {/* ── Build from source ─────────────────────────────────────────────── */}
       <section
-        id="install"
+        id="build"
         className="scroll-mt-24 border-t border-slate-200 bg-slate-950 px-4 py-10 text-slate-50 dark:border-border sm:scroll-mt-28 sm:py-12"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-3xl font-bold tracking-normal text-slate-50 sm:text-4xl">
-                {t("home.nav.install", { defaultValue: "Install" })}
-              </h2>
-              <p className="mt-4 text-xl font-medium text-slate-300">
-                {t("home.commands.title", {
-                  defaultValue: "Install it or jump straight into a ledger.",
-                })}
-              </p>
-            </div>
-          </div>
-
-          <Tabs defaultValue="web" className="mt-6">
-            <TabsList className="inline-flex h-11 w-full justify-start gap-0 overflow-x-auto rounded-lg border border-slate-700 bg-slate-800/80 p-1">
-              {[...commands, sourceTab].map((item) => (
-                <TabsTrigger
-                  key={item.id}
-                  value={item.id}
-                  className="shrink-0 rounded-md px-4 py-2 text-sm font-semibold text-slate-300 transition-colors data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-sm"
-                >
-                  {item.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            {commands.map((item) => (
-              <TabsContent key={item.id} value={item.id}>
-                <article className="rounded-lg border border-slate-800 bg-slate-900 p-4">
-                  <h3 className="text-[0.95rem] font-semibold text-slate-50">
-                    {item.installTitle}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-300">
-                    {item.installDetail}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    {item.actions.map((action) =>
-                      action.to ? (
-                        <Button
-                          key={action.label}
-                          asChild
-                          className="h-11 rounded-md bg-white text-slate-950 hover:bg-slate-100"
-                        >
-                          <Link to={action.to}>
-                            {action.label}
-                            <ArrowRight className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                      ) : (
-                        <Button
-                          key={action.label}
-                          asChild
-                          variant="outline"
-                          className="h-11 rounded-md border-slate-500 bg-transparent text-slate-50 hover:bg-slate-800 hover:text-white"
-                        >
-                          <a
-                            href={action.href}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {action.label}
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
-                        </Button>
-                      ),
-                    )}
-                  </div>
-                </article>
-              </TabsContent>
+          <h2 className="text-3xl font-bold tracking-normal text-slate-50 sm:text-4xl">
+            {t("home.commands.source.label", {
+              defaultValue: "Build from source",
+            })}
+          </h2>
+          <p className="mt-4 text-xl font-medium text-slate-300">
+            {t("home.commands.source.detail", {
+              defaultValue:
+                "For developers. Needs Git, Node and pnpm. Each command builds one platform from the same code.",
+            })}
+          </p>
+          <div className="mt-6 space-y-4">
+            {[
+              {
+                id: "web",
+                title: "Web app",
+                command:
+                  "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm dev",
+              },
+              {
+                id: "desktop",
+                title: "Desktop app",
+                command:
+                  "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run electron:dev",
+              },
+              {
+                id: "android",
+                title: "Android app",
+                command:
+                  "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run android:build:apk",
+              },
+              {
+                id: "ios",
+                title: "iOS simulator app",
+                command:
+                  "git clone https://github.com/nrajesh/vaulted.money.git\ncd vaulted.money\npnpm install\npnpm run ios:build:simulator",
+              },
+            ].map((item) => (
+              <article
+                key={item.id}
+                className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900"
+              >
+                <h3 className="border-b border-slate-800 px-4 py-3 text-[0.95rem] font-semibold text-slate-50">
+                  {item.title}
+                </h3>
+                <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft))]">
+                  <code>{item.command}</code>
+                </pre>
+              </article>
             ))}
-            <TabsContent value={sourceTab.id}>
-              <p className="mb-3 text-sm text-slate-300">{sourceTab.detail}</p>
-              <div className="space-y-4">
-                {commands.map((item) => (
-                  <article
-                    key={item.id}
-                    className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900"
-                  >
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
-                      <div>
-                        <h3 className="text-[0.95rem] font-semibold text-slate-50">
-                          {item.title}
-                        </h3>
-                        {item.prereq && (
-                          <p className="mt-1 text-xs font-medium text-slate-300">
-                            {item.prereq}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-9 w-9 shrink-0 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
-                        onClick={() => void copyCommand(item.id, item.command)}
-                        aria-label={`Copy ${item.title} command`}
-                      >
-                        {copiedCommand === item.id ? (
-                          <Check className="h-4 w-4 text-[hsl(var(--brand-accent-soft))]" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                    <pre className="overflow-x-auto p-4 text-sm leading-7 text-[hsl(var(--brand-accent-soft))]">
-                      <code>{item.command}</code>
-                    </pre>
-                  </article>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
+          </div>
         </div>
       </section>
 

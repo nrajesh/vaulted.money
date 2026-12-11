@@ -19,7 +19,7 @@ Then open the address it prints (http://localhost:4321). Search only works on a 
 
 ## Header and footer
 
-The header, footer and phone menu mirror the homepage's (`src/pages/HomePage.tsx`, `src/components/SiteFooter.tsx`): the logo and wordmark, Home and Buy links, the "Try it with demo data" button, the three badges and the "Made by" line. They live in `src/components/` and `src/data/siteLinks.mjs`; change them together with the homepage.
+The header, footer and phone menu mirror the homepage's (`src/pages/HomePage.tsx`, `src/components/SiteFooter.tsx`): the logo and wordmark, Home and Buy links, the "Try it with demo data" button, the three badges and the "Made by" line. The homepage's Buy section is the current place for store links; the build instructions are reserved for developers. Header and footer links live in `src/components/` and `src/data/siteLinks.mjs`; change them together with the homepage.
 
 ## Diagrams and link previews
 

@@ -10,7 +10,7 @@ on:
         required: false
         type: string
       dry_run:
-        description: "Dry run: build and sign the macOS app (notarized) and the Android APK, build the Microsoft Store package, and upload nothing to the release"
+        description: "Dry run: build release packages for validation and upload nothing publicly"
         required: false
         type: boolean
         default: false
@@ -36,7 +36,7 @@ jobs:
     # job waits for the owner's approval and other jobs never see them.
     environment: release
     permissions:
-      contents: write # upload to the release
+      contents: read
       id-token: write # build attestation
       attestations: write
 
@@ -136,17 +136,21 @@ jobs:
         with:
           subject-path: release-assets/*.dmg
 
-      - name: Upload DMG to release
+      - name: Upload DMG artifact for Polar
         if: env.DRY_RUN != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" release-assets/*.dmg --clobber
+        uses: actions/upload-artifact@v7
+        with:
+          name: polar-desktop-mac
+          path: release-assets/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
   electron-windows:
     name: Electron Windows installer
     if: github.event.inputs.dry_run != 'true'
     permissions:
-      contents: write # upload to the release
+      contents: read
       id-token: write # build attestation
       attestations: write
     # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
@@ -183,15 +187,14 @@ jobs:
         with:
           subject-path: release/*.exe
 
-      - name: Upload installers to release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          shopt -s nullglob
-          files=(release/*.exe)
-          test ${#files[@]} -gt 0
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+      - name: Upload Windows installers artifact for Polar
+        uses: actions/upload-artifact@v7
+        with:
+          name: polar-desktop-win
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
   microsoft-store:
     name: Microsoft Store package
@@ -234,20 +237,11 @@ jobs:
         shell: pwsh
         run: ./scripts/check-store-package.ps1
 
-      - name: Keep the packages for Partner Center
-        uses: actions/upload-artifact@v7
-        with:
-          name: microsoft-store-packages
-          path: release/*-store-*.appx
-          if-no-files-found: error
-          retention-days: 90
-          compression-level: 0
-
   electron-linux:
     name: Electron Linux packages
     if: github.event.inputs.dry_run != 'true'
     permissions:
-      contents: write # upload to the release
+      contents: read
       id-token: write # build attestation
       attestations: write
     runs-on: ubuntu-latest
@@ -281,25 +275,25 @@ jobs:
             release/*.AppImage
             release/*.deb
 
-      - name: Upload packages to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          shopt -s nullglob
-          files=(release/*.AppImage release/*.deb)
-          test ${#files[@]} -gt 0
-          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
+      - name: Upload Linux packages artifact for Polar
+        uses: actions/upload-artifact@v7
+        with:
+          name: polar-desktop-linux
+          path: |
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
   android-apk:
-    name: Android APK
-    # The signing key lives in the protected "release" environment, like the
-    # macOS secrets, so this job waits for the same approval. A dry run builds
-    # and signs the APK too, and uploads nothing.
+    name: Android APK (dry-run signing check)
+    # Distributed via Google Play Store; only runs on dry_run to verify the
+    # release signing key and APK build without uploading any public artifact.
+    if: github.event.inputs.dry_run == 'true'
     environment: release
     permissions:
-      contents: write # upload to the release
-      id-token: write # build attestation
-      attestations: write
+      contents: read
     runs-on: ubuntu-latest
     # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
     timeout-minutes: 20
@@ -386,25 +380,13 @@ jobs:
         run: |
           echo "Dry run passed: the Android APK was built and signed. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Attest APK build
-        if: env.DRY_RUN != 'true'
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: release-assets/*.apk
-
-      - name: Upload APK to release
-        if: env.DRY_RUN != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" release-assets/*.apk --clobber
-
   ios-simulator:
-    name: iOS Simulator App
-    if: github.event.inputs.dry_run != 'true'
+    name: iOS Simulator App (dry-run build check)
+    # Distributed via Apple App Store; only runs on dry_run to verify the
+    # simulator build without uploading any public artifact.
+    if: github.event.inputs.dry_run == 'true'
     permissions:
-      contents: write # upload to the release
-      id-token: write # build attestation
-      attestations: write
+      contents: read
     runs-on: macos-latest
     # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
     timeout-minutes: 30
@@ -438,16 +420,6 @@ jobs:
           IOS_APP="$(find ios/build/DerivedData/Build/Products/Release-iphonesimulator -maxdepth 1 -type d -name "*.app" -print -quit)"
           test -n "$IOS_APP"
           ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" release-assets/vaulted-money-ios-simulator-app.zip
-
-      - name: Attest iOS simulator build
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: release-assets/vaulted-money-ios-simulator-app.zip
-
-      - name: Upload iOS image to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" release-assets/vaulted-money-ios-simulator-app.zip --clobber
 
   claude-desktop-extension:
     name: Claude Desktop extension
@@ -529,35 +501,119 @@ jobs:
           zip -qr ../vaulted-money-store-screenshots.zip . -x 'captures/*'
           gh release upload "$RELEASE_TAG" ../vaulted-money-store-screenshots.zip --clobber
 
-  checksums:
-    name: Checksums
+  polar-release:
+    name: Upload desktop installers to Polar
     if: github.event.inputs.dry_run != 'true'
-    # After every asset is up, publish one SHA256SUMS.txt for the release so
-    # people can check a download is exactly what was published.
     needs:
       - electron-dmg
       - electron-windows
       - electron-linux
-      - android-apk
-      - ios-simulator
+    environment: release
+    permissions:
+      contents: read
+      actions: write # delete temporary build artifacts after Polar upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Download desktop build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: polar-desktop-*
+          merge-multiple: true
+          path: polar-assets
+
+      - name: Write SHA256SUMS.txt
+        run: |
+          cd polar-assets
+          rm -f SHA256SUMS.txt
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload installers and checksums to Polar
+        env:
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
+          POLAR_BENEFIT_ID: ${{ secrets.POLAR_BENEFIT_ID }}
+        run: node scripts/upload-polar-release.mjs --dir polar-assets
+
+      - name: Delete temporary desktop artifacts from GitHub Actions
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifacts=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '.artifacts[] | select(.name | startswith("polar-desktop-")) | .id')
+          for id in $artifacts; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+          done
+
+  release-notes:
+    name: Update GitHub release notes
+    if: github.event.inputs.dry_run != 'true'
+    needs:
+      - polar-release
       - claude-desktop-extension
       - store-screenshots
     runs-on: ubuntu-latest
-    # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: write
 
     steps:
-      - name: Write and upload SHA256SUMS.txt
+      - name: Prepend Polar and store links to release notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          MICROSOFT_STORE_URL: ${{ vars.MICROSOFT_STORE_URL }}
+          APP_STORE_URL: ${{ vars.APP_STORE_URL }}
+          PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
         run: |
-          mkdir assets
-          cd assets
-          gh release download "$RELEASE_TAG" --skip-existing
-          rm -f SHA256SUMS.txt
-          sha256sum -- * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          gh release upload "$RELEASE_TAG" SHA256SUMS.txt --clobber
+          marker="<!-- polar-download-notice -->"
+          body=$(gh release view "$RELEASE_TAG" --json body --jq '.body // ""')
+
+          ms_url="${MICROSOFT_STORE_URL:-https://apps.microsoft.com/detail/9PHL3WTBL6C4}"
+          ms_line="[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Download-0078D4?logo=microsoft&style=flat-square)](${ms_url})"
+
+          app_store_url="${APP_STORE_URL:-https://apps.apple.com/app/vaulted-money/id6837669703}"
+          ios_line="[![App Store](https://img.shields.io/badge/App_Store-Download-0D96F6?logo=apple&style=flat-square)](${app_store_url}) (not available in mainland China)"
+
+          play_store_url="${PLAY_STORE_URL:-https://play.google.com/store/apps/details?id=com.vaultedmoney.android}"
+          android_line="[![Google Play](https://img.shields.io/badge/Google_Play-Download-414141?logo=google-play&style=flat-square)](${play_store_url}) (not available in mainland China)"
+
+          notice=$(cat <<EOF
+          $marker
+          > **Downloads have moved to Polar & the App Stores**
+          >
+          > - **Desktop (macOS, Windows, Linux):** [Buy on Polar (€9.99 one-time)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
+          > - **Windows (Microsoft Store):** $ms_line
+          > - **iPhone & iPad (App Store):** $ios_line
+          > - **Android (Google Play):** $android_line
+          >
+          > Source code, \`vaulted-money.mcpb\`, and store screenshots remain on GitHub Releases.
+          EOF
+          )
+          if [[ "$body" == *"$marker"* ]]; then
+            old_end='> Source code, `vaulted-money.mcpb`, and store screenshots remain on GitHub Releases.'
+            prefix="${body%%"$marker"*}"
+            after_marker="${body#*"$marker"}"
+            if [[ "$after_marker" != *"$old_end"* ]]; then
+              echo "Found the notice marker without its closing line; refusing to overwrite the release notes." >&2
+              exit 1
+            fi
+            suffix="${after_marker#*"$old_end"}"
+            while [[ "$suffix" == $'\n'* ]]; do suffix="${suffix#$'\n'}"; done
+            body="${prefix}${suffix}"
+          fi
+          if [[ -n "$body" ]]; then
+            new_body="${notice}"$'\n\n'"${body}"
+          else
+            new_body="${notice}"
+          fi
+          gh release edit "$RELEASE_TAG" --notes "$new_body"

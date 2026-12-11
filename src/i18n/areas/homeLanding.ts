@@ -12,12 +12,12 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone and iPad are in beta on TestFlight. An App Store listing is coming soon.",
+        iosDetail: "Get Vaulted Money on the App Store for iPhone and iPad.",
         androidDetail:
-          "Install the APK on any Android device. A Google Play listing is coming soon.",
+          "Get Vaulted Money on Google Play for Android phones and tablets.",
       },
       stores: {
+        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The free Windows, Android, iPhone and iPad editions are available in their stores too.",
         checkoutBy: "Checkout by Polar",
         desktopTitle: "Desktop app",
       },
@@ -103,6 +103,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Recent release",
         agentLabel: "AI & agents",
+        stores: {
+          window: "December 2026",
+          title: "Vaulted Money in the app stores",
+          summary:
+            "Get the iPhone, iPad and Android apps in their stores, the free Windows edition in Microsoft Store, and desktop installers on Polar.",
+          label: "Available",
+        },
         search: {
           title: "Natural-language search",
           summary:
@@ -133,10 +140,9 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone y iPad están en beta en TestFlight. Próximamente en la App Store.",
+        iosDetail: "Obtén Vaulted Money en la App Store para iPhone y iPad.",
         androidDetail:
-          "Instala el APK en cualquier dispositivo Android. Próximamente en Google Play.",
+          "Obtén Vaulted Money en Google Play para teléfonos y tabletas Android.",
       },
       stores: {
         checkoutBy: "Pago a través de Polar",
@@ -226,6 +232,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Lanzamiento reciente",
         agentLabel: "IA y agentes",
+        stores: {
+          window: "Diciembre de 2026",
+          title: "Vaulted Money en las tiendas de aplicaciones",
+          summary:
+            "Descarga las apps para iPhone, iPad y Android en sus tiendas, la edición gratuita para Windows en Microsoft Store y los instaladores de escritorio en Polar.",
+          label: "Disponible",
+        },
         search: {
           title: "Búsqueda en lenguaje natural",
           summary:
@@ -257,9 +270,9 @@ export const homeLanding: AreaTranslations = {
         },
       },
       install: {
-        iosDetail:
-          "iPhone 和 iPad 版在 TestFlight 测试中。App Store 上架即将推出。",
-        androidDetail: "在任何安卓设备上安装 APK。Google Play 上架即将推出。",
+        iosDetail: "在 App Store 获取适用于 iPhone 和 iPad 的 Vaulted Money。",
+        androidDetail:
+          "在 Google Play 获取适用于 Android 手机和平板的 Vaulted Money。",
       },
       stores: {
         checkoutBy: "通过 Polar 结账",
@@ -343,6 +356,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "近期发布",
         agentLabel: "AI 与助手",
+        stores: {
+          window: "2026 年 12 月",
+          title: "Vaulted Money 已在应用商店上架",
+          summary:
+            "在相应商店获取 iPhone、iPad 和 Android 应用，在 Microsoft Store 获取免费的 Windows 版，并从 Polar 下载桌面安装包。",
+          label: "现已推出",
+        },
         search: {
           title: "自然语言搜索",
           summary:
@@ -374,9 +394,9 @@ export const homeLanding: AreaTranslations = {
       },
       install: {
         iosDetail:
-          "iPhone en iPad zijn in bèta via TestFlight. De App Store volgt binnenkort.",
+          "Download Vaulted Money voor iPhone en iPad in de App Store.",
         androidDetail:
-          "Installeer de APK op elk Android-apparaat. Google Play volgt binnenkort.",
+          "Download Vaulted Money voor Android-telefoons en -tablets via Google Play.",
       },
       stores: {
         checkoutBy: "Afrekenen via Polar",
@@ -466,6 +486,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "Recent uitgebracht",
         agentLabel: "AI en agents",
+        stores: {
+          window: "December 2026",
+          title: "Vaulted Money in de appstores",
+          summary:
+            "Download de apps voor iPhone, iPad en Android in hun stores, de gratis Windows-versie in Microsoft Store en desktopinstallers via Polar.",
+          label: "Beschikbaar",
+        },
         search: {
           title: "Zoeken in natuurlijke taal",
           summary:
@@ -498,9 +525,9 @@ export const homeLanding: AreaTranslations = {
       },
       install: {
         iosDetail:
-          "iPhone, iPad பதிப்புகள் TestFlight-இல் பீட்டாவில் உள்ளன. App Store பட்டியல் விரைவில்.",
+          "iPhone மற்றும் iPad-க்கான Vaulted Money-ஐ App Store-இல் பெறுங்கள்.",
         androidDetail:
-          "எந்த Android சாதனத்திலும் APK-வை நிறுவலாம். Google Play பட்டியல் விரைவில்.",
+          "Android தொலைபேசிகள் மற்றும் டேப்லெட்டுகளுக்கான Vaulted Money-ஐ Google Play-இல் பெறுங்கள்.",
       },
       stores: {
         checkoutBy: "Polar மூலம் பணம் செலுத்தல்",
@@ -588,6 +615,13 @@ export const homeLanding: AreaTranslations = {
       milestones: {
         recent: "சமீபத்திய வெளியீடு",
         agentLabel: "AI மற்றும் முகவர்கள்",
+        stores: {
+          window: "டிசம்பர் 2026",
+          title: "ஆப் ஸ்டோர்களில் Vaulted Money",
+          summary:
+            "iPhone, iPad, Android செயலிகளை அவற்றின் ஸ்டோர்களிலும், இலவச Windows பதிப்பை Microsoft Store-லும், டெஸ்க்டாப் நிறுவிகளை Polar-லும் பெறுங்கள்.",
+          label: "கிடைக்கிறது",
+        },
         search: {
           title: "இயல்பான மொழித் தேடல்",
           summary:
