@@ -1,6 +1,6 @@
 # The journey film
 
-A self-playing timeline of the project, from the first prototype (September 2025) to approval on the App Store, Google Play and the Microsoft Store (11 and 12 December 2026). The website serves it at [vaulted.money/journey/](https://vaulted.money/journey/), and the "What's new" section on the homepage links to it.
+A self-playing timeline of the project, from the first prototype (September 2025) to approval on the App Store, Google Play and the Microsoft Store (11–12 December 2026). The website serves it at [vaulted.money/journey/](https://vaulted.money/journey/), and the "What's new" section on the homepage links to it.
 
 - `timeline.json` is the story: every chapter, its date, and its bullets. Edit this to change what the film says. The website also publishes it at `/journey/timeline.json` for bots and agents.
 - `template.html` is the page: layout, motion, the soundtrack (Web Audio, no audio files), and the light, dark and system themes.

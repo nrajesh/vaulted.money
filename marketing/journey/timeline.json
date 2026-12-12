@@ -73,7 +73,7 @@
     {
       "id": "doubt",
       "date": "2025-10/2025-12",
-      "date_label": "Oct to Dec 2025",
+      "date_label": "Oct–Dec 2025",
       "short": "The doubt",
       "title": "Whose data is this, really?",
       "summary": "Charts, budgets and imports arrive, but every number lives on someone else's computer.",
@@ -126,7 +126,7 @@
       "date": "2026-02",
       "date_label": "Feb 2026",
       "short": "Desktop",
-      "release": "1.1.0 to 1.3.0",
+      "release": "1.1.0–1.3.0",
       "title": "A desktop app, with the doors locked first",
       "summary": "Mac, Windows and Linux arrive.",
       "privacy_call": [
@@ -206,9 +206,9 @@
     {
       "id": "languages",
       "date": "2026-04/2026-05",
-      "date_label": "Apr to May 2026",
+      "date_label": "Apr–May 2026",
       "short": "5 languages",
-      "release": "1.5.0 to 1.6.1",
+      "release": "1.5.0–1.6.1",
       "title": "Five languages and a new home page",
       "summary": "English, Dutch, Spanish, Chinese and Tamil.",
       "privacy_call": [
@@ -231,7 +231,7 @@
     {
       "id": "ai-design",
       "date": "2026-06/2026-09",
-      "date_label": "Jun to Sep 2026",
+      "date_label": "Jun–Sep 2026",
       "short": "AI by design",
       "weight": 1.7,
       "title": "Deep design: AI that earns its place",
@@ -334,7 +334,7 @@
       "date": "2026-11",
       "date_label": "Nov 2026",
       "short": "Store push",
-      "release": "1.7.0 to 2.0.0",
+      "release": "1.7.0–2.0.0",
       "title": "The store push: 421 changes in a month",
       "summary": "Gestures, smarter search, store screenshots and films. Then a blocker: syncing between devices.",
       "show_stopper": [
@@ -395,7 +395,7 @@
       "date": "2026-12",
       "date_label": "Dec 2026",
       "short": "Rejected",
-      "release": "2.1.0 to 2.4.0",
+      "release": "2.1.0–2.4.0",
       "title": "Apple says no",
       "summary": "Version 2.0 is rejected over how AI data sharing was explained.",
       "show_stopper": [
@@ -491,7 +491,7 @@
     {
       "id": "live",
       "date": "2026-12-11/2026-12-12",
-      "date_label": "11 and 12 Dec 2026",
+      "date_label": "11–12 Dec 2026",
       "short": "Live",
       "milestone": true,
       "title": "Approved on every major app store",
