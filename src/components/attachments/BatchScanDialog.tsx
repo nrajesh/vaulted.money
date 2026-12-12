@@ -525,7 +525,7 @@ export const BatchScanDialog = ({
                       )}
                       {!bill.error && bill.fields.payee?.isNew && (
                         <p className="text-sm text-slate-700 dark:text-slate-300">
-                          {t("billScan.batch.newPayee", {
+                          {t("billScan.newPayee", {
                             defaultValue:
                               "New payee; it is added when you save.",
                           })}
