@@ -99,12 +99,13 @@ export interface ReviewRow {
 export const rowIsComplete = (row: ReviewRow) =>
   Boolean(row.date) && Boolean(row.vendor.trim()) && Number(row.amount) > 0;
 
-/** A bill read with full confidence in every field needs no attention. */
+/** A bill with an unclear or missing field, or one that failed, needs attention. */
 export const needsAttention = (bill: ScannedBill) =>
   Boolean(bill.error) ||
   !bill.fields.date ||
   bill.fields.date.confidence === "low" ||
   !bill.fields.amount ||
   bill.fields.amount.confidence === "low" ||
-  !bill.fields.payee ||
-  bill.fields.payee.isNew;
+  // A payee not used before is only a note: most first-time shops are read
+  // correctly, and flagging them would mark nearly every row.
+  !bill.fields.payee;

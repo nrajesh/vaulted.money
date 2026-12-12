@@ -72,6 +72,19 @@ describe("scanBillBatch", () => {
     expect(needsAttention(bills[4])).toBe(true);
   });
 
+  it("does not mark a row for a payee that is new but read clearly", () => {
+    const bill = {
+      index: 0,
+      fileName: "a.jpg",
+      fields: {
+        date: { value: "2026-11-14", confidence: "high" as const },
+        amount: { value: 6, confidence: "high" as const },
+        payee: { value: "Harbour Bakery", isNew: true },
+      },
+    };
+    expect(needsAttention(bill as never)).toBe(false);
+  });
+
   it("stops before the next bill when cancelled and returns what it read", async () => {
     const controller = new AbortController();
     const d = deps({}, {});

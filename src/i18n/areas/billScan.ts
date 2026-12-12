@@ -24,6 +24,7 @@ export const billScan: AreaTranslations = {
         checkBadge: "Check",
         tooLarge: "Over 25 MB; left out.",
         sameInBatch: "The same file is in this batch already.",
+        newPayee: "New payee; it is added when you save.",
         lookalike:
           "A purchase with the same date, payee and amount exists. Repeat purchases happen, so it stays ticked.",
         incomplete_one: "Fill in or untick {{count}} row.",
@@ -72,6 +73,7 @@ export const billScan: AreaTranslations = {
         checkBadge: "Revisar",
         tooLarge: "Más de 25 MB; se deja fuera.",
         sameInBatch: "El mismo archivo ya está en este lote.",
+        newPayee: "Beneficiario nuevo; se añade al guardar.",
         lookalike:
           "Ya existe una compra con la misma fecha, beneficiario e importe. Las compras repetidas ocurren, así que sigue marcada.",
         incomplete_one: "Completa o desmarca {{count}} fila.",
@@ -120,6 +122,7 @@ export const billScan: AreaTranslations = {
         checkBadge: "Controleren",
         tooLarge: "Groter dan 25 MB; overgeslagen.",
         sameInBatch: "Hetzelfde bestand zit al in deze reeks.",
+        newPayee: "Nieuwe ontvanger; wordt toegevoegd bij opslaan.",
         lookalike:
           "Er is al een aankoop met dezelfde datum, begunstigde en hetzelfde bedrag. Herhaalaankopen komen voor, dus hij blijft aangevinkt.",
         incomplete_one: "Vul {{count}} rij aan of vink hem uit.",
@@ -167,6 +170,7 @@ export const billScan: AreaTranslations = {
         checkBadge: "检查",
         tooLarge: "超过 25 MB，已跳过。",
         sameInBatch: "此批中已有相同的文件。",
+        newPayee: "新收款方；保存时会添加。",
         lookalike:
           "已有日期、收款方和金额都相同的购买记录。重复购买很常见，因此仍保持勾选。",
         incomplete_other: "请填写或取消勾选 {{count}} 行。",
@@ -210,6 +214,7 @@ export const billScan: AreaTranslations = {
         checkBadge: "சரிபார்",
         tooLarge: "25 MB-க்கு மேல்; தவிர்க்கப்பட்டது.",
         sameInBatch: "இதே கோப்பு இந்தத் தொகுப்பில் ஏற்கனவே உள்ளது.",
+        newPayee: "புதிய பெறுநர்; சேமிக்கும்போது சேர்க்கப்படும்.",
         lookalike:
           "அதே தேதி, பெறுநர், தொகையுடன் ஒரு வாங்குதல் ஏற்கனவே உள்ளது. மீண்டும் வாங்குவது நடக்கும், எனவே இது குறியுடன் இருக்கும்.",
         incomplete_one: "{{count}} வரிசையை நிரப்பவும் அல்லது குறியை நீக்கவும்.",

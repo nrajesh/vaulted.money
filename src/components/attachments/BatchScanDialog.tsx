@@ -62,10 +62,10 @@ const BillThumb = ({ bill }: { bill: ScannedBill }) => {
     <img
       src={url}
       alt=""
-      className="h-20 w-16 shrink-0 rounded border object-cover"
+      className="h-14 w-11 shrink-0 sm:h-20 sm:w-16 rounded border object-cover"
     />
   ) : (
-    <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded border">
+    <div className="flex h-14 w-11 shrink-0 sm:h-20 sm:w-16 items-center justify-center rounded border">
       <FileText className="h-6 w-6 text-slate-600 dark:text-slate-300" />
     </div>
   );
@@ -188,7 +188,7 @@ export const BatchScanDialog = ({
             ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
             : "",
           vendor: bill.fields.payee?.value ?? "",
-          amount: bill.fields.amount ? String(bill.fields.amount.value) : "",
+          amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
           ticked: !bill.error && !bill.sameFile,
         })),
       );
@@ -426,8 +426,7 @@ export const BatchScanDialog = ({
                   (!bill.fields.amount ||
                     bill.fields.amount.confidence === "low") &&
                     fieldLabel("amount"),
-                  (!bill.fields.payee || bill.fields.payee.isNew) &&
-                    fieldLabel("payee"),
+                  !bill.fields.payee && fieldLabel("payee"),
                 ].filter(Boolean);
                 const name = row.vendor || bill.fileName;
                 return (
@@ -471,33 +470,47 @@ export const BatchScanDialog = ({
                         </p>
                       ) : (
                         <div className="grid gap-2 sm:grid-cols-3">
-                          <Input
-                            type="date"
-                            value={row.date}
-                            aria-label={fieldLabel("date")}
-                            onChange={(e) =>
-                              update(bill.index, { date: e.target.value })
-                            }
-                          />
-                          <Input
-                            value={row.vendor}
-                            aria-label={fieldLabel("payee")}
-                            list="scan-payees"
-                            onChange={(e) =>
-                              update(bill.index, { vendor: e.target.value })
-                            }
-                          />
-                          <Input
-                            inputMode="decimal"
-                            value={row.amount}
-                            aria-label={fieldLabel("amount")}
-                            className="tabular-nums"
-                            onChange={(e) =>
-                              update(bill.index, {
-                                amount: e.target.value.replace(",", "."),
-                              })
-                            }
-                          />
+                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <span className="capitalize">
+                              {fieldLabel("date")}
+                            </span>
+                            <Input
+                              className="min-w-0"
+                              type="date"
+                              value={row.date}
+                              onChange={(e) =>
+                                update(bill.index, { date: e.target.value })
+                              }
+                            />
+                          </label>
+                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <span className="capitalize">
+                              {fieldLabel("payee")}
+                            </span>
+                            <Input
+                              className="min-w-0"
+                              value={row.vendor}
+                              list="scan-payees"
+                              onChange={(e) =>
+                                update(bill.index, { vendor: e.target.value })
+                              }
+                            />
+                          </label>
+                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                            <span className="capitalize">
+                              {fieldLabel("amount")}
+                            </span>
+                            <Input
+                              inputMode="decimal"
+                              value={row.amount}
+                              className="min-w-0 tabular-nums"
+                              onChange={(e) =>
+                                update(bill.index, {
+                                  amount: e.target.value.replace(",", "."),
+                                })
+                              }
+                            />
+                          </label>
                         </div>
                       )}
                       {!bill.error && missing.length > 0 && (
@@ -505,6 +518,14 @@ export const BatchScanDialog = ({
                           {t("billScan.check", {
                             fields: missing.join(", "),
                             defaultValue: "Please check: {{fields}}.",
+                          })}
+                        </p>
+                      )}
+                      {!bill.error && bill.fields.payee?.isNew && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
+                          {t("billScan.batch.newPayee", {
+                            defaultValue:
+                              "New payee; it is added when you save.",
                           })}
                         </p>
                       )}
