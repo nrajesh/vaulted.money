@@ -52,6 +52,12 @@ export const GUIDE_SECTIONS = {
     summary:
       "AI can suggest categories using a service you choose and your own key. Only payee names are sent. Your key stays on this device and is never in backups.",
   },
+  attachments: {
+    anchor: "attached-bills",
+    title: "Attached bills",
+    summary:
+      "Attach a photo or PDF of a bill to a transaction. A clip shows on it; tap the clip to view the bill. The copy stays on this device.",
+  },
   backups: {
     anchor: "backups",
     title: "Backups",
@@ -95,6 +101,11 @@ export const HELP_CARDS = {
     guide: "transactions",
     title: "Add a transaction",
     body: "Use the + button. Pick the account and payee, then the category it was for.",
+  },
+  attachBill: {
+    guide: "attachments",
+    title: "Keep the bill with it",
+    body: "Open a transaction and use Attach file. The clip on the row opens the bill.",
   },
   importBank: {
     guide: "csv",
@@ -203,7 +214,7 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
   { paths: ["/dashboard"], cards: ["glance", "search"] },
   {
     paths: ["/transactions"],
-    cards: ["addTransaction", "search", "importBank"],
+    cards: ["addTransaction", "attachBill", "search", "importBank"],
   },
   { paths: ["/accounts"], cards: ["accounts", "reconcile"] },
   { paths: ["/budgets"], cards: ["setBudget", "smartBudget"] },

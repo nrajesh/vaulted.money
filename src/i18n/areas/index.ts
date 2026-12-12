@@ -31,6 +31,7 @@ import {
 import { aiPermission } from "./aiPermission";
 import { appLock } from "./appLock";
 import { quickHide } from "./quickHide";
+import { attachments } from "./attachments";
 import { searchSuggestions } from "./searchSuggestions";
 import { homeLanding } from "./homeLanding";
 import { syncAndPlatforms } from "./syncAndPlatforms";
@@ -101,6 +102,7 @@ export const areaTranslations: AreaTranslations[] = [
   phoneFilters,
   longLists,
   tabletAndWide,
+  attachments,
 ];
 
 /**

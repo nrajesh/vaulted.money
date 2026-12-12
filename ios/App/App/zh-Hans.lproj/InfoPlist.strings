@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Vaulted Money 使用 Face ID 解锁应用，以及已保存的 AI 密钥和密码。";
+"NSCameraUsageDescription" = "仅当你拍摄账单照片以附加到交易时，Vaulted Money 才会使用相机。照片保存在此设备上。";

@@ -1784,3 +1784,181 @@ describe("DataProvider contract: change history", () => {
     expect(await provider.listChangeRuns(LEDGER)).toEqual([]);
   });
 });
+
+describe("DataProvider contract: attachments", () => {
+  let provider: DataProvider;
+
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+  });
+
+  const bytes = (...values: number[]) => new Uint8Array(values).buffer;
+
+  const attach = (transactionId: string, sha256 = "hash-a", size = 3) =>
+    provider.saveAttachment({
+      transaction_id: transactionId,
+      file_name: "bill.webp",
+      mime_type: "image/webp",
+      size_bytes: size,
+      original_size_bytes: size * 10,
+      sha256,
+      data: bytes(1, 2, 3),
+    });
+
+  it("stores a copy and reads it back with its own id and the ledger", async () => {
+    const transaction = await provider.addTransaction(newTransaction());
+    const info = await attach(transaction.id);
+
+    expect(info.id).toBeTruthy();
+    expect(info.ledger_id).toBe(LEDGER);
+    expect(info).not.toHaveProperty("data");
+    const stored = await provider.getAttachment(transaction.id);
+    expect(new Uint8Array(stored!.data)).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it("refuses a transaction that does not exist", async () => {
+    await expect(attach("missing")).rejects.toThrow();
+  });
+
+  it("keeps one attachment per transaction: saving again replaces it", async () => {
+    const transaction = await provider.addTransaction(newTransaction());
+    const first = await attach(transaction.id, "hash-a");
+    const second = await attach(transaction.id, "hash-b");
+
+    expect(second.id).not.toBe(first.id);
+    expect((await provider.getAttachment(transaction.id))!.sha256).toBe(
+      "hash-b",
+    );
+    expect(await provider.getAttachmentStorage(LEDGER)).toEqual({
+      count: 1,
+      size_bytes: 3,
+    });
+  });
+
+  it("lists which transactions have attachments", async () => {
+    const withFile = await provider.addTransaction(newTransaction());
+    const without = await provider.addTransaction(newTransaction());
+    await attach(withFile.id);
+
+    expect(
+      await provider.listAttachmentTransactionIds([withFile.id, without.id]),
+    ).toEqual([withFile.id]);
+    expect(await provider.listAttachmentTransactionIds([])).toEqual([]);
+  });
+
+  it("treats only the same file hash as the same bill, scoped to the ledger", async () => {
+    // Same date, payee and amount, different files: two separate bills.
+    const first = await provider.addTransaction(newTransaction());
+    const repeat = await provider.addTransaction(newTransaction());
+    await attach(first.id, "hash-a");
+    await attach(repeat.id, "hash-b");
+    const other = await provider.addTransaction(
+      newTransaction({ user_id: OTHER_LEDGER }),
+    );
+    await attach(other.id, "hash-a");
+
+    expect(await provider.getAttachmentStorage(LEDGER)).toMatchObject({
+      count: 2,
+    });
+    const sameFile = await provider.findAttachmentsByHash(LEDGER, "hash-a");
+    expect(sameFile.map((a) => a.transaction_id)).toEqual([first.id]);
+    expect(sameFile[0]).not.toHaveProperty("data");
+  });
+
+  it("deletes the attachment with its transaction, one or many", async () => {
+    const one = await provider.addTransaction(newTransaction());
+    const two = await provider.addTransaction(newTransaction());
+    const kept = await provider.addTransaction(newTransaction());
+    await attach(one.id);
+    await attach(two.id);
+    await attach(kept.id);
+
+    await provider.deleteTransaction(one.id);
+    await provider.deleteMultipleTransactions([two.id]);
+
+    expect(await provider.getAttachment(one.id)).toBeUndefined();
+    expect(await provider.getAttachment(two.id)).toBeUndefined();
+    expect(await provider.getAttachment(kept.id)).toBeDefined();
+  });
+
+  it("deletes the attachments of both legs of a transfer", async () => {
+    const legs = await provider.addMultipleTransactions([
+      newTransaction({ transfer_id: "t-1" }),
+      newTransaction({ transfer_id: "t-1", amount: 10 }),
+    ]);
+    await attach(legs[0].id);
+    await attach(legs[1].id);
+
+    await provider.deleteTransactionByTransferId("t-1");
+
+    expect(
+      await provider.listAttachmentTransactionIds(legs.map((l) => l.id)),
+    ).toEqual([]);
+  });
+
+  it("clearing or deleting a ledger leaves other ledgers' attachments alone", async () => {
+    const mine = await provider.addTransaction(newTransaction());
+    const theirs = await provider.addTransaction(
+      newTransaction({ user_id: OTHER_LEDGER }),
+    );
+    await attach(mine.id);
+    await attach(theirs.id);
+
+    await provider.clearTransactions(LEDGER);
+    expect(await provider.getAttachment(mine.id)).toBeUndefined();
+    expect(await provider.getAttachment(theirs.id)).toBeDefined();
+
+    const again = await provider.addTransaction(newTransaction());
+    await attach(again.id);
+    await provider.deleteLedger(LEDGER);
+    expect(await provider.getAttachmentStorage(LEDGER)).toEqual({
+      count: 0,
+      size_bytes: 0,
+    });
+    expect(await provider.getAttachment(theirs.id)).toBeDefined();
+  });
+
+  it("replaceTransactions drops the replaced transactions' attachments", async () => {
+    const old = await provider.addTransaction(newTransaction());
+    await attach(old.id);
+
+    await provider.replaceTransactions(LEDGER, [newTransaction()]);
+
+    expect(await provider.getAttachmentStorage(LEDGER)).toMatchObject({
+      count: 0,
+    });
+  });
+
+  it("deleteAttachment removes only the file, not the transaction", async () => {
+    const transaction = await provider.addTransaction(newTransaction());
+    await attach(transaction.id);
+
+    await provider.deleteAttachment(transaction.id);
+
+    expect(await provider.getAttachment(transaction.id)).toBeUndefined();
+    expect(await provider.getTransactionById(transaction.id)).toBeDefined();
+  });
+
+  it("a restore keeps attachments of transactions that come back and drops the rest", async () => {
+    vi.stubGlobal("__APP_VERSION__", "0.0.0-test");
+    const ledger = await provider.addLedger({ name: "Home", currency: "EUR" });
+    const kept = await provider.addTransaction(
+      newTransaction({ user_id: ledger.id }),
+    );
+    await attach(kept.id);
+    const file = JSON.parse(JSON.stringify(await generateBackupData(provider)));
+    const dropped = await provider.addTransaction(
+      newTransaction({ user_id: ledger.id }),
+    );
+    await attach(dropped.id, "hash-b");
+
+    await importBackup(file.data, provider, {
+      reset: true,
+      removeUnused: false,
+    });
+
+    expect(await provider.getAttachment(kept.id)).toBeDefined();
+    expect(await provider.getAttachment(dropped.id)).toBeUndefined();
+  });
+});

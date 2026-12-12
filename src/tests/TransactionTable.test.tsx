@@ -8,6 +8,21 @@ import { Transaction } from "@/types/dataProvider";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { firePointer, swipe } from "@/tests/pointerEvents";
 
+const attachments = vi.hoisted(() => ({ ids: new Set<string>() }));
+vi.mock("@/components/attachments/useDropAttachment", () => ({
+  useDropAttachment: () => ({ dropFile: () => {}, confirmDialog: null }),
+}));
+vi.mock("@/hooks/useAttachments", () => ({
+  useAttachmentIds: () => attachments.ids,
+}));
+vi.mock("@/components/attachments/AttachmentViewerDialog", () => ({
+  AttachmentViewerDialog: ({
+    transactionId,
+  }: {
+    transactionId: string | null;
+  }) =>
+    transactionId ? <div data-testid="viewer">{transactionId}</div> : null,
+}));
 vi.mock("@/utils/haptics", () => ({
   lightHaptic: vi.fn(() => Promise.resolve()),
 }));
@@ -64,6 +79,35 @@ describe("TransactionTable", () => {
       created_at: "2023-01-01T00:00:00.000Z",
     },
   ];
+
+  it("shows the clip only on rows with a bill, and it opens the viewer", async () => {
+    attachments.ids = new Set(["2"]);
+    const onRowDoubleClick = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={mockTransactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onRowDoubleClick={onRowDoubleClick}
+        />
+      </BrowserRouter>,
+    );
+    // Phone card and table row both render in jsdom.
+    const clips = screen.getAllByRole("button", {
+      name: "View attached bill: Bank B",
+    });
+    expect(clips.length).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole("button", { name: "View attached bill: Test Vendor" }),
+    ).toBeNull();
+    await userEvent.click(clips[0]);
+    expect(screen.getByTestId("viewer")).toHaveTextContent("2");
+    expect(onRowDoubleClick).not.toHaveBeenCalled();
+    attachments.ids = new Set();
+  });
 
   it("renders 'Go to scheduled transaction' button with aria-label", () => {
     render(

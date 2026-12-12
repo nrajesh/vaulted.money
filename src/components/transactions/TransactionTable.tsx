@@ -46,6 +46,11 @@ import {
 import { Transaction } from "@/types/dataProvider";
 import { cn } from "@/lib/utils";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
+import { AttachmentButton } from "@/components/attachments/AttachmentButton";
+import { AttachmentViewerDialog } from "@/components/attachments/AttachmentViewerDialog";
+import { useAttachmentIds } from "@/hooks/useAttachments";
+import { useFileDrop } from "@/components/attachments/useFileDrop";
+import { useDropAttachment } from "@/components/attachments/useDropAttachment";
 import type { CardAction } from "@/components/cards/cardActions";
 
 interface TransactionTableProps {
@@ -126,8 +131,14 @@ const TransactionRow = React.memo(
     navigate,
     toast,
     isValidTransfer,
+    hasAttachment,
+    onOpenAttachment,
+    onDropFile,
   }: {
     transaction: Transaction;
+    hasAttachment?: boolean;
+    onOpenAttachment?: (transaction: Transaction) => void;
+    onDropFile?: (transaction: Transaction, file: File) => void;
     isSelected: boolean;
     onToggleSelect: (id: string) => void;
     onRowDoubleClick?: (
@@ -173,6 +184,15 @@ const TransactionRow = React.memo(
       }
     };
 
+    // A file dropped on the row is attached to it (not on projected rows).
+    const dropOnRow = useCallback(
+      (file: File) => onDropFile?.(transaction, file),
+      [onDropFile, transaction],
+    );
+    const { dropping, dropProps } = useFileDrop(
+      onDropFile && !transaction.is_projected ? dropOnRow : undefined,
+    );
+
     const renderCell = (field: string, value: unknown) => {
       const isFormerAccount =
         field === "account" && !accountCurrencyMap?.has(value as string);
@@ -210,8 +230,10 @@ const TransactionRow = React.memo(
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <TableRow
+            {...dropProps}
+            data-dropping={dropping || undefined}
             data-state={isSelected ? "selected" : undefined}
-            className={`group ${isSelected ? "bg-muted" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+            className={`group ${isSelected ? "bg-muted" : ""} ${dropping ? "outline outline-2 -outline-offset-2 outline-primary bg-primary/5" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
             // One click, or Enter on the focused row, opens the transaction.
             // Clicks on the checkbox and the row's own buttons and links keep
             // doing their own job, and so does selecting text with the mouse.
@@ -278,6 +300,12 @@ const TransactionRow = React.memo(
             <TableCell className="text-slate-700 dark:text-slate-300">
               <div className="flex items-center gap-2">
                 {renderCell("date", transaction.date)}
+                {hasAttachment && onOpenAttachment && (
+                  <AttachmentButton
+                    payee={transaction.vendor}
+                    onOpen={() => onOpenAttachment(transaction)}
+                  />
+                )}
                 {transaction.is_scheduled_origin && (
                   <button
                     type="button"
@@ -403,8 +431,14 @@ const TransactionMobileCard = React.memo(
     toast,
     isValidTransfer,
     selectionActive,
+    hasAttachment,
+    onOpenAttachment,
+    onDropFile,
   }: {
     transaction: Transaction;
+    hasAttachment?: boolean;
+    onOpenAttachment?: (transaction: Transaction) => void;
+    onDropFile?: (transaction: Transaction, file: File) => void;
     isSelected: boolean;
     isActive?: boolean;
     onCardClick?: (transaction: Transaction) => void;
@@ -526,161 +560,185 @@ const TransactionMobileCard = React.memo(
       deleteAction,
     ];
 
+    const dropOnCard = useCallback(
+      (file: File) => onDropFile?.(transaction, file),
+      [onDropFile, transaction],
+    );
+    const { dropping, dropProps } = useFileDrop(
+      onDropFile && !transaction.is_projected ? dropOnCard : undefined,
+    );
+
     return (
-      <SwipeableCard
-        // The card's own corners, so the sliding layer (the page colour by
-        // default) never shows square corners behind the rounded card.
-        className="rounded-xl"
-        leftAction={deleteAction}
-        rightAction={duplicateAction}
-        menuActions={menuActions}
-        menuButtonLabel={t("cardGestures.moreActionsFor", {
-          name: payeeName,
-          defaultValue: "More actions for {{name}}",
-        })}
-        // While anything is selected the list is in bulk mode: no swiping.
-        disabled={selectionActive}
+      <div
+        {...dropProps}
+        data-dropping={dropping || undefined}
+        className={cn(
+          "min-w-0 rounded-xl",
+          dropping && "outline outline-2 outline-offset-2 outline-primary",
+        )}
       >
-        {({ menuButton }) => (
-          <div
-            className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
-              isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
-            } ${onCardClick ? "cursor-pointer" : ""}`}
-            aria-current={isActive ? "true" : undefined}
-            onClick={(e) => {
-              if (onCardClick) {
-                onCardClick(transaction);
-                return;
-              }
-              if (onRowDoubleClick) openOrEdit(e);
-            }}
-          >
-            <div className="flex min-w-0 items-start gap-3">
-              <Checkbox
-                aria-label={t("transactionsTable.selectTransaction", {
-                  name:
-                    transaction.vendor ||
-                    t("transactionsTable.noPayee", {
-                      defaultValue: "No payee",
-                    }),
-                  defaultValue: "Select transaction: {{name}}",
-                })}
-                checked={isSelected}
-                onCheckedChange={() => onToggleSelect(transaction.id)}
-                onClick={(e) => e.stopPropagation()}
-                className="touch-target mt-1 flex-shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                {/* First line: payee, amount and the "…" menu. The menu sits
+        <SwipeableCard
+          // The card's own corners, so the sliding layer (the page colour by
+          // default) never shows square corners behind the rounded card.
+          className="rounded-xl"
+          leftAction={deleteAction}
+          rightAction={duplicateAction}
+          menuActions={menuActions}
+          menuButtonLabel={t("cardGestures.moreActionsFor", {
+            name: payeeName,
+            defaultValue: "More actions for {{name}}",
+          })}
+          // While anything is selected the list is in bulk mode: no swiping.
+          disabled={selectionActive}
+        >
+          {({ menuButton }) => (
+            <div
+              className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
+                isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
+              } ${onCardClick ? "cursor-pointer" : ""}`}
+              aria-current={isActive ? "true" : undefined}
+              onClick={(e) => {
+                if (onCardClick) {
+                  onCardClick(transaction);
+                  return;
+                }
+                if (onRowDoubleClick) openOrEdit(e);
+              }}
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <Checkbox
+                  aria-label={t("transactionsTable.selectTransaction", {
+                    name:
+                      transaction.vendor ||
+                      t("transactionsTable.noPayee", {
+                        defaultValue: "No payee",
+                      }),
+                    defaultValue: "Select transaction: {{name}}",
+                  })}
+                  checked={isSelected}
+                  onCheckedChange={() => onToggleSelect(transaction.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="touch-target mt-1 flex-shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  {/* First line: payee, amount and the "…" menu. The menu sits
                     on the amount's line (it used to stack under it and leave
                     blank space), so the date, tags and notes below can use
                     the card's whole width. The payee wraps (never cut off)
                     and keeps the room that is left at Larger text. */}
-                <div className="flex min-w-0 items-start gap-2">
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <div className="min-w-0 break-words text-base font-bold leading-snug">
-                      {transaction.vendor ||
-                        t("transactionsTable.noPayee", {
-                          defaultValue: "No payee",
-                        })}
+                  <div className="flex min-w-0 items-start gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <div className="min-w-0 break-words text-base font-bold leading-snug">
+                        {transaction.vendor ||
+                          t("transactionsTable.noPayee", {
+                            defaultValue: "No payee",
+                          })}
+                      </div>
+                      {transaction.transfer_id && isValidTransfer && (
+                        <button
+                          className="touch-target flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
+                          title={t("transactionsTable.unlink", {
+                            defaultValue: "Unlink transfer",
+                          })}
+                          aria-label={t("transactionsTable.unlink", {
+                            defaultValue: "Unlink transfer",
+                          })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onUnlinkTransaction && transaction.transfer_id)
+                              onUnlinkTransaction(transaction.transfer_id);
+                          }}
+                        >
+                          <Link className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400" />
+                        </button>
+                      )}
                     </div>
-                    {transaction.transfer_id && isValidTransfer && (
-                      <button
-                        className="touch-target flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 transition-colors hover:bg-red-100 dark:bg-blue-900/30 dark:hover:bg-red-900/30"
-                        title={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink transfer",
-                        })}
-                        aria-label={t("transactionsTable.unlink", {
-                          defaultValue: "Unlink transfer",
-                        })}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (onUnlinkTransaction && transaction.transfer_id)
-                            onUnlinkTransaction(transaction.transfer_id);
-                        }}
-                      >
-                        <Link className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400" />
-                      </button>
-                    )}
-                  </div>
-                  <div
-                    className={`whitespace-nowrap text-right text-base font-bold tabular-nums leading-snug sm:text-lg ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
-                  >
-                    {formattedAmount}
-                  </div>
-                  {/* The "…" menu (the same actions as swipe and long press).
+                    <div
+                      className={`whitespace-nowrap text-right text-base font-bold tabular-nums leading-snug sm:text-lg ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
+                    >
+                      {formattedAmount}
+                    </div>
+                    {/* The "…" menu (the same actions as swipe and long press).
                       Clicks stop here so choosing from it never opens the
                       card. It is 44px tall; the negative margins keep it
                       from making the line taller. */}
-                  <div
-                    className="-mr-2 -my-3 shrink-0"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    {menuButton}
+                    <div
+                      className="-mr-2 -my-3 shrink-0"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {menuButton}
+                    </div>
                   </div>
-                </div>
-                <div className="mb-2 mt-1 flex min-w-0 flex-wrap items-center gap-x-1 break-words text-sm text-slate-500 dark:text-slate-400">
-                  <span>
-                    {formatDisplayDate(transaction.date, i18n.language)}{" "}
-                    {" \u00b7 "}
-                    <span
-                      className={
-                        !accountCurrencyMap?.has(transaction.account)
-                          ? "italic text-slate-500 dark:text-slate-400"
-                          : ""
-                      }
-                    >
-                      {transaction.account}
+                  <div className="mb-2 mt-1 flex min-w-0 flex-wrap items-center gap-x-1 break-words text-sm text-slate-500 dark:text-slate-400">
+                    <span>
+                      {formatDisplayDate(transaction.date, i18n.language)}{" "}
+                      {" \u00b7 "}
+                      <span
+                        className={
+                          !accountCurrencyMap?.has(transaction.account)
+                            ? "italic text-slate-500 dark:text-slate-400"
+                            : ""
+                        }
+                      >
+                        {transaction.account}
+                      </span>
                     </span>
-                  </span>
-                  {!accountCurrencyMap?.has(transaction.account) && (
-                    <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
-                      {t("transactionsTable.former", {
-                        defaultValue: "Former",
-                      })}
-                    </span>
-                  )}
-                  {transaction.is_scheduled_origin && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openScheduledTransaction();
-                      }}
-                      title={t("transactionsTable.goToSchedule", {
-                        defaultValue: "Go to scheduled transaction",
-                      })}
-                      aria-label={t("transactionsTable.goToSchedule", {
-                        defaultValue: "Go to scheduled transaction",
-                      })}
-                      className="touch-target ml-1 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
-                    >
-                      <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                    </button>
-                  )}
-                </div>
+                    {!accountCurrencyMap?.has(transaction.account) && (
+                      <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
+                        {t("transactionsTable.former", {
+                          defaultValue: "Former",
+                        })}
+                      </span>
+                    )}
+                    {transaction.is_scheduled_origin && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openScheduledTransaction();
+                        }}
+                        title={t("transactionsTable.goToSchedule", {
+                          defaultValue: "Go to scheduled transaction",
+                        })}
+                        aria-label={t("transactionsTable.goToSchedule", {
+                          defaultValue: "Go to scheduled transaction",
+                        })}
+                        className="touch-target ml-1 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                      </button>
+                    )}
+                    {hasAttachment && onOpenAttachment && (
+                      <AttachmentButton
+                        payee={transaction.vendor}
+                        onOpen={() => onOpenAttachment(transaction)}
+                        className="ml-1"
+                      />
+                    )}
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                    {transaction.category}
-                  </span>
-                  {transaction.sub_category && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                      {transaction.sub_category}
+                      {transaction.category}
                     </span>
+                    {transaction.sub_category && (
+                      <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                        {transaction.sub_category}
+                      </span>
+                    )}
+                  </div>
+
+                  {transaction.remarks && (
+                    <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
+                      {transaction.remarks}
+                    </div>
                   )}
                 </div>
-
-                {transaction.remarks && (
-                  <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
-                    {transaction.remarks}
-                  </div>
-                )}
               </div>
             </div>
-          </div>
-        )}
-      </SwipeableCard>
+          )}
+        </SwipeableCard>
+      </div>
     );
   },
 );
@@ -753,6 +811,23 @@ const TransactionTable = ({
   const paginatedData = useMemo(
     () => sortedData.slice(offset, offset + pageSize),
     [sortedData, offset, pageSize],
+  );
+
+  // Clip icons: one lookup for the visible page, ids only.
+  const visibleIds = useMemo(
+    () => paginatedData.filter((t) => !t.is_projected).map((t) => t.id),
+    [paginatedData],
+  );
+  const attachmentIds = useAttachmentIds(visibleIds);
+  const [viewing, setViewing] = useState<{ id: string; payee: string } | null>(
+    null,
+  );
+  const { dropFile, confirmDialog: replaceBillDialog } =
+    useDropAttachment(attachmentIds);
+  const openAttachment = useCallback(
+    (transaction: Transaction) =>
+      setViewing({ id: transaction.id, payee: transaction.vendor }),
+    [],
   );
 
   // Selection Handlers (Updated for Pagination)
@@ -1047,6 +1122,9 @@ const TransactionTable = ({
                   )
                 }
                 selectionActive={numSelected > 0}
+                hasAttachment={attachmentIds.has(transaction.id)}
+                onOpenAttachment={openAttachment}
+                onDropFile={dropFile}
               />
             ))
           )}
@@ -1173,6 +1251,9 @@ const TransactionTable = ({
                       !transaction.transfer_id.startsWith("split-")
                     )
                   }
+                  hasAttachment={attachmentIds.has(transaction.id)}
+                  onOpenAttachment={openAttachment}
+                  onDropFile={dropFile}
                 />
               ))
             )}
@@ -1256,6 +1337,12 @@ const TransactionTable = ({
           </Pagination>
         </div>
       )}
+      <AttachmentViewerDialog
+        transactionId={viewing?.id ?? null}
+        payee={viewing?.payee ?? ""}
+        onOpenChange={(open) => !open && setViewing(null)}
+      />
+      {replaceBillDialog}
     </div>
   );
 };
