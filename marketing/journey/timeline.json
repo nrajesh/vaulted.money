@@ -359,6 +359,38 @@
       ]
     },
     {
+      "id": "hardening",
+      "date": "2026-11-26/2026-12-06",
+      "date_label": "Late Nov 2026",
+      "short": "Hardening",
+      "title": "Locked down before launch",
+      "summary": "A full security review, independent code review on every change, and an accessibility audit, before a single store said yes.",
+      "highlights": [
+        {
+          "icon": "eye",
+          "text": "Codex, an AI reviewer, checks every pull request before it merges"
+        },
+        {
+          "icon": "user",
+          "text": "Every screen audited for keyboard and screen readers"
+        }
+      ],
+      "privacy_call": [
+        {
+          "icon": "shield",
+          "text": "Security review: encrypted backups, a locked-down desktop app"
+        },
+        {
+          "icon": "lock",
+          "text": "App lock on phones, quick hide on desktop and web"
+        },
+        {
+          "icon": "check",
+          "text": "Every download signed, with checksums anyone can verify"
+        }
+      ]
+    },
+    {
       "id": "rejected",
       "date": "2026-12",
       "date_label": "Dec 2026",

@@ -41,10 +41,9 @@ Chapters
 0:39 A new brand and five languages
 0:50 AI by design, the Local API and the Claude plugin
 1:10 Going public and the store push
-1:23 Rejected, questioned, answered
-1:34 The first customer, then approval
-1:48 The whole journey
-1:58 Get Vaulted Money
+1:23 Locked down before launch, then Apple says no
+1:35 Questioned, the first customer, then approval
+1:55 The whole journey, and where to get it
 
 By the numbers: 1,803 commits, 458 pull requests, 22 releases, 5 languages, 4 stores (App Store, Google Play, Microsoft Store and Polar), 1 developer.
 
