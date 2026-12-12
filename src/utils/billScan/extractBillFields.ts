@@ -1,0 +1,330 @@
+import { parseRobustAmount, parseRobustDate } from "@/utils/importUtils";
+
+/**
+ * Reads the date, total and payee from a bill's text (spec 036). Scanning
+ * only prefills the transaction dialog: nothing is saved without review, and
+ * every field says how sure it is, so the dialog can ask about the unsure
+ * ones.
+ *
+ * The decimal separator is taken from the document itself (how most of its
+ * amounts are written), never from the app language: a Dutch bill reads
+ * "12,50" on an English phone too. "1,234" with nothing else to go on is
+ * flagged as ambiguous instead of guessed silently.
+ */
+
+export type Confidence = "high" | "low";
+
+export interface BillField<T> {
+  value: T;
+  confidence: Confidence;
+}
+
+export interface BillFields {
+  date?: BillField<string>;
+  amount?: BillField<number> & { ambiguous: boolean };
+  payee?: BillField<string> & { isNew: boolean };
+  decimalSeparator?: "." | ",";
+}
+
+export interface ExtractOptions {
+  /** The ledger's date order, to settle 03/04/2026. */
+  dateOrder?: "DMY" | "MDY" | "YMD";
+  /** Existing payees, so "ALBERT  HEIJN 1234" matches a known payee. */
+  payees?: string[];
+}
+
+/** Words that mark the amount to pay, strongest first. Lower case. */
+const GRAND_TOTAL = [
+  "grand total",
+  "amount due",
+  "total due",
+  "balance due",
+  "te betalen",
+  "totaal te betalen",
+  "total a pagar",
+  "importe total",
+  "gesamtbetrag",
+  "zu zahlen",
+  "应付",
+  "實付",
+  "实付",
+  "应收",
+  "合计",
+  "合計",
+  "总计",
+  "總計",
+];
+const TOTAL = [
+  "total",
+  "totaal",
+  "totale",
+  "summe",
+  "gesamt",
+  "betrag",
+  "importe",
+  "bedrag",
+  "金额",
+  "金額",
+];
+/** Lines that look like a total but are not the amount paid. */
+const NOT_TOTAL = [
+  "subtotal",
+  "sub total",
+  "subtotaal",
+  "zwischensumme",
+  "btw",
+  "vat",
+  "tax",
+  "iva",
+  "mwst",
+  "ust",
+  "tip",
+  "fooi",
+  "change",
+  "wisselgeld",
+  "cambio",
+  "rückgeld",
+  "小计",
+  "小計",
+  "税",
+  "找零",
+];
+
+// A number with optional thousands groups and an optional 1-2 digit decimal part.
+const AMOUNT =
+  /-?\d{1,3}(?:[.,\s]\d{2,3})*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?(?!\d)/g;
+
+const includesAny = (line: string, words: string[]) =>
+  words.some((word) => line.includes(word));
+
+/**
+ * The document's decimal separator: the one most amounts end with
+ * ("12,50" → ","). Indian grouping (1,23,456.78) still ends in ".".
+ */
+export const detectDecimalSeparator = (text: string): "." | "," | undefined => {
+  let dots = 0;
+  let commas = 0;
+  for (const match of text.matchAll(/\d([.,])\d{2}(?![\d.,])/g)) {
+    if (match[1] === ".") dots += 1;
+    else commas += 1;
+  }
+  if (dots === commas) return undefined;
+  return dots > commas ? "." : ",";
+};
+
+const amountsIn = (line: string) =>
+  [...line.replace(/(\d) (\d{3})(?!\d)/g, "$1$2").matchAll(AMOUNT)]
+    .map((m) => m[0].trim())
+    .filter((token) => !/^\d{4}$/.test(token)); // years, store numbers
+
+const readAmount = (token: string, separator?: "." | ",") => {
+  // "1,234" or "1.234" with no known separator: a thousand or one and a bit?
+  const ambiguous = !separator && /^\d{1,3}[.,]\d{3}$/.test(token);
+  return { value: Math.abs(parseRobustAmount(token, separator)), ambiguous };
+};
+
+const findAmount = (lines: string[], separator?: "." | ",") => {
+  const pick = (words: string[]) => {
+    // The last matching line: totals come after their parts.
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const lower = lines[i].toLowerCase();
+      if (!includesAny(lower, words) || includesAny(lower, NOT_TOTAL)) continue;
+      let tokens = amountsIn(lines[i]);
+      // "TOTAL" alone on its line, the amount on the next.
+      if (tokens.length === 0 && lines[i + 1]) tokens = amountsIn(lines[i + 1]);
+      if (tokens.length > 0) return tokens[tokens.length - 1];
+    }
+    return undefined;
+  };
+  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL);
+  if (strong) {
+    const read = readAmount(strong, separator);
+    if (read.value > 0) {
+      return {
+        ...read,
+        confidence: (read.ambiguous ? "low" : "high") as Confidence,
+      };
+    }
+  }
+  // No total line: the largest amount with decimals is the best guess.
+  let best: { value: number; ambiguous: boolean } | undefined;
+  for (const line of lines) {
+    for (const token of amountsIn(line)) {
+      if (!/[.,]\d{2}$/.test(token)) continue;
+      const read = readAmount(token, separator);
+      if (!best || read.value > best.value) best = read;
+    }
+  }
+  return best && best.value > 0
+    ? { ...best, confidence: "low" as Confidence }
+    : undefined;
+};
+
+const MONTHS: Record<string, number> = {};
+[
+  ["jan", "january", "januari", "enero", "januar", "ene"],
+  ["feb", "february", "februari", "febrero", "februar"],
+  ["mar", "march", "maart", "marzo", "märz", "mrt", "maerz"],
+  ["apr", "april", "abril", "abr"],
+  ["may", "mei", "mayo", "mai"],
+  ["jun", "june", "juni", "junio"],
+  ["jul", "july", "juli", "julio"],
+  ["aug", "august", "augustus", "agosto", "ago"],
+  ["sep", "sept", "september", "septiembre", "setiembre"],
+  ["oct", "october", "oktober", "octubre", "okt"],
+  ["nov", "november", "noviembre"],
+  ["dec", "december", "diciembre", "dezember", "dic", "dez"],
+].forEach((names, month) => names.forEach((name) => (MONTHS[name] = month)));
+
+const noon = (y: number, m: number, d: number) => {
+  const date = new Date(y, m, d, 12);
+  return date.getFullYear() === y &&
+    date.getMonth() === m &&
+    date.getDate() === d
+    ? date.toISOString()
+    : undefined;
+};
+
+const findDate = (text: string, order: ExtractOptions["dateOrder"]) => {
+  // 2026年3月1日
+  const cjk = text.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if (cjk) {
+    const iso = noon(+cjk[1], +cjk[2] - 1, +cjk[3]);
+    if (iso) return { value: iso, confidence: "high" as Confidence };
+  }
+  // 2026-03-01 or 2026/03/01
+  const ymd = text.match(/\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+  if (ymd) {
+    const iso = noon(+ymd[1], +ymd[2] - 1, +ymd[3]);
+    if (iso) return { value: iso, confidence: "high" as Confidence };
+  }
+  // 1 March 2026, 1 mrt 2026, 7 de marzo de 2026, March 1, 2026
+  const named =
+    text.match(
+      /\b(\d{1,2})\.?\s+(?:de\s+)?([a-zäé]{3,10})\.?,?\s+(?:de\s+)?(\d{4})\b/i,
+    ) ?? text.match(/\b([a-zäé]{3,10})\.?\s+(\d{1,2}),?\s+(\d{4})\b/i);
+  if (named) {
+    const dayFirst = /^\d/.test(named[1]);
+    const month = MONTHS[(dayFirst ? named[2] : named[1]).toLowerCase()];
+    const day = +(dayFirst ? named[1] : named[2]);
+    if (month !== undefined) {
+      const iso = noon(+named[3], month, day);
+      if (iso) return { value: iso, confidence: "high" as Confidence };
+    }
+  }
+  // 01/03/2026, 01-03-26: the ledger's date order settles 01/03.
+  const numeric = text.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})\b/);
+  if (numeric) {
+    const [, a, b, yearText] = numeric;
+    const year = yearText.length === 2 ? 2000 + +yearText : +yearText;
+    const unclear = +a <= 12 && +b <= 12 && a !== b;
+    const monthFirst =
+      +a <= 12 && +b > 12 ? true : +a > 12 ? false : order === "MDY";
+    const formatted = `${a}/${b}/${year}`;
+    const iso = parseRobustDate(
+      formatted,
+      monthFirst ? "M/d/yyyy" : "d/M/yyyy",
+    );
+    if (iso) {
+      return {
+        value: iso,
+        confidence: (unclear ? "low" : "high") as Confidence,
+      };
+    }
+  }
+  return undefined;
+};
+
+const normalise = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9一-鿿]+/g, " ")
+    .trim();
+
+const distance = (a: string, b: string) => {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const saved = row[j];
+      row[j] = Math.min(
+        row[j] + 1,
+        row[j - 1] + 1,
+        previous + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      previous = saved;
+    }
+  }
+  return row[b.length];
+};
+
+/** An existing payee the line names, allowing for scanning typos. */
+export const matchPayee = (line: string, payees: string[]) => {
+  const text = normalise(line);
+  if (!text) return undefined;
+  let best: { name: string; score: number } | undefined;
+  for (const name of payees) {
+    const key = normalise(name);
+    if (key.length < 3) continue;
+    const score = text.includes(key)
+      ? 0
+      : distance(text.slice(0, key.length + 2), key) / key.length;
+    if (score <= 0.25 && (!best || score < best.score)) best = { name, score };
+  }
+  return best?.name;
+};
+
+const findPayee = (lines: string[], payees: string[]) => {
+  // A known payee anywhere near the top wins.
+  for (const line of lines.slice(0, 8)) {
+    const known = matchPayee(line, payees);
+    if (known)
+      return { value: known, confidence: "high" as Confidence, isNew: false };
+  }
+  // Otherwise the first line that reads like a name.
+  const first = lines
+    .slice(0, 6)
+    .find(
+      (line) =>
+        /\p{L}{2,}/u.test(line) &&
+        !includesAny(line.toLowerCase(), [
+          ...TOTAL,
+          ...NOT_TOTAL,
+          "receipt",
+          "invoice",
+          "factuur",
+          "bon",
+          "kassenbon",
+          "ticket",
+          "recibo",
+          "factura",
+          "rechnung",
+          "发票",
+          "收据",
+        ]) &&
+        !/(www\.|https?:|@|\btel\b|\+\d)/i.test(line),
+    );
+  if (!first) return undefined;
+  const value = first.replace(/\s+/g, " ").trim().slice(0, 60);
+  return { value, confidence: "low" as Confidence, isNew: true };
+};
+
+export const extractBillFields = (
+  text: string,
+  options: ExtractOptions = {},
+): BillFields => {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const decimalSeparator = detectDecimalSeparator(text);
+  return {
+    decimalSeparator,
+    amount: findAmount(lines, decimalSeparator),
+    date: findDate(text, options.dateOrder),
+    payee: findPayee(lines, options.payees ?? []),
+  };
+};

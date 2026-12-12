@@ -61,11 +61,11 @@ Breakdown of `plan.md` in its shipping order. Each PR goes into `pre-prod` from 
 
 ## PR C — Phase 4: single scan
 
-- [ ] C1 Add `pdfjs-dist` text extraction and `tesseract.js` (worker + fast data for Latin and Simplified/Traditional Chinese bundled, loaded only on scan). Check the app build size against T0.5.
-- [ ] C2 `src/utils/billScan/extractBillFields.ts`: amount (Total keywords per language, separator taken from the document, ambiguous `1,234` flagged), date (ledger date order breaks ties, `new Date(y, m, d, 12)`), payee (fuzzy match to existing payees, new name flagged), confidence per field. Amount parsing extends the existing parser, no second one.
-- [ ] C3 Table-driven tests: Dutch, US, Indian, Spanish, German, Chinese samples.
-- [ ] C4 "Scan bill" in the add menu → prefilled dialog with the file attached. Never saves on its own.
-- [ ] C5 Same-hash check: "this bill is already attached to …" note. Same date + payee + amount is not flagged.
+- [x] C1 Add `pdfjs-dist` text extraction and `tesseract.js` (worker + fast data for Latin and Simplified/Traditional Chinese bundled, loaded only on scan). Check the app build size against T0.5.
+- [x] C2 `src/utils/billScan/extractBillFields.ts`: amount (Total keywords per language, separator taken from the document, ambiguous `1,234` flagged), date (ledger date order breaks ties, `new Date(y, m, d, 12)`), payee (fuzzy match to existing payees, new name flagged), confidence per field. Amount parsing extends the existing parser, no second one.
+- [x] C3 Table-driven tests: Dutch, US, Indian, Spanish, German, Chinese samples.
+- [x] C4 "Scan bill" in the add menu → prefilled dialog with the file attached. Never saves on its own.
+- [x] C5 Same-hash check: "this bill is already attached to …" note. Same date + payee + amount is not flagged.
 
 ## PR D — Phase 4: batch scan
 
