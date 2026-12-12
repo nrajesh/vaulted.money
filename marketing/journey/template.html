@@ -164,9 +164,9 @@ p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
 @media (max-width:700px),(max-height:500px){#bar #themes,#bar #json{display:none}}
 @media (max-width:700px) and (min-height:501px){#bar{justify-content:space-between;gap:6px 4px}#prog{order:-1;flex-basis:100%;margin:2px 0 4px}}
 @media (max-height:500px){#bar{flex-wrap:nowrap;padding:6px max(calc(var(--sw,100vw)*0.03),12px)}}
-body.fs #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:30px max(calc(var(--sw,100vw)*0.03),12px) 12px;background:linear-gradient(transparent,var(--barbg) 45%);transition:opacity .3s;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body.fs #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;flex-wrap:nowrap;justify-content:flex-start;gap:4px;padding:30px max(calc(var(--sw,100vw)*0.03),12px) 12px;background:linear-gradient(transparent,var(--barbg) 45%);transition:opacity .3s;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 body.fs #bar.hid{opacity:0;pointer-events:none}body.fs:has(#bar.hid){cursor:none}
-body.fs #bar #themes,body.fs #bar #json,body.fs #bar .lbl{display:none}body.fs #bar button{padding:0;min-width:40px;height:40px}
+body.fs #bar #themes,body.fs #bar #json,body.fs #bar .lbl{display:none}body.fs #bar button{padding:0;min-width:44px;height:44px}
 body.fs #prog{order:0;flex-basis:auto;margin:0;min-width:48px;gap:2px}
 @media (max-width:480px){body.fs #again{display:none}}
 @media(prefers-reduced-motion:reduce){#world,.card,.card.on,#over,#over.on{transition:none!important}}
