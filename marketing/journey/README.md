@@ -14,3 +14,12 @@ node scripts/build-journey.mjs /tmp/journey-preview && python3 -m http.server -d
 ```
 
 The page loads nothing from other sites: no fonts, scripts or trackers.
+
+## The video
+
+```bash
+node marketing/journey/record.mjs            # 4K (3840×2160), 30 fps, dark theme → out/vaulted-money-journey-4k.mp4
+node marketing/journey/record.mjs --scale 0.5 # quick 960×540 draft to check timing
+```
+
+It films the page frame by frame on a virtual clock (no screen recording), so every run gives the same video, and renders the film's own music alongside. Needs Chromium (`CHROME_PATH`) and ffmpeg. `YOUTUBE.md` has the title, description, chapters and tags for the upload.

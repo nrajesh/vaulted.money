@@ -23,7 +23,7 @@ export const shell: AreaTranslations = {
         more: "More",
       },
       footer: {
-        copyright: "© {{years}} Imaginest",
+        copyright: "© {{year}} Imaginest",
         forYourFinancial: "For your financial ",
       },
     },
@@ -96,7 +96,7 @@ export const shell: AreaTranslations = {
         more: "Más",
       },
       footer: {
-        copyright: "© {{years}} Imaginest",
+        copyright: "© {{year}} Imaginest",
         forYourFinancial: "Para tu libertad ",
       },
     },
@@ -169,7 +169,7 @@ export const shell: AreaTranslations = {
         more: "更多",
       },
       footer: {
-        copyright: "© {{years}} Imaginest",
+        copyright: "© {{year}} Imaginest",
         forYourFinancial: "助你实现财务 ",
       },
     },
@@ -241,7 +241,7 @@ export const shell: AreaTranslations = {
         more: "Meer",
       },
       footer: {
-        copyright: "© {{years}} Imaginest",
+        copyright: "© {{year}} Imaginest",
         forYourFinancial: "Voor jouw financiële ",
       },
     },
@@ -314,7 +314,7 @@ export const shell: AreaTranslations = {
         more: "மேலும்",
       },
       footer: {
-        copyright: "© {{years}} Imaginest",
+        copyright: "© {{year}} Imaginest",
         forYourFinancial: "உங்கள் ",
       },
     },

@@ -352,6 +352,8 @@ prog.onclick=e=>{const t=e.target.closest('i');if(t){hideOpen();go(+t.dataset.i)
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,a')&&(e.key===' '||e.key==='Enter'))return;if(e.key==='ArrowRight'){hideOpen();go(cur+1)}else if(e.key==='ArrowLeft'){hideOpen();go(cur-1)}else if(e.key===' '){e.preventDefault();music.start();hideOpen();setPlay(!playing)}});
 layout();
 prog.children[0].className='now';prog.children[0].style.setProperty('--d',dur(0)+'ms');
+// For marketing/journey/record.mjs, which films the page frame by frame.
+window.__film={S,dur,layout,hideOpen,setPlay,go,music};
 document.getElementById('bar').classList.add('paused');
 const ro=new ResizeObserver(()=>layout());ro.observe(stage);
 if(document.fonts)document.fonts.ready.then(fit);

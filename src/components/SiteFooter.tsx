@@ -107,8 +107,8 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
 
       <p className="text-xs text-muted-foreground">
         {t("layout.footer.copyright", {
-          defaultValue: "© {{years}} Imaginest",
-          years: `2025–${new Date().getFullYear()}`,
+          defaultValue: "© {{year}} Imaginest",
+          year: new Date().getFullYear(),
         })}
       </p>
 
