@@ -293,4 +293,27 @@ const encode = spawnSync(
 );
 if (encode.status !== 0) throw new Error("ffmpeg failed");
 fs.rmSync(frameDir, { recursive: true, force: true });
+
+// The YouTube thumbnail (thumbnail.html), at 1280×720.
+const thumb = await launchChrome({ width: 1280, height: 720 });
+try {
+  const loaded = new Promise((resolve) =>
+    thumb.session.on("Page.loadEventFired", resolve),
+  );
+  await thumb.session.send("Page.navigate", {
+    url: pathToFileURL(path.join(here, "thumbnail.html")).href,
+  });
+  await loaded;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const { data } = await thumb.session.send("Page.captureScreenshot", {
+    format: "jpeg",
+    quality: 92,
+  });
+  fs.writeFileSync(
+    path.join(out, "thumbnail.jpg"),
+    Buffer.from(data, "base64"),
+  );
+} finally {
+  thumb.close();
+}
 console.log(`✓ ${path.relative(process.cwd(), video)}`);

@@ -8,7 +8,7 @@
     "start": "2025-09",
     "end": "2026-12-12"
   },
-  "summary": "How Vaulted Money went from a weekend prototype to approval on the App Store, Google Play and the Microsoft Store: why it keeps data on the device, how it stayed open source, and how each show-stopper was solved with a privacy-first decision.",
+  "summary": "How Vaulted Money went from a weekend prototype to approval on every major app store (the App Store, Google Play and the Microsoft Store): why it keeps data on the device, how it stayed open source, and how each show-stopper was solved with a privacy-first decision.",
   "promise": "Your money stays yours: data lives on the user's device and nothing leaves without asking.",
   "legend": {
     "show_stopper": "Something that would have stopped the project or a store release.",
@@ -26,11 +26,16 @@
     "pull_requests": 458,
     "releases": 22,
     "languages": 5,
-    "stores_live": 3,
+    "stores_live": 4,
     "github_stars": 12,
     "first_github_stars": "2026-02-20",
     "licence": "MIT",
-    "developers": 1
+    "developers": 1,
+    "major_app_stores_approved": [
+      "App Store",
+      "Google Play",
+      "Microsoft Store"
+    ]
   },
   "events": [
     {
@@ -275,6 +280,38 @@
       ]
     },
     {
+      "id": "claude-plugin",
+      "date": "2026-11-06",
+      "date_label": "6 Nov 2026",
+      "short": "Claude plugin",
+      "title": "Ask Claude about your money",
+      "summary": "A plugin for Claude, with ready-made skills for spending reviews, budget checks and bank imports, set up in one click from the desktop app.",
+      "privacy_call": [
+        {
+          "icon": "laptop",
+          "text": "Claude talks only to the app on your own computer"
+        },
+        {
+          "icon": "key",
+          "text": "Claude never sees the access token"
+        },
+        {
+          "icon": "check",
+          "text": "Every change asks you first"
+        },
+        {
+          "icon": "eye",
+          "text": "Says plainly what Claude gets to read"
+        }
+      ],
+      "open_source": [
+        {
+          "icon": "code",
+          "text": "Installed straight from the open GitHub repository"
+        }
+      ]
+    },
+    {
       "id": "going-public",
       "date": "2026-11",
       "date_label": "Nov 2026",
@@ -425,7 +462,7 @@
       "date_label": "11–12 Dec 2026",
       "short": "Live",
       "milestone": true,
-      "title": "Approved on all three stores",
+      "title": "Approved on every major app store",
       "summary": "Apple, Google and Microsoft all sign off, the listings reach every country, and the links go live on vaulted.money.",
       "trust": [
         {
