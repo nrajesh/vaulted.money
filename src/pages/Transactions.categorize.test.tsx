@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
   link: vi.fn(),
 }));
 
+vi.mock("@/components/attachments/BatchScanDialog", () => ({
+  BatchScanDialog: () => null,
+}));
 vi.mock("@/components/attachments/useDropAttachment", () => ({
   useDropAttachment: () => ({ dropFile: () => {}, confirmDialog: null }),
 }));

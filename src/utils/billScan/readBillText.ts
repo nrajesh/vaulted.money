@@ -52,43 +52,73 @@ const pdfText = async (data: ArrayBuffer) => {
   }
 };
 
-const ocr = async (
-  image: HTMLCanvasElement,
-  languages: string[],
-  signal?: AbortSignal,
-) => {
-  const { createWorker, OEM } = await import("tesseract.js");
-  const base = ocrBase();
-  const worker = await createWorker(languages, OEM.LSTM_ONLY, {
-    workerPath: `${base}worker.min.js`,
-    corePath: `${base}core/`,
-    langPath: `${base}lang`,
-    gzip: true,
-    workerBlobURL: false,
-    // The data ships with the app; a second copy in storage helps nobody.
-    cacheMethod: "none",
-  });
-  const stop = () => void worker.terminate();
-  signal?.addEventListener("abort", stop, { once: true });
-  try {
-    const { data } = await worker.recognize(image);
+type OcrWorker = Awaited<
+  ReturnType<(typeof import("tesseract.js"))["createWorker"]>
+>;
+
+/**
+ * Reads bills one after another with a single OCR engine, started on the
+ * first photo and kept for the rest: starting it costs seconds and tens of
+ * megabytes, which old phones cannot spend once per bill. `close()` stops it;
+ * a cancelled batch calls it at once, ending any read in progress.
+ */
+export const createBillReader = (appLanguage = "en") => {
+  const languages = ocrLanguagesFor(appLanguage);
+  let worker: Promise<OcrWorker> | undefined;
+  let closed = false;
+
+  const startWorker = async () => {
+    const { createWorker, OEM } = await import("tesseract.js");
+    const base = ocrBase();
+    return createWorker(languages, OEM.LSTM_ONLY, {
+      workerPath: `${base}worker.min.js`,
+      corePath: `${base}core/`,
+      langPath: `${base}lang`,
+      gzip: true,
+      workerBlobURL: false,
+      // The data ships with the app; a second copy in storage helps nobody.
+      cacheMethod: "none",
+    });
+  };
+
+  const ocr = async (image: HTMLCanvasElement) => {
+    if (closed) throw new DOMException("Cancelled", "AbortError");
+    worker ??= startWorker();
+    const { data } = await (await worker).recognize(image);
     return data.text;
-  } finally {
-    signal?.removeEventListener("abort", stop);
-    await worker.terminate().catch(() => undefined);
-  }
+  };
+
+  return {
+    async read(file: File): Promise<string> {
+      if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+        const data = await file.arrayBuffer();
+        const text = await pdfText(data);
+        if (text.replace(/\s/g, "").length >= MIN_PDF_TEXT) return text;
+        return ocr(await renderPdfToCanvas(data));
+      }
+      return ocr(await drawImageFileScaled(file));
+    },
+    async close() {
+      closed = true;
+      const running = worker;
+      worker = undefined;
+      if (running) await (await running).terminate().catch(() => undefined);
+    },
+  };
 };
 
+/** One bill, with an engine of its own that is stopped afterwards. */
 export const readBillText = async (
   file: File,
   options: { appLanguage?: string; signal?: AbortSignal } = {},
 ): Promise<string> => {
-  const languages = ocrLanguagesFor(options.appLanguage ?? "en");
-  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-    const data = await file.arrayBuffer();
-    const text = await pdfText(data);
-    if (text.replace(/\s/g, "").length >= MIN_PDF_TEXT) return text;
-    return ocr(await renderPdfToCanvas(data), languages, options.signal);
+  const reader = createBillReader(options.appLanguage);
+  const stop = () => void reader.close();
+  options.signal?.addEventListener("abort", stop, { once: true });
+  try {
+    return await reader.read(file);
+  } finally {
+    options.signal?.removeEventListener("abort", stop);
+    await reader.close();
   }
-  return ocr(await drawImageFileScaled(file), languages, options.signal);
 };

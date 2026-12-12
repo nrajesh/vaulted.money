@@ -7,6 +7,7 @@ import {
   RefreshCw,
   Sparkles,
   Tags,
+  ScanLine,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FeatureHint } from "@/components/help/FeatureHint";
@@ -18,6 +19,8 @@ import {
 
 interface TransactionPageHeaderProps {
   onImportClick: () => void;
+  /** Opens "Scan bills" (spec 036). */
+  onScanBills?: () => void;
   onExportClick: () => void;
   onDetectTransfers: () => void;
   onAddTransaction: () => void;
@@ -31,6 +34,7 @@ interface TransactionPageHeaderProps {
 
 export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
   onImportClick,
+  onScanBills,
   onExportClick,
   onDetectTransfers,
   onAddTransaction,
@@ -95,6 +99,20 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
               defaultValue: "See and undo what bulk actions changed",
             }),
             onSelect: onShowHistory,
+          },
+        ]
+      : []),
+    ...(onScanBills
+      ? [
+          {
+            id: "scan-bills",
+            icon: ScanLine,
+            label: t("billScan.batch.title", { defaultValue: "Scan bills" }),
+            description: t("billScan.batch.menuAbout", {
+              defaultValue: "Add several bills at once from photos or PDFs",
+            }),
+            onSelect: onScanBills,
+            separatorBefore: true,
           },
         ]
       : []),
