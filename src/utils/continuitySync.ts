@@ -509,11 +509,27 @@ export const createContinuitySync = ({
       } catch {
         continue; // Not here yet.
       }
-      const data = await decodeBillFile(text, bill.id, [
-        settings.passphrase,
-        previousPassphrase,
-      ]);
+      let data = await decodeBillFile(text, bill.id, [settings.passphrase]);
+      /*
+       * A bill written before the passphrase changed, whose bytes arrive only
+       * now: open it with the old passphrase, then write it again with the
+       * current one. Otherwise the folder keeps a file that only the old
+       * passphrase opens, and a device joining with the new one never gets it.
+       */
+      let lockedWithOldPassphrase = false;
+      if (!data && previousPassphrase !== settings.passphrase) {
+        data = await decodeBillFile(text, bill.id, [previousPassphrase]);
+        lockedWithOldPassphrase = data !== null;
+      }
       if (!data || isStale() || !settings) continue;
+      if (lockedWithOldPassphrase) {
+        await io.write(
+          settings.folder,
+          billFileName(bill.id),
+          await encodeBillFile(bill.id, data, settings.passphrase),
+        );
+        if (isStale() || !settings) return;
+      }
       if (await settings.dataProvider.putAttachmentFile(bill.id, data)) {
         known.add(bill.id);
         fetched += 1;

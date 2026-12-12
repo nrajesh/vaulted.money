@@ -5,6 +5,7 @@ import {
   conflictFileName,
   createContinuitySync,
   decideSync,
+  decodeBillFile,
   decodeSyncFile,
   encodeSyncFile,
   fingerprintBooks,
@@ -712,6 +713,35 @@ describe(
       folder.files.set("vm-bill-b1.json", late);
       await theirSync.engine.syncNow();
       expect(theirs.billFiles.has("b1")).toBe(true);
+    });
+
+    it("a late bill locked with the old passphrase is written again with the new one", async () => {
+      const { folder, mine, theirs, mySync, theirSync } = await pair("old");
+      mine.attach(bill("b1", "t1"), bytes(5));
+      await mySync.engine.syncNow();
+      // The bill file arrives late on the partner's device.
+      const late = folder.files.get("vm-bill-b1.json")!;
+      folder.files.delete("vm-bill-b1.json");
+      await theirSync.engine.syncNow();
+      expect(theirs.billFiles.has("b1")).toBe(false);
+
+      // The partner changes the passphrase, then the old-locked file arrives.
+      theirSync.engine.configure({
+        dataProvider: theirs.dataProvider,
+        folder: "shared",
+        passphrase: "new",
+        onLoaded: vi.fn(),
+      });
+      await theirSync.engine.syncNow();
+      folder.files.set("vm-bill-b1.json", late);
+      await theirSync.engine.syncNow();
+      expect(theirs.billFiles.has("b1")).toBe(true);
+
+      // The shared file now opens with the new passphrase alone.
+      const rewritten = folder.files.get("vm-bill-b1.json")!;
+      expect(rewritten).not.toBe(late);
+      expect(await decodeBillFile(rewritten, "b1", ["new"])).not.toBeNull();
+      expect(await decodeBillFile(rewritten, "b1", ["old"])).toBeNull();
     });
 
     it("a damaged bill file is skipped and the rest goes on", async () => {
