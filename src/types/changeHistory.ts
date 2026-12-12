@@ -7,6 +7,7 @@ export type ChangeAction =
   | "link_transfers"
   | "cleanup_duplicates"
   | "csv_import"
+  | "bill_scan"
   | "generate_schedules"
   | "generate_budgets"
   | "delete_all";

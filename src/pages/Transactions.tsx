@@ -1,5 +1,6 @@
 "use client";
 
+import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
 import React, { useState } from "react";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -83,6 +84,7 @@ const Transactions = () => {
     setOperationProgress,
   } = useTransactions();
   const { activeLedger } = useLedger();
+  const [isBatchScanOpen, setIsBatchScanOpen] = React.useState(false);
   const { autoCategorizeBulk, getHistoricalMapping } = useAutoCategorize();
   const { config } = useAIConfig();
 
@@ -941,6 +943,7 @@ const Transactions = () => {
         <div>
           <TransactionPageHeader
             onImportClick={handleImportClick}
+            onScanBills={() => setIsBatchScanOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
             onAddTransaction={() => {
@@ -1020,6 +1023,10 @@ const Transactions = () => {
         </div>
       </div>
 
+      <BatchScanDialog
+        open={isBatchScanOpen}
+        onOpenChange={setIsBatchScanOpen}
+      />
       <AddEditTransactionDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
