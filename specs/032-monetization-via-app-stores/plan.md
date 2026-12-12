@@ -16,30 +16,30 @@
 
 ### New files
 
-| Path | Responsibility |
-|---|---|
-| `scripts/generate-acknowledgments.mjs` | Walks `pnpm-lock.yaml` / `node_modules`, writes a TS module listing dependency name/version/license/licenseText. Runs as part of `pnpm run build`. |
-| `src/data/acknowledgments.generated.ts` | Generated output. Frozen array of `{name, version, license, licenseText}`. Committed to repo so devs can run without first regenerating. |
-| `src/data/storeChannels.ts` | Single config module with one entry per channel (App Store / Play Store / Lemon Squeezy / Polar.sh). Shape: `{key, label, url, active}`. Editing `active: false → true` and supplying `url` is the only change required to flip a card from Coming-Soon to live. |
-| `src/pages/AcknowledgmentsPage.tsx` | Renders the generated dependency list. Title, intro paragraph, then per-dependency cards with name, version, license name, and collapsible license text. |
-| `src/components/homepage/HomeStoreLinks.tsx` | Renders the 4 placeholder cards reading from `storeChannels.ts`. Placeholder vs active state visually distinct. |
-| `src/tests/generate-acknowledgments.test.ts` | Tests the generator script against a small fixture. |
-| `src/tests/HomeStoreLinks.test.tsx` | Tests Coming-Soon state + active-state rendering. |
-| `src/tests/AcknowledgmentsPage.test.tsx` | Smoke test that the page renders without throwing and lists at least one dependency. |
-| `src/tests/donation-page-hiding.test.tsx` | Tests that on native (mocked `Capacitor.isNativePlatform()` returning true) the DonationPage route is not registered and SettingsPage link is hidden; on non-native it appears. |
+| Path                                         | Responsibility                                                                                                                                                                                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/generate-acknowledgments.mjs`       | Walks `pnpm-lock.yaml` / `node_modules`, writes a TS module listing dependency name/version/license/licenseText. Runs as part of `pnpm run build`.                                                                                                               |
+| `src/data/acknowledgments.generated.ts`      | Generated output. Frozen array of `{name, version, license, licenseText}`. Committed to repo so devs can run without first regenerating.                                                                                                                         |
+| `src/data/storeChannels.ts`                  | Single config module with one entry per channel (App Store / Play Store / Lemon Squeezy / Polar.sh). Shape: `{key, label, url, active}`. Editing `active: false → true` and supplying `url` is the only change required to flip a card from Coming-Soon to live. |
+| `src/pages/AcknowledgmentsPage.tsx`          | Renders the generated dependency list. Title, intro paragraph, then per-dependency cards with name, version, license name, and collapsible license text.                                                                                                         |
+| `src/components/homepage/HomeStoreLinks.tsx` | Renders the 4 placeholder cards reading from `storeChannels.ts`. Placeholder vs active state visually distinct.                                                                                                                                                  |
+| `src/tests/generate-acknowledgments.test.ts` | Tests the generator script against a small fixture.                                                                                                                                                                                                              |
+| `src/tests/HomeStoreLinks.test.tsx`          | Tests Coming-Soon state + active-state rendering.                                                                                                                                                                                                                |
+| `src/tests/AcknowledgmentsPage.test.tsx`     | Smoke test that the page renders without throwing and lists at least one dependency.                                                                                                                                                                             |
+| `src/tests/donation-page-hiding.test.tsx`    | Tests that on native (mocked `Capacitor.isNativePlatform()` returning true) the DonationPage route is not registered and SettingsPage link is hidden; on non-native it appears.                                                                                  |
 
 ### Modified files
 
-| Path | What changes |
-|---|---|
-| `src/App.tsx` | Add `AcknowledgmentsPage` lazy import + `/acknowledgments` route. Wrap DonationPage route registration in `!Capacitor.isNativePlatform()` (it's already imported via the existing `usesAppShellRouting` check). |
-| `src/pages/HomePage.tsx` | Update `trustPillars` strings (line ~46): "Data local" → "Data-local", "Open sourced" → "Open-sourced". Add `<HomeStoreLinks />` section before `<SiteFooter />`. |
-| `src/components/SiteFooter.tsx` | Update i18n defaultValues to match: "Data local" → "Data-local", "Open sourced" → "Open-sourced". |
-| `src/i18n/resources.ts` | Update English `tagline` and `home.badges.local` / `home.badges.open` strings. Leave Dutch unchanged (per FR-002). |
-| `src/pages/SettingsPage.tsx` | Add "Open Source Licenses" entry linking to `/acknowledgments`. Wrap any existing DonationPage link in `!Capacitor.isNativePlatform()`. |
-| `src/pages/DonationPage.tsx` | Add three new support-channel cards (App Store / Play Store / Lemon Squeezy) with copy framing them as supporting development. Each card sources its url + active state from `storeChannels.ts`. Inactive cards show "Coming Soon"; active cards are clickable. |
-| `README.md` | Update pillars wording. Add a "Support the project" section listing all support channels. |
-| `package.json` | Change `build` script: `tsc --noEmit && vite build` → `node scripts/generate-acknowledgments.mjs && tsc --noEmit && vite build`. |
+| Path                            | What changes                                                                                                                                                                                                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/App.tsx`                   | Add `AcknowledgmentsPage` lazy import + `/acknowledgments` route. Wrap DonationPage route registration in `!Capacitor.isNativePlatform()` (it's already imported via the existing `usesAppShellRouting` check).                                                 |
+| `src/pages/HomePage.tsx`        | Update `trustPillars` strings (line ~46): "Data local" → "Data-local", "Open sourced" → "Open-sourced". Add `<HomeStoreLinks />` section before `<SiteFooter />`.                                                                                               |
+| `src/components/SiteFooter.tsx` | Update i18n defaultValues to match: "Data local" → "Data-local", "Open sourced" → "Open-sourced".                                                                                                                                                               |
+| `src/i18n/resources.ts`         | Update English `tagline` and `home.badges.local` / `home.badges.open` strings. Leave Dutch unchanged (per FR-002).                                                                                                                                              |
+| `src/pages/SettingsPage.tsx`    | Add "Open Source Licenses" entry linking to `/acknowledgments`. Wrap any existing DonationPage link in `!Capacitor.isNativePlatform()`.                                                                                                                         |
+| `src/pages/DonationPage.tsx`    | Add three new support-channel cards (App Store / Play Store / Lemon Squeezy) with copy framing them as supporting development. Each card sources its url + active state from `storeChannels.ts`. Inactive cards show "Coming Soon"; active cards are clickable. |
+| `README.md`                     | Update pillars wording. Add a "Support the project" section listing all support channels.                                                                                                                                                                       |
+| `package.json`                  | Change `build` script: `tsc --noEmit && vite build` → `node scripts/generate-acknowledgments.mjs && tsc --noEmit && vite build`.                                                                                                                                |
 
 ### Explicitly unchanged
 
@@ -56,6 +56,7 @@ Each task is small enough to land independently. Commit at the end of each task.
 Smallest, safest change. Land first to validate the round-trip works.
 
 **Files:**
+
 - Modify: `src/pages/HomePage.tsx`
 - Modify: `src/components/SiteFooter.tsx`
 - Modify: `src/i18n/resources.ts`
@@ -143,6 +144,7 @@ git commit -m "feat: parallel-hyphenate pillars (Privacy-first. Data-local. Open
 Write the generator before the page that consumes it. TDD-able.
 
 **Files:**
+
 - Create: `scripts/generate-acknowledgments.mjs`
 - Create: `src/data/acknowledgments.generated.ts`
 - Create: `src/tests/generate-acknowledgments.test.ts`
@@ -176,7 +178,8 @@ describe("generate-acknowledgments script", () => {
   });
 
   it("each entry has name, version, license, licenseText", async () => {
-    const { acknowledgments } = await import("../data/acknowledgments.generated");
+    const { acknowledgments } =
+      await import("../data/acknowledgments.generated");
     for (const entry of acknowledgments) {
       expect(entry).toHaveProperty("name");
       expect(entry).toHaveProperty("version");
@@ -188,7 +191,8 @@ describe("generate-acknowledgments script", () => {
   });
 
   it("entries are sorted alphabetically by name", async () => {
-    const { acknowledgments } = await import("../data/acknowledgments.generated");
+    const { acknowledgments } =
+      await import("../data/acknowledgments.generated");
     const names = acknowledgments.map((a) => a.name);
     const sorted = [...names].sort((a, b) => a.localeCompare(b));
     expect(names).toEqual(sorted);
@@ -210,7 +214,13 @@ Create `scripts/generate-acknowledgments.mjs`:
 
 ```javascript
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -232,7 +242,7 @@ function readPackageJson(pkgDir) {
 function findLicenseFile(pkgDir) {
   if (!existsSync(pkgDir)) return null;
   const candidates = readdirSync(pkgDir).filter((f) =>
-    /^(LICENSE|LICENCE|COPYING)(\..*)?$/i.test(f)
+    /^(LICENSE|LICENCE|COPYING)(\..*)?$/i.test(f),
   );
   if (candidates.length === 0) return null;
   return readFileSync(join(pkgDir, candidates[0]), "utf8");
@@ -245,7 +255,11 @@ function walkScopedAndPlain(modulesDir) {
     if (entry.startsWith(".")) continue;
     const full = join(modulesDir, entry);
     let s;
-    try { s = statSync(full); } catch { continue; }
+    try {
+      s = statSync(full);
+    } catch {
+      continue;
+    }
     if (!s.isDirectory()) continue;
     if (entry.startsWith("@")) {
       // scoped: walk one more level
@@ -268,14 +282,19 @@ function collect() {
     if (pkg.private) continue;
     const key = pkg.name;
     if (seen.has(key)) continue;
-    const licenseField = pkg.license
-      || (Array.isArray(pkg.licenses) && pkg.licenses.map((l) => l.type || l).join(", "))
-      || "UNLICENSED";
+    const licenseField =
+      pkg.license ||
+      (Array.isArray(pkg.licenses) &&
+        pkg.licenses.map((l) => l.type || l).join(", ")) ||
+      "UNLICENSED";
     const licenseText = findLicenseFile(pkgDir) || "";
     seen.set(key, {
       name: pkg.name,
       version: pkg.version || "0.0.0",
-      license: typeof licenseField === "string" ? licenseField : JSON.stringify(licenseField),
+      license:
+        typeof licenseField === "string"
+          ? licenseField
+          : JSON.stringify(licenseField),
       licenseText,
     });
   }
@@ -299,7 +318,9 @@ export interface Acknowledgment {
 export const acknowledgments: Acknowledgment[] = ${JSON.stringify(entries, null, 2)};
 `;
 writeFileSync(OUTPUT, header);
-console.log(`generate-acknowledgments: wrote ${entries.length} entries to ${OUTPUT}`);
+console.log(
+  `generate-acknowledgments: wrote ${entries.length} entries to ${OUTPUT}`,
+);
 ```
 
 - [ ] **Step 2.4: Run the script manually first**
@@ -338,6 +359,7 @@ git commit -m "feat(build): add Acknowledgments generator + committed output"
 ### Task 3: Acknowledgments page
 
 **Files:**
+
 - Create: `src/pages/AcknowledgmentsPage.tsx`
 - Create: `src/tests/AcknowledgmentsPage.test.tsx`
 - Modify: `src/App.tsx` (route)
@@ -355,12 +377,24 @@ import AcknowledgmentsPage from "@/pages/AcknowledgmentsPage";
 
 describe("AcknowledgmentsPage", () => {
   it("renders without throwing", () => {
-    render(<MemoryRouter><AcknowledgmentsPage /></MemoryRouter>);
-    expect(screen.getByRole("heading", { name: /open source licenses|acknowledgments/i })).toBeInTheDocument();
+    render(
+      <MemoryRouter>
+        <AcknowledgmentsPage />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("heading", {
+        name: /open source licenses|acknowledgments/i,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("lists at least one dependency", () => {
-    render(<MemoryRouter><AcknowledgmentsPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <AcknowledgmentsPage />
+      </MemoryRouter>,
+    );
     // We expect react itself to be in the list
     expect(screen.getAllByText(/react/i).length).toBeGreaterThan(0);
   });
@@ -405,10 +439,13 @@ export default function AcknowledgmentsPage() {
   return (
     <div className="flex-1 space-y-6 p-6">
       <div className="app-page-header">
-        <h1 className="app-gradient-title app-page-title">Open Source Licenses</h1>
+        <h1 className="app-gradient-title app-page-title">
+          Open Source Licenses
+        </h1>
         <p className="app-page-subtitle">
-          Vaulted Money is built on the work of many open-source projects.
-          The libraries below are bundled in this app under their respective licenses.
+          Vaulted Money is built on the work of many open-source projects. The
+          libraries below are bundled in this app under their respective
+          licenses.
         </p>
       </div>
 
@@ -421,9 +458,13 @@ export default function AcknowledgmentsPage() {
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                   <ThemedCardTitle className="text-base font-mono">
                     {ack.name}
-                    <span className="ml-2 text-xs text-muted-foreground">v{ack.version}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      v{ack.version}
+                    </span>
                   </ThemedCardTitle>
-                  <span className="text-sm text-muted-foreground">{ack.license}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {ack.license}
+                  </span>
                 </div>
               </ThemedCardHeader>
               {ack.licenseText && (
@@ -506,6 +547,7 @@ git commit -m "feat(acknowledgments): add Open Source Licenses page + Settings l
 ### Task 4: Wire generator into the build
 
 **Files:**
+
 - Modify: `package.json`
 
 - [ ] **Step 4.1: Update the `build` script**
@@ -546,6 +588,7 @@ git commit -m "build: regenerate Acknowledgments on every production build"
 ### Task 5: Native-platform DonationPage hiding (FR-021)
 
 **Files:**
+
 - Modify: `src/App.tsx`
 - Modify: `src/pages/SettingsPage.tsx`
 - Create: `src/tests/donation-page-hiding.test.tsx`
@@ -567,7 +610,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Capacitor } from "@capacitor/core";
 
 vi.mock("@capacitor/core", async () => {
-  const actual = await vi.importActual<typeof import("@capacitor/core")>("@capacitor/core");
+  const actual =
+    await vi.importActual<typeof import("@capacitor/core")>("@capacitor/core");
   return {
     ...actual,
     Capacitor: { ...actual.Capacitor, isNativePlatform: vi.fn() },
@@ -580,7 +624,9 @@ describe("DonationPage hiding on native platforms (FR-021)", () => {
   });
 
   it("hides the DonationPage route when Capacitor.isNativePlatform() is true", async () => {
-    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(true);
+    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(
+      true,
+    );
     // Verify by importing the route configuration helper or rendering App
     // (exact mechanism depends on how routes are exposed in src/App.tsx)
     // The test should assert that a navigation to /donation results in NotFound,
@@ -590,19 +636,33 @@ describe("DonationPage hiding on native platforms (FR-021)", () => {
     const { render, screen } = await import("@testing-library/react");
     const { MemoryRouter } = await import("react-router-dom");
     const SettingsPage = (await import("@/pages/SettingsPage")).default;
-    render(<MemoryRouter><SettingsPage /></MemoryRouter>);
-    expect(screen.queryByRole("link", { name: /donate|donation|support/i })).toBeNull();
+    render(
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.queryByRole("link", { name: /donate|donation|support/i }),
+    ).toBeNull();
   });
 
   it("shows the DonationPage route when not native", async () => {
-    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(false);
+    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(
+      false,
+    );
     const { render, screen } = await import("@testing-library/react");
     const { MemoryRouter } = await import("react-router-dom");
     const SettingsPage = (await import("@/pages/SettingsPage")).default;
-    render(<MemoryRouter><SettingsPage /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <SettingsPage />
+      </MemoryRouter>,
+    );
     // Implementer: assert positive presence of the Settings → Donation link
     // (label text depends on existing SettingsPage copy)
-    expect(screen.getByRole("link", { name: /donate|donation|support/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /donate|donation|support/i }),
+    ).toBeInTheDocument();
   });
 });
 ```
@@ -622,9 +682,11 @@ Expected: at least one assertion fails (no conditional logic exists yet).
 In `src/App.tsx`, find the existing route for the DonationPage. Wrap it (or its registration block) so that the route is only registered when `!Capacitor.isNativePlatform()`. Example pattern:
 
 ```tsx
-{!Capacitor.isNativePlatform() && (
-  <Route path="/donation" element={<DonationPage />} />
-)}
+{
+  !Capacitor.isNativePlatform() && (
+    <Route path="/donation" element={<DonationPage />} />
+  );
+}
 ```
 
 Capacitor is already imported in `src/App.tsx` (line ~61 for the `usesAppShellRouting` check). Reuse the existing import.
@@ -669,6 +731,7 @@ git commit -m "feat: hide DonationPage on native platforms via Capacitor runtime
 Mirrors Task 5 but for the report ExportButtons in `ReportLayout.tsx`. Same Capacitor mechanism, different rationale: PDF/CSV export output isn't production-ready yet and shouldn't be surfaced to App Store / Play Store users.
 
 **Files:**
+
 - Modify: `src/pages/reports/ReportLayout.tsx` (around line 361 — wrap the existing `<ExportButtons ... />` render)
 - Create: `src/tests/export-buttons-hiding.test.tsx`
 
@@ -689,7 +752,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Capacitor } from "@capacitor/core";
 
 vi.mock("@capacitor/core", async () => {
-  const actual = await vi.importActual<typeof import("@capacitor/core")>("@capacitor/core");
+  const actual =
+    await vi.importActual<typeof import("@capacitor/core")>("@capacitor/core");
   return {
     ...actual,
     Capacitor: { ...actual.Capacitor, isNativePlatform: vi.fn() },
@@ -702,25 +766,45 @@ describe("ExportButtons hiding on native platforms (FR-022)", () => {
   });
 
   it("hides ExportButtons when Capacitor.isNativePlatform() is true", async () => {
-    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(true);
+    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(
+      true,
+    );
     const { render, screen } = await import("@testing-library/react");
     const { MemoryRouter } = await import("react-router-dom");
     const ReportLayout = (await import("@/pages/reports/ReportLayout")).default;
     // Render with whatever minimal props ReportLayout requires; adapt to the component's actual prop shape.
-    render(<MemoryRouter><ReportLayout {...({} as never)} /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <ReportLayout {...({} as never)} />
+      </MemoryRouter>,
+    );
     // The export buttons typically render labels like "Export PDF" / "Export CSV" / "Download"
-    expect(screen.queryByRole("button", { name: /export|download.*pdf|download.*csv/i })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: /export|download.*pdf|download.*csv/i,
+      }),
+    ).toBeNull();
   });
 
   it("shows ExportButtons when not native", async () => {
-    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(false);
+    (Capacitor.isNativePlatform as ReturnType<typeof vi.fn>).mockReturnValue(
+      false,
+    );
     const { render, screen } = await import("@testing-library/react");
     const { MemoryRouter } = await import("react-router-dom");
     const ReportLayout = (await import("@/pages/reports/ReportLayout")).default;
-    render(<MemoryRouter><ReportLayout {...({} as never)} /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <ReportLayout {...({} as never)} />
+      </MemoryRouter>,
+    );
     // Implementer: adapt the label regex to the actual ExportButtons label text.
     // The presence of at least one export-related control is what's being asserted.
-    expect(screen.queryByRole("button", { name: /export|download.*pdf|download.*csv/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: /export|download.*pdf|download.*csv/i,
+      }),
+    ).toBeInTheDocument();
   });
 });
 ```
@@ -748,9 +832,9 @@ import { Capacitor } from "@capacitor/core";
 2. Wrap the existing `<ExportButtons ... />` render (around line 361). Example pattern:
 
 ```tsx
-{!Capacitor.isNativePlatform() && (
-  <ExportButtons /* ...existing props... */ />
-)}
+{
+  !Capacitor.isNativePlatform() && <ExportButtons /* ...existing props... */ />;
+}
 ```
 
 Preserve all existing props verbatim — do not refactor the call site beyond adding the wrapping conditional.
@@ -791,6 +875,7 @@ git commit -m "feat: hide report ExportButtons on native platforms via Capacitor
 ### Task 6: storeChannels.ts config + DonationPage copy update
 
 **Files:**
+
 - Create: `src/data/storeChannels.ts`
 - Modify: `src/pages/DonationPage.tsx`
 
@@ -799,20 +884,21 @@ git commit -m "feat: hide report ExportButtons on native platforms via Capacitor
 Create `src/data/storeChannels.ts`:
 
 ```typescript
-export type StoreChannelKey = "appStore" | "playStore" | "lemonSqueezy" | "polarSh";
+export type StoreChannelKey =
+  "appStore" | "playStore" | "lemonSqueezy" | "polarSh";
 
 export interface StoreChannel {
   key: StoreChannelKey;
   label: string;
-  url: string | null;     // null while in Coming-Soon state
-  active: boolean;        // true once the listing is live
+  url: string | null; // null while in Coming-Soon state
+  active: boolean; // true once the listing is live
 }
 
 export const storeChannels: readonly StoreChannel[] = [
-  { key: "appStore",     label: "Apple App Store",   url: null, active: false },
-  { key: "playStore",    label: "Google Play Store", url: null, active: false },
-  { key: "lemonSqueezy", label: "Lemon Squeezy",     url: null, active: false },
-  { key: "polarSh",      label: "Polar.sh",          url: null, active: false },
+  { key: "appStore", label: "Apple App Store", url: null, active: false },
+  { key: "playStore", label: "Google Play Store", url: null, active: false },
+  { key: "lemonSqueezy", label: "Lemon Squeezy", url: null, active: false },
+  { key: "polarSh", label: "Polar.sh", url: null, active: false },
 ] as const;
 
 export function getStoreChannel(key: StoreChannelKey): StoreChannel {
@@ -863,6 +949,7 @@ git commit -m "feat(donation): add App Store, Play Store, Lemon Squeezy cards (C
 ### Task 7: HomePage "Get Vaulted Money" placeholder section
 
 **Files:**
+
 - Create: `src/components/homepage/HomeStoreLinks.tsx`
 - Create: `src/tests/HomeStoreLinks.test.tsx`
 - Modify: `src/pages/HomePage.tsx`
@@ -893,20 +980,40 @@ describe("HomeStoreLinks", () => {
   it("placeholder cards are not clickable links", () => {
     render(<HomeStoreLinks />);
     // None of the inactive cards should be anchor tags
-    expect(screen.queryAllByRole("link", { name: /apple app store|google play store|lemon squeezy|polar\.sh/i }).length).toBe(0);
+    expect(
+      screen.queryAllByRole("link", {
+        name: /apple app store|google play store|lemon squeezy|polar\.sh/i,
+      }).length,
+    ).toBe(0);
   });
 
   it("renders an active card as a clickable link", async () => {
     vi.doMock("@/data/storeChannels", () => ({
       storeChannels: [
-        { key: "appStore", label: "Apple App Store", url: "https://apps.apple.com/app/id12345", active: true },
-        { key: "playStore", label: "Google Play Store", url: null, active: false },
-        { key: "lemonSqueezy", label: "Lemon Squeezy", url: null, active: false },
+        {
+          key: "appStore",
+          label: "Apple App Store",
+          url: "https://apps.apple.com/app/id12345",
+          active: true,
+        },
+        {
+          key: "playStore",
+          label: "Google Play Store",
+          url: null,
+          active: false,
+        },
+        {
+          key: "lemonSqueezy",
+          label: "Lemon Squeezy",
+          url: null,
+          active: false,
+        },
         { key: "polarSh", label: "Polar.sh", url: null, active: false },
       ],
     }));
     vi.resetModules();
-    const Mocked = (await import("@/components/homepage/HomeStoreLinks")).default;
+    const Mocked = (await import("@/components/homepage/HomeStoreLinks"))
+      .default;
     render(<Mocked />);
     const link = screen.getByRole("link", { name: /apple app store/i });
     expect(link).toHaveAttribute("href", "https://apps.apple.com/app/id12345");
@@ -942,10 +1049,15 @@ import { cn } from "@/lib/utils";
 export default function HomeStoreLinks() {
   return (
     <section className="mx-auto max-w-5xl px-6 py-12">
-      <h2 className="app-gradient-title text-2xl font-semibold mb-2">Get Vaulted Money</h2>
+      <h2 className="app-gradient-title text-2xl font-semibold mb-2">
+        Get Vaulted Money
+      </h2>
       <p className="text-muted-foreground mb-6">
         Coming soon to your favorite store. The same app is free on{" "}
-        <a href="https://github.com/nrajesh/vaulted.money" className="underline">
+        <a
+          href="https://github.com/nrajesh/vaulted.money"
+          className="underline"
+        >
           GitHub
         </a>
         . Buying through a store supports continued development.
@@ -955,7 +1067,7 @@ export default function HomeStoreLinks() {
           const isActive = channel.active && channel.url;
           const cardClass = cn(
             "transition",
-            isActive ? "hover:shadow-md" : "opacity-60"
+            isActive ? "hover:shadow-md" : "opacity-60",
           );
           const Inner = (
             <ThemedCard className={cardClass}>
@@ -968,7 +1080,9 @@ export default function HomeStoreLinks() {
                 {isActive ? (
                   <span className="text-xs text-primary">Open store →</span>
                 ) : (
-                  <span className="text-xs text-muted-foreground">Coming Soon</span>
+                  <span className="text-xs text-muted-foreground">
+                    Coming Soon
+                  </span>
                 )}
               </ThemedCardContent>
             </ThemedCard>
@@ -1042,6 +1156,7 @@ git commit -m "feat(homepage): add 'Get Vaulted Money' placeholder cards section
 ### Task 8: README "Support the project" section
 
 **Files:**
+
 - Modify: `README.md`
 
 - [ ] **Step 8.1: Add the section**
@@ -1053,13 +1168,13 @@ Add a new section to `README.md` (typically near the bottom, after "Read Next"):
 
 Vaulted Money is free and open-source under the MIT license. If you find it useful and want to support development, you have several options:
 
-| Channel | Status |
-|---|---|
-| Buy on Apple App Store (€9.99 one-time) | Coming soon |
-| Buy on Google Play Store (€9.99 one-time) | Coming soon |
-| Buy desktop binary on Lemon Squeezy *or* Polar.sh (€9.99 one-time) | Coming soon |
-| [GitHub Sponsors](https://github.com/sponsors/nrajesh) | Active |
-| PayPal / direct transfer (see in-app Donation page) | Active |
+| Channel                                                            | Status      |
+| ------------------------------------------------------------------ | ----------- |
+| Buy on Apple App Store (€9.99 one-time)                            | Coming soon |
+| Buy on Google Play Store (€9.99 one-time)                          | Coming soon |
+| Buy desktop binary on Lemon Squeezy _or_ Polar.sh (€9.99 one-time) | Coming soon |
+| [GitHub Sponsors](https://github.com/sponsors/nrajesh)             | Active      |
+| PayPal / direct transfer (see in-app Donation page)                | Active      |
 
 The same app is free to build from source, regardless of which channel you choose. Store purchases exist to make installation simpler for non-technical users and to support continued development.
 ```
@@ -1112,6 +1227,7 @@ Open the served URL. Verify HomePage renders with new pillars and new "Get Vault
 - [ ] **Step 9.5: Manual checklist against the spec's success criteria**
 
 Verify on a checklist (mark each yes/no):
+
 - SC-006 — Settings has working link to Acknowledgments
 - SC-007 — DonationPage lists App Store / Play Store / Lemon Squeezy as Coming-Soon channels
 - SC-008 — Pillars wording updated in HomePage, SiteFooter, README, English i18n; Dutch unchanged
@@ -1204,45 +1320,45 @@ These tasks do not produce code changes; they are real-world setup steps. They a
 
 ### Automated
 
-| Check | Command | Expected |
-|---|---|---|
-| Type check | `pnpm run tsc --noEmit` | passes |
-| Lint | `pnpm run lint` | 0 errors, 0 warnings (`--max-warnings 0`) |
-| Format | `pnpm run format:check` | passes |
-| Unit tests | `pnpm test` | all green, including 4 new test files from Phase A |
-| Production build | `pnpm run build` | produces `dist/`, regenerates acknowledgments |
+| Check            | Command                 | Expected                                           |
+| ---------------- | ----------------------- | -------------------------------------------------- |
+| Type check       | `pnpm run tsc --noEmit` | passes                                             |
+| Lint             | `pnpm run lint`         | 0 errors, 0 warnings (`--max-warnings 0`)          |
+| Format           | `pnpm run format:check` | passes                                             |
+| Unit tests       | `pnpm test`             | all green, including 4 new test files from Phase A |
+| Production build | `pnpm run build`        | produces `dist/`, regenerates acknowledgments      |
 
 ### Manual
 
-| Check | How |
-|---|---|
-| Pillar wording everywhere | Visit homepage in web browser; inspect footer; read README; re-run the grep from Step 1.1 — should find zero remaining `"Data local"` / `"Open sourced"` occurrences (except in non-English locales) |
-| Acknowledgments page | Settings → Open Source Licenses → expand a couple of entries; verify license text appears |
-| DonationPage on web | All 5+ cards visible (GitHub Sponsors, PayPal, Bank, App Store CS, Play Store CS, Lemon Squeezy CS) |
-| DonationPage hidden on native | Build for iOS simulator; verify deep-linking to `/donation` falls through to 404 / Ledger; verify no Settings link to it |
-| ExportButtons hidden on native | Build for iOS/Android simulator; open any report page; verify no Export PDF / Export CSV / Download controls render |
-| HomePage placeholders web-only | Visit `localhost:8081/` in browser — section visible; run `pnpm run electron:dev` — section never appears because routing redirects to `/ledgers` |
-| Flip a card to active | Edit one `storeChannels.ts` entry locally, dev-server reload, verify card becomes a styled clickable link |
-| Build artifacts | `pnpm run electron:build` produces a signed/unsigned `.dmg` identical (modulo signing) to what would be uploaded to Lemon Squeezy |
+| Check                          | How                                                                                                                                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pillar wording everywhere      | Visit homepage in web browser; inspect footer; read README; re-run the grep from Step 1.1 — should find zero remaining `"Data local"` / `"Open sourced"` occurrences (except in non-English locales) |
+| Acknowledgments page           | Settings → Open Source Licenses → expand a couple of entries; verify license text appears                                                                                                            |
+| DonationPage on web            | All 5+ cards visible (GitHub Sponsors, PayPal, Bank, App Store CS, Play Store CS, Lemon Squeezy CS)                                                                                                  |
+| DonationPage hidden on native  | Build for iOS simulator; verify deep-linking to `/donation` falls through to 404 / Ledger; verify no Settings link to it                                                                             |
+| ExportButtons hidden on native | Build for iOS/Android simulator; open any report page; verify no Export PDF / Export CSV / Download controls render                                                                                  |
+| HomePage placeholders web-only | Visit `localhost:8081/` in browser — section visible; run `pnpm run electron:dev` — section never appears because routing redirects to `/ledgers`                                                    |
+| Flip a card to active          | Edit one `storeChannels.ts` entry locally, dev-server reload, verify card becomes a styled clickable link                                                                                            |
+| Build artifacts                | `pnpm run electron:build` produces a signed/unsigned `.dmg` identical (modulo signing) to what would be uploaded to Lemon Squeezy                                                                    |
 
 ### Spec Success Criteria Mapping
 
-| SC | Verified by |
-|---|---|
-| SC-001 | Task 14 (after App Store review approval) |
-| SC-002 | Task 15 (after Play Store approval) |
-| SC-003 | Task 16 |
-| SC-004 | Manual: build from clean checkout, install, verify *functional* parity with Lemon Squeezy download (the spec wording is "functionally identical" — exact byte/hash equivalence will not hold because store-signed artifacts differ in their signature blocks from locally-signed or unsigned builds) |
-| SC-005 | Manual: build APK from clean checkout, sideload, verify *functional* parity with Play Store install (same signing caveat as SC-004) |
-| SC-006 | Phase A Task 3 + Step 9.5 |
-| SC-007 | Phase A Task 6 + Step 9.5 |
-| SC-008 | Phase A Task 1 + Step 9.5 |
-| SC-009 | Diff inspection on Phase A; the grep advisory from spec SC-009 is intentionally not mechanical |
-| SC-010 | Phase A wrap-up; no new env vars introduced |
-| SC-011 | Phase A Task 5 test + iOS simulator manual check |
-| SC-012 | Phase A Task 7 + Step 9.5 |
-| SC-013 | Phase A Task 7 (last test case) + Task 17 (real activation) |
-| SC-014 | Phase A Task 5b test + iOS simulator manual check |
+| SC     | Verified by                                                                                                                                                                                                                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SC-001 | Task 14 (after App Store review approval)                                                                                                                                                                                                                                                            |
+| SC-002 | Task 15 (after Play Store approval)                                                                                                                                                                                                                                                                  |
+| SC-003 | Task 16                                                                                                                                                                                                                                                                                              |
+| SC-004 | Manual: build from clean checkout, install, verify _functional_ parity with Lemon Squeezy download (the spec wording is "functionally identical" — exact byte/hash equivalence will not hold because store-signed artifacts differ in their signature blocks from locally-signed or unsigned builds) |
+| SC-005 | Manual: build APK from clean checkout, sideload, verify _functional_ parity with Play Store install (same signing caveat as SC-004)                                                                                                                                                                  |
+| SC-006 | Phase A Task 3 + Step 9.5                                                                                                                                                                                                                                                                            |
+| SC-007 | Phase A Task 6 + Step 9.5                                                                                                                                                                                                                                                                            |
+| SC-008 | Phase A Task 1 + Step 9.5                                                                                                                                                                                                                                                                            |
+| SC-009 | Diff inspection on Phase A; the grep advisory from spec SC-009 is intentionally not mechanical                                                                                                                                                                                                       |
+| SC-010 | Phase A wrap-up; no new env vars introduced                                                                                                                                                                                                                                                          |
+| SC-011 | Phase A Task 5 test + iOS simulator manual check                                                                                                                                                                                                                                                     |
+| SC-012 | Phase A Task 7 + Step 9.5                                                                                                                                                                                                                                                                            |
+| SC-013 | Phase A Task 7 (last test case) + Task 17 (real activation)                                                                                                                                                                                                                                          |
+| SC-014 | Phase A Task 5b test + iOS simulator manual check                                                                                                                                                                                                                                                    |
 
 ---
 

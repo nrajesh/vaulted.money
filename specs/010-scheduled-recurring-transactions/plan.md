@@ -25,6 +25,7 @@ src/
 ## Implementation Strategy
 
 ### Processing Logic
+
 1.  **Check**: On app load (or manual trigger), find items where `next_date <= today`.
 2.  **Action**:
     - Create new `Transaction` from `ScheduledTransaction` template.
@@ -32,4 +33,5 @@ src/
     - Save both.
 
 ### Projection
+
 - "Projected" transactions in lists/calendars are often generated on-the-fly by iterating `scheduledTransactions` and generating N future instances.

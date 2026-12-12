@@ -284,6 +284,19 @@ export interface DataProvider {
     sha256: string,
   ): Promise<AttachmentInfo[]>;
   deleteAttachment(transactionId: string): Promise<void>;
+  /** Every attachment with its bytes, for a backup (one ledger or all). */
+  exportAttachments(
+    ledgerId?: string,
+  ): Promise<{ info: AttachmentInfo; data: ArrayBuffer }[]>;
+  /**
+   * Puts back bills from a backup. A bill whose transaction is not there
+   * (after `transactionIdMap`, when the ledgers were added with new ids) is
+   * skipped and counted. Never touches other transactions' bills.
+   */
+  restoreAttachments(
+    items: { info: AttachmentInfo; data: ArrayBuffer }[],
+    transactionIdMap?: Record<string, string>,
+  ): Promise<{ restored: number; not_found: number }>;
   /** Count and total size of the ledger's attachments. */
   getAttachmentStorage(
     ledgerId: string,
@@ -446,7 +459,15 @@ export interface DataProvider {
    * Adds a backup's ledgers beside the existing ones, renaming any whose name
    * is taken. Nothing existing is changed and app settings are not imported.
    */
-  addLedgersFromBackup(data: unknown): Promise<{ id: string; name: string }[]>;
+  addLedgersFromBackup(
+    data: unknown,
+    options?: {
+      /** Bills from a zip backup; they follow their transactions' new ids. */
+      attachments?: { info: AttachmentInfo; data: ArrayBuffer }[];
+      /** Filled with how many bills were put back or not found. */
+      report?: { restored: number; not_found: number };
+    },
+  ): Promise<{ id: string; name: string }[]>;
 
   // AI Providers
   getAIProviders(): Promise<AIProvider[]>;

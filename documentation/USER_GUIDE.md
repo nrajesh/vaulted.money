@@ -172,6 +172,8 @@ Use backup exports before:
 
 Encrypted backups are recommended when the file may live in cloud storage or on a shared computer.
 
+**Attached bills in backups.** When you have attached bills, **Export JSON** saves a `.zip` instead: the usual backup plus every bill. Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept. Syncing between devices does not carry bills yet.
+
 **Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
 
 ### Safety copies

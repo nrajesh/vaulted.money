@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { showSuccess, showError } from "@/utils/toast";
-import { saveFile, generateBackupData } from "@/utils/backupUtils";
-import { encryptData } from "@/utils/crypto";
+import { saveFile, buildBackupFile } from "@/utils/backupUtils";
+import { saveAttachmentFile } from "@/utils/attachments/saveAttachmentFile";
 import { useBackupImport } from "@/hooks/useBackupImport";
 import { keepNoticesForReload } from "@/utils/reloadNotice";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
@@ -60,15 +60,32 @@ const DataManagementPage = () => {
   // --- Export Logic ---
   const handleExportPlain = async () => {
     try {
-      const filename = `budget_backup_${new Date().toISOString().split("T")[0]}.json`;
       const description = t("dataManagement.export.description", {
         defaultValue: "Vaulted Money Full Backup (All Ledgers)",
       });
 
-      const data = await generateBackupData(dataProvider);
-      const jsonString = JSON.stringify(data, null, 2);
-
-      const success = await saveFile(filename, jsonString, description);
+      // JSON, or a zip when there are attached bills (spec 036).
+      const file = await buildBackupFile(dataProvider, { pretty: true });
+      const filename = `budget_backup_${new Date().toISOString().split("T")[0]}.${file.extension}`;
+      let success: boolean;
+      if (typeof file.content === "string") {
+        success = await saveFile(filename, file.content, description);
+      } else {
+        const zip = file.content;
+        await saveAttachmentFile(
+          filename,
+          zip.buffer.slice(
+            zip.byteOffset,
+            zip.byteOffset + zip.byteLength,
+          ) as ArrayBuffer,
+          "application/zip",
+          t("attachments.savedToDocuments", {
+            name: filename,
+            defaultValue: "Saved to Documents: {{name}}",
+          }),
+        );
+        success = false;
+      }
 
       if (success) {
         showSuccess(
@@ -98,9 +115,9 @@ const DataManagementPage = () => {
 
   const handleExportEncryptedParams = async (password: string) => {
     try {
-      const data = await generateBackupData(dataProvider);
-      const jsonString = JSON.stringify(data);
-      const encrypted = await encryptData(jsonString, password);
+      // The usual encrypted text file; with bills, the zip travels inside.
+      const { content } = await buildBackupFile(dataProvider, { password });
+      const encrypted = content as string;
       const filename = `budget_backup_enc_${new Date().toISOString().split("T")[0]}.lock`;
 
       const success = await saveFile(
@@ -292,7 +309,7 @@ const DataManagementPage = () => {
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
-              accept=".json,.lock"
+              accept=".json,.lock,.zip"
             />
             <Button
               onClick={handleImportClick}

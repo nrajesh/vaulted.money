@@ -3,7 +3,8 @@
 ## Entities
 
 ### `AppSettings` / `AppPreferences` (Existing)
-*Modified to include sync preferences.*
+
+_Modified to include sync preferences._
 
 - **`syncDirectoryHandle`**: `FileSystemDirectoryHandle | null` (Web) or `string | null` (Electron)
   - Records the user's default sync directory for auto-import/export.
@@ -13,7 +14,9 @@
   - Records the last successful sync. Can be used for conflict resolution if implementing more advanced CRDTs in the future.
 
 ### `SyncPayloadEnvelope` (New)
-*A wrapper for exported data to ensure version compatibility during import.*
+
+_A wrapper for exported data to ensure version compatibility during import._
+
 - **`appVersion`**: `string` (e.g., "1.0.0")
 - **`schemaVersion`**: `number` (e.g., 8, matching Dexie schema version)
 - **`data`**: `any` (The actual payload from the database)

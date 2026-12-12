@@ -822,7 +822,7 @@ const LedgerEntryPage = () => {
             ref={fileInputRef}
             onChange={handleFileChange}
             className="hidden"
-            accept=".json,.lock"
+            accept=".json,.lock,.zip"
           />
           <input
             type="file"

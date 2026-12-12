@@ -22,6 +22,7 @@ Users can create multiple independent ledgers (e.g., Personal, Business) and swi
 ## Requirements
 
 ### Functional Requirements
+
 - **FR-001**: System MUST support creating new ledgers with Name, Currency, and Icon.
 - **FR-002**: System MUST allow switching between active ledgers.
 - **FR-003**: System MUST isolate view state (filters, search) when switching ledgers.
@@ -29,13 +30,15 @@ Users can create multiple independent ledgers (e.g., Personal, Business) and swi
 - **FR-005**: System MUST support deleting a ledger and its associated data (cascading delete).
 
 ### Key Entities (Vaulted Money Core)
+
 - **Ledger**: Container for all other entities (Account, Transaction, etc.).
-    - `id`: UUID
-    - `name`: string
-    - `currency`: string (ISO code)
-    - `icon`: string (emoji/url)
-    - `last_accessed`: ISO Date string
+  - `id`: UUID
+  - `name`: string
+  - `currency`: string (ISO code)
+  - `icon`: string (emoji/url)
+  - `last_accessed`: ISO Date string
 
 ## Success Criteria
+
 - **SC-001**: Context switching (reloading app) takes < 2 seconds.
 - **SC-002**: No data leakage between ledgers (filters cleared).
