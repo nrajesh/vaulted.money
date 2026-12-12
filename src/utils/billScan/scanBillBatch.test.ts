@@ -147,6 +147,11 @@ describe("saveScannedBills", () => {
     expect((await provider.getAttachment(added[0].id))?.sha256).toBe("a");
     expect((await provider.getAttachment(added[1].id))?.sha256).toBe("b");
     expect(await provider.getAttachment(added[2].id)).toBeUndefined();
+    // New payees are listed, as a single add would list them.
+    const vendors = (await provider.getAllVendors(ledger.id)).map(
+      (v) => v.name,
+    );
+    expect(vendors).toEqual(expect.arrayContaining(["Kiosk", "Bakery"]));
 
     const run = await provider.getChangeRun(runId!);
     expect(run).toMatchObject({ action: "bill_scan", undoable: true });

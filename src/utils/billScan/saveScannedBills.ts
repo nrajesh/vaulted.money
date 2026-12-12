@@ -38,6 +38,12 @@ export const saveScannedBills = async (
     dataProvider,
     meta,
     async () => {
+      // A bulk add does not create payees, so add any new ones first; the
+      // single add (and the Payees page) would otherwise never list them.
+      const vendors = new Set(bills.map((bill) => bill.vendor.trim()));
+      for (const vendor of vendors) {
+        await dataProvider.ensurePayeeExists(vendor, false, ledgerId);
+      }
       const saved = await dataProvider.addMultipleTransactions(
         bills.map((bill) => ({
           user_id: ledgerId,
