@@ -375,7 +375,9 @@ export const BatchScanDialog = ({
         )}
 
         {phase === "review" && (
-          <div className="space-y-4">
+          // min-w-0: the dialog is a grid, and a long file name would
+          // otherwise widen it past a phone screen.
+          <div className="min-w-0 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label htmlFor="scan-account">
@@ -448,7 +450,7 @@ export const BatchScanDialog = ({
                     />
                     <BillThumb bill={bill} />
                     <div className="min-w-0 flex-1 space-y-2">
-                      <p className="break-words text-sm text-slate-700 dark:text-slate-300">
+                      <p className="text-sm text-slate-700 [overflow-wrap:anywhere] dark:text-slate-300">
                         {bill.fileName}
                         {check && (
                           <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
