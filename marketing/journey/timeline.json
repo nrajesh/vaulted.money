@@ -386,7 +386,7 @@
         },
         {
           "icon": "check",
-          "text": "Every download signed, with checksums anyone can verify"
+          "text": "Downloads come with checksums and build attestations anyone can check"
         }
       ]
     },
