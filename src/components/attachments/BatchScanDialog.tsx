@@ -282,7 +282,7 @@ export const BatchScanDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <DialogTitle>
               {t("billScan.batch.title", { defaultValue: "Scan bills" })}
             </DialogTitle>
@@ -354,7 +354,7 @@ export const BatchScanDialog = ({
             <p className="flex items-center gap-2 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               {t("billScan.batch.progress", {
-                done: progress.done,
+                done: Math.min(progress.done + 1, progress.total),
                 total: progress.total,
                 defaultValue: "Reading bill {{done}} of {{total}}…",
               })}
@@ -453,7 +453,7 @@ export const BatchScanDialog = ({
                       <p className="text-sm text-slate-700 [overflow-wrap:anywhere] dark:text-slate-300">
                         {bill.fileName}
                         {check && (
-                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                          <span className="ml-2 whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
                             {t("billScan.batch.checkBadge", {
                               defaultValue: "Check",
                             })}
@@ -477,7 +477,8 @@ export const BatchScanDialog = ({
                               {fieldLabel("date")}
                             </span>
                             <Input
-                              className="min-w-0"
+                              aria-invalid={!row.date}
+                              className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400"
                               type="date"
                               value={row.date}
                               onChange={(e) =>
@@ -503,9 +504,10 @@ export const BatchScanDialog = ({
                               {fieldLabel("amount")}
                             </span>
                             <Input
+                              aria-invalid={!(Number(row.amount) > 0)}
                               inputMode="decimal"
                               value={row.amount}
-                              className="min-w-0 tabular-nums"
+                              className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400 tabular-nums"
                               onChange={(e) =>
                                 update(bill.index, {
                                   amount: e.target.value.replace(",", "."),
@@ -520,14 +522,6 @@ export const BatchScanDialog = ({
                           {t("billScan.check", {
                             fields: missing.join(", "),
                             defaultValue: "Please check: {{fields}}.",
-                          })}
-                        </p>
-                      )}
-                      {!bill.error && bill.fields.payee?.isNew && (
-                        <p className="text-sm text-slate-700 dark:text-slate-300">
-                          {t("billScan.newPayee", {
-                            defaultValue:
-                              "New payee; it is added when you save.",
                           })}
                         </p>
                       )}
@@ -568,9 +562,9 @@ export const BatchScanDialog = ({
         )}
 
         {phase === "review" && (
-          <DialogFooter className="gap-2">
+          <DialogFooter className="sticky bottom-0 -mx-4 -mb-4 gap-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:items-center">
             {incomplete > 0 && (
-              <p className="text-sm text-amber-800 dark:text-amber-300 sm:mr-auto">
+              <p className="text-sm text-amber-800 dark:text-amber-300">
                 {t("billScan.batch.incomplete", {
                   count: incomplete,
                   defaultValue: "Fill in or untick {{count}} rows.",

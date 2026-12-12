@@ -23,6 +23,7 @@ export const billScan: AreaTranslations = {
         include: "Add {{name}}",
         checkBadge: "Check",
         tooLarge: "Over 25 MB; left out.",
+        newTag: "new",
         sameInBatch: "The same file is in this batch already.",
         lookalike:
           "A purchase with the same date, payee and amount exists. Repeat purchases happen, so it stays ticked.",
@@ -71,6 +72,7 @@ export const billScan: AreaTranslations = {
         include: "Añadir {{name}}",
         checkBadge: "Revisar",
         tooLarge: "Más de 25 MB; se deja fuera.",
+        newTag: "nuevo",
         sameInBatch: "El mismo archivo ya está en este lote.",
         lookalike:
           "Ya existe una compra con la misma fecha, beneficiario e importe. Las compras repetidas ocurren, así que sigue marcada.",
@@ -119,6 +121,7 @@ export const billScan: AreaTranslations = {
         include: "{{name}} toevoegen",
         checkBadge: "Controleren",
         tooLarge: "Groter dan 25 MB; overgeslagen.",
+        newTag: "nieuw",
         sameInBatch: "Hetzelfde bestand zit al in deze reeks.",
         lookalike:
           "Er is al een aankoop met dezelfde datum, begunstigde en hetzelfde bedrag. Herhaalaankopen komen voor, dus hij blijft aangevinkt.",
@@ -166,6 +169,7 @@ export const billScan: AreaTranslations = {
         include: "添加 {{name}}",
         checkBadge: "检查",
         tooLarge: "超过 25 MB，已跳过。",
+        newTag: "新",
         sameInBatch: "此批中已有相同的文件。",
         lookalike:
           "已有日期、收款方和金额都相同的购买记录。重复购买很常见，因此仍保持勾选。",
@@ -209,6 +213,7 @@ export const billScan: AreaTranslations = {
         include: "{{name}} ஐச் சேர்",
         checkBadge: "சரிபார்",
         tooLarge: "25 MB-க்கு மேல்; தவிர்க்கப்பட்டது.",
+        newTag: "புதியது",
         sameInBatch: "இதே கோப்பு இந்தத் தொகுப்பில் ஏற்கனவே உள்ளது.",
         lookalike:
           "அதே தேதி, பெறுநர், தொகையுடன் ஒரு வாங்குதல் ஏற்கனவே உள்ளது. மீண்டும் வாங்குவது நடக்கும், எனவே இது குறியுடன் இருக்கும்.",
