@@ -4,6 +4,8 @@ import fs from "fs";
 import path from "path";
 // @ts-expect-error -- plain .mjs script without type declarations
 import { buildContentSecurityPolicy } from "./scripts/contentSecurityPolicy.mjs";
+// @ts-expect-error -- plain .mjs script without type declarations
+import { buildJourney } from "./scripts/build-journey.mjs";
 
 /**
  * Website-only files in `public/` (share image, large logos for other sites,
@@ -84,6 +86,15 @@ export default defineConfig(() => ({
         } finally {
           await loader.close();
         }
+      },
+    },
+    {
+      // The journey film at `/journey/`, built from `marketing/journey/`.
+      // Website only: the apps never link to it.
+      name: "journey-film",
+      apply: (_config, env) => env.command === "build" && env.mode !== "app",
+      closeBundle() {
+        buildJourney(path.resolve(__dirname, "dist"));
       },
     },
     {

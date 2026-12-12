@@ -123,6 +123,7 @@
     "newman": "^6.2.3",
     "postcss": "^8.5.34",
     "prettier": "^3.10.1",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.74.0",

@@ -1,0 +1,477 @@
+{
+  "schema": "vaulted-money-journey/1",
+  "title": "Vaulted Money journey",
+  "product": "Vaulted Money",
+  "maker": "Imaginest",
+  "website": "https://vaulted.money",
+  "period": {
+    "start": "2025-09",
+    "end": "2026-12-12"
+  },
+  "summary": "How Vaulted Money went from a weekend prototype to approval on the App Store, Google Play and the Microsoft Store: why it keeps data on the device, how it stayed open source, and how each show-stopper was solved with a privacy-first decision.",
+  "promise": "Your money stays yours: data lives on the user's device and nothing leaves without asking.",
+  "legend": {
+    "show_stopper": "Something that would have stopped the project or a store release.",
+    "privacy_call": "The privacy-first decision that got past it.",
+    "highlight": "A milestone worth noting, without a blocker.",
+    "intent": "Why the app was built this way.",
+    "open_source": "Moments the open-source (MIT) promise was kept.",
+    "questioned": "A store asked a question about the app's purpose or listing (not about privacy).",
+    "answered": "How that question was answered.",
+    "trust": "Why the result can be trusted."
+  },
+  "stats": {
+    "months": 15,
+    "commits": 1803,
+    "pull_requests": 458,
+    "releases": 22,
+    "languages": 5,
+    "stores_live": 3,
+    "github_stars": 12,
+    "first_github_stars": "2026-02-20",
+    "licence": "MIT",
+    "developers": 1
+  },
+  "events": [
+    {
+      "id": "idea",
+      "date": "2025-09",
+      "date_label": "Sep 2025",
+      "short": "The idea",
+      "title": "A money tracker, built in a weekend",
+      "summary": "A first prototype tracks accounts, transactions and budgets.",
+      "highlights": [
+        {
+          "icon": "cloud",
+          "text": "Data on a cloud server"
+        },
+        {
+          "icon": "user",
+          "text": "A sign-in for every user"
+        }
+      ],
+      "intent": [
+        {
+          "icon": "heart",
+          "text": "Knowing what you earn and spend shouldn't be a luxury product"
+        },
+        {
+          "icon": "coins",
+          "text": "Budgeting is addition and subtraction, not a subscription"
+        },
+        {
+          "icon": "eyeOff",
+          "text": "No surveillance, no reselling of people's data"
+        }
+      ]
+    },
+    {
+      "id": "doubt",
+      "date": "2025-10/2025-12",
+      "date_label": "Oct–Dec 2025",
+      "short": "The doubt",
+      "title": "Whose data is this, really?",
+      "summary": "Charts, budgets and imports arrive, but every number lives on someone else's computer.",
+      "show_stopper": [
+        {
+          "icon": "cloud",
+          "text": "People's finances sit on a remote server"
+        },
+        {
+          "icon": "key",
+          "text": "A sign-in to guard, and to leak"
+        },
+        {
+          "icon": "x",
+          "text": "A private money app can't start here"
+        }
+      ]
+    },
+    {
+      "id": "local-first",
+      "date": "2026-01",
+      "date_label": "Jan 2026",
+      "short": "Local-first",
+      "release": "1.0.0",
+      "title": "Version 1.0: no server, no account",
+      "summary": "The whole app is rebuilt to run on the device.",
+      "privacy_call": [
+        {
+          "icon": "phone",
+          "text": "Every byte lives on the user's device"
+        },
+        {
+          "icon": "wifiOff",
+          "text": "Works fully offline"
+        },
+        {
+          "icon": "upload",
+          "text": "Nothing leaves unless they export it"
+        }
+      ],
+      "intent": [
+        {
+          "icon": "heart",
+          "text": "If the data never leaves, there is nothing to leak or sell"
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "date": "2026-02",
+      "date_label": "Feb 2026",
+      "short": "Desktop",
+      "release": "1.1.0–1.3.0",
+      "title": "A desktop app, with the doors locked first",
+      "summary": "Mac, Windows and Linux arrive.",
+      "privacy_call": [
+        {
+          "icon": "lock",
+          "text": "Close every gap before adding features"
+        },
+        {
+          "icon": "folder",
+          "text": "Backups go only to folders the user picks"
+        }
+      ]
+    },
+    {
+      "id": "open-source",
+      "date": "2026-02-20",
+      "date_label": "20 Feb 2026",
+      "short": "Open source",
+      "title": "Open for anyone to read",
+      "summary": "The code is published under the MIT licence, with community guidelines.",
+      "open_source": [
+        {
+          "icon": "code",
+          "text": "Anyone can read, check and fork every line"
+        },
+        {
+          "icon": "globe",
+          "text": "Communities can translate and adapt it for themselves"
+        },
+        {
+          "icon": "eye",
+          "text": "Trust comes from the code, not from a promise"
+        }
+      ],
+      "note": {
+        "icon": "star",
+        "text": "The first two GitHub stars arrived the same day."
+      }
+    },
+    {
+      "id": "phones",
+      "date": "2026-03",
+      "date_label": "Mar 2026",
+      "short": "Phones",
+      "release": "1.4.0",
+      "title": "iPhone and Android, same promise",
+      "summary": "Native phone apps, and a first AI experiment that sorts transactions.",
+      "privacy_call": [
+        {
+          "icon": "phone",
+          "text": "Data stays in the phone's own storage"
+        },
+        {
+          "icon": "cloudOff",
+          "text": "No cloud copy, ever"
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "date": "2026-04",
+      "date_label": "Apr 2026",
+      "short": "New brand",
+      "title": "Vaulted Money gets its look",
+      "summary": "A new vault logo in light and dark, and a refreshed website.",
+      "highlights": [
+        {
+          "icon": "shield",
+          "text": "A vault for a mark: the promise is in the logo"
+        },
+        {
+          "icon": "sunMoon",
+          "text": "Copper by day, teal by night"
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "date": "2026-04/2026-05",
+      "date_label": "Apr–May 2026",
+      "short": "5 languages",
+      "release": "1.5.0–1.6.1",
+      "title": "Five languages and a new home page",
+      "summary": "English, Dutch, Spanish, Chinese and Tamil.",
+      "privacy_call": [
+        {
+          "icon": "coins",
+          "text": "Paid for through the stores, never through data"
+        },
+        {
+          "icon": "userX",
+          "text": "No accounts, no profiles to sell"
+        }
+      ],
+      "open_source": [
+        {
+          "icon": "code",
+          "text": "Charging in the stores never closed the code"
+        }
+      ]
+    },
+    {
+      "id": "ai-design",
+      "date": "2026-06/2026-09",
+      "date_label": "Jun–Sep 2026",
+      "short": "AI by design",
+      "weight": 1.7,
+      "title": "Deep design: AI that earns its place",
+      "summary": "Four months of careful design to bring in AI tastefully: only where it saves real effort, never as a gimmick.",
+      "privacy_call": [
+        {
+          "icon": "power",
+          "text": "Off by default"
+        },
+        {
+          "icon": "key",
+          "text": "The user's own provider, or a model on their own machine"
+        },
+        {
+          "icon": "check",
+          "text": "Every feature still works without it"
+        }
+      ]
+    },
+    {
+      "id": "local-api",
+      "date": "2026-10",
+      "date_label": "Oct 2026",
+      "short": "Local API",
+      "title": "Let AI assistants read your money, on your terms",
+      "summary": "A Local API lets tools like Claude answer questions about your spending.",
+      "privacy_call": [
+        {
+          "icon": "laptop",
+          "text": "Listens only on the user's own computer"
+        },
+        {
+          "icon": "power",
+          "text": "Off until switched on"
+        },
+        {
+          "icon": "plug",
+          "text": "One button disconnects everything"
+        }
+      ],
+      "open_source": [
+        {
+          "icon": "code",
+          "text": "The API and the assistant connection are in the open repository too"
+        }
+      ]
+    },
+    {
+      "id": "going-public",
+      "date": "2026-11",
+      "date_label": "Nov 2026",
+      "short": "Going public",
+      "title": "First posts: telling the world",
+      "summary": "A launch kit, a share image in light and dark, and a short film cut for social media.",
+      "privacy_call": [
+        {
+          "icon": "megaphone",
+          "text": "Lead with what it doesn't do: no account, no backend"
+        },
+        {
+          "icon": "image",
+          "text": "Every screenshot and film uses demo data, never real finances"
+        }
+      ]
+    },
+    {
+      "id": "store-push",
+      "date": "2026-11",
+      "date_label": "Nov 2026",
+      "short": "Store push",
+      "release": "1.7.0–2.0.0",
+      "title": "The store push: 421 changes in a month",
+      "summary": "Gestures, smarter search, store screenshots and films. Then a blocker: syncing between devices.",
+      "show_stopper": [
+        {
+          "icon": "cloud",
+          "text": "Every sync service means someone else's cloud"
+        }
+      ],
+      "privacy_call": [
+        {
+          "icon": "lock",
+          "text": "Encrypted before it leaves the device"
+        },
+        {
+          "icon": "folder",
+          "text": "Syncs through a folder the user already owns"
+        },
+        {
+          "icon": "serverOff",
+          "text": "The app never runs a server"
+        }
+      ]
+    },
+    {
+      "id": "rejected",
+      "date": "2026-12",
+      "date_label": "Dec 2026",
+      "short": "Rejected",
+      "release": "2.1.0–2.4.0",
+      "title": "Apple says no",
+      "summary": "Version 2.0 is rejected over how AI data sharing was explained.",
+      "show_stopper": [
+        {
+          "icon": "x",
+          "text": "The AI data permission was too easy to miss"
+        },
+        {
+          "icon": "hourglass",
+          "text": "No App Store until it's crystal clear"
+        }
+      ],
+      "privacy_call": [
+        {
+          "icon": "ask",
+          "text": "Ask before any data leaves"
+        },
+        {
+          "icon": "eye",
+          "text": "Name exactly who receives it"
+        },
+        {
+          "icon": "undo",
+          "text": "Let the user take it back"
+        },
+        {
+          "icon": "globe",
+          "text": "Same rule on every platform"
+        }
+      ]
+    },
+    {
+      "id": "questioned",
+      "date": "2026-12-01/2026-12-08",
+      "date_label": "Early Dec 2026",
+      "short": "Questioned",
+      "small": true,
+      "title": "Two more stores ask: what is this app?",
+      "summary": "Not about privacy this time, but about the app's purpose and how it was shown.",
+      "questioned": [
+        {
+          "icon": "ask",
+          "text": "Google Play wanted the app's intent made clearer"
+        },
+        {
+          "icon": "monitor",
+          "text": "Microsoft wanted genuine tests done on Windows devices"
+        }
+      ],
+      "answered": [
+        {
+          "icon": "monitor",
+          "text": "Tested and shown on real Windows devices"
+        },
+        {
+          "icon": "ask",
+          "text": "Plainer words for what the app is for"
+        },
+        {
+          "icon": "check",
+          "text": "Same app, same open code"
+        }
+      ]
+    },
+    {
+      "id": "first-customer",
+      "date": "2026-11-22/2026-12-07",
+      "date_label": "Early Dec 2026",
+      "short": "First customer",
+      "title": "The first customer",
+      "summary": "The desktop app goes on sale through Polar on 22 November. The first purchase comes from the Netherlands.",
+      "highlights": [
+        {
+          "icon": "quote",
+          "text": "“My compliments for this accounting software”"
+        },
+        {
+          "icon": "paperclip",
+          "text": "Their wish, attaching bills, is already being designed"
+        }
+      ],
+      "privacy_call": [
+        {
+          "icon": "phone",
+          "text": "Bills will be stored and read on the device"
+        },
+        {
+          "icon": "cloudOff",
+          "text": "Nothing leaves it, not even to scan a bill"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "date": "2026-12-11/2026-12-12",
+      "date_label": "11–12 Dec 2026",
+      "short": "Live",
+      "milestone": true,
+      "title": "Approved on all three stores",
+      "summary": "Apple, Google and Microsoft all sign off, the listings reach every country, and the links go live on vaulted.money.",
+      "trust": [
+        {
+          "icon": "shield",
+          "text": "Reviewed and approved by Apple, Google and Microsoft"
+        },
+        {
+          "icon": "lock",
+          "text": "Every store copy is signed and delivered by the store itself"
+        },
+        {
+          "icon": "code",
+          "text": "Still open source and MIT licensed, even as a paid app"
+        },
+        {
+          "icon": "phone",
+          "text": "Your data stays on your device unless you say otherwise"
+        }
+      ]
+    }
+  ],
+  "team": "One developer, working as Imaginest",
+  "links": {
+    "website": "https://vaulted.money",
+    "maker": "https://imaginest.nl",
+    "stores": [
+      {
+        "store": "App Store",
+        "platforms": "iPhone and iPad",
+        "url": "https://apps.apple.com/app/vaulted-money/id6837669703"
+      },
+      {
+        "store": "Google Play",
+        "platforms": "Android",
+        "url": "https://play.google.com/store/apps/details?id=com.vaultedmoney.android"
+      },
+      {
+        "store": "Microsoft Store",
+        "platforms": "Windows",
+        "url": "https://apps.microsoft.com/detail/9PHL3WTBL6C4"
+      },
+      {
+        "store": "Polar",
+        "platforms": "Desktop: Mac and Linux",
+        "url": "https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB"
+      }
+    ]
+  }
+}
