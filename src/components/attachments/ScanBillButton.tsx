@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,15 @@ export const ScanBillButton = ({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A scan still reading when the dialog closes is dropped, so it can never
+  // fill in (or attach its bill to) the next transaction.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
 
   const scan = async (picked: File) => {
     setBusy(true);
@@ -79,8 +88,9 @@ export const ScanBillButton = ({
           };
         }
       }
-      onScanned({ fields, file, alreadyAttachedTo });
+      if (alive.current) onScanned({ fields, file, alreadyAttachedTo });
     } catch (caught) {
+      if (!alive.current) return;
       setError(
         caught instanceof AttachmentTooLargeError
           ? t("attachments.errors.tooLarge", {
@@ -93,7 +103,7 @@ export const ScanBillButton = ({
             }),
       );
     } finally {
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
   };
 
