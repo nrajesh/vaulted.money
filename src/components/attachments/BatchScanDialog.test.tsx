@@ -51,9 +51,14 @@ vi.mock("@/utils/attachments/convertAttachment", () => ({
 }));
 vi.mock("@/utils/billScan/readBillText", () => ({
   createBillReader: () => ({
-    read: vi.fn(async (f: File) =>
-      f.name === "blurry.pdf" ? "" : "Corner Kiosk\n2026-03-01\nTotal 12.50",
-    ),
+    read: vi.fn(async (f: File) => {
+      if (f.name === "slow.pdf")
+        await new Promise<void>((resolve) => (releaseSlow = resolve));
+      if (f.name === "blurry.pdf") return "";
+      if (f.name === "bakery.pdf")
+        return "Harbour Bakery\n2026-03-02\nTotal 4.20";
+      return "Corner Kiosk\n2026-03-01\nTotal 12.50";
+    }),
     close: vi.fn(async () => undefined),
   }),
 }));
@@ -61,6 +66,9 @@ vi.mock("@/utils/billScan/saveScannedBills", () => ({
   saveScannedBills: (...args: Parameters<typeof saveScannedBills>) =>
     saveScannedBills(...args),
 }));
+
+// Lets a test hold a bill "being read" until it says so.
+let releaseSlow: () => void = () => undefined;
 
 const pdf = (name: string) =>
   new File(["x"], name, { type: "application/pdf" });
@@ -118,5 +126,39 @@ describe("BatchScanDialog", () => {
       category: "Uncategorized",
     });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it("tags a payee the ledger does not have yet as new", async () => {
+    render(<BatchScanDialog open onOpenChange={vi.fn()} />);
+    const input = document.body.querySelector(
+      "input[type=file][multiple]",
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [pdf("bakery.pdf"), pdf("a.pdf")] },
+    });
+    await screen.findByText(/Rows marked Check/);
+    // Only the guessed, unknown payee carries the tag.
+    expect(screen.getAllByText("(new)")).toHaveLength(1);
+    const bakery = screen.getByDisplayValue("Harbour Bakery");
+    expect(bakery.closest("label")?.textContent).toContain("(new)");
+  });
+
+  it("throws the bills away when the dialog is closed during a scan", async () => {
+    const { rerender } = render(
+      <BatchScanDialog open onOpenChange={vi.fn()} />,
+    );
+    const input = document.body.querySelector(
+      "input[type=file][multiple]",
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [pdf("a.pdf"), pdf("slow.pdf")] },
+    });
+    await waitFor(() => expect(screen.getByText(/Reading bill/)).toBeTruthy());
+    rerender(<BatchScanDialog open={false} onOpenChange={vi.fn()} />);
+    releaseSlow();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    rerender(<BatchScanDialog open onOpenChange={vi.fn()} />);
+    expect(screen.queryByText(/Rows marked Check/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Choose bills" })).toBeTruthy();
   });
 });

@@ -111,7 +111,9 @@ export const BatchScanDialog = ({
 
   useEffect(() => {
     if (!open) {
+      // Closing throws the scan away; only "Stop and review" keeps a partial batch.
       abort.current?.abort();
+      abort.current = null;
       setPhase("pick");
       setBills([]);
       setRows([]);
@@ -172,6 +174,8 @@ export const BatchScanDialog = ({
           onProgress: (done, total) => setProgress({ done, total }),
         },
       );
+      // The dialog was closed (or a newer scan started) while reading.
+      if (abort.current !== controller) return;
       if (controller.signal.aborted && scanned.length === 0) {
         setPhase("pick");
         return;
@@ -274,6 +278,12 @@ export const BatchScanDialog = ({
       setSaving(false);
     }
   };
+
+  // Payees the ledger already has; anything else is added as a new payee.
+  const knownPayees = useMemo(
+    () => new Set((vendors ?? []).map((v) => v.name.trim().toLowerCase())),
+    [vendors],
+  );
 
   const fieldLabel = (key: "date" | "amount" | "payee") =>
     t(`billScan.field.${key}`, { defaultValue: key });
@@ -490,6 +500,18 @@ export const BatchScanDialog = ({
                             <span className="capitalize">
                               {fieldLabel("payee")}
                             </span>
+                            {row.vendor.trim() &&
+                              !knownPayees.has(
+                                row.vendor.trim().toLowerCase(),
+                              ) && (
+                                <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-normal text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                  (
+                                  {t("billScan.batch.newTag", {
+                                    defaultValue: "new",
+                                  })}
+                                  )
+                                </span>
+                              )}
                             <Input
                               className="min-w-0"
                               value={row.vendor}
