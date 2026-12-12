@@ -164,7 +164,7 @@ p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
 @media (max-width:700px),(max-height:500px){#bar #themes,#bar #json{display:none}}
 @media (max-width:700px) and (min-height:501px){#bar{justify-content:space-between;gap:6px 4px}#prog{order:-1;flex-basis:100%;margin:2px 0 4px}}
 @media (max-height:500px){#bar{flex-wrap:nowrap;padding:6px max(calc(var(--sw,100vw)*0.03),12px)}}
-body.fs #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:30px max(calc(var(--sw,100vw)*0.03),12px) 12px;background:linear-gradient(transparent,var(--barbg) 45%);transition:opacity .3s}
+body.fs #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:30px max(calc(var(--sw,100vw)*0.03),12px) 12px;background:linear-gradient(transparent,var(--barbg) 45%);transition:opacity .3s;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 body.fs #bar.hid{opacity:0;pointer-events:none}body.fs:has(#bar.hid){cursor:none}
 body.fs #bar #themes,body.fs #bar #json,body.fs #bar .lbl{display:none}body.fs #bar button{padding:0;min-width:40px;height:40px}
 body.fs #prog{order:0;flex-basis:auto;margin:0;min-width:48px;gap:2px}
@@ -413,16 +413,22 @@ Object.assign(P,{prev:'m15 18-6-6 6-6',next:'m9 18 6-6-6-6',play:'M7 4v16l13-8z'
 document.getElementById('prev').innerHTML=ic('prev');document.getElementById('next').innerHTML=ic('next');
 document.getElementById('all').querySelector('.i').innerHTML=ic('grid');document.getElementById('again').querySelector('.i').innerHTML=ic('again');
 document.getElementById('play').querySelector('.i').innerHTML=ic('play');snd.querySelector('.i').innerHTML=ic('vol');
-/* full screen where the browser allows it (not iPhone); the bar then floats and hides until the pointer moves or the screen is touched */
+/* full screen: the browser's own where it allows it; on iPhone, which only lets videos go full screen, and wherever the request fails, the page fills the window instead (bar floating). Either way the bar hides until the pointer moves or the screen is touched */
 const bar=document.getElementById('bar'),fsb=document.getElementById('fs'),de=document.documentElement;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-fsb.hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||/iPhone|iPod/.test(navigator.userAgent);
-fsb.innerHTML=ic('fs');
-fsb.onclick=()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{let r;try{r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){fsb.hidden=true;return}if(r&&r.catch)r.catch(()=>{fsb.hidden=true});fsSeen=false;setTimeout(()=>{if(!fsSeen)fsb.hidden=true},1500)}};
+let native=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!/iPhone|iPod/.test(navigator.userAgent),pseudo=false;
+fsb.hidden=false;fsb.innerHTML=ic('fs');
+const fsShow=on=>{document.body.classList.toggle('fs',on);fsb.innerHTML=ic(on?'fsx':'fs');fsb.setAttribute('aria-label',on?'Exit full screen':'Full screen');fsb.title=on?'Exit full screen':'Full screen';layout();wake()};
+const setPseudo=on=>{pseudo=on;fsShow(on)};
+fsb.onclick=()=>{if(pseudo)return setPseudo(false);if(fsEl())return(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ if(!native)return setPseudo(true);
+ let r;try{r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){native=false;return setPseudo(true)}
+ if(r&&r.catch)r.catch(()=>{if(!fsEl()){native=false;setPseudo(true)}});fsSeen=false;setTimeout(()=>{if(!fsSeen&&!fsEl()&&!pseudo){native=false;setPseudo(true)}},1500)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudo)setPseudo(false)});
 let hideT,mouse=false,fsSeen=true;
 const wake=e=>{if(e&&e.pointerType)mouse=e.pointerType==='mouse';bar.classList.remove('hid');clearTimeout(hideT);if(!document.body.classList.contains('fs'))return;
  hideT=setTimeout(function h(){if(bar.querySelector(':focus-visible')||(mouse&&bar.matches(':hover'))){hideT=setTimeout(h,1500);return}bar.classList.add('hid')},2500)};
-const fsSync=()=>{fsSeen=true;const on=!!fsEl();document.body.classList.toggle('fs',on);fsb.innerHTML=ic(on?'fsx':'fs');fsb.setAttribute('aria-label',on?'Exit full screen':'Full screen');fsb.title=on?'Exit full screen':'Full screen';wake()};
+const fsSync=()=>{fsSeen=true;if(!pseudo)fsShow(!!fsEl())};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 ['pointermove','pointerdown','keydown'].forEach(t=>addEventListener(t,wake,{passive:true}));bar.addEventListener('focusin',()=>wake());
 prog.onclick=e=>{const t=e.target.closest('i');if(t){hideOpen();go(+t.dataset.i)}};
