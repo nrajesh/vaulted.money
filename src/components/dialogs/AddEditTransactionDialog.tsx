@@ -682,8 +682,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           t("billScan.field.date", { defaultValue: "date" }),
         (!fields.amount || fields.amount.confidence === "low") &&
           t("billScan.field.amount", { defaultValue: "amount" }),
-        (!fields.payee || fields.payee.isNew) &&
-          t("billScan.field.payee", { defaultValue: "payee" }),
+        !fields.payee && t("billScan.field.payee", { defaultValue: "payee" }),
       ].filter(Boolean);
       const notes = [];
       if (alreadyAttachedTo) {
@@ -700,6 +699,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           t("billScan.check", {
             fields: check.join(", "),
             defaultValue: "Please check: {{fields}}.",
+          }),
+        );
+      }
+      // A new payee is only a note, as in batch scan: it is added on save.
+      if (fields.payee?.isNew) {
+        notes.push(
+          t("billScan.newPayee", {
+            defaultValue: "New payee; it is added when you save.",
           }),
         );
       }

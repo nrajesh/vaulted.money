@@ -15,6 +15,7 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "This bill is already attached to {{vendor}} on {{date}}.",
       check: "Please check: {{fields}}.",
+      newPayee: "New payee; it is added when you save.",
       field: {
         date: "date",
         amount: "amount",
@@ -31,6 +32,7 @@ export const billScan: AreaTranslations = {
       failed: "No se pudo leer este archivo.",
       alreadyAttached: "Esta factura ya está adjunta a {{vendor}} el {{date}}.",
       check: "Revisa: {{fields}}.",
+      newPayee: "Beneficiario nuevo; se añade al guardar.",
       field: {
         date: "fecha",
         amount: "importe",
@@ -47,6 +49,7 @@ export const billScan: AreaTranslations = {
       failed: "Dit bestand kon niet worden gelezen.",
       alreadyAttached: "Deze bon is al toegevoegd aan {{vendor}} op {{date}}.",
       check: "Controleer: {{fields}}.",
+      newPayee: "Nieuwe ontvanger; wordt toegevoegd bij opslaan.",
       field: {
         date: "datum",
         amount: "bedrag",
@@ -63,6 +66,7 @@ export const billScan: AreaTranslations = {
       failed: "无法读取此文件。",
       alreadyAttached: "此账单已附加到 {{date}} 的 {{vendor}}。",
       check: "请检查：{{fields}}。",
+      newPayee: "新收款方；保存时会添加。",
       field: {
         date: "日期",
         amount: "金额",
@@ -80,6 +84,7 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "இந்த பில் ஏற்கனவே {{date}} அன்று {{vendor}} உடன் இணைக்கப்பட்டுள்ளது.",
       check: "சரிபார்க்கவும்: {{fields}}.",
+      newPayee: "புதிய பெறுநர்; சேமிக்கும்போது சேர்க்கப்படும்.",
       field: {
         date: "தேதி",
         amount: "தொகை",
