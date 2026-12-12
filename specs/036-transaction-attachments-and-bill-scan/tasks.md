@@ -69,9 +69,9 @@ Breakdown of `plan.md` in its shipping order. Each PR goes into `pre-prod` from 
 
 ## PR D — Phase 4: batch scan
 
-- [ ] D1 "Scan bills": several files (desktop: a folder too); one Tesseract worker, cancellable, progress.
-- [ ] D2 Review screen: ready rows (editable), "Needs you" rows beside the bill, same-hash rows unticked, same date + payee + amount only a note (ticked). Account picked once at the top.
-- [ ] D3 "Add N transactions" saves in one go with attachments, one Change history entry that undoes it.
+- [x] D1 "Scan bills": several files (desktop: a folder too); one Tesseract worker, cancellable, progress.
+- [x] D2 (a category is also picked once at the top; "Paid from" defaults to the account most used for spending) Review screen: ready rows (editable), "Needs you" rows beside the bill, same-hash rows unticked, same date + payee + amount only a note (ticked). Account picked once at the top.
+- [x] D3 "Add N transactions" saves in one go with attachments, one Change history entry that undoes it.
 - [ ] D4 Old devices: batch of 20 on Android 8 and iOS 16 (see test plan).
 
 ## PR E — Rest of phase 5

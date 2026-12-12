@@ -1,0 +1,576 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FileText, FolderOpen, Images, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useDataProvider } from "@/context/DataProviderContext";
+import { useLedger } from "@/contexts/LedgerContext";
+import { useTransactions } from "@/contexts/TransactionsContext";
+import { useRefreshAttachments } from "@/hooks/useAttachments";
+import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { convertAttachment } from "@/utils/attachments/convertAttachment";
+import { AttachmentTooLargeError } from "@/utils/attachments/errors";
+import { createBillReader } from "@/utils/billScan/readBillText";
+import { saveScannedBills } from "@/utils/billScan/saveScannedBills";
+import {
+  needsAttention,
+  rowIsComplete,
+  scanBillBatch,
+  type ReviewRow,
+  type ScannedBill,
+} from "@/utils/billScan/scanBillBatch";
+import { formatDisplayDate } from "@/utils/dateFormat";
+import { showError, showSuccess } from "@/utils/toast";
+import { InfoTip } from "./InfoTip";
+
+const ACCEPT = "image/*,application/pdf,.pdf,.heic,.heif";
+const UNCATEGORIZED = "Uncategorized";
+
+const dateOrder = (): "DMY" | "MDY" =>
+  /^en-(US|PH)|^en$/.test(navigator.language) ? "MDY" : "DMY";
+
+/** Small preview of a converted bill (images only; PDFs show an icon). */
+const BillThumb = ({ bill }: { bill: ScannedBill }) => {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (!bill.file || bill.file.mime_type === "application/pdf") return;
+    const next = URL.createObjectURL(
+      new Blob([bill.file.data], { type: bill.file.mime_type }),
+    );
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [bill.file]);
+  return url ? (
+    <img
+      src={url}
+      alt=""
+      className="h-20 w-16 shrink-0 rounded border object-cover"
+    />
+  ) : (
+    <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded border">
+      <FileText className="h-6 w-6 text-slate-600 dark:text-slate-300" />
+    </div>
+  );
+};
+
+/**
+ * "Scan bills" (spec 036): several bills read one after another on the
+ * device, then a review screen. Rows that need attention come first; the
+ * same file scanned twice starts unticked; a lookalike purchase (same date,
+ * payee and amount) is only a note, because repeat purchases are real.
+ * Nothing is saved until "Add N transactions".
+ */
+export const BatchScanDialog = ({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  const { t, i18n } = useTranslation();
+  const dataProvider = useDataProvider();
+  const { activeLedger } = useLedger();
+  const {
+    accounts,
+    vendors,
+    categories,
+    transactions,
+    accountCurrencyMap,
+    invalidateAllData,
+  } = useTransactions();
+  const refreshAttachments = useRefreshAttachments();
+  const filesInput = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  const [phase, setPhase] = useState<"pick" | "reading" | "review">("pick");
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [bills, setBills] = useState<ScannedBill[]>([]);
+  const [rows, setRows] = useState<ReviewRow[]>([]);
+  const [account, setAccount] = useState("");
+  const [category, setCategory] = useState(UNCATEGORIZED);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      abort.current?.abort();
+      setPhase("pick");
+      setBills([]);
+      setRows([]);
+    }
+  }, [open]);
+  // Default "Paid from": the account most used for recent spending, not
+  // simply the first in the list (often a savings or brokerage account).
+  useEffect(() => {
+    if (account || !accounts?.length) return;
+    const names = new Set(accounts.map((a) => a.name));
+    const uses = new Map<string, number>();
+    for (const tx of (transactions ?? []).slice(0, 300)) {
+      if (tx.amount < 0 && !tx.transfer_id && names.has(tx.account)) {
+        uses.set(tx.account, (uses.get(tx.account) ?? 0) + 1);
+      }
+    }
+    const busiest = [...uses].sort((a, b) => b[1] - a[1])[0]?.[0];
+    setAccount(busiest ?? accounts[0].name);
+  }, [account, accounts, transactions]);
+
+  const start = async (list: FileList | null) => {
+    const files = [...(list ?? [])].filter(
+      (f) => /^image\//.test(f.type) || /\.(pdf|heic|heif)$/i.test(f.name),
+    );
+    if (!files.length || !activeLedger) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    const reader = createBillReader(i18n.language);
+    controller.signal.addEventListener("abort", () => void reader.close());
+    setPhase("reading");
+    try {
+      const scanned = await scanBillBatch(
+        files,
+        {
+          convert: convertAttachment,
+          readText: (file) => reader.read(file),
+          isTooLarge: (e) => e instanceof AttachmentTooLargeError,
+          findSameFile: async (sha) => {
+            const [same] = await dataProvider.findAttachmentsByHash(
+              activeLedger.id,
+              sha,
+            );
+            const tx =
+              same &&
+              (await dataProvider.getTransactionById(same.transaction_id));
+            return tx
+              ? {
+                  vendor: tx.vendor,
+                  date: formatDisplayDate(tx.date, i18n.language),
+                }
+              : undefined;
+          },
+        },
+        {
+          signal: controller.signal,
+          dateOrder: dateOrder(),
+          payees: (vendors ?? []).map((v) => v.name),
+          onProgress: (done, total) => setProgress({ done, total }),
+        },
+      );
+      if (controller.signal.aborted && scanned.length === 0) {
+        setPhase("pick");
+        return;
+      }
+      // Rows that need the person come first; otherwise keep the file order.
+      const ordered = [...scanned].sort(
+        (a, b) => Number(needsAttention(b)) - Number(needsAttention(a)),
+      );
+      setBills(ordered);
+      setRows(
+        ordered.map((bill) => ({
+          index: bill.index,
+          date: bill.fields.date
+            ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
+            : "",
+          vendor: bill.fields.payee?.value ?? "",
+          amount: bill.fields.amount ? String(bill.fields.amount.value) : "",
+          ticked: !bill.error && !bill.sameFile,
+        })),
+      );
+      setPhase("review");
+    } finally {
+      await reader.close();
+    }
+  };
+
+  const update = (index: number, patch: Partial<ReviewRow>) =>
+    setRows((current) =>
+      current.map((row) => (row.index === index ? { ...row, ...patch } : row)),
+    );
+
+  const ticked = rows.filter((row) => row.ticked);
+  const incomplete = ticked.filter((row) => !rowIsComplete(row)).length;
+
+  // Same date, payee and amount as a saved transaction: only a note.
+  const lookalikes = useMemo(() => {
+    const keys = new Set(
+      (transactions ?? []).map(
+        (tx) =>
+          `${tx.date.slice(0, 10)}|${tx.vendor.toLowerCase()}|${Math.abs(tx.amount)}`,
+      ),
+    );
+    return new Set(
+      rows
+        .filter((row) =>
+          keys.has(
+            `${row.date}|${row.vendor.trim().toLowerCase()}|${Number(row.amount)}`,
+          ),
+        )
+        .map((row) => row.index),
+    );
+  }, [rows, transactions]);
+
+  const add = async () => {
+    if (!activeLedger || !account || ticked.length === 0 || incomplete) return;
+    setSaving(true);
+    try {
+      const byIndex = new Map(bills.map((bill) => [bill.index, bill]));
+      const { added, billsFailed } = await saveScannedBills(
+        dataProvider,
+        activeLedger.id,
+        ticked.map((row) => ({
+          date: row.date,
+          vendor: row.vendor,
+          amount: Number(row.amount),
+          file: byIndex.get(row.index)?.file,
+        })),
+        {
+          account,
+          currency: accountCurrencyMap.get(account) ?? activeLedger.currency,
+          category,
+        },
+      );
+      await invalidateAllData();
+      await refreshAttachments();
+      showSuccess(
+        t("billScan.batch.added", {
+          count: added.length,
+          defaultValue:
+            "Added {{count}} transactions. Undo them in Change history.",
+        }),
+      );
+      if (billsFailed > 0) {
+        showError(
+          t("billScan.batch.billsFailed", {
+            count: billsFailed,
+            defaultValue: "{{count}} bills could not be attached.",
+          }),
+        );
+      }
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Adding scanned bills failed", error);
+      showError(
+        t("billScan.batch.saveFailed", {
+          defaultValue: "The transactions could not be added.",
+        }),
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const fieldLabel = (key: "date" | "amount" | "payee") =>
+    t(`billScan.field.${key}`, { defaultValue: key });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <div className="flex items-center gap-1">
+            <DialogTitle>
+              {t("billScan.batch.title", { defaultValue: "Scan bills" })}
+            </DialogTitle>
+            <InfoTip
+              label={t("billScan.infoLabel", {
+                defaultValue: "About scanning",
+              })}
+              text={t("billScan.batch.info", {
+                defaultValue:
+                  "Bills are read one by one on this device. Check each row; nothing is added until you choose Add.",
+              })}
+            />
+          </div>
+          <DialogDescription>
+            {phase === "review"
+              ? t("billScan.batch.reviewAbout", {
+                  defaultValue:
+                    "Rows marked Check first need you. Untick a row to leave it out.",
+                })
+              : t("billScan.batch.pickAbout", {
+                  defaultValue: "Pick the photos or PDFs of your bills.",
+                })}
+          </DialogDescription>
+        </DialogHeader>
+
+        {phase === "pick" && (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => filesInput.current?.click()}>
+              <Images className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t("billScan.batch.pickFiles", { defaultValue: "Choose bills" })}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="hidden md:inline-flex"
+              onClick={() => folderInput.current?.click()}
+            >
+              <FolderOpen className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t("billScan.batch.pickFolder", {
+                defaultValue: "Choose a folder",
+              })}
+            </Button>
+            <input
+              ref={filesInput}
+              type="file"
+              multiple
+              accept={ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                void start(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={folderInput}
+              type="file"
+              className="hidden"
+              {...({ webkitdirectory: "" } as Record<string, string>)}
+              onChange={(e) => {
+                void start(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </div>
+        )}
+
+        {phase === "reading" && (
+          <div className="space-y-3" role="status" aria-live="polite">
+            <p className="flex items-center gap-2 text-sm">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              {t("billScan.batch.progress", {
+                done: progress.done,
+                total: progress.total,
+                defaultValue: "Reading bill {{done}} of {{total}}…",
+              })}
+            </p>
+            <Progress
+              value={
+                progress.total ? (progress.done / progress.total) * 100 : 0
+              }
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => abort.current?.abort()}
+            >
+              {t("billScan.batch.stop", { defaultValue: "Stop and review" })}
+            </Button>
+          </div>
+        )}
+
+        {phase === "review" && (
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="scan-account">
+                  {t("billScan.batch.account", { defaultValue: "Paid from" })}
+                </Label>
+                <Select value={account} onValueChange={setAccount}>
+                  <SelectTrigger id="scan-account">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(accounts ?? []).map((a) => (
+                      <SelectItem key={a.name} value={a.name}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="scan-category">
+                  {t("billScan.batch.category", { defaultValue: "Category" })}
+                </Label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger id="scan-category">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[UNCATEGORIZED, ...(categories ?? []).map((c) => c.name)]
+                      .filter((name, i, all) => all.indexOf(name) === i)
+                      .map((name) => (
+                        <SelectItem key={name} value={name}>
+                          {name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <ul className="space-y-3">
+              {bills.map((bill) => {
+                const row = rows.find((r) => r.index === bill.index)!;
+                const check = needsAttention(bill);
+                const missing = [
+                  (!bill.fields.date ||
+                    bill.fields.date.confidence === "low") &&
+                    fieldLabel("date"),
+                  (!bill.fields.amount ||
+                    bill.fields.amount.confidence === "low") &&
+                    fieldLabel("amount"),
+                  (!bill.fields.payee || bill.fields.payee.isNew) &&
+                    fieldLabel("payee"),
+                ].filter(Boolean);
+                const name = row.vendor || bill.fileName;
+                return (
+                  <li
+                    key={bill.index}
+                    className="flex min-w-0 gap-3 rounded-lg border p-3"
+                  >
+                    <Checkbox
+                      className="mt-1"
+                      checked={row.ticked}
+                      disabled={!bill.file}
+                      onCheckedChange={(checked) =>
+                        update(bill.index, { ticked: checked === true })
+                      }
+                      aria-label={t("billScan.batch.include", {
+                        name,
+                        defaultValue: "Add {{name}}",
+                      })}
+                    />
+                    <BillThumb bill={bill} />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <p className="break-words text-sm text-slate-700 dark:text-slate-300">
+                        {bill.fileName}
+                        {check && (
+                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+                            {t("billScan.batch.checkBadge", {
+                              defaultValue: "Check",
+                            })}
+                          </span>
+                        )}
+                      </p>
+                      {bill.error ? (
+                        <p className="text-sm text-red-700 dark:text-red-400">
+                          {bill.error === "too_large"
+                            ? t("billScan.batch.tooLarge", {
+                                defaultValue: "Over 25 MB; left out.",
+                              })
+                            : t("billScan.failed", {
+                                defaultValue: "This file could not be read.",
+                              })}
+                        </p>
+                      ) : (
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          <Input
+                            type="date"
+                            value={row.date}
+                            aria-label={fieldLabel("date")}
+                            onChange={(e) =>
+                              update(bill.index, { date: e.target.value })
+                            }
+                          />
+                          <Input
+                            value={row.vendor}
+                            aria-label={fieldLabel("payee")}
+                            list="scan-payees"
+                            onChange={(e) =>
+                              update(bill.index, { vendor: e.target.value })
+                            }
+                          />
+                          <Input
+                            inputMode="decimal"
+                            value={row.amount}
+                            aria-label={fieldLabel("amount")}
+                            className="tabular-nums"
+                            onChange={(e) =>
+                              update(bill.index, {
+                                amount: e.target.value.replace(",", "."),
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+                      {!bill.error && missing.length > 0 && (
+                        <p className="text-sm text-amber-800 dark:text-amber-300">
+                          {t("billScan.check", {
+                            fields: missing.join(", "),
+                            defaultValue: "Please check: {{fields}}.",
+                          })}
+                        </p>
+                      )}
+                      {bill.sameFile && (
+                        <p className="text-sm text-amber-800 dark:text-amber-300">
+                          {bill.sameFile.inBatch
+                            ? t("billScan.batch.sameInBatch", {
+                                defaultValue:
+                                  "The same file is in this batch already.",
+                              })
+                            : t("billScan.alreadyAttached", {
+                                vendor: bill.sameFile.vendor,
+                                date: bill.sameFile.date,
+                                defaultValue:
+                                  "This bill is already attached to {{vendor}} on {{date}}.",
+                              })}
+                        </p>
+                      )}
+                      {!bill.sameFile && lookalikes.has(bill.index) && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
+                          {t("billScan.batch.lookalike", {
+                            defaultValue:
+                              "A purchase with the same date, payee and amount exists. Repeat purchases happen, so it stays ticked.",
+                          })}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <datalist id="scan-payees">
+              {(vendors ?? []).map((v) => (
+                <option key={v.name} value={v.name} />
+              ))}
+            </datalist>
+          </div>
+        )}
+
+        {phase === "review" && (
+          <DialogFooter className="gap-2">
+            {incomplete > 0 && (
+              <p className="text-sm text-amber-800 dark:text-amber-300 sm:mr-auto">
+                {t("billScan.batch.incomplete", {
+                  count: incomplete,
+                  defaultValue: "Fill in or untick {{count}} rows.",
+                })}
+              </p>
+            )}
+            <Button
+              type="button"
+              className="h-auto whitespace-normal"
+              disabled={
+                saving || ticked.length === 0 || incomplete > 0 || !account
+              }
+              onClick={() => void add()}
+            >
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t("billScan.batch.add", {
+                count: ticked.length,
+                defaultValue: "Add {{count}} transactions",
+              })}
+            </Button>
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

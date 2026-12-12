@@ -262,7 +262,7 @@ How each behaves:
 
 ### Change history
 
-What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
+What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions, and batch bill scans in the app, `action` `bill_scan`), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
 
 | Endpoint                            | Result                                                                                                                                                                                                                                                                                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
