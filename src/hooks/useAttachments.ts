@@ -1,3 +1,4 @@
+import { continuitySync } from "@/utils/continuitySync";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useDataProvider } from "@/context/DataProviderContext";
@@ -34,8 +35,11 @@ export const useAttachmentStorage = (ledgerId: string | undefined) => {
 /** Call after adding, replacing or removing an attachment, or deleting rows. */
 export const useRefreshAttachments = () => {
   const queryClient = useQueryClient();
-  return useCallback(
-    () => queryClient.invalidateQueries({ queryKey: [ATTACHMENTS_QUERY_KEY] }),
-    [queryClient],
-  );
+  return useCallback(() => {
+    // A bill was attached, replaced or removed: tell the partner's device.
+    continuitySync.notifyChange();
+    return queryClient.invalidateQueries({
+      queryKey: [ATTACHMENTS_QUERY_KEY],
+    });
+  }, [queryClient]);
 };

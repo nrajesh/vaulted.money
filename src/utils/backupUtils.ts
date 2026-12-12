@@ -98,7 +98,7 @@ export const saveFile = async (
  * would lose data by reading a newer file; continuity sync refuses files with
  * a higher number instead of overwriting them.
  */
-export const SYNC_SCHEMA_VERSION = 8;
+export const SYNC_SCHEMA_VERSION = 9;
 
 /**
  * Generate a full backup object (all ledgers)

@@ -185,18 +185,18 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 
 ### Backups
 
-|                                        |                                                                                                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `GET /backups/export`                  | Download an unencrypted backup. `?ledger_id=` limits it to one ledger.                                                 |
-| `POST /backups/export`                 | `{ledger_id?, password?}`. With a password the download is an encrypted `.lock` file.                                  |
-| `POST /backups/import`                 | Import a backup. `mode: "add"` keeps existing data; the default `"replace"` is **destructive**. See below.             |
-| `GET /backups/schedules`               | scheduled backup configurations (no secrets)                                                                           |
-| `PATCH/DELETE /backups/schedules/{id}` | `{is_active?, frequency_ms?}`                                                                                          |
-| `GET /backups/safety`                  | Automatic safety copies, newest first: `{items: [{id, reason, entity, created_at, ledger_count}]}`. Never the content. |
-| `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.               |
-| `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                              |
+|                                        |                                                                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /backups/export`                  | Download an unencrypted backup. `?ledger_id=` limits it to one ledger; `?include_attachments=true` adds attached bills. |
+| `POST /backups/export`                 | `{ledger_id?, password?, include_attachments?}`. With a password the download is an encrypted `.lock` file.             |
+| `POST /backups/import`                 | Import a backup. `mode: "add"` keeps existing data; the default `"replace"` is **destructive**. See below.              |
+| `GET /backups/schedules`               | scheduled backup configurations (no secrets)                                                                            |
+| `PATCH/DELETE /backups/schedules/{id}` | `{is_active?, frequency_ms?}`                                                                                           |
+| `GET /backups/safety`                  | Automatic safety copies, newest first: `{items: [{id, reason, entity, created_at, ledger_count}]}`. Never the content.  |
+| `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.                |
+| `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                               |
 
-Backups made through the API are JSON (or `.lock`) without attached bills. Restoring one keeps the bills of transactions that come back with the same id; to move bills between devices, use the app's Export (a `.zip`).
+Attached bills: by default API backups are JSON (or `.lock`) without them. With `include_attachments` the download is the same `.zip` the app's Export makes (or a `.lock` with the zip inside when a password is given); with no bills it stays JSON. To import a `.zip`, send it as base64 in `content_base64` instead of `content`; app-made `.lock` files with bills import through `content` as usual. The response then includes `attachments: {restored, not_found}`; a bill whose file is missing or damaged, or whose transaction is not in the backup, is skipped and counted. Restoring a backup without bills keeps the bills of transactions that come back with the same id.
 
 Scheduled backups are always encrypted. `PATCH /backups/schedules/{id}` with `is_active: true` returns `409` for a schedule that is not encrypted (made before this rule) or whose password is not on this device (for example after a restore); the app pauses such schedules too.
 
