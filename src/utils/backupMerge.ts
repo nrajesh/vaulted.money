@@ -19,6 +19,8 @@ export interface BackupRows {
   accounts: Account[];
   categories: Category[];
   sub_categories: SubCategory[];
+  /** Old transaction id -> new one, so attached bills follow (spec 036). */
+  transactionIds: Record<string, string>;
 }
 
 type Row = Record<string, unknown>;
@@ -141,6 +143,11 @@ export function prepareBackupForAdding(
     categories: rows<Category>("categories"),
     sub_categories: rows<SubCategory>("sub_categories", (r) =>
       ref(r, "category_id"),
+    ),
+    transactionIds: Object.fromEntries(
+      list("transactions")
+        .filter((r) => typeof r.id === "string" && ids.has(r.id))
+        .map((r) => [r.id as string, ids.get(r.id)!]),
     ),
   };
 }

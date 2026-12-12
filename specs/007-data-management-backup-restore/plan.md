@@ -6,6 +6,7 @@
 ## Technical Context
 
 **Components**:
+
 - `DataManagementPage.tsx`: Main UI.
 - `BackupManager.tsx` (Partially used here for logic, but mainly for automation).
 - `backupUtils.ts`: logic for `generateBackupData`, `processImport`.
@@ -26,8 +27,10 @@ src/
 ## Implementation Strategy
 
 ### Reset Logic
+
 - `dataProvider.clearAllData()`: Truncates all tables.
 - **Critical**: Must refresh Contexts (`useLedger`, `useTransactions`) after wipe to clear in-memory state.
 
 ### Demo Data
+
 - `generateDiverseDemoData`: Creates a set of randomized transactions, vendors, and categories to showcase app features.

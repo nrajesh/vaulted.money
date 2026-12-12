@@ -28,25 +28,29 @@ src/
 ## Implementation Strategy
 
 ### Add Transaction
+
 - `addTransaction` function in Context.
 - Detects if `vendor` matches an known `account.name` -> treats as Transfer.
 - **Transfer Logic**:
-    - Generates `transfer_id`.
-    - Creates Source Transaction (Negative Amount).
-    - Creates Destination Transaction (Positive Amount).
-    - Writes both to DB.
+  - Generates `transfer_id`.
+  - Creates Source Transaction (Negative Amount).
+  - Creates Destination Transaction (Positive Amount).
+  - Writes both to DB.
 
 ### Update Transaction
+
 - `updateTransaction` function in Context.
 - Checks for `transfer_id`.
 - If found, finds the "Pair" transaction and updates it too (swapping account/vendor, inverting amount).
 
 ### Undo Deletion
+
 - Uses a `hiddenTransactionIds` Set in React State to "hide" items immediately.
 - Sets a `setTimeout` (7s) to perform actual DB delete.
 - If Undo clicked: clears timeout, removes ID from hidden set.
 - If Timeout fires: calls `dataProvider.deleteTransaction`.
 
 ### Performance
+
 - `useQuery` fetches all transactions for active ledger.
 - **Note**: This might scale poorly if ledger has 10k+ transactions. Pagination might be needed later.

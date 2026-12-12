@@ -1,4 +1,9 @@
 import { isAiConsentDeclined } from "@/utils/aiConsent";
+import { formatDateToYYYYMMDD } from "@/lib/utils";
+import {
+  ScanBillButton,
+  type ScanResult,
+} from "@/components/attachments/ScanBillButton";
 import * as React from "react";
 import { useIgnoreDoubleClickClose } from "@/hooks/useIgnoreDoubleClickClose";
 import { Button } from "@/components/ui/button";
@@ -47,6 +52,17 @@ import {
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isAiReady } from "@/utils/aiModels";
+import {
+  AttachmentField,
+  type AttachmentChange,
+} from "@/components/attachments/AttachmentField";
+import { useDataProvider } from "@/context/DataProviderContext";
+import {
+  useRefreshAttachments,
+  ATTACHMENTS_QUERY_KEY,
+} from "@/hooks/useAttachments";
+import { useQuery } from "@tanstack/react-query";
+import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
@@ -275,6 +291,58 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const { autoCategorize, getHistoricalMapping } = useAutoCategorize();
   const [isAiLoading, setIsAiLoading] = React.useState(false);
 
+  // The bill attached to this transaction (spec 036). Changes are kept here
+  // and written when the transaction is saved.
+  const dataProvider = useDataProvider();
+  const refreshAttachments = useRefreshAttachments();
+  const [attachmentChange, setAttachmentChange] =
+    React.useState<AttachmentChange>({ kind: "keep" });
+  const editedId =
+    typeof transactionToEdit?.id === "string"
+      ? transactionToEdit.id
+      : undefined;
+  React.useEffect(() => {
+    if (isOpen) setAttachmentChange({ kind: "keep" });
+  }, [isOpen, editedId]);
+  const { data: existingAttachment } = useQuery({
+    queryKey: [ATTACHMENTS_QUERY_KEY, "info", editedId],
+    queryFn: async () => {
+      const found = await dataProvider.getAttachment(editedId!);
+      if (!found) return null;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { data, ...info } = found;
+      return info;
+    },
+    enabled: Boolean(isOpen && editedId),
+  });
+
+  // Runs after the transaction itself is saved. If the bill cannot be
+  // stored (a full device, say), the transaction stays saved and the dialog
+  // still closes, so trying again never adds a second transaction.
+  const applyAttachmentChange = async (transactionId: string) => {
+    if (attachmentChange.kind === "keep") return;
+    try {
+      if (attachmentChange.kind === "set") {
+        await dataProvider.saveAttachment({
+          ...attachmentChange.file,
+          transaction_id: transactionId,
+        });
+        void requestPersistentStorage();
+      } else {
+        await dataProvider.deleteAttachment(transactionId);
+      }
+    } catch (error) {
+      console.error("Saving the attached bill failed", error);
+      showError(
+        t("attachments.errors.saveFailed", {
+          defaultValue:
+            "The transaction was saved, but the bill was not. There may be no space left on this device. Open the transaction to try again.",
+        }),
+      );
+    }
+    await refreshAttachments();
+  };
+
   const handleAutoCategorize = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (!vendorValue) return;
@@ -455,6 +523,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     if (transactionToEdit) {
       // @ts-expect-error - overriding properties makes TS think id is missing
       await updateTransaction(transactionData);
+      if (editedId) await applyAttachmentChange(editedId);
 
       if (updateFuture && transactionToEdit.recurrence_id) {
         // Find original schedule to keep its ID and Date
@@ -477,7 +546,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         }
       }
     } else {
-      await addTransaction(transactionData);
+      const added = await addTransaction(transactionData);
+      await applyAttachmentChange(added.id);
       // Without this the dialog just closes and the new row may be on another
       // page, so say what happened and offer to open the list.
       toast({
@@ -576,6 +646,74 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const isFormLoading =
     isLoadingAccounts || isLoadingVendors || isLoadingCategories;
   const isEditMode = !!transactionToEdit;
+
+  // Bill scanning (spec 036): fills in what was read, attaches the file and
+  // says which fields to check. Never saves on its own.
+  const [scanNote, setScanNote] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (isOpen) setScanNote(null);
+  }, [isOpen]);
+  const isOpenRef = React.useRef(isOpen);
+  React.useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+  const applyScan = React.useCallback(
+    ({ fields, file, alreadyAttachedTo }: ScanResult) => {
+      // Belt and braces with the button's own guard: never after closing.
+      if (!isOpenRef.current) return;
+      const set = {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      };
+      if (fields.date) {
+        form.setValue(
+          "date",
+          formatDateToYYYYMMDD(new Date(fields.date.value)),
+          set,
+        );
+      }
+      if (fields.amount) form.setValue("amount", fields.amount.value, set);
+      if (fields.payee) form.setValue("vendor", fields.payee.value, set);
+      setAttachmentChange({ kind: "set", file });
+
+      const check = [
+        (!fields.date || fields.date.confidence === "low") &&
+          t("billScan.field.date", { defaultValue: "date" }),
+        (!fields.amount || fields.amount.confidence === "low") &&
+          t("billScan.field.amount", { defaultValue: "amount" }),
+        !fields.payee && t("billScan.field.payee", { defaultValue: "payee" }),
+      ].filter(Boolean);
+      const notes = [];
+      if (alreadyAttachedTo) {
+        notes.push(
+          t("billScan.alreadyAttached", {
+            ...alreadyAttachedTo,
+            defaultValue:
+              "This bill is already attached to {{vendor}} on {{date}}.",
+          }),
+        );
+      }
+      if (check.length > 0) {
+        notes.push(
+          t("billScan.check", {
+            fields: check.join(", "),
+            defaultValue: "Please check: {{fields}}.",
+          }),
+        );
+      }
+      // A new payee is only a note, as in batch scan: it is added on save.
+      if (fields.payee?.isNew) {
+        notes.push(
+          t("billScan.newPayee", {
+            defaultValue: "New payee; it is added when you save.",
+          }),
+        );
+      }
+      setScanNote(notes.length ? notes.join(" ") : null);
+    },
+    [form, t],
+  );
 
   React.useEffect(() => {
     if (isOpen) {
@@ -773,6 +911,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         : "mt-4 grid grid-cols-2 gap-4"
                     }
                   >
+                    {!isEditMode && (
+                      <div className={isMobile ? undefined : "col-span-2"}>
+                        <ScanBillButton
+                          payees={allVendors}
+                          onScanned={applyScan}
+                        />
+                      </div>
+                    )}
                     <div className="col-span-2 flex justify-center">
                       <Tabs
                         value={transactionType}
@@ -1601,6 +1747,24 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           )}
                       </>
                     )}
+
+                    {scanNote && (
+                      <p
+                        role="status"
+                        className={
+                          isMobile
+                            ? "text-sm text-amber-800 dark:text-amber-300"
+                            : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
+                        }
+                      >
+                        {scanNote}
+                      </p>
+                    )}
+                    <AttachmentField
+                      existing={existingAttachment}
+                      change={attachmentChange}
+                      onChange={setAttachmentChange}
+                    />
 
                     <DialogFooter className={isMobile ? "pt-1" : "col-span-2"}>
                       <Button

@@ -9,6 +9,9 @@ const mockGenerateDiverseDemoData = vi.fn().mockResolvedValue(undefined);
 const mockClearAllTransactions = vi.fn().mockResolvedValue(undefined);
 const mockHandleClearAllFilters = vi.fn();
 
+vi.mock("@/components/attachments/AttachmentStorageNote", () => ({
+  AttachmentStorageNote: () => null,
+}));
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));

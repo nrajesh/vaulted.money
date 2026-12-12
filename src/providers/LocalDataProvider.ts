@@ -20,6 +20,8 @@ import {
   AIProvider,
   AccountDetailsChanges,
   NameConflictError,
+  type Attachment,
+  type AttachmentInfo,
 } from "../types/dataProvider";
 import {
   CHANGE_ROW_LIMIT,
@@ -46,6 +48,13 @@ import {
   withoutBackupPassword,
 } from "@/utils/backupSecrets";
 import { v4 as uuidv4 } from "uuid";
+
+/** Tables a transaction delete touches, so its bill goes in the same step. */
+const ATTACHMENT_TABLES = [
+  db.transactions,
+  db.attachments,
+  db.attachment_files,
+];
 
 /** Matches rows whose `user_id` (the ledger id) is `ledgerId`. */
 const isInLedger =
@@ -181,6 +190,7 @@ export class LocalDataProvider implements DataProvider {
     await db.categories.where("user_id").equals(id).delete();
     await db.sub_categories.where("user_id").equals(id).delete();
     await db.change_runs.where("ledger_id").equals(id).delete();
+    await this.deleteAttachmentsWhere("ledger_id", [id]);
 
     // 2. Delete the ledger itself last
     await db.ledgers.delete(id);
@@ -292,30 +302,266 @@ export class LocalDataProvider implements DataProvider {
   }
 
   async deleteTransaction(id: string): Promise<void> {
-    await db.transactions.delete(id);
+    await this.deleteTransactionsWithAttachments([id]);
   }
 
   async deleteMultipleTransactions(ids: string[]): Promise<void> {
-    await db.transactions.bulkDelete(ids);
+    await this.deleteTransactionsWithAttachments(ids);
   }
 
   async deleteTransactionByTransferId(transferId: string): Promise<void> {
-    const transactionsToDelete = await db.transactions
-      .where("transfer_id")
-      .equals(transferId)
-      .toArray();
-    await db.transactions.bulkDelete(transactionsToDelete.map((t) => t.id));
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      const transactionsToDelete = await db.transactions
+        .where("transfer_id")
+        .equals(transferId)
+        .toArray();
+      await this.deleteTransactionsWithAttachments(
+        transactionsToDelete.map((t) => t.id),
+      );
+    });
+  }
+
+  /** Deletes transactions and their attachments together. */
+  private async deleteTransactionsWithAttachments(ids: string[]) {
+    if (ids.length === 0) return;
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      await db.transactions.bulkDelete(ids);
+      await this.deleteAttachmentsWhere("transaction_id", ids);
+    });
+  }
+
+  /** Deletes attachments (details and bytes) by transaction or ledger id. */
+  private async deleteAttachmentsWhere(
+    index: "transaction_id" | "ledger_id",
+    values: string[],
+  ) {
+    await db.transaction(
+      "rw",
+      [db.attachments, db.attachment_files],
+      async () => {
+        const ids = (await db.attachments
+          .where(index)
+          .anyOf(values)
+          .primaryKeys()) as string[];
+        if (ids.length === 0) return;
+        await db.attachments.bulkDelete(ids);
+        await db.attachment_files.bulkDelete(ids);
+      },
+    );
   }
 
   async clearTransactions(ledgerId: string): Promise<void> {
-    await db.transactions.where("user_id").equals(ledgerId).delete();
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      await db.transactions.where("user_id").equals(ledgerId).delete();
+      await this.deleteAttachmentsWhere("ledger_id", [ledgerId]);
+    });
+  }
+
+  /**
+   * After a restore, keeps the attachments whose transaction came back (same
+   * id, same ledger) and drops the rest, so no file is left without a
+   * transaction. Reads details only, never file bytes.
+   */
+  private async removeOrphanAttachments(ledgerId?: string) {
+    const attachments = ledgerId
+      ? db.attachments.where("ledger_id").equals(ledgerId)
+      : db.attachments.toCollection();
+    const infos = await attachments.toArray();
+    if (infos.length === 0) return;
+    const transactionIds = [...new Set(infos.map((a) => a.transaction_id))];
+    const found = await db.transactions.bulkGet(transactionIds);
+    const surviving = new Map(
+      found
+        .filter((t): t is Transaction => Boolean(t))
+        .map((t) => [t.id, t.user_id]),
+    );
+    const orphans = infos
+      .filter((a) => surviving.get(a.transaction_id) !== a.ledger_id)
+      .map((a) => a.id);
+    if (orphans.length > 0) {
+      await db.attachments.bulkDelete(orphans);
+      await db.attachment_files.bulkDelete(orphans);
+    }
+  }
+
+  // Attachments
+  async saveAttachment(
+    attachment: Omit<Attachment, "id" | "created_at" | "ledger_id">,
+  ): Promise<AttachmentInfo> {
+    return db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      const transaction = await db.transactions.get(attachment.transaction_id);
+      if (!transaction) throw new Error("Transaction not found");
+      await this.deleteAttachmentsWhere("transaction_id", [
+        attachment.transaction_id,
+      ]);
+      const { data, ...details } = attachment;
+      const info: AttachmentInfo = {
+        ...details,
+        id: uuidv4(),
+        ledger_id: transaction.user_id,
+        created_at: new Date().toISOString(),
+      };
+      await db.attachments.add(info);
+      await db.attachment_files.add({ id: info.id, data });
+      return info;
+    });
+  }
+
+  async getAttachment(transactionId: string): Promise<Attachment | undefined> {
+    const info = await db.attachments
+      .where("transaction_id")
+      .equals(transactionId)
+      .first();
+    if (!info) return undefined;
+    const file = await db.attachment_files.get(info.id);
+    // Details without bytes count as missing, never as a broken file.
+    return file ? { ...info, data: file.data } : undefined;
+  }
+
+  async listAttachmentTransactionIds(
+    transactionIds: string[],
+  ): Promise<string[]> {
+    if (transactionIds.length === 0) return [];
+    const keys = await db.attachments
+      .where("transaction_id")
+      .anyOf(transactionIds)
+      .keys();
+    return [...new Set(keys.map(String))];
+  }
+
+  async findAttachmentsByHash(
+    ledgerId: string,
+    sha256: string,
+  ): Promise<AttachmentInfo[]> {
+    return db.attachments
+      .where("sha256")
+      .equals(sha256)
+      .filter((a) => a.ledger_id === ledgerId)
+      .toArray();
+  }
+
+  async deleteAttachment(transactionId: string): Promise<void> {
+    await this.deleteAttachmentsWhere("transaction_id", [transactionId]);
+  }
+
+  async listAttachmentInfos(): Promise<AttachmentInfo[]> {
+    return db.attachments.toArray();
+  }
+
+  async listAttachmentsWithoutFile(): Promise<AttachmentInfo[]> {
+    const infos = await db.attachments.toArray();
+    const have = new Set(
+      (await db.attachment_files.toCollection().primaryKeys()) as string[],
+    );
+    return infos.filter((info) => !have.has(info.id));
+  }
+
+  async getAttachmentFile(id: string): Promise<ArrayBuffer | undefined> {
+    return (await db.attachment_files.get(id))?.data;
+  }
+
+  async putAttachmentFile(id: string, data: ArrayBuffer): Promise<boolean> {
+    return db.transaction(
+      "rw",
+      [db.attachments, db.attachment_files],
+      async () => {
+        if (!(await db.attachments.get(id))) return false;
+        await db.attachment_files.put({ id, data });
+        return true;
+      },
+    );
+  }
+
+  async syncAttachmentRows(infos: AttachmentInfo[]): Promise<void> {
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+      const wanted = new Map(infos.map((info) => [info.id, info]));
+      const existing = await db.attachments.toArray();
+      const gone = existing
+        .filter((row) => !wanted.has(row.id))
+        .map((row) => row.id);
+      await db.attachments.bulkDelete(gone);
+      await db.attachment_files.bulkDelete(gone);
+      const have = new Set(existing.map((row) => row.id));
+      for (const info of infos) {
+        if (have.has(info.id)) continue;
+        const transaction = await db.transactions.get(info.transaction_id);
+        if (!transaction) continue;
+        // One bill per transaction: a newer one replaces the old.
+        await this.deleteAttachmentsWhere("transaction_id", [transaction.id]);
+        await db.attachments.add(info);
+      }
+    });
+  }
+
+  async exportAttachments(
+    ledgerId?: string,
+  ): Promise<{ info: AttachmentInfo; data: ArrayBuffer }[]> {
+    const infos = ledgerId
+      ? await db.attachments.where("ledger_id").equals(ledgerId).toArray()
+      : await db.attachments.toArray();
+    const files = await db.attachment_files.bulkGet(infos.map((a) => a.id));
+    // Details whose bytes are gone are left out: never a broken file.
+    return infos.flatMap((info, i) =>
+      files[i] ? [{ info, data: files[i]!.data }] : [],
+    );
+  }
+
+  async restoreAttachments(
+    items: { info: AttachmentInfo; data: ArrayBuffer }[],
+    transactionIdMap?: Record<string, string>,
+  ): Promise<{ restored: number; not_found: number }> {
+    let restored = 0;
+    let notFound = 0;
+    // One bill at a time, so a large backup never holds every file twice.
+    for (const { info, data } of items) {
+      const transactionId = transactionIdMap
+        ? transactionIdMap[info.transaction_id]
+        : info.transaction_id;
+      const transaction = transactionId
+        ? await db.transactions.get(transactionId)
+        : undefined;
+      if (!transaction) {
+        notFound += 1;
+        continue;
+      }
+      await db.transaction("rw", ATTACHMENT_TABLES, async () => {
+        await this.deleteAttachmentsWhere("transaction_id", [transaction.id]);
+        // Added ledgers get new ids throughout, so their bills do too.
+        const id =
+          transactionIdMap || (await db.attachment_files.get(info.id))
+            ? uuidv4()
+            : info.id;
+        await db.attachments.add({
+          ...info,
+          id,
+          transaction_id: transaction.id,
+          ledger_id: transaction.user_id,
+        });
+        await db.attachment_files.add({ id, data });
+      });
+      restored += 1;
+    }
+    return { restored, not_found: notFound };
+  }
+
+  async getAttachmentStorage(
+    ledgerId: string,
+  ): Promise<{ count: number; size_bytes: number }> {
+    const infos = await db.attachments
+      .where("ledger_id")
+      .equals(ledgerId)
+      .toArray();
+    return {
+      count: infos.length,
+      size_bytes: infos.reduce((sum, a) => sum + a.size_bytes, 0),
+    };
   }
 
   async replaceTransactions(
     ledgerId: string,
     transactions: Omit<Transaction, "id" | "created_at">[],
   ): Promise<void> {
-    await db.transaction("rw", db.transactions, async () => {
+    await db.transaction("rw", ATTACHMENT_TABLES, async () => {
       await this.clearTransactions(ledgerId);
       await this.addMultipleTransactions(
         transactions.map((t) => ({ ...t, user_id: ledgerId })),
@@ -1389,6 +1635,7 @@ export class LocalDataProvider implements DataProvider {
 
   async addLedgersFromBackup(
     data: unknown,
+    options?: Parameters<DataProvider["addLedgersFromBackup"]>[1],
   ): Promise<{ id: string; name: string }[]> {
     const rows = await db.transaction(
       "rw",
@@ -1419,6 +1666,13 @@ export class LocalDataProvider implements DataProvider {
       },
     );
     addMissingCurrencies(data as Record<string, unknown>);
+    if (options?.attachments?.length) {
+      const result = await this.restoreAttachments(
+        options.attachments,
+        rows.transactionIds,
+      );
+      if (options.report) Object.assign(options.report, result);
+    }
     return rows.ledgers.map(({ id, name }) => ({ id, name }));
   }
 
@@ -1460,6 +1714,8 @@ export class LocalDataProvider implements DataProvider {
         db.ledgers,
         db.backup_configs,
         db.ai_providers,
+        db.attachments,
+        db.attachment_files,
       ],
       async () => {
         if (ledgerId) {
@@ -1493,7 +1749,9 @@ export class LocalDataProvider implements DataProvider {
             ledgerId,
           ) as SubCategory[];
 
-          await this.clearTransactions(ledgerId);
+          // Not clearTransactions: attachments of transactions that come
+          // back with the same id are kept (see removeOrphanAttachments).
+          await db.transactions.where("user_id").equals(ledgerId).delete();
           await this.clearScheduledTransactions(ledgerId);
           await this.clearBudgets(ledgerId);
 
@@ -1509,6 +1767,7 @@ export class LocalDataProvider implements DataProvider {
           await db.accounts.bulkPut(accounts);
           await db.categories.bulkPut(categories);
           await db.sub_categories.bulkPut(subCategories);
+          await this.removeOrphanAttachments(ledgerId);
         } else {
           // Secrets are never taken from a file: keep this device's backup
           // passwords, and forget the API key of any provider whose address
@@ -1607,6 +1866,8 @@ export class LocalDataProvider implements DataProvider {
                 importData.sub_categories as Record<string, unknown>[],
               ) as SubCategory[],
             );
+
+          await this.removeOrphanAttachments();
 
           if (
             importData.active_currencies &&

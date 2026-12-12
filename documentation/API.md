@@ -107,6 +107,8 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
+**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached in the app. It is read-only; the file itself is not served by the API yet. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills. Other routes that return transactions (create, update, search) do not include the field.
+
 ### Search (natural-language phrases)
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.
@@ -183,16 +185,18 @@ API keys are **write-only**: responses report `has_api_key` but never the key. T
 
 ### Backups
 
-|                                        |                                                                                                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `GET /backups/export`                  | Download an unencrypted backup. `?ledger_id=` limits it to one ledger.                                                 |
-| `POST /backups/export`                 | `{ledger_id?, password?}`. With a password the download is an encrypted `.lock` file.                                  |
-| `POST /backups/import`                 | Import a backup. `mode: "add"` keeps existing data; the default `"replace"` is **destructive**. See below.             |
-| `GET /backups/schedules`               | scheduled backup configurations (no secrets)                                                                           |
-| `PATCH/DELETE /backups/schedules/{id}` | `{is_active?, frequency_ms?}`                                                                                          |
-| `GET /backups/safety`                  | Automatic safety copies, newest first: `{items: [{id, reason, entity, created_at, ledger_count}]}`. Never the content. |
-| `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.               |
-| `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                              |
+|                                        |                                                                                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /backups/export`                  | Download an unencrypted backup. `?ledger_id=` limits it to one ledger; `?include_attachments=true` adds attached bills. |
+| `POST /backups/export`                 | `{ledger_id?, password?, include_attachments?}`. With a password the download is an encrypted `.lock` file.             |
+| `POST /backups/import`                 | Import a backup. `mode: "add"` keeps existing data; the default `"replace"` is **destructive**. See below.              |
+| `GET /backups/schedules`               | scheduled backup configurations (no secrets)                                                                            |
+| `PATCH/DELETE /backups/schedules/{id}` | `{is_active?, frequency_ms?}`                                                                                           |
+| `GET /backups/safety`                  | Automatic safety copies, newest first: `{items: [{id, reason, entity, created_at, ledger_count}]}`. Never the content.  |
+| `POST /backups/safety/{id}/restore`    | `{confirm_restore: true, continue_without_safety_copy?}` → `{restored: id}`. **Destructive**: see below.                |
+| `DELETE /backups/safety/{id}`          | `{confirm_delete: true}` → `{deleted: 1}`                                                                               |
+
+Attached bills: by default API backups are JSON (or `.lock`) without them. With `include_attachments` the download is the same `.zip` the app's Export makes (or a `.lock` with the zip inside when a password is given); with no bills it stays JSON. To import a `.zip`, send it as base64 in `content_base64` instead of `content`; app-made `.lock` files with bills import through `content` as usual. The response then includes `attachments: {restored, not_found}`; a bill whose file is missing or damaged, or whose transaction is not in the backup, is skipped and counted. Restoring a backup without bills keeps the bills of transactions that come back with the same id.
 
 Scheduled backups are always encrypted. `PATCH /backups/schedules/{id}` with `is_active: true` returns `409` for a schedule that is not encrypted (made before this rule) or whose password is not on this device (for example after a restore); the app pauses such schedules too.
 
@@ -314,12 +318,12 @@ These are computed on demand from the ledger's data. Every one accepts the same 
 - `?download=true`: the same JSON as a file
 - `?format=csv`: a flat CSV table as a file (spreadsheet formula prefixes in user data are escaped)
 
-|                                    |                                                                                                                                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                                    |                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. Transfers (category `Transfer`, in any capitalisation) are left out unless `include_transfers=true`, the same rule as the app's Overview, Reports and Charts. |
-| `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                             |
-| `GET /reports`                     | report types                                                                                                                                                                                       |
-| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                     |
+| `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                                                                                                                                                                                           |
+| `GET /reports`                     | report types                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                                                                                                          |
 
 `currency` defaults to the ledger's currency; amounts are converted with the exchange rates stored in the app.
 

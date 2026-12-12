@@ -54,6 +54,26 @@ beforeAll(async () => {
   home = ledgers.find((l) => l.name === "Home Budget")!.id;
 }, 240_000);
 
+describe("demo attached bills", () => {
+  it("attaches readable PDF receipts that the API reports", async () => {
+    const storage = await dataProvider.getAttachmentStorage(home);
+    expect(storage.count).toBe(4);
+    const list = await json<{
+      data: { id: string; has_attachment: boolean }[];
+    }>(
+      call("GET", `/ledgers/${home}/transactions`, undefined, {
+        limit: "1000",
+      }),
+    );
+    const attached = list.data.filter((t) => t.has_attachment);
+    expect(attached.length).toBeGreaterThan(0);
+    const file = await dataProvider.getAttachment(attached[0].id);
+    expect(file?.mime_type).toBe("application/pdf");
+    expect(new TextDecoder().decode(file!.data).startsWith("%PDF-")).toBe(true);
+    expect(file?.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
 // First: later tests change the demo data and restore backups.
 describe("demo change history", () => {
   it("has a categorize run that points at real demo transactions", async () => {

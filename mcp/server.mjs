@@ -442,7 +442,7 @@ export function createServer({
         const r = await api("GET", `/ledgers/${l.id}/transactions`, { query });
         if (!r.ok) return apiError(r);
         const sum = round(r.json.data.reduce((s, t) => s + t.amount, 0));
-        return text({ ledger: l.name, today: ymd(now()), period: range ?? "all dates unless from/to given", total_matches: r.json.total, shown: r.json.data.length, sum_of_shown: sum, transactions: r.json.data.map((t) => clean({ id: t.id, date: t.date?.slice(0, 10), amount: t.amount, currency: t.currency, account: t.account, vendor: t.vendor, category: t.category, sub_category: t.sub_category, remarks: t.remarks })) });
+        return text({ ledger: l.name, today: ymd(now()), period: range ?? "all dates unless from/to given", total_matches: r.json.total, shown: r.json.data.length, sum_of_shown: sum, transactions: r.json.data.map((t) => clean({ id: t.id, date: t.date?.slice(0, 10), amount: t.amount, currency: t.currency, account: t.account, vendor: t.vendor, category: t.category, sub_category: t.sub_category, remarks: t.remarks, has_attachment: t.has_attachment || undefined })) });
       },
     },
     {

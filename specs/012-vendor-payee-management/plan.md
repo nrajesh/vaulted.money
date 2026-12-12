@@ -24,8 +24,10 @@ src/
 ## Implementation Strategy
 
 ### Data Structure
+
 - `Payee` entity handles both Accounts and Vendors.
 - `is_account` flag distinguishes them.
 
 ### Auto-Creation
+
 - When adding a transaction, if the vendor name doesn't exist in the `payees` table, logic in `dataProvider.addTransaction` (or UI handler) likely creates it.

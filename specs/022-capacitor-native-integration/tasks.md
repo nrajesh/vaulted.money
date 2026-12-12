@@ -5,6 +5,7 @@
 **Plan**: `/specs/011-implement-capacitor-native/plan.md`
 
 ## Summary
+
 - **Total Tasks**: 7
 - **Independent Test Criteria**: iOS Simulator verification as detailed in plan.md
 - **Suggested MVP Scope**: Full Phase 3 (US1 & US2 combined due to overlap).

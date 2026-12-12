@@ -18,4 +18,5 @@
 - [ ] CHK007 Are the criteria for verifying "0 regressions" in the Web build measurable and specific? [Measurability]
 
 ## Notes
+
 - To prevent regressions in the Web build, `fs-adapter.ts` changes must be meticulously isolated by platforms.

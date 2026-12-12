@@ -20,6 +20,8 @@
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Vaulted Money uses the camera only when you take a photo of a bill to attach to a transaction. The photo stays on this device.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Vaulted Money uses Face ID to unlock the app and your saved AI keys and passwords.</string>
     <key>LSRequiresIPhoneOS</key>

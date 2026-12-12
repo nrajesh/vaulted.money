@@ -23,8 +23,9 @@ Add `<GlobalProgressDialog />` at the bottom of the return JSX, just before `</d
 **Change 2: Add progress tracking to `handleMappingConfirmed` (CSV import)**
 
 Wrap the multi-step CSV import logic with `setOperationProgress` calls at each stage:
+
 - Stage 1 (0%): "Creating ledger..."
-- Stage 2 (15%): "Setting up accounts..." 
+- Stage 2 (15%): "Setting up accounts..."
 - Stage 3 (40%): "Setting up vendors..."
 - Stage 4 (60%): "Setting up categories..."
 - Stage 5 (80%): "Inserting transactions..."
@@ -35,6 +36,7 @@ Import `setOperationProgress` from `useTransactions()` (already imported on line
 **Change 3: Add progress tracking to `handleFileChange` (JSON import)**
 
 Add progress calls around the `dataProvider.importData()` call:
+
 - Start (0%): "Parsing backup file..."
 - Middle (50%): "Importing data..."
 - Complete (100%): "Import complete"
@@ -42,6 +44,7 @@ Add progress calls around the `dataProvider.importData()` call:
 **Change 4: Add progress tracking to `handleImportEncryptedParams` (encrypted import)**
 
 Add progress calls around decryption and import:
+
 - Start (0%): "Decrypting backup..."
 - Middle (50%): "Importing data..."
 - Complete (100%): "Import complete"

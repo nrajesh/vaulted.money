@@ -5,7 +5,7 @@
 **Status**: Draft  
 **Input**: User description: "I would go with capacitor approach, but as a new speckit feature."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Seamless Mobile Onboarding & Sync Setup (Priority: P1)
 
@@ -35,15 +35,17 @@ As a mobile user, I want the app to automatically sync my transactions when I op
 1. **Given** the app is fully closed on the mobile device, **When** the user launches it, **Then** it should automatically read the latest `ledger.json` from the configured native path and update the UI.
 2. **Given** the user creates a new transaction on mobile, **When** they hit save, **Then** the app should seamlessly write the updated `ledger.json` to the native file system in the background.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
+
 - **FR-001**: System MUST integrate Capacitor dependencies and configuration (`capacitor.config.ts`, Android/iOS project folders) into the existing Vite/React workflow without breaking the standard web build.
 - **FR-002**: System MUST introduce a new `fs-capacitor.ts` adapter utilizing `@capacitor/filesystem` (or another appropriate Capacitor community plugin like `directory-picker` if standard file system access is insufficient for external shared folders).
 - **FR-003**: System MUST update the unified `fs-adapter.ts` to detect the Capacitor runtime (`Capacitor.isNativePlatform()`) and route file system calls (select folder, read, write) to the `fs-capacitor.ts` implementation instead of the Web or Electron implementations.
 - **FR-004**: System MUST handle native mobile permissions (e.g., requesting external storage read/write access on Android) gracefully when setting up the sync folder.
 
 ### Standard Requirements (Vaulted Money)
+
 - **FR-STD-01**: Feature MUST be fully responsive and usable on mobile (375px+) and desktop.
 - **FR-STD-02**: Feature MUST support both Light and Dark modes using Tailwind CSS variables.
 - **FR-STD-03**: Feature MUST work offline without any network dependency (unless explicitly stating otherwise).
@@ -51,8 +53,9 @@ As a mobile user, I want the app to automatically sync my transactions when I op
 - **FR-STD-05**: All user inputs MUST be validated using Zod schemas.
 
 ### Component Impact
+
 - **New Components**: `src/utils/fs-capacitor.ts`
-- **Modified Components**: 
+- **Modified Components**:
   - `src/utils/fs-adapter.ts`
   - `package.json` (Adding Capacitor dependencies/scripts)
   - `vite.config.ts` (If specific mobile proxy/build settings are required)
@@ -67,7 +70,7 @@ As a mobile user, I want the app to automatically sync my transactions when I op
 - **Category**: Hierarchical classification (e.g., `Food > Groceries`).
 - **Budget**: Spending limit or a goal for a specific category or group of categories over a period.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

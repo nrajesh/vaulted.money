@@ -1,4 +1,5 @@
 # IOS_RULES.md
+
 # iOS AI Development Rules
 
 These rules are **normative**. The AI agent that designs and implements the iOS app MUST follow them unless the project spec explicitly overrides a specific rule.
@@ -267,4 +268,3 @@ These rules are **normative**. The AI agent that designs and implements the iOS 
     - App Review submissions.
 - The AI SHOULD:
   - Add inline comments for any non-obvious implementation where privacy, security, or performance trade-offs are made, to aid future review.
-

@@ -47,11 +47,13 @@
 ### Task 1: Server reads the app's own config
 
 **Files:**
+
 - Modify: `mcp/server.mjs` (replace `loadToken`; the `baseUrl` default near the bottom)
 - Modify: `plugins/vaulted-money/server.mjs` (copy of the above)
 - Test: `mcp/server.test.ts`
 
 **Interfaces:**
+
 - Produces: `export function appConfigCandidates(env, platform, home): string[]` (ordered file paths of `api-config.json` for product names `"Vaulted Money"` and the dev name `"vite_react_shadcn_ts"`; macOS `~/Library/Application Support/<name>/`, Windows `%APPDATA%/<name>/`, Linux `$XDG_CONFIG_HOME or ~/.config/<name>/`).
 - Produces: `export function loadConnection(env = process.env, platform = process.platform, home = homedir()): { token: string, baseUrl: string }`. Order: `VM_TOKEN`/`VM_BASE_URL` env; token file (`VM_TOKEN_FILE` or `~/.vaulted-token`) with default base URL; then the first readable candidate config (token plus `http://127.0.0.1:<port>/api/v1`). `VM_CONFIG_FILE` overrides the candidate list.
 - Produces: `loadToken` kept as a thin wrapper returning `loadConnection(...).token`, so existing tests keep passing.
@@ -67,11 +69,13 @@
 ### Task 2: Ship the server with the app and expose its path
 
 **Files:**
+
 - Modify: `package.json` (`build.extraResources`: `{ "from": "mcp/server.mjs", "to": "mcp/server.mjs" }`)
 - Modify: `electron/main.ts` (new IPC handler), `electron/preload.ts`, `src/utils/electron.ts`
 - Test: `electron/preload.test.ts`
 
 **Interfaces:**
+
 - Produces: IPC `api:get-connect-info` → `{ serverPath: string }`. Main builds it: packaged → `path.join(process.resourcesPath, "mcp", "server.mjs")`; dev → `path.join(app.getAppPath(), "mcp", "server.mjs")`. No arguments accepted from the renderer.
 - Produces: `ElectronAPI.getConnectInfo(): Promise<{ serverPath: string }>` and its preload exposure.
 
@@ -84,11 +88,13 @@
 ### Task 3: "Connect to agent" panel
 
 **Files:**
+
 - Create: `src/components/settings/ConnectToAgentPanel.tsx`
 - Modify: `src/components/settings/ApiAccessCard.tsx` (render the panel, passing `status`, `onEnable`, `onDisconnect`)
 - Test: `src/components/settings/ConnectToAgentPanel.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `ApiServerStatus`, `getConnectInfo()`, `setApiConfig`, `regenerateApiToken`.
 - Produces: `ConnectToAgentPanel({ status, serverPath, onEnable, onDisconnect })` with no extra state source (status stays owned by `ApiAccessCard`).
 - Panel contents: a status badge (Off / Ready), the on switch (calls `onEnable`), three blocks each with a Copy button: **Claude Desktop** (download link to the latest GitHub release `.mcpb` plus "double-click it"), **Claude Code** (`/plugin marketplace add nrajesh/vaulted.money` and `/plugin install vaulted-money@vaulted-money`), **Local model** (an `mcpServers` JSON snippet using `serverPath`, no token). Privacy note with the Global Constraints wording. A "Disconnect everything" button calling `onDisconnect`, with a confirm step.
@@ -102,11 +108,13 @@
 ### Task 4: One-click Claude Desktop bundle
 
 **Files:**
+
 - Create: `mcpb/manifest.json`, `scripts/build-mcpb.mjs`
 - Modify: `package.json` (`"mcpb:pack": "node scripts/build-mcpb.mjs"`)
 - Test: `scripts/build-mcpb.test.ts`
 
 **Interfaces:**
+
 - Produces: `mcpb/manifest.json` with `manifest_version`, `name: "vaulted-money"`, `display_name: "Vaulted Money"`, `version`, a plain-English `description` (money manager; privacy note), `author`, `server: { type: "node", entry_point: "server/index.mjs", mcp_config: { command: "node", args: ["${__dirname}/server/index.mjs"] } }`, `compatibility.platforms: ["darwin","win32","linux"]`, and `tools` listing the eight tools. No `user_config` (the server finds the app itself).
 - Produces: `stageMcpb(outDir: string): void` exported from `scripts/build-mcpb.mjs`; it copies `mcp/server.mjs` to `<outDir>/server/index.mjs` and `mcpb/manifest.json` to `<outDir>/manifest.json`. The script then runs `npx @anthropic-ai/mcpb pack <outDir> release/vaulted-money.mcpb`. No second copy of the server is committed.
 
@@ -120,6 +128,7 @@
 ### Task 5: Docs and plugin README
 
 **Files:**
+
 - Modify: `README.md` (new "Use with an AI agent" section near "Using the Local API"), `mcp/README.md` (new setup path first; keep the manual token route as "advanced"), `plugins/vaulted-money/README.md` (steps become: open app, flip switch, install plugin; remove the token-file step)
 - Test: `mcp/pluginSync.test.ts` stays as is
 
@@ -130,6 +139,7 @@
 ### Task 6: GIF (owner records, assistant wires it up)
 
 **Files:**
+
 - Create: `documentation/readme/connect-to-agent.gif` (recorded by the owner)
 - Modify: `README.md` (one image line under the new section)
 

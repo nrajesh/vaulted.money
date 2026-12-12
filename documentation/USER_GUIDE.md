@@ -50,6 +50,25 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
 
+## Attached Bills
+
+You can keep a photo or PDF of a bill with a transaction.
+
+- Open the transaction (or add a new one) and choose **Attach file**. Pick a photo or a PDF, up to 25 MB.
+- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. If the exact same file is already attached to another transaction, a note tells you which one.
+- Or drop a file on a transaction in the list (desktop app, website, and iPhone or iPad when you drag a file in from another app). If it already has a bill, you are asked before it is replaced.
+- A bill's amount never has to match the transaction: a shared lunch or a part payment is fine.
+- A clip appears on the transaction in the list. Tap or click it to view the bill. From there you can **Download** it.
+- In the transaction, **Replace** swaps the file and **Remove** deletes it (you are asked first).
+
+How bills are stored:
+
+- The app keeps its own copy on this device. Nothing is uploaded. If the original file is moved or deleted later, the copy is still there.
+- Photos are made smaller (to about 1600 pixels on the long side, WebP or JPEG). Small PDFs (up to 500 KB) are kept as they are; bigger ones are kept as an image of their first five pages.
+- Deleting a transaction deletes its bill. **Undo** in the message after a delete brings both back. Undoing **Delete all** in Change history brings the transactions back without their bills. Duplicating a transaction does not copy the bill.
+- **Your data** shows how much space this ledger's bills use, and warns when the device's storage is nearly full. The first time you attach a bill, the app asks the browser to keep its storage (so it is not cleared to free space).
+- If a bill's file cannot be found, the viewer says so; the transaction itself is never affected.
+
 ## Searching And Filtering
 
 The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
@@ -154,6 +173,8 @@ Use backup exports before:
 
 Encrypted backups are recommended when the file may live in cloud storage or on a shared computer.
 
+**Attached bills in backups.** When you have attached bills, **Export JSON** saves a `.zip` instead: the usual backup plus every bill. Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept.
+
 **Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
 
 ### Safety copies
@@ -189,6 +210,8 @@ Things to know:
 3. Work as usual. Changes are written to the folder as you go and picked up when you open or return to the app on another device.
 
 If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup** if you need it.
+
+**Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 
 If a device says the file is encrypted or the passphrase is wrong, enter the passphrase you set on the other device. If the passphrase is lost everywhere, choose an empty folder to start again.
 

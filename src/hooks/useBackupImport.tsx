@@ -31,7 +31,9 @@ export const useBackupImport = (
   const dataProvider = useDataProvider();
   const warnSafetyCopy = useSafetyBackupWarning();
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
-  const [encrypted, setEncrypted] = React.useState<string | null>(null);
+  const [encrypted, setEncrypted] = React.useState<string | Uint8Array | null>(
+    null,
+  );
   const [waiting, setWaiting] = React.useState<Waiting | null>(null);
 
   const fail = (message: string) =>
@@ -42,23 +44,30 @@ export const useBackupImport = (
       }),
     );
 
-  const read = async (content: string, password?: string) => {
+  const read = async (content: string | Uint8Array, password?: string) => {
     const result = await readBackup(content, password);
     if (result.type === "ready") setWaiting(result);
     else if (result.type === "encrypted") setEncrypted(content);
     else fail(result.message);
   };
 
-  const importFile = async (file: File) => read(await file.text());
+  // Bytes, not text: a backup with attached bills is a zip.
+  const importFile = async (file: File) =>
+    read(new Uint8Array(await file.arrayBuffer()));
 
-  const run = (data: unknown, choices: BackupImportChoices) =>
+  const run = (backup: Waiting, choices: BackupImportChoices) =>
     runRequired(async (options) => {
       try {
-        const { tidied, backedUp, tidyFailed } = await importBackup(
-          data,
-          dataProvider,
-          { ...choices, ...options },
-        );
+        const { tidied, backedUp, tidyFailed, attachments } =
+          await importBackup(
+            backup.data,
+            dataProvider,
+            { ...choices, ...options },
+            {
+              attachments: backup.attachments,
+              notFound: backup.attachmentsNotFound,
+            },
+          );
         const notices = [
           t("importOptions.done", {
             defaultValue: "Data imported successfully!",
@@ -66,6 +75,15 @@ export const useBackupImport = (
         ];
         if (choices.removeUnused && !tidyFailed) {
           notices.push(tidyUpMessage(t, tidied));
+        }
+        // Missing bills never stop a restore; say how many, quietly.
+        if (attachments.not_found > 0) {
+          notices.push(
+            t("attachments.restoreNotFound", {
+              count: attachments.not_found,
+              defaultValue: "{{count}} attached bills were not found.",
+            }),
+          );
         }
         notices.forEach((message) => showSuccess(message));
         if (tidyFailed) {
@@ -96,7 +114,7 @@ export const useBackupImport = (
           onCancel={() => setWaiting(null)}
           onImport={(choices) => {
             setWaiting(null);
-            void run(waiting.data, choices);
+            void run(waiting, choices);
           }}
         />
       )}

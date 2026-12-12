@@ -1,4 +1,5 @@
 # ANDROID_RULES.md
+
 # Android AI Development Rules
 
 These rules are **normative**. The AI agent that designs and implements the Android app MUST follow them unless the project spec explicitly overrides a specific rule.

@@ -1,4 +1,12 @@
 import { z } from "zod";
+import {
+  buildBackupArchive,
+  isZip,
+  readBackupArchive,
+  zipFromDecryptedPlaintext,
+  zipToEncryptablePlaintext,
+} from "@/utils/attachments/backupArchive";
+import { sha256Hex } from "@/utils/attachments/hash";
 import type { BackupConfig } from "@/types/dataProvider";
 import {
   generateBackupData,
@@ -30,12 +38,20 @@ const exportSchema = z.object({
   ledger_id: z.string().optional(),
   /** Encrypts the backup with AES-GCM (same format as in-app encrypted backups). */
   password: z.string().min(1).optional(),
+  /**
+   * Include attached bills (spec 036). With bills the download is a .zip
+   * (or a .lock with the zip inside when a password is given), as the app's
+   * Export makes; without any bills it stays JSON.
+   */
+  include_attachments: z.boolean().default(false),
 });
 
 const importSchema = z
   .object({
     /** Raw backup file text (plain or encrypted). */
     content: z.string().min(1).optional(),
+    /** A .zip backup with attached bills, as base64. */
+    content_base64: z.string().min(1).optional(),
     /** Alternatively, an already-parsed plain backup object. */
     backup: z.record(z.string(), z.unknown()).optional(),
     password: z.string().min(1).optional(),
@@ -58,9 +74,12 @@ const importSchema = z
      */
     continue_without_safety_copy: z.boolean().default(false),
   })
-  .refine((v) => Boolean(v.content) !== Boolean(v.backup), {
-    message: 'provide exactly one of "content" or "backup"',
-  })
+  .refine(
+    (v) => [v.content, v.backup, v.content_base64].filter(Boolean).length === 1,
+    {
+      message: 'provide exactly one of "content", "content_base64" or "backup"',
+    },
+  )
   .refine((v) => v.mode === "add" || v.confirm_replace, {
     path: ["confirm_replace"],
     message: "restoring replaces existing data; set confirm_replace to true",
@@ -137,6 +156,7 @@ async function buildBackup(
   ctx: RouteContext,
   ledgerId: string | undefined,
   password: string | undefined,
+  includeAttachments = false,
 ) {
   const dp = ctx.services.dataProvider;
   let envelope;
@@ -148,20 +168,47 @@ async function buildBackup(
   } else {
     envelope = await generateBackupData(dp);
   }
-  const plain = JSON.stringify(envelope, null, 2);
   const scope = ledgerId ? `ledger-${ledgerId.slice(0, 8)}` : "all";
+  const name = `vaultedmoney-backup-${scope}-${stamp()}`;
+  const bills = includeAttachments ? await dp.exportAttachments(ledgerId) : [];
+  if (bills.length > 0) {
+    // The same zip the app's Export makes (spec 036).
+    const zip = buildBackupArchive(
+      envelope,
+      await Promise.all(
+        bills.map(async (bill) => ({
+          ...bill,
+          data_sha256: await sha256Hex(bill.data),
+        })),
+      ),
+    );
+    if (password) {
+      return fileResponse(
+        await encryptData(zipToEncryptablePlaintext(zip), password),
+        "application/octet-stream",
+        `${name}.lock`,
+      );
+    }
+    let binary = "";
+    for (let i = 0; i < zip.length; i += 0x8000) {
+      binary += String.fromCharCode(...zip.subarray(i, i + 0x8000));
+    }
+    return fileResponse(
+      btoa(binary),
+      "application/zip",
+      `${name}.zip`,
+      "base64",
+    );
+  }
+  const plain = JSON.stringify(envelope, null, 2);
   if (password) {
     return fileResponse(
       await encryptData(plain, password),
       "application/octet-stream",
-      `vaultedmoney-backup-${scope}-${stamp()}.lock`,
+      `${name}.lock`,
     );
   }
-  return fileResponse(
-    plain,
-    "application/json",
-    `vaultedmoney-backup-${scope}-${stamp()}.json`,
-  );
+  return fileResponse(plain, "application/json", `${name}.json`);
 }
 
 /** Strips fields that are secrets or not serialisable (password hash, folder handle). */
@@ -191,6 +238,8 @@ export const backupRoutes: RouteDef[] = [
       "Download an unencrypted backup of everything, or one ledger with ?ledger_id=",
     query: {
       ledger_id: "Limit the backup to one ledger",
+      include_attachments:
+        "true: include attached bills; the download is then a .zip when there are any",
     },
     handler: (ctx) => {
       if (ctx.query.password !== undefined) {
@@ -198,7 +247,12 @@ export const backupRoutes: RouteDef[] = [
           "Passwords must not be sent in the URL; use POST /backups/export",
         );
       }
-      return buildBackup(ctx, ctx.query.ledger_id, undefined);
+      return buildBackup(
+        ctx,
+        ctx.query.ledger_id,
+        undefined,
+        ctx.query.include_attachments === "true",
+      );
     },
   },
   {
@@ -208,8 +262,11 @@ export const backupRoutes: RouteDef[] = [
       "Generate a backup download, optionally for one ledger and/or password-encrypted",
     body: exportSchema,
     handler: (ctx) => {
-      const { ledger_id, password } = parse(exportSchema, ctx.body);
-      return buildBackup(ctx, ledger_id, password);
+      const { ledger_id, password, include_attachments } = parse(
+        exportSchema,
+        ctx.body,
+      );
+      return buildBackup(ctx, ledger_id, password, include_attachments);
     },
   },
   {
@@ -224,6 +281,25 @@ export const backupRoutes: RouteDef[] = [
       if (input.ledger_id) await requireLedger(ctx.services, input.ledger_id);
 
       let content = input.content ?? JSON.stringify(input.backup);
+      let bills: Awaited<ReturnType<typeof readBackupArchive>> | null = null;
+      if (input.content_base64) {
+        let bytes: Uint8Array;
+        try {
+          bytes = Uint8Array.from(atob(input.content_base64), (c) =>
+            c.charCodeAt(0),
+          );
+        } catch {
+          throw badRequest('"content_base64" is not valid base64');
+        }
+        if (isZip(bytes)) {
+          bills = await readBackupArchive(bytes).catch(() => {
+            throw badRequest("The backup zip is damaged or has no backup.json");
+          });
+          content = bills.backupText;
+        } else {
+          content = new TextDecoder().decode(bytes);
+        }
+      }
       let parsed = parseJson(content);
       if (isEncryptedBackup(parsed)) {
         if (!input.password) {
@@ -235,6 +311,16 @@ export const backupRoutes: RouteDef[] = [
           throw badRequest(
             "Could not decrypt the backup: wrong password or corrupt file",
           );
+        }
+        // A backup made in the app with attached bills carries a zip
+        // inside (spec 036). Its data imports as usual; the bills follow.
+        const zip = zipFromDecryptedPlaintext(content);
+        if (zip) {
+          const archive = await readBackupArchive(zip).catch(() => {
+            throw badRequest("The backup's attachments archive is damaged");
+          });
+          content = archive.backupText;
+          bills = archive;
         }
         parsed = parseJson(content);
       }
@@ -270,18 +356,23 @@ export const backupRoutes: RouteDef[] = [
             'The backup is from a different app or schema version. Retry with "force": true to proceed.',
           );
         }
-        const { added, tidied, tidyFailed } = await importBackup(
+        const { added, tidied, tidyFailed, attachments } = await importBackup(
           read.data,
           dp,
           {
             reset: false,
             removeUnused: input.remove_unused,
           },
+          {
+            attachments: bills?.attachments ?? [],
+            notFound: bills?.notFound ?? 0,
+          },
         );
         return {
           ...json({
             restored: true,
             ledgers_added: added,
+            ...(bills && { attachments }),
             ...(input.remove_unused && { tidied }),
             ...(tidyFailed && { tidy_failed: true }),
           }),
@@ -319,6 +410,12 @@ export const backupRoutes: RouteDef[] = [
       if (result.type === "error") {
         throw new ApiError(400, "import_failed", result.message);
       }
+      // Bills from an app-made encrypted backup, put back after the data.
+      let attachments: { restored: number; not_found: number } | undefined;
+      if (bills) {
+        attachments = await dp.restoreAttachments(bills.attachments);
+        attachments.not_found += bills.notFound;
+      }
       const tidied = input.remove_unused
         ? await tidy(
             input.ledger_id
@@ -327,7 +424,11 @@ export const backupRoutes: RouteDef[] = [
           )
         : undefined;
       return {
-        ...json({ restored: true, ...(tidied && { tidied }) }),
+        ...json({
+          restored: true,
+          ...(tidied && { tidied }),
+          ...(attachments && { attachments }),
+        }),
         reloadUi: true,
       };
     },
