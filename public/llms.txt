@@ -9,6 +9,7 @@ Vaulted Money tracks income, spending, accounts, categories and budgets across s
 - [Home page](https://vaulted.money/): overview and demo video
 - [Try it with demo data](https://vaulted.money/ledgers?demo=1): opens the app with a generated sample ledger, nothing to sign up for
 - [Privacy policy](https://vaulted.money/privacy)
+- [The journey so far](https://vaulted.money/journey/): a short film of the project from September 2025 to approval on three app stores; the same timeline as JSON at https://vaulted.money/journey/timeline.json
 
 ## Documentation
 
