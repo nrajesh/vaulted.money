@@ -375,7 +375,7 @@ const music=(()=>{
   resume(){if(ac&&!ended)ac.resume()},
   pause(){if(ac)ac.suspend()},
   restart(){if(!ac)return;ended=false;ending=false;step=0;next=ac.currentTime+.1;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(.9,ac.currentTime);ac.resume()},
-  scene(i){if(!ac)return;const last=S[i].finale||S[i].endcard;if(last&&!ending){ending=true;next=Math.max(next,ac.currentTime+.4)}else if(!last&&(ending||ended))api.restart()},
+  scene(i){if(!ac)return;const last=S[i].finale||S[i].endcard;if(last&&!ending){ending=true;next=Math.max(next,ac.currentTime+.4)}else if(!last&&(ending||ended)){api.restart();if(!playing)ac.suspend()}}, // stay silent while paused
   // Mute at the very end of the chain: the echo (delay) path bypasses master.
   mute(v){muted=v;if(out){out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(v?0:1,ac.currentTime,.05)}}
  };
