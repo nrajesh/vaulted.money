@@ -437,7 +437,7 @@ export const BatchScanDialog = ({
                     className="flex min-w-0 gap-3 rounded-lg border p-3"
                   >
                     <Checkbox
-                      className="mt-1"
+                      className="touch-target mt-1"
                       checked={row.ticked}
                       disabled={!bill.file}
                       onCheckedChange={(checked) =>
