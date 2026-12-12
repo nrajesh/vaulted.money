@@ -90,7 +90,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,sys
 #over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:60px max(5vw,16px) 24px;opacity:0;pointer-events:none;transition:opacity .3s}
 #over.on{opacity:1;pointer-events:auto;transition:opacity 1s 1.4s}
 #over h2{margin:0;font-size:clamp(30px,5vw,54px);line-height:1.05;font-weight:800;max-width:20ch}
-#over .sub{color:var(--mute);margin:10px 0 0;font-size:17px;max-width:60ch}
+#over .sub{color:var(--mute);margin:10px 0 0;font-size:17px;max-width:80ch;text-wrap:balance}
+p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
 .ov{position:relative;margin:clamp(70px,11vh,100px) 2% 0;height:170px}
 .ov .l{position:absolute;left:0;right:0;top:70px;height:8px;margin-top:-4px;border-radius:4px;background:linear-gradient(90deg,var(--lineS),var(--line) 25%)}
 .ov .s{position:absolute;top:70px;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--line);display:grid;place-items:center;color:var(--bg)}
@@ -144,7 +145,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,sys
  <div id="world"></div>
  <div id="over">
   <h2>15 months. One promise: your money stays yours.</h2>
-  <p class="sub">Every time the road was blocked, the answer was to keep data on the device and ask before anything leaves it. On 11 and 12 December 2026, every major app store said yes. One developer did all of it.</p>
+  <p class="sub">Each roadblock had the same answer: keep data on the device, and ask before anything leaves it. Built by one developer, for anyone who wants their money kept private.</p>
   <div class="ov" id="ov"></div>
   <div class="key"><span><i style="background:var(--pv)"></i>Privacy-first call</span><span><i style="background:var(--pv);box-shadow:0 0 0 3px var(--st)"></i>Show-stopper beaten by a privacy call</span><span><i style="background:var(--oss)"></i>Open-source promise</span><span><i style="background:var(--bg);border:4px solid var(--q)"></i>Questioned, then answered</span><span><i style="background:var(--ok)"></i>Live on every major app store</span></div>
   <p class="trustline">Reviewed by Apple, Google and Microsoft. Open for anyone to read. Your data stays in your hands.</p>
