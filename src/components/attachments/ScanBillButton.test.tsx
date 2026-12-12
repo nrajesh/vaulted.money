@@ -66,4 +66,16 @@ describe("ScanBillButton", () => {
       "Corner Kiosk",
     );
   });
+
+  it("drops a scan that finishes after the dialog closed", async () => {
+    findAttachmentsByHash.mockResolvedValue([]);
+    const onScanned = vi.fn();
+    const { container, unmount } = render(
+      <ScanBillButton payees={[]} onScanned={onScanned} />,
+    );
+    pick(container);
+    unmount();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onScanned).not.toHaveBeenCalled();
+  });
 });

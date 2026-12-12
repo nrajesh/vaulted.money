@@ -653,8 +653,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   React.useEffect(() => {
     if (isOpen) setScanNote(null);
   }, [isOpen]);
+  const isOpenRef = React.useRef(isOpen);
+  isOpenRef.current = isOpen;
   const applyScan = React.useCallback(
     ({ fields, file, alreadyAttachedTo }: ScanResult) => {
+      // Belt and braces with the button's own guard: never after closing.
+      if (!isOpenRef.current) return;
       const set = {
         shouldDirty: true,
         shouldTouch: true,
