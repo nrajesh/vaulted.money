@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   Check,
+  Clapperboard,
   ExternalLink,
   Maximize,
   Menu,
@@ -819,6 +820,16 @@ const HomePage = () => {
                 })}
               </p>
             </div>
+            {/* A static page in public/journey (website only). */}
+            <a
+              href="/journey/"
+              className="inline-flex items-center gap-2 self-start rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-50 dark:hover:bg-slate-800 lg:self-auto"
+            >
+              <Clapperboard className="h-4 w-4" aria-hidden="true" />
+              {t("home.roadmap.journeyLink", {
+                defaultValue: "Watch the journey so far",
+              })}
+            </a>
           </div>
 
           <div className="mt-8">

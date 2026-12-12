@@ -106,6 +106,7 @@ export const homeLanding: AreaTranslations = {
       },
       roadmap: {
         recentDescription: "Recent releases. Built in public.",
+        journeyLink: "Watch the journey so far",
         shippedCount: "{{count}} shipped milestones",
         shippedSummary: "Shipped: search, MCP agents, desktop API.",
       },
@@ -243,6 +244,7 @@ export const homeLanding: AreaTranslations = {
       },
       roadmap: {
         recentDescription: "Novedades recientes. Desarrollo público.",
+        journeyLink: "Mira el camino recorrido",
         shippedCount: "{{count}} hitos publicados",
         shippedSummary:
           "Ya disponibles: búsqueda, agentes MCP y API local de escritorio.",
@@ -377,6 +379,7 @@ export const homeLanding: AreaTranslations = {
       },
       roadmap: {
         recentDescription: "近期更新，公开开发。",
+        journeyLink: "观看我们一路走来的历程",
         shippedCount: "已发布 {{count}} 项里程碑",
         shippedSummary: "已发布：搜索、MCP 助手连接和桌面本地 API。",
       },
@@ -515,6 +518,7 @@ export const homeLanding: AreaTranslations = {
       },
       roadmap: {
         recentDescription: "Recente updates. Open ontwikkeling.",
+        journeyLink: "Bekijk de reis tot nu toe",
         shippedCount: "{{count}} mijlpalen uitgebracht",
         shippedSummary:
           "Beschikbaar: zoeken, MCP-agents en de Local API voor desktop.",
@@ -654,6 +658,7 @@ export const homeLanding: AreaTranslations = {
       },
       roadmap: {
         recentDescription: "சமீபத்திய வெளியீடுகள். திறந்த மேம்பாடு.",
+        journeyLink: "இதுவரையிலான பயணத்தைப் பாருங்கள்",
         shippedCount: "வெளியிடப்பட்ட {{count}} மைல்கற்கள்",
         shippedSummary: "வெளியீடு: தேடல், MCP முகவர்கள், டெஸ்க்டாப் API.",
       },

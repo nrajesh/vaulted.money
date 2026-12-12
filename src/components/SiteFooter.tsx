@@ -105,6 +105,13 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
         </span>
       </div>
 
+      <p className="text-xs text-muted-foreground">
+        {t("layout.footer.copyright", {
+          defaultValue: "© {{year}} Imaginest",
+          year: new Date().getFullYear(),
+        })}
+      </p>
+
       {extraLinks.length > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
           {extraLinks.map((link) =>
