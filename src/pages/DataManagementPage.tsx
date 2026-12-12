@@ -35,6 +35,7 @@ import {
   withSafetyBackup,
 } from "@/utils/safetyBackup";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
+import { AttachmentStorageNote } from "@/components/attachments/AttachmentStorageNote";
 
 const DataManagementPage = () => {
   const { t } = useTranslation();
@@ -304,6 +305,7 @@ const DataManagementPage = () => {
               })}
             </Button>
           </div>
+          <AttachmentStorageNote />
         </ThemedCardContent>
       </ThemedCard>
 

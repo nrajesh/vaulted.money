@@ -7,6 +7,8 @@ import type {
 import { buildDemoPlan, type DemoLedgerPlan } from "./demoDataPlan";
 import { withSafetyBackup } from "./safetyBackup";
 import { toChangeRow } from "./changeHistory";
+import { buildReceiptPdf } from "./attachments/receiptPdf";
+import { sha256Hex } from "./attachments/hash";
 
 export interface ProgressCallback {
   (progress: { stage: string; progress: number; totalStages: number }): void;
@@ -165,15 +167,21 @@ async function saveLedger(
   ) {
     const batch = plan.transactions
       .slice(offset, offset + TRANSACTION_INSERT_BATCH_SIZE)
-      .map(({ scheduleKey, ...t }) => ({
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .map(({ scheduleKey, receipt, ...t }) => ({
         ...t,
         user_id: ledgerId,
         recurrence_id: scheduleKey
           ? (scheduleIds.get(scheduleKey) ?? null)
           : null,
       }));
-    await dataProvider.addMultipleTransactions(
+    const created = await dataProvider.addMultipleTransactions(
       batch as Omit<Transaction, "id" | "created_at">[],
+    );
+    await attachDemoReceipts(
+      dataProvider,
+      plan.transactions.slice(offset, offset + TRANSACTION_INSERT_BATCH_SIZE),
+      created,
     );
     step(
       `${name}: saving transactions (${Math.min(
@@ -198,6 +206,34 @@ async function saveLedger(
   }
 
   return ledgerId;
+}
+
+/** Gives the transactions the plan marked a made-up PDF receipt. */
+async function attachDemoReceipts(
+  dataProvider: DataProvider,
+  planned: DemoLedgerPlan["transactions"],
+  created: Transaction[],
+) {
+  for (let i = 0; i < planned.length; i++) {
+    const transaction = created[i];
+    if (!planned[i].receipt || !transaction) continue;
+    const amount = Math.abs(transaction.amount).toFixed(2);
+    const data = buildReceiptPdf({
+      payee: transaction.vendor,
+      date: transaction.date.slice(0, 10),
+      total: `${amount} ${transaction.currency}`,
+      lines: [transaction.sub_category || transaction.category],
+    }).buffer;
+    await dataProvider.saveAttachment({
+      transaction_id: transaction.id,
+      file_name: `receipt-${transaction.date.slice(0, 10)}.pdf`,
+      mime_type: "application/pdf",
+      size_bytes: data.byteLength,
+      original_size_bytes: data.byteLength,
+      sha256: await sha256Hex(data),
+      data,
+    });
+  }
 }
 
 /**

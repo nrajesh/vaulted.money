@@ -47,6 +47,17 @@ import {
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isAiReady } from "@/utils/aiModels";
+import {
+  AttachmentField,
+  type AttachmentChange,
+} from "@/components/attachments/AttachmentField";
+import { useDataProvider } from "@/context/DataProviderContext";
+import {
+  useRefreshAttachments,
+  ATTACHMENTS_QUERY_KEY,
+} from "@/hooks/useAttachments";
+import { useQuery } from "@tanstack/react-query";
+import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
@@ -275,6 +286,58 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const { autoCategorize, getHistoricalMapping } = useAutoCategorize();
   const [isAiLoading, setIsAiLoading] = React.useState(false);
 
+  // The bill attached to this transaction (spec 036). Changes are kept here
+  // and written when the transaction is saved.
+  const dataProvider = useDataProvider();
+  const refreshAttachments = useRefreshAttachments();
+  const [attachmentChange, setAttachmentChange] =
+    React.useState<AttachmentChange>({ kind: "keep" });
+  const editedId =
+    typeof transactionToEdit?.id === "string"
+      ? transactionToEdit.id
+      : undefined;
+  React.useEffect(() => {
+    if (isOpen) setAttachmentChange({ kind: "keep" });
+  }, [isOpen, editedId]);
+  const { data: existingAttachment } = useQuery({
+    queryKey: [ATTACHMENTS_QUERY_KEY, "info", editedId],
+    queryFn: async () => {
+      const found = await dataProvider.getAttachment(editedId!);
+      if (!found) return null;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { data, ...info } = found;
+      return info;
+    },
+    enabled: Boolean(isOpen && editedId),
+  });
+
+  // Runs after the transaction itself is saved. If the bill cannot be
+  // stored (a full device, say), the transaction stays saved and the dialog
+  // still closes, so trying again never adds a second transaction.
+  const applyAttachmentChange = async (transactionId: string) => {
+    if (attachmentChange.kind === "keep") return;
+    try {
+      if (attachmentChange.kind === "set") {
+        await dataProvider.saveAttachment({
+          ...attachmentChange.file,
+          transaction_id: transactionId,
+        });
+        void requestPersistentStorage();
+      } else {
+        await dataProvider.deleteAttachment(transactionId);
+      }
+    } catch (error) {
+      console.error("Saving the attached bill failed", error);
+      showError(
+        t("attachments.errors.saveFailed", {
+          defaultValue:
+            "The transaction was saved, but the bill was not. There may be no space left on this device. Open the transaction to try again.",
+        }),
+      );
+    }
+    await refreshAttachments();
+  };
+
   const handleAutoCategorize = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (!vendorValue) return;
@@ -455,6 +518,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     if (transactionToEdit) {
       // @ts-expect-error - overriding properties makes TS think id is missing
       await updateTransaction(transactionData);
+      if (editedId) await applyAttachmentChange(editedId);
 
       if (updateFuture && transactionToEdit.recurrence_id) {
         // Find original schedule to keep its ID and Date
@@ -477,7 +541,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         }
       }
     } else {
-      await addTransaction(transactionData);
+      const added = await addTransaction(transactionData);
+      await applyAttachmentChange(added.id);
       // Without this the dialog just closes and the new row may be on another
       // page, so say what happened and offer to open the list.
       toast({
@@ -1601,6 +1666,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           )}
                       </>
                     )}
+
+                    <AttachmentField
+                      existing={existingAttachment}
+                      change={attachmentChange}
+                      onChange={setAttachmentChange}
+                    />
 
                     <DialogFooter className={isMobile ? "pt-1" : "col-span-2"}>
                       <Button

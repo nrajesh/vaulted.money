@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildDemoPlan, type DemoLedgerPlan } from "./demoDataPlan";
+import {
+  buildDemoPlan,
+  DEMO_RECEIPT_COUNT,
+  type DemoLedgerPlan,
+} from "./demoDataPlan";
 
 const YEAR_MS = 365.25 * 86_400_000;
 const NOW = new Date(2026, 9, 28, 15, 30);
@@ -546,5 +550,25 @@ describe("demo data names", () => {
       }
     }
     expect([...found]).toEqual([]);
+  });
+});
+
+describe("demo plan: attached bills", () => {
+  it.each([
+    new Date(2026, 9, 28, 15, 30),
+    new Date(2028, 1, 29, 9, 0),
+    new Date(2031, 0, 1, 0, 5),
+  ])("gives the newest past purchases in Home a receipt (today %s)", (now) => {
+    const [home, ...others] = buildDemoPlan(now, 7);
+    const marked = home.transactions.filter((t) => t.receipt);
+    expect(marked).toHaveLength(DEMO_RECEIPT_COUNT);
+    marked.forEach((t) => {
+      expect(t.amount).toBeLessThan(0);
+      expect(t.transfer_id ?? null).toBeNull();
+      expect(new Date(t.date).getTime()).toBeLessThanOrEqual(now.getTime());
+    });
+    expect(others.flatMap((p) => p.transactions).some((t) => t.receipt)).toBe(
+      false,
+    );
   });
 });

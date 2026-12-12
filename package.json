@@ -79,6 +79,7 @@
     "lucide-react-motion": "^0.5.1",
     "motion": "^14.14.0",
     "papaparse": "^5.7.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",

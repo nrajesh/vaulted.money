@@ -35,6 +35,8 @@ export type DemoTransaction = Omit<
 > & {
   /** Links a generated occurrence to its schedule; the writer maps it to an id. */
   scheduleKey?: string;
+  /** The writer attaches a made-up PDF receipt (attached bills, spec 036). */
+  receipt?: boolean;
 };
 
 export type DemoScheduled = Omit<
@@ -2853,7 +2855,34 @@ export function buildDemoPlan(now: Date, seed: number): DemoLedgerPlan[] {
     buildStudio(today, rng, now),
   ];
   plans.forEach(makeSolvent);
+  markReceipts(plans[0], today);
   return plans;
+}
+
+/** How many demo transactions get an attached bill. */
+export const DEMO_RECEIPT_COUNT = 4;
+
+/**
+ * Attached bills: the newest everyday purchases in the first ledger (not
+ * transfers, not scheduled, dated today or earlier) get a receipt, so the clip
+ * icon and the viewer show in the demo.
+ */
+function markReceipts(plan: DemoLedgerPlan, today: Date) {
+  const todayIso = today.toISOString();
+  plan.transactions
+    .filter(
+      (t) =>
+        t.amount < 0 &&
+        !t.transfer_id &&
+        !t.scheduleKey &&
+        t.category !== "Transfer" &&
+        t.date <= todayIso,
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, DEMO_RECEIPT_COUNT)
+    .forEach((t) => {
+      t.receipt = true;
+    });
 }
 
 export { createRng };

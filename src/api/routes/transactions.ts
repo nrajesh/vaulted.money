@@ -152,12 +152,31 @@ export function filterTransactions(
   });
 }
 
+/**
+ * Adds `has_attachment` (a bill attached in the app, spec 036). Read only:
+ * the file itself is not served here.
+ */
+async function withAttachmentFlags<T extends { id: string }>(
+  services: Parameters<RouteDef["handler"]>[0]["services"],
+  transactions: T[],
+): Promise<(T & { has_attachment: boolean })[]> {
+  const attached = new Set(
+    await services.dataProvider.listAttachmentTransactionIds(
+      transactions.map((t) => t.id),
+    ),
+  );
+  return transactions.map((t) => ({
+    ...t,
+    has_attachment: attached.has(t.id),
+  }));
+}
+
 export const transactionRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/ledgers/:ledgerId/transactions",
     summary:
-      "List transactions (filters: from, to, account, vendor, category, sub_category, min_amount, max_amount, type, search, exclude_transfers, limit, offset)",
+      "List transactions, each with has_attachment (filters: from, to, account, vendor, category, sub_category, min_amount, max_amount, type, search, exclude_transfers, limit, offset)",
     query: {
       from: "Earliest date, YYYY-MM-DD",
       to: "Latest date, YYYY-MM-DD",
@@ -185,7 +204,10 @@ export const transactionRoutes: RouteDef[] = [
         query,
       );
       return json({
-        data: matches.slice(offset, offset + limit),
+        data: await withAttachmentFlags(
+          services,
+          matches.slice(offset, offset + limit),
+        ),
         total: matches.length,
         limit,
         offset,
@@ -341,16 +363,17 @@ export const transactionRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/ledgers/:ledgerId/transactions/:transactionId",
-    summary: "Get a transaction",
+    summary: "Get a transaction (with has_attachment)",
     handler: async ({ params, services }) => {
       await requireLedger(services, params.ledgerId);
-      return json(
+      const [transaction] = await withAttachmentFlags(services, [
         await getTransactionInLedger(
           services,
           params.ledgerId,
           params.transactionId,
         ),
-      );
+      ]);
+      return json(transaction);
     },
   },
   {
@@ -414,7 +437,7 @@ export const transactionRoutes: RouteDef[] = [
     method: "DELETE",
     path: "/ledgers/:ledgerId/transactions/:transactionId",
     summary:
-      "Delete a transaction (deleting one leg of a transfer deletes both, like the app)",
+      "Delete a transaction and its attached bill (deleting one leg of a transfer deletes both, like the app)",
     handler: async ({ params, services }) => {
       await requireLedger(services, params.ledgerId);
       const existing = await getTransactionInLedger(

@@ -71,7 +71,7 @@ interface TransactionsContextType {
       recurrenceFrequency?: string;
       recurrenceEndDate?: string;
     },
-  ) => Promise<void>;
+  ) => Promise<Transaction>;
   /** Updates an existing transaction */
   updateTransaction: (transaction: Transaction) => void;
   /** Deletes a transaction by ID, or by transfer_id if provided */
@@ -647,7 +647,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const { receivingAmount: _receivingAmount, ...cleanSource } =
           sourceTransaction;
 
-        await dataProvider.addTransaction(
+        const source = await dataProvider.addTransaction(
           cleanSource as unknown as Parameters<
             typeof dataProvider.addTransaction
           >[0],
@@ -673,8 +673,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           >[0],
         );
         await dataProvider.ensureCategoryExists("Transfer", ledgerId);
+        await invalidateAllData();
+        triggerExport();
+        return source;
       } else {
-        await dataProvider.addTransaction({
+        const added = await dataProvider.addTransaction({
           ...transaction,
           user_id: ledgerId,
           date: new Date(transaction.date).toISOString(),
@@ -682,10 +685,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             ((transaction as Record<string, unknown>).currency as string) ||
             "USD", // Ensure currency is present
         } as unknown as Parameters<typeof dataProvider.addTransaction>[0]);
+        await invalidateAllData();
+        triggerExport();
+        return added;
       }
-
-      await invalidateAllData();
-      triggerExport();
     },
     [accounts, ledgerId, dataProvider, invalidateAllData, triggerExport],
   );

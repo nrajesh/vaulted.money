@@ -107,6 +107,8 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
+**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached in the app. It is read-only; the file itself is not served by the API yet. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills. Other routes that return transactions (create, update, search) do not include the field.
+
 ### Search (natural-language phrases)
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.
@@ -314,12 +316,12 @@ These are computed on demand from the ledger's data. Every one accepts the same 
 - `?download=true`: the same JSON as a file
 - `?format=csv`: a flat CSV table as a file (spreadsheet formula prefixes in user data are escaped)
 
-|                                    |                                                                                                                                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                                    |                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. Transfers (category `Transfer`, in any capitalisation) are left out unless `include_transfers=true`, the same rule as the app's Overview, Reports and Charts. |
-| `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                             |
-| `GET /reports`                     | report types                                                                                                                                                                                       |
-| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                     |
+| `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                                                                                                                                                                                           |
+| `GET /reports`                     | report types                                                                                                                                                                                                                                                                                                                                                     |
+| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                                                                                                          |
 
 `currency` defaults to the ledger's currency; amounts are converted with the exchange rates stored in the app.
 

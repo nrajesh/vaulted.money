@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
   link: vi.fn(),
 }));
 
+vi.mock("@/components/attachments/useDropAttachment", () => ({
+  useDropAttachment: () => ({ dropFile: () => {}, confirmDialog: null }),
+}));
 vi.mock("@/components/ui/use-toast", () => ({
   useToast: () => ({ toast: mocks.toast }),
   toast: mocks.toast,

@@ -10,6 +10,15 @@ import { Transaction } from "@/types/dataProvider";
 // pin them (the real gaps are measured in a browser by
 // scripts/check-tablet-wide.mjs).
 
+vi.mock("@/components/attachments/useDropAttachment", () => ({
+  useDropAttachment: () => ({ dropFile: () => {}, confirmDialog: null }),
+}));
+vi.mock("@/hooks/useAttachments", () => ({
+  useAttachmentIds: () => new Set<string>(),
+}));
+vi.mock("@/components/attachments/AttachmentViewerDialog", () => ({
+  AttachmentViewerDialog: () => null,
+}));
 vi.mock("@/utils/haptics", () => ({
   lightHaptic: vi.fn(() => Promise.resolve()),
 }));
