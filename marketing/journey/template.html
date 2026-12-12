@@ -340,7 +340,9 @@ const mo=new MutationObserver(()=>{const c=document.documentElement.className;wi
 mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 showTheme();
 
-const hideOpen=()=>document.getElementById('open').classList.add('gone');
+// Once dismissed, the intro leaves the tab order and the accessibility tree;
+// focus that was on it moves to the Play/Pause button.
+const hideOpen=()=>{const o=document.getElementById('open');if(o.inert)return;const had=o.contains(document.activeElement);o.classList.add('gone');o.inert=true;if(had)document.getElementById('play').focus({preventScroll:true})};
 document.getElementById('go').onclick=()=>{music.start();hideOpen();setPlay(true);go(0)};
 document.getElementById('prev').onclick=()=>{hideOpen();go(cur-1)};
 document.getElementById('next').onclick=()=>{hideOpen();go(cur+1)};
