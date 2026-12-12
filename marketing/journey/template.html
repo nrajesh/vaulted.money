@@ -35,7 +35,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,sys
 .stop.end .dot{width:48px;height:48px;border:0;background:var(--ok)}
 .dot svg{width:22px;height:22px}
 .month{position:absolute;top:36px;transform:translateX(-50%);white-space:nowrap;font-weight:700;color:var(--mute);font-size:15px}
-.card{position:absolute;bottom:calc(100% - var(--ly) + 46px);transform:translateX(-50%);transform-origin:50% 100%;width:min(580px,86vw);background:var(--panel);border-radius:18px;padding:22px 24px;box-shadow:0 20px 50px var(--shadow);opacity:0;transition:opacity .3s}
+.card{position:absolute;bottom:calc(100% - var(--ly) + var(--cg,46px));transform:translateX(-50%);transform-origin:50% 100%;width:min(580px,86vw);background:var(--panel);border-radius:18px;padding:22px 24px;box-shadow:0 20px 50px var(--shadow);opacity:0;transition:opacity .3s}
 .card.on{opacity:1;transition:opacity .6s .7s}
 .card .when{color:var(--when);font-weight:700;font-size:15px}
 .card h2{margin:4px 0 6px;font-size:clamp(24px,3.6vw,36px);line-height:1.08;font-weight:800}
@@ -94,14 +94,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,sys
 p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
 .ov{position:relative;margin:clamp(70px,11vh,100px) 2% 0;height:170px}
 .ov .l{position:absolute;left:0;right:0;top:70px;height:8px;margin-top:-4px;border-radius:4px;background:linear-gradient(90deg,var(--lineS),var(--line) 25%)}
-.ov .s{position:absolute;top:70px;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--line);display:grid;place-items:center;color:var(--bg)}
-.ov .s.p{width:30px;height:30px;border:0;background:var(--pv)}
-.ov .s.x{box-shadow:0 0 0 4px var(--st)}
-.ov .s.q{border-color:var(--q)}
-.ov .s.o{width:30px;height:30px;border:0;background:var(--oss)}
-.ov .s.end{width:36px;height:36px;border:0;background:var(--ok)}
-.ov .s svg{width:16px;height:16px}
-.ov button.s{padding:0;cursor:pointer;font:inherit}.ov button.s:hover{transform:translate(-50%,-50%) scale(1.25)}.ov button.s:focus-visible{outline:3px solid var(--pv);outline-offset:3px}
+:is(.ov,.ovl) .s{position:absolute;top:70px;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--bg);border:4px solid var(--line);display:grid;place-items:center;color:var(--bg)}
+:is(.ov,.ovl) .s.p{width:30px;height:30px;border:0;background:var(--pv)}
+:is(.ov,.ovl) .s.x{box-shadow:0 0 0 4px var(--st)}
+:is(.ov,.ovl) .s.q{border-color:var(--q)}
+:is(.ov,.ovl) .s.o{width:30px;height:30px;border:0;background:var(--oss)}
+:is(.ov,.ovl) .s.end{width:36px;height:36px;border:0;background:var(--ok)}
+:is(.ov,.ovl) .s svg{width:16px;height:16px}
+:is(.ov,.ovl) .s{}.ov button.s{padding:0;cursor:pointer;font:inherit}.ov button.s:hover{transform:translate(-50%,-50%) scale(1.25)}.ov button.s:focus-visible{outline:3px solid var(--pv);outline-offset:3px}
 .ov .t{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;line-height:1.25}
 .ov .t.up{bottom:calc(100% - 42px)}.ov .t.dn{top:98px}
 .ov .t b{color:var(--ink);display:block;font-size:14px}
@@ -128,6 +128,47 @@ p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
 .t-dark #bar .seg button[aria-pressed=true]{color:var(--ink)}
 @media(max-height:620px){:root{--ly:70%}.card{padding:14px 16px}.card h2{font-size:22px}.chip{margin-top:8px;padding:6px 10px}.year{display:none}}
 @media(max-width:520px){.by{display:none}}
+#bar .i{display:contents}
+.ovl{display:none;list-style:none;margin:14px 0 0;padding:0}
+.ovl li{break-inside:avoid}
+.ovl button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 6px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ovl button:hover{background:var(--btn)}.ovl button:focus-visible{outline:3px solid var(--pv);outline-offset:-3px}
+.ovl b{display:block;color:var(--ink);font-size:15px}.ovl small{font-size:13px}
+.ovl .dw{flex:none;width:36px;display:grid;place-items:center}.ovl .s{position:static;transform:none}
+@media (max-width:760px),(max-height:560px){
+ #over{inset:52px 0 0;justify-content:flex-start;overflow-y:auto;padding:6px max(5vw,16px) 20px}
+ #over h2{font-size:clamp(26px,7vw,40px)}#over .sub{font-size:15px}
+ .ov{display:none}.ovl{display:block}.key{margin-top:14px;gap:6px 16px;font-size:13px}.trustline{font-size:16px}.sign{margin-top:16px}
+}
+@media (max-height:560px) and (min-width:560px){.ovl{columns:2;column-gap:20px}}
+@media (max-width:700px) and (min-height:501px){
+ :root{--ly:84%}.year{display:none}
+ .card{--cg:34px;width:94vw;padding:14px 16px}.card.small{width:94vw;padding:12px 14px}
+ .card h2,.card.small h2{font-size:22px}.card>p{font-size:14.5px;line-height:1.4}.card .when{font-size:13px}
+ .chip{margin-top:8px;padding:7px 11px 5px}.chip li{font-size:14px;padding:2px 0;gap:8px}.chip li svg{width:17px;height:17px}
+ .brand{top:10px;font-size:16px}.brand svg{width:22px}
+}
+@media (max-height:500px) and (min-width:560px){
+ :root{--ly:88%}
+ .card{--cg:18px;width:min(940px,94vw);padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:18px;align-items:start;grid-template-rows:auto auto 1fr}
+ .card>.when,.card>h2,.card>p{grid-column:1}.card>.chips{grid-column:2;grid-row:1/span 3}.card .chips>:first-child{margin-top:0}
+ .card.big,.card.small{display:block}.card.small{width:min(560px,86vw)}
+ .card h2,.card.small h2{font-size:21px}.card>p{font-size:14px;line-height:1.4}.chip{padding:7px 12px 5px}.chip li{font-size:13.5px;padding:2px 0}.chip li svg{width:17px;height:17px}
+ .month{display:none}.brand,.by{display:none}
+ .card.small{width:min(760px,92vw)}.card.small .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.card.small .chips>.chip{margin:0}
+ #endc{place-items:start center;padding-top:12px}#open{padding:10px}#open small{margin-top:6px}#open button{margin-top:10px}.ec .mk{display:none}.ec h2{font-size:26px}.qrs{margin:8px auto;max-width:430px;gap:8px}.qr{padding:6px}.qr .code{padding:5px}.qr b{font-size:13px;margin-top:4px}.qr span{display:none}.ec .tag{font-size:14px}
+ #open .mk svg{width:56px}#open h1{font-size:30px;margin:6px 0 4px}#open p{font-size:15px}
+}
+/* controls: labels go on small screens, the progress strip gets its own row in portrait */
+@media (max-width:900px),(max-height:500px){#bar .lbl{display:none}#bar button{padding:0}}
+@media (max-width:700px),(max-height:500px){#bar #themes,#bar #json{display:none}}
+@media (max-width:700px) and (min-height:501px){#bar{justify-content:space-between;gap:6px 4px}#prog{order:-1;flex-basis:100%;margin:2px 0 4px}}
+@media (max-height:500px){#bar{flex-wrap:nowrap;padding:6px max(3vw,12px)}}
+body.fs #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:30px max(3vw,12px) 12px;background:linear-gradient(transparent,var(--barbg) 45%);transition:opacity .3s}
+body.fs #bar.hid{opacity:0;pointer-events:none}body.fs:has(#bar.hid){cursor:none}
+body.fs #bar #themes,body.fs #bar #json,body.fs #bar .lbl{display:none}body.fs #bar button{padding:0;min-width:40px;height:40px}
+body.fs #prog{order:0;flex-basis:auto;margin:0;min-width:48px;gap:2px}
+@media (max-width:480px){body.fs #again{display:none}}
 @media(prefers-reduced-motion:reduce){#world,.card,.card.on,#over,#over.on{transition:none!important}}
 </style>
 <script>
@@ -147,6 +188,7 @@ p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
   <h2>15 months. One promise: your money stays yours.</h2>
   <p class="sub">Each roadblock had the same answer: keep data on the device, and ask before anything leaves it. Built by one developer, for anyone who wants their money kept private.</p>
   <div class="ov" id="ov"></div>
+  <ol class="ovl" id="ovl" aria-label="Chapters"></ol>
   <div class="key"><span><i style="background:var(--pv)"></i>Privacy-first call</span><span><i style="background:var(--pv);box-shadow:0 0 0 3px var(--st)"></i>Show-stopper beaten by a privacy call</span><span><i style="background:var(--oss)"></i>Open-source promise</span><span><i style="background:var(--bg);border:4px solid var(--q)"></i>Questioned, then answered</span><span><i style="background:var(--ok)"></i>Live on every major app store</span></div>
   <p class="trustline">Reviewed by Apple, Google and Microsoft. Open for anyone to read. Your data stays in your hands.</p>
   <div class="sign"><span class="mk" data-logo></span><span><b>Vaulted Money</b>, built by one developer at <a href="https://imaginest.nl">Imaginest</a> · <a href="https://vaulted.money">vaulted.money</a> · <a href="timeline.json">timeline as JSON</a></span></div>
@@ -171,14 +213,16 @@ p,li span{text-wrap:pretty}h1,h2{text-wrap:balance}
  </div>
 </div>
 <div id="bar">
- <button id="prev" aria-label="Previous scene">‹</button>
- <button id="play">Play</button>
- <button id="next" aria-label="Next scene">›</button>
+ <button id="prev" aria-label="Previous chapter" title="Previous chapter"></button>
+ <button id="play" aria-label="Play"><span class="i"></span><span class="lbl">Play</span></button>
+ <button id="next" aria-label="Next chapter" title="Next chapter"></button>
+ <button id="all" aria-label="All chapters" title="All chapters"><span class="i"></span><span class="lbl">All chapters</span></button>
  <div id="prog"></div>
  <div class="seg" role="group" aria-label="Theme" id="themes"></div>
- <button id="snd" aria-pressed="true">Sound on</button>
+ <button id="snd" aria-pressed="true" aria-label="Sound" title="Sound"><span class="i"></span><span class="lbl">Sound on</span></button>
  <a href="timeline.json" id="json" title="The timeline as JSON, for people and bots">JSON</a>
- <button id="again">Replay</button>
+ <button id="again" aria-label="Replay" title="Replay"><span class="i"></span><span class="lbl">Replay</span></button>
+ <button id="fs" hidden aria-label="Full screen" title="Full screen"></button>
 </div>
 
 <script type="application/json" id="timeline-data">/*DATA*/</script>
@@ -221,8 +265,8 @@ let gap,cx=[],cur=0,timer=null,playing=false;
 const along=[];{let a=0;S.forEach((s,i)=>{if(i)a+=(s.weight||1);along.push(a)})}
 function fit(){ // shrink a card that would run under the header
  const ly=stage.clientHeight*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ly'))/100);
- const room=ly-46-62;
- world.querySelectorAll('.card').forEach(c=>{c.style.transform='translateX(-50%)';const h=c.offsetHeight;if(h>room)c.style.transform=`translateX(-50%) scale(${Math.max(.6,room/h)})`});
+ const br=document.querySelector('.brand'),hb=br.offsetParent?br.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+10:8;
+ world.querySelectorAll('.card').forEach(c=>{c.style.transform='translateX(-50%)';const room=ly-(parseFloat(getComputedStyle(c).getPropertyValue('--cg'))||46)-hb,h=c.offsetHeight;if(h>room)c.style.transform=`translateX(-50%) scale(${Math.max(.5,room/h)})`});
 }
 function layout(){
  const w=stage.clientWidth;
@@ -235,7 +279,7 @@ function layout(){
   S.slice(0,N).map((s,i)=>{
    const big=s.intro||s.milestone;
    const card=`<div class="card${big?' big':''}${s.trust?' trusty':''}${s.small?' small':''}${i===cur?' on':''}" style="left:${cx[i]}px">${s.intro?`<div class="mk">${logo}</div>`:''}${s.date_label?`<div class="when">${esc(s.date_label)}</div>`:''}<h2>${esc(s.title)}</h2><p>${esc(s.summary)}</p>`+
-    list('note','Worth noting','star',s.highlights)+list('intent','The intent','heart',s.intent)+list('stopper','Show-stopper','stop',s.show_stopper)+list('quest','Questioned','ask',s.questioned)+list('call','Privacy-first call','shield',s.privacy_call)+list('ans','Answered','check',s.answered)+list('oss','Open-source promise','code',s.open_source)+list('trust','Why you can trust it','shield',s.trust)+(s.note?`<div class="tiny">${ic(s.note.icon)}<span>${esc(s.note.text)}</span></div>`:'')+`</div>`;
+    '<div class="chips">'+list('note','Worth noting','star',s.highlights)+list('intent','The intent','heart',s.intent)+list('stopper','Show-stopper','stop',s.show_stopper)+list('quest','Questioned','ask',s.questioned)+list('call','Privacy-first call','shield',s.privacy_call)+list('ans','Answered','check',s.answered)+list('oss','Open-source promise','code',s.open_source)+list('trust','Why you can trust it','shield',s.trust)+(s.note?`<div class="tiny">${ic(s.note.icon)}<span>${esc(s.note.text)}</span></div>`:'')+`</div></div>`;
    const p=s.privacy_call,x=s.show_stopper,o=!p&&s.id==='open-source';
    const dot=s.intro?'':`<div class="stop${p?' p':''}${x?' x':''}${o?' o':''}${s.questioned?' q':''}${s.milestone?' end':''}" style="left:${cx[i]}px"><div class="dot">${s.milestone?ic('check',3.2):p?ic('shield',2.6):o?ic('code',2.6):''}</div><div class="month">${esc(s.date_label)}</div></div>`;
    return card+dot;}).join('');
@@ -244,6 +288,9 @@ function layout(){
   const x=((along[i+1]-a0)/(aN-a0)*100).toFixed(2);
   const o=s.id==='open-source';const cls=[s.milestone?'end':'',s.privacy_call?'p':'',s.show_stopper?'x':'',o?'o':'',s.questioned?'q':''].join(' ');
   return `<button type="button" class="s ${cls}" data-i="${i+1}" aria-label="${esc(s.short)}, ${esc(s.date_label)}: open this chapter" title="${esc(s.short)}" style="left:${x}%">${s.milestone?ic('check',3.2):s.privacy_call?ic('shield',2.6):o?ic('code',2.6):''}</button><div class="t ${i%2?'dn':'up'}" style="left:${x}%"><b>${esc(s.short)}</b>${esc(s.date_label)}</div>`;}).join('');
+ document.getElementById('ovl').innerHTML=S.slice(1,N).map((s,i)=>{
+  const o=s.id==='open-source';const cls=[s.milestone?'end':'',s.privacy_call?'p':'',s.show_stopper?'x':'',o?'o':'',s.questioned?'q':''].join(' ');
+  return `<li><button type="button" data-i="${i+1}"><span class="dw"><span class="s ${cls}">${s.milestone?ic('check',3.2):s.privacy_call?ic('shield',2.6):o?ic('code',2.6):''}</span></span><span><b>${esc(s.short)}</b><small>${esc(s.date_label)}</small></span></button></li>`;}).join('');
  fit();place(true);
 }
 const dur=i=>S[i].endcard?12000:S[i].finale?9500:S[i].intro?3200:S[i].weight?7500:S[i].small?5000:S[i].trust?8000:(S[i].show_stopper||S[i].privacy_call||S[i].open_source)?6300:4800;
@@ -272,7 +319,7 @@ function go(i){
 }
 function schedule(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(cur<S.length-1)go(cur+1);else{prog.children[cur].className='done';setPlay(false)}},dur(cur));}
 function setPlay(v){
- playing=v;document.getElementById('play').textContent=v?'Pause':'Play';
+ playing=v;const pb=document.getElementById('play');pb.querySelector('.i').innerHTML=ic(v?'pause':'play');pb.querySelector('.lbl').textContent=v?'Pause':'Play';pb.setAttribute('aria-label',v?'Pause':'Play');
  document.getElementById('bar').classList.toggle('paused',!v);
  if(v){music.resume();if(cur===S.length-1&&prog.children[cur].className==='done'){music.restart();go(0)}else schedule()}
  else{clearTimeout(timer);music.pause()}
@@ -354,8 +401,28 @@ document.getElementById('next').onclick=()=>{hideOpen();go(cur+1)};
 document.getElementById('play').onclick=()=>{music.start();hideOpen();setPlay(!playing)};
 document.getElementById('again').onclick=()=>{music.start();music.restart();hideOpen();setPlay(true);go(0)};
 const snd=document.getElementById('snd');
-snd.onclick=()=>{const on=snd.getAttribute('aria-pressed')!=='true';snd.setAttribute('aria-pressed',on);snd.textContent=on?'Sound on':'Sound off';music.mute(!on)};
-document.getElementById('ov').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){hideOpen();go(+b.dataset.i)}};
+snd.onclick=()=>{const on=snd.getAttribute('aria-pressed')!=='true';snd.setAttribute('aria-pressed',on);snd.querySelector('.i').innerHTML=ic(on?'vol':'mute');snd.querySelector('.lbl').textContent=on?'Sound on':'Sound off';music.mute(!on)};
+const pick=e=>{const b=e.target.closest('button[data-i]');if(b){hideOpen();go(+b.dataset.i)}};
+document.getElementById('ov').onclick=pick;document.getElementById('ovl').onclick=pick;
+// "All chapters" goes back to the overview from anywhere, paused so it can be browsed.
+document.getElementById('all').onclick=()=>{hideOpen();setPlay(false);go(S.findIndex(s=>s.finale))};
+/* bar icons */
+Object.assign(P,{prev:'m15 18-6-6 6-6',next:'m9 18 6-6-6-6',play:'M7 4v16l13-8z',pause:'M8 5v14M16 5v14',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',vol:'M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',mute:'M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',again:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',fs:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',fsx:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'});
+document.getElementById('prev').innerHTML=ic('prev');document.getElementById('next').innerHTML=ic('next');
+document.getElementById('all').querySelector('.i').innerHTML=ic('grid');document.getElementById('again').querySelector('.i').innerHTML=ic('again');
+document.getElementById('play').querySelector('.i').innerHTML=ic('play');snd.querySelector('.i').innerHTML=ic('vol');
+/* full screen where the browser allows it (not iPhone); the bar then floats and hides until the pointer moves or the screen is touched */
+const bar=document.getElementById('bar'),fsb=document.getElementById('fs'),de=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+fsb.hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+fsb.innerHTML=ic('fs');
+fsb.onclick=()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{})}};
+let hideT,mouse=false;
+const wake=e=>{if(e&&e.pointerType)mouse=e.pointerType==='mouse';bar.classList.remove('hid');clearTimeout(hideT);if(!document.body.classList.contains('fs'))return;
+ hideT=setTimeout(function h(){if(bar.querySelector(':focus-visible')||(mouse&&bar.matches(':hover'))){hideT=setTimeout(h,1500);return}bar.classList.add('hid')},2500)};
+const fsSync=()=>{const on=!!fsEl();document.body.classList.toggle('fs',on);fsb.innerHTML=ic(on?'fsx':'fs');fsb.setAttribute('aria-label',on?'Exit full screen':'Full screen');fsb.title=on?'Exit full screen':'Full screen';wake()};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+['pointermove','pointerdown','keydown'].forEach(t=>addEventListener(t,wake,{passive:true}));bar.addEventListener('focusin',()=>wake());
 prog.onclick=e=>{const t=e.target.closest('i');if(t){hideOpen();go(+t.dataset.i)}};
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,a')&&(e.key===' '||e.key==='Enter'))return;if(e.key==='ArrowRight'){hideOpen();go(cur+1)}else if(e.key==='ArrowLeft'){hideOpen();go(cur-1)}else if(e.key===' '){e.preventDefault();music.start();hideOpen();setPlay(!playing)}});
 layout();
