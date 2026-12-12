@@ -56,7 +56,7 @@ export const GUIDE_SECTIONS = {
     anchor: "attached-bills",
     title: "Attached bills",
     summary:
-      "Attach a photo or PDF of a bill to a transaction. A clip shows on it; tap the clip to view the bill. The copy stays on this device.",
+      "Attach a photo or PDF of a bill to a transaction, or use Scan bill when adding one to read the date, total and payee on this device. Tap the clip on the row to view it.",
   },
   backups: {
     anchor: "backups",
@@ -105,7 +105,7 @@ export const HELP_CARDS = {
   attachBill: {
     guide: "attachments",
     title: "Keep the bill with it",
-    body: "Open a transaction and use Attach file. The clip on the row opens the bill.",
+    body: "Open a transaction and use Attach file, or use Scan bill when adding one to read the date, total and payee.",
   },
   importBank: {
     guide: "csv",

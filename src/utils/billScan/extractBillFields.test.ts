@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+import {
+  detectDecimalSeparator,
+  extractBillFields,
+  matchPayee,
+} from "./extractBillFields";
+
+const day = (iso?: string) => iso?.slice(0, 10);
+
+const cases = [
+  {
+    name: "Dutch supermarket",
+    text: `Groenhuis Supermarkt
+Kerkstraat 12, Utrecht
+Melk 1,29
+Brood 2,49
+Kaas 1.234,50
+Subtotaal 1.238,28
+BTW 9% 102,24
+Totaal te betalen 1.238,28
+Datum: 03-04-2026 14:22`,
+    options: { dateOrder: "DMY" as const },
+    amount: 1238.28,
+    separator: ",",
+    date: "2026-04-03",
+    payee: "Groenhuis Supermarkt",
+  },
+  {
+    name: "US diner with tax and tip",
+    text: `Maple Street Diner
+03/04/2026
+Burger 12.50
+Fries 4.25
+Subtotal 16.75
+Tax 1.47
+Tip 3.00
+TOTAL $21.22`,
+    options: { dateOrder: "MDY" as const },
+    amount: 21.22,
+    separator: ".",
+    date: "2026-03-04",
+  },
+  {
+    name: "Indian bill with lakh grouping",
+    text: `Shanti Electronics
+Invoice
+Date: 15/08/2026
+Television 1,23,456.00
+GST 22,222.08
+Grand Total 1,45,678.08`,
+    options: {},
+    amount: 145678.08,
+    separator: ".",
+    date: "2026-08-15",
+  },
+  {
+    name: "Spanish ticket with month name",
+    text: `Panadería Lucero
+Fecha: 7 de marzo 2026
+Barra 1,20
+Café 1,80
+TOTAL A PAGAR 3,00 €`,
+    options: {},
+    amount: 3,
+    separator: ",",
+    date: "2026-03-07",
+  },
+  {
+    name: "German receipt, total on the next line",
+    text: `Bäckerei Sonnenkorn
+Datum 12.11.2026
+Brötchen 0,45
+Kuchen 2,90
+MwSt 7% 0,22
+Summe
+3,35`,
+    options: {},
+    amount: 3.35,
+    separator: ",",
+    date: "2026-11-12",
+  },
+  {
+    name: "Chinese receipt",
+    text: `青山便利店
+2026年3月1日
+牛奶 12.50
+面包 8.00
+合计 20.50`,
+    options: {},
+    amount: 20.5,
+    separator: ".",
+    date: "2026-03-01",
+    payee: "青山便利店",
+  },
+];
+
+describe("extractBillFields", () => {
+  it.each(cases)("$name", (c) => {
+    const fields = extractBillFields(c.text, c.options);
+    expect(fields.amount?.value).toBeCloseTo(c.amount, 2);
+    expect(fields.amount?.confidence).toBe("high");
+    expect(fields.decimalSeparator).toBe(c.separator);
+    expect(day(fields.date?.value)).toBe(c.date);
+    if (c.payee) expect(fields.payee?.value).toBe(c.payee);
+  });
+
+  it("the ledger's date order settles 03/04, and says it was unsure", () => {
+    const text = "Shop\n03/04/2026\nTotal 5.00";
+    const dmy = extractBillFields(text, { dateOrder: "DMY" }).date;
+    const mdy = extractBillFields(text, { dateOrder: "MDY" }).date;
+    expect(day(dmy?.value)).toBe("2026-04-03");
+    expect(day(mdy?.value)).toBe("2026-03-04");
+    expect(dmy?.confidence).toBe("low");
+    // 25/04 can only be day first, whatever the ledger says.
+    expect(
+      day(extractBillFields("25/04/2026", { dateOrder: "MDY" }).date?.value),
+    ).toBe("2026-04-25");
+  });
+
+  it("flags 1,234 when the bill gives no other hint", () => {
+    const amount = extractBillFields("Shop\nTotal 1,234").amount;
+    expect(amount?.ambiguous).toBe(true);
+    expect(amount?.confidence).toBe("low");
+  });
+
+  it("without a total line, guesses the largest amount and says so", () => {
+    const amount = extractBillFields("Shop\nA 2.50\nB 7.25\nC 1.00").amount;
+    expect(amount).toMatchObject({ value: 7.25, confidence: "low" });
+  });
+
+  it("matches an existing payee despite scanning typos; a new one is flagged", () => {
+    expect(
+      matchPayee("GROENHUlS SUPERMARKT 0123", ["Groenhuis Supermarkt"]),
+    ).toBe("Groenhuis Supermarkt");
+    const known = extractBillFields("ACME STORE #42\nTotal 3.00", {
+      payees: ["Acme Store"],
+    }).payee;
+    expect(known).toMatchObject({ value: "Acme Store", isNew: false });
+    const fresh = extractBillFields("Corner Kiosk\nTotal 3.00").payee;
+    expect(fresh).toMatchObject({ value: "Corner Kiosk", isNew: true });
+  });
+
+  it("reads the separator from the document, not the language", () => {
+    expect(detectDecimalSeparator("12,50\n3,00\n1.00")).toBe(",");
+    expect(detectDecimalSeparator("1,23,456.78")).toBe(".");
+    expect(detectDecimalSeparator("no amounts")).toBeUndefined();
+  });
+
+  it("returns nothing it cannot read", () => {
+    expect(extractBillFields("")).toMatchObject({
+      amount: undefined,
+      date: undefined,
+      payee: undefined,
+    });
+  });
+});

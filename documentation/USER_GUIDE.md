@@ -55,6 +55,7 @@ A transaction that comes back on a schedule has a **Repeats** setting (for examp
 You can keep a photo or PDF of a bill with a transaction.
 
 - Open the transaction (or add a new one) and choose **Attach file**. Pick a photo or a PDF, up to 25 MB.
+- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. If the exact same file is already attached to another transaction, a note tells you which one.
 - Or drop a file on a transaction in the list (desktop app, website, and iPhone or iPad when you drag a file in from another app). If it already has a bill, you are asked before it is replaced.
 - A bill's amount never has to match the transaction: a shared lunch or a part payment is fine.
 - A clip appears on the transaction in the list. Tap or click it to view the bill. From there you can **Download** it.

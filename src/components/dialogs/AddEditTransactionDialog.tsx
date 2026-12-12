@@ -1,4 +1,9 @@
 import { isAiConsentDeclined } from "@/utils/aiConsent";
+import { formatDateToYYYYMMDD } from "@/lib/utils";
+import {
+  ScanBillButton,
+  type ScanResult,
+} from "@/components/attachments/ScanBillButton";
 import * as React from "react";
 import { useIgnoreDoubleClickClose } from "@/hooks/useIgnoreDoubleClickClose";
 import { Button } from "@/components/ui/button";
@@ -642,6 +647,67 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     isLoadingAccounts || isLoadingVendors || isLoadingCategories;
   const isEditMode = !!transactionToEdit;
 
+  // Bill scanning (spec 036): fills in what was read, attaches the file and
+  // says which fields to check. Never saves on its own.
+  const [scanNote, setScanNote] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (isOpen) setScanNote(null);
+  }, [isOpen]);
+  const isOpenRef = React.useRef(isOpen);
+  React.useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+  const applyScan = React.useCallback(
+    ({ fields, file, alreadyAttachedTo }: ScanResult) => {
+      // Belt and braces with the button's own guard: never after closing.
+      if (!isOpenRef.current) return;
+      const set = {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      };
+      if (fields.date) {
+        form.setValue(
+          "date",
+          formatDateToYYYYMMDD(new Date(fields.date.value)),
+          set,
+        );
+      }
+      if (fields.amount) form.setValue("amount", fields.amount.value, set);
+      if (fields.payee) form.setValue("vendor", fields.payee.value, set);
+      setAttachmentChange({ kind: "set", file });
+
+      const check = [
+        (!fields.date || fields.date.confidence === "low") &&
+          t("billScan.field.date", { defaultValue: "date" }),
+        (!fields.amount || fields.amount.confidence === "low") &&
+          t("billScan.field.amount", { defaultValue: "amount" }),
+        (!fields.payee || fields.payee.isNew) &&
+          t("billScan.field.payee", { defaultValue: "payee" }),
+      ].filter(Boolean);
+      const notes = [];
+      if (alreadyAttachedTo) {
+        notes.push(
+          t("billScan.alreadyAttached", {
+            ...alreadyAttachedTo,
+            defaultValue:
+              "This bill is already attached to {{vendor}} on {{date}}.",
+          }),
+        );
+      }
+      if (check.length > 0) {
+        notes.push(
+          t("billScan.check", {
+            fields: check.join(", "),
+            defaultValue: "Please check: {{fields}}.",
+          }),
+        );
+      }
+      setScanNote(notes.length ? notes.join(" ") : null);
+    },
+    [form, t],
+  );
+
   React.useEffect(() => {
     if (isOpen) {
       setRecurrenceDialogOpen(false);
@@ -838,6 +904,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         : "mt-4 grid grid-cols-2 gap-4"
                     }
                   >
+                    {!isEditMode && (
+                      <div className={isMobile ? undefined : "col-span-2"}>
+                        <ScanBillButton
+                          payees={allVendors}
+                          onScanned={applyScan}
+                        />
+                      </div>
+                    )}
                     <div className="col-span-2 flex justify-center">
                       <Tabs
                         value={transactionType}
@@ -1667,6 +1741,18 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                       </>
                     )}
 
+                    {scanNote && (
+                      <p
+                        role="status"
+                        className={
+                          isMobile
+                            ? "text-sm text-amber-800 dark:text-amber-300"
+                            : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
+                        }
+                      >
+                        {scanNote}
+                      </p>
+                    )}
                     <AttachmentField
                       existing={existingAttachment}
                       change={attachmentChange}
