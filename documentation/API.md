@@ -107,7 +107,22 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
-**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached in the app. It is read-only; the file itself is not served by the API yet. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills. Other routes that return transactions (create, update, search) do not include the field.
+**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached. Other routes that return transactions (create, update, search) do not include the field. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills.
+
+A transaction has at most one bill, at `/{transactionId}/attachment`:
+
+|          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT`    | `{file_name, content_base64, content_type?}`: attach a bill, replacing any it has. Same rules as the Bill field in the app: PDF or photo (JPEG, PNG, WebP, HEIC), up to 25 MB, small PDFs kept as they are, photos and large PDFs made smaller. Returns `201` with the stored details (`id`, `file_name`, `mime_type`, `size_bytes`, `original_size_bytes`, `sha256`) and `also_attached_to`, the other transactions holding the same file. `400` for anything that is not a readable PDF or photo, `413` over 25 MB. |
+| `GET`    | Downloads the stored file. `?format=json` returns its details instead. `404` when there is no bill, or its file has not arrived from another device yet.                                                                                                                                                                                                                                                                                                                                                              |
+| `DELETE` | `{confirm_delete: true}`: removes the bill; the transaction stays.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+```bash
+curl -X PUT "$VM/ledgers/$LEDGER/transactions/$TX/attachment" \
+  -H "Authorization: Bearer $VM_TOKEN" -H "Content-Type: application/json" \
+  -d "{\"file_name\": \"bill.pdf\", \"content_base64\": \"$(base64 < bill.pdf | tr -d '\n')\"}"
+curl -o bill.pdf "$VM/ledgers/$LEDGER/transactions/$TX/attachment" -H "Authorization: Bearer $VM_TOKEN"
+```
 
 ### Search (natural-language phrases)
 
