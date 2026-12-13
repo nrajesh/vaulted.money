@@ -180,3 +180,31 @@ describe("transfer confirmations and phone screenshots", () => {
     expect(payee).not.toBe("4 wI=");
   });
 });
+
+describe("bank transfer receipts", () => {
+  const receipt = [
+    "Bank",
+    "E-Receipt",
+    "Transaction Reference Number IN12634168065280",
+    "Transaction Type NEFT",
+    "Date of Transaction 2026-12-07-T-15:10:02",
+    "From Bank Account 035001005075-ALEX G",
+    "Payment/Payee 50100236960300-Jordan",
+    "Transaction Amount(Rs.) 148000.0",
+    "Remarks AdvanceReturn",
+  ].join("\n");
+
+  it("reads the amount, date and labelled payee", () => {
+    const fields = extractBillFields(receipt);
+    expect(fields.amount?.value).toBe(148000);
+    expect(fields.date?.value.slice(0, 10)).toBe("2026-12-07");
+    expect(fields.payee?.value).toBe("Jordan");
+  });
+
+  it("takes the creditor's name on a SEPA confirmation", () => {
+    const fields = extractBillFields(
+      "Transaction confirmation\nAmount 0.01 EUR\nCreditor's name Example Payments\n",
+    );
+    expect(fields.payee?.value).toBe("Example Payments");
+  });
+});

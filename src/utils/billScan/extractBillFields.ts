@@ -291,12 +291,40 @@ const looksLikeName = (line: string) => {
   return letters >= chars.length / 2;
 };
 
+const PAYEE_LABEL =
+  /^(?:payment\s*\/\s*payee|payee(?: name)?|paid to|beneficiary(?: name)?|creditor'?s name|recipient|begunstigde|ontvanger|beneficiario|empfänger)\b[\s:]*(.*)$/i;
+
+/**
+ * The value beside a payee label on a bank receipt, without the account
+ * number in front of the name ("50100236960300-Jayanth" is "Jayanth").
+ */
+const labelledPayee = (lines: string[]) => {
+  for (let i = 0; i < lines.length; i++) {
+    const match = PAYEE_LABEL.exec(lines[i]);
+    if (!match) continue;
+    const value = (match[1] || lines[i + 1] || "")
+      .replace(/^[\dX*\s]{6,}[-:\s]+/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (looksLikeName(value)) return value.slice(0, 60);
+  }
+  return undefined;
+};
+
 const findPayee = (lines: string[], payees: string[]) => {
   // A known payee anywhere near the top wins.
   for (const line of lines.slice(0, 8)) {
     const known = matchPayee(line, payees);
     if (known)
       return { value: known, confidence: "high" as Confidence, isNew: false };
+  }
+  // A receipt that labels the payee: "Payment/Payee 50100236960300-Jayanth".
+  const labelled = labelledPayee(lines);
+  if (labelled) {
+    const known = matchPayee(labelled, payees);
+    return known
+      ? { value: known, confidence: "high" as Confidence, isNew: false }
+      : { value: labelled, confidence: "low" as Confidence, isNew: true };
   }
   // Otherwise the first line that reads like a name.
   const first = lines
