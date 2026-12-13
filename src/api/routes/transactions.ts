@@ -153,8 +153,8 @@ export function filterTransactions(
 }
 
 /**
- * Adds `has_attachment` (a bill attached in the app, spec 036). Read only:
- * the file itself is not served here.
+ * Adds `has_attachment` (a bill attached in the app, spec 036). The bill itself
+ * is uploaded, downloaded and removed at `.../attachment` (attachments.ts).
  */
 async function withAttachmentFlags<T extends { id: string }>(
   services: Parameters<RouteDef["handler"]>[0]["services"],

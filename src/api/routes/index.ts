@@ -1,6 +1,7 @@
 import { buildOpenApi } from "../openapi";
 import { describeRoutes, type RouteDef } from "../router";
 import { accountRoutes } from "./accounts";
+import { attachmentRoutes } from "./attachments";
 import { aiProviderRoutes } from "./aiProviders";
 import { backupRoutes } from "./backups";
 import { budgetRoutes } from "./budgets";
@@ -24,6 +25,7 @@ const resourceRoutes: RouteDef[] = [
   ...vendorRoutes,
   ...categoryRoutes,
   ...transactionRoutes,
+  ...attachmentRoutes,
   ...searchRoutes,
   ...maintenanceRoutes,
   ...csvRoutes,

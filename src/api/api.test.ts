@@ -3408,3 +3408,163 @@ describe("keeping categories when linking", () => {
     ]);
   });
 });
+
+describe("transaction attachments", () => {
+  beforeEach(clearAll);
+
+  const pdf = "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n";
+  const pdfBase64 = btoa(pdf);
+
+  const setup = async () => {
+    const ledger = await createLedger();
+    const tx = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-01",
+        amount: -12,
+        account: "Bank",
+        vendor: "Bakery",
+        category: "Food",
+      }),
+      201,
+    );
+    return {
+      ledger,
+      tx,
+      path: `/ledgers/${ledger.id}/transactions/${tx.id}/attachment`,
+    };
+  };
+
+  it("attaches, downloads, replaces and removes a bill", async () => {
+    const { ledger, tx, path } = await setup();
+    const info = await ok<Entity>(
+      call("PUT", path, { file_name: "bill.pdf", content_base64: pdfBase64 }),
+      201,
+    );
+    expect(info).toMatchObject({
+      transaction_id: tx.id,
+      file_name: "bill.pdf",
+      mime_type: "application/pdf",
+      size_bytes: pdf.length,
+      also_attached_to: [],
+    });
+    expect(info).not.toHaveProperty("data");
+
+    const one = await ok<Entity>(
+      call("GET", `/ledgers/${ledger.id}/transactions/${tx.id}`),
+    );
+    expect(one.has_attachment).toBe(true);
+
+    const file = await call("GET", path);
+    expect(file.status).toBe(200);
+    expect(file.file).toMatchObject({
+      contentType: "application/pdf",
+      filename: "bill.pdf",
+      encoding: "base64",
+    });
+    expect(atob(file.file!.content)).toBe(pdf);
+
+    const details = await ok<Entity>(
+      call("GET", path, undefined, { format: "json" }),
+    );
+    expect(details).toMatchObject({
+      file_name: "bill.pdf",
+      sha256: info.sha256,
+    });
+    expect((await call("GET", path, undefined, { format: "xml" })).status).toBe(
+      400,
+    );
+
+    // A second upload replaces the first; the same file elsewhere is reported.
+    const other = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-02",
+        amount: -5,
+        account: "Bank",
+        vendor: "Cafe",
+        category: "Food",
+      }),
+      201,
+    );
+    const again = await ok<Entity>(
+      call("PUT", `/ledgers/${ledger.id}/transactions/${other.id}/attachment`, {
+        file_name: "copy.pdf",
+        content_base64: pdfBase64,
+      }),
+      201,
+    );
+    expect(again.also_attached_to).toEqual([tx.id]);
+    await ok(
+      call("PUT", path, { file_name: "new.pdf", content_base64: pdfBase64 }),
+      201,
+    );
+    expect((await dataProvider.getAttachment(tx.id))?.file_name).toBe(
+      "new.pdf",
+    );
+
+    expect((await call("DELETE", path, {})).status).toBe(400);
+    expect((await call("DELETE", path, { confirm_delete: true })).status).toBe(
+      204,
+    );
+    expect(await dataProvider.getAttachment(tx.id)).toBeUndefined();
+    expect((await call("DELETE", path, { confirm_delete: true })).status).toBe(
+      404,
+    );
+    expect((await call("GET", path)).status).toBe(404);
+  });
+
+  it("refuses bad uploads", async () => {
+    const { ledger, path } = await setup();
+    const put = (body: unknown) => call("PUT", path, body);
+    expect((await put({ file_name: "bill.pdf" })).status).toBe(400);
+    expect(
+      (await put({ file_name: "bill.pdf", content_base64: "%%%" })).status,
+    ).toBe(400);
+    expect(
+      (await put({ file_name: "notes.txt", content_base64: btoa("hello") }))
+        .status,
+    ).toBe(400);
+    // A ".pdf" that is not a PDF.
+    expect(
+      (
+        await put({
+          file_name: "bill.pdf",
+          content_base64: btoa("hello world"),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await put({
+          file_name: "bill.pdf",
+          content_base64: pdfBase64,
+          extra: 1,
+        })
+      ).status,
+    ).toBe(400);
+    const big = await put({
+      file_name: "big.pdf",
+      content_base64: "A".repeat(Math.ceil((26 * 1024 * 1024 * 4) / 3)),
+    });
+    expect(big.status).toBe(413);
+    expect(
+      (
+        await call(
+          "PUT",
+          `/ledgers/${ledger.id}/transactions/nope/attachment`,
+          { file_name: "bill.pdf", content_base64: pdfBase64 },
+        )
+      ).status,
+    ).toBe(404);
+  });
+
+  it("keeps another ledger's transaction out of reach", async () => {
+    const { tx } = await setup();
+    const other = await createLedger();
+    const res = await call(
+      "PUT",
+      `/ledgers/${other.id}/transactions/${tx.id}/attachment`,
+      { file_name: "bill.pdf", content_base64: pdfBase64 },
+    );
+    expect(res.status).toBe(404);
+  });
+});
