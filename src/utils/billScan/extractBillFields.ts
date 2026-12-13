@@ -96,6 +96,10 @@ const NOT_TOTAL = [
 const AMOUNT =
   /-?\d{1,3}(?:[.,\s]\d{2,3})*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?(?!\d)/g;
 
+/** A currency sign or code on the line: the figure there is money. */
+const CURRENCY =
+  /[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad)\b|\(rs\.?\)/i;
+
 const includesAny = (line: string, words: string[]) =>
   words.some((word) => line.includes(word));
 
@@ -148,17 +152,33 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
       };
     }
   }
-  // No total line: the largest amount with decimals is the best guess.
-  let best: { value: number; ambiguous: boolean } | undefined;
+  // No total line. Score what is left: a figure beside a currency sign or
+  // code beats a bare number (an account or reference number), and among
+  // equals the largest wins (a total is at least each of its parts).
+  let best: { value: number; ambiguous: boolean; score: number } | undefined;
   for (const line of lines) {
+    const withCurrency = CURRENCY.test(line);
     for (const token of amountsIn(line)) {
-      if (!/[.,]\d{2}$/.test(token)) continue;
+      const hasDecimals = /[.,]\d{1,2}$/.test(token);
+      if (!hasDecimals && !withCurrency) continue;
+      if (!hasDecimals && token.replace(/\D/g, "").length > 7) continue;
       const read = readAmount(token, separator);
-      if (!best || read.value > best.value) best = read;
+      const score = (withCurrency ? 2 : 0) + (/[.,]\d{2}$/.test(token) ? 1 : 0);
+      if (
+        !best ||
+        score > best.score ||
+        (score === best.score && read.value > best.value)
+      ) {
+        best = { ...read, score };
+      }
     }
   }
   return best && best.value > 0
-    ? { ...best, confidence: "low" as Confidence }
+    ? {
+        value: best.value,
+        ambiguous: best.ambiguous,
+        confidence: "low" as Confidence,
+      }
     : undefined;
 };
 

@@ -208,3 +208,11 @@ describe("bank transfer receipts", () => {
     expect(fields.payee?.value).toBe("Example Payments");
   });
 });
+
+describe("figures without a total line", () => {
+  it("prefers a figure beside a currency over a larger bare number", () => {
+    const fields = extractBillFields("Order 123456.78\nCard  € 42.50\nThanks");
+    expect(fields.amount?.value).toBe(42.5);
+    expect(fields.amount?.confidence).toBe("low");
+  });
+});

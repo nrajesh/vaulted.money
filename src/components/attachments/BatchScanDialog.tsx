@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileText, FolderOpen, Images, Loader2 } from "lucide-react";
+import { FileText, FolderOpen, Images, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -24,7 +24,11 @@ import {
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
+import { useAIConfig } from "@/hooks/useAIConfig";
 import { useRefreshAttachments } from "@/hooks/useAttachments";
+import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
+import { isAiReady } from "@/utils/aiModels";
+import { readBillWithAi } from "@/utils/billScan/aiBillFields";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { convertAttachment } from "@/utils/attachments/convertAttachment";
 import { AttachmentTooLargeError } from "@/utils/attachments/errors";
@@ -199,6 +203,74 @@ export const BatchScanDialog = ({
       setPhase("review");
     } finally {
       await reader.close();
+    }
+  };
+
+  // "Ask AI" (spec 036): only offered with an AI provider set up, only on
+  // request, and asked about every time (the text holds amounts and dates).
+  const { config: aiConfig } = useAIConfig();
+  const aiReady = Boolean(
+    aiConfig.provider && isAiReady(aiConfig.provider, aiConfig.apiKey),
+  );
+  const [aiBusy, setAiBusy] = useState<number | null>(null);
+  const [aiFilled, setAiFilled] = useState<Set<number>>(new Set());
+
+  const askAi = async (bill: ScannedBill) => {
+    const provider = aiConfig.provider;
+    if (!provider || !bill.text) return;
+    if (!(await requestAiConsent(provider, undefined, { billCount: 1 }))) {
+      return;
+    }
+    setAiBusy(bill.index);
+    try {
+      const found = await readBillWithAi(provider, aiConfig.apiKey, bill.text);
+      if (!found.date && !found.amount && !found.payee) {
+        showError(
+          t("billScan.ai.nothing", {
+            defaultValue: "The AI found nothing it was sure of on this bill.",
+          }),
+        );
+        return;
+      }
+      // Fill what the scan was unsure of or missed; keep what the person typed.
+      const row = rows.find((r) => r.index === bill.index);
+      const keepDate = bill.fields.date?.confidence === "high" && row?.date;
+      const keepAmount =
+        bill.fields.amount?.confidence === "high" && row?.amount;
+      const fields = {
+        ...bill.fields,
+        ...(found.date && !keepDate && { date: found.date }),
+        ...(found.amount && !keepAmount && { amount: found.amount }),
+        ...(found.payee &&
+          !bill.fields.payee?.confidence && {
+            payee: found.payee,
+          }),
+      };
+      if (found.payee && bill.fields.payee?.confidence === "low") {
+        fields.payee = found.payee;
+      }
+      setBills((current) =>
+        current.map((b) => (b.index === bill.index ? { ...b, fields } : b)),
+      );
+      update(bill.index, {
+        ...(fields.date && {
+          date: formatDateToYYYYMMDD(new Date(fields.date.value)),
+        }),
+        ...(fields.amount && { amount: fields.amount.value.toFixed(2) }),
+        ...(fields.payee && { vendor: fields.payee.value }),
+      });
+      setAiFilled((current) => new Set(current).add(bill.index));
+    } catch (error) {
+      console.error("Reading a bill with AI failed", error);
+      showError(
+        t("billScan.ai.failed", {
+          provider: consentDestination(provider),
+          defaultValue:
+            "{{provider}} could not read this bill. Fill it in by hand.",
+        }),
+      );
+    } finally {
+      setAiBusy(null);
     }
   };
 
@@ -547,6 +619,43 @@ export const BatchScanDialog = ({
                           })}
                         </p>
                       )}
+                      {aiFilled.has(bill.index) && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
+                          {t("billScan.ai.filled", {
+                            defaultValue:
+                              "Filled in by AI. Check it before adding.",
+                          })}
+                        </p>
+                      )}
+                      {!bill.error &&
+                        aiReady &&
+                        bill.text?.trim() &&
+                        !aiFilled.has(bill.index) &&
+                        missing.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-auto min-h-9 whitespace-normal"
+                            disabled={aiBusy !== null}
+                            onClick={() => void askAi(bill)}
+                          >
+                            {aiBusy === bill.index ? (
+                              <Loader2
+                                className="mr-2 h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Sparkles
+                                className="mr-2 h-4 w-4"
+                                aria-hidden="true"
+                              />
+                            )}
+                            {t("billScan.ai.ask", {
+                              defaultValue: "Ask AI to read it",
+                            })}
+                          </Button>
+                        )}
                       {bill.sameFile && (
                         <p className="text-sm text-amber-800 dark:text-amber-300">
                           {bill.sameFile.inBatch
