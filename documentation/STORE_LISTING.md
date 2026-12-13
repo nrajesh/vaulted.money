@@ -253,6 +253,8 @@ Imaginest is an independent studio for photography, bespoke websites and privacy
 
 **Old app (to retire):** "Imaginest" **personal** account, app ID 4973580024893380928, package `com.vaultedmoney.app`, which Play never lets another app use. Personal accounts must run a closed test with at least 12 opted-in testers for 14 days in a row before Production. Once the new app is live, stop its closed test, unpublish it and send testers the new link (they back up in the old app and restore in the new one, since the two cannot see each other's data). Leave the personal account dormant; rename it later so the organisation account can be called "Imaginest".
 
+- **13 December 2026:** unpublished (Advanced settings → App availability), so no new user can find or install it. The closed test (Alpha) is paused; that change was sent for review the same day. Testers who already have it keep it but get no updates. Still to do: send testers the new link.
+
 ### App name [30]
 
 ```
@@ -418,7 +420,7 @@ Made by `pnpm marketing:screenshots`, in `marketing/store-screenshots/out/`:
 
 **App icon:** use the iOS icon, made 512×512 and opaque, so the listing shows the same dark navy square as the home screen and TestFlight. Do not upload `public/icon-512.png`: it is transparent, so Play shows a small mark on white. Make it with `sips -s format png -Z 512 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png --out play-icon-512.png` (that icon has no transparent pixels).
 
-The images were remade on 6 and 7 December 2026 after the UI and wording audit. The 7 December set (feature graphic, phone and both tablet sets) was uploaded to Play and sent for review on 7 December 2026, with the promo video switched to the new film (https://www.youtube.com/watch?v=mHIwJSJ8LEU).
+The images were remade on 6 and 7 December 2026 after the UI and wording audit. The 7 December set was not in fact on Play: on 13 December the live listing still had the 24 November images and the old video. That day the `store-uploads-2026-12-07b.zip` set (feature graphic, phone and both tablet sets, uploaded with names such as `phone-01-1213.png` so the sets can be told apart in the asset library) and the new film (https://www.youtube.com/watch?v=mHIwJSJ8LEU) were saved to the listing as a **draft**, not sent for review. The owner will send them for review together with the next release.
 
 **AI asset declaration** (Store listing → Review): "Label assets as created or edited using AI", with every asset labelled (icon, feature graphic and all screenshots), since Claude made them all. Foldable screenshots are left empty.
 
