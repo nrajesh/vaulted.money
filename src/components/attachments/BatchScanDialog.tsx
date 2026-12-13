@@ -62,10 +62,10 @@ const BillThumb = ({ bill }: { bill: ScannedBill }) => {
     <img
       src={url}
       alt=""
-      className="h-14 w-11 shrink-0 sm:h-20 sm:w-16 rounded border object-cover"
+      className="h-14 w-11 shrink-0 sm:h-20 sm:w-16 [@media(max-height:500px)]:hidden rounded border object-cover"
     />
   ) : (
-    <div className="flex h-14 w-11 shrink-0 sm:h-20 sm:w-16 items-center justify-center rounded border">
+    <div className="flex h-14 w-11 shrink-0 sm:h-20 sm:w-16 items-center [@media(max-height:500px)]:hidden justify-center rounded border">
       <FileText className="h-6 w-6 text-slate-600 dark:text-slate-300" />
     </div>
   );
@@ -290,7 +290,7 @@ export const BatchScanDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle>
@@ -488,7 +488,7 @@ export const BatchScanDialog = ({
                             </span>
                             <Input
                               aria-invalid={!row.date}
-                              className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400"
+                              className="block h-10 w-full min-w-0 max-w-full appearance-none [&::-webkit-date-and-time-value]:text-left aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400"
                               type="date"
                               value={row.date}
                               onChange={(e) =>

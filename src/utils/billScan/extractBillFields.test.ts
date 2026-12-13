@@ -154,3 +154,29 @@ describe("extractBillFields", () => {
     });
   });
 });
+
+describe("transfer confirmations and phone screenshots", () => {
+  const confirmation = [
+    "15:38 4 wI=",
+    "◀ Files",
+    "go dutch | In partnership with swan",
+    "Transaction confirmation",
+    "Execution date 8/4/2026",
+    "Type SEPA Instant Credit Transfer sent",
+    "Amount 0.01 EUR",
+    "Creditor's account number NL48 CITI 2032 3290 26",
+    "registered with a capital of 951,164.50 Euros",
+  ].join("\n");
+
+  it("reads the Amount line instead of the largest figure", () => {
+    const fields = extractBillFields(confirmation);
+    expect(fields.amount?.value).toBe(0.01);
+    expect(fields.amount?.confidence).toBe("high");
+  });
+
+  it("never takes a status bar as the payee", () => {
+    const payee = extractBillFields(confirmation).payee?.value;
+    expect(payee).not.toMatch(/15:38/);
+    expect(payee).not.toBe("4 wI=");
+  });
+});

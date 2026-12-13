@@ -66,6 +66,8 @@ const TOTAL = [
   "金额",
   "金額",
 ];
+/** Weaker still: a confirmation or statement line that names the amount. */
+const AMOUNT_WORDS = ["amount", "paid", "betaald", "pagado", "bezahlt", "已付"];
 /** Lines that look like a total but are not the amount paid. */
 const NOT_TOTAL = [
   "subtotal",
@@ -136,7 +138,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
     }
     return undefined;
   };
-  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL);
+  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL) ?? pick(AMOUNT_WORDS);
   if (strong) {
     const read = readAmount(strong, separator);
     if (read.value > 0) {
@@ -277,6 +279,18 @@ export const matchPayee = (line: string, payees: string[]) => {
   return best?.name;
 };
 
+/**
+ * A line that could be a name: a word of three letters or more, mostly
+ * letters, and not a phone status bar ("15:38 4 wI=" in a screenshot).
+ */
+const looksLikeName = (line: string) => {
+  if (/^\d{1,2}:\d{2}\b/.test(line)) return false;
+  if (!/\p{L}{3,}/u.test(line)) return false;
+  const chars = line.replace(/\s/g, "");
+  const letters = (chars.match(/\p{L}/gu) ?? []).length;
+  return letters >= chars.length / 2;
+};
+
 const findPayee = (lines: string[], payees: string[]) => {
   // A known payee anywhere near the top wins.
   for (const line of lines.slice(0, 8)) {
@@ -289,7 +303,7 @@ const findPayee = (lines: string[], payees: string[]) => {
     .slice(0, 6)
     .find(
       (line) =>
-        /\p{L}{2,}/u.test(line) &&
+        looksLikeName(line) &&
         !includesAny(line.toLowerCase(), [
           ...TOTAL,
           ...NOT_TOTAL,
