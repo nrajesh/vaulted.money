@@ -66,6 +66,10 @@ export const homeLanding: AreaTranslations = {
           title: "One ledger, two devices",
           body: "Carry a ledger through a folder you choose.",
         },
+        bills: {
+          title: "Bills in, transactions out",
+          body: "Scan a pile of bills on your device. Each bill stays attached.",
+        },
       },
       nav: {
         buy: "Buy",
@@ -202,6 +206,10 @@ export const homeLanding: AreaTranslations = {
         sync: {
           title: "Un libro, dos dispositivos",
           body: "Lleva tu libro en una carpeta que tú eliges.",
+        },
+        bills: {
+          title: "Facturas dentro, movimientos fuera",
+          body: "Escanea un montón de facturas en tu dispositivo. Cada factura queda adjunta.",
         },
       },
       nav: {
@@ -342,6 +350,10 @@ export const homeLanding: AreaTranslations = {
           title: "一个账本，两台设备",
           body: "通过你选择的文件夹携带账本。",
         },
+        bills: {
+          title: "账单进，交易出",
+          body: "在设备上批量扫描账单，每张账单都附在交易上。",
+        },
       },
       nav: {
         buy: "购买",
@@ -476,6 +488,10 @@ export const homeLanding: AreaTranslations = {
         sync: {
           title: "Eén grootboek, twee apparaten",
           body: "Neem je grootboek mee via een map die jij kiest.",
+        },
+        bills: {
+          title: "Bonnen erin, transacties eruit",
+          body: "Scan een stapel bonnen op je apparaat. Elke bon blijft eraan vast.",
         },
       },
       nav: {
@@ -616,6 +632,10 @@ export const homeLanding: AreaTranslations = {
         sync: {
           title: "ஒரு லெட்ஜர், இரண்டு சாதனங்கள்",
           body: "நீங்கள் தேர்ந்தெடுக்கும் கோப்புறை வழியாக லெட்ஜரை எடுத்துச் செல்லுங்கள்.",
+        },
+        bills: {
+          title: "பில்கள் உள்ளே, பரிவர்த்தனைகள் வெளியே",
+          body: "உங்கள் சாதனத்திலேயே பல பில்களை ஸ்கேன் செய்யுங்கள். ஒவ்வொரு பில்லும் இணைக்கப்பட்டிருக்கும்.",
         },
       },
       nav: {

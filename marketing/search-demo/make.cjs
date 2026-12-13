@@ -27,6 +27,8 @@ const W = 1920, H = 1080;
 
 execFileSync("python3", [path.join(__dirname, "lib/assets.py"), "--url", cfg.endCard.qrUrl || "https://" + cfg.endCard.url,
   "--out", path.join(OUT, "assets.json")], { stdio: "inherit" });
+// `bills: true` draws the made-up bills the bill-scan video picks (out/bills/).
+if (cfg.bills) execFileSync("python3", [path.join(__dirname, "lib/bills.py"), "--out", path.join(OUT, "bills")], { stdio: "inherit" });
 const assets = JSON.parse(fs.readFileSync(path.join(OUT, "assets.json"), "utf8"));
 
 /** Replaces {{today}} and {{today-N}} with ISO dates, so no script holds a fixed date. */
@@ -122,8 +124,31 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
     },
     click: async (s) => {
       if (s.silent) await locate(s.target).evaluate((el) => el.click()); // no cursor, e.g. behind a dissolve
+      // Menu items that open a dialog: show the cursor on it, then select it
+      // with a plain click, so the pointer's release cannot close the dialog.
+      else if (s.hover) { await stage.moveTo(locate(s.target)); await locate(s.target).evaluate((el) => el.click()); await wait(s.wait ?? 600); }
       else await stage.click(locate(s.target));
+      // `clear`: empty a field the app filled, before typing over it.
+      if (s.clear) await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A").then(() => page.keyboard.press("Backspace"));
     },
+    /**
+     * Clicks a button that opens the system file picker, which a script can
+     * neither film nor click, and answers it with `files` (paths under out/).
+     */
+    chooseFiles: async (s) => {
+      const files = s.files.map((f) => path.join(OUT, f));
+      const chooser = page.waitForEvent("filechooser", { timeout: 4000 }).catch(() => null);
+      await stage.click(locate(s.target));
+      const picker = await chooser;
+      if (picker) await picker.setFiles(files);
+      // Some browsers open no chooser event for a hidden input: fill it directly.
+      else await page.locator(s.input || "[role=dialog] input[type=file][multiple]").first().setInputFiles(files);
+      await wait(s.wait ?? 600);
+    },
+    /** Saves a picture of the screen to out/<name>.png, for checking a script. */
+    shot: async (s) => { await page.screenshot({ path: path.join(OUT, (s.name || "shot") + ".png") }); },
+    /** Waits, on camera, until the target is on screen (e.g. a scan finishing). */
+    waitFor: async (s) => { await locate(s.target).waitFor({ state: "visible", timeout: s.timeout ?? 30000 }); await wait(s.wait ?? 400); },
     type: async (s) => { await stage.type(s.text, s.delay ?? 40); },
     note: async (s) => stage.noteNearInput(s.text),
     hideNote: async () => stage.hideNote(),

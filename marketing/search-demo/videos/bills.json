@@ -1,0 +1,197 @@
+{
+ "name": "bills",
+ "ledger": "Home Budget",
+ "speed": 1.5,
+ "foley": 0.4,
+ "bills": true,
+ "out": "final/vaulted-money-bills.mp4",
+ "endCard": {
+  "title": "Vaulted Money",
+  "tagline": "Bills in, transactions out.",
+  "badges": [
+   {
+    "cls": "g",
+    "text": "Read on your device"
+   },
+   {
+    "cls": "b",
+    "text": "Bills kept with backups"
+   },
+   {
+    "cls": "o",
+    "text": "Open-sourced"
+   }
+  ],
+  "url": "vaulted.money"
+ },
+ "steps": [
+  {
+   "do": "goto",
+   "path": "/transactions",
+   "wait": 2600
+  },
+  {
+   "do": "mouse",
+   "x": 1100,
+   "y": 620
+  },
+  {
+   "do": "mark",
+   "name": "intro"
+  },
+  {
+   "do": "caption",
+   "text": "A pile of bills?<br><b>Scan them all at once</b>",
+   "ms": 2200
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Actions$"
+   },
+   "wait": 500
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "menuitem",
+    "name": "Scan bills"
+   },
+   "wait": 900,
+   "hover": true
+  },
+  {
+   "do": "chooseFiles",
+   "target": {
+    "role": "button",
+    "name": "Choose bills"
+   },
+   "files": [
+    "bills/greenleaf-grocers.png",
+    "bills/harbour-hardware.png",
+    "bills/corner-cafe.png"
+   ]
+  },
+  {
+   "do": "caption",
+   "text": "Read on this device<br><b>nothing goes online</b>",
+   "ms": 0
+  },
+  {
+   "do": "waitFor",
+   "target": {
+    "text": "Rows marked Check first need you"
+   },
+   "timeout": 90000
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 300
+  },
+  {
+   "do": "anchor",
+   "name": "review",
+   "target": {
+    "css": "[role=dialog]"
+   }
+  },
+  {
+   "do": "zoom",
+   "z": 1.35,
+   "anchor": "review",
+   "dy": 330,
+   "ease": 1.0
+  },
+  {
+   "do": "caption",
+   "text": "Date, payee and total<br><b>filled in for you</b>",
+   "ms": 2600
+  },
+  {
+   "do": "caption",
+   "text": "A stained bill?<br><b>It asks, you fill the gap</b>",
+   "ms": 1400
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "[role=dialog] li:has-text('corner-cafe') input[inputmode=decimal]"
+   },
+   "clear": true
+  },
+  {
+   "do": "type",
+   "text": "6.00",
+   "delay": 110
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Add 3 transactions$"
+   },
+   "wait": 2200
+  },
+  {
+   "do": "zoom",
+   "z": 1,
+   "ease": 0.9
+  },
+  {
+   "do": "glowRows",
+   "target": {
+    "css": "tbody tr",
+    "hasText": "Greenleaf|Harbour|Corner"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "Each one keeps<br><b>its bill attached</b>",
+   "ms": 1800
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "tbody tr:has-text('Greenleaf') [data-testid=attachment-button]"
+   },
+   "wait": 1600
+  },
+  {
+   "do": "caption",
+   "text": "The bill, one tap away<br><b>and in your backups</b>",
+   "ms": 2600
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Close$"
+   },
+   "wait": 800
+  },
+  {
+   "do": "end"
+  }
+ ]
+}

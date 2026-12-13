@@ -12,6 +12,8 @@ import apiDemoVideo from "../../../marketing/search-demo/final/vaulted-money-api
 import apiDemoPoster from "@/assets/api-demo-poster.jpg";
 import syncDemoVideo from "../../../marketing/search-demo/final/vaulted-money-sync.mp4";
 import syncDemoPoster from "@/assets/sync-demo-poster.jpg";
+import billsDemoVideo from "../../../marketing/search-demo/final/vaulted-money-bills.mp4";
+import billsDemoPoster from "@/assets/bills-demo-poster.jpg";
 import { Button } from "@/components/ui/button";
 import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 
@@ -94,6 +96,18 @@ const HomeDemoCards = () => {
       video: syncDemoVideo,
       poster: syncDemoPoster,
     },
+    {
+      id: "bills",
+      title: t("home.demos.bills.title", {
+        defaultValue: "Bills in, transactions out",
+      }),
+      body: t("home.demos.bills.body", {
+        defaultValue:
+          "Scan a pile of bills on your device. Each bill stays attached.",
+      }),
+      video: billsDemoVideo,
+      poster: billsDemoPoster,
+    },
   ];
 
   const play = (id: string) => {
@@ -118,7 +132,7 @@ const HomeDemoCards = () => {
         </p>
 
         {/* A scrolling row on phones and tablets; from 1024px a grid, so the
-            fifth video is never hidden off the edge. */}
+            sixth video is never hidden off the edge. */}
         <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
           {cards.map((card) => (
             <li
@@ -179,7 +193,7 @@ const HomeDemoCards = () => {
               </p>
             </li>
           ))}
-          {/* The sixth slot of the three-column grid: a way in, instead of an
+          {/* The last slot of the three-column grid: a way in, instead of an
               empty cell. */}
           <li className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-auto lg:min-w-0">
             <div className="flex aspect-video w-full flex-col items-start justify-center gap-3 rounded-xl border border-slate-300 bg-slate-50 p-5 dark:border-slate-600 dark:bg-slate-900/60">

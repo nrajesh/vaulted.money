@@ -28,6 +28,7 @@ There is **no watch app**, so the video does not show one.
 | `videos/agent.json` | `final/vaulted-money-agent.mp4` | AI agent - Meet Ledger | Switching agent access on in the desktop app, a real LM Studio recording of a local model creating a ledger and importing files through the MCP tools, the imported ledger in the app, and two real LM Studio answers. |
 | `videos/api.json` | `final/vaulted-money-api.mp4` | Your ledger, scriptable | The Local API address and token in the desktop app, then four requests in a terminal with the real replies; a transaction added over the API appears in the open list. |
 | `videos/sync-a.json`, then `videos/sync.json` | `final/vaulted-money-sync.mp4` | One ledger, two devices | A laptop switches Cross-Device Continuity on, picks a folder and adds a purchase ("Apples and honey"); an empty phone, in the light theme, picks the same folder and receives the whole ledger, purchase included. |
+| `videos/bills.json` | `final/vaulted-money-bills.mp4` | Bills in, transactions out | **Actions → Scan bills** reads three bills on the device, one is flagged Check and its total typed in, the three transactions appear with their clip, and one bill opens in the viewer. |
 
 **AI, your call: what is real and what is not.** The app, the switch, the
 button, the progress window and the categories written to the rows are all the
@@ -105,6 +106,16 @@ app's own code. The purchase typed on the laptop is written to `ledger.json` in
 the folder by the app, and the phone reads that file when the folder is
 picked: nothing is copied by the script. In real use the folder would sit in a
 cloud drive; the video does not show a cloud service or a real phone.
+
+**Bills in, transactions out: what is real and what is not.** The bills are
+made-up pictures drawn by `lib/bills.py` (invented shops, today's date, one
+total written with a decimal comma), made fresh for each take (`"bills": true`).
+Everything after they are picked is the real app: the scan reads them with the
+app's own offline reader, the review screen, the transactions it adds and the
+viewer. The system file picker cannot be filmed or clicked by a script, so the
+`chooseFiles` step answers it with those files. The third bill has a coffee
+stain over its total on purpose: the scan guesses from the item lines, marks
+the row Check, and the total is typed in on camera.
 
 ```bash
 node make.cjs videos/sync-a.json                      # computer one -> out/sync-a.mp4
@@ -196,7 +207,7 @@ add `"in": "phone"` to look inside the phone frame.
 | `check` | `text`, `ms`: a single-colour card with a check mark, for a one-line claim. |
 | `anchor` | `name`, `target`: remember where an element is, so a zoom can follow it. |
 | `zoom` | `z`, `cx`, then `anchor` + `dy` (or `cy`), `ease` seconds. `z: 1` pulls back. Captions move into view by themselves. Stay at or below about 1.5. |
-| `click`, `type` | `target`; `text`, `delay` ms per key. `"silent": true` clicks without the cursor (use inside `dissolve`). |
+| `click`, `type` | `target`; `text`, `delay` ms per key. `"silent": true` clicks without the cursor (use inside `dissolve`); `"hover": true` shows the cursor but selects with a plain click (a menu item that opens a dialog); `"clear": true` empties the field before typing. |
 | `note` / `hideNote` | A small pill beside the typed text (the "typo-tolerant" label). |
 | `glow` | `on`, optional `in`: chips that appear while on, and the suggestion clicked, glow. |
 | `glowRows` | `target`: every table row it matches glows, e.g. `{ "css": "tbody tr", "hasText": "regex" }`. |
@@ -204,6 +215,9 @@ add `"in": "phone"` to look inside the phone frame.
 | `dissolve` | `steps`, `hold` ms: fade to dark, run the steps unseen, fade back. |
 | `phonePrepare`, `phoneLoad`, `phoneShow` | Load the app in a phone frame (`path`, `excludeTransfers`), wait for it, slide it in. |
 | `sound`, `wait`, `mouse` | `kind` whoosh/sparkle; `ms`; `x`, `y`. |
+| `chooseFiles` | `target`, `files` (paths under `out/`): clicks a button that opens the system file picker and answers it with those files. |
+| `waitFor` | `target`, `timeout` ms: wait on camera until it is on screen (a scan finishing). |
+| `shot` | `name`: save a picture of the screen to `out/<name>.png`, for checking a script. |
 | `scrollTo` | `target`, `block`: scroll an element into view, smoothly. |
 | `clip` | `file`, `label`, `while`, `keep`: play a recorded clip full screen (footage of another program, which the recorder cannot film). It is slowed by the video's `speed`, so it plays at its own pace in the result. `while` is a list of steps run as it plays. `keep` leaves it up for the next step to cover. |
 | `still` | `file`, `label`, `ms`, `while`, `keep`: show a picture in a framed card, drifting down it if it is tall. |
