@@ -3568,3 +3568,31 @@ describe("transaction attachments", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("attachment upload size", () => {
+  beforeEach(clearAll);
+
+  it("measures base64 without its line breaks or data-URL prefix", async () => {
+    const ledger = await createLedger();
+    const tx = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-01",
+        amount: -1,
+        account: "Bank",
+        vendor: "Shop",
+        category: "Food",
+      }),
+      201,
+    );
+    // Just under 25 MB once decoded, but over it with a line break every 4 chars.
+    const chars = Math.floor(((25 * 1024 * 1024 - 1024) * 4) / 3 / 4) * 4;
+    const wrapped = "data:application/pdf;base64," + "AAAA\n".repeat(chars / 4);
+    const res = await call(
+      "PUT",
+      `/ledgers/${ledger.id}/transactions/${tx.id}/attachment`,
+      { file_name: "big.pdf", content_base64: wrapped },
+    );
+    // Not refused as too large: refused only because it is not a real PDF.
+    expect(res.status).toBe(400);
+  });
+});

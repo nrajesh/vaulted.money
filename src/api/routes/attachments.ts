@@ -42,8 +42,11 @@ const deleteSchema = z
   })
   .strict();
 
-const decodeBase64 = (text: string): Uint8Array<ArrayBuffer> => {
-  const clean = text.replace(/^data:[^,]*,/, "").replace(/\s/g, "");
+/** The base64 itself: no data-URL prefix, no line breaks. */
+const cleanBase64 = (text: string) =>
+  text.replace(/^data:[^,]*,/, "").replace(/\s/g, "");
+
+const decodeBase64 = (clean: string): Uint8Array<ArrayBuffer> => {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1) {
     throw badRequest("content_base64 is not valid base64");
   }
@@ -88,9 +91,11 @@ export const attachmentRoutes: RouteDef[] = [
       const transaction = await transactionOf(context);
       const upload = parse(uploadSchema, context.body);
       // Refuse before decoding: base64 is 4 characters for every 3 bytes.
-      const roughSize = Math.floor((upload.content_base64.length * 3) / 4);
+      // Measured after removing line breaks and a data-URL prefix.
+      const base64 = cleanBase64(upload.content_base64);
+      const roughSize = Math.floor((base64.length * 3) / 4);
       if (roughSize > MAX_ATTACHMENT_BYTES + 3) throw tooLarge(roughSize);
-      const bytes = decodeBase64(upload.content_base64);
+      const bytes = decodeBase64(base64);
       if (bytes.length === 0) throw badRequest("The file is empty");
 
       let converted;
