@@ -66,6 +66,8 @@ const TOTAL = [
   "金额",
   "金額",
 ];
+/** Weaker still: a confirmation or statement line that names the amount. */
+const AMOUNT_WORDS = ["amount", "paid", "betaald", "pagado", "bezahlt", "已付"];
 /** Lines that look like a total but are not the amount paid. */
 const NOT_TOTAL = [
   "subtotal",
@@ -136,7 +138,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
     }
     return undefined;
   };
-  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL);
+  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL) ?? pick(AMOUNT_WORDS);
   if (strong) {
     const read = readAmount(strong, separator);
     if (read.value > 0) {
@@ -277,6 +279,38 @@ export const matchPayee = (line: string, payees: string[]) => {
   return best?.name;
 };
 
+/**
+ * A line that could be a name: a word of three letters or more, mostly
+ * letters, and not a phone status bar ("15:38 4 wI=" in a screenshot).
+ */
+const looksLikeName = (line: string) => {
+  if (/^\d{1,2}:\d{2}\b/.test(line)) return false;
+  if (!/\p{L}{3,}/u.test(line)) return false;
+  const chars = line.replace(/\s/g, "");
+  const letters = (chars.match(/\p{L}/gu) ?? []).length;
+  return letters >= chars.length / 2;
+};
+
+const PAYEE_LABEL =
+  /^(?:payment\s*\/\s*payee|payee(?: name)?|paid to|beneficiary(?: name)?|creditor'?s name|recipient|begunstigde|ontvanger|beneficiario|empfänger)\b[\s:]*(.*)$/i;
+
+/**
+ * The value beside a payee label on a bank receipt, without the account
+ * number in front of the name ("50100236960300-Jayanth" is "Jayanth").
+ */
+const labelledPayee = (lines: string[]) => {
+  for (let i = 0; i < lines.length; i++) {
+    const match = PAYEE_LABEL.exec(lines[i]);
+    if (!match) continue;
+    const value = (match[1] || lines[i + 1] || "")
+      .replace(/^[\dX*\s]{6,}[-:\s]+/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (looksLikeName(value)) return value.slice(0, 60);
+  }
+  return undefined;
+};
+
 const findPayee = (lines: string[], payees: string[]) => {
   // A known payee anywhere near the top wins.
   for (const line of lines.slice(0, 8)) {
@@ -284,12 +318,20 @@ const findPayee = (lines: string[], payees: string[]) => {
     if (known)
       return { value: known, confidence: "high" as Confidence, isNew: false };
   }
+  // A receipt that labels the payee: "Payment/Payee 50100236960300-Jayanth".
+  const labelled = labelledPayee(lines);
+  if (labelled) {
+    const known = matchPayee(labelled, payees);
+    return known
+      ? { value: known, confidence: "high" as Confidence, isNew: false }
+      : { value: labelled, confidence: "low" as Confidence, isNew: true };
+  }
   // Otherwise the first line that reads like a name.
   const first = lines
     .slice(0, 6)
     .find(
       (line) =>
-        /\p{L}{2,}/u.test(line) &&
+        looksLikeName(line) &&
         !includesAny(line.toLowerCase(), [
           ...TOTAL,
           ...NOT_TOTAL,

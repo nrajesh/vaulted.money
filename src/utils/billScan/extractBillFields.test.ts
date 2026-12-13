@@ -154,3 +154,57 @@ describe("extractBillFields", () => {
     });
   });
 });
+
+describe("transfer confirmations and phone screenshots", () => {
+  const confirmation = [
+    "15:38 4 wI=",
+    "◀ Files",
+    "go dutch | In partnership with swan",
+    "Transaction confirmation",
+    "Execution date 8/4/2026",
+    "Type SEPA Instant Credit Transfer sent",
+    "Amount 0.01 EUR",
+    "Creditor's account number NL48 CITI 2032 3290 26",
+    "registered with a capital of 951,164.50 Euros",
+  ].join("\n");
+
+  it("reads the Amount line instead of the largest figure", () => {
+    const fields = extractBillFields(confirmation);
+    expect(fields.amount?.value).toBe(0.01);
+    expect(fields.amount?.confidence).toBe("high");
+  });
+
+  it("never takes a status bar as the payee", () => {
+    const payee = extractBillFields(confirmation).payee?.value;
+    expect(payee).not.toMatch(/15:38/);
+    expect(payee).not.toBe("4 wI=");
+  });
+});
+
+describe("bank transfer receipts", () => {
+  const receipt = [
+    "Bank",
+    "E-Receipt",
+    "Transaction Reference Number IN12634168065280",
+    "Transaction Type NEFT",
+    "Date of Transaction 2026-12-07-T-15:10:02",
+    "From Bank Account 035001005075-ALEX G",
+    "Payment/Payee 50100236960300-Jordan",
+    "Transaction Amount(Rs.) 148000.0",
+    "Remarks AdvanceReturn",
+  ].join("\n");
+
+  it("reads the amount, date and labelled payee", () => {
+    const fields = extractBillFields(receipt);
+    expect(fields.amount?.value).toBe(148000);
+    expect(fields.date?.value.slice(0, 10)).toBe("2026-12-07");
+    expect(fields.payee?.value).toBe("Jordan");
+  });
+
+  it("takes the creditor's name on a SEPA confirmation", () => {
+    const fields = extractBillFields(
+      "Transaction confirmation\nAmount 0.01 EUR\nCreditor's name Example Payments\n",
+    );
+    expect(fields.payee?.value).toBe("Example Payments");
+  });
+});
