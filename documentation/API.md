@@ -124,6 +124,18 @@ curl -X PUT "$VM/ledgers/$LEDGER/transactions/$TX/attachment" \
 curl -o bill.pdf "$VM/ledgers/$LEDGER/transactions/$TX/attachment" -H "Authorization: Bearer $VM_TOKEN"
 ```
 
+### Reading bills
+
+`POST /ledgers/{ledgerId}/bills/read` reads a bill the way **Scan bills** does and reports what it found. It saves nothing: add the transaction with `POST /transactions` and attach the file with `PUT /transactions/{id}/attachment`.
+
+Body: `{file_name, content_base64, content_type?, date_order?, language?, use_ai?, include_text?}`.
+
+- The bill is read on this computer: a PDF's text directly, a photo or scanned PDF with the built-in text reader (`language`: `en`, `nl`, `es`, `de` or `zh`; English is always included). `date_order` (`DMY` default, or `MDY`) settles dates like 03/04/2026.
+- The answer: `date` (`YYYY-MM-DD`), `payee`, `payee_is_new`, `amount`, `confidence` for each (`high` or `low`), `needs_check` (as a row marked Check in the app), `source` (`device` or `ai`) and `currency` (only from AI). Missing values are `null`.
+- `use_ai: true` sends the bill's text (not the file) to the default AI provider, and only when the device reading is unsure. Its text includes amounts, dates and any account numbers. It needs a configured provider (`400 ai_not_configured`) that is allowed in the app (`409 ai_permission_needed`).
+- `include_text: true` also returns the text read, for your own parsing.
+- `400` for anything that is not a readable PDF or photo, `413` over 25 MB.
+
 ### Search (natural-language phrases)
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.

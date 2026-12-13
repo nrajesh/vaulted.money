@@ -179,6 +179,144 @@ const parseAIResponse = <T>(text: string): T => {
 };
 
 /**
+ * Sends one prompt to the person's AI provider and returns the answer's text.
+ * Shared by categorising and bill reading (spec 036) so every provider is
+ * called the same way. Callers ask for consent first; this checks it again.
+ */
+export const askAiProvider = async (
+  provider: AIProvider,
+  apiKey: string,
+  prompt: string,
+): Promise<string> => {
+  if (!provider || !isAiReady(provider, apiKey)) {
+    throw new Error("AI Provider or API Key is not configured.");
+  }
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new Error("You must be online to use AI.");
+  }
+  if (!hasAiConsent(provider)) throw new AiConsentDeclinedError();
+  let resultJson = "";
+  if (provider.type === "OPENAI" || provider.type === "CUSTOM") {
+    const response = await fetch(
+      provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...bearerHeader(apiKey),
+        },
+        body: JSON.stringify({
+          model: provider.model || defaultModel(provider.type),
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.1,
+          response_format:
+            provider.type === "OPENAI" || provider.baseUrl.includes("openai")
+              ? { type: "json_object" }
+              : undefined,
+        }),
+      },
+    );
+
+    if (!response.ok)
+      throw new Error(`${provider.name} Error: ${response.statusText}`);
+    const data = await response.json();
+    resultJson = data.choices[0].message.content;
+  } else if (provider.type === "GEMINI") {
+    const url = buildGeminiUrl(provider, apiKey);
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Gemini Error: ${response.status} ${response.statusText}${errorData.error?.message ? ` - ${errorData.error.message}` : ""}`,
+      );
+    }
+    const data = await response.json();
+    resultJson = data.candidates[0].content.parts[0].text;
+  } else if (provider.type === "ANTHROPIC") {
+    const response = await fetch(provider.baseUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({
+        model: provider.model || defaultModel("ANTHROPIC"),
+        max_tokens: 8192,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!response.ok)
+      throw new Error(`Anthropic Error: ${response.statusText}`);
+    const data = await response.json();
+    resultJson = anthropicText(data);
+  } else if (provider.type === "PERPLEXITY") {
+    const response = await fetch(
+      provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...bearerHeader(apiKey),
+        },
+        body: JSON.stringify({
+          model: provider.model || defaultModel("PERPLEXITY"),
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.1,
+        }),
+      },
+    );
+
+    if (!response.ok)
+      throw new Error(`Perplexity Error: ${response.statusText}`);
+    const data = await response.json();
+    resultJson = data.choices[0].message.content;
+  } else if (provider.type === "MISTRAL") {
+    const response = await fetch(
+      provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...bearerHeader(apiKey),
+        },
+        body: JSON.stringify({
+          model: provider.model || defaultModel("MISTRAL"),
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.1,
+          response_format: { type: "json_object" },
+        }),
+      },
+    );
+
+    if (!response.ok) throw new Error(`Mistral Error: ${response.statusText}`);
+    const data = await response.json();
+    resultJson = data.choices[0].message.content;
+  }
+
+  return resultJson;
+};
+
+/** Parses a JSON answer from a model, tolerating fences and extra text. */
+export const parseAiJson = <T>(text: string): T => parseAIResponse<T>(text);
+
+/**
  * Asks an AI provider to categorize vendors. Plain function (no React) so the
  * Transactions page and the Local API share one implementation.
  */
@@ -201,124 +339,8 @@ export const categorizeVendorsBulk = async (
   if (!hasAiConsent(provider)) throw new AiConsentDeclinedError();
 
   const prompt = buildBulkPrompt(vendorNames, categories, subCategories);
-  let resultJson = "";
-
   try {
-    if (provider.type === "OPENAI" || provider.type === "CUSTOM") {
-      const response = await fetch(
-        provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...bearerHeader(apiKey),
-          },
-          body: JSON.stringify({
-            model: provider.model || defaultModel(provider.type),
-            messages: [{ role: "user", content: prompt }],
-            temperature: 0.1,
-            response_format:
-              provider.type === "OPENAI" || provider.baseUrl.includes("openai")
-                ? { type: "json_object" }
-                : undefined,
-          }),
-        },
-      );
-
-      if (!response.ok)
-        throw new Error(`${provider.name} Error: ${response.statusText}`);
-      const data = await response.json();
-      resultJson = data.choices[0].message.content;
-    } else if (provider.type === "GEMINI") {
-      const url = buildGeminiUrl(provider, apiKey);
-
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-          },
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          `Gemini Error: ${response.status} ${response.statusText}${errorData.error?.message ? ` - ${errorData.error.message}` : ""}`,
-        );
-      }
-      const data = await response.json();
-      resultJson = data.candidates[0].content.parts[0].text;
-    } else if (provider.type === "ANTHROPIC") {
-      const response = await fetch(provider.baseUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({
-          model: provider.model || defaultModel("ANTHROPIC"),
-          max_tokens: 8192,
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (!response.ok)
-        throw new Error(`Anthropic Error: ${response.statusText}`);
-      const data = await response.json();
-      resultJson = anthropicText(data);
-    } else if (provider.type === "PERPLEXITY") {
-      const response = await fetch(
-        provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...bearerHeader(apiKey),
-          },
-          body: JSON.stringify({
-            model: provider.model || defaultModel("PERPLEXITY"),
-            messages: [{ role: "user", content: prompt }],
-            temperature: 0.1,
-          }),
-        },
-      );
-
-      if (!response.ok)
-        throw new Error(`Perplexity Error: ${response.statusText}`);
-      const data = await response.json();
-      resultJson = data.choices[0].message.content;
-    } else if (provider.type === "MISTRAL") {
-      const response = await fetch(
-        provider.baseUrl.replace(/\/$/, "") + "/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...bearerHeader(apiKey),
-          },
-          body: JSON.stringify({
-            model: provider.model || defaultModel("MISTRAL"),
-            messages: [{ role: "user", content: prompt }],
-            temperature: 0.1,
-            response_format: { type: "json_object" },
-          }),
-        },
-      );
-
-      if (!response.ok)
-        throw new Error(`Mistral Error: ${response.statusText}`);
-      const data = await response.json();
-      resultJson = data.choices[0].message.content;
-    }
-
+    const resultJson = await askAiProvider(provider, apiKey, prompt);
     return matchToVendors(
       parseAIResponse<Record<string, unknown>>(resultJson),
       vendorNames,

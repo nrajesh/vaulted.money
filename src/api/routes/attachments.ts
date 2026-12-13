@@ -43,10 +43,10 @@ const deleteSchema = z
   .strict();
 
 /** The base64 itself: no data-URL prefix, no line breaks. */
-const cleanBase64 = (text: string) =>
+export const cleanBase64 = (text: string) =>
   text.replace(/^data:[^,]*,/, "").replace(/\s/g, "");
 
-const decodeBase64 = (clean: string): Uint8Array<ArrayBuffer> => {
+export const decodeBase64 = (clean: string): Uint8Array<ArrayBuffer> => {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 === 1) {
     throw badRequest("content_base64 is not valid base64");
   }
@@ -61,7 +61,7 @@ const decodeBase64 = (clean: string): Uint8Array<ArrayBuffer> => {
   return bytes;
 };
 
-const tooLarge = (size: number) =>
+export const tooLarge = (size: number) =>
   new ApiError(
     413,
     "payload_too_large",

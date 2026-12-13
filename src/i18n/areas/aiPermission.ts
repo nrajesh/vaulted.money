@@ -19,6 +19,10 @@ export const aiPermission: AreaTranslations = {
         "Payee, category and sub-category names, for category suggestions.",
       sendKey: "Your API key and a test message, when you test or load models.",
       never: "Never sent: amounts, dates, accounts, notes.",
+      bills_one:
+        "This time: the text read from 1 bill, with everything on it: amounts, dates, names and any account numbers. The file itself is not sent.",
+      bills_other:
+        "This time: the text read from {{count}} bills, with everything on them: amounts, dates, names and any account numbers. The files themselves are not sent.",
       policy:
         "{{destination}} uses it under its own terms. We don’t control that. Withdraw any time in AI & agents.",
       deny: "Don’t allow",
@@ -45,6 +49,10 @@ export const aiPermission: AreaTranslations = {
       sendKey:
         "Tu clave de API y un mensaje de prueba, al probar o cargar modelos.",
       never: "Nunca se envía: importes, fechas, cuentas ni notas.",
+      bills_one:
+        "Esta vez: el texto leído de 1 factura, con todo lo que contiene: importes, fechas, nombres y números de cuenta. El archivo no se envía.",
+      bills_other:
+        "Esta vez: el texto leído de {{count}} facturas, con todo lo que contienen: importes, fechas, nombres y números de cuenta. Los archivos no se envían.",
       policy:
         "{{destination}} lo usa según sus propios términos. No lo controlamos. Puedes retirarlo cuando quieras en IA y agentes.",
       deny: "No permitir",
@@ -68,6 +76,8 @@ export const aiPermission: AreaTranslations = {
       sendNames: "收款方、类别和子类别名称，用于类别建议。",
       sendKey: "测试或加载模型时：你的 API 密钥和一条测试消息。",
       never: "绝不发送：金额、日期、账户、备注。",
+      bills_other:
+        "本次：从 {{count}} 张票据读出的全部文字，包括金额、日期、名称和账号。文件本身不会发送。",
       policy:
         "{{destination}} 按其自己的条款使用这些数据，我们无法控制。你可随时在“AI 与智能体”中撤回。",
       deny: "不允许",
@@ -94,6 +104,10 @@ export const aiPermission: AreaTranslations = {
       sendKey:
         "Je API-sleutel en een testbericht, bij testen of modellen laden.",
       never: "Nooit verstuurd: bedragen, datums, rekeningen, notities.",
+      bills_one:
+        "Deze keer: de tekst van 1 bon, met alles erop: bedragen, datums, namen en eventuele rekeningnummers. Het bestand zelf wordt niet verstuurd.",
+      bills_other:
+        "Deze keer: de tekst van {{count}} bonnen, met alles erop: bedragen, datums, namen en eventuele rekeningnummers. De bestanden zelf worden niet verstuurd.",
       policy:
         "{{destination}} gebruikt ze volgens eigen voorwaarden. Dat beheren wij niet. Je kunt het altijd intrekken bij AI en agents.",
       deny: "Niet toestaan",
@@ -119,6 +133,10 @@ export const aiPermission: AreaTranslations = {
       sendKey:
         "சோதிக்கும்போது அல்லது மாதிரிகளை ஏற்றும்போது: உங்கள் API விசை, ஒரு சோதனைச் செய்தி.",
       never: "ஒருபோதும் அனுப்பப்படாதவை: தொகைகள், தேதிகள், கணக்குகள், குறிப்புகள்.",
+      bills_one:
+        "இந்த முறை: 1 ரசீதிலிருந்து படித்த உரை, அதிலுள்ள அனைத்தும்: தொகைகள், தேதிகள், பெயர்கள், கணக்கு எண்கள். கோப்பு அனுப்பப்படாது.",
+      bills_other:
+        "இந்த முறை: {{count}} ரசீதுகளிலிருந்து படித்த உரை, அதிலுள்ள அனைத்தும்: தொகைகள், தேதிகள், பெயர்கள், கணக்கு எண்கள். கோப்புகள் அனுப்பப்படாது.",
       policy:
         "{{destination}} இதைத் தன் சொந்த விதிகளின்படி பயன்படுத்தும். அதை நாங்கள் கட்டுப்படுத்த முடியாது. AI மற்றும் முகவர்கள் பகுதியில் எப்போதும் திரும்பப் பெறலாம்.",
       deny: "அனுமதிக்க வேண்டாம்",

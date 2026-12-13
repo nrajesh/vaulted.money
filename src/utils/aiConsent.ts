@@ -125,6 +125,11 @@ export interface PendingAiConsent {
   custom: boolean;
   /** How many payee names this run would send, when known. */
   payeeCount?: number;
+  /**
+   * Set when bills would be read (spec 036): their text, amounts and dates
+   * included, goes out. Asked every time, even with permission given.
+   */
+  billCount?: number;
   answer: (allowed: boolean) => void;
 }
 
@@ -147,8 +152,12 @@ export const getPendingAiConsent = () => pending;
 export const requestAiConsent = (
   provider: ConsentProvider,
   payeeCount?: number,
+  options: { billCount?: number } = {},
 ): Promise<boolean> => {
-  if (hasAiConsent(provider)) return Promise.resolve(true);
+  const { billCount } = options;
+  // Bill text holds amounts, dates and account numbers, which the standing
+  // permission says are never sent, so reading bills is asked each time.
+  if (!billCount && hasAiConsent(provider)) return Promise.resolve(true);
   // A second request while one is open shares the same answer.
   if (pending) {
     const previous = pending;
@@ -166,6 +175,7 @@ export const requestAiConsent = (
       providerName: consentDestination(provider),
       custom: provider.type === "CUSTOM",
       payeeCount,
+      billCount,
       answer: (allowed) => {
         // The dialog's button and its close event can both answer.
         if (answered) return;

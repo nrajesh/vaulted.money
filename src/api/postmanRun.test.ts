@@ -2,12 +2,17 @@ import { spawn } from "child_process";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { createRequire } from "module";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiServer } from "../../electron/apiServer";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { handleApiRequest } from "./handleRequest";
 import type { ApiRequest } from "./http";
+
+vi.mock("@/utils/billScan/readBillText", async () => ({
+  createBillReader: (await import("@/tests/fakeBillReader"))
+    .fakeCreateBillReader,
+}));
 
 /**
  * Runs the whole Postman collection (documentation/postman) with Newman
