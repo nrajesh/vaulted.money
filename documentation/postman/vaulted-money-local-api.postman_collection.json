@@ -5641,6 +5641,94 @@
           "response": []
         },
         {
+          "name": "Read a bill",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Date, payee and amount read on this computer\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.date).to.equal(\"2026-03-14\");",
+                  "    pm.expect(json.payee).to.equal(\"PM Corner Bakery\");",
+                  "    pm.expect(json.amount).to.equal(12.5);",
+                  "    pm.expect(json.needs_check).to.equal(false);",
+                  "    pm.expect(json.source).to.equal(\"device\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"pm-receipt.pdf\",\n  \"content_base64\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxODMgPj4Kc3RyZWFtCkJUIC9GMSAxMiBUZiA1MCA3MDAgVGQgKFBNIENvcm5lciBCYWtlcnkpIFRqIEVUCkJUIC9GMSAxMiBUZiA1MCA2ODAgVGQgKERhdGUgMjAyNi0wMy0xNCkgVGogRVQKQlQgL0YxIDEyIFRmIDUwIDY2MCBUZCAoQnJlYWQgMy4yMCkgVGogRVQKQlQgL0YxIDEyIFRmIDUwIDY0MCBUZCAoVG90YWwgRVVSIDEyLjUwKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAKMDAwMDAwMDQ3NSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjU0NQolJUVPRgo=\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/bills/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "bills", "read"]
+            },
+            "description": "Mirrors \"Scan bills\": reads a PDF or photo (base64) on this computer and reports `date`, `payee`, `amount`, how sure each is (`confidence`) and `needs_check`. Saves nothing: add the transaction with POST /transactions and attach the file with PUT .../attachment. `use_ai: true` also sends the bill's text (not the file) to the default AI provider when the reading is unsure. `include_text: true` returns the text read."
+          },
+          "response": []
+        },
+        {
+          "name": "Read a non-bill -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is bad_request\", () => pm.expect(pm.response.json().error.code).to.equal(\"bad_request\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"notes.txt\",\n  \"content_base64\": \"aGVsbG8=\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/bills/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "bills", "read"]
+            },
+            "description": "Only PDFs and photos can be read."
+          },
+          "response": []
+        },
+        {
           "name": "Account balance after activity",
           "event": [
             {

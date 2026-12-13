@@ -6,6 +6,11 @@ import type { ApiResponse, HttpMethod } from "./http";
 import { makeSafetyBackup } from "@/utils/safetyBackup";
 import { getPendingAiConsent, requestAiConsent } from "@/utils/aiConsent";
 
+vi.mock("@/utils/billScan/readBillText", async () => ({
+  createBillReader: (await import("@/tests/fakeBillReader"))
+    .fakeCreateBillReader,
+}));
+
 /** Says "yes" to the app's AI permission prompt for this provider and address. */
 const allowAi = async (id: string, baseUrl: string) => {
   const answer = requestAiConsent({ id, name: "AI", baseUrl });
@@ -3594,5 +3599,98 @@ describe("attachment upload size", () => {
     );
     // Not refused as too large: refused only because it is not a real PDF.
     expect(res.status).toBe(400);
+  });
+});
+
+describe("reading bills", () => {
+  beforeEach(clearAll);
+
+  // A one-page PDF with real text: a label row and a total row.
+  const textPdf = (lines: string[]) => {
+    const stream = lines
+      .map((line, i) => `BT /F1 12 Tf 50 ${700 - i * 20} Td (${line}) Tj ET`)
+      .join("\n");
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    let body = "%PDF-1.4\n";
+    const offsets: number[] = [];
+    objects.forEach((object, i) => {
+      offsets.push(body.length);
+      body += `${i + 1} 0 obj\n${object}\nendobj\n`;
+    });
+    const xref = body.length;
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    body += offsets
+      .map((o) => `${String(o).padStart(10, "0")} 00000 n \n`)
+      .join("");
+    body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    return btoa(body);
+  };
+
+  it("reads date, payee and amount without saving anything", async () => {
+    const ledger = await createLedger();
+    const res = await ok<Record<string, unknown>>(
+      call("POST", `/ledgers/${ledger.id}/bills/read`, {
+        file_name: "receipt.pdf",
+        content_base64: textPdf([
+          "Corner Bakery",
+          "Date 2026-03-14",
+          "Bread 3.20",
+          "Total EUR 12.50",
+        ]),
+        include_text: true,
+      }),
+    );
+    expect(res).toMatchObject({
+      date: "2026-03-14",
+      payee: "Corner Bakery",
+      amount: 12.5,
+      needs_check: false,
+      source: "device",
+    });
+    expect(res.text).toContain("Total EUR 12.50");
+    const list = await ok<{ data: unknown[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    expect(list.data).toHaveLength(0);
+  });
+
+  it("refuses files that are not bills and unknown fields", async () => {
+    const ledger = await createLedger();
+    const read = (body: unknown) =>
+      call("POST", `/ledgers/${ledger.id}/bills/read`, body);
+    expect(
+      (await read({ file_name: "a.txt", content_base64: btoa("hi") })).status,
+    ).toBe(400);
+    expect(
+      (await read({ file_name: "a.pdf", content_base64: textPdf(["x"]), x: 1 }))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", `/ledgers/nope/bills/read`, {
+          file_name: "a.pdf",
+          content_base64: textPdf(["x"]),
+        })
+      ).status,
+    ).toBe(404);
+  });
+
+  it("needs a configured AI provider for use_ai", async () => {
+    const ledger = await createLedger();
+    const res = await call("POST", `/ledgers/${ledger.id}/bills/read`, {
+      file_name: "unclear.pdf",
+      content_base64: textPdf(["Thank you for your visit today"]),
+      use_ai: true,
+    });
+    expect(res.status).toBe(400);
+    expect((res.body as { error: { code: string } }).error.code).toBe(
+      "ai_not_configured",
+    );
   });
 });
