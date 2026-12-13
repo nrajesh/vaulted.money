@@ -121,6 +121,7 @@ export const BatchScanDialog = ({
       setPhase("pick");
       setBills([]);
       setRows([]);
+      setAiFilled(new Set());
     }
   }, [open]);
   // Default "Paid from": the account most used for recent spending, not
@@ -148,6 +149,7 @@ export const BatchScanDialog = ({
     const reader = createBillReader(i18n.language);
     controller.signal.addEventListener("abort", () => void reader.close());
     setPhase("reading");
+    setAiFilled(new Set());
     try {
       const scanned = await scanBillBatch(
         files,
@@ -215,14 +217,19 @@ export const BatchScanDialog = ({
   const [aiBusy, setAiBusy] = useState<number | null>(null);
   const [aiFilled, setAiFilled] = useState<Set<number>>(new Set());
 
+  // One bill at a time: a second click while the question is open would
+  // otherwise ride on the same "Allow" and send a bill it never named.
+  const aiLock = useRef(false);
+
   const askAi = async (bill: ScannedBill) => {
     const provider = aiConfig.provider;
-    if (!provider || !bill.text) return;
-    if (!(await requestAiConsent(provider, undefined, { billCount: 1 }))) {
-      return;
-    }
+    if (!provider || !bill.text || aiLock.current) return;
+    aiLock.current = true;
     setAiBusy(bill.index);
     try {
+      if (!(await requestAiConsent(provider, undefined, { billCount: 1 }))) {
+        return;
+      }
       const found = await readBillWithAi(provider, aiConfig.apiKey, bill.text);
       if (!found.date && !found.amount && !found.payee) {
         showError(
@@ -232,32 +239,49 @@ export const BatchScanDialog = ({
         );
         return;
       }
-      // Fill what the scan was unsure of or missed; keep what the person typed.
+      // Fill only what the scan was unsure of or missed, and never a value
+      // the person has typed or corrected since.
       const row = rows.find((r) => r.index === bill.index);
-      const keepDate = bill.fields.date?.confidence === "high" && row?.date;
-      const keepAmount =
-        bill.fields.amount?.confidence === "high" && row?.amount;
+      const scanned = {
+        date: bill.fields.date
+          ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
+          : "",
+        amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+        vendor: bill.fields.payee?.value ?? "",
+      };
+      const edited = (key: "date" | "amount" | "vendor") =>
+        Boolean(row && row[key] !== scanned[key]);
+      const take = {
+        date:
+          found.date &&
+          bill.fields.date?.confidence !== "high" &&
+          !edited("date"),
+        amount:
+          found.amount &&
+          bill.fields.amount?.confidence !== "high" &&
+          !edited("amount"),
+        payee:
+          found.payee &&
+          bill.fields.payee?.confidence !== "high" &&
+          !edited("vendor"),
+      };
       const fields = {
         ...bill.fields,
-        ...(found.date && !keepDate && { date: found.date }),
-        ...(found.amount && !keepAmount && { amount: found.amount }),
-        ...(found.payee &&
-          !bill.fields.payee?.confidence && {
-            payee: found.payee,
-          }),
+        ...(take.date && { date: found.date }),
+        ...(take.amount && { amount: found.amount }),
+        ...(take.payee && { payee: found.payee }),
       };
-      if (found.payee && bill.fields.payee?.confidence === "low") {
-        fields.payee = found.payee;
-      }
       setBills((current) =>
         current.map((b) => (b.index === bill.index ? { ...b, fields } : b)),
       );
       update(bill.index, {
-        ...(fields.date && {
-          date: formatDateToYYYYMMDD(new Date(fields.date.value)),
-        }),
-        ...(fields.amount && { amount: fields.amount.value.toFixed(2) }),
-        ...(fields.payee && { vendor: fields.payee.value }),
+        ...(take.date &&
+          found.date && {
+            date: formatDateToYYYYMMDD(new Date(found.date.value)),
+          }),
+        ...(take.amount &&
+          found.amount && { amount: found.amount.value.toFixed(2) }),
+        ...(take.payee && found.payee && { vendor: found.payee.value }),
       });
       setAiFilled((current) => new Set(current).add(bill.index));
     } catch (error) {
@@ -270,6 +294,7 @@ export const BatchScanDialog = ({
         }),
       );
     } finally {
+      aiLock.current = false;
       setAiBusy(null);
     }
   };

@@ -123,6 +123,32 @@ const amountsIn = (line: string) =>
     .map((m) => m[0].trim())
     .filter((token) => !/^\d{4}$/.test(token)); // years, store numbers
 
+/**
+ * Amounts with whether a currency sign or code sits right beside each one
+ * ("€ 42", "42 EUR", "Rs. 42"), so "Account 123456 paid €42" ties the euro to
+ * 42 and not to the account number.
+ */
+const amountsWithCurrency = (line: string) => {
+  const text = line.replace(/(\d) (\d{3})(?!\d)/g, "$1$2");
+  return [...text.matchAll(AMOUNT)]
+    .filter((m) => !/^\d{4}$/.test(m[0].trim()))
+    .map((m) => {
+      const start = m.index ?? 0;
+      const before = text.slice(Math.max(0, start - 6), start);
+      const after = text.slice(start + m[0].length, start + m[0].length + 6);
+      return {
+        token: m[0].trim(),
+        withCurrency:
+          /(?:[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad)|\(rs\.?\))\s*$/i.test(
+            before,
+          ) ||
+          /^\s*(?:[€$£₹¥]|(?:eur|usd|gbp|inr|cny|rmb|chf|aud|cad)\b)/i.test(
+            after,
+          ),
+      };
+    });
+};
+
 const readAmount = (token: string, separator?: "." | ",") => {
   // "1,234" or "1.234" with no known separator: a thousand or one and a bit?
   const ambiguous = !separator && /^\d{1,3}[.,]\d{3}$/.test(token);
@@ -157,8 +183,11 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
   // equals the largest wins (a total is at least each of its parts).
   let best: { value: number; ambiguous: boolean; score: number } | undefined;
   for (const line of lines) {
-    const withCurrency = CURRENCY.test(line);
-    for (const token of amountsIn(line)) {
+    // A label such as "Amount (Rs.)" vouches for the line's only figure.
+    const labelCurrency = CURRENCY.test(line);
+    const found = amountsWithCurrency(line);
+    for (const { token, withCurrency: beside } of found) {
+      const withCurrency = beside || (labelCurrency && found.length === 1);
       const hasDecimals = /[.,]\d{1,2}$/.test(token);
       if (!hasDecimals && !withCurrency) continue;
       if (!hasDecimals && token.replace(/\D/g, "").length > 7) continue;

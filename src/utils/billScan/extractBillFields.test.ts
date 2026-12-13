@@ -216,3 +216,11 @@ describe("figures without a total line", () => {
     expect(fields.amount?.confidence).toBe("low");
   });
 });
+
+describe("currency beside its own figure", () => {
+  it("ties the currency to the amount, not to an account number", () => {
+    expect(
+      extractBillFields("Account 123456 card €42\nThanks").amount?.value,
+    ).toBe(42);
+  });
+});
