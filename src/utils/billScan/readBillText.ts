@@ -30,7 +30,11 @@ export const ocrLanguagesFor = (appLanguage: string) => [
 // The OCR files sit beside the built assets: `<app>/ocr/`. Resolved from
 // this module's own URL so it works under file:// (Electron), the app's
 // local server (Capacitor) and any page path on the web.
-const ocrBase = () => new URL("../ocr/", import.meta.url).href;
+// The path is kept in a variable: Vite's dev server rewrites a literal
+// `new URL("…", import.meta.url)` and drops the trailing slash, which made
+// every file name run into the folder name (`ocrworker.min.js`).
+const OCR_FOLDER = "../ocr/";
+const ocrBase = () => new URL(OCR_FOLDER, import.meta.url).href;
 
 const pdfText = async (data: ArrayBuffer) => {
   const pdf = await openPdf(data);
