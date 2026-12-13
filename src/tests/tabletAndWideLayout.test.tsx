@@ -99,15 +99,15 @@ describe("Transactions card list (F12, F14)", () => {
 });
 
 describe("Homepage video grid (F27)", () => {
-  it("fills the sixth slot with a way into the demo", () => {
+  it("ends with a way into the demo", () => {
     render(
       <MemoryRouter>
         <HomeDemoCards />
       </MemoryRouter>,
     );
     const items = screen.getAllByRole("listitem");
-    // Five videos and the tile make two full rows of three.
-    expect(items).toHaveLength(6);
+    // Six videos, then the tile.
+    expect(items).toHaveLength(7);
     const link = screen.getByRole("link", { name: /demo data/i });
     expect(link).toHaveAttribute("href", "/ledgers?demo=1");
   });

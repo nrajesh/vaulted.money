@@ -11,6 +11,7 @@ Windows users can install Vaulted Money from the Microsoft Store or buy the desk
 | Package name           | `Imaginest.VaultedMoney`                                                   |
 | Publisher              | `CN=0CBBB59C-D7E2-4DB3-A52F-96BEF0A09D81`                                  |
 | Publisher display name | Imaginest                                                                  |
+| Tax forms              | Complete (confirmed 12 December 2026)                                      |
 | Package family name    | `Imaginest.VaultedMoney_nkgx02g7emyvc` (Windows derives it from the above) |
 
 These values are on Partner Center → Apps and games → Vaulted Money → Product identity. They are public: every Store package carries them. They live in `package.json` under `build.appx`.
