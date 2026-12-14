@@ -26,6 +26,14 @@ Secure, private money tracker
 
 ### Promotional Text [170]
 
+In use from 2.5.0 (14 December 2026):
+
+```
+New: scan a pile of bills and import bank statement PDFs, read right on your device. Still no sign-up, no cloud, no ads, and AI only when you ask.
+```
+
+Evergreen version, for when bills are no longer new:
+
 ```
 Track spending, set budgets and search in plain English. Everything stays on your device: no sign-up, no cloud, no ads. AI is optional and off by default.
 ```
@@ -75,7 +83,7 @@ Vaulted Money is open source. You can read every line of code that handles your 
 
 ### iPhone Duo launch wording (optional)
 
-In use since launch (160 of 170 characters). Promotional text can change at any time without a new version, so switch back to the text above once Duo is no longer new:
+In use from launch until 2.5.0 (160 of 170 characters). Promotional text can change at any time without a new version, so switch back to the text above once Duo is no longer new:
 
 ```
 Track spending and budgets privately: no sign-up, no cloud, no ads, AI is optional. Built for iPhone Duo too: open it up for your list and details side by side.
@@ -189,6 +197,7 @@ A personal record-keeping tool. It does not connect to banks, hold or move money
 
 7. AI DATA SHARING (Guidelines 5.1.1(i), 5.1.2(i))
 AI is optional and off by default. Nothing is sent to an AI service until the person adds a provider and taps "Allow" on a short permission screen. It names the provider they picked and its address, lists what is sent (payee, category and sub-category names; the API key and a test message) and says amounts, dates, accounts and notes are never sent.
+One exception the person asks for: "Ask AI" on a scanned bill sends the text read from that bill (including its amount, date and shop) to their provider, after its own permission screen that says so. The image or PDF itself is never sent.
 To see it, no API key is needed:
 a) Generate demo data and open the ledger.
 b) More > "AI & agents" > "Turn on AI" > "Add AI provider".
@@ -197,6 +206,9 @@ Permission can be withdrawn on the provider's card, by removing the provider, or
 
 8. APP LOCK
 Settings > "App lock" is off by default, so a reviewer never meets a lock screen unless they turn it on. When on, it asks for Face ID, a fingerprint or the device passcode (LocalAuthentication) before opening the app and before using the saved AI keys and passwords. Nothing is sent anywhere; Face ID data never leaves the device.
+
+9. BILL SCAN AND STATEMENT IMPORT (new in 2.5.0)
+Transactions > Actions > "Scan bills" reads photos or PDFs of bills on the device and fills in date, shop and total for the person to check. Transactions > Actions > "Import bank statement" reads a statement PDF on the device; a password, if the PDF has one, only opens it and is not saved. Nothing is sent anywhere unless the person taps "Ask AI" (see 7).
 ```
 
 ### App lock (in 2.4.0)
@@ -343,12 +355,13 @@ Bills and statements
 • Both are read on your device; AI joins in only if you ask
 
 A new coat of paint
-• Every screen is tidier and roomier: less scrolling, one Filters button on phones, actions right beside the title
+• Tidier, roomier screens: less scrolling, one Filters button on phones
+• Plus security and usability updates under the hood
 ```
 
 #### Send with 2.5.0 (one review per store)
 
-- **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval.
+- **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval. Done on 14 December 2026: text, iPhone, iPad and Duo screenshots, header, a new preview video (28.4 s; the old one opened with the retired tagline "Private Vault, Open Code") and build 15 are on the version page, saved and not yet added for review.
 - **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Update **Data safety** first so it matches Apple's label (answers in the Data safety risk note). Paste the new full description.
 - **Microsoft Store and Polar:** same description text (desktop wording) and the GitHub release notes.
 - The camera text for bill scanning is already in the iOS app (`NSCameraUsageDescription`).
@@ -458,7 +471,9 @@ Made by `pnpm marketing:screenshots`, in `marketing/store-screenshots/out/`:
 
 The images were remade on 6 and 7 December 2026 after the UI and wording audit. The 7 December set was not in fact on Play: on 13 December the live listing still had the 24 November images and the old video. That day the `store-uploads-2026-12-07b.zip` set (feature graphic, phone and both tablet sets, uploaded with names such as `phone-01-1213.png` so the sets can be told apart in the asset library) and the new film (https://www.youtube.com/watch?v=mHIwJSJ8LEU) were saved to the listing as a **draft**, not sent for review. The owner will send them for review together with the next release.
 
-**AI asset declaration** (Store listing → Review): "Label assets as created or edited using AI", with every asset labelled (icon, feature graphic and all screenshots), since Claude made them all. Foldable screenshots are left empty.
+**AI asset declaration** (Store listing → Review): "Label assets as created or edited using AI", with only the **icon** labelled. Until 14 December 2026 every asset was labelled; feedback was that a "made with AI" line on screenshots puts people off, and the screenshots and feature graphic are captures of the real app with written headlines, so from 2.5.0 they carry no label. Foldable screenshots are left empty.
+
+On 14 December 2026 (2.5.0) the phone and both tablet sets were replaced with that day's captures (names such as `phone-01-1214.png`), in headline order; the feature graphic was unchanged. Saved to the listing, not sent for review: it goes with the 2.5.0 release.
 
 Upload screenshots in headline order: 1 "Your money never leaves your device", 2 "Ask it like you'd say it", 3 "Your money. Your labels. Your rules.", 4 "AI when you want it", 5 "Every budget at a glance", 6 "Room to breathe on big screens" (tablets only), 7 "Bills on the calendar". The phone set skips 6.
 
