@@ -486,7 +486,7 @@ export const BatchScanDialog = ({
           // otherwise widen it past a phone screen.
           <div className="min-w-0 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <Label htmlFor="scan-account">
                   {t("billScan.batch.account", { defaultValue: "Paid from" })}
                 </Label>
@@ -503,7 +503,7 @@ export const BatchScanDialog = ({
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <Label htmlFor="scan-category">
                   {t("billScan.batch.category", { defaultValue: "Category" })}
                 </Label>
@@ -579,7 +579,7 @@ export const BatchScanDialog = ({
                         </p>
                       ) : (
                         <div className="grid gap-2 sm:grid-cols-3">
-                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                             <span className="capitalize">
                               {fieldLabel("date")}
                             </span>
@@ -593,7 +593,7 @@ export const BatchScanDialog = ({
                               }
                             />
                           </label>
-                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                             <span className="capitalize">
                               {fieldLabel("payee")}
                             </span>
@@ -618,7 +618,7 @@ export const BatchScanDialog = ({
                               }
                             />
                           </label>
-                          <label className="min-w-0 space-y-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                          <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                             <span className="capitalize">
                               {fieldLabel("amount")}
                             </span>
