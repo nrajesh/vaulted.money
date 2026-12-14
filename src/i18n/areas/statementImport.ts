@@ -17,7 +17,7 @@ export const statementImport: AreaTranslations = {
       info: "The PDF is read on this device and never sent anywhere. A password, if the PDF has one, is only used to open it and is not saved.",
       pickAbout: "Choose a statement PDF downloaded from your bank.",
       reviewAbout:
-        "Check the rows, then add them. Rows already in the account start unticked.",
+        "Check the rows, then add them. Rows already in the account start unticked; rows in red need a look.",
       choose: "Choose statement PDF",
       password: "This PDF is protected. Enter its password.",
       wrongPassword: "That password did not open the PDF.",
@@ -97,7 +97,7 @@ export const statementImport: AreaTranslations = {
       info: "El PDF se lee en este dispositivo y nunca se envía. La contraseña, si el PDF tiene una, solo se usa para abrirlo y no se guarda.",
       pickAbout: "Elige un extracto en PDF descargado de tu banco.",
       reviewAbout:
-        "Revisa las filas y añádelas. Las que ya están en la cuenta empiezan sin marcar.",
+        "Revisa las filas y añádelas. Las filas que ya están en la cuenta empiezan sin marcar; las filas en rojo necesitan revisión.",
       choose: "Elegir extracto PDF",
       password: "Este PDF está protegido. Escribe su contraseña.",
       wrongPassword: "Esa contraseña no abrió el PDF.",
@@ -179,7 +179,7 @@ export const statementImport: AreaTranslations = {
       info: "De pdf wordt op dit apparaat gelezen en nergens heen gestuurd. Een wachtwoord, als de pdf er een heeft, wordt alleen gebruikt om hem te openen en niet bewaard.",
       pickAbout: "Kies een afschrift (pdf) dat je bij je bank hebt gedownload.",
       reviewAbout:
-        "Controleer de rijen en voeg ze toe. Rijen die al in de rekening staan, zijn niet aangevinkt.",
+        "Controleer de regels en voeg ze toe. Regels die al in de rekening staan, zijn niet aangevinkt; rode regels moeten nagekeken worden.",
       choose: "Afschrift (pdf) kiezen",
       password: "Deze pdf is beveiligd. Vul het wachtwoord in.",
       wrongPassword: "Met dat wachtwoord ging de pdf niet open.",
@@ -263,7 +263,8 @@ export const statementImport: AreaTranslations = {
       infoLabel: "关于导入对账单",
       info: "PDF 只在本设备上读取，不会发送到任何地方。如果 PDF 有密码，密码只用于打开它，不会保存。",
       pickAbout: "选择从银行下载的 PDF 对账单。",
-      reviewAbout: "检查各行后再添加。账户中已有的行默认不勾选。",
+      reviewAbout:
+        "检查各行后再添加。账户中已有的行默认不勾选；红色的行需要检查。",
       choose: "选择 PDF 对账单",
       password: "此 PDF 受保护，请输入密码。",
       wrongPassword: "该密码无法打开此 PDF。",
@@ -332,7 +333,7 @@ export const statementImport: AreaTranslations = {
       info: "PDF இந்தச் சாதனத்திலேயே படிக்கப்படும், எங்கும் அனுப்பப்படாது. PDF-க்குக் கடவுச்சொல் இருந்தால், அது திறக்க மட்டுமே பயன்படும், சேமிக்கப்படாது.",
       pickAbout: "உங்கள் வங்கியிலிருந்து பதிவிறக்கிய PDF அறிக்கையைத் தேர்ந்தெடுக்கவும்.",
       reviewAbout:
-        "வரிசைகளைச் சரிபார்த்துச் சேர்க்கவும். கணக்கில் ஏற்கனவே உள்ளவை தேர்வு செய்யப்படாமல் இருக்கும்.",
+        "வரிசைகளைச் சரிபார்த்து, பிறகு சேர்க்கவும். கணக்கில் ஏற்கனவே உள்ள வரிசைகள் தேர்வு செய்யப்படாமல் தொடங்கும்; சிவப்பு வரிசைகளைச் சரிபார்க்க வேண்டும்.",
       choose: "PDF அறிக்கையைத் தேர்ந்தெடு",
       password: "இந்த PDF பாதுகாக்கப்பட்டது. அதன் கடவுச்சொல்லை உள்ளிடவும்.",
       wrongPassword: "அந்தக் கடவுச்சொல்லால் PDF திறக்கவில்லை.",

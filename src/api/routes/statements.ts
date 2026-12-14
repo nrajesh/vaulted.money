@@ -172,6 +172,13 @@ export const statementRoutes: RouteDef[] = [
           description: row.description,
           already_in_account: duplicates.has(row.index),
           needs_check: !row.signSure || row.dateUnclear || !payee,
+          // Why, in the words the app's red rows use: "sign" (in or out is
+          // unclear), "date" (day and month may be swapped), "payee" (none).
+          check_reasons: [
+            ...(!row.signSure ? ["sign"] : []),
+            ...(row.dateUnclear ? ["date"] : []),
+            ...(!payee ? ["payee"] : []),
+          ],
         };
       });
       // A row without a payee cannot be added; it is reported instead.

@@ -147,7 +147,7 @@ Body: `{file_name, content_base64, account, password?, category?, sub_category?,
 - `account` must be an account of the ledger (`404`); `category` (default `Uncategorized`) must exist (`404`); `sub_category`, if given, must belong to that category (`404`). The response repeats `category` and `sub_category`.
 - Rows already in the account (same day and amount; each existing transaction answers for one row) are skipped unless `include_duplicates: true`. Rows with no payee name are skipped and counted.
 - `dry_run: true` reports without adding. Otherwise the rows are added as one Change history entry (`action` `statement_import`) that can be undone in the app.
-- The answer: `found`, `would_add`, `added`, `skipped_already_in_account`, `skipped_without_payee` and `rows`, each `{date, payee, amount, description, already_in_account, needs_check}`. `needs_check` matches a row marked Check in the app (direction or date not settled, or no payee).
+- The answer: `found`, `would_add`, `added`, `skipped_already_in_account`, `skipped_without_payee` and `rows`, each `{date, payee, amount, description, already_in_account, needs_check, check_reasons}`. `needs_check` matches a row the app marks in red; `check_reasons` says why, in the app's order: `sign` (in or out is unclear), `date` (day and month may be swapped), `payee` (no payee found; the row is not added).
 - `400` for a file that is not a readable PDF, has no transactions or has more than 100 pages (it is refused, never imported in part), `413` over 40 MB.
 
 ### Search (natural-language phrases)

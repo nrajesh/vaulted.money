@@ -621,7 +621,7 @@ export const StatementImportDialog = ({
             {phase === "review"
               ? t("statementImport.reviewAbout", {
                   defaultValue:
-                    "Check the rows, then add them. Rows already in the account start unticked.",
+                    "Check the rows, then add them. Rows already in the account start unticked; rows in red need a look.",
                 })
               : t("statementImport.pickAbout", {
                   defaultValue:
