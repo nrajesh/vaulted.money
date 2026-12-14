@@ -44,7 +44,7 @@ export interface PreviewApi {
 export const PREVIEW_STORY: PreviewStep[] = [
   { do: "scene" },
   { do: "goto", path: "/dashboard" },
-  { do: "wait", ms: 3200 },
+  { do: "wait", ms: 2400 },
   { do: "scene" },
   { do: "goto", path: "/transactions" },
   // Each chapter card stays up ~1.6 s at the start of its scene.
@@ -55,7 +55,7 @@ export const PREVIEW_STORY: PreviewStep[] = [
   {
     do: "typeWords",
     words: ["groceries ", "in checking ", "last month ", "over 25"],
-    gapMs: 420,
+    gapMs: 300,
   },
   { do: "wait", ms: 600 },
   { do: "click", role: "option", name: "Apply all…" },
@@ -67,28 +67,28 @@ export const PREVIEW_STORY: PreviewStep[] = [
   // on the budget's transactions.
   { do: "click", role: "button", name: "Reset" },
   { do: "goto", path: "/budgets" },
-  { do: "wait", ms: 2600 },
+  { do: "wait", ms: 2000 },
   // The first budget with spending: the order depends on the demo data,
   // and an unused budget would open an empty list.
   { do: "click", role: "budget", name: "" },
-  { do: "wait", ms: 1500 },
+  { do: "wait", ms: 1200 },
   { do: "scene" },
   { do: "goto", path: "/calendar" },
-  { do: "wait", ms: 2000 },
+  { do: "wait", ms: 1700 },
   // A day with income, spending and a scheduled bill, then its list.
   { do: "click", role: "calendarDay", name: "" },
   { do: "wait", ms: 500 },
   // Bring the day's salary into the middle, so money in, money out and the
   // scheduled bill all show whatever order the demo data gives them.
   { do: "revealIncome" },
-  { do: "wait", ms: 1700 },
+  { do: "wait", ms: 1300 },
   { do: "scene" },
   { do: "goto", path: "/ai-providers" },
-  { do: "wait", ms: 2000 },
+  { do: "wait", ms: 1700 },
   { do: "click", role: "button", name: "Turn on AI" },
   { do: "wait", ms: 800 },
   { do: "click", role: "button", name: "Add AI provider" },
-  { do: "wait", ms: 1500 },
+  { do: "wait", ms: 1200 },
 ];
 
 /**
