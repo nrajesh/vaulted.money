@@ -77,7 +77,7 @@ async function polarRequest(token, method, endpoint, body) {
   return text ? JSON.parse(text) : null;
 }
 
-async function uploadFileToPolar(token, filePath) {
+async function uploadFileToPolar(token, filePath, onCreated) {
   const name = path.basename(filePath);
   const buffer = fs.readFileSync(filePath);
   const size = buffer.length;
@@ -109,6 +109,7 @@ async function uploadFileToPolar(token, filePath) {
     size,
     upload: { parts },
   });
+  onCreated(created.id);
 
   const completedParts = [];
   for (const uploadPart of created.upload.parts) {
@@ -188,12 +189,28 @@ async function main() {
   }
 
   const newFileIds = [];
-  for (const filePath of entries) {
-    const name = path.basename(filePath);
-    console.log(`Uploading ${name}...`);
-    const fileId = await uploadFileToPolar(token, filePath);
-    console.log(`  -> uploaded as ${fileId}`);
-    newFileIds.push(fileId);
+  // Every file this run creates, finished or not. If any upload fails, these
+  // are deleted again, so a retry does not leave stray copies on Polar that
+  // the benefit never lists (and the cleanup below would never find).
+  const createdIds = [];
+  try {
+    for (const filePath of entries) {
+      const name = path.basename(filePath);
+      console.log(`Uploading ${name}...`);
+      const fileId = await uploadFileToPolar(token, filePath, (id) => createdIds.push(id));
+      console.log(`  -> uploaded as ${fileId}`);
+      newFileIds.push(fileId);
+    }
+  } catch (error) {
+    console.error(`Upload failed; deleting the ${createdIds.length} file(s) this run created...`);
+    for (const id of createdIds) {
+      try {
+        await polarRequest(token, 'DELETE', `/files/${id}`);
+      } catch (cleanupError) {
+        console.error(`  could not delete ${id}: ${cleanupError.message}`);
+      }
+    }
+    throw error;
   }
 
   const nextFiles = [...newFileIds, ...toDeactivate];
