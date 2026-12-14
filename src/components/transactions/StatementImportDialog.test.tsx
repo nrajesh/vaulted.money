@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StatementImportDialog } from "./StatementImportDialog";
 
@@ -25,7 +25,8 @@ vi.mock("@/contexts/TransactionsContext", () => ({
   useTransactions: () => ({
     accounts: [{ name: "Current", account_id: "acc-1" }],
     vendors: [{ name: "Green Grocer" }],
-    categories: [],
+    categories: [{ id: "c1", name: "Groceries" }],
+    subCategories: [],
     // Already entered by hand: the matching statement row starts unticked.
     transactions: [
       {
@@ -33,10 +34,40 @@ vi.mock("@/contexts/TransactionsContext", () => ({
         date: "2026-03-05T12:00:00.000Z",
         amount: -42.5,
       },
+      // Older, in another account: the grocer's category is copied from it.
+      {
+        id: "t-old",
+        account: "Savings",
+        vendor: "Green Grocer",
+        category: "Groceries",
+        date: "2026-01-10T12:00:00.000Z",
+        amount: -10,
+      },
     ],
     accountCurrencyMap: new Map([["Current", "EUR"]]),
     invalidateAllData: vi.fn(async () => undefined),
   }),
+}));
+const autoCategorizeBulk = vi.fn();
+vi.mock("@/hooks/useAIConfig", () => ({
+  useAIConfig: () => ({
+    config: {
+      provider: { id: "p1", name: "OpenAI", type: "OPENAI" },
+      apiKey: "test-key",
+    },
+  }),
+}));
+vi.mock("@/utils/aiModels", async (original) => ({
+  ...(await original<object>()),
+  isAiReady: () => true,
+}));
+vi.mock("@/utils/aiConsent", async (original) => ({
+  ...(await original<object>()),
+  requestAiConsent: vi.fn(async () => true),
+}));
+vi.mock("@/hooks/useAutoCategorize", async (original) => ({
+  ...(await original<object>()),
+  useAutoCategorize: () => ({ autoCategorizeBulk }),
 }));
 vi.mock("@/utils/statementImport/readStatementPdf", async (original) => ({
   ...(await original<object>()),
@@ -78,6 +109,17 @@ const pages = [
 
 const passwordError = (code: number) =>
   Object.assign(new Error("password"), { name: "PasswordException", code });
+
+// cmdk (the account and category search boxes) measures its list with these;
+// jsdom has neither.
+beforeEach(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.scrollIntoView ??= () => {};
+});
 
 describe("StatementImportDialog", () => {
   it("asks for the password, then adds the rows not already in the account", async () => {
@@ -125,6 +167,65 @@ describe("StatementImportDialog", () => {
       currency: "EUR",
       category: "Uncategorized",
     });
+  });
+
+  it("takes a new account, a category per row and AI suggestions", async () => {
+    saveStatementRows.mockClear();
+    autoCategorizeBulk.mockResolvedValueOnce({
+      "Salary Example Ltd": { categoryName: "Income", subCategoryName: "Pay" },
+    });
+    readStatementPdf.mockResolvedValueOnce({ pages, pageCount: 1 });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["x"], "statement.pdf", { type: "application/pdf" })],
+      },
+    });
+    expect(await screen.findByText(/2 transactions found/)).toBeInTheDocument();
+
+    // The grocer had a category before; the salary has none yet.
+    expect(screen.getByText("as before")).toBeInTheDocument();
+
+    // A new account can be typed; the grocer is not in it, so both rows tick.
+    const account = screen.getByPlaceholderText("Pick or type a new account");
+    fireEvent.focus(account);
+    fireEvent.change(account, { target: { value: "Wise" } });
+    fireEvent.click(
+      await screen.findByRole("option", { name: 'Create "Wise"' }),
+    );
+    await screen.findByRole("button", { name: "Add 2 transactions" });
+
+    // Only the payee still without a category is sent to the AI.
+    fireEvent.click(
+      screen.getByRole("button", { name: "Suggest categories with AI" }),
+    );
+    await waitFor(() =>
+      expect(autoCategorizeBulk).toHaveBeenCalledWith(
+        ["Salary Example Ltd"],
+        expect.any(Array),
+        expect.any(Array),
+      ),
+    );
+    expect(await screen.findByText("AI")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Add 2 transactions" }));
+    await waitFor(() => expect(saveStatementRows).toHaveBeenCalled());
+    const [, , rows, target] = saveStatementRows.mock.calls[0];
+    expect(target).toEqual(expect.objectContaining({ account: "Wise" }));
+    expect(rows).toEqual([
+      expect.objectContaining({
+        vendor: "Salary Example Ltd",
+        category: "Income",
+        sub_category: "Pay",
+      }),
+      expect.objectContaining({
+        vendor: "Green Grocer",
+        category: "Groceries",
+      }),
+    ]);
   });
 
   it("reads a rising balance as spending on a credit card", async () => {

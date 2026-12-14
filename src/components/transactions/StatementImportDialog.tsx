@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -13,17 +14,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { InfoTip } from "@/components/attachments/InfoTip";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
+import { useAIConfig } from "@/hooks/useAIConfig";
+import {
+  historicalMapping,
+  useAutoCategorize,
+} from "@/hooks/useAutoCategorize";
+import { requestAiConsent } from "@/utils/aiConsent";
+import { isAiReady } from "@/utils/aiModels";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { pdfPasswordProblem } from "@/utils/attachments/pdfjs";
 import { matchPayee } from "@/utils/billScan/extractBillFields";
@@ -57,6 +58,10 @@ interface Row {
   ticked: boolean;
   /** In or out, or the day and month, could not be settled. */
   check: boolean;
+  category: string;
+  subCategory: string;
+  /** Where the category came from, when it was not picked by hand. */
+  categoryFrom?: "history" | "ai";
 }
 
 const rowIsComplete = (row: Row) =>
@@ -86,6 +91,7 @@ export const StatementImportDialog = ({
     accounts,
     vendors,
     categories,
+    subCategories,
     transactions,
     accountCurrencyMap,
     invalidateAllData,
@@ -102,6 +108,9 @@ export const StatementImportDialog = ({
   const [account, setAccount] = useState("");
   const [category, setCategory] = useState(UNCATEGORIZED);
   const [saving, setSaving] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const { config: aiConfig } = useAIConfig();
+  const { autoCategorizeBulk } = useAutoCategorize();
 
   useEffect(() => {
     if (!open) {
@@ -121,19 +130,10 @@ export const StatementImportDialog = ({
     setCategory(UNCATEGORIZED);
   }, [ledgerId]);
   useEffect(() => {
-    const names = (accounts ?? []).map((a) => a.name);
-    if ((!account || !names.includes(account)) && names.length) {
-      setAccount(names[0]);
-    }
+    // Start on the first account, but keep a new name the person typed.
+    const first = accounts?.[0]?.name;
+    if (!account && first) setAccount(first);
   }, [account, accounts]);
-  useEffect(() => {
-    if (
-      category !== UNCATEGORIZED &&
-      !(categories ?? []).some((c) => c.name === category)
-    ) {
-      setCategory(UNCATEGORIZED);
-    }
-  }, [category, categories]);
 
   // Which accounts are credit cards: there the balance is money owed, so a
   // rising balance is spending.
@@ -245,18 +245,29 @@ export const StatementImportDialog = ({
         setPhase("pick");
         return;
       }
+      // Each payee starts with the category it had last time, if any.
+      const history = [...(transactions ?? [])].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      );
       setRows(
-        found.map((row) => ({
-          index: row.index,
-          date: formatDateToYYYYMMDD(row.date),
-          vendor: matchPayee(row.payee, payeeNames) ?? row.payee,
-          amount: String(row.amount),
-          readAmount: String(row.amount),
-          fromBalance: row.signFrom === "balance",
-          remarks: row.description,
-          ticked: true,
-          check: !row.signSure || row.dateUnclear || !row.payee,
-        })),
+        found.map((row) => {
+          const vendor = matchPayee(row.payee, payeeNames) ?? row.payee;
+          const known = historicalMapping(vendor, history);
+          return {
+            index: row.index,
+            date: formatDateToYYYYMMDD(row.date),
+            vendor,
+            amount: String(row.amount),
+            readAmount: String(row.amount),
+            fromBalance: row.signFrom === "balance",
+            remarks: row.description,
+            ticked: true,
+            check: !row.signSure || row.dateUnclear || !row.payee,
+            category: known?.categoryName ?? category,
+            subCategory: known?.subCategoryName ?? "",
+            categoryFrom: known ? ("history" as const) : undefined,
+          };
+        }),
       );
       setPhase("review");
     } catch (error) {
@@ -293,11 +304,108 @@ export const StatementImportDialog = ({
       current.map((row) => (row.index === index ? { ...row, ...change } : row)),
     );
 
+  const accountOptions = useMemo(
+    () => (accounts ?? []).map((a) => ({ value: a.name, label: a.name })),
+    [accounts],
+  );
+  const categoryOptions = useMemo(
+    () =>
+      [UNCATEGORIZED, ...(categories ?? []).map((c) => c.name)]
+        .filter((name, i, all) => all.indexOf(name) === i)
+        .map((name) => ({ value: name, label: name })),
+    [categories],
+  );
+
+  // The top choice fills every row; each row can still be changed after.
+  const setAllCategories = (name: string) => {
+    const chosen = name.trim() || UNCATEGORIZED;
+    setCategory(chosen);
+    setRows((current) =>
+      current.map((row) => ({
+        ...row,
+        category: chosen,
+        subCategory: "",
+        categoryFrom: undefined,
+      })),
+    );
+  };
+
+  const aiReady = Boolean(
+    aiConfig.provider && isAiReady(aiConfig.provider, aiConfig.apiKey),
+  );
+
+  /**
+   * Asks the AI provider for the payees whose rows are still Uncategorized.
+   * Only payee names are sent, after the usual consent question; the
+   * answers fill the rows, to be checked before anything is added.
+   */
+  const suggestCategories = async () => {
+    const norm = (name: string) => name.trim().toLowerCase();
+    const wanted = new Map<string, string>();
+    for (const row of rows) {
+      if (row.category === UNCATEGORIZED && row.vendor.trim()) {
+        wanted.set(norm(row.vendor), row.vendor.trim());
+      }
+    }
+    if (wanted.size === 0) {
+      showSuccess(
+        t("statementImport.nothingToSuggest", {
+          defaultValue: "Every row already has a category.",
+        }),
+      );
+      return;
+    }
+    if (!aiConfig.provider || !aiReady) return;
+    if (!(await requestAiConsent(aiConfig.provider, wanted.size))) return;
+    setSuggesting(true);
+    try {
+      const answers = await autoCategorizeBulk(
+        [...wanted.values()],
+        categories ?? [],
+        subCategories ?? [],
+      );
+      const byPayee = new Map(
+        Object.entries(answers)
+          .filter(([, answer]) => answer?.categoryName)
+          .map(([payee, answer]) => [norm(payee), answer]),
+      );
+      setRows((current) =>
+        current.map((row) => {
+          const answer = byPayee.get(norm(row.vendor));
+          if (row.category !== UNCATEGORIZED || !answer) return row;
+          return {
+            ...row,
+            category: answer.categoryName,
+            subCategory: answer.subCategoryName ?? "",
+            categoryFrom: "ai",
+          };
+        }),
+      );
+      showSuccess(
+        t("statementImport.suggested", {
+          count: byPayee.size,
+          defaultValue:
+            "The AI suggested categories for {{count}} payees. Check them before adding.",
+        }),
+      );
+    } catch (error) {
+      console.error("Suggesting statement categories failed", error);
+      showError(
+        t("statementImport.suggestFailed", {
+          defaultValue: "The AI could not suggest categories.",
+        }),
+      );
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
   const ticked = rows.filter((row) => row.ticked);
   const incomplete = ticked.some((row) => !rowIsComplete(row));
 
   const save = async () => {
-    if (!activeLedger || !account || ticked.length === 0 || incomplete) return;
+    if (!activeLedger || !account.trim() || ticked.length === 0 || incomplete)
+      return;
     setSaving(true);
     try {
       const { added } = await saveStatementRows(
@@ -308,9 +416,11 @@ export const StatementImportDialog = ({
           vendor: row.vendor,
           amount: Number(row.amount),
           remarks: row.remarks,
+          category: row.category.trim() || UNCATEGORIZED,
+          sub_category: row.subCategory,
         })),
         {
-          account,
+          account: account.trim(),
           currency: accountCurrencyMap.get(account) ?? activeLedger.currency,
           category,
         },
@@ -457,37 +567,39 @@ export const StatementImportDialog = ({
                     defaultValue: "Account of this statement",
                   })}
                 </Label>
-                <Select value={account} onValueChange={setAccount}>
-                  <SelectTrigger id="statement-account">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(accounts ?? []).map((a) => (
-                      <SelectItem key={a.name} value={a.name}>
-                        {a.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  inputId="statement-account"
+                  options={accountOptions}
+                  value={account}
+                  onChange={setAccount}
+                  onCreate={(name) => setAccount(name.trim())}
+                  placeholder={t("statementImport.searchAccounts", {
+                    defaultValue: "Pick or type a new account",
+                  })}
+                  emptyPlaceholder={t("statementImport.noMatch", {
+                    defaultValue: "No match. Keep typing to add it.",
+                  })}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="statement-category">
-                  {t("billScan.batch.category", { defaultValue: "Category" })}
+                  {t("statementImport.categoryAll", {
+                    defaultValue: "Category for all rows",
+                  })}
                 </Label>
-                <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger id="statement-category">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[UNCATEGORIZED, ...(categories ?? []).map((c) => c.name)]
-                      .filter((name, i, all) => all.indexOf(name) === i)
-                      .map((name) => (
-                        <SelectItem key={name} value={name}>
-                          {name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  inputId="statement-category"
+                  options={categoryOptions}
+                  value={category}
+                  onChange={setAllCategories}
+                  onCreate={setAllCategories}
+                  placeholder={t("statementImport.searchCategories", {
+                    defaultValue: "Pick or type a new category",
+                  })}
+                  emptyPlaceholder={t("statementImport.noMatch", {
+                    defaultValue: "No match. Keep typing to add it.",
+                  })}
+                />
               </div>
             </div>
 
@@ -508,6 +620,28 @@ export const StatementImportDialog = ({
                   defaultValue: "{{count}} marked Check need a look.",
                 })}
             </p>
+
+            {aiReady && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void suggestCategories()}
+                disabled={suggesting}
+                className="h-auto whitespace-normal"
+              >
+                {suggesting ? (
+                  <Loader2
+                    className="mr-2 h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
+                )}
+                {t("statementImport.suggest", {
+                  defaultValue: "Suggest categories with AI",
+                })}
+              </Button>
+            )}
 
             <ul className="space-y-2">
               {rows.map((row) => {
@@ -591,6 +725,58 @@ export const StatementImportDialog = ({
                           }
                         />
                       </label>
+                      <div className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 sm:col-span-3">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <label
+                            htmlFor={`statement-row-category-${row.index}`}
+                          >
+                            {t("statementImport.rowCategory", {
+                              defaultValue: "Category",
+                            })}
+                          </label>
+                          {row.categoryFrom && (
+                            <span className="rounded bg-slate-100 px-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                              {row.categoryFrom === "ai"
+                                ? t("statementImport.fromAi", {
+                                    defaultValue: "AI",
+                                  })
+                                : t("statementImport.fromHistory", {
+                                    defaultValue: "as before",
+                                  })}
+                            </span>
+                          )}
+                          {row.subCategory && (
+                            <span className="font-normal text-slate-600 dark:text-slate-400">
+                              {row.subCategory}
+                            </span>
+                          )}
+                        </span>
+                        <Combobox
+                          inputId={`statement-row-category-${row.index}`}
+                          options={categoryOptions}
+                          value={row.category}
+                          onChange={(name) =>
+                            update(row.index, {
+                              category: name || UNCATEGORIZED,
+                              subCategory: "",
+                              categoryFrom: undefined,
+                            })
+                          }
+                          onCreate={(name) =>
+                            update(row.index, {
+                              category: name.trim() || UNCATEGORIZED,
+                              subCategory: "",
+                              categoryFrom: undefined,
+                            })
+                          }
+                          placeholder={t("statementImport.searchCategories", {
+                            defaultValue: "Pick or type a new category",
+                          })}
+                          emptyPlaceholder={t("statementImport.noMatch", {
+                            defaultValue: "No match. Keep typing to add it.",
+                          })}
+                        />
+                      </div>
                       {row.remarks && row.remarks !== row.vendor && (
                         <p className="text-xs text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400 sm:col-span-3">
                           {row.remarks}
@@ -609,7 +795,9 @@ export const StatementImportDialog = ({
             <Button
               type="button"
               onClick={() => void save()}
-              disabled={saving || !account || ticked.length === 0 || incomplete}
+              disabled={
+                saving || !account.trim() || ticked.length === 0 || incomplete
+              }
               className="h-auto whitespace-normal"
             >
               {saving && (

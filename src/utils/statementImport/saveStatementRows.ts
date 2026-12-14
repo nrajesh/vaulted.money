@@ -7,11 +7,16 @@ export interface StatementRowToAdd {
   /** Negative for money out, positive for money in. */
   amount: number;
   remarks?: string;
+  /** This row's category; `target.category` when left out. */
+  category?: string;
+  sub_category?: string;
 }
 
 /**
  * Adds the ticked rows of a bank statement in one go, recorded as one
- * Change history entry whose undo removes them all.
+ * Change history entry whose undo removes them all. A bulk add creates no
+ * names, so a new account, payee, category or sub-category typed in the
+ * review is created first.
  */
 export const saveStatementRows = async (
   dataProvider: DataProvider,
@@ -29,10 +34,31 @@ export const saveStatementRows = async (
     dataProvider,
     meta,
     async () => {
-      // A bulk add does not create payees, so add any new ones first.
+      await dataProvider.ensurePayeeExists(target.account, true, ledgerId, {
+        currency: target.currency,
+      });
       const vendors = new Set(rows.map((row) => row.vendor.trim()));
       for (const vendor of vendors) {
         await dataProvider.ensurePayeeExists(vendor, false, ledgerId);
+      }
+      const categoryOf = (row: StatementRowToAdd) =>
+        row.category?.trim() || target.category;
+      // One at a time, so a name used on many rows is created once.
+      const subsByCategory = new Map<string, Set<string>>();
+      for (const row of rows) {
+        const subs = subsByCategory.get(categoryOf(row)) ?? new Set<string>();
+        if (row.sub_category?.trim()) subs.add(row.sub_category.trim());
+        subsByCategory.set(categoryOf(row), subs);
+      }
+      for (const [category, subs] of subsByCategory) {
+        const categoryId = await dataProvider.ensureCategoryExists(
+          category,
+          ledgerId,
+        );
+        if (!categoryId) continue;
+        for (const sub of subs) {
+          await dataProvider.ensureSubCategoryExists(sub, categoryId, ledgerId);
+        }
       }
       const saved = await dataProvider.addMultipleTransactions(
         rows.map((row) => ({
@@ -42,7 +68,10 @@ export const saveStatementRows = async (
           amount: row.amount,
           currency: target.currency,
           account: target.account,
-          category: target.category,
+          category: categoryOf(row),
+          ...(row.sub_category?.trim()
+            ? { sub_category: row.sub_category.trim() }
+            : {}),
           ...(row.remarks ? { remarks: row.remarks } : {}),
         })),
       );
