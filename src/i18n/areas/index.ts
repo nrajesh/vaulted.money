@@ -34,6 +34,7 @@ import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
 import { billScan } from "./billScan";
 import { statementImport } from "./statementImport";
+import { aiErrors } from "./aiErrors";
 import { searchSuggestions } from "./searchSuggestions";
 import { homeLanding } from "./homeLanding";
 import { syncAndPlatforms } from "./syncAndPlatforms";
@@ -107,6 +108,7 @@ export const areaTranslations: AreaTranslations[] = [
   attachments,
   billScan,
   statementImport,
+  aiErrors,
 ];
 
 /**

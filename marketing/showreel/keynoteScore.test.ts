@@ -38,9 +38,13 @@ describe("keynote score", () => {
   });
 
   it("never clips over the whole film", () => {
+    // One assertion on the loudest sample: an expect per sample took over a
+    // minute on CI and timed the test out.
+    let peak = 0;
     for (const ch of render({ seconds: DURATION, cues }))
-      for (let i = 0; i < ch.length; i += 7)
-        expect(Math.abs(ch[i])).toBeLessThanOrEqual(1);
+      for (let i = 0; i < ch.length; i++)
+        peak = Math.max(peak, Math.abs(ch[i]));
+    expect(peak).toBeLessThanOrEqual(1);
   }, 60_000);
 
   // Phone and laptop speakers play little below 200 Hz, so every effect

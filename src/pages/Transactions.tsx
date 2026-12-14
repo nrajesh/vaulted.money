@@ -1,5 +1,7 @@
 "use client";
 
+import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
+
 import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import React, { useState } from "react";
@@ -458,7 +460,7 @@ const Transactions = () => {
     const errorMessage =
       error instanceof Error ? error.message : "Bulk categorization failed";
 
-    const errorStr = String(errorMessage || "");
+    const errorStr = describeAiError(error, t) || String(errorMessage || "");
 
     const isApiKeyIssue =
       errorStr.toLowerCase().includes("unauthorized") ||
@@ -469,13 +471,16 @@ const Transactions = () => {
       errorStr.toLowerCase().includes("configured") ||
       errorStr.toLowerCase().includes("failed to fetch");
 
-    const errorHint = isApiKeyIssue
-      ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
-          defaultValue: "Please check your API key or endpoint configuration.",
-        })
-      : t("transactions.toasts.categorizationFailed.genericHint", {
-          defaultValue: "An unexpected error occurred during categorization.",
-        });
+    const errorHint = findAiProviderError(error)
+      ? ""
+      : isApiKeyIssue
+        ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
+            defaultValue:
+              "Please check your API key or endpoint configuration.",
+          })
+        : t("transactions.toasts.categorizationFailed.genericHint", {
+            defaultValue: "An unexpected error occurred during categorization.",
+          });
 
     toast({
       variant: "destructive",
@@ -486,7 +491,9 @@ const Transactions = () => {
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-1">
             <span className="font-semibold text-sm">{errorStr}</span>
-            <span className="text-xs opacity-90 italic">{errorHint}</span>
+            {errorHint && (
+              <span className="text-xs opacity-90 italic">{errorHint}</span>
+            )}
             {historyCount > 0 && (
               <span className="text-xs">
                 {t("transactions.toasts.categorizationFailed.historyApplied", {
