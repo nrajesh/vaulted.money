@@ -29,7 +29,7 @@ export const aiHub: AreaTranslations = {
       providers: {
         title: "AI inside the app",
         subtitle:
-          "Powers Auto-categorize. Only payee, category and sub-category names are sent, never amounts.",
+          "Powers Auto-categorize. Only payee, category and sub-category names are sent, never amounts. Ask AI on a bill sends that bill's text.",
         inUse: "In use",
         useThis: "Use this one",
         keyColumn: "API key",
@@ -99,7 +99,7 @@ export const aiHub: AreaTranslations = {
       providers: {
         title: "IA dentro de la app",
         subtitle:
-          "Se usa para la categorización automática. Solo se envían nombres de beneficiarios, categorías y subcategorías, nunca importes.",
+          "Se usa para la categorización automática. Solo se envían nombres de beneficiarios, categorías y subcategorías, nunca importes. Pedir a la IA que lea una factura envía el texto de esa factura.",
         inUse: "En uso",
         useThis: "Usar este",
         keyColumn: "Clave de API",
@@ -168,7 +168,7 @@ export const aiHub: AreaTranslations = {
       providers: {
         title: "应用内的 AI",
         subtitle:
-          "用于自动分类。只发送收款方、类别和子类别名称，从不发送金额。",
+          "用于自动分类。只发送收款方、类别和子类别名称，从不发送金额。让 AI 读取账单时会发送该账单的文字。",
         inUse: "使用中",
         useThis: "使用这个",
         keyColumn: "API 密钥",
@@ -236,7 +236,7 @@ export const aiHub: AreaTranslations = {
       providers: {
         title: "AI in de app",
         subtitle:
-          "Wordt gebruikt voor automatisch categoriseren. Alleen namen van begunstigden, categorieën en subcategorieën worden verstuurd, nooit bedragen.",
+          "Wordt gebruikt voor automatisch categoriseren. Alleen namen van begunstigden, categorieën en subcategorieën worden verstuurd, nooit bedragen. Vraag je AI een bon te lezen, dan gaat de tekst van die bon mee.",
         inUse: "In gebruik",
         useThis: "Deze gebruiken",
         keyColumn: "API-sleutel",
@@ -308,7 +308,7 @@ export const aiHub: AreaTranslations = {
       providers: {
         title: "செயலிக்குள் AI",
         subtitle:
-          "தானியங்கு வகைப்படுத்தலுக்குப் பயன்படுகிறது. பெறுநர், வகை, துணை வகை பெயர்கள் மட்டுமே அனுப்பப்படும், தொகைகள் ஒருபோதும் இல்லை.",
+          "தானியங்கு வகைப்படுத்தலுக்குப் பயன்படுகிறது. பெறுநர், வகை, துணை வகை பெயர்கள் மட்டுமே அனுப்பப்படும், தொகைகள் ஒருபோதும் இல்லை. ஒரு பில்லை AI-யிடம் படிக்கச் சொன்னால், அந்த பில்லின் உரை அனுப்பப்படும்.",
         inUse: "பயன்பாட்டில்",
         useThis: "இதைப் பயன்படுத்து",
         keyColumn: "API விசை",
@@ -927,7 +927,7 @@ export const aiHubPoints: AreaTranslations = {
       providers: {
         point1: "Powers Auto-categorize.",
         point2:
-          "Only payee, category and sub-category names are sent, never amounts.",
+          "Only payee, category and sub-category names are sent, never amounts. Ask AI on a bill sends that bill's text.",
       },
       bars: {
         agentsNote2:
@@ -958,7 +958,7 @@ export const aiHubPoints: AreaTranslations = {
       providers: {
         point1: "Se usa para la categorización automática.",
         point2:
-          "Solo se envían nombres de beneficiarios, categorías y subcategorías, nunca importes.",
+          "Solo se envían nombres de beneficiarios, categorías y subcategorías, nunca importes. Pedir a la IA que lea una factura envía el texto de esa factura.",
       },
       bars: {
         agentsNote2:
@@ -989,7 +989,8 @@ export const aiHubPoints: AreaTranslations = {
     aiHub: {
       providers: {
         point1: "用于自动分类。",
-        point2: "只发送收款方、类别和子类别名称，绝不发送金额。",
+        point2:
+          "自动分类只发送名称，绝不发送金额。让 AI 读取账单时会发送该账单的文字。",
       },
       bars: {
         agentsNote2:
@@ -1019,7 +1020,7 @@ export const aiHubPoints: AreaTranslations = {
       providers: {
         point1: "Wordt gebruikt voor automatisch categoriseren.",
         point2:
-          "Alleen namen van begunstigden, categorieën en subcategorieën worden verstuurd, nooit bedragen.",
+          "Alleen namen van begunstigden, categorieën en subcategorieën worden verstuurd, nooit bedragen. Vraag je AI een bon te lezen, dan gaat de tekst van die bon mee.",
       },
       bars: {
         agentsNote2:
@@ -1051,7 +1052,7 @@ export const aiHubPoints: AreaTranslations = {
       providers: {
         point1: "தானியங்கு வகைப்படுத்தலுக்குப் பயன்படுகிறது.",
         point2:
-          "பெறுநர், வகை, துணை வகை பெயர்கள் மட்டுமே அனுப்பப்படும், தொகைகள் ஒருபோதும் இல்லை.",
+          "பெறுநர், வகை, துணை வகை பெயர்கள் மட்டுமே அனுப்பப்படும், தொகைகள் ஒருபோதும் இல்லை. ஒரு பில்லை AI-யிடம் படிக்கச் சொன்னால், அந்த பில்லின் உரை அனுப்பப்படும்.",
       },
       bars: {
         agentsNote2:
@@ -1086,8 +1087,7 @@ export const aiHubFacts: AreaTranslations = {
     aiHub: {
       facts: {
         autoCategorize: "Powers Auto-categorize",
-        vendorNamesOnly:
-          "Sends payee, category and sub-category names only, never amounts",
+        vendorNamesOnly: "Auto-categorize sends names only, never amounts",
         independent: "Works without agent access",
         readsUpdates: "Reads and updates your data",
         sentToProvider: "What it reads is sent to its AI provider",
@@ -1113,7 +1113,7 @@ export const aiHubFacts: AreaTranslations = {
       facts: {
         autoCategorize: "Se usa para la categorización automática",
         vendorNamesOnly:
-          "Solo envía nombres de beneficiarios, categorías y subcategorías, nunca importes",
+          "La categorización automática solo envía nombres, nunca importes",
         independent: "Funciona sin acceso de agentes",
         readsUpdates: "Lee y actualiza tus datos",
         sentToProvider: "Lo que lee se envía a su proveedor de IA",
@@ -1139,7 +1139,7 @@ export const aiHubFacts: AreaTranslations = {
     aiHub: {
       facts: {
         autoCategorize: "用于自动分类",
-        vendorNamesOnly: "只发送收款方、类别和子类别名称，绝不发送金额",
+        vendorNamesOnly: "自动分类只发送名称，绝不发送金额",
         independent: "无需智能体访问即可使用",
         readsUpdates: "读取并更新您的数据",
         sentToProvider: "读取的内容会发送给其 AI 提供商",
@@ -1163,7 +1163,7 @@ export const aiHubFacts: AreaTranslations = {
       facts: {
         autoCategorize: "Voor automatisch categoriseren",
         vendorNamesOnly:
-          "Stuurt alleen namen van begunstigden, categorieën en subcategorieën, nooit bedragen",
+          "Automatisch categoriseren stuurt alleen namen, nooit bedragen",
         independent: "Werkt zonder toegang voor agents",
         readsUpdates: "Leest en wijzigt je gegevens",
         sentToProvider: "Wat hij leest, gaat naar zijn AI-provider",
@@ -1189,7 +1189,7 @@ export const aiHubFacts: AreaTranslations = {
       facts: {
         autoCategorize: "தானியங்கு வகைப்படுத்தலுக்குப் பயன்படுகிறது",
         vendorNamesOnly:
-          "பெறுநர், வகை, துணை வகை பெயர்களை மட்டுமே அனுப்பும், தொகைகளை ஒருபோதும் இல்லை",
+          "தானியங்கு வகைப்படுத்தல் பெயர்களை மட்டுமே அனுப்பும், தொகைகளை ஒருபோதும் இல்லை",
         independent: "முகவர் அணுகல் இல்லாமலே வேலை செய்யும்",
         readsUpdates: "உங்கள் தரவைப் படித்துப் புதுப்பிக்கும்",
         sentToProvider: "அது படிப்பவை அதன் AI வழங்குநருக்கு அனுப்பப்படும்",

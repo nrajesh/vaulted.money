@@ -27,7 +27,7 @@ describe("dialog close button", () => {
     const close = screen.getByRole("button", { name: "Close" });
     expect(close).toHaveClass("h-11", "w-11");
     expect(screen.getByText("A long dialog title").parentElement).toHaveClass(
-      "pr-9",
+      "pr-10",
     );
   });
 });

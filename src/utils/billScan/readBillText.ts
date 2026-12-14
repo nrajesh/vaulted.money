@@ -1,7 +1,7 @@
 import { drawImageFileScaled } from "@/utils/attachments/imageCodec";
 import { MAX_PDF_PAGES } from "@/utils/attachments/limits";
 import { openPdf } from "@/utils/attachments/pdfjs";
-import { renderPdfToCanvas } from "@/utils/attachments/pdfPages";
+import { renderPdfPagesForOcr } from "@/utils/attachments/pdfPages";
 
 /**
  * The text of a bill, read on the device (spec 036). A PDF with a text layer
@@ -138,7 +138,12 @@ export const createBillReader = (appLanguage = "en") => {
         const data = await file.arrayBuffer();
         const text = await pdfText(data);
         if (text.replace(/\s/g, "").length >= MIN_PDF_TEXT) return text;
-        return ocr(await renderPdfToCanvas(data));
+        // A scan or a photo saved as PDF: read each page on its own, large.
+        const texts: string[] = [];
+        for await (const page of renderPdfPagesForOcr(data)) {
+          texts.push(await ocr(page));
+        }
+        return texts.join("\n");
       }
       return ocr(await drawImageFileScaled(file));
     },

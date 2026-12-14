@@ -146,6 +146,45 @@ describe("extractBillFields", () => {
     expect(detectDecimalSeparator("no amounts")).toBeUndefined();
   });
 
+  it("a misread total is not replaced by the VAT base or the cash handed over", () => {
+    // A crumpled till receipt as OCR returns it: the big "Totaal" figure is
+    // garbled, "Totaal prijsvoordeel" (savings) has no readable figure and
+    // is followed by the VAT line, and the cash handed over is the largest.
+    const text = [
+      "1 BATH MAT GREEN 12,99 12,99",
+      "Nettoprijs 109,00 109,00",
+      "Subtotaal: 134,98",
+      "Ingeleverde punten -3,86",
+      "3 Totaal cob 1S",
+      "Contant 150,00",
+      "Terug 18,90",
+      "Totaal prissvoordeel TAO",
+      "BIV 21,00 % over 108,36 = 22,76",
+      "TOT. OMZET TOT.BTW",
+      "131,12 22,76",
+      "Ticket 7085 dd. 14-12-2026 17:02:34",
+    ].join("\n");
+    const fields = extractBillFields(text);
+    expect(fields.amount?.value).toBe(131.12);
+    expect(fields.amount?.confidence).toBe("low");
+  });
+
+  it("keeps a space-grouped thousand but splits two columns", () => {
+    expect(extractBillFields("Totaal 1 250,00").amount?.value).toBe(1250);
+  });
+
+  it("keeps a grouped whole total on a bill that writes cents", () => {
+    expect(
+      extractBillFields("Coffee 3.50\nTotal 1,234\nTax 12.40").amount?.value,
+    ).toBe(1234);
+  });
+
+  it("still reads TOTAL alone on its line with the amount below", () => {
+    expect(extractBillFields("Coffee 3.50\nTOTAL\n3.50").amount?.value).toBe(
+      3.5,
+    );
+  });
+
   it("returns nothing it cannot read", () => {
     expect(extractBillFields("")).toMatchObject({
       amount: undefined,
