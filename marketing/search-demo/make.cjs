@@ -29,6 +29,10 @@ execFileSync("python3", [path.join(__dirname, "lib/assets.py"), "--url", cfg.end
   "--out", path.join(OUT, "assets.json")], { stdio: "inherit" });
 // `bills: true` draws the made-up bills the bill-scan video picks (out/bills/).
 if (cfg.bills) execFileSync("python3", [path.join(__dirname, "lib/bills.py"), "--out", path.join(OUT, "bills")], { stdio: "inherit" });
+// `statement: true` draws the made-up, password-protected statement the
+// statement-import video opens (out/statement/).
+if (cfg.statement) execFileSync("node", [path.join(__dirname, "lib/statement.mjs"), "--out", path.join(OUT, "statement"),
+  "--password", cfg.statement.password || "demo-2026"], { stdio: "inherit" });
 const assets = JSON.parse(fs.readFileSync(path.join(OUT, "assets.json"), "utf8"));
 
 /** Replaces {{today}} and {{today-N}} with ISO dates, so no script holds a fixed date. */

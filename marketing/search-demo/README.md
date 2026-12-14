@@ -29,6 +29,7 @@ There is **no watch app**, so the video does not show one.
 | `videos/api.json` | `final/vaulted-money-api.mp4` | Your ledger, scriptable | The Local API address and token in the desktop app, then four requests in a terminal with the real replies; a transaction added over the API appears in the open list. |
 | `videos/sync-a.json`, then `videos/sync.json` | `final/vaulted-money-sync.mp4` | One ledger, two devices | A laptop switches Cross-Device Continuity on, picks a folder and adds a purchase ("Apples and honey"); an empty phone, in the light theme, picks the same folder and receives the whole ledger, purchase included. |
 | `videos/bills.json` | `final/vaulted-money-bills.mp4` | Bills in, transactions out | **Actions → Scan bills** reads three bills on the device, one is flagged Check and its total typed in, the three transactions appear with their clip, and one bill opens in the viewer. |
+| `videos/statement.json` | `final/vaulted-money-statement.mp4` | Statements in, transactions out | **Actions → Import bank statement** opens a password-protected statement, picks the account, fixes the one red row with the payee picker, asks a stand-in AI for categories (in batches, with Stop) and adds the rows. |
 
 **AI, your call: what is real and what is not.** The app, the switch, the
 button, the progress window and the categories written to the rows are all the
@@ -116,6 +117,14 @@ viewer. The system file picker cannot be filmed or clicked by a script, so the
 `chooseFiles` step answers it with those files. The third bill has a coffee
 stain over its total on purpose: the scan guesses from the item lines, marks
 the row Check, and the total is typed in on camera.
+
+**Statements in, transactions out: what is real and what is not.** The
+statement is a made-up PDF drawn by `lib/statement.mjs` (invented shops, dates
+counted back from today, one row with no description, password `demo-2026`),
+made fresh for each take (`"statement"`). Everything after it is picked is the
+real app (desktop build, as AI on this computer needs it). The category
+suggestions come from the stand-in provider in `lib/standin-ai.cjs`, not a
+real model; with a real provider the payee names leave the device.
 
 ```bash
 node make.cjs videos/sync-a.json                      # computer one -> out/sync-a.mp4

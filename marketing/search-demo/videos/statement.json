@@ -1,0 +1,423 @@
+{
+ "name": "statement",
+ "ledger": "Home Budget",
+ "speed": 1.2,
+ "foley": 0.4,
+ "statement": {
+  "password": "demo-2026"
+ },
+ "aiStandIn": {
+  "port": 5198,
+  "delayMs": 2600
+ },
+ "setup": [
+  {
+   "do": "goto",
+   "path": "/ai-providers",
+   "wait": 1500
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "#ai-features"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "Add AI provider"
+   },
+   "wait": 900
+  },
+  {
+   "do": "fill",
+   "target": {
+    "css": "[role=dialog] input[name=name]"
+   },
+   "text": "Demo provider (stand-in)"
+  },
+  {
+   "do": "fill",
+   "target": {
+    "css": "[role=dialog] input[name=model]"
+   },
+   "text": "demo-model"
+  },
+  {
+   "do": "fill",
+   "target": {
+    "css": "[role=dialog] input[name=baseUrl]"
+   },
+   "text": "{{standIn}}"
+  },
+  {
+   "do": "fill",
+   "target": {
+    "css": "[role=dialog] input[name=apiKey]"
+   },
+   "text": "demo-key"
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "Save provider"
+   },
+   "wait": 1500
+  },
+  {
+   "do": "goto",
+   "path": "/transactions",
+   "wait": 2500
+  }
+ ],
+ "out": "final/vaulted-money-statement.mp4",
+ "endCard": {
+  "title": "Vaulted Money",
+  "tagline": "Statements in, transactions out.",
+  "badges": [
+   {
+    "cls": "g",
+    "text": "Read on your device"
+   },
+   {
+    "cls": "b",
+    "text": "Password PDFs too"
+   },
+   {
+    "cls": "o",
+    "text": "Open-sourced"
+   }
+  ],
+  "url": "vaulted.money"
+ },
+ "steps": [
+  {
+   "do": "goto",
+   "path": "/transactions",
+   "wait": 2600
+  },
+  {
+   "do": "mouse",
+   "x": 1100,
+   "y": 620
+  },
+  {
+   "do": "mark",
+   "name": "intro"
+  },
+  {
+   "do": "caption",
+   "text": "Your bank's statement PDF?<br><b>Import every row at once</b>",
+   "ms": 2800
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 300
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Actions$"
+   },
+   "wait": 700
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "menuitem",
+    "name": "Import bank statement"
+   },
+   "wait": 1200,
+   "hover": true
+  },
+  {
+   "do": "chooseFiles",
+   "target": {
+    "role": "button",
+    "name": "Choose statement PDF"
+   },
+   "files": [
+    "statement/example-bank-statement.pdf"
+   ],
+   "input": "[role=dialog] input[type=file]",
+   "wait": 1200
+  },
+  {
+   "do": "waitFor",
+   "target": {
+    "text": "This PDF is protected"
+   },
+   "timeout": 30000,
+   "wait": 600
+  },
+  {
+   "do": "caption",
+   "text": "Password-protected?<br><b>Type it once. It is never saved</b>",
+   "ms": 1200
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "[role=dialog] input[type=password]"
+   }
+  },
+  {
+   "do": "type",
+   "text": "demo-2026",
+   "delay": 120
+  },
+  {
+   "do": "wait",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Open$"
+   }
+  },
+  {
+   "do": "waitFor",
+   "target": {
+    "text": "transactions found"
+   },
+   "timeout": 60000,
+   "wait": 800
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "anchor",
+   "name": "review",
+   "target": {
+    "css": "[role=dialog]"
+   }
+  },
+  {
+   "do": "zoom",
+   "z": 1.2,
+   "anchor": "review",
+   "dy": 120,
+   "ease": 1.2
+  },
+  {
+   "do": "caption",
+   "text": "Read on this device<br><b>in or out, from the balance</b>",
+   "ms": 3000
+  },
+  {
+   "do": "caption",
+   "text": "Pick the account<br><b>it belongs to</b>",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "[role=dialog] input[placeholder='Pick or type a new account']"
+   }
+  },
+  {
+   "do": "type",
+   "text": "Joint",
+   "delay": 120
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "option",
+    "name": "^Joint Checking$"
+   },
+   "wait": 1200
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "caption",
+   "text": "A row to check?<br><b>It turns red and says why</b>",
+   "ms": 1000
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "Go to first"
+   },
+   "wait": 1400
+  },
+  {
+   "do": "anchor",
+   "name": "red",
+   "target": {
+    "css": "[data-statement-check]"
+   }
+  },
+  {
+   "do": "zoom",
+   "z": 1.45,
+   "anchor": "red",
+   "ease": 1.2
+  },
+  {
+   "do": "wait",
+   "ms": 2200
+  },
+  {
+   "do": "caption",
+   "text": "Pick a payee you have<br><b>or add a new one</b>",
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "target": {
+    "css": "[data-statement-check] input[placeholder=Payee]"
+   }
+  },
+  {
+   "do": "type",
+   "text": "Rhein",
+   "delay": 140
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "option",
+    "name": "^Rhein Grocer$"
+   },
+   "wait": 1400
+  },
+  {
+   "do": "caption",
+   "text": "Fixed, so<br><b>the red goes away</b>",
+   "ms": 2600
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "zoom",
+   "z": 1.2,
+   "anchor": "review",
+   "dy": 120,
+   "ease": 1.2
+  },
+  {
+   "do": "caption",
+   "text": "Categories for the rest?<br><b>Ask your AI, if you like</b>",
+   "ms": 800
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "Suggest categories for ticked rows"
+   },
+   "wait": 1200
+  },
+  {
+   "do": "caption",
+   "text": "Only payee names are sent<br><b>after you say yes</b>",
+   "ms": 1400
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Allow$"
+   },
+   "wait": 600
+  },
+  {
+   "do": "caption",
+   "text": "Sent in batches<br><b>Stop keeps what came back</b>",
+   "ms": 0
+  },
+  {
+   "do": "waitFor",
+   "target": {
+    "text": "Suggesting categories:"
+   },
+   "timeout": 15000,
+   "wait": 200
+  },
+  {
+   "do": "wait",
+   "ms": 4200
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 300
+  },
+  {
+   "do": "caption",
+   "text": "Check, then<br><b>add them all</b>",
+   "ms": 1600
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "role": "button",
+    "name": "^Add \\d+ transactions$"
+   },
+   "block": "end",
+   "wait": 1000
+  },
+  {
+   "do": "zoom",
+   "z": 1,
+   "ease": 1.0
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Add \\d+ transactions$"
+   },
+   "wait": 2600
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "glowRows",
+   "target": {
+    "css": "tbody tr",
+    "hasText": "Corner Bakery|Harbour Cafe|Book Nook|Rhein Grocer|Metro Transit"
+   }
+  },
+  {
+   "do": "caption",
+   "text": "In your ledger<br><b>and one tap to undo</b>",
+   "ms": 3200
+  },
+  {
+   "do": "caption",
+   "text": "",
+   "ms": 200
+  },
+  {
+   "do": "end"
+  }
+ ],
+ "app": "desktop",
+ "captionSize": 30
+}

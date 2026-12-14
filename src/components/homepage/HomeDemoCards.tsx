@@ -14,6 +14,8 @@ import syncDemoVideo from "../../../marketing/search-demo/final/vaulted-money-sy
 import syncDemoPoster from "@/assets/sync-demo-poster.jpg";
 import billsDemoVideo from "../../../marketing/search-demo/final/vaulted-money-bills.mp4";
 import billsDemoPoster from "@/assets/bills-demo-poster.jpg";
+import statementDemoVideo from "../../../marketing/search-demo/final/vaulted-money-statement.mp4";
+import statementDemoPoster from "@/assets/statement-demo-poster.jpg";
 import { Button } from "@/components/ui/button";
 import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 
@@ -108,6 +110,18 @@ const HomeDemoCards = () => {
       video: billsDemoVideo,
       poster: billsDemoPoster,
     },
+    {
+      id: "statement",
+      title: t("home.demos.statement.title", {
+        defaultValue: "Statements in, transactions out",
+      }),
+      body: t("home.demos.statement.body", {
+        defaultValue:
+          "Import a bank statement PDF, even a password-protected one.",
+      }),
+      video: statementDemoVideo,
+      poster: statementDemoPoster,
+    },
   ];
 
   const play = (id: string) => {
@@ -132,7 +146,7 @@ const HomeDemoCards = () => {
         </p>
 
         {/* A scrolling row on phones and tablets; from 1024px a grid, so the
-            sixth video is never hidden off the edge. */}
+            seventh video is never hidden off the edge. */}
         <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
           {cards.map((card) => (
             <li
