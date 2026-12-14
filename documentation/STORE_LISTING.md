@@ -362,7 +362,7 @@ A new coat of paint
 #### Send with 2.5.0 (one review per store)
 
 - **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval. Done on 14 December 2026: text, iPhone, iPad and Duo screenshots, header, a new preview video (28.4 s; the old one opened with the retired tagline "Private Vault, Open Code") and build 15 are on the version page, saved and not yet added for review.
-- **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Update **Data safety** first so it matches Apple's label (answers in the Data safety risk note). Paste the new full description.
+- **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Data safety already matches Apple's label (checked 14 December 2026, see below). Paste the new full description.
 - **Microsoft Store and Polar:** same description text (desktop wording) and the GitHub release notes. Microsoft Store, 14 December 2026: submission 2 is a saved draft with the new description (PC wording, bill and statement section, backup note), the 2.5.0 notes adapted for PC, the tagline as short description and first feature, and the three `windowsStore` screenshots. Its packages are still 2.4.0: upload the 2.5.0 `.appx` files (built on Windows) before "Submit for certification". The Polar product text now says macOS and Linux.
 - The camera text for bill scanning is already in the iOS app (`NSCameraUsageDescription`).
 - **Privacy:** "Ask AI" on a scanned bill sends that bill's text (amount, date, shop, any account numbers) to the person's own provider after they allow it. The privacy policy (updated 14 December 2026) and the App Review notes now say so. Before submitting, review Apple's App Privacy label: consider adding **Purchases → Purchase History** (not linked, no tracking, App Functionality) next to Financial Info. Match Google Play's Data safety (Financial info → Purchase history) at the same time.
@@ -440,20 +440,20 @@ Console links (old app): the personal account is the second signed-in Google acc
 
 ### App content answers
 
-| Page               | Answer                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy     | https://vaulted.money/privacy                                                                                                                     |
-| Ads                | No                                                                                                                                                |
-| App access         | "No part of your app is restricted". This option has no instructions field, so the Apple review note is not used.                                 |
-| Content rating     | Category "All Other App Types"; No to everything; email apps@imaginest.nl. Result: PEGI 3, ESRB Everyone, USK 0.                                  |
-| Target audience    | 18 and over                                                                                                                                       |
-| Data safety        | No data collected, no data shared (the security questions only appear after a Yes). See the note below.                                           |
-| Financial features | "My app doesn't provide any financial features". Play lists no budgeting option; its categories are banking, loans, payments, trading and advice. |
-| Trader status      | Yes (the account is a trader); Terms of Service URL left empty.                                                                                   |
-| Government app     | No                                                                                                                                                |
-| Health             | "My app does not have any health features"                                                                                                        |
+| Page               | Answer                                                                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Privacy policy     | https://vaulted.money/privacy                                                                                                                       |
+| Ads                | No                                                                                                                                                  |
+| App access         | "No part of your app is restricted". This option has no instructions field, so the Apple review note is not used.                                   |
+| Content rating     | Category "All Other App Types"; No to everything; email apps@imaginest.nl. Result: PEGI 3, ESRB Everyone, USK 0.                                    |
+| Target audience    | 18 and over                                                                                                                                         |
+| Data safety        | Financial info → Other financial info, collected, not shared, optional, App functionality; encrypted in transit. Matches Apple. See the note below. |
+| Financial features | "My app doesn't provide any financial features". Play lists no budgeting option; its categories are banking, loans, payments, trading and advice.   |
+| Trader status      | Yes (the account is a trader); Terms of Service URL left empty.                                                                                     |
+| Government app     | No                                                                                                                                                  |
+| Health             | "My app does not have any health features"                                                                                                          |
 
-**Data safety risk.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. The owner chose "none" for Play, while the Apple label (7 December 2026) now declares Other Financial Info for the same data, so the two stores say different things; correct Play if it flags this, or sooner. The answer would then be: Yes; Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
+**Data safety.** Google counts data "transmitted off device from your app" as collected, "irrespective of whether data is transmitted to you or a third-party server"; only on-device and end-to-end encrypted data are exempt. The optional AI feature sends payee and category names to the provider the user picks, so a reviewer may call that collection. Play first said "none". On 14 December 2026 the live Play page was checked and already declares the same as Apple's label (7 December 2026): Financial info → Other financial info; collected, not shared (the user starts the transfer after an in-app consent); optional; not ephemeral; for App functionality; encrypted in transit; deletion requests No.
 
 ### Graphics
 
