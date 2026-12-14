@@ -103,7 +103,23 @@ export const providerError = async (
  * A sentence for a toast saying why an AI request failed and what to do,
  * with the provider's own words after it when there are any.
  */
-export const describeAiError = (error: unknown, t: TFunction): string => {
+/**
+ * The provider error behind an error, if any: callers re-throw with the
+ * original kept as `cause`.
+ */
+export const findAiProviderError = (
+  error: unknown,
+): AiProviderError | undefined => {
+  let current: unknown = error;
+  for (let depth = 0; current && depth < 5; depth += 1) {
+    if (current instanceof AiProviderError) return current;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return undefined;
+};
+
+export const describeAiError = (thrown: unknown, t: TFunction): string => {
+  const error = findAiProviderError(thrown) ?? thrown;
   if (!(error instanceof AiProviderError)) {
     const message = error instanceof Error ? error.message : "";
     if (/failed to fetch|network|load failed/i.test(message)) {

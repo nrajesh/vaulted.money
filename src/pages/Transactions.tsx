@@ -1,6 +1,6 @@
 "use client";
 
-import { AiProviderError, describeAiError } from "@/utils/aiProviderError";
+import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
 
 import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
@@ -471,18 +471,16 @@ const Transactions = () => {
       errorStr.toLowerCase().includes("configured") ||
       errorStr.toLowerCase().includes("failed to fetch");
 
-    const errorHint =
-      error instanceof AiProviderError
-        ? ""
-        : isApiKeyIssue
-          ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
-              defaultValue:
-                "Please check your API key or endpoint configuration.",
-            })
-          : t("transactions.toasts.categorizationFailed.genericHint", {
-              defaultValue:
-                "An unexpected error occurred during categorization.",
-            });
+    const errorHint = findAiProviderError(error)
+      ? ""
+      : isApiKeyIssue
+        ? t("transactions.toasts.categorizationFailed.apiKeyHint", {
+            defaultValue:
+              "Please check your API key or endpoint configuration.",
+          })
+        : t("transactions.toasts.categorizationFailed.genericHint", {
+            defaultValue: "An unexpected error occurred during categorization.",
+          });
 
     toast({
       variant: "destructive",

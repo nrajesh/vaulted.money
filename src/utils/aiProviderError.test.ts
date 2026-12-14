@@ -68,6 +68,12 @@ describe("describeAiError", () => {
     );
   });
 
+  it("finds the provider error behind a re-thrown one", () => {
+    const inner = new AiProviderError("Anthropic", 400, "credit", "");
+    const outer = new Error(inner.message, { cause: inner });
+    expect(describeAiError(outer, t)).toContain("has no credit");
+  });
+
   it("gives the advice alone when the provider sent no reason", () => {
     const error = new AiProviderError("Mistral", 500, "server", "");
     expect(describeAiError(error, t)).toBe(
