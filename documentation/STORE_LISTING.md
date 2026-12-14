@@ -39,7 +39,12 @@ TRACK EVERYTHING IN ONE PLACE
 • Accounts, transactions, payees, categories and sub-categories
 • Several separate ledgers, for example personal and household
 • Many currencies, with totals in the currency you choose
-• Import bank statements from CSV, and export to CSV or PDF
+• Import bank statements from PDF or CSV, and export to CSV or PDF
+
+BILLS AND STATEMENTS, READ ON YOUR DEVICE
+• Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
+• Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
+• Everything is read on your device: nothing is uploaded
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -266,7 +271,7 @@ The app is a money manager and account tracker, not only a budget app, so the na
 ### Short description [80]
 
 ```
-Private money manager: accounts, budgets and bills. Offline, no sign-up.
+Secure, private money tracker: budgets, bills, statements. Offline, no sign-up.
 ```
 
 ### Full description [4000]
@@ -278,7 +283,12 @@ TRACK EVERYTHING IN ONE PLACE
 • Accounts, transactions, payees, categories and sub-categories
 • Several separate ledgers, for example personal and household
 • Many currencies, with totals in the currency you choose
-• Import bank statements from CSV and keep encrypted backups
+• Import bank statements from PDF or CSV, and keep encrypted backups
+
+BILLS AND STATEMENTS, READ ON YOUR PHONE
+• Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
+• Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
+• Everything is read on your phone: nothing is uploaded
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -317,6 +327,25 @@ First release on Google Play.
 • Optional AI sorts payees with your own key, and asks before sending anything
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
+
+### Release notes for 2.5.0 [500]
+
+Paste the same text into Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes.
+
+```
+Bills and bank statements, read on your device.
+• Scan a pile of bills at once: date, shop and total filled in, each bill kept with its transaction and in your backups
+• Import a bank statement PDF, even a password-protected one
+• Rows to check turn red and say why; pick a payee or add a new one as you type
+• Optional AI suggests categories in batches, with Stop
+```
+
+#### Send with 2.5.0 (one review per store)
+
+- **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval.
+- **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Update **Data safety** first so it matches Apple's label (answers in the Data safety risk note). Paste the new full description.
+- **Microsoft Store and Polar:** same description text (desktop wording) and the GitHub release notes.
+- The camera and photo text for bill scanning is already in the iOS app (`NSCameraUsageDescription`); bills are read on the device, so no privacy answer changes.
 
 ### Release notes for 2.4.0 [500]
 
