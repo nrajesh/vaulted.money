@@ -1,0 +1,141 @@
+name: Upload an earlier build to Polar
+
+# Sends the Mac and Linux installers of an earlier Release run to Polar, for
+# when that run built them but its own Polar step failed. The installers are
+# not rebuilt: they are the artifacts the earlier run kept, and the run must
+# have built the exact commit of the release tag. Uses the upload script and
+# the notice of this branch, so a fix to either can ship without a new tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag, e.g. v2.5.0
+        required: true
+        type: string
+      run_id:
+        description: ID of the Release run that built that tag and kept its polar-desktop-mac and polar-desktop-linux artifacts
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: polar-upload
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  BUILD_RUN_ID: ${{ inputs.run_id }}
+
+jobs:
+  polar-upload:
+    name: Upload desktop installers to Polar
+    environment: release
+    permissions:
+      contents: write # release notes
+      actions: write # read and then delete the earlier run's artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check the earlier run built the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if ! [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::run_id must be a number"
+            exit 1
+          fi
+          if ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Invalid release tag: '$RELEASE_TAG'"
+            exit 1
+          fi
+          actual_tag=$(gh release view "$RELEASE_TAG" --json tagName,isDraft --jq 'select(.isDraft == false) | .tagName')
+          if [[ "$actual_tag" != "$RELEASE_TAG" ]]; then
+            echo "::error::No published release for '$RELEASE_TAG'"
+            exit 1
+          fi
+          read -r run_path run_sha run_status < <(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" --jq '[.path, .head_sha, .status] | @tsv')
+          if [[ "$run_path" != ".github/workflows/release.yml" ]]; then
+            echo "::error::Run $BUILD_RUN_ID is not a Release run ($run_path)"
+            exit 1
+          fi
+          if [[ "$run_status" != "completed" ]]; then
+            echo "::error::Run $BUILD_RUN_ID has not finished ($run_status)"
+            exit 1
+          fi
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          release_commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          node scripts/verify-release-build-ref.mjs "$release_commit" "$run_sha"
+
+      - name: Download the Mac installers
+        uses: actions/download-artifact@v8
+        with:
+          name: polar-desktop-mac
+          path: polar-assets
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Download the Linux installers
+        uses: actions/download-artifact@v8
+        with:
+          name: polar-desktop-linux
+          path: polar-assets
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Check the files are this version's Mac and Linux installers
+        run: |
+          version="${RELEASE_TAG#v}"
+          cd polar-assets
+          ls -l
+          for name in mac-arm64.dmg mac-x64.dmg amd64.deb arm64.deb x86_64.AppImage arm64.AppImage; do
+            if [[ ! -s "Vaulted-Money-${version}-${name}" ]]; then
+              echo "::error::Missing Vaulted-Money-${version}-${name}"
+              exit 1
+            fi
+          done
+          if ls | grep -v -E "^Vaulted-Money-${version//./\\.}-(mac-arm64\.dmg|mac-x64\.dmg|amd64\.deb|arm64\.deb|x86_64\.AppImage|arm64\.AppImage)$" | grep -q .; then
+            echo "::error::Unexpected files in the artifacts (Windows is sold in the Microsoft Store, not on Polar)"
+            exit 1
+          fi
+
+      - name: Write SHA256SUMS.txt
+        run: |
+          cd polar-assets
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload installers and checksums to Polar
+        env:
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
+          POLAR_BENEFIT_ID: ${{ secrets.POLAR_BENEFIT_ID }}
+        run: node scripts/upload-polar-release.mjs --dir polar-assets
+
+      - name: Prepend Polar and store links to release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MICROSOFT_STORE_URL: ${{ vars.MICROSOFT_STORE_URL }}
+          APP_STORE_URL: ${{ vars.APP_STORE_URL }}
+          PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
+        run: bash scripts/prepend-release-notice.sh
+
+      - name: Delete the earlier run's installer artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifacts=$(gh api "repos/${{ github.repository }}/actions/runs/$BUILD_RUN_ID/artifacts" --jq '.artifacts[] | select(.name | startswith("polar-desktop-")) | .id')
+          for id in $artifacts; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+          done
