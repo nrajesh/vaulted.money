@@ -19,6 +19,8 @@ export interface ScannedBill {
    * and amount with a different file is NOT this: repeat purchases are real.
    */
   sameFile?: { vendor?: string; date?: string; inBatch?: boolean };
+  /** The text read from the bill, kept in memory for "Ask AI" only. */
+  text?: string;
   /** Why the file could not be used (too large, unreadable). */
   error?: "too_large" | "unreadable";
 }
@@ -64,6 +66,7 @@ export const scanBillBatch = async (
         fileName: source.name,
         file,
         fields: extractBillFields(text, options),
+        text,
       };
       if (seen.has(file.sha256)) {
         bill.sameFile = { inBatch: true };

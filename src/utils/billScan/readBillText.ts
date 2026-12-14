@@ -36,19 +36,59 @@ export const ocrLanguagesFor = (appLanguage: string) => [
 const OCR_FOLDER = "../ocr/";
 const ocrBase = () => new URL(OCR_FOLDER, import.meta.url).href;
 
+/** A piece of text on a PDF page and where it starts. */
+export interface PlacedText {
+  text: string;
+  x: number;
+  y: number;
+  height: number;
+}
+
+/**
+ * Puts a page's text back into the rows a person sees (spec 036). pdf.js
+ * returns text in drawing order, which for a table is often every label
+ * first and every value after, so "Transaction Amount" and "148000.0" would
+ * land far apart. Grouping by height on the page and sorting by x puts each
+ * label beside its value again: "Transaction Amount  148000.0". Cells are
+ * joined with two spaces so a later step can still tell them apart.
+ */
+export const textRows = (items: PlacedText[]): string[] => {
+  const pieces = items
+    .filter((item) => item.text.trim())
+    .sort((a, b) => b.y - a.y || a.x - b.x);
+  const rows: PlacedText[][] = [];
+  for (const piece of pieces) {
+    const row = rows[rows.length - 1];
+    // Same row when the baselines are within half a line of each other.
+    const tolerance = Math.max(2, (piece.height || 10) / 2);
+    if (row && Math.abs(row[0].y - piece.y) <= tolerance) row.push(piece);
+    else rows.push([piece]);
+  }
+  return rows.map((row) =>
+    row
+      .sort((a, b) => a.x - b.x)
+      .map((piece) => piece.text.trim())
+      .join("  "),
+  );
+};
+
 const pdfText = async (data: ArrayBuffer) => {
   const pdf = await openPdf(data);
   try {
     const pages: string[] = [];
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PDF_PAGES); n++) {
       const content = await (await pdf.getPage(n)).getTextContent();
-      pages.push(
-        content.items
-          .map((item) =>
-            "str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "",
-          )
-          .join(""),
-      );
+      const placed: PlacedText[] = [];
+      for (const item of content.items) {
+        if (!("str" in item)) continue;
+        placed.push({
+          text: item.str,
+          x: item.transform[4],
+          y: item.transform[5],
+          height: item.height,
+        });
+      }
+      pages.push(textRows(placed).join("\n"));
     }
     return pages.join("\n");
   } finally {

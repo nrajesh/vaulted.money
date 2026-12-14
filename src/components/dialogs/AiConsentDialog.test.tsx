@@ -181,4 +181,25 @@ describe("consentDestination", () => {
       consentDestination({ id: "local", name: "Local", baseUrl: "" }),
     ).toBe("Local");
   });
+
+  it("asks about bill text every time, even with permission given", async () => {
+    render(<AiConsentDialog />);
+    let answer: Promise<boolean> = Promise.resolve(false);
+    act(() => {
+      answer = requestAiConsent(gemini);
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Allow" }));
+    expect(await answer).toBe(true);
+
+    act(() => {
+      answer = requestAiConsent(gemini, undefined, { billCount: 1 });
+    });
+    expect(
+      await screen.findByText(/the text read from 1 bill/i),
+    ).toBeInTheDocument();
+    // The standing promise does not apply here, so it is not shown.
+    expect(screen.queryByText(/Never sent: amounts/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Don’t allow" }));
+    expect(await answer).toBe(false);
+  });
 });

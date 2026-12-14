@@ -107,7 +107,34 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
-**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached in the app. It is read-only; the file itself is not served by the API yet. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills. Other routes that return transactions (create, update, search) do not include the field.
+**Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached. Other routes that return transactions (create, update, search) do not include the field. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills.
+
+A transaction has at most one bill, at `/{transactionId}/attachment`:
+
+|          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT`    | `{file_name, content_base64, content_type?}`: attach a bill, replacing any it has. Same rules as the Bill field in the app: PDF or photo (JPEG, PNG, WebP, HEIC), up to 25 MB, small PDFs kept as they are, photos and large PDFs made smaller. Returns `201` with the stored details (`id`, `file_name`, `mime_type`, `size_bytes`, `original_size_bytes`, `sha256`) and `also_attached_to`, the other transactions holding the same file. `400` for anything that is not a readable PDF or photo, `413` over 25 MB. |
+| `GET`    | Downloads the stored file. `?format=json` returns its details instead. `404` when there is no bill, or its file has not arrived from another device yet.                                                                                                                                                                                                                                                                                                                                                              |
+| `DELETE` | `{confirm_delete: true}`: removes the bill; the transaction stays.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+```bash
+curl -X PUT "$VM/ledgers/$LEDGER/transactions/$TX/attachment" \
+  -H "Authorization: Bearer $VM_TOKEN" -H "Content-Type: application/json" \
+  -d "{\"file_name\": \"bill.pdf\", \"content_base64\": \"$(base64 < bill.pdf | tr -d '\n')\"}"
+curl -o bill.pdf "$VM/ledgers/$LEDGER/transactions/$TX/attachment" -H "Authorization: Bearer $VM_TOKEN"
+```
+
+### Reading bills
+
+`POST /ledgers/{ledgerId}/bills/read` reads a bill the way **Scan bills** does and reports what it found. It saves nothing: add the transaction with `POST /transactions` and attach the file with `PUT /transactions/{id}/attachment`.
+
+Body: `{file_name, content_base64, content_type?, date_order?, language?, use_ai?, include_text?}`.
+
+- The bill is read on this computer: a PDF's text directly, a photo or scanned PDF with the built-in text reader (`language`: `en`, `nl`, `es`, `de` or `zh`; English is always included). `date_order` (`DMY` default, or `MDY`) settles dates like 03/04/2026.
+- The answer: `date` (`YYYY-MM-DD`), `payee`, `payee_is_new`, `amount`, `confidence` for each (`high` or `low`), `needs_check` (as a row marked Check in the app), `source` (`device` or `ai`) and `currency` (only from AI). Missing values are `null`.
+- `use_ai: true` sends the bill's text (not the file) to the default AI provider, and only when the device reading is unsure. Its text includes amounts, dates and any account numbers. It needs a configured provider (`400 ai_not_configured`) that is allowed in the app (`409 ai_permission_needed`).
+- `include_text: true` also returns the text read, for your own parsing.
+- `400` for anything that is not a readable PDF or photo, `413` over 25 MB.
 
 ### Search (natural-language phrases)
 

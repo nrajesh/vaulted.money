@@ -46,6 +46,12 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "This bill is already attached to {{vendor}} on {{date}}.",
       check: "Please check: {{fields}}.",
+      ai: {
+        ask: "Ask AI to read it",
+        filled: "Filled in by AI. Check it before adding.",
+        failed: "{{provider}} could not read this bill. Fill it in by hand.",
+        nothing: "The AI found nothing it was sure of on this bill.",
+      },
       newPayee: "New payee; it is added when you save.",
       field: {
         date: "date",
@@ -95,6 +101,12 @@ export const billScan: AreaTranslations = {
       failed: "No se pudo leer este archivo.",
       alreadyAttached: "Esta factura ya está adjunta a {{vendor}} el {{date}}.",
       check: "Revisa: {{fields}}.",
+      ai: {
+        ask: "Pedir a la IA que la lea",
+        filled: "Rellenado por la IA. Revísalo antes de añadir.",
+        failed: "{{provider}} no pudo leer esta factura. Rellénala a mano.",
+        nothing: "La IA no encontró nada seguro en esta factura.",
+      },
       newPayee: "Beneficiario nuevo; se añade al guardar.",
       field: {
         date: "fecha",
@@ -144,6 +156,12 @@ export const billScan: AreaTranslations = {
       failed: "Dit bestand kon niet worden gelezen.",
       alreadyAttached: "Deze bon is al toegevoegd aan {{vendor}} op {{date}}.",
       check: "Controleer: {{fields}}.",
+      ai: {
+        ask: "Laat AI het lezen",
+        filled: "Ingevuld door AI. Controleer het voor je toevoegt.",
+        failed: "{{provider}} kon deze bon niet lezen. Vul hem zelf in.",
+        nothing: "De AI vond niets waar ze zeker van was op deze bon.",
+      },
       newPayee: "Nieuwe ontvanger; wordt toegevoegd bij opslaan.",
       field: {
         date: "datum",
@@ -186,6 +204,12 @@ export const billScan: AreaTranslations = {
       failed: "无法读取此文件。",
       alreadyAttached: "此账单已附加到 {{date}} 的 {{vendor}}。",
       check: "请检查：{{fields}}。",
+      ai: {
+        ask: "让 AI 读取",
+        filled: "由 AI 填写。添加前请检查。",
+        failed: "{{provider}} 无法读取这张票据。请手动填写。",
+        nothing: "AI 在这张票据上没有找到确定的信息。",
+      },
       newPayee: "新收款方；保存时会添加。",
       field: {
         date: "日期",
@@ -237,6 +261,12 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "இந்த பில் ஏற்கனவே {{date}} அன்று {{vendor}} உடன் இணைக்கப்பட்டுள்ளது.",
       check: "சரிபார்க்கவும்: {{fields}}.",
+      ai: {
+        ask: "AI-யிடம் படிக்கச் சொல்",
+        filled: "AI நிரப்பியது. சேர்க்கும் முன் சரிபார்க்கவும்.",
+        failed: "{{provider}} இந்த ரசீதைப் படிக்க முடியவில்லை. கையால் நிரப்பவும்.",
+        nothing: "இந்த ரசீதில் AI உறுதியாக எதையும் கண்டுபிடிக்கவில்லை.",
+      },
       newPayee: "புதிய பெறுநர்; சேமிக்கும்போது சேர்க்கப்படும்.",
       field: {
         date: "தேதி",

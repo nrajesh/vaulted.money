@@ -6,6 +6,11 @@ import type { ApiResponse, HttpMethod } from "./http";
 import { makeSafetyBackup } from "@/utils/safetyBackup";
 import { getPendingAiConsent, requestAiConsent } from "@/utils/aiConsent";
 
+vi.mock("@/utils/billScan/readBillText", async () => ({
+  createBillReader: (await import("@/tests/fakeBillReader"))
+    .fakeCreateBillReader,
+}));
+
 /** Says "yes" to the app's AI permission prompt for this provider and address. */
 const allowAi = async (id: string, baseUrl: string) => {
   const answer = requestAiConsent({ id, name: "AI", baseUrl });
@@ -3406,5 +3411,286 @@ describe("keeping categories when linking", () => {
       [true, "Transfer"],
       [true, "Transfer"],
     ]);
+  });
+});
+
+describe("transaction attachments", () => {
+  beforeEach(clearAll);
+
+  const pdf = "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n";
+  const pdfBase64 = btoa(pdf);
+
+  const setup = async () => {
+    const ledger = await createLedger();
+    const tx = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-01",
+        amount: -12,
+        account: "Bank",
+        vendor: "Bakery",
+        category: "Food",
+      }),
+      201,
+    );
+    return {
+      ledger,
+      tx,
+      path: `/ledgers/${ledger.id}/transactions/${tx.id}/attachment`,
+    };
+  };
+
+  it("attaches, downloads, replaces and removes a bill", async () => {
+    const { ledger, tx, path } = await setup();
+    const info = await ok<Entity>(
+      call("PUT", path, { file_name: "bill.pdf", content_base64: pdfBase64 }),
+      201,
+    );
+    expect(info).toMatchObject({
+      transaction_id: tx.id,
+      file_name: "bill.pdf",
+      mime_type: "application/pdf",
+      size_bytes: pdf.length,
+      also_attached_to: [],
+    });
+    expect(info).not.toHaveProperty("data");
+
+    const one = await ok<Entity>(
+      call("GET", `/ledgers/${ledger.id}/transactions/${tx.id}`),
+    );
+    expect(one.has_attachment).toBe(true);
+
+    const file = await call("GET", path);
+    expect(file.status).toBe(200);
+    expect(file.file).toMatchObject({
+      contentType: "application/pdf",
+      filename: "bill.pdf",
+      encoding: "base64",
+    });
+    expect(atob(file.file!.content)).toBe(pdf);
+
+    const details = await ok<Entity>(
+      call("GET", path, undefined, { format: "json" }),
+    );
+    expect(details).toMatchObject({
+      file_name: "bill.pdf",
+      sha256: info.sha256,
+    });
+    expect((await call("GET", path, undefined, { format: "xml" })).status).toBe(
+      400,
+    );
+
+    // A second upload replaces the first; the same file elsewhere is reported.
+    const other = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-02",
+        amount: -5,
+        account: "Bank",
+        vendor: "Cafe",
+        category: "Food",
+      }),
+      201,
+    );
+    const again = await ok<Entity>(
+      call("PUT", `/ledgers/${ledger.id}/transactions/${other.id}/attachment`, {
+        file_name: "copy.pdf",
+        content_base64: pdfBase64,
+      }),
+      201,
+    );
+    expect(again.also_attached_to).toEqual([tx.id]);
+    await ok(
+      call("PUT", path, { file_name: "new.pdf", content_base64: pdfBase64 }),
+      201,
+    );
+    expect((await dataProvider.getAttachment(tx.id))?.file_name).toBe(
+      "new.pdf",
+    );
+
+    expect((await call("DELETE", path, {})).status).toBe(400);
+    expect((await call("DELETE", path, { confirm_delete: true })).status).toBe(
+      204,
+    );
+    expect(await dataProvider.getAttachment(tx.id)).toBeUndefined();
+    expect((await call("DELETE", path, { confirm_delete: true })).status).toBe(
+      404,
+    );
+    expect((await call("GET", path)).status).toBe(404);
+  });
+
+  it("refuses bad uploads", async () => {
+    const { ledger, path } = await setup();
+    const put = (body: unknown) => call("PUT", path, body);
+    expect((await put({ file_name: "bill.pdf" })).status).toBe(400);
+    expect(
+      (await put({ file_name: "bill.pdf", content_base64: "%%%" })).status,
+    ).toBe(400);
+    expect(
+      (await put({ file_name: "notes.txt", content_base64: btoa("hello") }))
+        .status,
+    ).toBe(400);
+    // A ".pdf" that is not a PDF.
+    expect(
+      (
+        await put({
+          file_name: "bill.pdf",
+          content_base64: btoa("hello world"),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await put({
+          file_name: "bill.pdf",
+          content_base64: pdfBase64,
+          extra: 1,
+        })
+      ).status,
+    ).toBe(400);
+    const big = await put({
+      file_name: "big.pdf",
+      content_base64: "A".repeat(Math.ceil((26 * 1024 * 1024 * 4) / 3)),
+    });
+    expect(big.status).toBe(413);
+    expect(
+      (
+        await call(
+          "PUT",
+          `/ledgers/${ledger.id}/transactions/nope/attachment`,
+          { file_name: "bill.pdf", content_base64: pdfBase64 },
+        )
+      ).status,
+    ).toBe(404);
+  });
+
+  it("keeps another ledger's transaction out of reach", async () => {
+    const { tx } = await setup();
+    const other = await createLedger();
+    const res = await call(
+      "PUT",
+      `/ledgers/${other.id}/transactions/${tx.id}/attachment`,
+      { file_name: "bill.pdf", content_base64: pdfBase64 },
+    );
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("attachment upload size", () => {
+  beforeEach(clearAll);
+
+  it("measures base64 without its line breaks or data-URL prefix", async () => {
+    const ledger = await createLedger();
+    const tx = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2020-05-01",
+        amount: -1,
+        account: "Bank",
+        vendor: "Shop",
+        category: "Food",
+      }),
+      201,
+    );
+    // Just under 25 MB once decoded, but over it with a line break every 4 chars.
+    const chars = Math.floor(((25 * 1024 * 1024 - 1024) * 4) / 3 / 4) * 4;
+    const wrapped = "data:application/pdf;base64," + "AAAA\n".repeat(chars / 4);
+    const res = await call(
+      "PUT",
+      `/ledgers/${ledger.id}/transactions/${tx.id}/attachment`,
+      { file_name: "big.pdf", content_base64: wrapped },
+    );
+    // Not refused as too large: refused only because it is not a real PDF.
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("reading bills", () => {
+  beforeEach(clearAll);
+
+  // A one-page PDF with real text: a label row and a total row.
+  const textPdf = (lines: string[]) => {
+    const stream = lines
+      .map((line, i) => `BT /F1 12 Tf 50 ${700 - i * 20} Td (${line}) Tj ET`)
+      .join("\n");
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    let body = "%PDF-1.4\n";
+    const offsets: number[] = [];
+    objects.forEach((object, i) => {
+      offsets.push(body.length);
+      body += `${i + 1} 0 obj\n${object}\nendobj\n`;
+    });
+    const xref = body.length;
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    body += offsets
+      .map((o) => `${String(o).padStart(10, "0")} 00000 n \n`)
+      .join("");
+    body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+    return btoa(body);
+  };
+
+  it("reads date, payee and amount without saving anything", async () => {
+    const ledger = await createLedger();
+    const res = await ok<Record<string, unknown>>(
+      call("POST", `/ledgers/${ledger.id}/bills/read`, {
+        file_name: "receipt.pdf",
+        content_base64: textPdf([
+          "Corner Bakery",
+          "Date 2026-03-14",
+          "Bread 3.20",
+          "Total EUR 12.50",
+        ]),
+        include_text: true,
+      }),
+    );
+    expect(res).toMatchObject({
+      date: "2026-03-14",
+      payee: "Corner Bakery",
+      amount: 12.5,
+      needs_check: false,
+      source: "device",
+    });
+    expect(res.text).toContain("Total EUR 12.50");
+    const list = await ok<{ data: unknown[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    expect(list.data).toHaveLength(0);
+  });
+
+  it("refuses files that are not bills and unknown fields", async () => {
+    const ledger = await createLedger();
+    const read = (body: unknown) =>
+      call("POST", `/ledgers/${ledger.id}/bills/read`, body);
+    expect(
+      (await read({ file_name: "a.txt", content_base64: btoa("hi") })).status,
+    ).toBe(400);
+    expect(
+      (await read({ file_name: "a.pdf", content_base64: textPdf(["x"]), x: 1 }))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", `/ledgers/nope/bills/read`, {
+          file_name: "a.pdf",
+          content_base64: textPdf(["x"]),
+        })
+      ).status,
+    ).toBe(404);
+  });
+
+  it("needs a configured AI provider for use_ai", async () => {
+    const ledger = await createLedger();
+    const res = await call("POST", `/ledgers/${ledger.id}/bills/read`, {
+      file_name: "unclear.pdf",
+      content_base64: textPdf(["Thank you for your visit today"]),
+      use_ai: true,
+    });
+    expect(res.status).toBe(400);
+    expect((res.body as { error: { code: string } }).error.code).toBe(
+      "ai_not_configured",
+    );
   });
 });

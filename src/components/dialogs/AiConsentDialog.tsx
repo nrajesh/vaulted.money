@@ -60,38 +60,51 @@ export const AiConsentDialog = () => {
                         "{{destination}} is a third party, not Vaulted Money. We never see this data.",
                     })}
               </p>
-              <div>
+              {pending?.billCount ? (
                 <p className="font-medium text-foreground">
-                  {t("aiPermission.whatHeading", { defaultValue: "Sent:" })}
-                </p>
-                <ul className="list-disc space-y-1 pl-5">
-                  <li>
-                    {t("aiPermission.sendNames", {
-                      defaultValue:
-                        "Payee, category and sub-category names, for category suggestions.",
-                    })}
-                  </li>
-                  <li>
-                    {t("aiPermission.sendKey", {
-                      defaultValue:
-                        "Your API key and a test message, when you test or load models.",
-                    })}
-                  </li>
-                </ul>
-              </div>
-              {pending?.payeeCount ? (
-                <p className="font-medium text-foreground">
-                  {t("aiConsent.thisTime", {
-                    count: pending.payeeCount,
-                    defaultValue: "This time: {{count}} payee names.",
+                  {t("aiPermission.bills", {
+                    count: pending.billCount,
+                    defaultValue:
+                      "This time: the text read from {{count}} bill, with everything on it: amounts, dates, names and any account numbers. The file itself is not sent.",
                   })}
                 </p>
-              ) : null}
-              <p className="font-medium text-foreground">
-                {t("aiPermission.never", {
-                  defaultValue: "Never sent: amounts, dates, accounts, notes.",
-                })}
-              </p>
+              ) : (
+                <>
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {t("aiPermission.whatHeading", { defaultValue: "Sent:" })}
+                    </p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      <li>
+                        {t("aiPermission.sendNames", {
+                          defaultValue:
+                            "Payee, category and sub-category names, for category suggestions.",
+                        })}
+                      </li>
+                      <li>
+                        {t("aiPermission.sendKey", {
+                          defaultValue:
+                            "Your API key and a test message, when you test or load models.",
+                        })}
+                      </li>
+                    </ul>
+                  </div>
+                  {pending?.payeeCount ? (
+                    <p className="font-medium text-foreground">
+                      {t("aiConsent.thisTime", {
+                        count: pending.payeeCount,
+                        defaultValue: "This time: {{count}} payee names.",
+                      })}
+                    </p>
+                  ) : null}
+                  <p className="font-medium text-foreground">
+                    {t("aiPermission.never", {
+                      defaultValue:
+                        "Never sent: amounts, dates, accounts, notes.",
+                    })}
+                  </p>
+                </>
+              )}
               <p>
                 {t("aiPermission.policy", {
                   destination,

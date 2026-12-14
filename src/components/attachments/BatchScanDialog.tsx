@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileText, FolderOpen, Images, Loader2 } from "lucide-react";
+import { FileText, FolderOpen, Images, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -24,7 +24,11 @@ import {
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
+import { useAIConfig } from "@/hooks/useAIConfig";
 import { useRefreshAttachments } from "@/hooks/useAttachments";
+import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
+import { isAiReady } from "@/utils/aiModels";
+import { readBillWithAi } from "@/utils/billScan/aiBillFields";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { convertAttachment } from "@/utils/attachments/convertAttachment";
 import { AttachmentTooLargeError } from "@/utils/attachments/errors";
@@ -62,10 +66,10 @@ const BillThumb = ({ bill }: { bill: ScannedBill }) => {
     <img
       src={url}
       alt=""
-      className="h-14 w-11 shrink-0 sm:h-20 sm:w-16 rounded border object-cover"
+      className="h-14 w-11 shrink-0 sm:h-20 sm:w-16 [@media(max-height:500px)]:hidden rounded border object-cover"
     />
   ) : (
-    <div className="flex h-14 w-11 shrink-0 sm:h-20 sm:w-16 items-center justify-center rounded border">
+    <div className="flex h-14 w-11 shrink-0 sm:h-20 sm:w-16 items-center [@media(max-height:500px)]:hidden justify-center rounded border">
       <FileText className="h-6 w-6 text-slate-600 dark:text-slate-300" />
     </div>
   );
@@ -117,6 +121,7 @@ export const BatchScanDialog = ({
       setPhase("pick");
       setBills([]);
       setRows([]);
+      setAiFilled(new Set());
     }
   }, [open]);
   // Default "Paid from": the account most used for recent spending, not
@@ -144,6 +149,7 @@ export const BatchScanDialog = ({
     const reader = createBillReader(i18n.language);
     controller.signal.addEventListener("abort", () => void reader.close());
     setPhase("reading");
+    setAiFilled(new Set());
     try {
       const scanned = await scanBillBatch(
         files,
@@ -199,6 +205,97 @@ export const BatchScanDialog = ({
       setPhase("review");
     } finally {
       await reader.close();
+    }
+  };
+
+  // "Ask AI" (spec 036): only offered with an AI provider set up, only on
+  // request, and asked about every time (the text holds amounts and dates).
+  const { config: aiConfig } = useAIConfig();
+  const aiReady = Boolean(
+    aiConfig.provider && isAiReady(aiConfig.provider, aiConfig.apiKey),
+  );
+  const [aiBusy, setAiBusy] = useState<number | null>(null);
+  const [aiFilled, setAiFilled] = useState<Set<number>>(new Set());
+
+  // One bill at a time: a second click while the question is open would
+  // otherwise ride on the same "Allow" and send a bill it never named.
+  const aiLock = useRef(false);
+
+  const askAi = async (bill: ScannedBill) => {
+    const provider = aiConfig.provider;
+    if (!provider || !bill.text || aiLock.current) return;
+    aiLock.current = true;
+    setAiBusy(bill.index);
+    try {
+      if (!(await requestAiConsent(provider, undefined, { billCount: 1 }))) {
+        return;
+      }
+      const found = await readBillWithAi(provider, aiConfig.apiKey, bill.text);
+      if (!found.date && !found.amount && !found.payee) {
+        showError(
+          t("billScan.ai.nothing", {
+            defaultValue: "The AI found nothing it was sure of on this bill.",
+          }),
+        );
+        return;
+      }
+      // Fill only what the scan was unsure of or missed, and never a value
+      // the person has typed or corrected since.
+      const row = rows.find((r) => r.index === bill.index);
+      const scanned = {
+        date: bill.fields.date
+          ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
+          : "",
+        amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+        vendor: bill.fields.payee?.value ?? "",
+      };
+      const edited = (key: "date" | "amount" | "vendor") =>
+        Boolean(row && row[key] !== scanned[key]);
+      const take = {
+        date:
+          found.date &&
+          bill.fields.date?.confidence !== "high" &&
+          !edited("date"),
+        amount:
+          found.amount &&
+          bill.fields.amount?.confidence !== "high" &&
+          !edited("amount"),
+        payee:
+          found.payee &&
+          bill.fields.payee?.confidence !== "high" &&
+          !edited("vendor"),
+      };
+      const fields = {
+        ...bill.fields,
+        ...(take.date && { date: found.date }),
+        ...(take.amount && { amount: found.amount }),
+        ...(take.payee && { payee: found.payee }),
+      };
+      setBills((current) =>
+        current.map((b) => (b.index === bill.index ? { ...b, fields } : b)),
+      );
+      update(bill.index, {
+        ...(take.date &&
+          found.date && {
+            date: formatDateToYYYYMMDD(new Date(found.date.value)),
+          }),
+        ...(take.amount &&
+          found.amount && { amount: found.amount.value.toFixed(2) }),
+        ...(take.payee && found.payee && { vendor: found.payee.value }),
+      });
+      setAiFilled((current) => new Set(current).add(bill.index));
+    } catch (error) {
+      console.error("Reading a bill with AI failed", error);
+      showError(
+        t("billScan.ai.failed", {
+          provider: consentDestination(provider),
+          defaultValue:
+            "{{provider}} could not read this bill. Fill it in by hand.",
+        }),
+      );
+    } finally {
+      aiLock.current = false;
+      setAiBusy(null);
     }
   };
 
@@ -290,7 +387,7 @@ export const BatchScanDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle>
@@ -488,7 +585,7 @@ export const BatchScanDialog = ({
                             </span>
                             <Input
                               aria-invalid={!row.date}
-                              className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400"
+                              className="block h-10 w-full min-w-0 max-w-full appearance-none [&::-webkit-date-and-time-value]:text-left aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400"
                               type="date"
                               value={row.date}
                               onChange={(e) =>
@@ -547,6 +644,43 @@ export const BatchScanDialog = ({
                           })}
                         </p>
                       )}
+                      {aiFilled.has(bill.index) && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">
+                          {t("billScan.ai.filled", {
+                            defaultValue:
+                              "Filled in by AI. Check it before adding.",
+                          })}
+                        </p>
+                      )}
+                      {!bill.error &&
+                        aiReady &&
+                        bill.text?.trim() &&
+                        !aiFilled.has(bill.index) &&
+                        missing.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-auto min-h-9 whitespace-normal"
+                            disabled={aiBusy !== null}
+                            onClick={() => void askAi(bill)}
+                          >
+                            {aiBusy === bill.index ? (
+                              <Loader2
+                                className="mr-2 h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Sparkles
+                                className="mr-2 h-4 w-4"
+                                aria-hidden="true"
+                              />
+                            )}
+                            {t("billScan.ai.ask", {
+                              defaultValue: "Ask AI to read it",
+                            })}
+                          </Button>
+                        )}
                       {bill.sameFile && (
                         <p className="text-sm text-amber-800 dark:text-amber-300">
                           {bill.sameFile.inBatch
