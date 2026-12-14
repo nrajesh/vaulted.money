@@ -241,7 +241,7 @@ describe("AiHubPage", () => {
     renderPage();
     for (const fact of [
       "Powers Auto-categorize",
-      "Sends payee, category and sub-category names only, never amounts",
+      "Auto-categorize sends names only, never amounts",
       "Works without agent access",
       "Reads and updates your data",
       "What it reads is sent to its AI provider",

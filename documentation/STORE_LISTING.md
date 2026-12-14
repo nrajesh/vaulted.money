@@ -351,7 +351,8 @@ A new coat of paint
 - **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval.
 - **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Update **Data safety** first so it matches Apple's label (answers in the Data safety risk note). Paste the new full description.
 - **Microsoft Store and Polar:** same description text (desktop wording) and the GitHub release notes.
-- The camera and photo text for bill scanning is already in the iOS app (`NSCameraUsageDescription`); bills are read on the device, so no privacy answer changes.
+- The camera text for bill scanning is already in the iOS app (`NSCameraUsageDescription`).
+- **Privacy:** "Ask AI" on a scanned bill sends that bill's text (amount, date, shop, any account numbers) to the person's own provider after they allow it. The privacy policy (updated 14 December 2026) and the App Review notes now say so. Before submitting, review Apple's App Privacy label: consider adding **Purchases → Purchase History** (not linked, no tracking, App Functionality) next to Financial Info. Match Google Play's Data safety (Financial info → Purchase history) at the same time.
 
 ### Release notes for 2.4.0 [500]
 

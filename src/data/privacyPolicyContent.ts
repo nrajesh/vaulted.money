@@ -12,7 +12,7 @@
  * Plain data only: no React, no aliased imports. The build config loads it.
  */
 
-export const PRIVACY_LAST_UPDATED = "December 7, 2026";
+export const PRIVACY_LAST_UPDATED = "December 14, 2026";
 
 export const privacyHero = {
   eyebrow: "Privacy Policy",
@@ -115,6 +115,11 @@ export const aiDataFlows = [
     who: "The AI provider you chose and allowed, at the address shown on the permission screen.",
   },
   {
+    when: "You tap Ask AI on a scanned bill",
+    what: "The text read from that one bill, with everything printed on it: amounts, dates, the shop's name and any account or card numbers. The picture or PDF itself is not sent. The permission screen says this each time.",
+    who: "The same provider.",
+  },
+  {
     when: "You test a connection",
     what: "Your API key and a short test message (“Say Success if you can read this”).",
     who: "The same provider.",
@@ -163,7 +168,7 @@ export const aiSection = {
   flowColumns: ["When", "What is sent", "Who receives it"],
   neverSent: {
     label: "Never sent:",
-    text: "amounts, dates, balances, account names, notes, or any other part of your ledger.",
+    text: "amounts, dates, balances, account names, notes, or any other part of your ledger. The one exception is the text of a bill you ask AI to read, described above.",
   },
   providersHeading: "The providers you can choose",
   providersIntro:

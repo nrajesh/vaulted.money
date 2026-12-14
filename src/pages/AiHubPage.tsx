@@ -438,7 +438,7 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
                 <Store className={FACT_ICON} aria-hidden />,
                 t("aiHub.facts.vendorNamesOnly", {
                   defaultValue:
-                    "Sends payee, category and sub-category names only, never amounts",
+                    "Auto-categorize sends names only, never amounts",
                 }),
               ],
               [

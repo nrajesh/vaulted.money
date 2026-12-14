@@ -125,7 +125,7 @@ const AIProviderManagement = ({
               <li>
                 {t("aiHub.providers.point2", {
                   defaultValue:
-                    "Only payee, category and sub-category names are sent, never amounts.",
+                    "Only payee, category and sub-category names are sent, never amounts. Ask AI on a bill sends that bill's text.",
                 })}
               </li>
             </ul>
