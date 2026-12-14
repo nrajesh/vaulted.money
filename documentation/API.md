@@ -140,11 +140,11 @@ Body: `{file_name, content_base64, content_type?, date_order?, language?, use_ai
 
 `POST /ledgers/{ledgerId}/statements/import` reads a bank statement PDF the way **Import bank statement** does and adds its transactions to one account.
 
-Body: `{file_name, content_base64, account, password?, category?, date_order?, dry_run?, include_duplicates?}`.
+Body: `{file_name, content_base64, account, password?, category?, sub_category?, date_order?, dry_run?, include_duplicates?}`.
 
 - The PDF is read on this computer, nothing is sent anywhere. It needs a text layer: a scanned (image-only) statement gives `400`. A protected PDF needs `password`, which is only used to open it and is never stored (`400 password_needed`, `400 wrong_password`).
 - Every row with a date and a money figure is a transaction. In or out comes from a printed sign (`Dr`/`Cr`, minus, brackets), else the running balance (oldest-first or newest-first), else the Withdrawal/Deposit column. On a `Credit Card` account the balance is money owed, so a rising balance counts as spending. The day/month order is settled from the whole statement; `date_order` (`DMY` default) only decides when no date does. Opening and closing balance lines are skipped.
-- `account` must be an account of the ledger (`404`); `category` (default `Uncategorized`) must exist (`404`).
+- `account` must be an account of the ledger (`404`); `category` (default `Uncategorized`) must exist (`404`); `sub_category`, if given, must belong to that category (`404`). The response repeats `category` and `sub_category`.
 - Rows already in the account (same day and amount; each existing transaction answers for one row) are skipped unless `include_duplicates: true`. Rows with no payee name are skipped and counted.
 - `dry_run: true` reports without adding. Otherwise the rows are added as one Change history entry (`action` `statement_import`) that can be undone in the app.
 - The answer: `found`, `would_add`, `added`, `skipped_already_in_account`, `skipped_without_payee` and `rows`, each `{date, payee, amount, description, already_in_account, needs_check}`. `needs_check` matches a row marked Check in the app (direction or date not settled, or no payee).
