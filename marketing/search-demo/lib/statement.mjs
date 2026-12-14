@@ -71,4 +71,4 @@ for (const [back, text, amount] of ROWS) {
 }
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "example-bank-statement.pdf"), Buffer.from(doc.output("arraybuffer")));
-console.log(`statement: ${join(outDir, "example-bank-statement.pdf")} (password ${password})`);
+console.log(`statement: ${join(outDir, "example-bank-statement.pdf")}`);
