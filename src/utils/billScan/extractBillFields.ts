@@ -149,7 +149,7 @@ const amountsWithCurrency = (line: string) => {
     });
 };
 
-const readAmount = (token: string, separator?: "." | ",") => {
+export const readAmount = (token: string, separator?: "." | ",") => {
   // "1,234" or "1.234" with no known separator: a thousand or one and a bit?
   const ambiguous = !separator && /^\d{1,3}[.,]\d{3}$/.test(token);
   return { value: Math.abs(parseRobustAmount(token, separator)), ambiguous };
@@ -236,7 +236,7 @@ const noon = (y: number, m: number, d: number) => {
     : undefined;
 };
 
-const findDate = (text: string, order: ExtractOptions["dateOrder"]) => {
+export const findDate = (text: string, order: ExtractOptions["dateOrder"]) => {
   // 2026年3月1日
   const cjk = text.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
   if (cjk) {

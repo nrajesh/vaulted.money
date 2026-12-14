@@ -8,6 +8,7 @@ import {
   Sparkles,
   Tags,
   ScanLine,
+  FileText,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FeatureHint } from "@/components/help/FeatureHint";
@@ -21,6 +22,8 @@ interface TransactionPageHeaderProps {
   onImportClick: () => void;
   /** Opens "Scan bills" (spec 036). */
   onScanBills?: () => void;
+  /** Opens "Import bank statement" (PDF). */
+  onImportStatement?: () => void;
   onExportClick: () => void;
   onDetectTransfers: () => void;
   onAddTransaction: () => void;
@@ -35,6 +38,7 @@ interface TransactionPageHeaderProps {
 export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
   onImportClick,
   onScanBills,
+  onImportStatement,
   onExportClick,
   onDetectTransfers,
   onAddTransaction,
@@ -126,6 +130,21 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
       onSelect: onImportClick,
       separatorBefore: true,
     },
+    ...(onImportStatement
+      ? [
+          {
+            id: "import-statement",
+            icon: FileText,
+            label: t("statementImport.title", {
+              defaultValue: "Import bank statement",
+            }),
+            description: t("statementImport.menuAbout", {
+              defaultValue: "Add the transactions in a statement PDF",
+            }),
+            onSelect: onImportStatement,
+          },
+        ]
+      : []),
     {
       id: "export-csv",
       icon: Download,
