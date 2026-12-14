@@ -1,7 +1,7 @@
 import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileText, Loader2, Sparkles } from "lucide-react";
+import { ArrowDown, FileText, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import { InfoTip } from "@/components/attachments/InfoTip";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -44,6 +45,11 @@ import {
 import { showError, showSuccess } from "@/utils/toast";
 
 const UNCATEGORIZED = "Uncategorized";
+/** Payees per AI request: small enough for a local model to answer quickly. */
+export const AI_BATCH_SIZE = 25;
+
+/** Why a row needs a look. */
+type CheckReason = "sign" | "date" | "payee";
 
 const dateOrder = (): "DMY" | "MDY" =>
   /^en-(US|PH)|^en$/.test(navigator.language) ? "MDY" : "DMY";
@@ -59,8 +65,8 @@ interface Row {
   /** In or out came from the running balance (flips for a card). */
   fromBalance: boolean;
   ticked: boolean;
-  /** In or out, or the day and month, could not be settled. */
-  check: boolean;
+  /** Why the row needs a look: in or out, day and month, or no payee. */
+  check: CheckReason[];
   category: string;
   subCategory: string;
   /** Where the category came from, when it was not picked by hand. */
@@ -111,7 +117,15 @@ export const StatementImportDialog = ({
   const [account, setAccount] = useState("");
   const [category, setCategory] = useState(UNCATEGORIZED);
   const [saving, setSaving] = useState(false);
-  const [suggesting, setSuggesting] = useState(false);
+  /** Progress of AI suggestions: payees answered of payees asked. */
+  const [suggesting, setSuggesting] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  // Each run has its own number; Stop or closing moves it on, so an older
+  // run still waiting for an answer can never apply it or carry on.
+  const suggestRun = useRef(0);
+  const [onlyToCheck, setOnlyToCheck] = useState(false);
   const { config: aiConfig } = useAIConfig();
   const { autoCategorizeBulk } = useAutoCategorize();
 
@@ -122,6 +136,9 @@ export const StatementImportDialog = ({
       setPassword("");
       setWrongPassword(false);
       setRows([]);
+      setOnlyToCheck(false);
+      suggestRun.current += 1;
+      setSuggesting(null);
     }
   }, [open]);
 
@@ -265,7 +282,11 @@ export const StatementImportDialog = ({
             fromBalance: row.signFrom === "balance",
             remarks: row.description,
             ticked: true,
-            check: !row.signSure || row.dateUnclear || !row.payee,
+            check: [
+              ...(!row.signSure ? (["sign"] as const) : []),
+              ...(row.dateUnclear ? (["date"] as const) : []),
+              ...(!row.payee ? (["payee"] as const) : []),
+            ],
             category: known?.categoryName ?? category,
             subCategory: known?.subCategoryName ?? "",
             categoryFrom: known ? ("history" as const) : undefined,
@@ -351,54 +372,73 @@ export const StatementImportDialog = ({
    */
   const suggestCategories = async () => {
     const norm = (name: string) => name.trim().toLowerCase();
+    // Ticked rows only: untick what should be left alone.
     const wanted = new Map<string, string>();
     for (const row of rows) {
-      if (row.category === UNCATEGORIZED && row.vendor.trim()) {
+      if (row.ticked && row.category === UNCATEGORIZED && row.vendor.trim()) {
         wanted.set(norm(row.vendor), row.vendor.trim());
       }
     }
     if (wanted.size === 0) {
       showSuccess(
         t("statementImport.nothingToSuggest", {
-          defaultValue: "Every row already has a category.",
+          defaultValue: "Every ticked row already has a category.",
         }),
       );
       return;
     }
     if (!aiConfig.provider || !aiReady) return;
     if (!(await requestAiConsent(aiConfig.provider, wanted.size))) return;
-    setSuggesting(true);
+    const payees = [...wanted.values()];
+    const run = ++suggestRun.current;
+    const stopped = () => suggestRun.current !== run;
+    setSuggesting({ done: 0, total: payees.length });
+    let answered = 0;
     try {
-      const answers = await autoCategorizeBulk(
-        [...wanted.values()],
-        categories ?? [],
-        subCategories ?? [],
-      );
-      const byPayee = new Map(
-        Object.entries(answers)
-          .filter(([, answer]) => answer?.categoryName)
-          .map(([payee, answer]) => [norm(payee), answer]),
-      );
-      setRows((current) =>
-        current.map((row) => {
-          const answer = byPayee.get(norm(row.vendor));
-          if (row.category !== UNCATEGORIZED || !answer) return row;
-          return {
-            ...row,
-            category: answer.categoryName,
-            subCategory: answer.subCategoryName ?? "",
-            categoryFrom: "ai",
-          };
-        }),
-      );
+      // In batches, each applied as it arrives: a long statement on a local
+      // model shows progress and can be stopped without losing what came.
+      for (let start = 0; start < payees.length; start += AI_BATCH_SIZE) {
+        const batch = payees.slice(start, start + AI_BATCH_SIZE);
+        const answers = await autoCategorizeBulk(
+          batch,
+          categories ?? [],
+          subCategories ?? [],
+        );
+        if (stopped()) return;
+        const byPayee = new Map(
+          Object.entries(answers)
+            .filter(([, answer]) => answer?.categoryName)
+            .map(([payee, answer]) => [norm(payee), answer]),
+        );
+        answered += byPayee.size;
+        setRows((current) =>
+          current.map((row) => {
+            const answer = byPayee.get(norm(row.vendor));
+            if (!row.ticked || row.category !== UNCATEGORIZED || !answer) {
+              return row;
+            }
+            return {
+              ...row,
+              category: answer.categoryName,
+              subCategory: answer.subCategoryName ?? "",
+              categoryFrom: "ai",
+            };
+          }),
+        );
+        setSuggesting({
+          done: Math.min(start + batch.length, payees.length),
+          total: payees.length,
+        });
+      }
       showSuccess(
         t("statementImport.suggested", {
-          count: byPayee.size,
+          count: answered,
           defaultValue:
             "The AI suggested categories for {{count}} payees. Check them before adding.",
         }),
       );
     } catch (error) {
+      if (stopped()) return;
       console.error("Suggesting statement categories failed", error);
       // Say why (no credit, wrong key…) rather than only that it failed.
       const reason = describeAiError(error, t);
@@ -407,8 +447,14 @@ export const StatementImportDialog = ({
       });
       showError(reason || failed);
     } finally {
-      setSuggesting(false);
+      if (!stopped()) setSuggesting(null);
     }
+  };
+
+  /** Stops at once; categories already filled stay. */
+  const stopSuggestions = () => {
+    suggestRun.current += 1;
+    setSuggesting(null);
   };
 
   const ticked = rows.filter((row) => row.ticked);
@@ -457,11 +503,73 @@ export const StatementImportDialog = ({
     }
   };
 
-  const toCheck = rows.filter((row) => row.check).length;
+  const toCheck = rows.filter((row) => row.check.length > 0).length;
+  const shown = onlyToCheck ? rows.filter((row) => row.check.length > 0) : rows;
+  const allTicked = shown.length > 0 && shown.every((row) => row.ticked);
+  const someTicked = shown.some((row) => row.ticked);
+  const tickShown = (ticked: boolean) => {
+    const indexes = new Set(shown.map((row) => row.index));
+    setRows((current) =>
+      current.map((row) => (indexes.has(row.index) ? { ...row, ticked } : row)),
+    );
+  };
+  const reasonText = (reason: CheckReason) =>
+    reason === "sign"
+      ? t("statementImport.why.sign", {
+          defaultValue: "In or out is unclear",
+        })
+      : reason === "date"
+        ? t("statementImport.why.date", {
+            defaultValue: "Day and month may be swapped",
+          })
+        : t("statementImport.why.payee", { defaultValue: "No payee found" });
+  const subCategoryOptions = (categoryName: string) => {
+    const id = (categories ?? []).find((c) => c.name === categoryName)?.id;
+    return (subCategories ?? [])
+      .filter((sub) => sub.category_id === id)
+      .map((sub) => ({ value: sub.name, label: sub.name }));
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3">
+      <DialogContent
+        className={`max-h-[90dvh] overflow-y-auto [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3 ${phase === "review" ? "sm:max-w-5xl" : "sm:max-w-md"}`}
+      >
+        {suggesting && (
+          // Fixed inside the dialog (its transform makes it the frame), so it
+          // covers the visible dialog however far the list is scrolled.
+          <div
+            className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-background/85 p-6 backdrop-blur-sm sm:rounded-lg"
+            role="status"
+            aria-live="polite"
+          >
+            <Sparkles
+              className="h-8 w-8 animate-pulse text-primary"
+              aria-hidden="true"
+            />
+            <p className="text-center text-sm font-medium">
+              {t("statementImport.suggesting", {
+                done: suggesting.done,
+                total: suggesting.total,
+                defaultValue:
+                  "Suggesting categories: {{done}} of {{total}} payees",
+              })}
+            </p>
+            <Progress
+              value={(suggesting.done / suggesting.total) * 100}
+              className="h-2 w-full max-w-xs"
+            />
+            <p className="max-w-xs text-center text-xs text-slate-600 dark:text-slate-400">
+              {t("statementImport.suggestingNote", {
+                defaultValue:
+                  "Categories fill in as each batch is answered. Stop keeps them.",
+              })}
+            </p>
+            <Button type="button" variant="outline" onClick={stopSuggestions}>
+              {t("statementImport.stop", { defaultValue: "Stop" })}
+            </Button>
+          </div>
+        )}
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle>
@@ -624,49 +732,103 @@ export const StatementImportDialog = ({
                   count: duplicates.size,
                   defaultValue:
                     "{{count}} are already in this account and start unticked.",
-                })}{" "}
-              {toCheck > 0 &&
-                t("statementImport.toCheck", {
-                  count: toCheck,
-                  defaultValue: "{{count}} marked Check need a look.",
                 })}
             </p>
 
-            {aiReady && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void suggestCategories()}
-                disabled={suggesting}
-                className="h-auto whitespace-normal"
-              >
-                {suggesting ? (
-                  <Loader2
-                    className="mr-2 h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
-                )}
-                {t("statementImport.suggest", {
-                  defaultValue: "Suggest categories with AI",
-                })}
-              </Button>
+            {toCheck > 0 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
+                <span className="min-w-0 flex-1">
+                  {t("statementImport.toCheckRed", {
+                    count: toCheck,
+                    defaultValue:
+                      "{{count}} rows need a look. They are marked in red.",
+                  })}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-auto whitespace-normal"
+                  onClick={() =>
+                    document
+                      .querySelector("[data-statement-check]")
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                  }
+                >
+                  <ArrowDown className="mr-1 h-4 w-4" aria-hidden="true" />
+                  {t("statementImport.goToCheck", {
+                    defaultValue: "Go to first",
+                  })}
+                </Button>
+              </div>
             )}
 
+            <div className="sticky -top-4 z-10 -mx-1 flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background px-1 py-2 sm:-top-6">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <Checkbox
+                  className="touch-target"
+                  checked={
+                    allTicked ? true : someTicked ? "indeterminate" : false
+                  }
+                  onCheckedChange={(checked) => tickShown(checked === true)}
+                />
+                {t("statementImport.selectAll", {
+                  count: ticked.length,
+                  total: rows.length,
+                  defaultValue: "Select all ({{count}} of {{total}} ticked)",
+                })}
+              </label>
+              {toCheck > 0 && (
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    className="touch-target"
+                    checked={onlyToCheck}
+                    onCheckedChange={(checked) =>
+                      setOnlyToCheck(checked === true)
+                    }
+                  />
+                  {t("statementImport.onlyToCheck", {
+                    defaultValue: "Only rows that need a look",
+                  })}
+                </label>
+              )}
+              {aiReady && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void suggestCategories()}
+                  disabled={Boolean(suggesting) || ticked.length === 0}
+                  className="ml-auto h-auto whitespace-normal"
+                >
+                  <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t("statementImport.suggestTicked", {
+                    defaultValue: "Suggest categories for ticked rows",
+                  })}
+                </Button>
+              )}
+            </div>
+
             <ul className="space-y-2">
-              {rows.map((row) => {
+              {shown.map((row) => {
                 const isNew =
                   row.vendor.trim() &&
                   !knownPayees.has(row.vendor.trim().toLowerCase());
                 const amount = Number(row.amount);
+                const needsLook = row.check.length > 0;
+                const subOptions = subCategoryOptions(row.category);
                 return (
                   <li
                     key={row.index}
-                    className="flex min-w-0 gap-3 rounded-lg border p-3"
+                    {...(needsLook && { "data-statement-check": true })}
+                    className={`flex min-w-0 gap-3 rounded-lg border p-2.5 ${
+                      needsLook
+                        ? "border-red-400 bg-red-50/70 dark:border-red-700 dark:bg-red-950/30"
+                        : ""
+                    } ${row.ticked ? "" : "bg-slate-50 dark:bg-slate-900/40"}`}
                   >
                     <Checkbox
-                      className="touch-target mt-1"
+                      className="touch-target mt-2"
                       checked={row.ticked}
                       onCheckedChange={(checked) =>
                         update(row.index, { ticked: checked === true })
@@ -676,94 +838,60 @@ export const StatementImportDialog = ({
                         defaultValue: "Add {{name}}",
                       })}
                     />
-                    <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[9.5rem_minmax(0,1fr)_8rem]">
-                      <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <span>
-                          {t("statementImport.date", { defaultValue: "Date" })}
-                        </span>
+                    <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_7rem] gap-2 sm:grid-cols-[9.5rem_minmax(0,1.4fr)_7.5rem] lg:grid-cols-[9.5rem_minmax(0,1.4fr)_7.5rem_minmax(0,1fr)_minmax(0,1fr)]">
+                      <Input
+                        type="date"
+                        aria-label={t("statementImport.date", {
+                          defaultValue: "Date",
+                        })}
+                        className="block h-10 w-full min-w-0 max-w-full appearance-none [&::-webkit-date-and-time-value]:text-left"
+                        value={row.date}
+                        onChange={(e) =>
+                          update(row.index, { date: e.target.value })
+                        }
+                      />
+                      <div className="relative order-3 col-span-2 min-w-0 sm:order-none sm:col-span-1">
                         <Input
-                          type="date"
-                          className="block h-10 w-full min-w-0 max-w-full appearance-none [&::-webkit-date-and-time-value]:text-left"
-                          value={row.date}
-                          onChange={(e) =>
-                            update(row.index, { date: e.target.value })
-                          }
-                        />
-                      </label>
-                      <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <span className="flex flex-wrap items-center gap-2">
-                          {t("statementImport.payee", {
+                          aria-label={t("statementImport.payee", {
                             defaultValue: "Payee",
                           })}
-                          {isNew && (
-                            <span className="rounded bg-slate-100 px-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                              {t("billScan.batch.newTag", {
-                                defaultValue: "new",
-                              })}
-                            </span>
-                          )}
-                          {row.check && (
-                            <span className="rounded bg-amber-100 px-1.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
-                              {t("statementImport.check", {
-                                defaultValue: "Check",
-                              })}
-                            </span>
-                          )}
-                        </span>
-                        <Input
+                          className={isNew ? "pr-12" : ""}
                           value={row.vendor}
                           onChange={(e) =>
                             update(row.index, { vendor: e.target.value })
                           }
                         />
-                      </label>
-                      <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                        <span>
-                          {amount > 0
+                        {isNew && (
+                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-1.5 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                            {t("billScan.batch.newTag", {
+                              defaultValue: "new",
+                            })}
+                          </span>
+                        )}
+                      </div>
+                      <Input
+                        inputMode="decimal"
+                        aria-label={
+                          amount > 0
                             ? t("statementImport.moneyIn", {
                                 defaultValue: "In",
                               })
                             : t("statementImport.moneyOut", {
                                 defaultValue: "Out (−)",
-                              })}
-                        </span>
-                        <Input
-                          inputMode="decimal"
-                          className={`tabular-nums ${amount > 0 ? "text-green-700 dark:text-green-400" : ""}`}
-                          value={row.amount}
-                          onChange={(e) =>
-                            update(row.index, { amount: e.target.value })
-                          }
-                        />
-                      </label>
-                      <div className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 sm:col-span-3">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <label
-                            htmlFor={`statement-row-category-${row.index}`}
-                          >
-                            {t("statementImport.rowCategory", {
-                              defaultValue: "Category",
-                            })}
-                          </label>
-                          {row.categoryFrom && (
-                            <span className="rounded bg-slate-100 px-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                              {row.categoryFrom === "ai"
-                                ? t("statementImport.fromAi", {
-                                    defaultValue: "AI",
-                                  })
-                                : t("statementImport.fromHistory", {
-                                    defaultValue: "as before",
-                                  })}
-                            </span>
-                          )}
-                          {row.subCategory && (
-                            <span className="font-normal text-slate-600 dark:text-slate-400">
-                              {row.subCategory}
-                            </span>
-                          )}
-                        </span>
+                              })
+                        }
+                        className={`order-2 text-right tabular-nums sm:order-none ${amount > 0 ? "text-green-700 dark:text-green-400" : ""}`}
+                        value={row.amount}
+                        onChange={(e) =>
+                          update(row.index, { amount: e.target.value })
+                        }
+                      />
+                      <div className="order-4 col-span-2 grid min-w-0 grid-cols-2 gap-2 sm:order-none sm:col-span-3 lg:col-span-2">
                         <Combobox
                           inputId={`statement-row-category-${row.index}`}
+                          ariaLabel={t("statementImport.rowCategory", {
+                            defaultValue: "Category",
+                          })}
                           options={categoryOptions}
                           value={row.category}
                           onChange={(name) =>
@@ -780,17 +908,58 @@ export const StatementImportDialog = ({
                               categoryFrom: undefined,
                             })
                           }
-                          placeholder={t("statementImport.searchCategories", {
-                            defaultValue: "Pick or type a new category",
+                          placeholder={t("statementImport.rowCategory", {
+                            defaultValue: "Category",
+                          })}
+                          emptyPlaceholder={t("statementImport.noMatch", {
+                            defaultValue: "No match. Keep typing to add it.",
+                          })}
+                        />
+                        <Combobox
+                          inputId={`statement-row-sub-${row.index}`}
+                          ariaLabel={t("statementImport.rowSubCategory", {
+                            defaultValue: "Sub-category",
+                          })}
+                          options={subOptions}
+                          value={row.subCategory}
+                          onChange={(name) =>
+                            update(row.index, { subCategory: name })
+                          }
+                          onCreate={(name) =>
+                            update(row.index, { subCategory: name.trim() })
+                          }
+                          disabled={row.category === UNCATEGORIZED}
+                          placeholder={t("statementImport.rowSubCategory", {
+                            defaultValue: "Sub-category",
                           })}
                           emptyPlaceholder={t("statementImport.noMatch", {
                             defaultValue: "No match. Keep typing to add it.",
                           })}
                         />
                       </div>
-                      {row.remarks && row.remarks !== row.vendor && (
-                        <p className="text-xs text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400 sm:col-span-3">
-                          {row.remarks}
+                      {(needsLook ||
+                        row.categoryFrom ||
+                        (row.remarks && row.remarks !== row.vendor)) && (
+                        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400 order-5 col-span-2 sm:order-none sm:col-span-3 lg:col-span-5">
+                          {needsLook && (
+                            <span className="font-semibold text-red-800 dark:text-red-200">
+                              {row.check.map(reasonText).join(" · ")}
+                            </span>
+                          )}
+                          {row.categoryFrom && (
+                            <span className="rounded bg-slate-100 px-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                              {row.categoryFrom === "ai"
+                                ? t("statementImport.fromAi", {
+                                    defaultValue: "AI",
+                                  })
+                                : t("statementImport.fromHistory", {
+                                    defaultValue: "as before",
+                                  })}
+                            </span>
+                          )}
+                          {row.remarks && row.remarks !== row.vendor && (
+                            <span>{row.remarks}</span>
+                          )}
                         </p>
                       )}
                     </div>
