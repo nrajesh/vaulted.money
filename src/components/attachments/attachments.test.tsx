@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -38,8 +38,15 @@ beforeEach(async () => {
   vi.clearAllMocks();
   await db.open();
   await Promise.all(db.tables.map((t) => t.clear()));
-  URL.createObjectURL ??= vi.fn(() => "blob:test");
-  URL.revokeObjectURL ??= vi.fn();
+  // Always stub object URLs. Vitest 5.1 supplies its own createObjectURL,
+  // which cannot read jsdom 31.3's Blob bytes and throws; these tests only
+  // need a URL to put in an <img>, not the bytes behind it.
+  vi.spyOn(URL, "createObjectURL").mockImplementation(() => "blob:test");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("AttachmentButton", () => {
