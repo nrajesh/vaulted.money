@@ -365,6 +365,15 @@ const signsFromBalances = (drafts: Draft[]): (1 | -1 | undefined)[] => {
     if (close(Math.abs(before - now), drafts[i - 1].amount)) newestFirst += 1;
   }
   if (oldestFirst === 0 && newestFirst === 0) return signs;
+  if (oldestFirst === newestFirst) {
+    // Both readings explain the same rows (repeated amounts, no opening
+    // balance). The dates settle it; if they cannot, guess nothing.
+    const first = drafts[0].date;
+    const last = drafts[drafts.length - 1].date;
+    if (first === last) return signs;
+    if (first < last) oldestFirst += 1;
+    else newestFirst += 1;
+  }
   for (let i = 1; i < drafts.length; i++) {
     const [before, now] = [drafts[i - 1].balance, drafts[i].balance];
     if (before === undefined || now === undefined) continue;

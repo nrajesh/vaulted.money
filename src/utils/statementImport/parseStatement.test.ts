@@ -147,6 +147,60 @@ describe("parseStatement", () => {
     ]);
   });
 
+  it("breaks a tie between oldest-first and newest-first with the dates", () => {
+    // Newest first, two equal payments: the balances fit both orders.
+    const pages = [
+      [
+        ...line(
+          680,
+          ["2026-03-06", 20],
+          ["Tea", 100],
+          ["5.00", 300],
+          ["90.00", 400],
+        ),
+        ...line(
+          670,
+          ["2026-03-05", 20],
+          ["Tea", 100],
+          ["5.00", 300],
+          ["95.00", 400],
+        ),
+        ...line(
+          660,
+          ["2026-03-04", 20],
+          ["Tea", 100],
+          ["5.00", 300],
+          ["100.00", 400],
+        ),
+      ],
+    ];
+    const rows = parseStatement(pages);
+    expect(rows.map((r) => r.amount)).toEqual([-5, -5, -5]);
+  });
+
+  it("guesses nothing when balances and dates both fit either order", () => {
+    const pages = [
+      [
+        ...line(
+          680,
+          ["2026-03-06", 20],
+          ["Tea", 100],
+          ["5.00", 300],
+          ["90.00", 400],
+        ),
+        ...line(
+          670,
+          ["2026-03-06", 20],
+          ["Tea", 100],
+          ["5.00", 300],
+          ["95.00", 400],
+        ),
+      ],
+    ];
+    const rows = parseStatement(pages);
+    expect(rows.every((r) => !r.signSure)).toBe(true);
+  });
+
   it("uses Dr/Cr and minus signs when there is no balance", () => {
     const pages = [
       [
