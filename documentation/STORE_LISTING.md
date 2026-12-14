@@ -336,11 +336,10 @@ Paste the same text into Google Play ("Release notes") and the App Store ("What'
 
 ```
 That shoebox of receipts can finally retire.
-• Snap a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction
-• Hand over your bank's statement PDF, password and all, and get every row in one go
-• Anything fishy turns red and says why, so you fix it before it counts
-• Pick a payee as you type, or invent one on the spot
-• Asking AI to sort categories? It works in batches and stops when you say so
+• Scan a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction and backups
+• Drop in a bank statement PDF, password and all; anything fishy turns red and says why
+• A tidier, roomier look on every screen: less scrolling, one Filters button on phones, actions right beside the title
+• Optional AI sorts categories and stops when you say so
 Bills and statements are read right on your device.
 ```
 
