@@ -8,6 +8,7 @@ export type ChangeAction =
   | "cleanup_duplicates"
   | "csv_import"
   | "bill_scan"
+  | "statement_import"
   | "generate_schedules"
   | "generate_budgets"
   | "delete_all";

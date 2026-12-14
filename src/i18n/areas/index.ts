@@ -33,6 +33,7 @@ import { appLock } from "./appLock";
 import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
 import { billScan } from "./billScan";
+import { statementImport } from "./statementImport";
 import { searchSuggestions } from "./searchSuggestions";
 import { homeLanding } from "./homeLanding";
 import { syncAndPlatforms } from "./syncAndPlatforms";
@@ -105,6 +106,7 @@ export const areaTranslations: AreaTranslations[] = [
   tabletAndWide,
   attachments,
   billScan,
+  statementImport,
 ];
 
 /**
