@@ -50,7 +50,7 @@ The two functions that actually send, `categorizeVendorsBulk` and `fetchProvider
 >
 > Thank you for the review. For 5.1.1(i) and 5.1.2(i) we changed the app and the privacy policy in version 2.3.2 (12).
 >
-> **Sent only if the person allows it.** AI is off by default. If a person adds an AI provider with their own API key, the app can send that provider: payee, category and sub-category names (for category suggestions), and the API key with a test message (when testing the connection or loading models). Amounts, dates, accounts and notes are never sent. We have no server and receive nothing.
+> **Sent only if the person allows it.** AI is off by default. If a person adds an AI provider with their own API key, the app can send that provider: payee, category and sub-category names (for category suggestions), and the API key with a test message (when testing the connection or loading models). Amounts, dates, accounts and notes are never sent, with one exception the person asks for: tapping "Ask AI" on a scanned bill sends the text read from that bill (which includes its amount and date), after a permission screen that says so. The image or PDF itself is never sent. We have no server and receive nothing.
 >
 > **Who gets it.** Only the provider the person chose. The permission screen shows its name and address.
 >

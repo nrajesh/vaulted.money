@@ -30,7 +30,7 @@ Dashed arrows happen only when you use that feature. The solid arrow runs on eve
 
 ## Your AI provider
 
-- **What is sent:** payee names and the names of your categories and sub-categories, when you ask for category suggestions. Testing a connection or loading a model list sends your API key. Amounts, dates, balances, account names and notes are never sent.
+- **What is sent:** payee names and the names of your categories and sub-categories, when you ask for category suggestions. Testing a connection or loading a model list sends your API key. Amounts, dates, balances, account names and notes are never sent, except when you tap **Ask AI** on a scanned bill: that sends the text read from that one bill (its amount, date, shop and any account numbers, not the file), after a permission screen that says so.
 - **When:** only after you turn AI on, add a provider with your own key, and press **Allow** on a screen that names the provider and its address.
 - **Who receives it:** the provider you chose, directly from your device:
   - OpenAI (`api.openai.com`)

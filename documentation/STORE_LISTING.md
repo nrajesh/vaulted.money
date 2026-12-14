@@ -39,7 +39,12 @@ TRACK EVERYTHING IN ONE PLACE
 • Accounts, transactions, payees, categories and sub-categories
 • Several separate ledgers, for example personal and household
 • Many currencies, with totals in the currency you choose
-• Import bank statements from CSV, and export to CSV or PDF
+• Import bank statements from PDF or CSV, and export to CSV or PDF
+
+BILLS AND STATEMENTS, READ ON YOUR DEVICE
+• Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
+• Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
+• Read on your device. Only if you tap Ask AI on a bill is its text sent, and the app asks first
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -56,7 +61,7 @@ PRIVATE BY DESIGN
 • Optional sync between your own devices through a cloud folder you already use. Set a passphrase and the file is encrypted before it leaves the device, so the cloud service cannot read it. If two devices both changed, you choose which copy to keep.
 
 AI ONLY WHEN YOU ASK
-AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose, or with a model running on your own Mac. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes.
+AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose, or with a model running on your own Mac. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes. Ask AI to read a scanned bill and it sends that bill's text instead, again only after you say yes.
 
 MADE FOR EVERYONE
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
@@ -266,7 +271,7 @@ The app is a money manager and account tracker, not only a budget app, so the na
 ### Short description [80]
 
 ```
-Private money manager: accounts, budgets and bills. Offline, no sign-up.
+Secure, private money tracker: budgets, bills, statements. Offline, no sign-up.
 ```
 
 ### Full description [4000]
@@ -278,7 +283,12 @@ TRACK EVERYTHING IN ONE PLACE
 • Accounts, transactions, payees, categories and sub-categories
 • Several separate ledgers, for example personal and household
 • Many currencies, with totals in the currency you choose
-• Import bank statements from CSV and keep encrypted backups
+• Import bank statements from PDF or CSV, and keep encrypted backups
+
+BILLS AND STATEMENTS, READ ON YOUR PHONE
+• Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
+• Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
+• Read on your phone. Only if you tap Ask AI on a bill is its text sent, and the app asks first
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -295,7 +305,7 @@ PRIVATE BY DESIGN
 • Optional sync between your own devices through a cloud folder you already use. Set a passphrase and the file is encrypted before it leaves the phone, so the cloud service cannot read it. If two devices both changed, you choose which copy to keep.
 
 AI ONLY WHEN YOU ASK
-AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes.
+AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes. Ask AI to read a scanned bill and it sends that bill's text instead, again only after you say yes.
 
 MADE FOR EVERYONE
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
@@ -317,6 +327,32 @@ First release on Google Play.
 • Optional AI sorts payees with your own key, and asks before sending anything
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
+
+### Release notes for 2.5.0 [500]
+
+Written to the release-notes standard in `documentation/CLAUDE.md` (Builds and releases): what users get, with a smile.
+
+Paste the same text into Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes.
+
+```
+A fresh new look, and that shoebox of receipts can finally retire.
+
+Bills and statements
+• Scan a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction
+• Drop in a bank statement PDF, password and all; anything fishy turns red and says why
+• Both are read on your device; AI joins in only if you ask
+
+A new coat of paint
+• Every screen is tidier and roomier: less scrolling, one Filters button on phones, actions right beside the title
+```
+
+#### Send with 2.5.0 (one review per store)
+
+- **App Store:** subtitle "Secure, private money tracker", the remade screenshots and header image, and the 2.5.0 description above. The poster frame cannot change after approval.
+- **Google Play:** the short description now carries the tagline ("Secure, private money tracker: …"). The listing draft saved on 13 December 2026 (feature graphic, phone and tablet images, new promo video) goes to review with this release. Update **Data safety** first so it matches Apple's label (answers in the Data safety risk note). Paste the new full description.
+- **Microsoft Store and Polar:** same description text (desktop wording) and the GitHub release notes.
+- The camera text for bill scanning is already in the iOS app (`NSCameraUsageDescription`).
+- **Privacy:** "Ask AI" on a scanned bill sends that bill's text (amount, date, shop, any account numbers) to the person's own provider after they allow it. The privacy policy (updated 14 December 2026) and the App Review notes now say so. Before submitting, review Apple's App Privacy label: consider adding **Purchases → Purchase History** (not linked, no tracking, App Functionality) next to Financial Info. Match Google Play's Data safety (Financial info → Purchase history) at the same time.
 
 ### Release notes for 2.4.0 [500]
 
