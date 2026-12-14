@@ -90,11 +90,30 @@ const NOT_TOTAL = [
   "小計",
   "税",
   "找零",
+  // Savings and loyalty lines ("Totaal prijsvoordeel 3,86").
+  "voordeel",
+  "korting",
+  "discount",
+  "saving",
+  "you saved",
+  "punten",
+  "points",
+];
+/** Money handed over, not spent: "Contant 150,00", "Cash tendered". */
+const TENDERED = [
+  "contant",
+  "cash",
+  "tendered",
+  "ontvangen",
+  "efectivo",
+  "bar ",
 ];
 
 // A number with optional thousands groups and an optional 1-2 digit decimal part.
+// A space only groups a full three digits that end there ("1 250,00"), so
+// two columns such as "131,12 22,76" stay two numbers.
 const AMOUNT =
-  /-?\d{1,3}(?:[.,\s]\d{2,3})*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?(?!\d)/g;
+  /-?\d{1,3}(?:[.,]\d{2,3}|\s\d{3}(?![.,]?\d))*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?(?!\d)/g;
 
 /** A currency sign or code on the line: the figure there is money. */
 const CURRENCY =
@@ -161,9 +180,31 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
     for (let i = lines.length - 1; i >= 0; i--) {
       const lower = lines[i].toLowerCase();
       if (!includesAny(lower, words) || includesAny(lower, NOT_TOTAL)) continue;
-      let tokens = amountsIn(lines[i]);
-      // "TOTAL" alone on its line, the amount on the next.
-      if (tokens.length === 0 && lines[i + 1]) tokens = amountsIn(lines[i + 1]);
+      // On a bill that writes cents, a bare "3" or "1" on a total line is a
+      // count or a misread figure ("3 Totaal cob 1S"), not the total.
+      const money = (found: string[]) =>
+        separator ? found.filter((token) => /[.,]\d{1,2}$/.test(token)) : found;
+      let tokens = money(amountsIn(lines[i]));
+      // "TOTAL" alone on its line, the amount on the next. Only when the
+      // line holds nothing but the label: "Totaal prijsvoordeel" with its
+      // figure misread must not borrow the next line's VAT base.
+      const next = lines[i + 1];
+      const labelOnly =
+        lower.replace(/[^\p{L}]/gu, "").length <=
+        Math.max(
+          ...words
+            .filter((word) => lower.includes(word))
+            .map((word) => word.replace(/\s/g, "").length),
+        ) +
+          1;
+      if (
+        tokens.length === 0 &&
+        next &&
+        labelOnly &&
+        !includesAny(next.toLowerCase(), NOT_TOTAL)
+      ) {
+        tokens = money(amountsIn(next));
+      }
       if (tokens.length > 0) return tokens[tokens.length - 1];
     }
     return undefined;
@@ -183,6 +224,10 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
   // equals the largest wins (a total is at least each of its parts).
   let best: { value: number; ambiguous: boolean; score: number } | undefined;
   for (const line of lines) {
+    // A subtotal, VAT, change or cash-handed-over figure is not the amount.
+    const lowerLine = line.toLowerCase();
+    if (includesAny(lowerLine, NOT_TOTAL) || includesAny(lowerLine, TENDERED))
+      continue;
     // A label such as "Amount (Rs.)" vouches for the line's only figure.
     const labelCurrency = CURRENCY.test(line);
     const found = amountsWithCurrency(line);
