@@ -225,7 +225,6 @@ Use the clean reinstall flow after icon updates. iOS and Android can cache launc
 Publishing a GitHub release keeps GitHub's default source ZIP/TAR assets and also uploads:
 
 - macOS Electron DMGs (Apple silicon and Intel), signed with the Developer ID and notarized by Apple
-- Windows installers (x64 and Arm; unsigned)
 - Linux AppImage and .deb packages (x64 and arm64)
 - Android APK, signed with the GitHub release key (installs next to the Google Play copy)
 - unsigned iOS simulator app ZIP
@@ -352,6 +351,10 @@ Each job in the release workflow stops itself if it runs far longer than usual, 
 The macOS limit is the most generous because the job builds, signs and notarizes two apps (Apple silicon and Intel) and then their two DMGs, one after the other, and each waits for Apple's notarization, which is usually quick but can take much longer when Apple is busy. If it keeps timing out at notarization, check [Apple's system status](https://developer.apple.com/system-status/) before raising the limit.
 
 Every "Install dependencies" step also has its own 10-minute limit; installs normally take under a minute. When you change a limit, change it in `.github/workflows/release.yml` and in this table.
+
+### When the Polar upload fails
+
+If Polar refuses the upload, the release run keeps its Mac and Linux installer artifacts. When the cause was outside the upload code (Polar down, a token to renew), use **Re-run failed jobs**. When the upload script itself needed a fix, a re-run would use the old script, so land the fix on `main` and run **Upload an earlier build to Polar** (`.github/workflows/polar-upload.yml`) from `main` with the release tag and the run's ID. It checks that the run built the tag's commit, uploads that run's installers with the current script, adds the store notice to the release notes and then deletes the artifacts. Both need the `release` environment approved. If the artifacts are gone, start a new Release run on the tag (**Run workflow**, "Use workflow from" the tag, tag filled in) and cancel it while its Polar job waits for approval, then use the upload workflow.
 
 ## Troubleshooting
 

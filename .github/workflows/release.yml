@@ -151,9 +151,9 @@ jobs:
     if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: read
-      id-token: write # build attestation
-      attestations: write
-    # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
+    # Build and start check only. Windows is sold through the Microsoft Store
+    # (see the microsoft-store job), so these installers go nowhere: not to
+    # Polar and not to the GitHub release.
     runs-on: windows-latest
     # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
     timeout-minutes: 30
@@ -181,20 +181,6 @@ jobs:
       - name: Check the app starts
         shell: pwsh
         run: ./scripts/check-windows-start.ps1
-
-      - name: Attest installers build
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: release/*.exe
-
-      - name: Upload Windows installers artifact for Polar
-        uses: actions/upload-artifact@v7
-        with:
-          name: polar-desktop-win
-          path: release/*.exe
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
 
   microsoft-store:
     name: Microsoft Store package
@@ -506,7 +492,6 @@ jobs:
     if: github.event.inputs.dry_run != 'true'
     needs:
       - electron-dmg
-      - electron-windows
       - electron-linux
     environment: release
     permissions:
@@ -567,8 +552,10 @@ jobs:
           POLAR_BENEFIT_ID: ${{ secrets.POLAR_BENEFIT_ID }}
         run: node scripts/upload-polar-release.mjs --dir polar-assets
 
+      # Only after a successful upload: if Polar refuses the files, the
+      # artifacts stay so "Re-run failed jobs" can try again without a rebuild.
       - name: Delete temporary desktop artifacts from GitHub Actions
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -590,6 +577,9 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Prepend Polar and store links to release notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -597,48 +587,4 @@ jobs:
           MICROSOFT_STORE_URL: ${{ vars.MICROSOFT_STORE_URL }}
           APP_STORE_URL: ${{ vars.APP_STORE_URL }}
           PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
-        run: |
-          marker="<!-- polar-download-notice -->"
-          body=$(gh release view "$RELEASE_TAG" --json body --jq '.body // ""')
-
-          ms_url="${MICROSOFT_STORE_URL:-https://apps.microsoft.com/detail/9PHL3WTBL6C4}"
-          ms_line="[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Download-0078D4?logo=microsoft&style=flat-square)](${ms_url})"
-
-          app_store_url="${APP_STORE_URL:-https://apps.apple.com/app/vaulted-money/id6837669703}"
-          ios_line="[![App Store](https://img.shields.io/badge/App_Store-Download-0D96F6?logo=apple&style=flat-square)](${app_store_url}) (not available in mainland China)"
-
-          play_store_url="${PLAY_STORE_URL:-https://play.google.com/store/apps/details?id=com.vaultedmoney.android}"
-          android_line="[![Google Play](https://img.shields.io/badge/Google_Play-Download-414141?logo=google-play&style=flat-square)](${play_store_url}) (not available in mainland China)"
-
-          notice=$(cat <<EOF
-          $marker
-          > **Paid downloads have moved to Polar & the App Stores**
-          >
-          > Store apps and desktop installers are paid; prices vary by country. [The browser edition remains free](https://vaulted.money/ledgers).
-          >
-          > - **Desktop (macOS, Windows, Linux):** [Buy on Polar (paid)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
-          > - **Windows (Microsoft Store):** $ms_line
-          > - **iPhone & iPad (App Store):** $ios_line
-          > - **Android (Google Play):** $android_line
-          >
-          > Source code, \`vaulted-money.mcpb\`, and store screenshots remain on GitHub Releases.
-          EOF
-          )
-          if [[ "$body" == *"$marker"* ]]; then
-            old_end='> Source code, `vaulted-money.mcpb`, and store screenshots remain on GitHub Releases.'
-            prefix="${body%%"$marker"*}"
-            after_marker="${body#*"$marker"}"
-            if [[ "$after_marker" != *"$old_end"* ]]; then
-              echo "Found the notice marker without its closing line; refusing to overwrite the release notes." >&2
-              exit 1
-            fi
-            suffix="${after_marker#*"$old_end"}"
-            while [[ "$suffix" == $'\n'* ]]; do suffix="${suffix#$'\n'}"; done
-            body="${prefix}${suffix}"
-          fi
-          if [[ -n "$body" ]]; then
-            new_body="${notice}"$'\n\n'"${body}"
-          else
-            new_body="${notice}"
-          fi
-          gh release edit "$RELEASE_TAG" --notes "$new_body"
+        run: bash scripts/prepend-release-notice.sh
