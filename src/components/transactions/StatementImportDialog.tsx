@@ -122,7 +122,9 @@ export const StatementImportDialog = ({
     done: number;
     total: number;
   } | null>(null);
-  const stopSuggesting = useRef(false);
+  // Each run has its own number; Stop or closing moves it on, so an older
+  // run still waiting for an answer can never apply it or carry on.
+  const suggestRun = useRef(0);
   const [onlyToCheck, setOnlyToCheck] = useState(false);
   const { config: aiConfig } = useAIConfig();
   const { autoCategorizeBulk } = useAutoCategorize();
@@ -135,7 +137,7 @@ export const StatementImportDialog = ({
       setWrongPassword(false);
       setRows([]);
       setOnlyToCheck(false);
-      stopSuggesting.current = true;
+      suggestRun.current += 1;
       setSuggesting(null);
     }
   }, [open]);
@@ -388,7 +390,8 @@ export const StatementImportDialog = ({
     if (!aiConfig.provider || !aiReady) return;
     if (!(await requestAiConsent(aiConfig.provider, wanted.size))) return;
     const payees = [...wanted.values()];
-    stopSuggesting.current = false;
+    const run = ++suggestRun.current;
+    const stopped = () => suggestRun.current !== run;
     setSuggesting({ done: 0, total: payees.length });
     let answered = 0;
     try {
@@ -401,7 +404,7 @@ export const StatementImportDialog = ({
           categories ?? [],
           subCategories ?? [],
         );
-        if (stopSuggesting.current) return;
+        if (stopped()) return;
         const byPayee = new Map(
           Object.entries(answers)
             .filter(([, answer]) => answer?.categoryName)
@@ -435,7 +438,7 @@ export const StatementImportDialog = ({
         }),
       );
     } catch (error) {
-      if (stopSuggesting.current) return;
+      if (stopped()) return;
       console.error("Suggesting statement categories failed", error);
       // Say why (no credit, wrong key…) rather than only that it failed.
       const reason = describeAiError(error, t);
@@ -444,13 +447,13 @@ export const StatementImportDialog = ({
       });
       showError(reason || failed);
     } finally {
-      if (!stopSuggesting.current) setSuggesting(null);
+      if (!stopped()) setSuggesting(null);
     }
   };
 
   /** Stops at once; categories already filled stay. */
   const stopSuggestions = () => {
-    stopSuggesting.current = true;
+    suggestRun.current += 1;
     setSuggesting(null);
   };
 

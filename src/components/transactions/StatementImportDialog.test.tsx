@@ -395,5 +395,17 @@ describe("StatementImportDialog", () => {
     );
     // The first batch's answers stay.
     expect(screen.getAllByText("AI")).toHaveLength(25);
+
+    // A new run after Stop does not wake the stopped one: only the new
+    // run's own batches are sent.
+    autoCategorizeBulk.mockImplementation(() => new Promise(() => {}));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Suggest categories for ticked rows",
+      }),
+    );
+    await screen.findByText(/Suggesting categories:/);
+    expect(autoCategorizeBulk).toHaveBeenCalledTimes(3);
+    autoCategorizeBulk.mockReset();
   });
 });
