@@ -405,7 +405,7 @@ export const StatementImportDialog = ({
       const failed = t("statementImport.suggestFailed", {
         defaultValue: "The AI could not suggest categories.",
       });
-      showError(reason ? `${failed} ${reason}` : failed);
+      showError(reason || failed);
     } finally {
       setSuggesting(false);
     }

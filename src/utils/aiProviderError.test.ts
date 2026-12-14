@@ -33,8 +33,9 @@ describe("providerError", () => {
     );
     expect(error.kind).toBe("credit");
     expect(error.status).toBe(400);
-    expect(describeAiError(error, t)).toContain("has no credit");
-    expect(describeAiError(error, t)).toContain("credit balance is too low");
+    expect(describeAiError(error, t)).toBe(
+      "No credit left with Anthropic. Top up and try again.",
+    );
   });
 
   it("treats OpenAI's insufficient_quota as no credit, not a rate limit", async () => {
@@ -64,20 +65,25 @@ describe("providerError", () => {
 describe("describeAiError", () => {
   it("says the provider could not be reached on a network failure", () => {
     expect(describeAiError(new TypeError("Failed to fetch"), t)).toContain(
-      "Could not reach",
+      "No connection",
     );
   });
 
   it("finds the provider error behind a re-thrown one", () => {
     const inner = new AiProviderError("Anthropic", 400, "credit", "");
     const outer = new Error(inner.message, { cause: inner });
-    expect(describeAiError(outer, t)).toContain("has no credit");
+    expect(describeAiError(outer, t)).toContain("No credit left");
   });
 
-  it("gives the advice alone when the provider sent no reason", () => {
+  it("shows the provider's words only for an unknown kind", () => {
+    const error = new AiProviderError("X", 418, "other", "I am a teapot");
+    expect(describeAiError(error, t)).toBe("X error: I am a teapot");
+  });
+
+  it("gives a short sentence for a known kind", () => {
     const error = new AiProviderError("Mistral", 500, "server", "");
     expect(describeAiError(error, t)).toBe(
-      "Mistral has a problem on its side. Try again later.",
+      "Mistral is having problems. Try again later.",
     );
   });
 });

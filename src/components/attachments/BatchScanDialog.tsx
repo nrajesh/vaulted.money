@@ -293,7 +293,7 @@ export const BatchScanDialog = ({
           "{{provider}} could not read this bill. Fill it in by hand.",
       });
       const reason = describeAiError(error, t);
-      showError(reason ? `${failed} ${reason}` : failed);
+      showError(reason || failed);
     } finally {
       aiLock.current = false;
       setAiBusy(null);

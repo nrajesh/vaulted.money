@@ -124,47 +124,44 @@ export const describeAiError = (thrown: unknown, t: TFunction): string => {
     const message = error instanceof Error ? error.message : "";
     if (/failed to fetch|network|load failed/i.test(message)) {
       return t("aiErrors.network", {
-        defaultValue: "Could not reach the AI provider. Check your connection.",
+        defaultValue: "No connection to the AI provider.",
       });
     }
     return message;
   }
   const name = error.providerName;
-  const advice = {
-    credit: t("aiErrors.credit", {
-      name,
-      defaultValue:
-        "{{name}} refused the request: the account has no credit. Add credit with {{name}}, then try again.",
-    }),
-    key: t("aiErrors.key", {
-      name,
-      defaultValue:
-        "{{name}} did not accept the API key. Check it under Settings, AI provider.",
-    }),
-    rate: t("aiErrors.rate", {
-      name,
-      defaultValue:
-        "{{name}} is getting too many requests. Wait a minute, then try again.",
-    }),
-    model: t("aiErrors.model", {
-      name,
-      defaultValue:
-        "{{name}} does not offer the chosen model. Pick another under Settings, AI provider.",
-    }),
-    server: t("aiErrors.server", {
-      name,
-      defaultValue: "{{name}} has a problem on its side. Try again later.",
-    }),
-    other: t("aiErrors.other", {
-      name,
-      status: error.status,
-      defaultValue: "{{name}} refused the request (error {{status}}).",
-    }),
-  }[error.kind];
-  if (!error.reason) return advice;
-  return t("aiErrors.withReason", {
-    advice,
-    reason: error.reason,
-    defaultValue: "{{advice}} Its answer: “{{reason}}”",
-  });
+  // Short and plain; the provider's own words only when the kind is unknown.
+  switch (error.kind) {
+    case "credit":
+      return t("aiErrors.credit", {
+        name,
+        defaultValue: "No credit left with {{name}}. Top up and try again.",
+      });
+    case "key":
+      return t("aiErrors.key", {
+        name,
+        defaultValue: "{{name}} rejected the API key.",
+      });
+    case "rate":
+      return t("aiErrors.rate", {
+        name,
+        defaultValue: "{{name}} is busy. Try again in a minute.",
+      });
+    case "model":
+      return t("aiErrors.model", {
+        name,
+        defaultValue: "{{name}} does not offer the chosen model.",
+      });
+    case "server":
+      return t("aiErrors.server", {
+        name,
+        defaultValue: "{{name}} is having problems. Try again later.",
+      });
+    default:
+      return t("aiErrors.other", {
+        name,
+        reason: error.reason || error.status,
+        defaultValue: "{{name}} error: {{reason}}",
+      });
+  }
 };
