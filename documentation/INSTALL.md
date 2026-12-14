@@ -12,15 +12,14 @@ The app is the same everywhere. The web edition is free; store apps and desktop 
 | iPhone and iPad | [![Apple App Store mark](store-icons/apple-app-store.svg)](https://apps.apple.com/app/vaulted-money/id6837669703) [Apple App Store](https://apps.apple.com/app/vaulted-money/id6837669703). Paid; price varies by country; not available in mainland China.                                                                                                                                                                       |
 | From source     | See [Setup and builds](SETUP.md).                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-Polar provides the paid macOS, Windows and Linux installers. The Microsoft Store app is also paid; prices vary by country. GitHub Releases keep source code, the MCP bundle and store screenshots.
+Polar provides the paid macOS and Linux installers. Windows is sold through the Microsoft Store only (from 2.5.0). The Microsoft Store app is also paid; prices vary by country. GitHub Releases keep source code, the MCP bundle and store screenshots.
 
 Which Polar desktop file:
 
 - **Mac with an Apple chip (M1 or newer):** `mac-arm64.dmg`. **Intel Mac:** `mac-x64.dmg`.
-- **Windows:** `win-x64.exe` for most PCs, `win-arm64.exe` for Windows on Arm. Windows may warn on first launch: choose **More info**, then **Run anyway**.
 - **Linux:** `.deb` for Debian and Ubuntu, `.AppImage` for other systems. Most PCs need `amd64` (`.deb`) or `x86_64` (`.AppImage`); Arm needs `arm64`.
 
-Windows desktop installers and checksums are in the Polar customer portal. The Microsoft Store listing is also paid; prices vary by country. GitHub Releases provide the MCP bundle and store screenshots, not installers.
+Installers and checksums are in the Polar customer portal. Buyers of 2.4.0 or earlier keep the Windows installers they already downloaded; Windows updates come from the Microsoft Store. GitHub Releases provide the MCP bundle and store screenshots, not installers.
 
 ## Where each feature works
 
@@ -51,7 +50,6 @@ Download `SHA256SUMS.txt` from Polar into the same folder as your installer. In 
 
 - **macOS:** `grep mac-arm64.dmg SHA256SUMS.txt | shasum -a 256 -c -` should print `OK`. Use the part of your file's name after the version.
 - **Linux:** `sha256sum -c --ignore-missing SHA256SUMS.txt` should print `OK` for your file.
-- **Windows (PowerShell):** `(Get-FileHash .\Vaulted-Money-<version>-win-x64.exe).Hash` should match that file's line in `SHA256SUMS.txt`. Upper or lower case doesn't matter. The installers and checksum file are downloaded from the Polar customer portal.
 
 **Build attestation** (any system; needs the [GitHub CLI](https://cli.github.com/), signed in)
 

@@ -481,7 +481,7 @@ Backup note for the end of the description: "Your data is stored only on this PC
 
 ## Desktop app on Polar
 
-The desktop app (macOS, Windows, Linux) is sold only through Polar, not the Mac App Store. The Mac App Store is planned for 2.1. Polar is the merchant of record and handles EU VAT. Seller: Imaginest (eenmanszaak, Netherlands), support apps@imaginest.nl.
+The desktop app for macOS and Linux is sold only through Polar; Windows is sold only through the Microsoft Store (from 2.5.0), not the Mac App Store. The Mac App Store is planned for 2.1. Polar is the merchant of record and handles EU VAT. Seller: Imaginest (eenmanszaak, Netherlands), support apps@imaginest.nl.
 
 ### Product
 
@@ -490,11 +490,11 @@ The desktop app (macOS, Windows, Linux) is sold only through Polar, not the Mac 
 | Name         | Vaulted Money Desktop                                                                                                                          |
 | Type         | One-time purchase, no subscription                                                                                                             |
 | Price        | €9.99 in the Netherlands, **tax included**; paid prices vary by country (set on the price itself, not left to the organisation default)        |
-| Delivery     | Polar file downloads: Mac (Apple Silicon and Intel), Windows, Linux                                                                            |
+| Delivery     | Polar file downloads: Mac (Apple Silicon and Intel), Linux (Windows: Microsoft Store only, from 2.5.0)                                         |
 | Licence keys | None. The app is MIT-licensed and free to build, and there is no Vaulted Money licensing or update server, so there is no in-app licence check |
 | Updates      | Buyers download new versions from their Polar customer portal. There is no automatic in-app updater, because it would have to phone home       |
 
-Description: One-time purchase of the Vaulted Money desktop app for macOS, Windows and Linux. Private and offline: your data stays on your computer.
+Description: One-time purchase of the Vaulted Money desktop app for macOS and Linux. Private and offline: your data stays on your computer.
 
 ### Price check (sandbox, checked 22 Nov 2026)
 
@@ -519,7 +519,7 @@ A Dutch buyer saw subtotal €9.99, taxes (included) €1.73, total €9.99. Thi
 | README link, "which file" guide and website buy button                            | In the PR to `pre-prod`; live after it reaches `main`                                                                              |
 | Live checkout total for a Dutch buyer                                             | Checked 22 Nov 2026: subtotal €9.99, taxes (included) €1.73, total €9.99                                                           |
 | In-app "Check for updates" (opens the buyer portal on click, no background check) | Idea for 2.1                                                                                                                       |
-| Polar files for the latest release                                                | Uploaded automatically by the release workflow, including Windows installers and `SHA256SUMS.txt`                                  |
+| Polar files for the latest release                                                | Uploaded automatically by the release workflow: Mac and Linux installers and `SHA256SUMS.txt` (no Windows from 2.5.0)              |
 
 GitHub releases 2.1.0 to 2.3.3 are published (1–3 December 2026). From 2.3.0 the Mac apps are notarized; from 2.3.1 the DMGs are too, and the Android APK is signed with the GitHub release key. 2.3.2 fixes the Windows app, which crashed at start in every earlier release. 2.3.3 adds the AI permission screen for App Review and renames the desktop app and its data folder to "Vaulted Money". The App Store, Google Play and Polar still offer 2.0.0.
 
