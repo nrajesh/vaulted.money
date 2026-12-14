@@ -408,4 +408,61 @@ describe("StatementImportDialog", () => {
     expect(autoCategorizeBulk).toHaveBeenCalledTimes(3);
     autoCategorizeBulk.mockReset();
   });
+
+  it("says why Add is off, and turns it on once the row is fixed or unticked", async () => {
+    readStatementPdf.mockResolvedValueOnce({
+      pages: [
+        [
+          cell("Date", 20, 700),
+          cell("Description", 100, 700),
+          cell("Amount", 300, 700),
+          cell("Balance", 400, 700),
+          cell("2026-06-01", 20, 695),
+          cell("Opening balance", 100, 695),
+          cell("0.00", 300, 695),
+          cell("100.00", 400, 695),
+          cell("2026-06-02", 20, 690),
+          cell("-30.00", 300, 690),
+          cell("70.00", 400, 690),
+        ],
+      ],
+      pageCount: 1,
+    });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["x"], "june.pdf", { type: "application/pdf" })],
+        },
+      },
+    );
+    expect(await screen.findByText("No payee found")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Some ticked rows have no payee, date or amount/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add 1 transaction" }),
+    ).toBeDisabled();
+
+    // Unticking the red row is enough.
+    fireEvent.click(screen.getByRole("checkbox", { name: /Select all/ }));
+    expect(screen.queryByText(/Some ticked rows have no payee/)).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Select all/ }));
+
+    // So is giving it a payee: the red mark and the note go away.
+    const payee = screen.getByPlaceholderText("Payee");
+    fireEvent.focus(payee);
+    fireEvent.change(payee, { target: { value: "Tea House" } });
+    fireEvent.click(
+      await screen.findByRole("option", { name: 'Create "Tea House"' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("No payee found")).toBeNull(),
+    );
+    expect(screen.queryByText(/Some ticked rows have no payee/)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Add 1 transaction" }),
+    ).toBeEnabled();
+  });
 });

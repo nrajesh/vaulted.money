@@ -49,7 +49,7 @@ const UNCATEGORIZED = "Uncategorized";
 export const AI_BATCH_SIZE = 25;
 
 /** Why a row needs a look. */
-type CheckReason = "sign" | "date" | "payee";
+type CheckReason = "sign" | "date" | "payee" | "noDate" | "amount";
 
 const dateOrder = (): "DMY" | "MDY" =>
   /^en-(US|PH)|^en$/.test(navigator.language) ? "MDY" : "DMY";
@@ -78,6 +78,22 @@ const rowIsComplete = (row: Row) =>
   Boolean(row.vendor.trim()) &&
   Number.isFinite(Number(row.amount)) &&
   Number(row.amount) !== 0;
+
+/**
+ * Why a row needs a look, as it stands now: what reading the statement
+ * flagged, plus anything missing that keeps "Add" switched off. "No payee"
+ * follows the field, so it clears as soon as a payee is given.
+ */
+const reasonsFor = (row: Row): CheckReason[] => {
+  const reasons: CheckReason[] = row.check.filter(
+    (reason) => reason !== "payee",
+  );
+  if (!row.vendor.trim()) reasons.push("payee");
+  if (!row.date) reasons.push("noDate");
+  const amount = Number(row.amount);
+  if (!Number.isFinite(amount) || amount === 0) reasons.push("amount");
+  return reasons;
+};
 
 /**
  * "Import bank statement": reads a statement PDF on the device (asking for
@@ -339,6 +355,10 @@ export const StatementImportDialog = ({
     () => (accounts ?? []).map((a) => ({ value: a.name, label: a.name })),
     [accounts],
   );
+  const payeeOptions = useMemo(
+    () => payeeNames.map((name) => ({ value: name, label: name })),
+    [payeeNames],
+  );
   const categoryOptions = useMemo(
     () =>
       [UNCATEGORIZED, ...(categories ?? []).map((c) => c.name)]
@@ -503,8 +523,10 @@ export const StatementImportDialog = ({
     }
   };
 
-  const toCheck = rows.filter((row) => row.check.length > 0).length;
-  const shown = onlyToCheck ? rows.filter((row) => row.check.length > 0) : rows;
+  const toCheck = rows.filter((row) => reasonsFor(row).length > 0).length;
+  const shown = onlyToCheck
+    ? rows.filter((row) => reasonsFor(row).length > 0)
+    : rows;
   const allTicked = shown.length > 0 && shown.every((row) => row.ticked);
   const someTicked = shown.some((row) => row.ticked);
   const tickShown = (ticked: boolean) => {
@@ -522,7 +544,15 @@ export const StatementImportDialog = ({
         ? t("statementImport.why.date", {
             defaultValue: "Day and month may be swapped",
           })
-        : t("statementImport.why.payee", { defaultValue: "No payee found" });
+        : reason === "noDate"
+          ? t("statementImport.why.noDate", { defaultValue: "No date" })
+          : reason === "amount"
+            ? t("statementImport.why.amount", {
+                defaultValue: "No amount",
+              })
+            : t("statementImport.why.payee", {
+                defaultValue: "No payee found",
+              });
   const subCategoryOptions = (categoryName: string) => {
     const id = (categories ?? []).find((c) => c.name === categoryName)?.id;
     return (subCategories ?? [])
@@ -815,7 +845,8 @@ export const StatementImportDialog = ({
                   row.vendor.trim() &&
                   !knownPayees.has(row.vendor.trim().toLowerCase());
                 const amount = Number(row.amount);
-                const needsLook = row.check.length > 0;
+                const reasons = reasonsFor(row);
+                const needsLook = reasons.length > 0;
                 const subOptions = subCategoryOptions(row.category);
                 return (
                   <li
@@ -850,24 +881,27 @@ export const StatementImportDialog = ({
                           update(row.index, { date: e.target.value })
                         }
                       />
-                      <div className="relative order-3 col-span-2 min-w-0 sm:order-none sm:col-span-1">
-                        <Input
-                          aria-label={t("statementImport.payee", {
+                      <div className="order-3 col-span-2 min-w-0 sm:order-none sm:col-span-1">
+                        <Combobox
+                          inputId={`statement-row-payee-${row.index}`}
+                          ariaLabel={t("statementImport.payee", {
                             defaultValue: "Payee",
                           })}
-                          className={isNew ? "pr-12" : ""}
+                          options={payeeOptions}
                           value={row.vendor}
-                          onChange={(e) =>
-                            update(row.index, { vendor: e.target.value })
+                          onChange={(name) =>
+                            update(row.index, { vendor: name })
                           }
+                          onCreate={(name) =>
+                            update(row.index, { vendor: name.trim() })
+                          }
+                          placeholder={t("statementImport.payee", {
+                            defaultValue: "Payee",
+                          })}
+                          emptyPlaceholder={t("statementImport.noMatch", {
+                            defaultValue: "No match. Keep typing to add it.",
+                          })}
                         />
-                        {isNew && (
-                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-1.5 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                            {t("billScan.batch.newTag", {
-                              defaultValue: "new",
-                            })}
-                          </span>
-                        )}
                       </div>
                       <Input
                         inputMode="decimal"
@@ -938,12 +972,20 @@ export const StatementImportDialog = ({
                         />
                       </div>
                       {(needsLook ||
+                        isNew ||
                         row.categoryFrom ||
                         (row.remarks && row.remarks !== row.vendor)) && (
                         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-slate-600 [overflow-wrap:anywhere] dark:text-slate-400 order-5 col-span-2 sm:order-none sm:col-span-3 lg:col-span-5">
                           {needsLook && (
                             <span className="font-semibold text-red-800 dark:text-red-200">
-                              {row.check.map(reasonText).join(" · ")}
+                              {reasons.map(reasonText).join(" · ")}
+                            </span>
+                          )}
+                          {isNew && (
+                            <span className="rounded bg-slate-100 px-1.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                              {t("statementImport.newPayee", {
+                                defaultValue: "new payee",
+                              })}
                             </span>
                           )}
                           {row.categoryFrom && (
@@ -971,7 +1013,15 @@ export const StatementImportDialog = ({
         )}
 
         {phase === "review" && (
-          <DialogFooter>
+          <DialogFooter className="items-center gap-2">
+            {incomplete && (
+              <p className="text-sm text-red-800 dark:text-red-200 sm:mr-auto">
+                {t("statementImport.incomplete", {
+                  defaultValue:
+                    "Some ticked rows have no payee, date or amount. Fix or untick the rows in red to add.",
+                })}
+              </p>
+            )}
             <Button
               type="button"
               onClick={() => void save()}

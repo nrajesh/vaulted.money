@@ -48,7 +48,12 @@ export const statementImport: AreaTranslations = {
       onlyToCheck: "Only rows that need a look",
       suggestTicked: "Suggest categories for ticked rows",
       rowSubCategory: "Sub-category",
+      newPayee: "new payee",
+      incomplete:
+        "Some ticked rows have no payee, date or amount. Fix or untick the rows in red to add.",
       why: {
+        noDate: "No date",
+        amount: "No amount",
         sign: "In or out is unclear",
         date: "Day and month may be swapped",
         payee: "No payee found",
@@ -124,7 +129,12 @@ export const statementImport: AreaTranslations = {
       onlyToCheck: "Solo filas por revisar",
       suggestTicked: "Sugerir categorías para las filas marcadas",
       rowSubCategory: "Subcategoría",
+      newPayee: "beneficiario nuevo",
+      incomplete:
+        "Algunas filas marcadas no tienen beneficiario, fecha o importe. Corrige o desmarca las filas en rojo para añadir.",
       why: {
+        noDate: "Sin fecha",
+        amount: "Sin importe",
         sign: "No está claro si entra o sale",
         date: "Día y mes pueden estar invertidos",
         payee: "No se encontró beneficiario",
@@ -203,7 +213,12 @@ export const statementImport: AreaTranslations = {
       onlyToCheck: "Alleen regels om na te kijken",
       suggestTicked: "Categorieën voorstellen voor aangevinkte regels",
       rowSubCategory: "Subcategorie",
+      newPayee: "nieuwe begunstigde",
+      incomplete:
+        "Sommige aangevinkte regels hebben geen begunstigde, datum of bedrag. Herstel of vink de rode regels uit om toe te voegen.",
       why: {
+        noDate: "Geen datum",
+        amount: "Geen bedrag",
         sign: "Bij of af is onduidelijk",
         date: "Dag en maand zijn mogelijk omgewisseld",
         payee: "Geen begunstigde gevonden",
@@ -275,7 +290,12 @@ export const statementImport: AreaTranslations = {
       onlyToCheck: "只显示需要检查的行",
       suggestTicked: "为已勾选的行建议类别",
       rowSubCategory: "子类别",
+      newPayee: "新收款方",
+      incomplete:
+        "部分已勾选的行缺少收款方、日期或金额。请修正或取消勾选红色行后再添加。",
       why: {
+        noDate: "无日期",
+        amount: "无金额",
         sign: "收入或支出不明确",
         date: "日和月可能颠倒",
         payee: "未找到收款方",
@@ -345,7 +365,12 @@ export const statementImport: AreaTranslations = {
       onlyToCheck: "சரிபார்க்க வேண்டிய வரிசைகள் மட்டும்",
       suggestTicked: "தேர்ந்த வரிசைகளுக்கு வகைகளைப் பரிந்துரை",
       rowSubCategory: "துணை வகை",
+      newPayee: "புதிய பெறுநர்",
+      incomplete:
+        "தேர்ந்த சில வரிசைகளில் பெறுநர், தேதி அல்லது தொகை இல்லை. சேர்க்க, சிவப்பு வரிசைகளைச் சரிசெய்யவும் அல்லது தேர்வை நீக்கவும்.",
       why: {
+        noDate: "தேதி இல்லை",
+        amount: "தொகை இல்லை",
         sign: "வரவா செலவா என்பது தெளிவில்லை",
         date: "நாளும் மாதமும் மாறியிருக்கலாம்",
         payee: "பெறுநர் கிடைக்கவில்லை",
