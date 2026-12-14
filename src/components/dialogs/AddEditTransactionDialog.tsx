@@ -866,6 +866,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         <DialogContent
           className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
           onPointerDownOutside={ignoreDoubleClickClose}
+          // The form scrolls inside its own box, so its scrollbar runs down the
+          // right edge; keep the close button clear of it.
+          closeClassName="right-5"
         >
           {mobilePickerConfig ? (
             <MobilePickerView
@@ -911,22 +914,27 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         : "mt-4 grid grid-cols-2 gap-4"
                     }
                   >
-                    {!isEditMode && (
-                      <div className={isMobile ? undefined : "col-span-2"}>
+                    {/* Scan bill and Expense/Income share one row on wider screens. */}
+                    <div
+                      className={
+                        isMobile
+                          ? "space-y-4"
+                          : "col-span-2 flex items-center gap-4"
+                      }
+                    >
+                      {!isEditMode && (
                         <ScanBillButton
                           payees={allVendors}
                           onScanned={applyScan}
                         />
-                      </div>
-                    )}
-                    <div className="col-span-2 flex justify-center">
+                      )}
                       <Tabs
                         value={transactionType}
                         onValueChange={(v) =>
                           !isTransfer &&
                           setTransactionType(v as "expense" | "income")
                         }
-                        className="w-full max-w-md"
+                        className="min-w-0 flex-1"
                       >
                         <TabsList className="grid w-full grid-cols-2">
                           <TabsTrigger value="expense">
