@@ -175,15 +175,6 @@ export const StatementImportDialog = ({
     );
   }, [cardAccount]);
 
-  const payeeNames = useMemo(
-    () => (vendors ?? []).map((vendor) => vendor.name),
-    [vendors],
-  );
-  const knownPayees = useMemo(
-    () => new Set(payeeNames.map((name) => name.trim().toLowerCase())),
-    [payeeNames],
-  );
-
   // Rows already in the account start unticked; changing the account
   // re-checks them.
   const duplicates = useMemo(
@@ -202,10 +193,20 @@ export const StatementImportDialog = ({
         })),
         account,
       ),
-    // Only the account and the rows as read decide this, not every edit.
+    // The account, the rows as read and a card flip decide this, not every edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [account, transactions, phase],
+    [account, transactions, phase, cardAccount],
   );
+
+  const payeeNames = useMemo(
+    () => (vendors ?? []).map((vendor) => vendor.name),
+    [vendors],
+  );
+  const knownPayees = useMemo(
+    () => new Set(payeeNames.map((name) => name.trim().toLowerCase())),
+    [payeeNames],
+  );
+
   // Re-tick only when which rows are duplicates actually changes (a new
   // account, or the rows just read), never on every render.
   const duplicateKey = [...duplicates].join(",");
