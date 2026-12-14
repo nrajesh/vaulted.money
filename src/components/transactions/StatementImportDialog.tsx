@@ -163,6 +163,12 @@ export const StatementImportDialog = ({
   // Switching between a card and another account flips the rows whose
   // direction came from the balance, unless the person typed an amount.
   const lastCard = useRef(cardAccount);
+  // The read is asynchronous: it uses the account kind as it is when the
+  // rows are built, not as it was when the file was picked.
+  const cardNow = useRef(cardAccount);
+  useEffect(() => {
+    cardNow.current = cardAccount;
+  }, [cardAccount]);
   useEffect(() => {
     if (lastCard.current === cardAccount) return;
     lastCard.current = cardAccount;
@@ -241,12 +247,12 @@ export const StatementImportDialog = ({
           date: formatDateToYYYYMMDD(row.date),
           vendor: matchPayee(row.payee, payeeNames) ?? row.payee,
           amount: String(
-            cardAccount && row.signFrom === "balance"
+            cardNow.current && row.signFrom === "balance"
               ? -row.amount
               : row.amount,
           ),
           readAmount: String(
-            cardAccount && row.signFrom === "balance"
+            cardNow.current && row.signFrom === "balance"
               ? -row.amount
               : row.amount,
           ),
