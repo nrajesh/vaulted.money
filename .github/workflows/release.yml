@@ -525,7 +525,7 @@ jobs:
           node-version: 24
 
       - name: Download desktop build artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: polar-desktop-*
           merge-multiple: true
