@@ -49,6 +49,10 @@ interface Row {
   vendor: string;
   amount: string;
   remarks: string;
+  /** The amount as read, for the account kind chosen; edits replace it. */
+  readAmount: string;
+  /** In or out came from the running balance (flips for a card). */
+  fromBalance: boolean;
   ticked: boolean;
   /** In or out, or the day and month, could not be settled. */
   check: boolean;
@@ -108,18 +112,74 @@ export const StatementImportDialog = ({
     }
   }, [open]);
 
+  // Choices belong to a ledger: the app switches ledgers without a reload,
+  // and names in one ledger mean nothing in another.
+  const ledgerId = activeLedger?.id;
   useEffect(() => {
-    if (!account && accounts?.length) setAccount(accounts[0].name);
+    setAccount("");
+    setCategory(UNCATEGORIZED);
+  }, [ledgerId]);
+  useEffect(() => {
+    const names = (accounts ?? []).map((a) => a.name);
+    if ((!account || !names.includes(account)) && names.length) {
+      setAccount(names[0]);
+    }
   }, [account, accounts]);
+  useEffect(() => {
+    if (
+      category !== UNCATEGORIZED &&
+      !(categories ?? []).some((c) => c.name === category)
+    ) {
+      setCategory(UNCATEGORIZED);
+    }
+  }, [category, categories]);
 
-  const payeeNames = useMemo(
-    () => (vendors ?? []).map((vendor) => vendor.name),
-    [vendors],
-  );
-  const knownPayees = useMemo(
-    () => new Set(payeeNames.map((name) => name.trim().toLowerCase())),
-    [payeeNames],
-  );
+  // Which accounts are credit cards: there the balance is money owed, so a
+  // rising balance is spending.
+  const [cardAccountIds, setCardAccountIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!open || !ledgerId || !dataProvider.getAllAccounts) return;
+    let live = true;
+    void dataProvider
+      .getAllAccounts(ledgerId)
+      .then((all) => {
+        if (live) {
+          setCardAccountIds(
+            new Set(
+              all.filter((a) => a.type === "Credit Card").map((a) => a.id),
+            ),
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [open, ledgerId, dataProvider]);
+  const accountId = (accounts ?? []).find(
+    (a) => a.name === account,
+  )?.account_id;
+  const cardAccount = Boolean(accountId && cardAccountIds.has(accountId));
+  // Switching between a card and another account flips the rows whose
+  // direction came from the balance, unless the person typed an amount.
+  const lastCard = useRef(cardAccount);
+  // The read is asynchronous: it uses the account kind as it is when the
+  // rows are built, not as it was when the file was picked.
+  const cardNow = useRef(cardAccount);
+  useEffect(() => {
+    cardNow.current = cardAccount;
+  }, [cardAccount]);
+  useEffect(() => {
+    if (lastCard.current === cardAccount) return;
+    lastCard.current = cardAccount;
+    setRows((current) =>
+      current.map((row) => {
+        if (!row.fromBalance || row.amount !== row.readAmount) return row;
+        const flipped = String(-Number(row.readAmount));
+        return { ...row, amount: flipped, readAmount: flipped };
+      }),
+    );
+  }, [cardAccount]);
 
   // Rows already in the account start unticked; changing the account
   // re-checks them.
@@ -139,10 +199,20 @@ export const StatementImportDialog = ({
         })),
         account,
       ),
-    // Only the account and the rows as read decide this, not every edit.
+    // The account, the rows as read and a card flip decide this, not every edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [account, transactions, phase],
+    [account, transactions, phase, cardAccount],
   );
+
+  const payeeNames = useMemo(
+    () => (vendors ?? []).map((vendor) => vendor.name),
+    [vendors],
+  );
+  const knownPayees = useMemo(
+    () => new Set(payeeNames.map((name) => name.trim().toLowerCase())),
+    [payeeNames],
+  );
+
   // Re-tick only when which rows are duplicates actually changes (a new
   // account, or the rows just read), never on every render.
   const duplicateKey = [...duplicates].join(",");
@@ -176,7 +246,17 @@ export const StatementImportDialog = ({
           index: row.index,
           date: formatDateToYYYYMMDD(row.date),
           vendor: matchPayee(row.payee, payeeNames) ?? row.payee,
-          amount: String(row.amount),
+          amount: String(
+            cardNow.current && row.signFrom === "balance"
+              ? -row.amount
+              : row.amount,
+          ),
+          readAmount: String(
+            cardNow.current && row.signFrom === "balance"
+              ? -row.amount
+              : row.amount,
+          ),
+          fromBalance: row.signFrom === "balance",
           remarks: row.description,
           ticked: true,
           check: !row.signSure || row.dateUnclear || !row.payee,
