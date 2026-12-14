@@ -120,7 +120,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Bring in your bank history",
-          body: "Actions, then Import CSV, reads a bank file. Add its rows or replace your transactions.",
+          body: "Actions, then Import CSV, reads a bank file; Import bank statement reads a statement PDF. Add its rows or replace your transactions.",
         },
         accounts: {
           title: "Where your money lives",
@@ -311,7 +311,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Trae tu historial bancario",
-          body: "Acciones y luego Importar CSV lee un archivo del banco. Añade sus filas o reemplaza tus transacciones.",
+          body: "Acciones y luego Importar CSV lee un archivo del banco; Importar extracto bancario lee un extracto en PDF. Añade sus filas o reemplaza tus transacciones.",
         },
         accounts: {
           title: "Dónde está tu dinero",
@@ -501,7 +501,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "导入银行记录",
-          body: "“操作”中的“导入 CSV”可读取银行文件。可追加记录或替换现有交易。",
+          body: "“操作”中的“导入 CSV”可读取银行文件，“导入银行对账单”可读取 PDF 对账单。可追加记录或替换现有交易。",
         },
         accounts: {
           title: "钱存放在哪里",
@@ -692,7 +692,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "Haal je bankgeschiedenis binnen",
-          body: "Acties, dan CSV importeren, leest een bankbestand. Voeg de regels toe of vervang je transacties.",
+          body: "Acties, dan CSV importeren, leest een bankbestand; Bankafschrift importeren leest een afschrift (pdf). Voeg de regels toe of vervang je transacties.",
         },
         accounts: {
           title: "Waar je geld staat",
@@ -883,7 +883,7 @@ export const helpDrawer: AreaTranslations = {
         },
         importBank: {
           title: "உங்கள் வங்கி வரலாற்றைக் கொண்டுவாருங்கள்",
-          body: "செயல்கள், பின் CSV இறக்குமதி, வங்கிக் கோப்பைப் படிக்கும். வரிசைகளைச் சேர்க்கலாம் அல்லது பரிவர்த்தனைகளை மாற்றலாம்.",
+          body: "செயல்கள், பின் CSV இறக்குமதி, வங்கிக் கோப்பைப் படிக்கும்; வங்கி அறிக்கையை இறக்குமதி செய் PDF அறிக்கையைப் படிக்கும். வரிசைகளைச் சேர்க்கலாம் அல்லது பரிவர்த்தனைகளை மாற்றலாம்.",
         },
         accounts: {
           title: "உங்கள் பணம் இருக்கும் இடம்",

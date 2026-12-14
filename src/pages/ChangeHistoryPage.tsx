@@ -70,6 +70,9 @@ const ChangeHistoryPage = () => {
         defaultValue: "Import CSV",
       }),
       bill_scan: t("billScan.batch.title", { defaultValue: "Scan bills" }),
+      statement_import: t("statementImport.title", {
+        defaultValue: "Import bank statement",
+      }),
       generate_schedules: t("changeHistory.generatedSchedules", {
         defaultValue: "Suggested schedules",
       }),

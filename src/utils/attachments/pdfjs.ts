@@ -23,10 +23,26 @@ export const loadPdfJs = (): Promise<PdfJs> => {
   return loading;
 };
 
-/** Opens a PDF from bytes. pdf.js takes ownership of the buffer it is given. */
-export const openPdf = async (data: ArrayBuffer) => {
+/**
+ * Opens a PDF from bytes. pdf.js takes ownership of the buffer it is given.
+ * A protected PDF needs its password; without one (or with a wrong one)
+ * pdf.js rejects with a PasswordException (see `pdfPasswordProblem`).
+ */
+export const openPdf = async (data: ArrayBuffer, password?: string) => {
   const pdfjs = await loadPdfJs();
   return pdfjs.getDocument({
     data: new Uint8Array(data.slice(0)),
+    ...(password ? { password } : {}),
   }).promise;
+};
+
+/** Whether an error from `openPdf` means a password is needed or was wrong. */
+export const pdfPasswordProblem = (
+  error: unknown,
+): "needed" | "wrong" | undefined => {
+  if (!error || typeof error !== "object") return undefined;
+  const { name, code } = error as { name?: string; code?: number };
+  if (name !== "PasswordException") return undefined;
+  // pdf.js PasswordResponses: 1 = NEED_PASSWORD, 2 = INCORRECT_PASSWORD.
+  return code === 2 ? "wrong" : "needed";
 };

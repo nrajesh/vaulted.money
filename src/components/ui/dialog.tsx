@@ -33,10 +33,20 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    /** Extra classes for the close button, e.g. to keep it clear of an inner scrollbar. */
+    closeClassName?: string;
+  }
 >(
   (
-    { className, children, onOpenAutoFocus, onCloseAutoFocus, ...props },
+    {
+      className,
+      closeClassName,
+      children,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      ...props
+    },
     ref,
   ) => {
     const { t } = useTranslation();
@@ -58,7 +68,12 @@ const DialogContent = React.forwardRef<
         >
           {children}
           {/* 44×44px target for every dialog (same size as the sheet's close button). The icon stays 16px. */}
-          <DialogPrimitive.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent">
+          <DialogPrimitive.Close
+            className={cn(
+              "absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent",
+              closeClassName,
+            )}
+          >
             <X className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">
               {t("dialogs.common.close", { defaultValue: "Close" })}

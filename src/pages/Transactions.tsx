@@ -1,6 +1,7 @@
 "use client";
 
 import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
+import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import React, { useState } from "react";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -85,6 +86,7 @@ const Transactions = () => {
   } = useTransactions();
   const { activeLedger } = useLedger();
   const [isBatchScanOpen, setIsBatchScanOpen] = React.useState(false);
+  const [isStatementOpen, setIsStatementOpen] = React.useState(false);
   const { autoCategorizeBulk, getHistoricalMapping } = useAutoCategorize();
   const { config } = useAIConfig();
 
@@ -944,6 +946,7 @@ const Transactions = () => {
           <TransactionPageHeader
             onImportClick={handleImportClick}
             onScanBills={() => setIsBatchScanOpen(true)}
+            onImportStatement={() => setIsStatementOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
             onAddTransaction={() => {
@@ -1023,6 +1026,10 @@ const Transactions = () => {
         </div>
       </div>
 
+      <StatementImportDialog
+        open={isStatementOpen}
+        onOpenChange={setIsStatementOpen}
+      />
       <BatchScanDialog
         open={isBatchScanOpen}
         onOpenChange={setIsBatchScanOpen}
