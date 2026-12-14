@@ -7,6 +7,8 @@ import type { AreaTranslations } from "./types";
 export const statementImport: AreaTranslations = {
   en: {
     statementImport: {
+      tooLong:
+        "This statement has {{pages}} pages; at most {{max}} can be read. Download a shorter period.",
       date: "Date",
       payee: "Payee",
       title: "Import bank statement",
@@ -64,6 +66,8 @@ export const statementImport: AreaTranslations = {
   },
   es: {
     statementImport: {
+      tooLong:
+        "Este extracto tiene {{pages}} páginas; se pueden leer como máximo {{max}}. Descarga un periodo más corto.",
       date: "Fecha",
       payee: "Beneficiario",
       title: "Importar extracto bancario",
@@ -122,6 +126,8 @@ export const statementImport: AreaTranslations = {
   },
   nl: {
     statementImport: {
+      tooLong:
+        "Dit afschrift heeft {{pages}} pagina's; er kunnen er hooguit {{max}} worden gelezen. Download een kortere periode.",
       date: "Datum",
       payee: "Begunstigde",
       title: "Bankafschrift importeren",
@@ -181,6 +187,8 @@ export const statementImport: AreaTranslations = {
   },
   zh: {
     statementImport: {
+      tooLong:
+        "此对账单有 {{pages}} 页，最多只能读取 {{max}} 页。请下载较短的时间段。",
       date: "日期",
       payee: "收款方",
       title: "导入银行对账单",
@@ -227,6 +235,8 @@ export const statementImport: AreaTranslations = {
   },
   ta: {
     statementImport: {
+      tooLong:
+        "இந்த அறிக்கையில் {{pages}} பக்கங்கள் உள்ளன; அதிகபட்சம் {{max}} பக்கங்களை மட்டுமே படிக்க முடியும். குறுகிய காலத்துக்கான அறிக்கையைப் பதிவிறக்கவும்.",
       date: "தேதி",
       payee: "பெறுநர்",
       title: "வங்கி அறிக்கையை இறக்குமதி செய்",

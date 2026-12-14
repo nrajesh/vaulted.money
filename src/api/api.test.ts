@@ -3872,6 +3872,12 @@ describe("importing bank statements", () => {
     expect((await send({ category: "Nope" })).status).toBe(404);
     expect((await send({ file_name: "march.csv" })).status).toBe(400);
     expect((await send({ surprise: 1 })).status).toBe(400);
+    // Over the page limit is refused, never imported in part.
+    const long = await send({
+      content_base64: btoa(`${atob(statement())}%PAGES:140\n`),
+    });
+    expect(long.status).toBe(400);
+    expect(JSON.stringify(long.body)).toContain("140 pages");
     expect(
       (
         await call("POST", `/ledgers/nope/statements/import`, {

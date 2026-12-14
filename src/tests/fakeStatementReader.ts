@@ -1,10 +1,14 @@
 import type { PlacedText } from "@/utils/billScan/readBillText";
-import { StatementHasNoTextError } from "@/utils/statementImport/readStatementPdf";
+import {
+  StatementHasNoTextError,
+  StatementTooLongError,
+} from "@/utils/statementImport/readStatementPdf";
 
 /**
  * Stands in for `readStatementPdf` in API tests: pdf.js needs a browser.
  * Reads a simple PDF's `x y Td (text) Tj` operators with their positions.
- * A `%PASSWORD:<word>` comment line makes it act like a protected PDF.
+ * A `%PASSWORD:<word>` comment line makes it act like a protected PDF,
+ * and `%PAGES:<n>` like one with that many pages.
  */
 export const fakeReadStatementPdf = async (
   data: ArrayBuffer,
@@ -19,6 +23,8 @@ export const fakeReadStatementPdf = async (
       code: password ? 2 : 1,
     });
   }
+  const pageCount = Number(raw.match(/%PAGES:(\d+)/)?.[1] ?? 1);
+  if (pageCount > 100) throw new StatementTooLongError(pageCount);
   const placed = [
     ...raw.matchAll(/([\d.]+) ([\d.]+) Td \(((?:[^()\\]|\\.)*)\)\s*Tj/g),
   ].map((m) => ({ text: m[3], x: +m[1], y: +m[2], height: 10 }));

@@ -5,7 +5,9 @@ import { forAccountKind } from "@/utils/statementImport/forAccountKind";
 import { parseStatement } from "@/utils/statementImport/parseStatement";
 import {
   readStatementPdf,
+  MAX_STATEMENT_PAGES,
   StatementHasNoTextError,
+  StatementTooLongError,
 } from "@/utils/statementImport/readStatementPdf";
 import {
   alreadyInAccount,
@@ -105,6 +107,11 @@ export const statementRoutes: RouteDef[] = [
             400,
             "wrong_password",
             "That password did not open the PDF.",
+          );
+        }
+        if (error instanceof StatementTooLongError) {
+          throw badRequest(
+            `This statement has ${error.pageCount} pages; at most ${MAX_STATEMENT_PAGES} can be read. Download a shorter period.`,
           );
         }
         if (error instanceof StatementHasNoTextError) {

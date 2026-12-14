@@ -32,7 +32,9 @@ import { parseStatement } from "@/utils/statementImport/parseStatement";
 import { forAccountKind } from "@/utils/statementImport/forAccountKind";
 import {
   readStatementPdf,
+  MAX_STATEMENT_PAGES,
   StatementHasNoTextError,
+  StatementTooLongError,
 } from "@/utils/statementImport/readStatementPdf";
 import {
   alreadyInAccount,
@@ -279,14 +281,21 @@ export const StatementImportDialog = ({
       }
       console.error("Reading a statement failed", error);
       showError(
-        error instanceof StatementHasNoTextError
-          ? t("statementImport.noText", {
+        error instanceof StatementTooLongError
+          ? t("statementImport.tooLong", {
+              pages: error.pageCount,
+              max: MAX_STATEMENT_PAGES,
               defaultValue:
-                "This PDF is a scan with no text to read. Download the statement from your bank's website or app instead.",
+                "This statement has {{pages}} pages; at most {{max}} can be read. Download a shorter period.",
             })
-          : t("statementImport.unreadable", {
-              defaultValue: "This PDF could not be read.",
-            }),
+          : error instanceof StatementHasNoTextError
+            ? t("statementImport.noText", {
+                defaultValue:
+                  "This PDF is a scan with no text to read. Download the statement from your bank's website or app instead.",
+              })
+            : t("statementImport.unreadable", {
+                defaultValue: "This PDF could not be read.",
+              }),
       );
       setPhase("pick");
     }
