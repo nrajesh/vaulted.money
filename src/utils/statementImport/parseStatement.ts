@@ -34,6 +34,12 @@ export interface StatementRow {
   amount: number;
   /** Whether in or out was settled by the balance, a sign or a column. */
   signSure: boolean;
+  /**
+   * What settled in or out. "balance" assumes the balance is money held; on
+   * a credit card statement the balance is money owed, so the screen flips
+   * those rows for a card account.
+   */
+  signFrom?: "balance" | "marker" | "column";
   balance?: number;
 }
 
@@ -305,13 +311,24 @@ export const parseStatement = (
       .filter(Boolean);
     const description = descriptionLines.join(" ").replace(/\s+/g, " ");
     if (OPENING_OR_CLOSING.test(description)) return;
-    let sign: 1 | -1 | undefined =
-      signs[i] ?? draft.markedSign ?? draft.columnSign;
+    // A sign printed on the row (Dr/Cr, minus) says what the bank meant,
+    // whatever kind of account it is, so it comes first.
+    let sign: 1 | -1 | undefined = draft.markedSign;
+    let signFrom: StatementRow["signFrom"] = sign ? "marker" : undefined;
+    if (sign === undefined && signs[i] !== undefined) {
+      sign = signs[i];
+      signFrom = "balance";
+    }
+    if (sign === undefined && draft.columnSign !== undefined) {
+      sign = draft.columnSign;
+      signFrom = "column";
+    }
     if (sign === undefined && debitX !== undefined && creditX !== undefined) {
       sign =
         Math.abs(draft.amountX - creditX) < Math.abs(draft.amountX - debitX)
           ? 1
           : -1;
+      signFrom = "column";
     }
     rows.push({
       index: rows.length,
@@ -321,6 +338,7 @@ export const parseStatement = (
       description: description.slice(0, 250),
       amount: (sign ?? -1) * draft.amount,
       signSure: sign !== undefined,
+      signFrom,
       balance: draft.balance,
     });
   });

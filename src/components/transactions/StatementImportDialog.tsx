@@ -49,6 +49,10 @@ interface Row {
   vendor: string;
   amount: string;
   remarks: string;
+  /** The amount as read, for the account kind chosen; edits replace it. */
+  readAmount: string;
+  /** In or out came from the running balance (flips for a card). */
+  fromBalance: boolean;
   ticked: boolean;
   /** In or out, or the day and month, could not be settled. */
   check: boolean;
@@ -108,9 +112,68 @@ export const StatementImportDialog = ({
     }
   }, [open]);
 
+  // Choices belong to a ledger: the app switches ledgers without a reload,
+  // and names in one ledger mean nothing in another.
+  const ledgerId = activeLedger?.id;
   useEffect(() => {
-    if (!account && accounts?.length) setAccount(accounts[0].name);
+    setAccount("");
+    setCategory(UNCATEGORIZED);
+  }, [ledgerId]);
+  useEffect(() => {
+    const names = (accounts ?? []).map((a) => a.name);
+    if ((!account || !names.includes(account)) && names.length) {
+      setAccount(names[0]);
+    }
   }, [account, accounts]);
+  useEffect(() => {
+    if (
+      category !== UNCATEGORIZED &&
+      !(categories ?? []).some((c) => c.name === category)
+    ) {
+      setCategory(UNCATEGORIZED);
+    }
+  }, [category, categories]);
+
+  // Which accounts are credit cards: there the balance is money owed, so a
+  // rising balance is spending.
+  const [cardAccountIds, setCardAccountIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!open || !ledgerId || !dataProvider.getAllAccounts) return;
+    let live = true;
+    void dataProvider
+      .getAllAccounts(ledgerId)
+      .then((all) => {
+        if (live) {
+          setCardAccountIds(
+            new Set(
+              all.filter((a) => a.type === "Credit Card").map((a) => a.id),
+            ),
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [open, ledgerId, dataProvider]);
+  const accountId = (accounts ?? []).find(
+    (a) => a.name === account,
+  )?.account_id;
+  const cardAccount = Boolean(accountId && cardAccountIds.has(accountId));
+  // Switching between a card and another account flips the rows whose
+  // direction came from the balance, unless the person typed an amount.
+  const lastCard = useRef(cardAccount);
+  useEffect(() => {
+    if (lastCard.current === cardAccount) return;
+    lastCard.current = cardAccount;
+    setRows((current) =>
+      current.map((row) => {
+        if (!row.fromBalance || row.amount !== row.readAmount) return row;
+        const flipped = String(-Number(row.readAmount));
+        return { ...row, amount: flipped, readAmount: flipped };
+      }),
+    );
+  }, [cardAccount]);
 
   const payeeNames = useMemo(
     () => (vendors ?? []).map((vendor) => vendor.name),
@@ -176,7 +239,17 @@ export const StatementImportDialog = ({
           index: row.index,
           date: formatDateToYYYYMMDD(row.date),
           vendor: matchPayee(row.payee, payeeNames) ?? row.payee,
-          amount: String(row.amount),
+          amount: String(
+            cardAccount && row.signFrom === "balance"
+              ? -row.amount
+              : row.amount,
+          ),
+          readAmount: String(
+            cardAccount && row.signFrom === "balance"
+              ? -row.amount
+              : row.amount,
+          ),
+          fromBalance: row.signFrom === "balance",
           remarks: row.description,
           ticked: true,
           check: !row.signSure || row.dateUnclear || !row.payee,

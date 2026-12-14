@@ -178,6 +178,40 @@ describe("parseStatement", () => {
     expect(rows.map((r) => r.amount)).toEqual([-5, -5, -5]);
   });
 
+  it("trusts a printed Dr/Cr over the balance and says what decided", () => {
+    // A card statement: the balance is money owed, so it rises with a purchase.
+    const pages = [
+      [
+        ...line(
+          680,
+          ["2026-03-01", 20],
+          ["Opening balance", 100],
+          ["0.00", 300],
+          ["100.00", 400],
+        ),
+        ...line(
+          670,
+          ["2026-03-02", 20],
+          ["Shoe Shop", 100],
+          ["40.00 Dr", 300],
+          ["140.00", 400],
+        ),
+        ...line(
+          660,
+          ["2026-03-03", 20],
+          ["Book Nook", 100],
+          ["10.00", 300],
+          ["150.00", 400],
+        ),
+      ],
+    ];
+    const rows = parseStatement(pages);
+    expect(rows.map((r) => [r.amount, r.signFrom])).toEqual([
+      [-40, "marker"],
+      [10, "balance"],
+    ]);
+  });
+
   it("guesses nothing when balances and dates both fit either order", () => {
     const pages = [
       [
