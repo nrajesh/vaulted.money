@@ -335,12 +335,15 @@ Written to the release-notes standard in `documentation/CLAUDE.md` (Builds and r
 Paste the same text into Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes.
 
 ```
-That shoebox of receipts can finally retire.
-• Scan a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction and backups
+A fresh new look, and that shoebox of receipts can finally retire.
+
+Bills and statements
+• Scan a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction
 • Drop in a bank statement PDF, password and all; anything fishy turns red and says why
-• A tidier, roomier look on every screen: less scrolling, one Filters button on phones, actions right beside the title
-• Optional AI sorts categories and stops when you say so
-Bills and statements are read right on your device.
+• Both are read right on your device
+
+A new coat of paint
+• Every screen is tidier and roomier: less scrolling, one Filters button on phones, actions right beside the title
 ```
 
 #### Send with 2.5.0 (one review per store)
