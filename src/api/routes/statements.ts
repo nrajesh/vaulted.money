@@ -34,6 +34,8 @@ const importSchema = z
     account: z.string().trim().min(1),
     /** Category for every added row. */
     category: z.string().trim().min(1).default("Uncategorized"),
+    /** Sub-category for every added row; must belong to `category`. */
+    sub_category: z.string().trim().min(1).optional(),
     /** How to read 03/04/2026 when no date in the statement settles it. Default DMY. */
     date_order: z.enum(["DMY", "MDY"]).default("DMY"),
     /** Report what would be added without adding it. */
@@ -71,6 +73,20 @@ export const statementRoutes: RouteDef[] = [
         )
       ) {
         throw notFound(`Category "${request.category}"`);
+      }
+      if (request.sub_category) {
+        const categoryId = (await dp.getUserCategories(params.ledgerId)).find(
+          (c) => c.name === request.category,
+        )?.id;
+        const known = (await dp.getSubCategories(params.ledgerId)).some(
+          (sub) =>
+            sub.category_id === categoryId && sub.name === request.sub_category,
+        );
+        if (!known) {
+          throw notFound(
+            `Sub-category "${request.sub_category}" in "${request.category}"`,
+          );
+        }
       }
 
       const base64 = cleanBase64(request.content_base64);
@@ -156,6 +172,13 @@ export const statementRoutes: RouteDef[] = [
           description: row.description,
           already_in_account: duplicates.has(row.index),
           needs_check: !row.signSure || row.dateUnclear || !payee,
+          // Why, in the words the app's red rows use: "sign" (in or out is
+          // unclear), "date" (day and month may be swapped), "payee" (none).
+          check_reasons: [
+            ...(!row.signSure ? ["sign"] : []),
+            ...(row.dateUnclear ? ["date"] : []),
+            ...(!payee ? ["payee"] : []),
+          ],
         };
       });
       // A row without a payee cannot be added; it is reported instead.
@@ -174,6 +197,9 @@ export const statementRoutes: RouteDef[] = [
             vendor: row.payee,
             amount: row.amount,
             remarks: row.description,
+            ...(request.sub_category && {
+              sub_category: request.sub_category,
+            }),
           })),
           {
             account: account.name,
@@ -187,6 +213,8 @@ export const statementRoutes: RouteDef[] = [
       return json({
         dry_run: request.dry_run,
         account: account.name,
+        category: request.category,
+        sub_category: request.sub_category ?? null,
         found: planned.length,
         would_add: toAdd.length,
         added,

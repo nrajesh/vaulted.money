@@ -112,6 +112,22 @@ Before mapping, choose:
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 
+## Bank Statement Import
+
+**Transactions > Actions > Import bank statement** reads a statement PDF downloaded from your bank. The PDF is read on your device and never sent anywhere; a password, if it has one, only opens it and is not saved.
+
+1. **Choose statement PDF.** The app finds every transaction and whether money went in or out, using the balance column when there is one.
+2. **Pick the account** the statement belongs to, and a category for all rows if you like.
+3. **Check the rows.** Each row has a date, payee, amount, category and sub-category you can change. The payee field offers your existing payees as you type, or adds a new one (marked **new payee**).
+   - Rows already in the account (same day and amount) start unticked.
+   - Rows in **red** need a look and say why: in or out is unclear, day and month may be swapped, no payee, no date or no amount. **Go to first** jumps to one; **Only rows that need a look** hides the rest. The red mark goes once you fix the row.
+   - **Select all** ticks or unticks the rows shown.
+   - A payee you categorized before keeps that category (**as before**).
+4. **Suggest categories for ticked rows** (optional) asks your AI provider about ticked rows that are still Uncategorized. Only payee, category and sub-category names are sent, 25 payees at a time; categories fill in as each batch answers (**AI**). **Stop** keeps what has arrived.
+5. **Add N transactions.** If the button is off, a note says why: a ticked row has no payee, date or amount. Fix or untick the red rows. The whole import is one entry in Change History, so it can be undone.
+
+The desktop Local API does the same with `POST /ledgers/{id}/statements/import` (see the API docs).
+
 ## Budgets And Reports
 
 Budgets help you compare your plan with your actual spending. Reports help you answer questions like:

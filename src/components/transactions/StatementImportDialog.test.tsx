@@ -200,7 +200,9 @@ describe("StatementImportDialog", () => {
 
     // Only the payee still without a category is sent to the AI.
     fireEvent.click(
-      screen.getByRole("button", { name: "Suggest categories with AI" }),
+      screen.getByRole("button", {
+        name: "Suggest categories for ticked rows",
+      }),
     );
     await waitFor(() =>
       expect(autoCategorizeBulk).toHaveBeenCalledWith(
@@ -303,5 +305,164 @@ describe("StatementImportDialog", () => {
       expect.objectContaining({ amount: -12 }),
     ]);
     cardAccount = false;
+  });
+
+  // Thirty shops with no balance column: in or out cannot be settled, so
+  // every row needs a look.
+  const manyRows = () => {
+    const cells = [
+      cell("Date", 20, 900),
+      cell("Description", 100, 900),
+      cell("Amount", 300, 900),
+    ];
+    for (let i = 1; i <= 30; i += 1) {
+      const y = 900 - i * 10;
+      const day = String((i % 28) + 1).padStart(2, "0");
+      cells.push(
+        cell(`2026-05-${day}`, 20, y),
+        cell(`Shop ${String(i).padStart(2, "0")}`, 100, y),
+        cell(`${i}.00`, 300, y),
+      );
+    }
+    return [cells];
+  };
+  const openMany = async () => {
+    readStatementPdf.mockResolvedValueOnce({ pages: manyRows(), pageCount: 1 });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["x"], "may.pdf", { type: "application/pdf" })],
+        },
+      },
+    );
+    expect(
+      await screen.findByText(/30 transactions found/),
+    ).toBeInTheDocument();
+  };
+
+  it("marks rows that need a look in red, with the reason, and selects all", async () => {
+    await openMany();
+    expect(
+      screen.getByText("30 rows need a look. They are marked in red."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("In or out is unclear")).toHaveLength(30);
+    expect(document.querySelectorAll("[data-statement-check]")).toHaveLength(
+      30,
+    );
+
+    const selectAll = screen.getByRole("checkbox", {
+      name: /Select all \(30 of 30 ticked\)/,
+    });
+    fireEvent.click(selectAll);
+    expect(
+      await screen.findByRole("button", { name: "Add 0 transactions" }),
+    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /Select all \(0 of 30 ticked\)/ }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Add 30 transactions" }),
+    ).toBeInTheDocument();
+  });
+
+  it("asks the AI in batches and keeps what came when stopped", async () => {
+    autoCategorizeBulk.mockReset();
+    autoCategorizeBulk.mockImplementationOnce(async (payees: string[]) =>
+      Object.fromEntries(
+        payees.map((payee) => [payee, { categoryName: "Groceries" }]),
+      ),
+    );
+    // The second batch never answers: Stop must not wait for it.
+    autoCategorizeBulk.mockImplementationOnce(() => new Promise(() => {}));
+    await openMany();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Suggest categories for ticked rows",
+      }),
+    );
+    expect(
+      await screen.findByText("Suggesting categories: 25 of 30 payees"),
+    ).toBeInTheDocument();
+    expect(autoCategorizeBulk).toHaveBeenCalledTimes(2);
+    expect(autoCategorizeBulk.mock.calls[0][0]).toHaveLength(25);
+    expect(autoCategorizeBulk.mock.calls[1][0]).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Suggesting categories:/)).toBeNull(),
+    );
+    // The first batch's answers stay.
+    expect(screen.getAllByText("AI")).toHaveLength(25);
+
+    // A new run after Stop does not wake the stopped one: only the new
+    // run's own batches are sent.
+    autoCategorizeBulk.mockImplementation(() => new Promise(() => {}));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Suggest categories for ticked rows",
+      }),
+    );
+    await screen.findByText(/Suggesting categories:/);
+    expect(autoCategorizeBulk).toHaveBeenCalledTimes(3);
+    autoCategorizeBulk.mockReset();
+  });
+
+  it("says why Add is off, and turns it on once the row is fixed or unticked", async () => {
+    readStatementPdf.mockResolvedValueOnce({
+      pages: [
+        [
+          cell("Date", 20, 700),
+          cell("Description", 100, 700),
+          cell("Amount", 300, 700),
+          cell("Balance", 400, 700),
+          cell("2026-06-01", 20, 695),
+          cell("Opening balance", 100, 695),
+          cell("0.00", 300, 695),
+          cell("100.00", 400, 695),
+          cell("2026-06-02", 20, 690),
+          cell("-30.00", 300, 690),
+          cell("70.00", 400, 690),
+        ],
+      ],
+      pageCount: 1,
+    });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["x"], "june.pdf", { type: "application/pdf" })],
+        },
+      },
+    );
+    expect(await screen.findByText("No payee found")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Some ticked rows have no payee, date or amount/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add 1 transaction" }),
+    ).toBeDisabled();
+
+    // Unticking the red row is enough.
+    fireEvent.click(screen.getByRole("checkbox", { name: /Select all/ }));
+    expect(screen.queryByText(/Some ticked rows have no payee/)).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Select all/ }));
+
+    // So is giving it a payee: the red mark and the note go away.
+    const payee = screen.getByPlaceholderText("Payee");
+    fireEvent.focus(payee);
+    fireEvent.change(payee, { target: { value: "Tea House" } });
+    fireEvent.click(
+      await screen.findByRole("option", { name: 'Create "Tea House"' }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("No payee found")).toBeNull(),
+    );
+    expect(screen.queryByText(/Some ticked rows have no payee/)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Add 1 transaction" }),
+    ).toBeEnabled();
   });
 });

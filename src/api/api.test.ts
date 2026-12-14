@@ -3787,6 +3787,8 @@ describe("importing bank statements", () => {
         payee: "Salary Example Ltd",
         amount: 2000,
         already_in_account: false,
+        needs_check: false,
+        check_reasons: [],
       }),
     ]);
     const before = await ok<{ data: unknown[] }>(
@@ -3809,6 +3811,32 @@ describe("importing bank statements", () => {
       "Salary Example Ltd",
       2000,
     ]);
+  });
+
+  it("files every row under a category and sub-category", async () => {
+    const ledger = await setUp();
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/categories`, {
+        name: "Food",
+        sub_categories: ["Groceries"],
+      }),
+      201,
+    );
+    const done = await ok<{ added: number; sub_category: string }>(
+      call("POST", `/ledgers/${ledger.id}/statements/import`, {
+        file_name: "march.pdf",
+        content_base64: statement(),
+        account: "Current",
+        category: "Food",
+        sub_category: "Groceries",
+      }),
+    );
+    expect(done.sub_category).toBe("Groceries");
+    expect(done.added).toBeGreaterThan(0);
+    const after = await ok<{ data: { sub_category: string }[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    expect(after.data.every((t) => t.sub_category === "Groceries")).toBe(true);
   });
 
   it("asks for the password of a protected PDF", async () => {
@@ -3870,6 +3898,10 @@ describe("importing bank statements", () => {
       });
     expect((await send({ account: "Nope" })).status).toBe(404);
     expect((await send({ category: "Nope" })).status).toBe(404);
+    // A sub-category must belong to the category it is sent with.
+    expect(
+      (await send({ category: "Uncategorized", sub_category: "Nope" })).status,
+    ).toBe(404);
     expect((await send({ file_name: "march.csv" })).status).toBe(400);
     expect((await send({ surprise: 1 })).status).toBe(400);
     // Over the page limit is refused, never imported in part.

@@ -5741,11 +5741,15 @@
                   "pm.test(\"Both rows read, in and out from the balance, nothing added\", () => {",
                   "    const json = pm.response.json();",
                   "    pm.expect(json.dry_run).to.equal(true);",
+                  "    pm.expect(json.category).to.equal(\"Uncategorized\");",
+                  "    pm.expect(json.sub_category).to.equal(null);",
+
                   "    pm.expect(json.found).to.equal(2);",
                   "    pm.expect(json.added).to.equal(0);",
                   "    pm.expect(json.rows.map((r) => r.amount)).to.eql([-42.5, 2000]);",
                   "    pm.expect(json.rows[1].date).to.equal(\"2026-03-15\");",
                   "    pm.expect(json.rows[1].payee).to.equal(\"PM Salary Ltd\");",
+                  "    pm.expect(json.rows[1].check_reasons).to.eql([]);",
                   "});"
                 ]
               }
