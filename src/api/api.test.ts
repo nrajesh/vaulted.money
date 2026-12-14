@@ -10,6 +10,11 @@ vi.mock("@/utils/billScan/readBillText", async () => ({
   createBillReader: (await import("@/tests/fakeBillReader"))
     .fakeCreateBillReader,
 }));
+vi.mock("@/utils/statementImport/readStatementPdf", async (original) => ({
+  ...(await original<object>()),
+  readStatementPdf: (await import("@/tests/fakeStatementReader"))
+    .fakeReadStatementPdf,
+}));
 
 /** Says "yes" to the app's AI permission prompt for this provider and address. */
 const allowAi = async (id: string, baseUrl: string) => {
@@ -3692,5 +3697,189 @@ describe("reading bills", () => {
     expect((res.body as { error: { code: string } }).error.code).toBe(
       "ai_not_configured",
     );
+  });
+});
+
+describe("importing bank statements", () => {
+  beforeEach(clearAll);
+
+  /** A statement PDF: [text, x, y] pieces; `lock` adds a password. */
+  const statementPdf = (cells: [string, number, number][], lock?: string) => {
+    const stream = cells
+      .map(([text, x, y]) => `BT /F1 9 Tf ${x} ${y} Td (${text}) Tj ET`)
+      .join("\n");
+    return btoa(
+      `%PDF-1.4\n${lock ? `%PASSWORD:${lock}\n` : ""}stream\n${stream}\nendstream\n%%EOF\n`,
+    );
+  };
+  const statement = (lock?: string) =>
+    statementPdf(
+      [
+        ["Date", 20, 700],
+        ["Description", 100, 700],
+        ["Withdrawal", 300, 700],
+        ["Deposit", 360, 700],
+        ["Balance", 420, 700],
+        ["01/03/2026", 20, 680],
+        ["Opening balance", 100, 680],
+        ["1,000.00", 420, 680],
+        ["02/03/2026", 20, 660],
+        ["Card payment Green Grocer", 100, 660],
+        ["42.50", 300, 660],
+        ["957.50", 420, 660],
+        ["15/03/2026", 20, 640],
+        ["Salary Example Ltd", 100, 640],
+        ["2,000.00", 360, 640],
+        ["2,957.50", 420, 640],
+      ],
+      lock,
+    );
+
+  const setUp = async (type = "Checking") => {
+    const ledger = await createLedger("EUR");
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/accounts`, {
+        name: "Current",
+        currency: "EUR",
+        starting_balance: 0,
+        type,
+      }),
+      201,
+    );
+    return ledger;
+  };
+
+  it("previews with dry_run, then adds the rows not already entered", async () => {
+    const ledger = await setUp();
+    const path = `/ledgers/${ledger.id}/statements/import`;
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-03-02",
+        vendor: "Green Grocer",
+        amount: -42.5,
+        account: "Current",
+        category: "Uncategorized",
+      }),
+      201,
+    );
+    const preview = await ok<Record<string, unknown>>(
+      call("POST", path, {
+        file_name: "march.pdf",
+        content_base64: statement(),
+        account: "Current",
+        dry_run: true,
+      }),
+    );
+    expect(preview).toMatchObject({
+      found: 2,
+      would_add: 1,
+      added: 0,
+      skipped_already_in_account: 1,
+    });
+    expect(preview.rows).toEqual([
+      expect.objectContaining({
+        date: "2026-03-02",
+        amount: -42.5,
+        already_in_account: true,
+      }),
+      expect.objectContaining({
+        date: "2026-03-15",
+        payee: "Salary Example Ltd",
+        amount: 2000,
+        already_in_account: false,
+      }),
+    ]);
+    const before = await ok<{ data: unknown[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    expect(before.data).toHaveLength(1);
+
+    const done = await ok<Record<string, unknown>>(
+      call("POST", path, {
+        file_name: "march.pdf",
+        content_base64: statement(),
+        account: "Current",
+      }),
+    );
+    expect(done).toMatchObject({ added: 1 });
+    const after = await ok<{ data: { vendor: string; amount: number }[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`),
+    );
+    expect(after.data.map((t) => [t.vendor, t.amount])).toContainEqual([
+      "Salary Example Ltd",
+      2000,
+    ]);
+  });
+
+  it("asks for the password of a protected PDF", async () => {
+    const ledger = await setUp();
+    const send = (password?: string) =>
+      call("POST", `/ledgers/${ledger.id}/statements/import`, {
+        file_name: "locked.pdf",
+        content_base64: statement("demo1234"),
+        account: "Current",
+        dry_run: true,
+        ...(password && { password }),
+      });
+    const missing = await send();
+    expect(missing.status).toBe(400);
+    expect((missing.body as { error: { code: string } }).error.code).toBe(
+      "password_needed",
+    );
+    const wrong = await send("nope");
+    expect((wrong.body as { error: { code: string } }).error.code).toBe(
+      "wrong_password",
+    );
+    expect((await ok(send("demo1234"))).found).toBe(2);
+  });
+
+  it("reads a rising balance as spending on a credit card", async () => {
+    const ledger = await setUp("Credit Card");
+    const res = await ok<{ rows: { amount: number }[] }>(
+      call("POST", `/ledgers/${ledger.id}/statements/import`, {
+        file_name: "card.pdf",
+        content_base64: statementPdf([
+          ["Date", 20, 700],
+          ["Amount", 300, 700],
+          ["Balance", 420, 700],
+          ["01/03/2026", 20, 680],
+          ["Opening balance", 100, 680],
+          ["0.00", 300, 680],
+          ["0.00", 420, 680],
+          ["14/03/2026", 20, 660],
+          ["Book Nook", 100, 660],
+          ["12.00", 300, 660],
+          ["12.00", 420, 660],
+        ]),
+        account: "Current",
+        dry_run: true,
+      }),
+    );
+    expect(res.rows.map((r) => r.amount)).toEqual([-12]);
+  });
+
+  it("refuses unknown accounts and categories, non-PDFs and unknown fields", async () => {
+    const ledger = await setUp();
+    const send = (extra: Record<string, unknown>) =>
+      call("POST", `/ledgers/${ledger.id}/statements/import`, {
+        file_name: "march.pdf",
+        content_base64: statement(),
+        account: "Current",
+        dry_run: true,
+        ...extra,
+      });
+    expect((await send({ account: "Nope" })).status).toBe(404);
+    expect((await send({ category: "Nope" })).status).toBe(404);
+    expect((await send({ file_name: "march.csv" })).status).toBe(400);
+    expect((await send({ surprise: 1 })).status).toBe(400);
+    expect(
+      (
+        await call("POST", `/ledgers/nope/statements/import`, {
+          file_name: "a.pdf",
+          content_base64: statement(),
+          account: "Current",
+        })
+      ).status,
+    ).toBe(404);
   });
 });

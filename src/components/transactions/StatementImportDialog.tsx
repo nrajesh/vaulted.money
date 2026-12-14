@@ -28,6 +28,7 @@ import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { pdfPasswordProblem } from "@/utils/attachments/pdfjs";
 import { matchPayee } from "@/utils/billScan/extractBillFields";
 import { parseStatement } from "@/utils/statementImport/parseStatement";
+import { forAccountKind } from "@/utils/statementImport/forAccountKind";
 import {
   readStatementPdf,
   StatementHasNoTextError,
@@ -230,7 +231,10 @@ export const StatementImportDialog = ({
     setPhase("reading");
     try {
       const { pages } = await readStatementPdf(data, pdfPassword);
-      const found = parseStatement(pages, { dateOrder: dateOrder() });
+      const found = forAccountKind(
+        parseStatement(pages, { dateOrder: dateOrder() }),
+        cardNow.current,
+      );
       if (found.length === 0) {
         showError(
           t("statementImport.nothingFound", {
@@ -246,16 +250,8 @@ export const StatementImportDialog = ({
           index: row.index,
           date: formatDateToYYYYMMDD(row.date),
           vendor: matchPayee(row.payee, payeeNames) ?? row.payee,
-          amount: String(
-            cardNow.current && row.signFrom === "balance"
-              ? -row.amount
-              : row.amount,
-          ),
-          readAmount: String(
-            cardNow.current && row.signFrom === "balance"
-              ? -row.amount
-              : row.amount,
-          ),
+          amount: String(row.amount),
+          readAmount: String(row.amount),
           fromBalance: row.signFrom === "balance",
           remarks: row.description,
           ticked: true,

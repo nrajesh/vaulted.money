@@ -5729,6 +5729,135 @@
           "response": []
         },
         {
+          "name": "Import a bank statement (dry run)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Both rows read, in and out from the balance, nothing added\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.dry_run).to.equal(true);",
+                  "    pm.expect(json.found).to.equal(2);",
+                  "    pm.expect(json.added).to.equal(0);",
+                  "    pm.expect(json.rows.map((r) => r.amount)).to.eql([-42.5, 2000]);",
+                  "    pm.expect(json.rows[1].date).to.equal(\"2026-03-15\");",
+                  "    pm.expect(json.rows[1].payee).to.equal(\"PM Salary Ltd\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"pm-statement.pdf\",\n  \"content_base64\": \"JVBERi0xLjQKc3RyZWFtCkJUIC9GMSA5IFRmIDIwIDcwMCBUZCAoRGF0ZSkgVGogRVQKQlQgL0YxIDkgVGYgMTAwIDcwMCBUZCAoRGVzY3JpcHRpb24pIFRqIEVUCkJUIC9GMSA5IFRmIDMwMCA3MDAgVGQgKFdpdGhkcmF3YWwpIFRqIEVUCkJUIC9GMSA5IFRmIDM2MCA3MDAgVGQgKERlcG9zaXQpIFRqIEVUCkJUIC9GMSA5IFRmIDQyMCA3MDAgVGQgKEJhbGFuY2UpIFRqIEVUCkJUIC9GMSA5IFRmIDIwIDY4MCBUZCAoMDEvMDMvMjAyNikgVGogRVQKQlQgL0YxIDkgVGYgMTAwIDY4MCBUZCAoT3BlbmluZyBiYWxhbmNlKSBUaiBFVApCVCAvRjEgOSBUZiA0MjAgNjgwIFRkICgxLDAwMC4wMCkgVGogRVQKQlQgL0YxIDkgVGYgMjAgNjYwIFRkICgwMi8wMy8yMDI2KSBUaiBFVApCVCAvRjEgOSBUZiAxMDAgNjYwIFRkIChDYXJkIHBheW1lbnQgUE0gR3JvY2VyKSBUaiBFVApCVCAvRjEgOSBUZiAzMDAgNjYwIFRkICg0Mi41MCkgVGogRVQKQlQgL0YxIDkgVGYgNDIwIDY2MCBUZCAoOTU3LjUwKSBUaiBFVApCVCAvRjEgOSBUZiAyMCA2NDAgVGQgKDE1LzAzLzIwMjYpIFRqIEVUCkJUIC9GMSA5IFRmIDEwMCA2NDAgVGQgKFBNIFNhbGFyeSBMdGQpIFRqIEVUCkJUIC9GMSA5IFRmIDM2MCA2NDAgVGQgKDIsMDAwLjAwKSBUaiBFVApCVCAvRjEgOSBUZiA0MjAgNjQwIFRkICgyLDk1Ny41MCkgVGogRVQKZW5kc3RyZWFtCiUlRU9GCg==\",\n  \"account\": \"PM Checking\",\n  \"dry_run\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/statements/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "statements", "import"]
+            },
+            "description": "Mirrors \"Import bank statement\": reads every transaction row of a statement PDF (base64) on this computer. In or out comes from the running balance, a printed Dr/Cr or minus, or the Withdrawal/Deposit column; on a Credit Card account a rising balance counts as spending. Rows already in the account (same day and amount) are skipped unless `include_duplicates`. `dry_run: true` reports without adding; otherwise the rows are added as one Change history entry. A protected PDF needs `password` (used to open it, never stored)."
+          },
+          "response": []
+        },
+        {
+          "name": "Import a protected statement without password -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Error code is password_needed\", () => pm.expect(pm.response.json().error.code).to.equal(\"password_needed\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"pm-locked.pdf\",\n  \"content_base64\": \"JVBERi0xLjQKJVBBU1NXT1JEOnBtMTIzNApzdHJlYW0KQlQgL0YxIDkgVGYgMjAgNzAwIFRkIChEYXRlKSBUaiBFVApCVCAvRjEgOSBUZiAxMDAgNzAwIFRkIChEZXNjcmlwdGlvbikgVGogRVQKQlQgL0YxIDkgVGYgMzAwIDcwMCBUZCAoV2l0aGRyYXdhbCkgVGogRVQKQlQgL0YxIDkgVGYgMzYwIDcwMCBUZCAoRGVwb3NpdCkgVGogRVQKQlQgL0YxIDkgVGYgNDIwIDcwMCBUZCAoQmFsYW5jZSkgVGogRVQKQlQgL0YxIDkgVGYgMjAgNjgwIFRkICgwMS8wMy8yMDI2KSBUaiBFVApCVCAvRjEgOSBUZiAxMDAgNjgwIFRkIChPcGVuaW5nIGJhbGFuY2UpIFRqIEVUCkJUIC9GMSA5IFRmIDQyMCA2ODAgVGQgKDEsMDAwLjAwKSBUaiBFVApCVCAvRjEgOSBUZiAyMCA2NjAgVGQgKDAyLzAzLzIwMjYpIFRqIEVUCkJUIC9GMSA5IFRmIDEwMCA2NjAgVGQgKENhcmQgcGF5bWVudCBQTSBHcm9jZXIpIFRqIEVUCkJUIC9GMSA5IFRmIDMwMCA2NjAgVGQgKDQyLjUwKSBUaiBFVApCVCAvRjEgOSBUZiA0MjAgNjYwIFRkICg5NTcuNTApIFRqIEVUCkJUIC9GMSA5IFRmIDIwIDY0MCBUZCAoMTUvMDMvMjAyNikgVGogRVQKQlQgL0YxIDkgVGYgMTAwIDY0MCBUZCAoUE0gU2FsYXJ5IEx0ZCkgVGogRVQKQlQgL0YxIDkgVGYgMzYwIDY0MCBUZCAoMiwwMDAuMDApIFRqIEVUCkJUIC9GMSA5IFRmIDQyMCA2NDAgVGQgKDIsOTU3LjUwKSBUaiBFVAplbmRzdHJlYW0KJSVFT0YK\",\n  \"account\": \"PM Checking\",\n  \"dry_run\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/statements/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "statements", "import"]
+            },
+            "description": "A protected PDF needs its `password`; a wrong one gives `wrong_password`."
+          },
+          "response": []
+        },
+        {
+          "name": "Import a statement to an unknown account -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error code is not_found\", () => pm.expect(pm.response.json().error.code).to.equal(\"not_found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_name\": \"pm-statement.pdf\",\n  \"content_base64\": \"JVBERi0xLjQKc3RyZWFtCkJUIC9GMSA5IFRmIDIwIDcwMCBUZCAoRGF0ZSkgVGogRVQKQlQgL0YxIDkgVGYgMTAwIDcwMCBUZCAoRGVzY3JpcHRpb24pIFRqIEVUCkJUIC9GMSA5IFRmIDMwMCA3MDAgVGQgKFdpdGhkcmF3YWwpIFRqIEVUCkJUIC9GMSA5IFRmIDM2MCA3MDAgVGQgKERlcG9zaXQpIFRqIEVUCkJUIC9GMSA5IFRmIDQyMCA3MDAgVGQgKEJhbGFuY2UpIFRqIEVUCkJUIC9GMSA5IFRmIDIwIDY4MCBUZCAoMDEvMDMvMjAyNikgVGogRVQKQlQgL0YxIDkgVGYgMTAwIDY4MCBUZCAoT3BlbmluZyBiYWxhbmNlKSBUaiBFVApCVCAvRjEgOSBUZiA0MjAgNjgwIFRkICgxLDAwMC4wMCkgVGogRVQKQlQgL0YxIDkgVGYgMjAgNjYwIFRkICgwMi8wMy8yMDI2KSBUaiBFVApCVCAvRjEgOSBUZiAxMDAgNjYwIFRkIChDYXJkIHBheW1lbnQgUE0gR3JvY2VyKSBUaiBFVApCVCAvRjEgOSBUZiAzMDAgNjYwIFRkICg0Mi41MCkgVGogRVQKQlQgL0YxIDkgVGYgNDIwIDY2MCBUZCAoOTU3LjUwKSBUaiBFVApCVCAvRjEgOSBUZiAyMCA2NDAgVGQgKDE1LzAzLzIwMjYpIFRqIEVUCkJUIC9GMSA5IFRmIDEwMCA2NDAgVGQgKFBNIFNhbGFyeSBMdGQpIFRqIEVUCkJUIC9GMSA5IFRmIDM2MCA2NDAgVGQgKDIsMDAwLjAwKSBUaiBFVApCVCAvRjEgOSBUZiA0MjAgNjQwIFRkICgyLDk1Ny41MCkgVGogRVQKZW5kc3RyZWFtCiUlRU9GCg==\",\n  \"account\": \"PM No Such Account\",\n  \"dry_run\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/statements/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "statements", "import"]
+            },
+            "description": "The `account` must be an account of this ledger."
+          },
+          "response": []
+        },
+        {
           "name": "Account balance after activity",
           "event": [
             {

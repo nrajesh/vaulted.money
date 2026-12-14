@@ -3,6 +3,7 @@ import { describeRoutes, type RouteDef } from "../router";
 import { accountRoutes } from "./accounts";
 import { attachmentRoutes } from "./attachments";
 import { billRoutes } from "./bills";
+import { statementRoutes } from "./statements";
 import { aiProviderRoutes } from "./aiProviders";
 import { backupRoutes } from "./backups";
 import { budgetRoutes } from "./budgets";
@@ -28,6 +29,7 @@ const resourceRoutes: RouteDef[] = [
   ...transactionRoutes,
   ...attachmentRoutes,
   ...billRoutes,
+  ...statementRoutes,
   ...searchRoutes,
   ...maintenanceRoutes,
   ...csvRoutes,
