@@ -877,7 +877,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             />
           ) : (
             <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
-              <DialogHeader className="text-left">
+              <DialogHeader className="pr-12 text-left sm:pr-12">
                 <DialogTitle>
                   {isEditMode
                     ? t("dialogs.addEditTransaction.title.edit", {
