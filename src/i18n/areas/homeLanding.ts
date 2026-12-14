@@ -70,6 +70,10 @@ export const homeLanding: AreaTranslations = {
           title: "Bills in, transactions out",
           body: "Scan a pile of bills on your device. Each bill stays attached.",
         },
+        statement: {
+          title: "Statements in, transactions out",
+          body: "Import a bank statement PDF, even a password-protected one.",
+        },
       },
       nav: {
         buy: "Buy",
@@ -210,6 +214,10 @@ export const homeLanding: AreaTranslations = {
         bills: {
           title: "Facturas dentro, movimientos fuera",
           body: "Escanea un montón de facturas en tu dispositivo. Cada factura queda adjunta.",
+        },
+        statement: {
+          title: "Extractos dentro, movimientos fuera",
+          body: "Importa el PDF del extracto bancario, incluso si tiene contraseña.",
         },
       },
       nav: {
@@ -354,6 +362,10 @@ export const homeLanding: AreaTranslations = {
           title: "账单进，交易出",
           body: "在设备上批量扫描账单，每张账单都附在交易上。",
         },
+        statement: {
+          title: "对账单进，交易出",
+          body: "导入银行对账单 PDF，即使有密码保护也可以。",
+        },
       },
       nav: {
         buy: "购买",
@@ -492,6 +504,10 @@ export const homeLanding: AreaTranslations = {
         bills: {
           title: "Bonnen erin, transacties eruit",
           body: "Scan een stapel bonnen op je apparaat. Elke bon blijft eraan vast.",
+        },
+        statement: {
+          title: "Afschriften erin, transacties eruit",
+          body: "Importeer een PDF-bankafschrift, ook als het met een wachtwoord is beveiligd.",
         },
       },
       nav: {
@@ -636,6 +652,10 @@ export const homeLanding: AreaTranslations = {
         bills: {
           title: "பில்கள் உள்ளே, பரிவர்த்தனைகள் வெளியே",
           body: "உங்கள் சாதனத்திலேயே பல பில்களை ஸ்கேன் செய்யுங்கள். ஒவ்வொரு பில்லும் இணைக்கப்பட்டிருக்கும்.",
+        },
+        statement: {
+          title: "அறிக்கைகள் உள்ளே, பரிவர்த்தனைகள் வெளியே",
+          body: "கடவுச்சொல் உள்ள வங்கி அறிக்கை PDF-ஐயும் இறக்குமதி செய்யுங்கள்.",
         },
       },
       nav: {

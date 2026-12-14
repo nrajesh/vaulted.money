@@ -91,9 +91,11 @@ export function Combobox({
             : defaultFilter(itemValue, search, keywords)
         }
       >
+        {/* 16px text on phones, like Input: iPhones zoom in on a field with
+            smaller text and stay zoomed after the keyboard closes. */}
         <div
           className={cn(
-            "group rounded-md border border-input px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+            "group rounded-md border border-input px-3 py-2 text-base md:text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
             disabled && "opacity-50 cursor-not-allowed",
           )}
         >
