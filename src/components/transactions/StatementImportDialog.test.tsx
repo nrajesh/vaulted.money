@@ -10,15 +10,20 @@ const saveStatementRows = vi.fn(
 );
 const readStatementPdf = vi.fn();
 
+let cardAccount = false;
 vi.mock("@/context/DataProviderContext", () => ({
-  useDataProvider: () => ({}),
+  useDataProvider: () => ({
+    getAllAccounts: vi.fn(async () => [
+      { id: "acc-1", type: cardAccount ? "Credit Card" : "Checking" },
+    ]),
+  }),
 }));
 vi.mock("@/contexts/LedgerContext", () => ({
   useLedger: () => ({ activeLedger: { id: "l1", currency: "EUR" } }),
 }));
 vi.mock("@/contexts/TransactionsContext", () => ({
   useTransactions: () => ({
-    accounts: [{ name: "Current" }],
+    accounts: [{ name: "Current", account_id: "acc-1" }],
     vendors: [{ name: "Green Grocer" }],
     categories: [],
     // Already entered by hand: the matching statement row starts unticked.
@@ -120,5 +125,44 @@ describe("StatementImportDialog", () => {
       currency: "EUR",
       category: "Uncategorized",
     });
+  });
+
+  it("reads a rising balance as spending on a credit card", async () => {
+    cardAccount = true;
+    saveStatementRows.mockClear();
+    readStatementPdf.mockResolvedValueOnce({
+      pages: [
+        [
+          cell("2026-04-01", 20, 700),
+          cell("Opening balance", 100, 700),
+          cell("0.00", 300, 700),
+          cell("0.00", 400, 700),
+          cell("2026-04-02", 20, 690),
+          cell("Book Nook", 100, 690),
+          cell("12.00", 300, 690),
+          cell("12.00", 400, 690),
+        ],
+      ],
+      pageCount: 1,
+    });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    // Let the account kinds load before the statement is read.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["x"], "card.pdf", { type: "application/pdf" })],
+      },
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add 1 transaction" }),
+    );
+    await waitFor(() => expect(saveStatementRows).toHaveBeenCalled());
+    expect(saveStatementRows.mock.calls[0][2]).toEqual([
+      expect.objectContaining({ vendor: "Book Nook", amount: -12 }),
+    ]);
+    cardAccount = false;
   });
 });
