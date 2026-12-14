@@ -151,9 +151,9 @@ jobs:
     if: github.event.inputs.dry_run != 'true'
     permissions:
       contents: read
-      id-token: write # build attestation
-      attestations: write
-    # Unsigned: Windows SmartScreen warns on first launch ("More info" > "Run anyway").
+    # Build and start check only. Windows is sold through the Microsoft Store
+    # (see the microsoft-store job), so these installers go nowhere: not to
+    # Polar and not to the GitHub release.
     runs-on: windows-latest
     # Stops a hung job (usually 3x-5x its normal time; see documentation/SETUP.md).
     timeout-minutes: 30
@@ -181,20 +181,6 @@ jobs:
       - name: Check the app starts
         shell: pwsh
         run: ./scripts/check-windows-start.ps1
-
-      - name: Attest installers build
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: release/*.exe
-
-      - name: Upload Windows installers artifact for Polar
-        uses: actions/upload-artifact@v7
-        with:
-          name: polar-desktop-win
-          path: release/*.exe
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
 
   microsoft-store:
     name: Microsoft Store package
@@ -506,7 +492,6 @@ jobs:
     if: github.event.inputs.dry_run != 'true'
     needs:
       - electron-dmg
-      - electron-windows
       - electron-linux
     environment: release
     permissions:
@@ -616,7 +601,7 @@ jobs:
           >
           > Store apps and desktop installers are paid; prices vary by country. [The browser edition remains free](https://vaulted.money/ledgers).
           >
-          > - **Desktop (macOS, Windows, Linux):** [Buy on Polar (paid)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
+          > - **Desktop (macOS, Linux):** [Buy on Polar (paid)](https://buy.polar.sh/polar_cl_E7s1fI8QHCxTneRzbXv2aSxcn0FpUuoBISI7M0cpuNB) · Already bought? [Polar customer portal](https://polar.sh/imaginest/portal)
           > - **Windows (Microsoft Store):** $ms_line
           > - **iPhone & iPad (App Store):** $ios_line
           > - **Android (Google Play):** $android_line
