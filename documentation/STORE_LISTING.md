@@ -44,7 +44,7 @@ TRACK EVERYTHING IN ONE PLACE
 BILLS AND STATEMENTS, READ ON YOUR DEVICE
 • Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
 • Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
-• Everything is read on your device: nothing is uploaded
+• Read on your device. Only if you tap Ask AI on a bill is its text sent, and the app asks first
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -61,7 +61,7 @@ PRIVATE BY DESIGN
 • Optional sync between your own devices through a cloud folder you already use. Set a passphrase and the file is encrypted before it leaves the device, so the cloud service cannot read it. If two devices both changed, you choose which copy to keep.
 
 AI ONLY WHEN YOU ASK
-AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose, or with a model running on your own Mac. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes.
+AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose, or with a model running on your own Mac. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes. Ask AI to read a scanned bill and it sends that bill's text instead, again only after you say yes.
 
 MADE FOR EVERYONE
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
@@ -288,7 +288,7 @@ TRACK EVERYTHING IN ONE PLACE
 BILLS AND STATEMENTS, READ ON YOUR PHONE
 • Scan a pile of bills at once: date, shop and total are filled in for you, and each bill stays attached to its transaction
 • Import a bank statement PDF, even a password-protected one. Rows to check are marked in red and say why
-• Everything is read on your phone: nothing is uploaded
+• Read on your phone. Only if you tap Ask AI on a bill is its text sent, and the app asks first
 
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
@@ -305,7 +305,7 @@ PRIVATE BY DESIGN
 • Optional sync between your own devices through a cloud folder you already use. Set a passphrase and the file is encrypted before it leaves the phone, so the cloud service cannot read it. If two devices both changed, you choose which copy to keep.
 
 AI ONLY WHEN YOU ASK
-AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes.
+AI features are off by default. Switch them on to sort uncategorised payees with your own key from a provider you choose. Before anything is sent, Vaulted Money tells you exactly what goes and asks first: only payee and category names, never amounts, dates, accounts or notes. Ask AI to read a scanned bill and it sends that bill's text instead, again only after you say yes.
 
 MADE FOR EVERYONE
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
@@ -340,7 +340,7 @@ A fresh new look, and that shoebox of receipts can finally retire.
 Bills and statements
 • Scan a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction
 • Drop in a bank statement PDF, password and all; anything fishy turns red and says why
-• Both are read right on your device
+• Both are read on your device; AI joins in only if you ask
 
 A new coat of paint
 • Every screen is tidier and roomier: less scrolling, one Filters button on phones, actions right beside the title
