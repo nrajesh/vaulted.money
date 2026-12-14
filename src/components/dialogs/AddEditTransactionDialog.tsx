@@ -867,8 +867,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
           onPointerDownOutside={ignoreDoubleClickClose}
           // The form scrolls inside its own box, so its scrollbar runs down the
-          // right edge; keep the close button clear of it.
-          closeClassName="right-5"
+          // right edge; keep the close button clear of it, in line with the title.
+          closeClassName="right-3 top-3 sm:right-7 sm:top-11"
         >
           {mobilePickerConfig ? (
             <MobilePickerView
