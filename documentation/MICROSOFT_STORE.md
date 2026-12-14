@@ -27,11 +27,46 @@ The release workflow's **Microsoft Store package** job (`.github/workflows/relea
 
 The packages only build on Windows (they need the Windows SDK), which is why they have their own script instead of being a target in `build.win`.
 
+## Build the packages on a Windows PC
+
+The release workflow checks the Store packages but does not keep them, so build them on a Windows PC for each release. Open **Windows PowerShell as administrator**. It works from any folder and needs no Git: it downloads the tag as a zip.
+
+```powershell
+winget install --id OpenJS.NodeJS -e; winget install --id Microsoft.WindowsSDK.10.0.26100 -e
+```
+
+Close PowerShell and open it again after winget installs anything, so it finds the new tools. Then paste this, with the version changed:
+
+```powershell
+$ProgressPreference = 'SilentlyContinue'
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+npm install -g pnpm@10.10.0
+$v = '2.5.0'
+cd $HOME
+Invoke-WebRequest "https://github.com/nrajesh/vaulted.money/archive/refs/tags/v$v.zip" -OutFile "vm-$v.zip"
+Expand-Archive "vm-$v.zip" -DestinationPath . -Force
+cd "vaulted.money-$v"
+pnpm install --frozen-lockfile
+powershell -ExecutionPolicy Bypass -File scripts/make-store-tiles.ps1
+pnpm run electron:build:store
+explorer release
+```
+
+The `release` folder that opens holds `Vaulted-Money-<version>-store-x64.appx` and `-store-arm64.appx`.
+
+What tripped up the 2.5.0 build:
+
+- **Windows SDK:** the installer is small but then downloads several gigabytes; allow 10 to 30 minutes the first time.
+- **No corepack:** Node 25 and later no longer include `corepack`, so install pnpm with npm at the version in `package.json` (`packageManager`). Ignore pnpm's "Update available" box.
+- **"Running scripts is disabled":** PowerShell blocks `npm.ps1` by default. The `Set-ExecutionPolicy -Scope Process` line allows it for that window only; run it again in a new window.
+- **Slow download:** the tag zip is about 410 MB (the committed marketing videos). Windows PowerShell 5.1 downloads it very slowly while it draws its progress bar; `$ProgressPreference = 'SilentlyContinue'` turns that off.
+- **No Git needed:** the zip replaces `git clone`, so Git does not have to be installed.
+
 ## Uploading a new version
 
-1. Build the packages locally by following the build steps above, or use the validated build outputs in the release job's workspace before artifact upload (the workflow no longer retains them).
+1. Build the packages on a Windows PC (see above).
 2. Partner Center → Vaulted Money → **Start update** (or the first submission).
-3. **Packages:** upload both `.appx` files. Tick Windows 10/11 desktop.
+3. **Packages:** upload both `.appx` files; the old version's packages show crossed out. Wait until "Analyzing package" is gone (a few minutes per file) before Save turns on, and do not reload the page while it analyses. Tick Windows 10/11 desktop. Leave "Roll out update gradually" and "Make this update mandatory" unticked. A "Status: OK, FaultCode: undefined" message at the bottom can appear meanwhile; reload the submission afterwards to check the packages were kept.
 4. Check the other sections (below), then **Submit for certification**. Certification usually takes a few hours to three business days.
 
 A new submission needs a higher version than the last one, so upload the packages from a new release, never an older run.
