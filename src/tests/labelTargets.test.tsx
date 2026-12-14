@@ -95,7 +95,8 @@ describe("hand-written htmlFor", () => {
       const source = readFileSync(file, "utf8");
       for (const match of source.matchAll(/htmlFor="([^"]+)"/g)) {
         const id = match[1];
-        if (!new RegExp(`(?<![A-Za-z])id="${id}"`).test(source))
+        // A Combobox renders its `inputId` as the id of its search input.
+        if (!new RegExp(`(?<![A-Za-z])(id|inputId)="${id}"`).test(source))
           orphans.push(`${file}: ${id}`);
       }
     }
