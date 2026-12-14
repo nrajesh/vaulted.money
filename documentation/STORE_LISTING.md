@@ -330,14 +330,18 @@ First release on Google Play.
 
 ### Release notes for 2.5.0 [500]
 
+Written to the release-notes standard in `documentation/CLAUDE.md` (Builds and releases): what users get, with a smile.
+
 Paste the same text into Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes.
 
 ```
-Bills and bank statements, read on your device.
-• Scan a pile of bills at once: date, shop and total filled in, each bill kept with its transaction and in your backups
-• Import a bank statement PDF, even a password-protected one
-• Rows to check turn red and say why; pick a payee or add a new one as you type
-• Optional AI suggests categories in batches, with Stop
+That shoebox of receipts can finally retire.
+• Snap a pile of bills at once: date, shop and total fill themselves in, and each bill stays with its transaction
+• Hand over your bank's statement PDF, password and all, and get every row in one go
+• Anything fishy turns red and says why, so you fix it before it counts
+• Pick a payee as you type, or invent one on the spot
+• Asking AI to sort categories? It works in batches and stops when you say so
+Bills and statements are read right on your device.
 ```
 
 #### Send with 2.5.0 (one review per store)
