@@ -12,6 +12,16 @@ export class StatementHasNoTextError extends Error {
   }
 }
 
+/** The PDF has more pages than are read; importing part would miss rows. */
+export class StatementTooLongError extends Error {
+  constructor(readonly pageCount: number) {
+    super(
+      `This statement has ${pageCount} pages; at most ${MAX_STATEMENT_PAGES} are read.`,
+    );
+    this.name = "StatementTooLongError";
+  }
+}
+
 /**
  * The text of every page of a statement PDF with where each piece sits,
  * read on the device with pdf.js. A protected PDF needs its password; the
@@ -24,9 +34,12 @@ export const readStatementPdf = async (
 ): Promise<{ pages: PlacedText[][]; pageCount: number }> => {
   const pdf = await openPdf(data, password);
   try {
+    if (pdf.numPages > MAX_STATEMENT_PAGES) {
+      throw new StatementTooLongError(pdf.numPages);
+    }
     const pages: PlacedText[][] = [];
     let characters = 0;
-    for (let n = 1; n <= Math.min(pdf.numPages, MAX_STATEMENT_PAGES); n++) {
+    for (let n = 1; n <= pdf.numPages; n++) {
       const content = await (await pdf.getPage(n)).getTextContent();
       const placed: PlacedText[] = [];
       for (const item of content.items) {

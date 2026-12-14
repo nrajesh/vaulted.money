@@ -13,6 +13,11 @@ vi.mock("@/utils/billScan/readBillText", async () => ({
   createBillReader: (await import("@/tests/fakeBillReader"))
     .fakeCreateBillReader,
 }));
+vi.mock("@/utils/statementImport/readStatementPdf", async (original) => ({
+  ...(await original<object>()),
+  readStatementPdf: (await import("@/tests/fakeStatementReader"))
+    .fakeReadStatementPdf,
+}));
 
 /**
  * Runs the whole Postman collection (documentation/postman) with Newman

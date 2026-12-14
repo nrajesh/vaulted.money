@@ -7,6 +7,8 @@ import type { AreaTranslations } from "./types";
 export const statementImport: AreaTranslations = {
   en: {
     statementImport: {
+      tooLong:
+        "This statement has {{pages}} pages; at most {{max}} can be read. Download a shorter period.",
       date: "Date",
       payee: "Payee",
       title: "Import bank statement",
@@ -24,6 +26,20 @@ export const statementImport: AreaTranslations = {
       open: "Open",
       reading: "Reading the statement…",
       account: "Account of this statement",
+      categoryAll: "Category for all rows",
+      rowCategory: "Category",
+      searchAccounts: "Pick or type a new account",
+      searchCategories: "Pick or type a new category",
+      noMatch: "No match. Keep typing to add it.",
+      suggest: "Suggest categories with AI",
+      nothingToSuggest: "Every row already has a category.",
+      suggested_one:
+        "The AI suggested a category for {{count}} payee. Check it before adding.",
+      suggested_other:
+        "The AI suggested categories for {{count}} payees. Check them before adding.",
+      suggestFailed: "The AI could not suggest categories.",
+      fromAi: "AI",
+      fromHistory: "as before",
       summary_one: "{{count}} transaction found.",
       summary_other: "{{count}} transactions found.",
       duplicates_one:
@@ -50,6 +66,8 @@ export const statementImport: AreaTranslations = {
   },
   es: {
     statementImport: {
+      tooLong:
+        "Este extracto tiene {{pages}} páginas; se pueden leer como máximo {{max}}. Descarga un periodo más corto.",
       date: "Fecha",
       payee: "Beneficiario",
       title: "Importar extracto bancario",
@@ -67,6 +85,20 @@ export const statementImport: AreaTranslations = {
       open: "Abrir",
       reading: "Leyendo el extracto…",
       account: "Cuenta de este extracto",
+      categoryAll: "Categoría para todas las filas",
+      rowCategory: "Categoría",
+      searchAccounts: "Elige o escribe una cuenta nueva",
+      searchCategories: "Elige o escribe una categoría nueva",
+      noMatch: "Sin coincidencias. Sigue escribiendo para añadirla.",
+      suggest: "Sugerir categorías con IA",
+      nothingToSuggest: "Todas las filas ya tienen categoría.",
+      suggested_one:
+        "La IA sugirió una categoría para {{count}} beneficiario. Revísala antes de añadir.",
+      suggested_other:
+        "La IA sugirió categorías para {{count}} beneficiarios. Revísalas antes de añadir.",
+      suggestFailed: "La IA no pudo sugerir categorías.",
+      fromAi: "IA",
+      fromHistory: "como antes",
       summary_one: "{{count}} movimiento encontrado.",
       summary_other: "{{count}} movimientos encontrados.",
       duplicates_one: "{{count}} ya está en esta cuenta y empieza sin marcar.",
@@ -94,6 +126,8 @@ export const statementImport: AreaTranslations = {
   },
   nl: {
     statementImport: {
+      tooLong:
+        "Dit afschrift heeft {{pages}} pagina's; er kunnen er hooguit {{max}} worden gelezen. Download een kortere periode.",
       date: "Datum",
       payee: "Begunstigde",
       title: "Bankafschrift importeren",
@@ -111,6 +145,20 @@ export const statementImport: AreaTranslations = {
       open: "Openen",
       reading: "Afschrift lezen…",
       account: "Rekening van dit afschrift",
+      categoryAll: "Categorie voor alle regels",
+      rowCategory: "Categorie",
+      searchAccounts: "Kies of typ een nieuwe rekening",
+      searchCategories: "Kies of typ een nieuwe categorie",
+      noMatch: "Geen overeenkomst. Typ verder om hem toe te voegen.",
+      suggest: "Categorieën voorstellen met AI",
+      nothingToSuggest: "Elke regel heeft al een categorie.",
+      suggested_one:
+        "De AI stelde een categorie voor bij {{count}} begunstigde. Controleer die voor het toevoegen.",
+      suggested_other:
+        "De AI stelde categorieën voor bij {{count}} begunstigden. Controleer ze voor het toevoegen.",
+      suggestFailed: "De AI kon geen categorieën voorstellen.",
+      fromAi: "AI",
+      fromHistory: "zoals eerder",
       summary_one: "{{count}} transactie gevonden.",
       summary_other: "{{count}} transacties gevonden.",
       duplicates_one:
@@ -139,6 +187,8 @@ export const statementImport: AreaTranslations = {
   },
   zh: {
     statementImport: {
+      tooLong:
+        "此对账单有 {{pages}} 页，最多只能读取 {{max}} 页。请下载较短的时间段。",
       date: "日期",
       payee: "收款方",
       title: "导入银行对账单",
@@ -154,6 +204,18 @@ export const statementImport: AreaTranslations = {
       open: "打开",
       reading: "正在读取对账单…",
       account: "此对账单的账户",
+      categoryAll: "所有行的类别",
+      rowCategory: "类别",
+      searchAccounts: "选择或输入新账户",
+      searchCategories: "选择或输入新类别",
+      noMatch: "没有匹配项。继续输入即可添加。",
+      suggest: "用 AI 建议类别",
+      nothingToSuggest: "每一行都已有类别。",
+      suggested_one: "AI 为 {{count}} 个收款人建议了类别。添加前请检查。",
+      suggested_other: "AI 为 {{count}} 个收款人建议了类别。添加前请检查。",
+      suggestFailed: "AI 无法建议类别。",
+      fromAi: "AI",
+      fromHistory: "同以前",
       summary_other: "找到 {{count}} 笔交易。",
       duplicates_other: "{{count}} 笔已在此账户中，默认不勾选。",
       toCheck_other: "{{count}} 笔标记为“请检查”。",
@@ -173,6 +235,8 @@ export const statementImport: AreaTranslations = {
   },
   ta: {
     statementImport: {
+      tooLong:
+        "இந்த அறிக்கையில் {{pages}} பக்கங்கள் உள்ளன; அதிகபட்சம் {{max}} பக்கங்களை மட்டுமே படிக்க முடியும். குறுகிய காலத்துக்கான அறிக்கையைப் பதிவிறக்கவும்.",
       date: "தேதி",
       payee: "பெறுநர்",
       title: "வங்கி அறிக்கையை இறக்குமதி செய்",
@@ -190,6 +254,20 @@ export const statementImport: AreaTranslations = {
       open: "திற",
       reading: "அறிக்கையைப் படிக்கிறது…",
       account: "இந்த அறிக்கையின் கணக்கு",
+      categoryAll: "எல்லா வரிசைகளுக்குமான வகை",
+      rowCategory: "வகை",
+      searchAccounts: "கணக்கைத் தேர்ந்தெடுக்கவும் அல்லது புதியதைத் தட்டச்சு செய்யவும்",
+      searchCategories: "வகையைத் தேர்ந்தெடுக்கவும் அல்லது புதியதைத் தட்டச்சு செய்யவும்",
+      noMatch: "பொருத்தம் இல்லை. சேர்க்கத் தொடர்ந்து தட்டச்சு செய்யவும்.",
+      suggest: "AI மூலம் வகைகளைப் பரிந்துரைக்கவும்",
+      nothingToSuggest: "ஒவ்வொரு வரிசைக்கும் ஏற்கனவே வகை உள்ளது.",
+      suggested_one:
+        "{{count}} பெறுநருக்கு AI ஒரு வகையைப் பரிந்துரைத்தது. சேர்க்கும் முன் சரிபார்க்கவும்.",
+      suggested_other:
+        "{{count}} பெறுநர்களுக்கு AI வகைகளைப் பரிந்துரைத்தது. சேர்க்கும் முன் சரிபார்க்கவும்.",
+      suggestFailed: "AI ஆல் வகைகளைப் பரிந்துரைக்க முடியவில்லை.",
+      fromAi: "AI",
+      fromHistory: "முன்பு போல",
       summary_one: "{{count}} பரிவர்த்தனை கண்டறியப்பட்டது.",
       summary_other: "{{count}} பரிவர்த்தனைகள் கண்டறியப்பட்டன.",
       duplicates_one: "{{count}} ஏற்கனவே இந்தக் கணக்கில் உள்ளது, தேர்வு செய்யப்படவில்லை.",
