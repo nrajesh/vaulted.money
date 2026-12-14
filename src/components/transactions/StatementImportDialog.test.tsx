@@ -165,4 +165,42 @@ describe("StatementImportDialog", () => {
     ]);
     cardAccount = false;
   });
+
+  it("uses the card kind found after the file was picked", async () => {
+    cardAccount = true;
+    saveStatementRows.mockClear();
+    readStatementPdf.mockResolvedValueOnce({
+      pages: [
+        [
+          cell("2026-04-01", 20, 700),
+          cell("Opening balance", 100, 700),
+          cell("0.00", 300, 700),
+          cell("0.00", 400, 700),
+          cell("2026-04-02", 20, 690),
+          cell("Book Nook", 100, 690),
+          cell("12.00", 300, 690),
+          cell("12.00", 400, 690),
+        ],
+      ],
+      pageCount: 1,
+    });
+    render(<StatementImportDialog open onOpenChange={vi.fn()} />);
+    // The file is picked at once, before the account kinds have loaded.
+    const input = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["x"], "card.pdf", { type: "application/pdf" })],
+      },
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add 1 transaction" }),
+    );
+    await waitFor(() => expect(saveStatementRows).toHaveBeenCalled());
+    expect(saveStatementRows.mock.calls[0][2]).toEqual([
+      expect.objectContaining({ amount: -12 }),
+    ]);
+    cardAccount = false;
+  });
 });
