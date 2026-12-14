@@ -181,9 +181,12 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
       const lower = lines[i].toLowerCase();
       if (!includesAny(lower, words) || includesAny(lower, NOT_TOTAL)) continue;
       // On a bill that writes cents, a bare "3" or "1" on a total line is a
-      // count or a misread figure ("3 Totaal cob 1S"), not the total.
+      // count or a misread figure ("3 Totaal cob 1S"), not the total. A grouped
+      // whole amount ("Total 1,234") still counts.
       const money = (found: string[]) =>
-        separator ? found.filter((token) => /[.,]\d{1,2}$/.test(token)) : found;
+        separator
+          ? found.filter((token) => /[.,]\d{1,2}$|\d[.,\s]\d{3}$/.test(token))
+          : found;
       let tokens = money(amountsIn(lines[i]));
       // "TOTAL" alone on its line, the amount on the next. Only when the
       // line holds nothing but the label: "Totaal prijsvoordeel" with its

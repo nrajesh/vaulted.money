@@ -173,6 +173,12 @@ describe("extractBillFields", () => {
     expect(extractBillFields("Totaal 1 250,00").amount?.value).toBe(1250);
   });
 
+  it("keeps a grouped whole total on a bill that writes cents", () => {
+    expect(
+      extractBillFields("Coffee 3.50\nTotal 1,234\nTax 12.40").amount?.value,
+    ).toBe(1234);
+  });
+
   it("still reads TOTAL alone on its line with the amount below", () => {
     expect(extractBillFields("Coffee 3.50\nTOTAL\n3.50").amount?.value).toBe(
       3.5,
