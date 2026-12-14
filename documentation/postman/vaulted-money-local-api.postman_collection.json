@@ -5749,6 +5749,7 @@
                   "    pm.expect(json.rows.map((r) => r.amount)).to.eql([-42.5, 2000]);",
                   "    pm.expect(json.rows[1].date).to.equal(\"2026-03-15\");",
                   "    pm.expect(json.rows[1].payee).to.equal(\"PM Salary Ltd\");",
+                  "    pm.expect(json.rows[1].check_reasons).to.eql([]);",
                   "});"
                 ]
               }

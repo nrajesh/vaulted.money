@@ -3787,6 +3787,8 @@ describe("importing bank statements", () => {
         payee: "Salary Example Ltd",
         amount: 2000,
         already_in_account: false,
+        needs_check: false,
+        check_reasons: [],
       }),
     ]);
     const before = await ok<{ data: unknown[] }>(
