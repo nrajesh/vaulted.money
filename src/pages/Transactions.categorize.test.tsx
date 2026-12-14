@@ -224,9 +224,11 @@ describe("Categorize missing", () => {
       tx("2", "Beta"),
       tx("3", "Beta", "Fuel"),
     ];
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue({ ok: false, statusText: "Server Error" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      statusText: "Server Error",
+    });
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
     await categorizeMissing();
@@ -243,7 +245,7 @@ describe("Categorize missing", () => {
       ([call]) => call.title === "Categorization failed",
     )![0];
     render(<MemoryRouter>{failure.description}</MemoryRouter>);
-    expect(screen.getByText(/Server Error/)).toBeInTheDocument();
+    expect(screen.getByText(/is having problems/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Retry" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
