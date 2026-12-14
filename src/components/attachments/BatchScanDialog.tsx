@@ -1,3 +1,4 @@
+import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileText, FolderOpen, Images, Loader2, Sparkles } from "lucide-react";
@@ -286,13 +287,13 @@ export const BatchScanDialog = ({
       setAiFilled((current) => new Set(current).add(bill.index));
     } catch (error) {
       console.error("Reading a bill with AI failed", error);
-      showError(
-        t("billScan.ai.failed", {
-          provider: consentDestination(provider),
-          defaultValue:
-            "{{provider}} could not read this bill. Fill it in by hand.",
-        }),
-      );
+      const failed = t("billScan.ai.failed", {
+        provider: consentDestination(provider),
+        defaultValue:
+          "{{provider}} could not read this bill. Fill it in by hand.",
+      });
+      const reason = describeAiError(error, t);
+      showError(reason ? `${failed} ${reason}` : failed);
     } finally {
       aiLock.current = false;
       setAiBusy(null);

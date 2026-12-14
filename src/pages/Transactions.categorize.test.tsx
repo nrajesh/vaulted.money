@@ -226,7 +226,11 @@ describe("Categorize missing", () => {
     ];
     const fetchMock = vi
       .fn()
-      .mockResolvedValue({ ok: false, statusText: "Server Error" });
+      .mockResolvedValue({
+        ok: false,
+        status: 500,
+        statusText: "Server Error",
+      });
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
     await categorizeMissing();

@@ -1,3 +1,4 @@
+import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileText, Loader2, Sparkles } from "lucide-react";
@@ -399,11 +400,12 @@ export const StatementImportDialog = ({
       );
     } catch (error) {
       console.error("Suggesting statement categories failed", error);
-      showError(
-        t("statementImport.suggestFailed", {
-          defaultValue: "The AI could not suggest categories.",
-        }),
-      );
+      // Say why (no credit, wrong key…) rather than only that it failed.
+      const reason = describeAiError(error, t);
+      const failed = t("statementImport.suggestFailed", {
+        defaultValue: "The AI could not suggest categories.",
+      });
+      showError(reason ? `${failed} ${reason}` : failed);
     } finally {
       setSuggesting(false);
     }

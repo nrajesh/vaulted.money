@@ -1,3 +1,4 @@
+import { providerError } from "@/utils/aiProviderError";
 import {
   AiConsentDeclinedError,
   ensureAiConsent,
@@ -217,8 +218,7 @@ export const askAiProvider = async (
       },
     );
 
-    if (!response.ok)
-      throw new Error(`${provider.name} Error: ${response.statusText}`);
+    if (!response.ok) throw await providerError(provider.name, response);
     const data = await response.json();
     resultJson = data.choices[0].message.content;
   } else if (provider.type === "GEMINI") {
@@ -238,12 +238,7 @@ export const askAiProvider = async (
       }),
     });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        `Gemini Error: ${response.status} ${response.statusText}${errorData.error?.message ? ` - ${errorData.error.message}` : ""}`,
-      );
-    }
+    if (!response.ok) throw await providerError("Gemini", response);
     const data = await response.json();
     resultJson = data.candidates[0].content.parts[0].text;
   } else if (provider.type === "ANTHROPIC") {
@@ -262,8 +257,7 @@ export const askAiProvider = async (
       }),
     });
 
-    if (!response.ok)
-      throw new Error(`Anthropic Error: ${response.statusText}`);
+    if (!response.ok) throw await providerError("Anthropic", response);
     const data = await response.json();
     resultJson = anthropicText(data);
   } else if (provider.type === "PERPLEXITY") {
@@ -283,8 +277,7 @@ export const askAiProvider = async (
       },
     );
 
-    if (!response.ok)
-      throw new Error(`Perplexity Error: ${response.statusText}`);
+    if (!response.ok) throw await providerError("Perplexity", response);
     const data = await response.json();
     resultJson = data.choices[0].message.content;
   } else if (provider.type === "MISTRAL") {
@@ -305,7 +298,7 @@ export const askAiProvider = async (
       },
     );
 
-    if (!response.ok) throw new Error(`Mistral Error: ${response.statusText}`);
+    if (!response.ok) throw await providerError("Mistral", response);
     const data = await response.json();
     resultJson = data.choices[0].message.content;
   }
@@ -428,8 +421,7 @@ export const useAutoCategorize = () => {
           },
         );
 
-        if (!response.ok)
-          throw new Error(`${provider.name} Error: ${response.statusText}`);
+        if (!response.ok) throw await providerError(provider.name, response);
         const data = await response.json();
         resultJson = data.choices[0].message.content;
       } else if (provider.type === "GEMINI") {
@@ -449,12 +441,7 @@ export const useAutoCategorize = () => {
           }),
         });
 
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(
-            `Gemini Error: ${response.status} ${response.statusText}${errorData.error?.message ? ` - ${errorData.error.message}` : ""}`,
-          );
-        }
+        if (!response.ok) throw await providerError("Gemini", response);
         const data = await response.json();
         resultJson = data.candidates[0].content.parts[0].text;
       } else if (provider.type === "ANTHROPIC") {
@@ -473,8 +460,7 @@ export const useAutoCategorize = () => {
           }),
         });
 
-        if (!response.ok)
-          throw new Error(`Anthropic Error: ${response.statusText}`);
+        if (!response.ok) throw await providerError("Anthropic", response);
         const data = await response.json();
         resultJson = anthropicText(data);
       } else if (provider.type === "PERPLEXITY") {
@@ -494,8 +480,7 @@ export const useAutoCategorize = () => {
           },
         );
 
-        if (!response.ok)
-          throw new Error(`Perplexity Error: ${response.statusText}`);
+        if (!response.ok) throw await providerError("Perplexity", response);
         const data = await response.json();
         resultJson = data.choices[0].message.content;
       } else if (provider.type === "MISTRAL") {
@@ -516,8 +501,7 @@ export const useAutoCategorize = () => {
           },
         );
 
-        if (!response.ok)
-          throw new Error(`Mistral Error: ${response.statusText}`);
+        if (!response.ok) throw await providerError("Mistral", response);
         const data = await response.json();
         resultJson = data.choices[0].message.content;
       }
