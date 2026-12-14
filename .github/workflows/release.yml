@@ -552,8 +552,10 @@ jobs:
           POLAR_BENEFIT_ID: ${{ secrets.POLAR_BENEFIT_ID }}
         run: node scripts/upload-polar-release.mjs --dir polar-assets
 
+      # Only after a successful upload: if Polar refuses the files, the
+      # artifacts stay so "Re-run failed jobs" can try again without a rebuild.
       - name: Delete temporary desktop artifacts from GitHub Actions
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

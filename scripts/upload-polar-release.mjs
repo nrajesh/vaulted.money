@@ -77,7 +77,7 @@ async function polarRequest(token, method, endpoint, body) {
   return text ? JSON.parse(text) : null;
 }
 
-async function uploadFileToPolar(token, organizationId, filePath) {
+async function uploadFileToPolar(token, filePath) {
   const name = path.basename(filePath);
   const buffer = fs.readFileSync(filePath);
   const size = buffer.length;
@@ -100,8 +100,9 @@ async function uploadFileToPolar(token, organizationId, filePath) {
     });
   }
 
+  // An organization access token already names the organization, and Polar
+  // refuses a request that sets organization_id as well (422 on 2.5.0).
   const created = await polarRequest(token, 'POST', '/files/', {
-    organization_id: organizationId,
     service: 'downloadable',
     name,
     mime_type: mimeType,
@@ -190,7 +191,7 @@ async function main() {
   for (const filePath of entries) {
     const name = path.basename(filePath);
     console.log(`Uploading ${name}...`);
-    const fileId = await uploadFileToPolar(token, organizationId, filePath);
+    const fileId = await uploadFileToPolar(token, filePath);
     console.log(`  -> uploaded as ${fileId}`);
     newFileIds.push(fileId);
   }
