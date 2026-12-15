@@ -16,7 +16,7 @@ vi.mock("@/contexts/TransactionsContext", () => ({
 }));
 
 vi.mock("@/contexts/LedgerContext", () => ({
-  useLedger: () => ({ activeLedger: { id: "ledger-1" } }),
+  useLedger: () => ({ activeLedger: { id: "ledger-1", currency: "EUR" } }),
 }));
 
 vi.mock("react-router-dom", () => ({
@@ -143,6 +143,34 @@ describe("usePayeeManagement - CSV batch import", () => {
       true,
       "ledger-1",
       expect.objectContaining({ startingBalance: 1300, type: "Savings" }),
+    );
+  });
+
+  it("gives accounts without a currency column the ledger's currency", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const file = new File(["Name,Balance\nPot,5"], "a.csv", {
+      type: "text/csv",
+    });
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+    await waitFor(() =>
+      expect(result.current.pendingAccountCsv).not.toBeNull(),
+    );
+    act(() => {
+      result.current.confirmAccountCsv({
+        name: "Name",
+        startingBalance: "Balance",
+      });
+    });
+    await waitFor(() => expect(ensurePayeeExists).toHaveBeenCalledTimes(1));
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "Pot",
+      true,
+      "ledger-1",
+      expect.objectContaining({ currency: "EUR", startingBalance: 5 }),
     );
   });
 

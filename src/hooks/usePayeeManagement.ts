@@ -144,7 +144,9 @@ export const usePayeeManagement = (isAccount: boolean) => {
     batchUpsertPayeesMutation.mutate(
       accounts.map((account) => ({
         name: account.name,
-        currency: account.currency,
+        // A file without a currency column gets the ledger's currency, as
+        // the Local API import does, not the USD default for new accounts.
+        currency: account.currency || activeLedger?.currency,
         starting_balance: account.startingBalance,
         remarks: account.remarks,
         type: account.type,
