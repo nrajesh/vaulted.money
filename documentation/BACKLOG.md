@@ -2,6 +2,28 @@
 
 Work agreed for later releases. Move an item into a spec under `specs/` when it starts.
 
+## 2.5.1
+
+Agreed with the owner on 15 December 2026.
+
+### Bug reports and feedback by email
+
+GitHub issues are too technical for most people. In the app, "Report a bug" and "Send feedback" (`src/utils/feedbackLinks.ts`) open the person's own mail app with a filled-in email instead of a new GitHub issue: subject "[Vaulted Money x.y.z] Bug report" (or "Feedback"), plus the version, platform and screen the app already gathers today. Nothing is sent until they press Send.
+
+- Send to a separate alias (for example `feedback@imaginest.nl`, an alias of the iCloud mailbox), so it can be filtered or replaced without touching apps@. The owner sets up the alias.
+- Build the address when the button is pressed, never as plain text in the page, so address-collecting bots cannot read it. No web form.
+- Keep a small "or report it on GitHub" link for technical people. Security reports keep their own route and are never posted publicly.
+- Test the mail link in a browser, the desktop app (Electron already allows `mailto:` in `electron/navigationGuard.ts`), iPhone and Android.
+- Same address on the website, the docs site and the store listings; new text in all five languages.
+
+### Release guard on pre-prod to main
+
+The website (homepage, /privacy, docs and marketing pages) and the browser app under /ledgers are one site, deployed from `main` on every merge. The rule: website-only changes may reach `main` at any time; app changes reach `main` only as a release, promoted together with the store submission (the browser app does not wait for store review). Add a CI check on pull requests into `main` that lists files changed since the last release tag outside the website-only paths, and fails unless the pull request is marked as a release (a label or a "Release x.y.z" title).
+
+### Build guide points at the latest release
+
+The README and the docs site build guide tell people to build from the latest release tag (`git clone --branch vX.Y.Z`, or the GitHub "Latest release" page), not from `main`, so code builds match the stores and the browser app. Moving the repository to an Imaginest organisation is a separate, optional step: a transfer (not a mirror) keeps history, stars and old links working.
+
 ## 2.1
 
 ### Larger Text that meets Apple's bar
