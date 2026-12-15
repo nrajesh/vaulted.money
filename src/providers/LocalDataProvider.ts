@@ -19,6 +19,7 @@ import {
   type SafetyBackupSummary,
   AIProvider,
   AccountDetailsChanges,
+  AccountBulkChange,
   NameConflictError,
   type Attachment,
   type AttachmentInfo,
@@ -1034,30 +1035,69 @@ export class LocalDataProvider implements DataProvider {
         if (newName !== undefined) {
           await this.renamePayeeRecords(vendor, newName);
         }
-        const accountName = newName ?? vendor.name;
-        const inLedger = isInLedger(vendor.user_id);
-
-        if (changes.currency !== undefined) {
-          // Each transaction stores its account's currency, so a currency
-          // change is copied to them.
-          await db.transactions
-            .where("account")
-            .equals(accountName)
-            .filter(inLedger)
-            .modify({ currency: changes.currency });
-          await db.scheduled_transactions
-            .where("account")
-            .equals(accountName)
-            .filter(inLedger)
-            .modify({ currency: changes.currency });
-        }
-
         const { name: _name, ...accountFields } = changes;
-        if (vendor.account_id && Object.keys(accountFields).length > 0) {
-          await db.accounts.update(vendor.account_id, accountFields);
+        await this.applyAccountFields(
+          vendor,
+          newName ?? vendor.name,
+          accountFields,
+        );
+      },
+    );
+  }
+
+  async updateManyAccountDetails(
+    ledgerId: string,
+    updates: AccountBulkChange[],
+  ): Promise<void> {
+    await db.transaction(
+      "rw",
+      [db.vendors, db.accounts, db.transactions, db.scheduled_transactions],
+      async () => {
+        // Check every id first, so a bad one changes nothing.
+        const vendors = [];
+        for (const update of updates) {
+          const vendor = await this.requireVendor(update.vendorId);
+          if (!vendor.is_account || vendor.user_id !== ledgerId) {
+            throw new Error(
+              `"${vendor.name}" is not an account of this ledger`,
+            );
+          }
+          vendors.push(vendor);
+        }
+        for (const [index, update] of updates.entries()) {
+          const vendor = vendors[index];
+          await this.applyAccountFields(vendor, vendor.name, update.changes);
         }
       },
     );
+  }
+
+  /**
+   * Writes an account's own fields; a new currency is also copied to its
+   * transactions and recurring transactions, which store it. Runs inside
+   * the caller's transaction.
+   */
+  private async applyAccountFields(
+    vendor: Vendor,
+    accountName: string,
+    accountFields: Omit<AccountDetailsChanges, "name">,
+  ): Promise<void> {
+    const inLedger = isInLedger(vendor.user_id);
+    if (accountFields.currency !== undefined) {
+      await db.transactions
+        .where("account")
+        .equals(accountName)
+        .filter(inLedger)
+        .modify({ currency: accountFields.currency });
+      await db.scheduled_transactions
+        .where("account")
+        .equals(accountName)
+        .filter(inLedger)
+        .modify({ currency: accountFields.currency });
+    }
+    if (vendor.account_id && Object.keys(accountFields).length > 0) {
+      await db.accounts.update(vendor.account_id, accountFields);
+    }
   }
 
   // Categories

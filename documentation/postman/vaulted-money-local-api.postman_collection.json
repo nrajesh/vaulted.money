@@ -1605,6 +1605,175 @@
           ]
         },
         {
+          "name": "Bulk edit accounts (dry run)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Reports the change without saving it\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.dry_run).to.equal(true);",
+                  "    pm.expect(json.updated).to.equal(1);",
+                  "    pm.expect(json.changes[0].changes).to.deep.equal({ type: \"Savings\", starting_balance: 2000 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{accountId}}\",\n      \"type\": \"Savings\",\n      \"starting_balance\": 2000\n    }\n  ],\n  \"dry_run\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "accounts"]
+            },
+            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{accountId}}\",\n      \"type\": \"Savings\",\n      \"starting_balance\": 2000\n    }\n  ],\n  \"dry_run\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId}}", "accounts"]
+                },
+                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"dry_run\": true,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"b60fbad9-1cb9-43e9-8a7b-b7f6ca59e10f\",\n      \"name\": \"PM Checking\",\n      \"changes\": {\n        \"type\": \"Savings\",\n        \"starting_balance\": 2000\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk edit an unknown account -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "",
+                  "pm.test(\"Error names the unknown account\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error.code).to.equal(\"not_found\");",
+                  "    pm.expect(json.error.message).to.include(\"00000000-0000-4000-8000-000000000000\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{accountId}}\",\n      \"type\": \"Savings\"\n    },\n    {\n      \"id\": \"00000000-0000-4000-8000-000000000000\",\n      \"type\": \"Savings\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "accounts"]
+            },
+            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{accountId}}\",\n      \"type\": \"Savings\"\n    },\n    {\n      \"id\": \"00000000-0000-4000-8000-000000000000\",\n      \"type\": \"Savings\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId}}", "accounts"]
+                },
+                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Account(s) 00000000-0000-4000-8000-000000000000 not found\"\n  }\n}"
+            }
+          ]
+        },
+        {
           "name": "Create throwaway account",
           "event": [
             {
@@ -1685,6 +1854,91 @@
               ],
               "cookie": [],
               "body": "{\n  \"id\": \"76a6dc83-534b-48a0-a1bd-25b644f02eb6\",\n  \"vendor_id\": \"1609824d-8c65-4cb5-85fc-570971d2af59\",\n  \"name\": \"PM Temp\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Temp\",\n  \"created_at\": \"2026-12-09T21:18:05.086Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk edit accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Saved the throwaway account's new type, currency, balance and limit\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.dry_run).to.equal(false);",
+                  "    pm.expect(json.updated).to.equal(1);",
+                  "    pm.expect(json.changes[0].changes).to.deep.equal({ type: \"Credit Card\", currency: \"EUR\", starting_balance: -25, credit_limit: 500 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "accounts"]
+            },
+            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/accounts",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId}}", "accounts"]
+                },
+                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"dry_run\": false,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"76a6dc83-534b-48a0-a1bd-25b644f02eb6\",\n      \"name\": \"PM Temp\",\n      \"changes\": {\n        \"type\": \"Credit Card\",\n        \"currency\": \"EUR\",\n        \"starting_balance\": -25,\n        \"credit_limit\": 500\n      }\n    }\n  ]\n}"
             }
           ]
         },

@@ -72,6 +72,14 @@ Under `/ledgers/{ledgerId}/accounts`. Accounts include a `balance` (starting bal
 
 `type` is one of `Checking`, `Savings`, `Credit Card`, `Investment`, `Other`.
 
+**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
+
+- an id that is not an account of this ledger: `404`;
+- an id listed twice, or an empty `updates` list: `400`;
+- an invalid value, such as an unknown type or a negative limit: `400`.
+
+The answer is `{dry_run, updated, unchanged, changes: [{id, name, changes}]}`. `changes` lists only the fields that actually change, and fields that already hold the value count as `unchanged`. With `dry_run: true` nothing is saved.
+
 ### Vendors
 
 Under `/ledgers/{ledgerId}/vendors`.
@@ -281,14 +289,15 @@ Passwords are never accepted in the URL; use `POST` for encrypted exports.
 
 API versions of the maintenance buttons in the app. **Every operation that changes data accepts `dry_run: true` to preview it, and deletions also need `confirm_delete: true`.** Do the dry run first, read the result, then repeat without it.
 
-| App button                                         | Endpoint                                                                                                                              | Body                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                               |
-| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                |
-| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                        |
-| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}` |
-| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                      |
-| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                          |
+| App button                                         | Endpoint                                                                                                                              | Body                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                                                   |
+| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                                    |
+| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                                            |
+| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}`                     |
+| Accounts → select → **Edit selected**              | `PATCH /ledgers/{id}/accounts`                                                                                                        | `{updates:[{id, type?, currency?, starting_balance?, credit_limit?}], dry_run?}` |
+| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                                          |
+| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                                              |
 
 How each behaves:
 

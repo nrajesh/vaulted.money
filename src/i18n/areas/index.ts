@@ -43,6 +43,7 @@ import { safetyBackups } from "./safetyBackups";
 import { cardGestures } from "./cardGestures";
 import { importOptions } from "./importOptions";
 import { accountCsvImport } from "./accountCsvImport";
+import { accountBulkEdit } from "./accountBulkEdit";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
@@ -96,6 +97,7 @@ export const areaTranslations: AreaTranslations[] = [
   cardGestures,
   importOptions,
   accountCsvImport,
+  accountBulkEdit,
   changeHistory,
   resetSafety,
   importDuplicates,

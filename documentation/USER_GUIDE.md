@@ -123,6 +123,18 @@ After importing, check a few rows manually so you trust the mapping before makin
 
 Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or tab). **Export CSV** writes `Account Name,Currency,Starting Balance,Remarks`.
 
+## Editing Several Accounts At Once
+
+Tick the accounts you want on the **Accounts** page (the checkbox on each card), then press **Edit** in the bar that appears. You can tick a whole group, such as everything a CSV import put under Checking.
+
+- **For all** sets one account type or currency on every selected account at once.
+- Below that, each account has its own **Account type**, **Currency** and **Starting balance**, so you can fix balances one by one in the same place.
+- A **Credit card** also gets a **Credit limit**. Leave it empty for no limit. The limit only applies to credit cards.
+- Changing an account's currency also changes the currency of its transactions and recurring payments, as editing one account does. The dialog says how many transactions that is.
+- **Save changes** saves every account in one go. If one can't be saved, none are. The count beside it shows how many accounts you changed.
+
+Names and remarks are still changed one account at a time with the account's own edit button. The Local API does the same with `PATCH /ledgers/{id}/accounts` (see the API docs).
+
 ## Bank Statement Import
 
 **Transactions > Actions > Import bank statement** reads a statement PDF downloaded from your bank. The PDF is read on your device and never sent anywhere; a password, if it has one, only opens it and is not saved.

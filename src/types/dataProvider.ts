@@ -222,6 +222,13 @@ export interface AccountDetailsChanges {
   credit_limit?: number;
 }
 
+/** One account's changes in `updateManyAccountDetails`: no renames. */
+export interface AccountBulkChange {
+  /** The account's vendor id (the id the Accounts page and the API use). */
+  vendorId: string;
+  changes: Omit<AccountDetailsChanges, "name">;
+}
+
 /*
  * Renames and deletes
  *
@@ -396,6 +403,17 @@ export interface DataProvider {
   updateAccountDetails(
     vendorId: string,
     changes: AccountDetailsChanges,
+  ): Promise<void>;
+  /**
+   * Changes several accounts of one ledger at once (Accounts > Edit
+   * selected), with the same effects as `updateAccountDetails`: a new
+   * currency is copied to each account's transactions and recurring
+   * transactions. All or nothing: an id that is not an account of the
+   * ledger throws and changes nothing.
+   */
+  updateManyAccountDetails(
+    ledgerId: string,
+    updates: AccountBulkChange[],
   ): Promise<void>;
 
   // Categories

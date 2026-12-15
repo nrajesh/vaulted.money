@@ -2578,6 +2578,135 @@ describe("CSV import and export", () => {
   });
 });
 
+describe("bulk account edit", () => {
+  beforeEach(clearAll);
+
+  const setUp = async () => {
+    const ledger = await createLedger();
+    const make = (body: Record<string, unknown>) =>
+      ok<Entity>(call("POST", `/ledgers/${ledger.id}/accounts`, body), 201);
+    const checking = await make({ name: "Main", currency: "EUR" });
+    const card = await make({ name: "Card", currency: "EUR" });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-01-05",
+        account: "Main",
+        vendor: "Cafe",
+        category: "Food",
+        amount: -3,
+      }),
+      201,
+    );
+    return { ledger, checking, card, url: `/ledgers/${ledger.id}/accounts` };
+  };
+
+  it("changes several accounts at once, and a dry run changes nothing", async () => {
+    const { ledger, checking, card, url } = await setUp();
+    const body = {
+      updates: [
+        { id: checking.id, currency: "USD", starting_balance: 3697.61 },
+        { id: card.id, type: "Credit Card", credit_limit: 3750 },
+      ],
+    };
+
+    const dry = await ok<{ updated: number; changes: unknown[] }>(
+      call("PATCH", url, { ...body, dry_run: true }),
+    );
+    expect(dry).toMatchObject({ dry_run: true, updated: 2, unchanged: 0 });
+    expect(dry.changes).toEqual([
+      {
+        id: checking.id,
+        name: "Main",
+        changes: { currency: "USD", starting_balance: 3697.61 },
+      },
+      {
+        id: card.id,
+        name: "Card",
+        changes: { type: "Credit Card", credit_limit: 3750 },
+      },
+    ]);
+    const untouched = await ok<Entity>(call("GET", `${url}/${checking.id}`));
+    expect(untouched).toMatchObject({ currency: "EUR", starting_balance: 0 });
+
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      dry_run: false,
+      updated: 2,
+    });
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({
+      currency: "USD",
+      starting_balance: 3697.61,
+      type: "Checking",
+    });
+    expect(await ok<Entity>(call("GET", `${url}/${card.id}`))).toMatchObject({
+      type: "Credit Card",
+      credit_limit: 3750,
+    });
+    // The new currency reaches the account's transactions.
+    const txs = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`, undefined, {
+        account: "Main",
+      }),
+    );
+    expect(txs.data[0]).toMatchObject({ currency: "USD" });
+
+    // Same values again change nothing; null clears the limit.
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      updated: 0,
+      unchanged: 2,
+    });
+    await ok(
+      call("PATCH", url, { updates: [{ id: card.id, credit_limit: null }] }),
+    );
+    expect(
+      (await ok<Entity>(call("GET", `${url}/${card.id}`))).credit_limit,
+    ).toBeUndefined();
+  });
+
+  it("refuses unknown, repeated or invalid updates and changes nothing", async () => {
+    const { checking, card, url } = await setUp();
+    const other = await createLedger();
+    const otherAccount = await ok<Entity>(
+      call("POST", `/ledgers/${other.id}/accounts`, {
+        name: "Elsewhere",
+        currency: "EUR",
+      }),
+      201,
+    );
+    const status = async (body: unknown) =>
+      (await call("PATCH", url, body)).status;
+
+    expect(
+      await status({
+        updates: [
+          { id: checking.id, type: "Savings" },
+          { id: otherAccount.id, type: "Savings" },
+        ],
+      }),
+    ).toBe(404);
+    expect(
+      await status({
+        updates: [
+          { id: card.id, type: "Savings" },
+          { id: card.id, type: "Other" },
+        ],
+      }),
+    ).toBe(400);
+    expect(await status({ updates: [] })).toBe(400);
+    expect(await status({ updates: [{ id: card.id, type: "Wallet" }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, credit_limit: -1 }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, name: "New" }] })).toBe(400);
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({ type: "Checking" });
+  });
+});
+
 describe("accounts CSV import, flexible columns", () => {
   beforeEach(clearAll);
 
