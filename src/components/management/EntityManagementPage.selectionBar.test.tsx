@@ -1,3 +1,4 @@
+import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -5,7 +6,10 @@ import EntityManagementPage from "./EntityManagementPage";
 
 type Row = { id: string; name: string };
 
-const renderPage = (selectedRows: string[]) =>
+const renderPage = (
+  selectedRows: string[],
+  selectionActions?: React.ReactNode,
+) =>
   render(
     <MemoryRouter>
       <EntityManagementPage<Row>
@@ -40,6 +44,7 @@ const renderPage = (selectedRows: string[]) =>
         setIsDialogOpen={vi.fn()}
         selectedEntity={null}
         TableComponent={() => <div />}
+        selectionActions={selectionActions}
       />
     </MemoryRouter>,
   );
@@ -60,5 +65,21 @@ describe("EntityManagementPage selection bar", () => {
   it("appears once something is selected", () => {
     renderPage(["1"]);
     expect(selectionBar()).not.toHaveClass("hidden");
+  });
+
+  it("renders extra selection actions before Delete, both with a phone-sized hit area", () => {
+    renderPage(
+      ["1"],
+      <button type="button" className="touch-target">
+        Edit selected
+      </button>,
+    );
+    const edit = screen.getByRole("button", { name: "Edit selected" });
+    const remove = screen.getByRole("button", { name: /delete selected/i });
+    expect(edit.compareDocumentPosition(remove)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // .touch-target gives icon-only phone buttons a 48px tap area.
+    expect(remove).toHaveClass("touch-target");
   });
 });

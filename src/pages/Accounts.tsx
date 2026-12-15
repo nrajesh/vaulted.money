@@ -171,7 +171,7 @@ const AccountsPage = () => {
             variant="outline"
             onClick={() => setIsBulkEditOpen(true)}
             disabled={selectedAccounts.length === 0}
-            className="h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+            className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
             title={editSelectedLabel}
           >
             <Pencil className="h-4 w-4" />

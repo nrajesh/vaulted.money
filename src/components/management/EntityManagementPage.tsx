@@ -361,7 +361,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   variant="ghost"
                   onClick={clearSelection}
                   disabled={numSelected === 0}
-                  className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
+                  className="touch-target h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
                   title={t("management.actions.clearSelection", {
                     defaultValue: "Clear selection",
                   })}
@@ -384,7 +384,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   variant="destructive"
                   onClick={handleBulkDeleteClick}
                   disabled={numSelected === 0 || isLoadingMutation}
-                  className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
+                  className="touch-target h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
                   title={t("management.actions.deleteSelected", {
                     defaultValue: "Delete selected",
                   })}
