@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowRight, Clock, Play } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import searchDemoVideo from "../../../marketing/search-demo/final/vaulted-money-search.mp4";
@@ -236,6 +236,22 @@ const HomeDemoCards = () => {
             </div>
           </li>
         </ul>
+
+        {/* A plain link, not an embedded player: YouTube sets no cookies on
+            this site until someone chooses to go there. */}
+        <p className="mt-4 text-sm">
+          <a
+            href="https://www.youtube.com/playlist?list=PLPfgQfQ1__k8"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[hsl(var(--brand-accent-text))] underline-offset-4 hover:underline dark:text-[hsl(var(--brand-accent-soft))]"
+          >
+            {t("home.demos.playlist", {
+              defaultValue: "Watch all the demos on YouTube",
+            })}
+            <ExternalLink className="h-4 w-4" aria-hidden />
+          </a>
+        </p>
       </div>
     </section>
   );
