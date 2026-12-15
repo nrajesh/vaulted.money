@@ -15763,6 +15763,102 @@
           ]
         },
         {
+          "name": "Import accounts with chosen columns (dry run)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Reads the columns it was given\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.dry_run).to.equal(true);",
+                  "    pm.expect(json.rows).to.equal(2);",
+                  "    pm.expect(json.created).to.equal(2);",
+                  "    pm.expect(json.invalid).to.equal(0);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csv = \"Label,Kind,Opening,Ccy\\nPM Chosen Pot,savings,\\\"1.500\\\",EUR\\nPM Chosen Card,Credit Card,-20,EUR\";",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ csv, columns: { name: \"Label\", type: \"Kind\", starting_balance: \"Opening\", currency: \"Ccy\" }, decimal_separator: \",\", dry_run: true }), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/accounts/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId2}}", "accounts", "import"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mirrors the column picker on the Accounts page: `columns` names the CSV header for each field (`name` is required; `currency`, `starting_balance`, `remarks`, `type`, `group` are optional, and a field left out is not read), and `decimal_separator` (`.` or `,`) overrides the detected amount format. A header the file does not have is a 400.\n```json\n{ \"csv\": \"Label,Kind,Opening,Ccy\\n...\", \"columns\": { \"name\": \"Label\", \"type\": \"Kind\", \"starting_balance\": \"Opening\", \"currency\": \"Ccy\" }, \"decimal_separator\": \",\", \"dry_run\": true }\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/accounts/import",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId2}}", "accounts", "import"]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Mirrors the column picker on the Accounts page: `columns` names the CSV header for each field (`name` is required; `currency`, `starting_balance`, `remarks`, `type`, `group` are optional, and a field left out is not read), and `decimal_separator` (`.` or `,`) overrides the detected amount format. A header the file does not have is a 400.\n```json\n{ \"csv\": \"Label,Kind,Opening,Ccy\\n...\", \"columns\": { \"name\": \"Label\", \"type\": \"Kind\", \"starting_balance\": \"Opening\", \"currency\": \"Ccy\" }, \"decimal_separator\": \",\", \"dry_run\": true }\n```"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"dry_run\": true,\n  \"rows\": 2,\n  \"created\": 2,\n  \"already_existed\": 0,\n  \"invalid\": 0\n}"
+            }
+          ]
+        },
+        {
           "name": "Import accounts",
           "event": [
             {

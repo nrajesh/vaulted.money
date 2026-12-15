@@ -2632,6 +2632,60 @@ describe("accounts CSV import, flexible columns", () => {
     });
   });
 
+  it("reads the columns and amount format given, like the column picker", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Label,Kind,Opening,Ccy,Bank",
+      "Pot,savings,1.500,EUR,First",
+      "Card,Credit Card,-20,EUR,Second",
+    ].join("\n");
+    const url = `/ledgers/${ledger.id}/accounts/import`;
+    await ok(
+      call("POST", url, {
+        csv,
+        columns: {
+          name: "Label",
+          type: "Kind",
+          starting_balance: "Opening",
+          currency: "Ccy",
+        },
+        decimal_separator: ",",
+      }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    // "Bank" was left out, so it is not read as remarks or anything else.
+    expect(byName["Pot"]).toMatchObject({
+      starting_balance: 1500,
+      type: "Savings",
+      currency: "EUR",
+    });
+    expect(byName["Pot"].remarks).not.toBe("First");
+    expect(byName["Card"]).toMatchObject({
+      starting_balance: -20,
+      type: "Credit Card",
+    });
+
+    // A column the file does not have, or a field the API does not know.
+    expect(
+      (await call("POST", url, { csv, columns: { name: "Nope" } })).status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", url, {
+          csv,
+          columns: { name: "Label", colour: "Kind" },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call("POST", url, { csv, decimal_separator: "x" })).status,
+    ).toBe(400);
+  });
+
   it("refuses a file with no account name column", async () => {
     const ledger = await createLedger();
     const res = await call("POST", `/ledgers/${ledger.id}/accounts/import`, {

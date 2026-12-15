@@ -112,6 +112,17 @@ Before mapping, choose:
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
 
+## Importing Accounts
+
+**Accounts > Actions > Import CSV** adds many accounts at once. After you pick the file, a column picker opens before anything is saved:
+
+- Each detail (account name, currency, starting balance, remarks, account type, group) shows the column it was matched to by name. Change any that are wrong, or choose **Not in this file**. Only the account name is required.
+- **Amounts look like** reads `1.234,56` and `1,234.56` alike; it detects the format from the file, or you can pick one.
+- The account type comes from a type column (Checking, Savings, Credit Card, Investment or Other, in English). Without one, a group column that names a type (Savings, Investments) is used, then the account name (CC, Loan, Fund). Anything else becomes Checking, and you can change it later.
+- The preview shows the first accounts with their type and balance, how many will be added, and how many rows have no name (such as a totals line) and will be skipped.
+
+Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or tab). **Export CSV** writes `Account Name,Currency,Starting Balance,Remarks`.
+
 ## Bank Statement Import
 
 **Transactions > Actions > Import bank statement** reads a statement PDF downloaded from your bank. The PDF is read on your device and never sent anywhere; a password, if it has one, only opens it and is not saved.
