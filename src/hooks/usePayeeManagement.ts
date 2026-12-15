@@ -13,6 +13,8 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { slugify } from "@/lib/utils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+import type { AccountType } from "@/types/dataProvider";
+import { readAccountCsvRows } from "@/utils/accountCsvImport";
 
 /** A single row parsed from a payee/account CSV import. */
 interface PayeeImportRow {
@@ -20,6 +22,7 @@ interface PayeeImportRow {
   currency?: string;
   starting_balance?: number;
   remarks?: string;
+  type?: AccountType;
 }
 
 export const usePayeeManagement = (isAccount: boolean) => {
@@ -70,6 +73,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
               currency: row.currency,
               startingBalance: row.starting_balance,
               remarks: row.remarks,
+              type: row.type,
             });
           }
         },
@@ -99,35 +103,37 @@ export const usePayeeManagement = (isAccount: boolean) => {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const requiredHeaders = isAccount
-          ? ["Account Name", "Currency", "Starting Balance", "Remarks"]
-          : ["Vendor Name"];
-        const hasAllHeaders = requiredHeaders.every((h) =>
-          results.meta.fields?.includes(h),
-        );
-
-        if (!hasAllHeaders) {
-          showError(
-            `CSV is missing required headers: ${requiredHeaders.join(", ")}`,
-          );
-          setIsImporting(false);
-          return;
-        }
-
         const parsedData = results.data as Record<string, string | undefined>[];
-        const dataToUpsert = parsedData
-          .map((row) =>
-            isAccount
-              ? {
-                  name: row["Account Name"],
-                  currency: row["Currency"],
-                  starting_balance:
-                    parseFloat(row["Starting Balance"] || "0") || 0,
-                  remarks: row["Remarks"],
-                }
-              : { name: row["Vendor Name"] },
-          )
-          .filter((item) => item.name);
+        const headers = results.meta.fields ?? [];
+        let dataToUpsert: PayeeImportRow[];
+        if (isAccount) {
+          // Column names are matched loosely and amounts like "1.234,56"
+          // are read in the file's own format (see accountCsvImport.ts).
+          try {
+            dataToUpsert = readAccountCsvRows(parsedData, headers).accounts.map(
+              (account) => ({
+                name: account.name,
+                currency: account.currency,
+                starting_balance: account.startingBalance,
+                remarks: account.remarks,
+                type: account.type,
+              }),
+            );
+          } catch (error) {
+            showError((error as Error).message);
+            setIsImporting(false);
+            return;
+          }
+        } else {
+          if (!headers.includes("Vendor Name")) {
+            showError("CSV is missing required headers: Vendor Name");
+            setIsImporting(false);
+            return;
+          }
+          dataToUpsert = parsedData
+            .map((row) => ({ name: row["Vendor Name"] }))
+            .filter((item) => item.name);
+        }
 
         if (dataToUpsert.length === 0) {
           showError(

@@ -5743,7 +5743,6 @@
                   "    pm.expect(json.dry_run).to.equal(true);",
                   "    pm.expect(json.category).to.equal(\"Uncategorized\");",
                   "    pm.expect(json.sub_category).to.equal(null);",
-
                   "    pm.expect(json.found).to.equal(2);",
                   "    pm.expect(json.added).to.equal(0);",
                   "    pm.expect(json.rows.map((r) => r.amount)).to.eql([-42.5, 2000]);",
@@ -15664,6 +15663,102 @@
               ],
               "cookie": [],
               "body": "{\n  \"dry_run\": true,\n  \"rows\": 3,\n  \"created\": 1,\n  \"already_existed\": 2,\n  \"invalid\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Import accounts with other column names (dry run)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"Reads loosely named columns and skips the totals row\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.dry_run).to.equal(true);",
+                  "    pm.expect(json.rows).to.equal(3);",
+                  "    pm.expect(json.created).to.equal(2);",
+                  "    pm.expect(json.invalid).to.equal(1);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const csv = \"Name;Group Name;Currency;Opening Balance;Notes\\nPM Euro Pot;Savings;EUR;1.300,00;Kept\\nPM Euro Card CC;Primary;EUR;-111,97;\\n;;;Total;\";",
+                  "pm.request.body.update({ mode: \"raw\", raw: JSON.stringify({ csv, dry_run: true }), options: { raw: { language: \"json\" } } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/accounts/import",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId2}}", "accounts", "import"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Columns are matched by name loosely (`Name`, `Opening Balance`, `Notes`, `Group Name`, `Type`...), amounts such as `1.300,00` are read in the file's own format, and the account type comes from `Type`, else `Group Name`, else the account name. Rows with no name are counted as `invalid`.\n```json\n{ \"csv\": \"Name;Group Name;Currency;Opening Balance;Notes\\n...\", \"dry_run\": true }\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId2}}/accounts/import",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId2}}", "accounts", "import"]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Columns are matched by name loosely (`Name`, `Opening Balance`, `Notes`, `Group Name`, `Type`...), amounts such as `1.300,00` are read in the file's own format, and the account type comes from `Type`, else `Group Name`, else the account name. Rows with no name are counted as `invalid`.\n```json\n{ \"csv\": \"Name;Group Name;Currency;Opening Balance;Notes\\n...\", \"dry_run\": true }\n```"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"dry_run\": true,\n  \"rows\": 3,\n  \"created\": 2,\n  \"already_existed\": 0,\n  \"invalid\": 1\n}"
             }
           ]
         },

@@ -91,4 +91,39 @@ describe("usePayeeManagement - CSV batch import", () => {
       }),
     );
   });
+
+  it("imports a semicolon file with European amounts and group types", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const csv = [
+      "Account Name;Status;Group Name;Currency;Starting Balance;Remarks",
+      "ABN Checking;Open;Primary;EUR;3.697,61;Main",
+      "ABN Savings;Open;Savings;EUR;1.300,00;",
+      ";;;;Approx. Available EUR;",
+    ].join("\n");
+    const file = new File([csv], "accounts.csv", { type: "text/csv" });
+
+    result.current.handleFileChange({
+      target: { files: [file] },
+    } as unknown as React.ChangeEvent<HTMLInputElement>);
+
+    await waitFor(() => {
+      expect(ensurePayeeExists).toHaveBeenCalledTimes(2);
+    });
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "ABN Checking",
+      true,
+      "ledger-1",
+      expect.objectContaining({
+        currency: "EUR",
+        startingBalance: 3697.61,
+        type: "Checking",
+      }),
+    );
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "ABN Savings",
+      true,
+      "ledger-1",
+      expect.objectContaining({ startingBalance: 1300, type: "Savings" }),
+    );
+  });
 });

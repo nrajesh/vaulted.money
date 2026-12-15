@@ -2578,6 +2578,69 @@ describe("CSV import and export", () => {
   });
 });
 
+describe("accounts CSV import, flexible columns", () => {
+  beforeEach(clearAll);
+
+  it("reads European amounts, other column names and the type from a group", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Name;Status;Group Name;Currency;Opening Balance;Notes",
+      'Main;Open;Primary;EUR;3.697,61;"IBAN line 1',
+      'line 2"',
+      "Rainy Day;Open;Savings;EUR;1.300,00;",
+      "Card CC;Open;Primary;EUR;-111,97;",
+      "Broker;Open;Investments;usd;25,90;",
+      "Auto Loan;Open;Debt;EUR;-35.461,36;",
+      ";;;;Approx. Available EUR;",
+    ].join("\n");
+    const dry = await ok<{ created: number; invalid: number }>(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+        csv,
+        dry_run: true,
+      }),
+    );
+    expect(dry).toMatchObject({ created: 5, invalid: 1 });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, { csv }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    expect(byName["Main"]).toMatchObject({
+      starting_balance: 3697.61,
+      type: "Checking",
+      remarks: "IBAN line 1\nline 2",
+    });
+    expect(byName["Rainy Day"]).toMatchObject({
+      starting_balance: 1300,
+      type: "Savings",
+    });
+    expect(byName["Card CC"]).toMatchObject({
+      starting_balance: -111.97,
+      type: "Credit Card",
+    });
+    expect(byName["Broker"]).toMatchObject({
+      starting_balance: 25.9,
+      type: "Investment",
+      currency: "USD",
+    });
+    expect(byName["Auto Loan"]).toMatchObject({
+      starting_balance: -35461.36,
+      type: "Other",
+    });
+  });
+
+  it("refuses a file with no account name column", async () => {
+    const ledger = await createLedger();
+    const res = await call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+      csv: "Currency,Balance\nEUR,5",
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("settings and ledger shape", () => {
   beforeEach(clearAll);
 

@@ -1,4 +1,8 @@
 import Papa from "papaparse";
+import {
+  MissingAccountNameColumnError,
+  readAccountCsvRows,
+} from "@/utils/accountCsvImport";
 import { z } from "zod";
 import type { Category, Ledger, SubCategory } from "@/types/dataProvider";
 import { formatDateToDDMMYYYY } from "@/lib/utils";
@@ -385,7 +389,7 @@ export const csvRoutes: RouteDef[] = [
     method: "POST",
     path: "/ledgers/:ledgerId/accounts/import",
     summary:
-      "Create accounts from CSV (columns: Account Name, Currency, Starting Balance, Remarks). Existing accounts are left unchanged. Body: {csv, dry_run?}",
+      "Create accounts from CSV, same as Import on the Accounts page: columns Account Name (required), Currency, Starting Balance, Remarks, Type and Group Name, matched loosely by name (e.g. Name, Opening Balance, Notes); amounts like 1.234,56 are read in the file's format, and the type comes from Type, else Group Name, else the account name. Existing accounts are left unchanged. Body: {csv, dry_run?}",
     body: importSchema,
     handler: async (ctx) => {
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
@@ -393,7 +397,18 @@ export const csvRoutes: RouteDef[] = [
       const { rows, headers } = parseCsv<Record<string, string | undefined>>(
         input.csv,
       );
-      requireHeaders(headers, ACCOUNT_HEADERS);
+      let read: ReturnType<typeof readAccountCsvRows>;
+      try {
+        read = readAccountCsvRows(rows, headers);
+      } catch (error) {
+        if (error instanceof MissingAccountNameColumnError) {
+          throw badRequest(error.message, {
+            missing: ["Account Name"],
+            found: headers,
+          });
+        }
+        throw error;
+      }
       const existing = new Set(
         (await loadAccountResources(ctx.services, ledger.id)).map(
           (a) => a.name,
@@ -401,30 +416,25 @@ export const csvRoutes: RouteDef[] = [
       );
       let created = 0;
       let already = 0;
-      let invalid = 0;
+      const invalid = read.skipped;
       await importWithSafetyCopy(ctx, input.dry_run, "accounts", async () => {
-        for (const row of rows) {
-          const name = row["Account Name"]?.trim();
-          if (!name) {
-            invalid++;
-            continue;
-          }
-          if (existing.has(name)) {
+        for (const account of read.accounts) {
+          if (existing.has(account.name)) {
             already++;
             continue;
           }
-          existing.add(name);
+          existing.add(account.name);
           created++;
           if (!input.dry_run) {
             await ctx.services.dataProvider.ensurePayeeExists(
-              name,
+              account.name,
               true,
               ledger.id,
               {
-                currency: row["Currency"]?.trim() || ledger.currency,
-                startingBalance:
-                  parseFloat(row["Starting Balance"] || "0") || 0,
-                remarks: row["Remarks"],
+                currency: account.currency || ledger.currency,
+                startingBalance: account.startingBalance,
+                remarks: account.remarks,
+                type: account.type,
               },
             );
           }
