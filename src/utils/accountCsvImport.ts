@@ -157,16 +157,24 @@ export function resolveAccountCsvColumns(
  * type comes from a type column when it names a known type, otherwise from
  * the group column or the account's name. Throws when no column holds the
  * account name.
+ *
+ * `options.columns` replaces the matched columns (the column picker on the
+ * Accounts page), and `options.decimalSeparator` the detected amount format.
  */
 export function readAccountCsvRows(
   rows: Record<string, string | undefined>[],
   headers: string[],
+  options: {
+    columns?: Partial<Record<AccountCsvField, string>>;
+    decimalSeparator?: "." | ",";
+  } = {},
 ): {
   accounts: AccountCsvRow[];
   skipped: number;
   columns: Partial<Record<AccountCsvField, string>>;
+  decimalSeparator?: "." | ",";
 } {
-  const columns = resolveAccountCsvColumns(headers);
+  const columns = options.columns ?? resolveAccountCsvColumns(headers);
   if (!columns.name) {
     throw new MissingAccountNameColumnError(headers);
   }
@@ -177,9 +185,11 @@ export function readAccountCsvRows(
     const header = columns[field];
     return header ? row[header]?.trim() || undefined : undefined;
   };
-  const separator = resolveAmountDecimalSeparator(
-    rows.map((row) => cell(row, "startingBalance") ?? "").filter(Boolean),
-  );
+  const separator =
+    options.decimalSeparator ??
+    resolveAmountDecimalSeparator(
+      rows.map((row) => cell(row, "startingBalance") ?? "").filter(Boolean),
+    );
   const accounts: AccountCsvRow[] = [];
   let skipped = 0;
   for (const row of rows) {
@@ -203,7 +213,7 @@ export function readAccountCsvRows(
         guessAccountType(name, cell(row, "group")),
     });
   }
-  return { accounts, skipped, columns };
+  return { accounts, skipped, columns, decimalSeparator: separator };
 }
 
 /** The file has no column that could be the account name. */

@@ -42,6 +42,7 @@ import { mergeMissing } from "./merge";
 import { safetyBackups } from "./safetyBackups";
 import { cardGestures } from "./cardGestures";
 import { importOptions } from "./importOptions";
+import { accountCsvImport } from "./accountCsvImport";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
@@ -94,6 +95,7 @@ export const areaTranslations: AreaTranslations[] = [
   safetyBackups,
   cardGestures,
   importOptions,
+  accountCsvImport,
   changeHistory,
   resetSafety,
   importDuplicates,

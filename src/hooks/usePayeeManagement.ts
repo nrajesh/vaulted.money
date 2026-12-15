@@ -14,7 +14,17 @@ import { slugify } from "@/lib/utils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import type { AccountType } from "@/types/dataProvider";
-import { readAccountCsvRows } from "@/utils/accountCsvImport";
+import {
+  readAccountCsvRows,
+  type AccountCsvField,
+} from "@/utils/accountCsvImport";
+
+/** An accounts CSV that was read and waits for the column picker. */
+export interface PendingAccountCsv {
+  fileName: string;
+  headers: string[];
+  rows: Record<string, string | undefined>[];
+}
 
 /** A single row parsed from a payee/account CSV import. */
 interface PayeeImportRow {
@@ -92,6 +102,56 @@ export const usePayeeManagement = (isAccount: boolean) => {
     onSettled: () => managementProps.setIsImporting(false),
   });
 
+  const [pendingAccountCsv, setPendingAccountCsv] =
+    React.useState<PendingAccountCsv | null>(null);
+
+  const resetFileInput = () => {
+    if (managementProps.fileInputRef.current)
+      managementProps.fileInputRef.current.value = "";
+  };
+
+  const cancelAccountCsv = () => {
+    setPendingAccountCsv(null);
+    resetFileInput();
+  };
+
+  /** Imports the waiting accounts CSV with the columns the person chose. */
+  const confirmAccountCsv = (
+    columns: Partial<Record<AccountCsvField, string>>,
+    decimalSeparator?: "." | ",",
+  ) => {
+    if (!pendingAccountCsv) return;
+    let accounts;
+    try {
+      accounts = readAccountCsvRows(
+        pendingAccountCsv.rows,
+        pendingAccountCsv.headers,
+        { columns, decimalSeparator },
+      ).accounts;
+    } catch (error) {
+      showError((error as Error).message);
+      return;
+    }
+    setPendingAccountCsv(null);
+    if (accounts.length === 0) {
+      showError(
+        `No valid ${entityName.toLowerCase()} data found in the CSV file.`,
+      );
+      resetFileInput();
+      return;
+    }
+    managementProps.setIsImporting(true);
+    batchUpsertPayeesMutation.mutate(
+      accounts.map((account) => ({
+        name: account.name,
+        currency: account.currency,
+        starting_balance: account.startingBalance,
+        remarks: account.remarks,
+        type: account.type,
+      })),
+    );
+  };
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -107,23 +167,24 @@ export const usePayeeManagement = (isAccount: boolean) => {
         const headers = results.meta.fields ?? [];
         let dataToUpsert: PayeeImportRow[];
         if (isAccount) {
-          // Column names are matched loosely and amounts like "1.234,56"
-          // are read in the file's own format (see accountCsvImport.ts).
-          try {
-            dataToUpsert = readAccountCsvRows(parsedData, headers).accounts.map(
-              (account) => ({
-                name: account.name,
-                currency: account.currency,
-                starting_balance: account.startingBalance,
-                remarks: account.remarks,
-                type: account.type,
-              }),
+          // Accounts go through the column picker (AccountCsvMappingDialog),
+          // which suggests columns by name and reads amounts in the file's
+          // own format (see accountCsvImport.ts).
+          if (headers.length === 0 || parsedData.length === 0) {
+            showError(
+              `No valid ${entityName.toLowerCase()} data found in the CSV file.`,
             );
-          } catch (error) {
-            showError((error as Error).message);
+            resetFileInput();
             setIsImporting(false);
             return;
           }
+          setPendingAccountCsv({
+            fileName: file.name,
+            headers,
+            rows: parsedData,
+          });
+          setIsImporting(false);
+          return;
         } else {
           if (!headers.includes("Vendor Name")) {
             showError("CSV is missing required headers: Vendor Name");
@@ -205,6 +266,9 @@ export const usePayeeManagement = (isAccount: boolean) => {
     handleExportClick,
     handlePayeeNameClick,
     batchUpsertPayeesMutation,
+    pendingAccountCsv,
+    cancelAccountCsv,
+    confirmAccountCsv,
     selectedPayee: managementProps.selectedEntity,
     isLoadingMutation:
       managementProps.isLoadingMutation || batchUpsertPayeesMutation.isPending,

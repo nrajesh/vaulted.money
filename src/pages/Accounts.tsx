@@ -11,6 +11,7 @@ import { ColumnDefinition } from "@/components/management/EntityCardGrid";
 import EntityManagementPage from "@/components/management/EntityManagementPage";
 import AccountDeduplicationDialog from "@/components/management/AccountDeduplicationDialog";
 import AccountBalanceReconciliationDialog from "@/components/management/AccountBalanceReconciliationDialog";
+import AccountCsvMappingDialog from "@/components/management/AccountCsvMappingDialog";
 
 import { filterAccounts } from "@/utils/searchFilters";
 
@@ -18,7 +19,12 @@ const AccountsPage = () => {
   const { t } = useTranslation();
   const { accounts, isLoadingAccounts, invalidateAllData } = useTransactions();
   const { formatCurrency } = useCurrency();
-  const managementProps = usePayeeManagement(true);
+  const {
+    pendingAccountCsv,
+    cancelAccountCsv,
+    confirmAccountCsv,
+    ...managementProps
+  } = usePayeeManagement(true);
 
   // Account types are stored in English; show them in the app language.
   const typeLabel = (type: string) => {
@@ -148,6 +154,11 @@ const AccountsPage = () => {
         groupBy="type"
         groupLabel={typeLabel}
         disablePagination={true}
+      />
+      <AccountCsvMappingDialog
+        pending={pendingAccountCsv}
+        onCancel={cancelAccountCsv}
+        onConfirm={confirmAccountCsv}
       />
     </div>
   );

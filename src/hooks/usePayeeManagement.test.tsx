@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePayeeManagement } from "./usePayeeManagement";
 
@@ -92,7 +92,7 @@ describe("usePayeeManagement - CSV batch import", () => {
     );
   });
 
-  it("imports a semicolon file with European amounts and group types", async () => {
+  it("reads a semicolon file, waits for the column picker, then imports", async () => {
     const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
     const csv = [
       "Account Name;Status;Group Name;Currency;Starting Balance;Remarks",
@@ -102,13 +102,32 @@ describe("usePayeeManagement - CSV batch import", () => {
     ].join("\n");
     const file = new File([csv], "accounts.csv", { type: "text/csv" });
 
-    result.current.handleFileChange({
-      target: { files: [file] },
-    } as unknown as React.ChangeEvent<HTMLInputElement>);
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+
+    await waitFor(() => {
+      expect(result.current.pendingAccountCsv?.fileName).toBe("accounts.csv");
+    });
+    // Nothing is saved until the columns are confirmed.
+    expect(ensurePayeeExists).not.toHaveBeenCalled();
+    expect(result.current.pendingAccountCsv?.headers).toContain("Group Name");
+
+    act(() => {
+      result.current.confirmAccountCsv({
+        name: "Account Name",
+        currency: "Currency",
+        startingBalance: "Starting Balance",
+        group: "Group Name",
+      });
+    });
 
     await waitFor(() => {
       expect(ensurePayeeExists).toHaveBeenCalledTimes(2);
     });
+    expect(result.current.pendingAccountCsv).toBeNull();
     expect(ensurePayeeExists).toHaveBeenCalledWith(
       "ABN Checking",
       true,
@@ -125,5 +144,23 @@ describe("usePayeeManagement - CSV batch import", () => {
       "ledger-1",
       expect.objectContaining({ startingBalance: 1300, type: "Savings" }),
     );
+  });
+
+  it("imports nothing when the column picker is cancelled", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const file = new File(["Name,Balance\nPot,5"], "a.csv", {
+      type: "text/csv",
+    });
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+    await waitFor(() =>
+      expect(result.current.pendingAccountCsv).not.toBeNull(),
+    );
+    act(() => result.current.cancelAccountCsv());
+    expect(result.current.pendingAccountCsv).toBeNull();
+    expect(ensurePayeeExists).not.toHaveBeenCalled();
   });
 });
