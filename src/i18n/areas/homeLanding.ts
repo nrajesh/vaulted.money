@@ -46,6 +46,7 @@ export const homeLanding: AreaTranslations = {
           "Short videos of the real app. Nothing loads until you press play.",
         play: "Play video: {{title}}",
         comingSoon: "Coming soon",
+        playlist: "Watch all the demos on YouTube",
         search: {
           title: "Search",
           body: "Ask in plain English. No AI or cloud needed.",
@@ -191,6 +192,7 @@ export const homeLanding: AreaTranslations = {
           "Vídeos cortos de la app real. Nada se carga hasta que pulsas reproducir.",
         play: "Reproducir vídeo: {{title}}",
         comingSoon: "Próximamente",
+        playlist: "Ver todas las demos en YouTube",
         search: {
           title: "Buscar",
           body: "Busca con frases cotidianas. No necesitas IA ni la nube.",
@@ -338,6 +340,7 @@ export const homeLanding: AreaTranslations = {
         intro: "真实应用的短视频。点击播放前不会加载任何内容。",
         play: "播放视频：{{title}}",
         comingSoon: "即将推出",
+        playlist: "在 YouTube 上观看所有演示",
         search: {
           title: "搜索",
           body: "用日常语言搜索，无需 AI 或云服务。",
@@ -481,6 +484,7 @@ export const homeLanding: AreaTranslations = {
           "Korte video’s van de echte app. Er laadt niets tot je op afspelen drukt.",
         play: "Video afspelen: {{title}}",
         comingSoon: "Binnenkort",
+        playlist: "Bekijk alle demo’s op YouTube",
         search: {
           title: "Zoeken",
           body: "Zoek in gewone taal. Geen AI of cloud nodig.",
@@ -629,6 +633,7 @@ export const homeLanding: AreaTranslations = {
         intro: "உண்மையான செயலியின் குறுங்காணொளிகள். இயக்கும் வரை எதுவும் ஏற்றப்படாது.",
         play: "காணொளியை இயக்கு: {{title}}",
         comingSoon: "விரைவில்",
+        playlist: "எல்லா காணொளிகளையும் YouTube-இல் பாருங்கள்",
         search: {
           title: "தேடல்",
           body: "எளிய மொழியில் தேடுங்கள். AI அல்லது மேகம் தேவையில்லை.",
