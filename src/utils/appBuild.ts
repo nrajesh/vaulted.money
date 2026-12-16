@@ -8,3 +8,16 @@ import { isElectron } from "@/utils/electron";
  */
 export const isAppBuild = (): boolean =>
   Capacitor.isNativePlatform() || isElectron();
+
+/**
+ * `accept` value for the backup file pickers. iOS (the app and Safari) greys
+ * out files whose extension it has no type for, and `.lock` has none, so
+ * encrypted backups could not be selected. On iOS the picker takes any file;
+ * the import itself checks the contents. Elsewhere the list narrows it down.
+ */
+export const backupFileAccept = (): string =>
+  Capacitor.getPlatform() === "ios" ||
+  (typeof navigator !== "undefined" &&
+    /iPhone|iPad|iPod/.test(navigator.userAgent))
+    ? ""
+    : ".json,.lock,.zip";

@@ -1,3 +1,4 @@
+import { backupFileAccept } from "@/utils/appBuild";
 import * as React from "react";
 import {
   ThemedCard,
@@ -309,7 +310,7 @@ const DataManagementPage = () => {
               ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
-              accept=".json,.lock,.zip"
+              accept={backupFileAccept() || undefined}
             />
             <Button
               onClick={handleImportClick}
