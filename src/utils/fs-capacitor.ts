@@ -1,5 +1,7 @@
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { FilePicker } from "@capawesome/capacitor-file-picker";
+import { Capacitor } from "@capacitor/core";
+import { VaultedFolder, packFolder, unpackFolder } from "@/lib/nativeFolder";
 
 /**
  * Wrapper for the Native Capacitor File System API (iOS/Android)
@@ -10,7 +12,12 @@ export const getCapacitorDirectoryHandle = async (): Promise<string> => {
     const result = await FilePicker.pickDirectory();
     // The picker returns a result with a path/uri
     // We return the path for future file operations
-    return result.path;
+    // On iOS the folder is only reachable again with the bookmark the picker
+    // returns, so keep it with the address.
+    return packFolder(
+      result.path,
+      Capacitor.getPlatform() === "ios" ? result.bookmark : undefined,
+    );
   } catch (err) {
     console.error("Failed to pick directory:", err);
     throw err;
@@ -35,9 +42,13 @@ export const verifyCapacitorPermission = async (): Promise<boolean> => {
 };
 
 export const readCapacitorFile = async (
-  path: string,
+  stored: string,
   filename: string,
 ): Promise<string> => {
+  const { path, bookmark } = unpackFolder(stored);
+  if (bookmark) {
+    return (await VaultedFolder.read({ bookmark, name: filename })).content;
+  }
   // If we have a custom path from the picker, we use it as the base
   const fullPath =
     path && path !== "NATIVE_DOCUMENTS_DIRECTORY"
@@ -57,10 +68,15 @@ export const readCapacitorFile = async (
 };
 
 export const writeCapacitorFile = async (
-  path: string,
+  stored: string,
   filename: string,
   content: string,
 ): Promise<void> => {
+  const { path, bookmark } = unpackFolder(stored);
+  if (bookmark) {
+    await VaultedFolder.write({ bookmark, name: filename, content });
+    return;
+  }
   const fullPath =
     path && path !== "NATIVE_DOCUMENTS_DIRECTORY"
       ? `${path}/${filename}`

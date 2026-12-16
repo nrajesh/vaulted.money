@@ -1,0 +1,103 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  write: vi.fn(),
+  read: vi.fn(),
+  writeFile: vi.fn(),
+  pickDirectory: vi.fn(),
+  platform: { value: "ios" },
+}));
+
+vi.mock("@capacitor/core", () => ({
+  Capacitor: { getPlatform: () => mocks.platform.value },
+  registerPlugin: () => ({ write: mocks.write, read: mocks.read }),
+}));
+vi.mock("@capacitor/filesystem", () => ({
+  Filesystem: { writeFile: mocks.writeFile, readFile: vi.fn() },
+  Directory: { Documents: "DOCUMENTS" },
+  Encoding: { UTF8: "utf8" },
+}));
+vi.mock("@capawesome/capacitor-file-picker", () => ({
+  FilePicker: { pickDirectory: mocks.pickDirectory },
+}));
+
+import {
+  getCapacitorDirectoryHandle,
+  writeCapacitorFile,
+  readCapacitorFile,
+} from "./fs-capacitor";
+import { folderLabel, packFolder, unpackFolder } from "@/lib/nativeFolder";
+
+describe("iOS folder access", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.platform.value = "ios";
+  });
+
+  it("keeps the bookmark with the picked folder on iOS", async () => {
+    mocks.pickDirectory.mockResolvedValue({
+      path: "file:///icloud/Vm/",
+      bookmark: "QUJD",
+    });
+    const stored = await getCapacitorDirectoryHandle();
+    expect(unpackFolder(stored)).toEqual({
+      path: "file:///icloud/Vm/",
+      bookmark: "QUJD",
+    });
+    expect(folderLabel(stored)).toBe("Vm");
+  });
+
+  it("does not attach a bookmark on Android", async () => {
+    mocks.platform.value = "android";
+    mocks.pickDirectory.mockResolvedValue({
+      path: "content://x",
+      bookmark: "QUJD",
+    });
+    expect(await getCapacitorDirectoryHandle()).toBe("content://x");
+  });
+
+  it("writes through the native folder plugin when a bookmark exists", async () => {
+    await writeCapacitorFile(
+      packFolder("file:///a/", "QUJD"),
+      "b.lock",
+      "data",
+    );
+    expect(mocks.write).toHaveBeenCalledWith({
+      bookmark: "QUJD",
+      name: "b.lock",
+      content: "data",
+    });
+    expect(mocks.writeFile).not.toHaveBeenCalled();
+  });
+
+  it("reads through the native folder plugin when a bookmark exists", async () => {
+    mocks.read.mockResolvedValue({ content: "hello" });
+    expect(await readCapacitorFile(packFolder("file:///a/", "QUJD"), "b")).toBe(
+      "hello",
+    );
+  });
+
+  it("still uses the Filesystem plugin for folders saved without a bookmark", async () => {
+    await writeCapacitorFile("file:///old/", "b.lock", "data");
+    expect(mocks.write).not.toHaveBeenCalled();
+    expect(mocks.writeFile).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "file:///old//b.lock" }),
+    );
+  });
+});
+
+describe("folderLabel", () => {
+  it("shows a phone folder by its name", () => {
+    expect(
+      folderLabel(
+        packFolder(
+          "file:///private/var/mobile/Library/Mobile%20Documents/Vault%20Backups/",
+          "QUJD",
+        ),
+      ),
+    ).toBe("Vault Backups");
+  });
+  it("leaves desktop paths alone", () => {
+    expect(folderLabel("/Users/me/Backups")).toBe("/Users/me/Backups");
+  });
+});
