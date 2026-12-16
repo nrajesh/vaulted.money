@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { Fragment, useState, useEffect, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -16,8 +16,12 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { Loader2, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslation } from "react-i18next";
-import { ScheduledTransaction } from "@/types/dataProvider";
-import { detectRecurringPatterns } from "@/utils/smartScheduler";
+import type { ScheduledTransaction } from "@/types/dataProvider";
+import {
+  detectRecurringPatterns,
+  DetectedSchedule,
+  LIKELY_CONFIDENCE,
+} from "@/utils/smartScheduler";
 import { repeatLabel } from "@/utils/repeatLabel";
 import { recordGenerated } from "@/utils/generatedHistory";
 import { viewChangesAction } from "@/components/ViewChangesAction";
@@ -28,10 +32,21 @@ interface SmartScheduleDialogProps {
   onSave: () => Promise<void>;
 }
 
-interface SuggestedSchedule extends ScheduledTransaction {
+interface SuggestedSchedule extends DetectedSchedule {
   isSelected: boolean;
   linkedWith?: string; // ID of the paired transaction
   isPaired?: boolean; // Whether the link is active
+}
+
+/** The suggestion as a schedule record, without the screen's own fields. */
+function stripSuggestionState(item: SuggestedSchedule): ScheduledTransaction {
+  const copy: Partial<SuggestedSchedule> = { ...item };
+  delete copy.isSelected;
+  delete copy.linkedWith;
+  delete copy.isPaired;
+  delete copy.confidence;
+  delete copy.id;
+  return copy as ScheduledTransaction;
 }
 
 export function SmartScheduleDialog({
@@ -49,6 +64,8 @@ export function SmartScheduleDialog({
   const [isCalculating, setIsCalculating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  const isLikely = (s: SuggestedSchedule) => s.confidence >= LIKELY_CONFIDENCE;
+
   const calculateSuggestions = useCallback(async () => {
     setIsCalculating(true);
     setTimeout(() => {
@@ -59,7 +76,8 @@ export function SmartScheduleDialog({
         );
         const enriched: SuggestedSchedule[] = patterns.map((p) => ({
           ...p,
-          isSelected: true,
+          // Only strong matches start ticked; the rest are for the user to check.
+          isSelected: p.confidence >= LIKELY_CONFIDENCE,
         }));
 
         // --- Pairing Logic ---
@@ -100,9 +118,10 @@ export function SmartScheduleDialog({
         // Sort so pairs are adjacent?
         // We can group them in rendering or just sort by Date then ID?
         enriched.sort((a, b) => {
-          // Sort by PAIR first?
-          // If paired, verify order?
-          // Let's just sort by Date, Descending Amount (Positive first)
+          // Likely matches first, then by date, positive amounts first.
+          const aLikely = a.confidence >= LIKELY_CONFIDENCE;
+          const bLikely = b.confidence >= LIKELY_CONFIDENCE;
+          if (aLikely !== bLikely) return aLikely ? -1 : 1;
           if (a.date !== b.date) return a.date.localeCompare(b.date);
           return b.amount - a.amount;
         });
@@ -176,8 +195,8 @@ export function SmartScheduleDialog({
               continue;
             }
 
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { isSelected, linkedWith, isPaired, id, ...payload } = item;
+            // Keep only the stored schedule fields (drop the screen's own state).
+            const payload = stripSuggestionState(item);
 
             await dataProvider.addScheduledTransaction({
               ...payload,
@@ -377,116 +396,132 @@ export function SmartScheduleDialog({
                   </div>
                 ) : (
                   suggestions.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "opacity-50"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
-                    >
-                      <div className="col-span-1 flex flex-col items-center justify-center gap-1">
-                        <Checkbox
-                          aria-label={t("scheduled.smart.selectOne", {
-                            number: idx + 1,
-                            defaultValue: "Select suggestion {{number}}",
-                          })}
-                          checked={item.isSelected}
-                          onCheckedChange={() => toggleSelection(idx)}
-                        />
-                        {item.linkedWith && (
-                          <button
-                            onClick={() => toggleLink(idx)}
-                            className="text-muted-foreground hover:text-primary transition-colors"
-                            title={
-                              item.isPaired
-                                ? t("scheduled.smart.unlink", {
-                                    defaultValue: "Unlink transaction",
-                                  })
-                                : t("scheduled.smart.link", {
-                                    defaultValue: "Link transaction",
-                                  })
-                            }
-                          >
-                            {item.isPaired ? (
-                              <div className="h-4 w-4 rounded-full bg-blue-100 flex items-center justify-center">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="12"
-                                  height="12"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  className="lucide lucide-link text-blue-600"
-                                >
-                                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                                </svg>
-                              </div>
-                            ) : (
-                              <div className="h-4 w-4 rounded-full bg-slate-100 flex items-center justify-center opacity-50">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width="12"
-                                  height="12"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  className="lucide lucide-unlink"
-                                >
-                                  <path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.004 5.004 0 0 0-6.95 0l-1.72 1.71" />
-                                  <path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.004 5.004 0 0 0 6.95 0l1.71-1.71" />
-                                  <line x1="8" x2="16" y1="2" y2="2" />
-                                  <line x1="8" x2="16" y1="22" y2="22" />
-                                </svg>
-                              </div>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                      <div className="col-span-2 text-xs">
-                        <span className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
-                          {repeatLabel(item.frequency, t)}
-                        </span>
-                      </div>
-                      <div className="col-span-4 flex flex-col">
-                        <span
-                          className="font-medium truncate"
-                          title={item.vendor}
+                    <Fragment key={idx}>
+                      {(idx === 0 ||
+                        isLikely(suggestions[idx - 1]) !== isLikely(item)) && (
+                        <div
+                          role="presentation"
+                          className="px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground bg-muted/30 border-b"
                         >
-                          {item.vendor}
-                        </span>
-                        <span
-                          className="text-xs text-muted-foreground truncate"
-                          title={item.account}
-                        >
-                          {item.account}
-                        </span>
-                      </div>
-                      <div className="col-span-3 flex flex-col">
-                        <span
-                          className="text-sm truncate"
-                          title={item.category}
-                        >
-                          {item.category}
-                        </span>
-                        {item.sub_category && (
-                          <span className="text-xs text-muted-foreground truncate">
-                            {item.sub_category}
+                          {isLikely(item)
+                            ? t("scheduled.smart.likely", {
+                                defaultValue: "Likely repeats",
+                              })
+                            : t("scheduled.smart.possible", {
+                                defaultValue: "Possible repeats (check these)",
+                              })}
+                        </div>
+                      )}
+                      <div
+                        className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
+                      >
+                        <div className="col-span-1 flex flex-col items-center justify-center gap-1">
+                          <Checkbox
+                            aria-label={t("scheduled.smart.selectOne", {
+                              number: idx + 1,
+                              defaultValue: "Select suggestion {{number}}",
+                            })}
+                            checked={item.isSelected}
+                            onCheckedChange={() => toggleSelection(idx)}
+                          />
+                          {item.linkedWith && (
+                            <button
+                              onClick={() => toggleLink(idx)}
+                              className="text-muted-foreground hover:text-primary transition-colors"
+                              title={
+                                item.isPaired
+                                  ? t("scheduled.smart.unlink", {
+                                      defaultValue: "Unlink transaction",
+                                    })
+                                  : t("scheduled.smart.link", {
+                                      defaultValue: "Link transaction",
+                                    })
+                              }
+                            >
+                              {item.isPaired ? (
+                                <div className="h-4 w-4 rounded-full bg-blue-100 flex items-center justify-center">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="lucide lucide-link text-blue-600"
+                                  >
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                  </svg>
+                                </div>
+                              ) : (
+                                <div className="h-4 w-4 rounded-full bg-slate-100 flex items-center justify-center opacity-50">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="lucide lucide-unlink"
+                                  >
+                                    <path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.004 5.004 0 0 0-6.95 0l-1.72 1.71" />
+                                    <path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.004 5.004 0 0 0 6.95 0l1.71-1.71" />
+                                    <line x1="8" x2="16" y1="2" y2="2" />
+                                    <line x1="8" x2="16" y1="22" y2="22" />
+                                  </svg>
+                                </div>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                        <div className="col-span-2 text-xs">
+                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
+                            {repeatLabel(item.frequency, t)}
                           </span>
-                        )}
+                        </div>
+                        <div className="col-span-4 flex flex-col">
+                          <span
+                            className="font-medium truncate"
+                            title={item.vendor}
+                          >
+                            {item.vendor}
+                          </span>
+                          <span
+                            className="text-xs text-muted-foreground truncate"
+                            title={item.account}
+                          >
+                            {item.account}
+                          </span>
+                        </div>
+                        <div className="col-span-3 flex flex-col">
+                          <span
+                            className="text-sm truncate"
+                            title={item.category}
+                          >
+                            {item.category}
+                          </span>
+                          {item.sub_category && (
+                            <span className="text-xs text-muted-foreground truncate">
+                              {item.sub_category}
+                            </span>
+                          )}
+                        </div>
+                        <div className="col-span-2">
+                          <Input
+                            type="number"
+                            value={item.amount}
+                            onChange={(e) => updateAmount(idx, e.target.value)}
+                            className="h-8 text-right"
+                          />
+                        </div>
                       </div>
-                      <div className="col-span-2">
-                        <Input
-                          type="number"
-                          value={item.amount}
-                          onChange={(e) => updateAmount(idx, e.target.value)}
-                          className="h-8 text-right"
-                        />
-                      </div>
-                    </div>
+                    </Fragment>
                   ))
                 )}
               </div>
