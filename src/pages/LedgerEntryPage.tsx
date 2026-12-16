@@ -69,7 +69,7 @@ import { LanguageSwitcher } from "@/components/language/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import SiteFooter from "@/components/SiteFooter";
-import { isAppBuild } from "@/utils/appBuild";
+import { backupFileAccept, isAppBuild } from "@/utils/appBuild";
 import BrandLockup from "@/components/BrandLockup";
 import { EditButton } from "@/components/EditButton";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
@@ -822,7 +822,7 @@ const LedgerEntryPage = () => {
             ref={fileInputRef}
             onChange={handleFileChange}
             className="hidden"
-            accept=".json,.lock,.zip"
+            accept={backupFileAccept() || undefined}
           />
           <input
             type="file"
