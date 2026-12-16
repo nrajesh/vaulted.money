@@ -52,6 +52,7 @@ public class VaultedFolderPlugin extends Plugin {
         String bookmark = call.getString("bookmark");
         String name = call.getString("name");
         String content = call.getString("content");
+        String subfolder = call.getString("subfolder");
         if (bookmark == null || name == null || content == null) {
             call.reject("bookmark, name and content are required.");
             return;
@@ -60,6 +61,7 @@ public class VaultedFolderPlugin extends Plugin {
             try {
                 DocumentFile folder = folder(bookmark);
                 requireBareName(name);
+                folder = inSubfolder(folder, subfolder, true);
                 DocumentFile file = folder.findFile(name);
                 if (file == null) {
                     file = folder.createFile("application/octet-stream", name);
@@ -89,6 +91,7 @@ public class VaultedFolderPlugin extends Plugin {
     public void read(PluginCall call) {
         String bookmark = call.getString("bookmark");
         String name = call.getString("name");
+        String subfolder = call.getString("subfolder");
         if (bookmark == null || name == null) {
             call.reject("bookmark and name are required.");
             return;
@@ -97,6 +100,7 @@ public class VaultedFolderPlugin extends Plugin {
             try {
                 DocumentFile folder = folder(bookmark);
                 requireBareName(name);
+                folder = inSubfolder(folder, subfolder, false);
                 DocumentFile file = folder.findFile(name);
                 if (file == null) {
                     call.reject("File not found.", "not_found");
@@ -142,6 +146,31 @@ public class VaultedFolderPlugin extends Plugin {
         if (name.isEmpty() || name.equals(".") || name.equals("..") || name.contains("/") || name.contains("\\")) {
             throw new FolderException("Invalid file name.", "bad_name");
         }
+    }
+
+    /**
+     * The one fixed subfolder (attached bills) inside the picked folder, or the
+     * folder itself when none is asked for. Any other name is refused, and the
+     * subfolder is created only when writing; reading a missing one is "not found".
+     */
+    private DocumentFile inSubfolder(DocumentFile folder, String subfolder, boolean create) throws FolderException {
+        if (subfolder == null) {
+            return folder;
+        }
+        if (!subfolder.equals("bills")) {
+            throw new FolderException("Invalid file name.", "bad_name");
+        }
+        DocumentFile child = folder.findFile(subfolder);
+        if (child == null && create) {
+            child = folder.createDirectory(subfolder);
+        }
+        if (child == null) {
+            throw new FolderException("File not found.", "not_found");
+        }
+        if (!child.isDirectory()) {
+            throw new FolderException("Could not open the bills folder.", "io_failed");
+        }
+        return child;
     }
 
     private static class FolderException extends Exception {

@@ -579,7 +579,7 @@ app.whenReady().then(() => {
 
   handleTrusted("read-file", async (_event, filePath: string) => {
     const dir = path.dirname(filePath);
-    if (!Security.isFolderAuthorized(dir, authorizedBackupFolders)) {
+    if (!Security.isSyncDirAuthorized(dir, authorizedBackupFolders)) {
       throw new Error("Unauthorized file path");
     }
     return await fs.promises.readFile(filePath, "utf-8");
@@ -599,7 +599,7 @@ app.whenReady().then(() => {
         );
       }
       const dir = path.dirname(filePath);
-      if (!Security.isFolderAuthorized(dir, authorizedBackupFolders)) {
+      if (!Security.isSyncDirAuthorized(dir, authorizedBackupFolders)) {
         throw new Error("Unauthorized file path");
       }
       if (!fs.existsSync(dir)) {

@@ -39,6 +39,27 @@ export function saveAuthorizedFolders(
   }
 }
 
+/** The one subfolder of an authorised folder that sync may use (attached bills). */
+export const SYNC_SUBFOLDER_NAMES = ["bills"];
+
+/**
+ * True when `dir` is an authorised folder, or is exactly one of the fixed sync
+ * subfolders directly inside one. Anything deeper, or any other name, is
+ * refused, so this never widens access beyond `<authorised>/bills`.
+ */
+export function isSyncDirAuthorized(
+  dir: string,
+  authorizedFolders: Set<string>,
+): boolean {
+  if (!dir) return false;
+  if (isFolderAuthorized(dir, authorizedFolders)) return true;
+  const normalized = path.normalize(dir);
+  return (
+    SYNC_SUBFOLDER_NAMES.includes(path.basename(normalized)) &&
+    isFolderAuthorized(path.dirname(normalized), authorizedFolders)
+  );
+}
+
 export function isFolderAuthorized(
   folder: string,
   authorizedFolders: Set<string>,

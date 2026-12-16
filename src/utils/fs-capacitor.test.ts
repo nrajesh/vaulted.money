@@ -97,6 +97,49 @@ describe("iOS folder access", () => {
   });
 });
 
+describe("bills subfolder", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.platform.value = "ios";
+  });
+
+  it("passes the fixed subfolder to the native plugin", async () => {
+    const stored = packFolder("file:///a/", "QUJD");
+    await writeCapacitorFile(stored, "vm-bill-1.json", "x", "bills");
+    expect(mocks.write).toHaveBeenCalledWith({
+      bookmark: "QUJD",
+      name: "vm-bill-1.json",
+      content: "x",
+      subfolder: "bills",
+    });
+    mocks.read.mockResolvedValue({ content: "y" });
+    await readCapacitorFile(stored, "vm-bill-1.json", "bills");
+    expect(mocks.read).toHaveBeenCalledWith({
+      bookmark: "QUJD",
+      name: "vm-bill-1.json",
+      subfolder: "bills",
+    });
+  });
+
+  it("puts the subfolder in the path for folders saved without a bookmark", async () => {
+    await writeCapacitorFile("file:///old/", "vm-bill-1.json", "x", "bills");
+    expect(mocks.writeFile).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "file:///old//bills/vm-bill-1.json" }),
+    );
+  });
+
+  it("refuses any other subfolder name", async () => {
+    const stored = packFolder("file:///a/", "QUJD");
+    await expect(
+      writeCapacitorFile(stored, "a.json", "x", "../etc" as never),
+    ).rejects.toThrow();
+    await expect(
+      readCapacitorFile(stored, "a.json", "other" as never),
+    ).rejects.toThrow();
+    expect(mocks.write).not.toHaveBeenCalled();
+  });
+});
+
 describe("folderLabel", () => {
   it("shows a phone folder by its name", () => {
     expect(

@@ -50,12 +50,25 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
         return try work(folder)
     }
 
-    /// A bare file name only: never a path that could leave the folder.
-    private func fileURL(in folder: URL, name: String) throws -> URL {
+    /// The only subfolder allowed inside the picked folder (attached bills).
+    private let allowedSubfolders: Set<String> = ["bills"]
+
+    /// A bare file name only: never a path that could leave the folder. With a
+    /// `subfolder`, it must be exactly one of the fixed names (no path), and
+    /// is created only when writing.
+    private func fileURL(in folder: URL, name: String, subfolder: String?, create: Bool) throws -> URL {
         guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\\") else {
             throw FolderError.badName
         }
-        return folder.appendingPathComponent(name, isDirectory: false)
+        var directory = folder
+        if let subfolder = subfolder {
+            guard allowedSubfolders.contains(subfolder) else { throw FolderError.badName }
+            directory = folder.appendingPathComponent(subfolder, isDirectory: true)
+            if create {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            }
+        }
+        return directory.appendingPathComponent(name, isDirectory: false)
     }
 
     private func reject(_ call: CAPPluginCall, _ error: Error) {
@@ -78,10 +91,11 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("bookmark, name and content are required.")
             return
         }
+        let subfolder = call.getString("subfolder")
         queue.async {
             do {
                 try self.withFolder(bookmark: bookmark) { folder in
-                    let target = try self.fileURL(in: folder, name: name)
+                    let target = try self.fileURL(in: folder, name: name, subfolder: subfolder, create: true)
                     var coordinationError: NSError?
                     var writeError: Error?
                     NSFileCoordinator().coordinate(writingItemAt: target, options: .forReplacing, error: &coordinationError) { url in
@@ -106,10 +120,11 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("bookmark and name are required.")
             return
         }
+        let subfolder = call.getString("subfolder")
         queue.async {
             do {
                 let text: String = try self.withFolder(bookmark: bookmark) { folder in
-                    let target = try self.fileURL(in: folder, name: name)
+                    let target = try self.fileURL(in: folder, name: name, subfolder: subfolder, create: false)
                     var coordinationError: NSError?
                     var result: Result<String, Error> = .failure(FolderError.noAccess)
                     NSFileCoordinator().coordinate(readingItemAt: target, options: [], error: &coordinationError) { url in
