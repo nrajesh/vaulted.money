@@ -42,6 +42,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { getElectronAPI } from "@/utils/electron";
 import { selectSyncDirectory } from "@/utils/fs-adapter";
 import { Capacitor } from "@capacitor/core";
+import { folderLabel } from "@/lib/nativeFolder";
 import { useTranslation } from "react-i18next";
 
 // Fading Undo Component
@@ -438,7 +439,7 @@ const ScheduledBackups = () => {
                   <Button
                     variant={dirHandle ? "secondary" : "outline"}
                     onClick={handleSelectFolder}
-                    className="w-full justify-start"
+                    className="w-full min-w-0 justify-start overflow-hidden"
                     disabled={
                       !Capacitor.isNativePlatform() &&
                       !("showDirectoryPicker" in window) &&
@@ -446,9 +447,12 @@ const ScheduledBackups = () => {
                     }
                   >
                     <FolderOpen className="mr-2 h-4 w-4 shrink-0" />
-                    <span className="min-w-0 truncate">
+                    <span
+                      className="min-w-0 truncate"
+                      title={backupPath ?? undefined}
+                    >
                       {backupPath
-                        ? backupPath
+                        ? folderLabel(backupPath)
                         : dirHandle
                           ? dirHandle.name
                           : t("backup.create.selectFolder", {
@@ -581,9 +585,9 @@ const ScheduledBackups = () => {
                             <FolderOpen className="h-3 w-3 text-muted-foreground" />
                             <span
                               className="font-mono text-xs truncate max-w-[150px]"
-                              title={b.path}
+                              title={folderLabel(b.path)}
                             >
-                              {b.path}
+                              {folderLabel(b.path)}
                             </span>
                           </div>
                         ) : (

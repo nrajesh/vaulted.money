@@ -33,6 +33,7 @@ import {
 } from "../http";
 import type { RouteContext, RouteDef } from "../router";
 import { requireLedger } from "./shared";
+import { unpackFolder } from "@/utils/folderBookmark";
 
 const exportSchema = z.object({
   ledger_id: z.string().optional(),
@@ -226,7 +227,7 @@ const presentSchedule = (config: {
   is_active: config.isActive,
   next_backup: config.nextBackup,
   last_backup: config.lastBackup ?? null,
-  path: config.path ?? null,
+  path: config.path ? unpackFolder(config.path).path : null,
   encrypted: Boolean(config.encrypted),
 });
 

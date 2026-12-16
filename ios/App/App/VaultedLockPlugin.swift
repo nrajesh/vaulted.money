@@ -228,5 +228,6 @@ public class VaultedLockPlugin: CAPPlugin, CAPBridgedPlugin {
 class VaultedBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VaultedLockPlugin())
+        bridge?.registerPluginInstance(VaultedFolderPlugin())
     }
 }

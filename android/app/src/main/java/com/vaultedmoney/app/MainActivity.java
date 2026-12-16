@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // In-repo plugins are registered before the bridge is built.
         registerPlugin(VaultedLockPlugin.class);
+        registerPlugin(VaultedFolderPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Hide the app's thumbnail in the recents list so it never shows

@@ -29,6 +29,7 @@ import { SiteFooterContent } from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
 import { isAppBuild } from "@/utils/appBuild";
 import { useTranslation } from "react-i18next";
+import { folderLabel } from "@/lib/nativeFolder";
 
 const SettingsPage = () => {
   const { t } = useTranslation();
@@ -245,8 +246,10 @@ const SettingsPage = () => {
                               {syncConfig.config.syncDirectoryHandle
                                 ? syncConfig.isElectron ||
                                   syncConfig.isCapacitor
-                                  ? (syncConfig.config
-                                      .syncDirectoryHandle as unknown as string)
+                                  ? folderLabel(
+                                      syncConfig.config
+                                        .syncDirectoryHandle as unknown as string,
+                                    )
                                   : (
                                       syncConfig.config
                                         .syncDirectoryHandle as FileSystemDirectoryHandle

@@ -1,4 +1,5 @@
 import type { AIProvider, BackupConfig } from "@/types/dataProvider";
+import { withoutFolderBookmark } from "@/utils/folderBookmark";
 import {
   getSecret,
   removeSecret,
@@ -60,7 +61,9 @@ export const backupConfigsForRestore = (
       .map((config) => [config.id, config.passwordHash as string]),
   );
   return incoming.map((config) => {
-    const clean = withoutBackupPassword(config) as BackupConfig;
+    const clean = withoutFolderBookmark(
+      withoutBackupPassword(config) as BackupConfig,
+    );
     const local = localPasswords.get(clean.id);
     return local ? { ...clean, passwordHash: local } : clean;
   });

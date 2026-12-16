@@ -20,6 +20,7 @@
 		5AB062F9DB3C479E8990B913 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDA4E2EB302405083405C09 /* CapacitorView.swift */; };
 		A1F0C0DE2E00000500ABCDEF /* SecretStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */; };
 		A1F0C0DE2E00000700ABCDEF /* PrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */; };
+		A1F0C0DE2E00001900ABCDEF /* VaultedFolderPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00001A00ABCDEF /* VaultedFolderPlugin.swift */; };
 		A1F0C0DE2E00000900ABCDEF /* VaultedLockPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */; };
 		A1F0C0DE2E00000C00ABCDEF /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE2E00000B00ABCDEF /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
@@ -39,6 +40,7 @@
 		8DDA4E2EB302405083405C09 /* CapacitorView.swift */ = {isa = PBXFileReference; name = "CapacitorView.swift"; path = "CapacitorView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretStore.swift; sourceTree = "<group>"; };
 		A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyCover.swift; sourceTree = "<group>"; };
+		A1F0C0DE2E00001A00ABCDEF /* VaultedFolderPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultedFolderPlugin.swift; sourceTree = "<group>"; };
 		A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultedLockPlugin.swift; sourceTree = "<group>"; };
 		A1F0C0DE2E00000D00ABCDEF /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1F0C0DE2E00000E00ABCDEF /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -92,6 +94,7 @@
 				A1F0C0DE2E00000600ABCDEF /* SecretStore.swift */,
 				A1F0C0DE2E00000800ABCDEF /* PrivacyCover.swift */,
 				A1F0C0DE2E00000A00ABCDEF /* VaultedLockPlugin.swift */,
+				A1F0C0DE2E00001A00ABCDEF /* VaultedFolderPlugin.swift */,
 				A1F0C0DE2E00000B00ABCDEF /* InfoPlist.strings */,
 			);
 			path = App;
@@ -191,6 +194,7 @@
 				A1F0C0DE2E00000500ABCDEF /* SecretStore.swift in Sources */,
 				A1F0C0DE2E00000700ABCDEF /* PrivacyCover.swift in Sources */,
 				A1F0C0DE2E00000900ABCDEF /* VaultedLockPlugin.swift in Sources */,
+				A1F0C0DE2E00001900ABCDEF /* VaultedFolderPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
