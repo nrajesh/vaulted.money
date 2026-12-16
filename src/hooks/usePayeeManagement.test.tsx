@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePayeeManagement } from "./usePayeeManagement";
 
@@ -16,7 +16,7 @@ vi.mock("@/contexts/TransactionsContext", () => ({
 }));
 
 vi.mock("@/contexts/LedgerContext", () => ({
-  useLedger: () => ({ activeLedger: { id: "ledger-1" } }),
+  useLedger: () => ({ activeLedger: { id: "ledger-1", currency: "EUR" } }),
 }));
 
 vi.mock("react-router-dom", () => ({
@@ -90,5 +90,105 @@ describe("usePayeeManagement - CSV batch import", () => {
         remarks: "Main",
       }),
     );
+  });
+
+  it("reads a semicolon file, waits for the column picker, then imports", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const csv = [
+      "Account Name;Status;Group Name;Currency;Starting Balance;Remarks",
+      "ABN Checking;Open;Primary;EUR;3.697,61;Main",
+      "ABN Savings;Open;Savings;EUR;1.300,00;",
+      ";;;;Approx. Available EUR;",
+    ].join("\n");
+    const file = new File([csv], "accounts.csv", { type: "text/csv" });
+
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+
+    await waitFor(() => {
+      expect(result.current.pendingAccountCsv?.fileName).toBe("accounts.csv");
+    });
+    // Nothing is saved until the columns are confirmed.
+    expect(ensurePayeeExists).not.toHaveBeenCalled();
+    expect(result.current.pendingAccountCsv?.headers).toContain("Group Name");
+
+    act(() => {
+      result.current.confirmAccountCsv({
+        name: "Account Name",
+        currency: "Currency",
+        startingBalance: "Starting Balance",
+        group: "Group Name",
+      });
+    });
+
+    await waitFor(() => {
+      expect(ensurePayeeExists).toHaveBeenCalledTimes(2);
+    });
+    expect(result.current.pendingAccountCsv).toBeNull();
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "ABN Checking",
+      true,
+      "ledger-1",
+      expect.objectContaining({
+        currency: "EUR",
+        startingBalance: 3697.61,
+        type: "Checking",
+      }),
+    );
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "ABN Savings",
+      true,
+      "ledger-1",
+      expect.objectContaining({ startingBalance: 1300, type: "Savings" }),
+    );
+  });
+
+  it("gives accounts without a currency column the ledger's currency", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const file = new File(["Name,Balance\nPot,5"], "a.csv", {
+      type: "text/csv",
+    });
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+    await waitFor(() =>
+      expect(result.current.pendingAccountCsv).not.toBeNull(),
+    );
+    act(() => {
+      result.current.confirmAccountCsv({
+        name: "Name",
+        startingBalance: "Balance",
+      });
+    });
+    await waitFor(() => expect(ensurePayeeExists).toHaveBeenCalledTimes(1));
+    expect(ensurePayeeExists).toHaveBeenCalledWith(
+      "Pot",
+      true,
+      "ledger-1",
+      expect.objectContaining({ currency: "EUR", startingBalance: 5 }),
+    );
+  });
+
+  it("imports nothing when the column picker is cancelled", async () => {
+    const { result } = renderHook(() => usePayeeManagement(true), { wrapper });
+    const file = new File(["Name,Balance\nPot,5"], "a.csv", {
+      type: "text/csv",
+    });
+    act(() => {
+      result.current.handleFileChange({
+        target: { files: [file] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>);
+    });
+    await waitFor(() =>
+      expect(result.current.pendingAccountCsv).not.toBeNull(),
+    );
+    act(() => result.current.cancelAccountCsv());
+    expect(result.current.pendingAccountCsv).toBeNull();
+    expect(ensurePayeeExists).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  badRequest,
   conflict,
   currencyCodeSchema,
   json,
@@ -8,6 +9,7 @@ import {
   parse,
 } from "../http";
 import type { RouteDef, RouteContext } from "../router";
+import type { AccountDetailsChanges } from "@/types/dataProvider";
 import {
   ACCOUNT_TYPES,
   accountBalance,
@@ -27,6 +29,90 @@ const createSchema = z.object({
 const patchSchema = createSchema
   .partial()
   .extend({ credit_limit: z.number().finite().nonnegative().nullish() });
+
+/** One account's changes in a bulk update: no renames or remarks. */
+const bulkChangeSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.enum(ACCOUNT_TYPES).optional(),
+    currency: currencyCodeSchema.optional(),
+    starting_balance: z.number().finite().optional(),
+    credit_limit: z.number().finite().nonnegative().nullish(),
+  })
+  .strict();
+const bulkPatchSchema = z.object({
+  updates: z.array(bulkChangeSchema).min(1).max(1000),
+  dry_run: z.boolean().default(false),
+});
+
+/**
+ * PATCH /ledgers/{id}/accounts: the "Edit selected" button on the Accounts
+ * page. Several accounts' type, currency, starting balance and credit limit
+ * change in one database transaction; a currency change is copied to each
+ * account's transactions, as a single PATCH does.
+ */
+async function updateManyAccounts(ctx: RouteContext) {
+  const { params, services } = ctx;
+  await requireLedger(services, params.ledgerId);
+  const input = parse(bulkPatchSchema, ctx.body);
+  const ids = input.updates.map((update) => update.id);
+  const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+  if (repeated.length > 0) {
+    throw badRequest(
+      `Each account may appear once in updates: ${[...new Set(repeated)].join(", ")}`,
+      { repeated: [...new Set(repeated)] },
+    );
+  }
+  const accounts = await loadAccountResources(services, params.ledgerId);
+  const byId = new Map(accounts.map((account) => [account.id, account]));
+  const missing = ids.filter((id) => !byId.has(id));
+  if (missing.length > 0) throw notFound(`Account(s) ${missing.join(", ")}`);
+
+  const changes = input.updates
+    .map((update) => {
+      const account = byId.get(update.id)!;
+      const change: AccountDetailsChanges = {};
+      if (update.type !== undefined && update.type !== account.type)
+        change.type = update.type;
+      // Only a changed currency needs copying to the account's transactions.
+      if (update.currency !== undefined && update.currency !== account.currency)
+        change.currency = update.currency;
+      if (
+        update.starting_balance !== undefined &&
+        update.starting_balance !== account.starting_balance
+      )
+        change.starting_balance = update.starting_balance;
+      if (update.credit_limit !== undefined) {
+        const limit = update.credit_limit ?? undefined;
+        if (limit !== account.credit_limit) change.credit_limit = limit;
+      }
+      return { account, change };
+    })
+    .filter(({ change }) => Object.keys(change).length > 0);
+
+  if (!input.dry_run && changes.length > 0) {
+    await services.dataProvider.updateManyAccountDetails(
+      params.ledgerId,
+      changes.map(({ account, change }) => ({
+        vendorId: account.vendor_id,
+        changes: change,
+      })),
+    );
+  }
+  return json({
+    dry_run: input.dry_run,
+    updated: changes.length,
+    unchanged: input.updates.length - changes.length,
+    changes: changes.map(({ account, change }) => ({
+      id: account.id,
+      name: account.name,
+      // Fields set back to "no credit limit" read as null.
+      changes: Object.fromEntries(
+        Object.entries(change).map(([key, value]) => [key, value ?? null]),
+      ),
+    })),
+  });
+}
 
 async function findAccount({
   params,
@@ -101,6 +187,14 @@ export const accountRoutes: RouteDef[] = [
       ).find((a) => a.vendor_id === vendorId);
       return json(created, 201);
     },
+  },
+  {
+    method: "PATCH",
+    path: "/ledgers/:ledgerId/accounts",
+    summary:
+      "Bulk edit accounts: change the type, currency, starting balance or credit limit of many accounts at once, same as Edit selected on the Accounts page (a new currency propagates to their transactions). Body: {updates: [{id, type?, currency?, starting_balance?, credit_limit?}], dry_run?}",
+    body: bulkPatchSchema,
+    handler: updateManyAccounts,
   },
   {
     method: "GET",

@@ -70,6 +70,8 @@ interface TransactionsContextType {
       receivingAmount?: number;
       recurrenceFrequency?: string;
       recurrenceEndDate?: string;
+      /** Save one row even if the payee is an account (used by Duplicate). */
+      singleSided?: boolean;
     },
   ) => Promise<Transaction>;
   /** Updates an existing transaction */
@@ -610,7 +612,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   // replacing transactionsService
   const addTransaction = React.useCallback(
     async (
-      transaction: Omit<
+      input: Omit<
         Transaction,
         | "id"
         | "currency"
@@ -623,13 +625,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         receivingAmount?: number;
         recurrenceFrequency?: string;
         recurrenceEndDate?: string;
+        singleSided?: boolean;
       },
     ) => {
       // Check if it's a transfer
       // In our app, a transfer is identified if the vendor name matches an account name
-      const isTransfer = accounts.some(
-        (acc) => acc.name === transaction.vendor,
-      );
+      const { singleSided, ...transaction } = input;
+      const isTransfer =
+        !singleSided && accounts.some((acc) => acc.name === transaction.vendor);
 
       if (isTransfer) {
         const transferId = uuidv4();
@@ -1477,83 +1480,128 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     [dataProvider, refreshLedgers, queryClient],
   );
 
+  // One pass at a time. The pass runs again whenever the lists reload, and a
+  // second pass that started from a stale list created the same due occurrence
+  // twice (three copies of one bill on one day).
+  const isProcessingSchedulesRef = React.useRef(false);
+
   const processScheduledTransactions = React.useCallback(async () => {
     if (
       isLoadingScheduledTransactions ||
       scheduledTransactions.length === 0 ||
-      operationProgress
+      operationProgress ||
+      isProcessingSchedulesRef.current
     )
       return;
+    isProcessingSchedulesRef.current = true;
+    try {
+      // Read the schedules fresh: the copy in state may still hold the date a
+      // previous pass already used and moved on from.
+      const freshSchedules =
+        await dataProvider.getScheduledTransactions(ledgerId);
 
-    // console.log("Checking for due scheduled transactions...");
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // Normalize to start of day for comparison
+      // console.log("Checking for due scheduled transactions...");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Normalize to start of day for comparison
 
-    let processedCount = 0;
+      let processedCount = 0;
 
-    for (const st of scheduledTransactions) {
-      if (operationProgressRef.current) break; // Break loop if an operation is in progress
+      for (const st of freshSchedules) {
+        if (operationProgressRef.current) break; // Break loop if an operation is in progress
 
-      const nextDate = new Date(st.date);
-      nextDate.setHours(0, 0, 0, 0);
+        const nextDate = new Date(st.date);
+        nextDate.setHours(0, 0, 0, 0);
 
-      // A schedule past its end date creates nothing more.
-      if (hasScheduleEnded(st.end_date, nextDate)) continue;
+        // A schedule past its end date creates nothing more.
+        if (hasScheduleEnded(st.end_date, nextDate)) continue;
 
-      // FAST-FORWARD LOGIC:
-      // If the scheduled date is strictly in the past (before today), we skip execution
-      // and just advance the pointer until it catches up to today or future.
-      if (nextDate < today) {
-        // Log removed
+        // FAST-FORWARD LOGIC:
+        // If the scheduled date is strictly in the past (before today), we skip execution
+        // and just advance the pointer until it catches up to today or future.
+        if (nextDate < today) {
+          // Log removed
 
-        // Loop until we are at least at 'today'
-        // If we land ON today, it will be picked up by the execution logic below (nextDate <= today check)
-        // effectively executing it for *this* cycle only.
-        // BUT wait, user said "No need run schedule transactions against past dates".
-        // If we catch up to TODAY, that is technically a valid recurrence for "now".
-        // If we want to strictly SKIP everything including today IF it started in past... no that's probably wrong.
-        // "Why are all scheduled transactions (even those from past) getting executed today?"
-        // The issue is that ALL missed ones execute.
-        // We just want to execute the LATEST one if it falls on today, or NONE if it falls in future.
-        // Let's safe-guard: advance until >= today.
+          // Loop until we are at least at 'today'
+          // If we land ON today, it will be picked up by the execution logic below (nextDate <= today check)
+          // effectively executing it for *this* cycle only.
+          // BUT wait, user said "No need run schedule transactions against past dates".
+          // If we catch up to TODAY, that is technically a valid recurrence for "now".
+          // If we want to strictly SKIP everything including today IF it started in past... no that's probably wrong.
+          // "Why are all scheduled transactions (even those from past) getting executed today?"
+          // The issue is that ALL missed ones execute.
+          // We just want to execute the LATEST one if it falls on today, or NONE if it falls in future.
+          // Let's safe-guard: advance until >= today.
 
-        let advancedDate = new Date(nextDate);
-        while (advancedDate < today) {
-          advancedDate = calculateNextDate(advancedDate, st.frequency);
+          let advancedDate = new Date(nextDate);
+          while (advancedDate < today) {
+            advancedDate = calculateNextDate(advancedDate, st.frequency);
+          }
+
+          // Update the schedule with the new date
+          await dataProvider.updateScheduledTransaction({
+            ...st,
+            date: advancedDate.toISOString(),
+          });
+
+          // We DO NOT execute the transaction here. We just updated the date.
+          // If the new date is TODAY, we *could* let it fall through, but because we just updated DB,
+          // we should let the system refresh and process it in next pass (if applicable) to avoid race conditions.
+          // So we continue.
+          processedCount++; // Mark as "touched" so we invalidate
+          continue;
         }
 
-        // Update the schedule with the new date
-        await dataProvider.updateScheduledTransaction({
-          ...st,
-          date: advancedDate.toISOString(),
-        });
+        // If scheduled date is today (or past due - but past due is handled above now)
+        // The only case leftover here is nextDate === today (after normalization)
+        // Or if logic above failed?      if (operationProgressRef.current) break;
 
-        // We DO NOT execute the transaction here. We just updated the date.
-        // If the new date is TODAY, we *could* let it fall through, but because we just updated DB,
-        // we should let the system refresh and process it in next pass (if applicable) to avoid race conditions.
-        // So we continue.
-        processedCount++; // Mark as "touched" so we invalidate
-        continue;
-      }
+        // Check if due
+        // The nextDate variable is already defined above the loop.
+        if (nextDate <= today) {
+          // Double check ref before async
+          if (operationProgressRef.current) break;
 
-      // If scheduled date is today (or past due - but past due is handled above now)
-      // The only case leftover here is nextDate === today (after normalization)
-      // Or if logic above failed?      if (operationProgressRef.current) break;
+          // Check if this specific date (ISO string match) is in ignored_dates
+          // Note: st.date is the "next scheduled date". If we skipped it, it should be in ignored_dates.
+          // We need to compare st.date with ignored_dates.
+          const isIgnored = st.ignored_dates?.includes(st.date);
 
-      // Check if due
-      // The nextDate variable is already defined above the loop.
-      if (nextDate <= today) {
-        // Double check ref before async
-        if (operationProgressRef.current) break;
+          if (isIgnored) {
+            // Log removed
+            // Advance without creating
+            const newNextDate = calculateNextDate(nextDate, st.frequency);
 
-        // Check if this specific date (ISO string match) is in ignored_dates
-        // Note: st.date is the "next scheduled date". If we skipped it, it should be in ignored_dates.
-        // We need to compare st.date with ignored_dates.
-        const isIgnored = st.ignored_dates?.includes(st.date);
+            await dataProvider.updateScheduledTransaction({
+              ...st,
+              date: newNextDate.toISOString(),
+            });
 
-        if (isIgnored) {
-          // Log removed
-          // Advance without creating
+            processedCount++;
+            continue;
+          }
+
+          // console.log(`Processing due transaction: ${st.vendor} due on ${st.date}`);
+
+          // 1. Create Real Transaction
+          const transactionPayload = {
+            // If for some reason it's still past today (shouldn't be due to fast-forward), clamp to today?
+            // But fast-forward handles < today. So here it must be === today.
+            date: nextDate < today ? startOfDay(today).toISOString() : st.date,
+            account: st.account,
+            vendor: st.vendor,
+            category: st.category,
+            sub_category: st.sub_category,
+            amount: st.amount,
+            currency: st.currency,
+            remarks: st.remarks || "Recurring",
+            is_scheduled_origin: true,
+            user_id: st.user_id,
+            recurrence_id: st.id,
+          };
+
+          await addTransaction(transactionPayload);
+
+          // 2. Advance Schedule
           const newNextDate = calculateNextDate(nextDate, st.frequency);
 
           await dataProvider.updateScheduledTransaction({
@@ -1562,50 +1610,21 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           });
 
           processedCount++;
-          continue;
         }
-
-        // console.log(`Processing due transaction: ${st.vendor} due on ${st.date}`);
-
-        // 1. Create Real Transaction
-        const transactionPayload = {
-          // If for some reason it's still past today (shouldn't be due to fast-forward), clamp to today?
-          // But fast-forward handles < today. So here it must be === today.
-          date: nextDate < today ? startOfDay(today).toISOString() : st.date,
-          account: st.account,
-          vendor: st.vendor,
-          category: st.category,
-          sub_category: st.sub_category,
-          amount: st.amount,
-          currency: st.currency,
-          remarks: st.remarks || "Recurring",
-          is_scheduled_origin: true,
-          user_id: st.user_id,
-          recurrence_id: st.id,
-        };
-
-        await addTransaction(transactionPayload);
-
-        // 2. Advance Schedule
-        const newNextDate = calculateNextDate(nextDate, st.frequency);
-
-        await dataProvider.updateScheduledTransaction({
-          ...st,
-          date: newNextDate.toISOString(),
-        });
-
-        processedCount++;
       }
-    }
 
-    if (processedCount > 0) {
-      await invalidateAllData();
-      // toast.success(`Processed ${processedCount} scheduled transactions.`); // Requires toast import or notifying user
-      // console.log(`Processed ${processedCount} scheduled transactions.`);
+      if (processedCount > 0) {
+        await invalidateAllData();
+        // toast.success(`Processed ${processedCount} scheduled transactions.`); // Requires toast import or notifying user
+        // console.log(`Processed ${processedCount} scheduled transactions.`);
+      }
+    } finally {
+      isProcessingSchedulesRef.current = false;
     }
   }, [
     scheduledTransactions,
     isLoadingScheduledTransactions,
+    ledgerId,
     dataProvider,
     invalidateAllData,
     addTransaction,

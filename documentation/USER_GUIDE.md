@@ -50,6 +50,8 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
 
+**Smart schedule creation** (Scheduled screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
+
 ## Attached Bills
 
 You can keep a photo or PDF of a bill with a transaction.
@@ -111,6 +113,29 @@ Before mapping, choose:
 - **Amount sign convention**: whether spending appears as negative or positive numbers. The app suggests one from your file; you can change it.
 
 After importing, check a few rows manually so you trust the mapping before making decisions from the reports.
+
+## Importing Accounts
+
+**Accounts > Actions > Import CSV** adds many accounts at once. After you pick the file, a column picker opens before anything is saved:
+
+- Each detail (account name, currency, starting balance, remarks, account type, group) shows the column it was matched to by name. Change any that are wrong, or choose **Not in this file**. Only the account name is required.
+- **Amounts look like** reads `1.234,56` and `1,234.56` alike; it detects the format from the file, or you can pick one.
+- The account type comes from a type column (Checking, Savings, Credit Card, Investment or Other, in English). Without one, a group column that names a type (Savings, Investments) is used, then the account name (CC, Loan, Fund). Anything else becomes Checking, and you can change it later.
+- The preview shows the first accounts with their type and balance, how many will be added, and how many rows have no name (such as a totals line) and will be skipped.
+
+Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or tab). **Export CSV** writes `Account Name,Currency,Starting Balance,Remarks`.
+
+## Editing Several Accounts At Once
+
+Tick the accounts you want on the **Accounts** page (the checkbox on each card), then press **Edit** in the bar that appears. You can tick a whole group, such as everything a CSV import put under Checking.
+
+- **For all** sets one account type or currency on every selected account at once.
+- Below that, each account has its own **Account type**, **Currency** and **Starting balance**, so you can fix balances one by one in the same place.
+- A **Credit card** also gets a **Credit limit**. Leave it empty for no limit. The limit only applies to credit cards.
+- Changing an account's currency also changes the currency of its transactions and recurring payments, as editing one account does. The dialog says how many transactions that is.
+- **Save changes** saves every account in one go. If one can't be saved, none are. The count beside it shows how many accounts you changed.
+
+Names and remarks are still changed one account at a time with the account's own edit button. The Local API does the same with `PATCH /ledgers/{id}/accounts` (see the API docs).
 
 ## Bank Statement Import
 

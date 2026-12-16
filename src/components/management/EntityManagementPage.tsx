@@ -70,6 +70,8 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   selectedEntity: T | null;
   refetch?: () => void;
   extraActions?: React.ReactNode;
+  /** More buttons for the selection bar, shown before Delete. */
+  selectionActions?: React.ReactNode;
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
@@ -129,6 +131,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   handleExportClick,
   refetch,
   extraActions,
+  selectionActions,
   titleHint,
   customFilter,
   searchPlaceholder,
@@ -358,7 +361,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   variant="ghost"
                   onClick={clearSelection}
                   disabled={numSelected === 0}
-                  className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
+                  className="touch-target h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
                   title={t("management.actions.clearSelection", {
                     defaultValue: "Clear selection",
                   })}
@@ -374,30 +377,33 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   </span>
                 </Button>
               </div>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={handleBulkDeleteClick}
-                disabled={numSelected === 0 || isLoadingMutation}
-                className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
-                title={t("management.actions.deleteSelected", {
-                  defaultValue: "Delete selected",
-                })}
-              >
-                {isLoadingMutation ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4" />
-                )}
-                <span className="sr-only">
-                  {t("management.actions.deleteSelected", {
+              <div className="flex items-center gap-2">
+                {selectionActions}
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={handleBulkDeleteClick}
+                  disabled={numSelected === 0 || isLoadingMutation}
+                  className="touch-target h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
+                  title={t("management.actions.deleteSelected", {
                     defaultValue: "Delete selected",
                   })}
-                </span>
-                <span className="hidden sm:inline sm:ml-1">
-                  {t("management.actions.delete", { defaultValue: "Delete" })}
-                </span>
-              </Button>
+                >
+                  {isLoadingMutation ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                  <span className="sr-only">
+                    {t("management.actions.deleteSelected", {
+                      defaultValue: "Delete selected",
+                    })}
+                  </span>
+                  <span className="hidden sm:inline sm:ml-1">
+                    {t("management.actions.delete", { defaultValue: "Delete" })}
+                  </span>
+                </Button>
+              </div>
             </div>
           </div>
           <TableComponent

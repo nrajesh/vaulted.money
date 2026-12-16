@@ -391,6 +391,209 @@ describe("ledgers, accounts, vendors, categories", () => {
     ).toBe(404);
   });
 
+  it("accepts a recurring transaction that starts in the past, as the app does", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const created = await ok<{ date: string }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2020-01-15",
+        amount: -25,
+        account: "Wallet",
+        vendor: "Gym",
+        category: "Health",
+        frequency: "Monthly",
+      }),
+      201,
+    );
+    expect(created.date.slice(0, 10)).toBe("2020-01-15");
+  });
+
+  it("sets and removes a recurring transaction's end date", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const created = await ok<{ id: string; end_date?: string | null }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2030-01-15",
+        amount: -25,
+        account: "Wallet",
+        vendor: "Gym",
+        category: "Health",
+        frequency: "Monthly",
+        end_date: "2030-04-15",
+      }),
+      201,
+    );
+    expect(created.end_date?.slice(0, 10)).toBe("2030-04-15");
+    const cleared = await ok<{ end_date?: string | null }>(
+      call("PATCH", `${base}/scheduled-transactions/${created.id}`, {
+        end_date: null,
+      }),
+    );
+    expect(cleared.end_date ?? null).toBeNull();
+  });
+
+  it("reports the account balance after each transaction", async () => {
+    const ledger = await createLedger("USD");
+    const base = `/ledgers/${ledger.id}`;
+    await ok(
+      call("POST", `${base}/accounts`, {
+        name: "Checking",
+        currency: "USD",
+        starting_balance: 1000,
+      }),
+      201,
+    );
+    const first = await ok<{ id: string; balance_after: number }>(
+      call("POST", `${base}/transactions`, {
+        date: "2020-01-05",
+        amount: -250,
+        account: "Checking",
+        vendor: "Grocer",
+        category: "Food",
+      }),
+      201,
+    );
+    expect(first.balance_after).toBe(750);
+    const second = await ok<{ id: string; balance_after: number }>(
+      call("POST", `${base}/transactions`, {
+        date: "2020-02-05",
+        amount: 100,
+        account: "Checking",
+        vendor: "Refund",
+        category: "Food",
+      }),
+      201,
+    );
+    expect(second.balance_after).toBe(850);
+
+    // A filtered page still shows the balance from the whole ledger.
+    const page = await ok<{ data: { id: string; balance_after: number }[] }>(
+      call("GET", `${base}/transactions`, undefined, { vendor: "Refund" }),
+    );
+    expect(page.data.map((t) => t.balance_after)).toEqual([850]);
+    const fetched = await ok<{ balance_after: number }>(
+      call("GET", `${base}/transactions/${first.id}`),
+    );
+    expect(fetched.balance_after).toBe(750);
+    const patched = await ok<{ balance_after: number }>(
+      call("PATCH", `${base}/transactions/${first.id}`, { amount: -300 }),
+    );
+    expect(patched.balance_after).toBe(700);
+  });
+
+  it("suggests budgets from past spending without changing anything", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const today = new Date();
+    const monthsAgo = (months: number, day: number) =>
+      new Date(today.getFullYear(), today.getMonth() - months, day, 12)
+        .toISOString()
+        .slice(0, 10);
+    // A phone bill every month, and one handset bought in a single month.
+    for (const months of [1, 2, 3]) {
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: monthsAgo(months, 8),
+          amount: -70,
+          account: "Wallet",
+          vendor: "Phone Co",
+          category: "Bills",
+          sub_category: "Mobile Phone",
+        }),
+        201,
+      );
+    }
+    await ok(
+      call("POST", `${base}/transactions`, {
+        date: monthsAgo(2, 15),
+        amount: -800,
+        account: "Wallet",
+        vendor: "Phone Co",
+        category: "Bills",
+        sub_category: "Mobile Phone",
+      }),
+      201,
+    );
+
+    const result = await ok<{
+      period: string;
+      currency: string;
+      data: {
+        category: string;
+        sub_category: string | null;
+        suggested_amount: number;
+        typical_monthly_spend: number;
+        average_monthly_spend: number;
+      }[];
+    }>(call("GET", `${base}/budgets/suggestions`, undefined, { period: "3" }));
+    expect(result.period).toBe("3");
+    expect(result.currency).toBe("EUR");
+    const phone = result.data.find((s) => s.sub_category === "Mobile Phone")!;
+    expect(phone.suggested_amount).toBe(70); // the handset does not set it
+    expect(phone.average_monthly_spend).toBeGreaterThan(100);
+    expect(
+      (await ok<{ data: unknown[] }>(call("GET", `${base}/budgets`))).data,
+    ).toHaveLength(0);
+
+    // Once a monthly budget runs for it, it is no longer suggested.
+    await ok(
+      call("POST", `${base}/budgets`, {
+        category: "Bills",
+        sub_category: "Mobile Phone",
+        target_amount: 70,
+      }),
+      201,
+    );
+    const after = await ok<{ data: { sub_category: string | null }[] }>(
+      call("GET", `${base}/budgets/suggestions`, undefined, { period: "3" }),
+    );
+    expect(after.data.some((s) => s.sub_category === "Mobile Phone")).toBe(
+      false,
+    );
+
+    const bad = await call("GET", `${base}/budgets/suggestions`, undefined, {
+      period: "2",
+    });
+    expect(bad.status).toBe(400);
+  });
+
+  it("suggests recurring transactions found in the history", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const today = new Date();
+    for (const months of [1, 2, 3, 4]) {
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: new Date(today.getFullYear(), today.getMonth() - months, 12, 12)
+            .toISOString()
+            .slice(0, 10),
+          amount: -9.99,
+          account: "Wallet",
+          vendor: "Streamly",
+          category: "Entertainment",
+        }),
+        201,
+      );
+    }
+    const result = await ok<{
+      data: { vendor: string; frequency: string; amount: number }[];
+    }>(call("GET", `${base}/scheduled-transactions/suggestions`));
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        vendor: "Streamly",
+        frequency: "Monthly",
+        amount: -9.99,
+      }),
+    ]);
+    expect(
+      (
+        await ok<{ data: unknown[] }>(
+          call("GET", `${base}/scheduled-transactions`),
+        )
+      ).data,
+    ).toHaveLength(0);
+  });
+
   it("deletes a vendor or category without touching another ledger that uses the same names", async () => {
     const home = await createLedger();
     const other = await createLedger();
@@ -2575,6 +2778,252 @@ describe("CSV import and export", () => {
         })
       ).status,
     ).toBe(400);
+  });
+});
+
+describe("bulk account edit", () => {
+  beforeEach(clearAll);
+
+  const setUp = async () => {
+    const ledger = await createLedger();
+    const make = (body: Record<string, unknown>) =>
+      ok<Entity>(call("POST", `/ledgers/${ledger.id}/accounts`, body), 201);
+    const checking = await make({ name: "Main", currency: "EUR" });
+    const card = await make({ name: "Card", currency: "EUR" });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-01-05",
+        account: "Main",
+        vendor: "Cafe",
+        category: "Food",
+        amount: -3,
+      }),
+      201,
+    );
+    return { ledger, checking, card, url: `/ledgers/${ledger.id}/accounts` };
+  };
+
+  it("changes several accounts at once, and a dry run changes nothing", async () => {
+    const { ledger, checking, card, url } = await setUp();
+    const body = {
+      updates: [
+        { id: checking.id, currency: "USD", starting_balance: 3697.61 },
+        { id: card.id, type: "Credit Card", credit_limit: 3750 },
+      ],
+    };
+
+    const dry = await ok<{ updated: number; changes: unknown[] }>(
+      call("PATCH", url, { ...body, dry_run: true }),
+    );
+    expect(dry).toMatchObject({ dry_run: true, updated: 2, unchanged: 0 });
+    expect(dry.changes).toEqual([
+      {
+        id: checking.id,
+        name: "Main",
+        changes: { currency: "USD", starting_balance: 3697.61 },
+      },
+      {
+        id: card.id,
+        name: "Card",
+        changes: { type: "Credit Card", credit_limit: 3750 },
+      },
+    ]);
+    const untouched = await ok<Entity>(call("GET", `${url}/${checking.id}`));
+    expect(untouched).toMatchObject({ currency: "EUR", starting_balance: 0 });
+
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      dry_run: false,
+      updated: 2,
+    });
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({
+      currency: "USD",
+      starting_balance: 3697.61,
+      type: "Checking",
+    });
+    expect(await ok<Entity>(call("GET", `${url}/${card.id}`))).toMatchObject({
+      type: "Credit Card",
+      credit_limit: 3750,
+    });
+    // The new currency reaches the account's transactions.
+    const txs = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`, undefined, {
+        account: "Main",
+      }),
+    );
+    expect(txs.data[0]).toMatchObject({ currency: "USD" });
+
+    // Same values again change nothing; null clears the limit.
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      updated: 0,
+      unchanged: 2,
+    });
+    await ok(
+      call("PATCH", url, { updates: [{ id: card.id, credit_limit: null }] }),
+    );
+    expect(
+      (await ok<Entity>(call("GET", `${url}/${card.id}`))).credit_limit,
+    ).toBeUndefined();
+  });
+
+  it("refuses unknown, repeated or invalid updates and changes nothing", async () => {
+    const { checking, card, url } = await setUp();
+    const other = await createLedger();
+    const otherAccount = await ok<Entity>(
+      call("POST", `/ledgers/${other.id}/accounts`, {
+        name: "Elsewhere",
+        currency: "EUR",
+      }),
+      201,
+    );
+    const status = async (body: unknown) =>
+      (await call("PATCH", url, body)).status;
+
+    expect(
+      await status({
+        updates: [
+          { id: checking.id, type: "Savings" },
+          { id: otherAccount.id, type: "Savings" },
+        ],
+      }),
+    ).toBe(404);
+    expect(
+      await status({
+        updates: [
+          { id: card.id, type: "Savings" },
+          { id: card.id, type: "Other" },
+        ],
+      }),
+    ).toBe(400);
+    expect(await status({ updates: [] })).toBe(400);
+    expect(await status({ updates: [{ id: card.id, type: "Wallet" }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, credit_limit: -1 }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, name: "New" }] })).toBe(400);
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({ type: "Checking" });
+  });
+});
+
+describe("accounts CSV import, flexible columns", () => {
+  beforeEach(clearAll);
+
+  it("reads European amounts, other column names and the type from a group", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Name;Status;Group Name;Currency;Opening Balance;Notes",
+      'Main;Open;Primary;EUR;3.697,61;"IBAN line 1',
+      'line 2"',
+      "Rainy Day;Open;Savings;EUR;1.300,00;",
+      "Card CC;Open;Primary;EUR;-111,97;",
+      "Broker;Open;Investments;usd;25,90;",
+      "Auto Loan;Open;Debt;EUR;-35.461,36;",
+      ";;;;Approx. Available EUR;",
+    ].join("\n");
+    const dry = await ok<{ created: number; invalid: number }>(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+        csv,
+        dry_run: true,
+      }),
+    );
+    expect(dry).toMatchObject({ created: 5, invalid: 1 });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, { csv }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    expect(byName["Main"]).toMatchObject({
+      starting_balance: 3697.61,
+      type: "Checking",
+      remarks: "IBAN line 1\nline 2",
+    });
+    expect(byName["Rainy Day"]).toMatchObject({
+      starting_balance: 1300,
+      type: "Savings",
+    });
+    expect(byName["Card CC"]).toMatchObject({
+      starting_balance: -111.97,
+      type: "Credit Card",
+    });
+    expect(byName["Broker"]).toMatchObject({
+      starting_balance: 25.9,
+      type: "Investment",
+      currency: "USD",
+    });
+    expect(byName["Auto Loan"]).toMatchObject({
+      starting_balance: -35461.36,
+      type: "Other",
+    });
+  });
+
+  it("reads the columns and amount format given, like the column picker", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Label,Kind,Opening,Ccy,Bank",
+      "Pot,savings,1.500,EUR,First",
+      "Card,Credit Card,-20,EUR,Second",
+    ].join("\n");
+    const url = `/ledgers/${ledger.id}/accounts/import`;
+    await ok(
+      call("POST", url, {
+        csv,
+        columns: {
+          name: "Label",
+          type: "Kind",
+          starting_balance: "Opening",
+          currency: "Ccy",
+        },
+        decimal_separator: ",",
+      }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    // "Bank" was left out, so it is not read as remarks or anything else.
+    expect(byName["Pot"]).toMatchObject({
+      starting_balance: 1500,
+      type: "Savings",
+      currency: "EUR",
+    });
+    expect(byName["Pot"].remarks).not.toBe("First");
+    expect(byName["Card"]).toMatchObject({
+      starting_balance: -20,
+      type: "Credit Card",
+    });
+
+    // A column the file does not have, or a field the API does not know.
+    expect(
+      (await call("POST", url, { csv, columns: { name: "Nope" } })).status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", url, {
+          csv,
+          columns: { name: "Label", colour: "Kind" },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call("POST", url, { csv, decimal_separator: "x" })).status,
+    ).toBe(400);
+  });
+
+  it("refuses a file with no account name column", async () => {
+    const ledger = await createLedger();
+    const res = await call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+      csv: "Currency,Balance\nEUR,5",
+    });
+    expect(res.status).toBe(400);
   });
 });
 

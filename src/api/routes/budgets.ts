@@ -11,11 +11,20 @@ import {
 } from "../http";
 import { format, parseISO, subMonths } from "date-fns";
 import { calculateBudgetSpent, getBudgetPeriod } from "@/utils/budgetUtils";
+import {
+  buildBudgetSuggestions,
+  hasActiveMonthlyBudget,
+} from "@/utils/smartBudgetSuggestions";
 import type { RouteContext, RouteDef } from "../router";
 import { currentConverter, requireLedger } from "./shared";
 
 const historySchema = z.object({
   periods: z.coerce.number().int().min(1).max(24).default(6),
+});
+
+const suggestionsSchema = z.object({
+  period: z.enum(["1", "3", "6", "12", "all"]).default("3"),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
 const roundCents = (value: number) => Math.round(value * 100) / 100;
@@ -242,6 +251,62 @@ export const budgetRoutes: RouteDef[] = [
           (b.created_at ?? "").localeCompare(a.created_at ?? ""),
         )[0];
       return json((await withSpending(ctx, [created]))[0], 201);
+    },
+  },
+  {
+    method: "GET",
+    path: "/ledgers/:ledgerId/budgets/suggestions",
+    summary:
+      "Suggest monthly budgets from past spending, as Smart budget creation in the app does, leaving out categories that already have a running monthly budget; changes nothing",
+    query: {
+      period:
+        "Whole months to look back: 1, 3, 6, 12 or all (default 3). The current month is left out.",
+      limit: "How many suggestions, 1-50 (default 10)",
+    },
+    handler: async (ctx) => {
+      const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
+      const { period, limit } = parse(suggestionsSchema, ctx.query);
+      const dp = ctx.services.dataProvider;
+      const [transactions, accounts, vendors, budgets] = await Promise.all([
+        dp.getTransactions(ledger.id),
+        dp.getAllAccounts(ledger.id),
+        dp.getAllVendors(ledger.id),
+        dp.getBudgetsWithSpending(ledger.id),
+      ]);
+      const { convert } = currentConverter();
+      // An account's currency, found the way the app finds it: by name.
+      const currencyByAccount = new Map<string, string>();
+      for (const vendor of vendors) {
+        const account = accounts.find((a) => a.id === vendor.account_id);
+        if (vendor.is_account && account) {
+          currencyByAccount.set(vendor.name, account.currency);
+        }
+      }
+      const suggestions = buildBudgetSuggestions(transactions, {
+        period: period === "all" ? "all" : (Number(period) as 1 | 3 | 6 | 12),
+        limit,
+        // A running monthly budget already covers these; do not offer them.
+        isExcluded: (category, subCategory) =>
+          hasActiveMonthlyBudget(budgets, category, subCategory),
+        toLedgerCurrency: (amount, account, currency) =>
+          convert(
+            amount,
+            currencyByAccount.get(account) || currency || ledger.currency,
+            ledger.currency,
+          ),
+      });
+      return json({
+        period,
+        currency: ledger.currency,
+        data: suggestions.map((suggestion) => ({
+          category: suggestion.category,
+          sub_category: suggestion.subCategory ?? null,
+          suggested_amount: suggestion.proposedAmount,
+          typical_monthly_spend: roundCents(suggestion.typicalSpend),
+          average_monthly_spend: roundCents(suggestion.averageSpend),
+          transaction_count: suggestion.transactionCount,
+        })),
+      });
     },
   },
   {

@@ -273,6 +273,22 @@ describe("DataProvider contract", () => {
     provider = createProvider();
   });
 
+  describe("saving an edited transaction", () => {
+    it("keeps a changed date and remarks", async () => {
+      const created = await provider.addTransaction(newTransaction());
+      await provider.updateTransaction({
+        ...created,
+        date: "2026-03-05",
+        remarks: "Edited note",
+      });
+
+      expect(await provider.getTransactionById(created.id)).toMatchObject({
+        date: "2026-03-05",
+        remarks: "Edited note",
+      });
+    });
+  });
+
   describe("lookups by id", () => {
     it("returns a transaction by id, or undefined when it does not exist", async () => {
       const created = await provider.addTransaction(newTransaction());
@@ -530,6 +546,75 @@ describe("DataProvider contract", () => {
         }),
       ).rejects.toBeInstanceOf(NameConflictError);
       expect(await snapshotLedger(provider, LEDGER)).toEqual(before);
+    });
+  });
+
+  describe("updating many accounts at once", () => {
+    it("changes each account's type, currency, balance and limit, and nothing in other ledgers", async () => {
+      const home = await seedLedger(provider, LEDGER);
+      await seedLedger(provider, OTHER_LEDGER);
+      const otherBefore = await snapshotLedger(provider, OTHER_LEDGER);
+      const cardId = await provider.ensurePayeeExists("Card", true, LEDGER, {
+        currency: "EUR",
+      });
+
+      await provider.updateManyAccountDetails(LEDGER, [
+        {
+          vendorId: home.account.id,
+          changes: { currency: "USD", starting_balance: 1300, type: "Savings" },
+        },
+        {
+          vendorId: cardId!,
+          changes: { type: "Credit Card", credit_limit: 3750 },
+        },
+      ]);
+
+      // A new currency reaches the account's transactions, as a single edit.
+      expect(
+        await provider.getTransactionById(home.transaction.id),
+      ).toMatchObject({ account: "Checking", currency: "USD" });
+      expect(
+        await provider.getScheduledTransactionById(home.scheduled.id),
+      ).toMatchObject({ currency: "USD" });
+      const accounts = await provider.getAllAccounts(LEDGER);
+      expect(accounts).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: home.account.account_id,
+            currency: "USD",
+            starting_balance: 1300,
+            type: "Savings",
+          }),
+          expect.objectContaining({
+            currency: "EUR",
+            type: "Credit Card",
+            credit_limit: 3750,
+          }),
+        ]),
+      );
+      expect(await snapshotLedger(provider, OTHER_LEDGER)).toEqual(otherBefore);
+    });
+
+    it("changes nothing when one id is not an account of the ledger", async () => {
+      const home = await seedLedger(provider, LEDGER);
+      const other = await seedLedger(provider, OTHER_LEDGER);
+      const before = await snapshotLedger(provider, LEDGER);
+      const otherBefore = await snapshotLedger(provider, OTHER_LEDGER);
+
+      await expect(
+        provider.updateManyAccountDetails(LEDGER, [
+          { vendorId: home.account.id, changes: { type: "Savings" } },
+          { vendorId: other.account.id, changes: { type: "Savings" } },
+        ]),
+      ).rejects.toThrow("is not an account of this ledger");
+      await expect(
+        provider.updateManyAccountDetails(LEDGER, [
+          { vendorId: home.account.id, changes: { type: "Savings" } },
+          { vendorId: home.vendor.id, changes: { type: "Savings" } },
+        ]),
+      ).rejects.toThrow("is not an account of this ledger");
+      expect(await snapshotLedger(provider, LEDGER)).toEqual(before);
+      expect(await snapshotLedger(provider, OTHER_LEDGER)).toEqual(otherBefore);
     });
   });
 

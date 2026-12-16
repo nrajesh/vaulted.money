@@ -17,6 +17,7 @@ import {
 } from "../http";
 import { dayOf, TRANSFER_CATEGORY } from "../compute/shared";
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
+import { computeRunningBalances } from "@/utils/runningBalance";
 import type { RouteContext, RouteDef } from "../router";
 import {
   getTransactionInLedger,
@@ -171,12 +172,42 @@ async function withAttachmentFlags<T extends { id: string }>(
   }));
 }
 
+/**
+ * Adds `balance_after`: the account's balance, in its own currency, right
+ * after this transaction (the Balance column in the app). It is worked out
+ * from the whole ledger, never from the filter or page, so it is the same
+ * whichever rows you ask for.
+ */
+async function withBalanceAfter<T extends { id: string }>(
+  services: RouteContext["services"],
+  ledgerId: string,
+  transactions: T[],
+): Promise<(T & { balance_after: number | null })[]> {
+  const [all, accounts] = await Promise.all([
+    services.dataProvider.getTransactions(ledgerId),
+    loadAccountResources(services, ledgerId),
+  ]);
+  const balances = computeRunningBalances(
+    all,
+    new Map(
+      accounts.map((account) => [
+        account.name.trim().toLowerCase(),
+        account.starting_balance ?? 0,
+      ]),
+    ),
+  );
+  return transactions.map((t) => ({
+    ...t,
+    balance_after: balances.get(t.id) ?? null,
+  }));
+}
+
 export const transactionRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/ledgers/:ledgerId/transactions",
     summary:
-      "List transactions, each with has_attachment (filters: from, to, account, vendor, category, sub_category, min_amount, max_amount, type, search, exclude_transfers, limit, offset)",
+      "List transactions, each with has_attachment and balance_after, the account balance after it (filters: from, to, account, vendor, category, sub_category, min_amount, max_amount, type, search, exclude_transfers, limit, offset)",
     query: {
       from: "Earliest date, YYYY-MM-DD",
       to: "Latest date, YYYY-MM-DD",
@@ -203,10 +234,12 @@ export const transactionRoutes: RouteDef[] = [
         await services.dataProvider.getTransactions(params.ledgerId),
         query,
       );
+      const page = matches.slice(offset, offset + limit);
       return json({
-        data: await withAttachmentFlags(
+        data: await withBalanceAfter(
           services,
-          matches.slice(offset, offset + limit),
+          params.ledgerId,
+          await withAttachmentFlags(services, page),
         ),
         total: matches.length,
         limit,
@@ -222,7 +255,10 @@ export const transactionRoutes: RouteDef[] = [
     handler: async (ctx) => {
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
       const input = parse(txSchema, ctx.body);
-      return json(await createTransaction(ctx, input, ledger.currency), 201);
+      const [created] = await withBalanceAfter(ctx.services, ledger.id, [
+        await createTransaction(ctx, input, ledger.currency),
+      ]);
+      return json(created, 201);
     },
   },
   {
@@ -275,7 +311,13 @@ export const transactionRoutes: RouteDef[] = [
       for (const input of transactions) {
         created.push(await createTransaction(ctx, input, ledger.currency));
       }
-      return json({ data: created, count: created.length }, 201);
+      return json(
+        {
+          data: await withBalanceAfter(ctx.services, ledger.id, created),
+          count: created.length,
+        },
+        201,
+      );
     },
   },
   {
@@ -363,16 +405,20 @@ export const transactionRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/ledgers/:ledgerId/transactions/:transactionId",
-    summary: "Get a transaction (with has_attachment)",
+    summary: "Get a transaction (with has_attachment and balance_after)",
     handler: async ({ params, services }) => {
       await requireLedger(services, params.ledgerId);
-      const [transaction] = await withAttachmentFlags(services, [
-        await getTransactionInLedger(
-          services,
-          params.ledgerId,
-          params.transactionId,
-        ),
-      ]);
+      const [transaction] = await withBalanceAfter(
+        services,
+        params.ledgerId,
+        await withAttachmentFlags(services, [
+          await getTransactionInLedger(
+            services,
+            params.ledgerId,
+            params.transactionId,
+          ),
+        ]),
+      );
       return json(transaction);
     },
   },
@@ -430,7 +476,10 @@ export const transactionRoutes: RouteDef[] = [
           ),
         );
       }
-      return json(updated);
+      const [withBalance] = await withBalanceAfter(services, params.ledgerId, [
+        updated,
+      ]);
+      return json(withBalance);
     },
   },
   {

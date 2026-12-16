@@ -72,6 +72,14 @@ Under `/ledgers/{ledgerId}/accounts`. Accounts include a `balance` (starting bal
 
 `type` is one of `Checking`, `Savings`, `Credit Card`, `Investment`, `Other`.
 
+**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
+
+- an id that is not an account of this ledger: `404`;
+- an id listed twice, or an empty `updates` list: `400`;
+- an invalid value, such as an unknown type or a negative limit: `400`.
+
+The answer is `{dry_run, updated, unchanged, changes: [{id, name, changes}]}`. `changes` lists only the fields that actually change, and fields that already hold the value count as `unchanged`. With `dry_run: true` nothing is saved.
+
 ### Vendors
 
 Under `/ledgers/{ledgerId}/vendors`.
@@ -106,6 +114,8 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `POST /transfer`                    | `{from_account, to_account, amount, date, to_amount?, remarks?}`: two linked legs. `to_amount` is required when the currencies differ and rejected (`400`) when they match and the amounts differ.                                                                                     |
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
+
+**Balance after.** `GET` (the list), `GET /{transactionId}`, `POST`, `POST /bulk` and `PATCH` include `balance_after`: the account's balance, in its own currency, right after that transaction (the app's optional Balance column). It starts from the account's starting balance and adds the account's transactions oldest first; same-day transactions keep the order they were saved in. It is worked out from the whole ledger, so a filter or page never changes it, and future-dated transactions count in date order. It is `null` only if the transaction cannot be placed.
 
 **Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached. Other routes that return transactions (create, update, search) do not include the field. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills.
 
@@ -154,9 +164,9 @@ Body: `{file_name, content_base64, account, password?, category?, sub_category?,
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.
 
-|                        |                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). |
+|                        |                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). Prefix a name with `payee:` or `account:` (e.g. `payee:zerodha`) to say which kind it is when one name is both. |
 
 The response has three parts:
 
@@ -168,13 +178,14 @@ It reads names from the ledger's own accounts, vendors, categories and sub-categ
 
 ### Recurring (scheduled) transactions
 
-Under `/ledgers/{ledgerId}/scheduled-transactions`.
+Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, as in the app's dialog: the schedule then carries on from its next date on or after today (earlier dates are not added). `end_date` must not be before `date`; send `end_date: null` to remove an end.
 
-|                                   |                                                                                                                                     |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?}` |
-| `GET/PATCH/DELETE /{scheduledId}` | Deleting a schedule keeps the transactions it already created.                                                                      |
-| `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                       |
+|                                   |                                                                                                                                                                                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?}`                                                                                                             |
+| `GET/PATCH/DELETE /{scheduledId}` | Deleting a schedule keeps the transactions it already created.                                                                                                                                                                                  |
+| `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                                                                                                                                   |
+| `GET /suggestions`                | Recurring transactions found in the last year of history (three or more regular payments with the same payee, category and account, and no schedule yet), as **Auto-Schedule** does. Changes nothing; send a suggestion to `POST` to create it. |
 
 - `date` is the **next** occurrence. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
 - `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
@@ -193,6 +204,8 @@ Under `/ledgers/{ledgerId}/budgets`. Responses include the computed `spent_amoun
 - `frequency`: `Monthly` (default), `Quarterly`, `Yearly`, `One-time`, or a duration such as `3m`.
 
 `GET/PATCH/DELETE /{budgetId}`.
+
+`GET /suggestions?period=3&limit=10` proposes monthly budgets from past spending, as **Smart budget creation** does, and changes nothing. `period` is the number of whole months to look back (`1`, `3`, `6`, `12`) or `all`; the current month is left out. Each suggestion has `category`, `sub_category`, `suggested_amount` (a whole number in the ledger's currency), `typical_monthly_spend`, `average_monthly_spend`, and `transaction_count`. A category or sub-category that already has a running monthly budget (not a savings goal, switched off or ended) is left out, as in the app. Amounts are converted to the ledger's currency first, refunds reduce spending, income and transfers are left out, and `suggested_amount` is based on the **median** month, so one big purchase does not set the budget (`average_monthly_spend` shows what a plain average would have said). Create the ones you want with `POST`.
 
 `GET /history?periods=6` shows which budgets you keep missing: for every active recurring budget (monthly, quarterly or yearly) it returns `spent` against the target for each of the last `periods` periods (1-24, default 6), oldest first, with `over_by` and `missed`, plus a `summary` (`periods_counted`, `periods_missed`, `miss_rate_pct`, `average_spent`, `worst_overspend`). Periods before the budget's start date are left out, and the period still running is shown with `in_progress: true` but not counted. Savings goals and switched-off budgets are not listed; one-time and custom-range budgets are listed under `skipped` with the reason. Spending is calculated exactly as for `spent_amount`.
 
@@ -281,14 +294,15 @@ Passwords are never accepted in the URL; use `POST` for encrypted exports.
 
 API versions of the maintenance buttons in the app. **Every operation that changes data accepts `dry_run: true` to preview it, and deletions also need `confirm_delete: true`.** Do the dry run first, read the result, then repeat without it.
 
-| App button                                         | Endpoint                                                                                                                              | Body                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                               |
-| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                |
-| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                        |
-| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}` |
-| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                      |
-| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                          |
+| App button                                         | Endpoint                                                                                                                              | Body                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                                                   |
+| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                                    |
+| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                                            |
+| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}`                     |
+| Accounts → select → **Edit selected**              | `PATCH /ledgers/{id}/accounts`                                                                                                        | `{updates:[{id, type?, currency?, starting_balance?, credit_limit?}], dry_run?}` |
+| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                                          |
+| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                                              |
 
 How each behaves:
 
@@ -317,11 +331,11 @@ Exactly the formats of the app's **Import CSV / Export CSV** buttons, so files m
 |              | Export                                                                             | Import (body `{csv, dry_run?}`)                                                                                                                                               |
 | ------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Transactions | `GET /ledgers/{id}/transactions/export` (same filters as the list; `?delimiter=,`) | `POST …/transactions/import` also takes `delimiter?`, `detect_transfers?` (default false), `keep_categories?` (default true), `mode?`, `remove_unused?` and `confirm_delete?` |
-| Accounts     | `GET …/accounts/export`                                                            | `POST …/accounts/import`                                                                                                                                                      |
+| Accounts     | `GET …/accounts/export`                                                            | `POST …/accounts/import` also takes `columns?` and `decimal_separator?`, the choices of the column picker in the app                                                          |
 | Vendors      | `GET …/vendors/export`                                                             | `POST …/vendors/import`                                                                                                                                                       |
 | Categories   | `GET …/categories/export`                                                          | `POST …/categories/import`                                                                                                                                                    |
 
-- Transaction files use `;` as the delimiter and `DD/MM/YYYY` dates, with the columns `Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date`. `Sub Category` is optional on import; missing sub-categories are created under their category. Accounts are `Account Name,Currency,Starting Balance,Remarks`; vendors `Vendor Name`; categories `Category Name,Sub Category Name`.
+- Transaction files use `;` as the delimiter and `DD/MM/YYYY` dates, with the columns `Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date`. `Sub Category` is optional on import; missing sub-categories are created under their category. Accounts are exported as `Account Name,Currency,Starting Balance,Remarks`. On import only a name column is required, and columns are matched loosely, ignoring case and punctuation (`Name`, `Account`; `Opening Balance`, `Balance`; `Notes`, `Description`; `Ccy`). Any delimiter works, amounts such as `1.234,56` are read in the file's own format, and rows with no name (a totals line) count as `invalid`. An optional `Type` column (`Checking`, `Savings`, `Credit Card`, `Investment`, `Other`) sets the account type; without one the type comes from a `Group Name` column that names a type (`Savings`, `Investments`), else from the account name (`CC`, `Loan`, `Fund`), else `Checking`. To choose columns yourself, as the column picker on the Accounts page does, send `columns`: `{ "name": "Label", "currency": "Ccy", "starting_balance": "Opening", "remarks": "Memo", "type": "Kind", "group": "Bank" }`, where only `name` is required, a field left out is not read, and a header the file does not have is a 400. `decimal_separator` (`.` for `1,234.56`, `,` for `1.234,56`) overrides the detected amount format. Vendors are `Vendor Name`; categories `Category Name,Sub Category Name`.
 - Imports create missing accounts, vendors and categories, never overwrite existing ones, and report `imported`/`created`, `already_existed` and skipped row numbers. Use `dry_run` to validate a file first.
 - Transaction imports take `mode: "append"` (default) or `"replace"`. Replace removes the ledger's transactions only (recurring transactions and budgets stay), and only once the file has at least one valid row. `mode: "replace"` and `remove_unused: true` need `confirm_delete: true`. With `dry_run: true` the response adds `would_remove_transactions` and `would_tidy`; `would_tidy` is judged on the ledger as it will be once the rows are imported.
 

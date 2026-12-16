@@ -340,6 +340,23 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
+### Release notes for 2.6.0 [500]
+
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; the App Store was still waiting for review, so iPhone 2.6.0 (build 16) is submitted after 2.5.0 is approved.
+
+```
+Bills, budgets and backups now do more of the chores.
+
+Smarter money
+• Smart schedules spot repeating bills and say how sure they are
+• Budget ideas from what you really spend, one tap to accept
+• A Balance column shows what is left after each transaction
+• Search understands more of how you talk
+• Edit many accounts at once; CSV imports behave better
+• Scheduled backups now reach your chosen folder on iPhone and Android
+• Plus security and usability updates under the hood
+```
+
 ### Release notes for 2.5.0 [500]
 
 Written to the release-notes standard in `documentation/CLAUDE.md` (Builds and releases): what users get, with a smile.

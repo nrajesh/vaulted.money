@@ -185,8 +185,11 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
               onCheckedChange={(checked) =>
                 handleRowSelect(item.id, Boolean(checked))
               }
-              aria-label={t("management.actions.selectCard", {
-                defaultValue: "Select card",
+              // Named after the item, so a screen reader can tell the
+              // checkboxes of a selection apart.
+              aria-label={t("management.actions.selectItem", {
+                name: item.name,
+                defaultValue: "Select {{name}}",
               })}
               disabled={!deletable}
               className="touch-target relative z-10 shrink-0"

@@ -23,6 +23,7 @@ import {
 } from "@/components/transactions/transactionLayout";
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { computeRunningBalances } from "@/utils/runningBalance";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { cn } from "@/lib/utils";
 import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
@@ -195,6 +196,22 @@ const Transactions = () => {
     }
     return [];
   }, [scheduledTransactions, dateRange?.to]);
+
+  // Every account's balance after each of its transactions. Built from the
+  // whole ledger, never the filtered list, so a filter cannot change it.
+  const runningBalances = React.useMemo(
+    () =>
+      computeRunningBalances(
+        allTransactions,
+        new Map(
+          (accounts || []).map((account) => [
+            account.name.trim().toLowerCase(),
+            account.starting_balance ?? 0,
+          ]),
+        ),
+      ),
+    [allTransactions, accounts],
+  );
 
   const combinedTransactions = React.useMemo(
     () => [...allTransactions, ...projectedTransactions],
@@ -1000,6 +1017,7 @@ const Transactions = () => {
             onLinkTransactions={handleLinkTransactions}
             onRowDoubleClick={handleRowDoubleClick}
             accountCurrencyMap={accountCurrencyMap}
+            balances={runningBalances}
             view={layout === "table" ? "responsive" : "cards"}
             activeTransactionId={
               layout === "split" ? (detailTransaction?.id ?? null) : null

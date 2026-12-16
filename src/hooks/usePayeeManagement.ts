@@ -13,6 +13,18 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { slugify } from "@/lib/utils";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+import type { AccountType } from "@/types/dataProvider";
+import {
+  readAccountCsvRows,
+  type AccountCsvField,
+} from "@/utils/accountCsvImport";
+
+/** An accounts CSV that was read and waits for the column picker. */
+export interface PendingAccountCsv {
+  fileName: string;
+  headers: string[];
+  rows: Record<string, string | undefined>[];
+}
 
 /** A single row parsed from a payee/account CSV import. */
 interface PayeeImportRow {
@@ -20,6 +32,7 @@ interface PayeeImportRow {
   currency?: string;
   starting_balance?: number;
   remarks?: string;
+  type?: AccountType;
 }
 
 export const usePayeeManagement = (isAccount: boolean) => {
@@ -70,6 +83,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
               currency: row.currency,
               startingBalance: row.starting_balance,
               remarks: row.remarks,
+              type: row.type,
             });
           }
         },
@@ -88,6 +102,58 @@ export const usePayeeManagement = (isAccount: boolean) => {
     onSettled: () => managementProps.setIsImporting(false),
   });
 
+  const [pendingAccountCsv, setPendingAccountCsv] =
+    React.useState<PendingAccountCsv | null>(null);
+
+  const resetFileInput = () => {
+    if (managementProps.fileInputRef.current)
+      managementProps.fileInputRef.current.value = "";
+  };
+
+  const cancelAccountCsv = () => {
+    setPendingAccountCsv(null);
+    resetFileInput();
+  };
+
+  /** Imports the waiting accounts CSV with the columns the person chose. */
+  const confirmAccountCsv = (
+    columns: Partial<Record<AccountCsvField, string>>,
+    decimalSeparator?: "." | ",",
+  ) => {
+    if (!pendingAccountCsv) return;
+    let accounts;
+    try {
+      accounts = readAccountCsvRows(
+        pendingAccountCsv.rows,
+        pendingAccountCsv.headers,
+        { columns, decimalSeparator },
+      ).accounts;
+    } catch (error) {
+      showError((error as Error).message);
+      return;
+    }
+    setPendingAccountCsv(null);
+    if (accounts.length === 0) {
+      showError(
+        `No valid ${entityName.toLowerCase()} data found in the CSV file.`,
+      );
+      resetFileInput();
+      return;
+    }
+    managementProps.setIsImporting(true);
+    batchUpsertPayeesMutation.mutate(
+      accounts.map((account) => ({
+        name: account.name,
+        // A file without a currency column gets the ledger's currency, as
+        // the Local API import does, not the USD default for new accounts.
+        currency: account.currency || activeLedger?.currency,
+        starting_balance: account.startingBalance,
+        remarks: account.remarks,
+        type: account.type,
+      })),
+    );
+  };
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -99,35 +165,38 @@ export const usePayeeManagement = (isAccount: boolean) => {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const requiredHeaders = isAccount
-          ? ["Account Name", "Currency", "Starting Balance", "Remarks"]
-          : ["Vendor Name"];
-        const hasAllHeaders = requiredHeaders.every((h) =>
-          results.meta.fields?.includes(h),
-        );
-
-        if (!hasAllHeaders) {
-          showError(
-            `CSV is missing required headers: ${requiredHeaders.join(", ")}`,
-          );
+        const parsedData = results.data as Record<string, string | undefined>[];
+        const headers = results.meta.fields ?? [];
+        let dataToUpsert: PayeeImportRow[];
+        if (isAccount) {
+          // Accounts go through the column picker (AccountCsvMappingDialog),
+          // which suggests columns by name and reads amounts in the file's
+          // own format (see accountCsvImport.ts).
+          if (headers.length === 0 || parsedData.length === 0) {
+            showError(
+              `No valid ${entityName.toLowerCase()} data found in the CSV file.`,
+            );
+            resetFileInput();
+            setIsImporting(false);
+            return;
+          }
+          setPendingAccountCsv({
+            fileName: file.name,
+            headers,
+            rows: parsedData,
+          });
           setIsImporting(false);
           return;
+        } else {
+          if (!headers.includes("Vendor Name")) {
+            showError("CSV is missing required headers: Vendor Name");
+            setIsImporting(false);
+            return;
+          }
+          dataToUpsert = parsedData
+            .map((row) => ({ name: row["Vendor Name"] }))
+            .filter((item) => item.name);
         }
-
-        const parsedData = results.data as Record<string, string | undefined>[];
-        const dataToUpsert = parsedData
-          .map((row) =>
-            isAccount
-              ? {
-                  name: row["Account Name"],
-                  currency: row["Currency"],
-                  starting_balance:
-                    parseFloat(row["Starting Balance"] || "0") || 0,
-                  remarks: row["Remarks"],
-                }
-              : { name: row["Vendor Name"] },
-          )
-          .filter((item) => item.name);
 
         if (dataToUpsert.length === 0) {
           showError(
@@ -199,6 +268,9 @@ export const usePayeeManagement = (isAccount: boolean) => {
     handleExportClick,
     handlePayeeNameClick,
     batchUpsertPayeesMutation,
+    pendingAccountCsv,
+    cancelAccountCsv,
+    confirmAccountCsv,
     selectedPayee: managementProps.selectedEntity,
     isLoadingMutation:
       managementProps.isLoadingMutation || batchUpsertPayeesMutation.isPending,

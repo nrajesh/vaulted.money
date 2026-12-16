@@ -199,7 +199,7 @@ describe("EntityCardGrid card gestures (accounts, payees, categories)", () => {
 
     await user.click(
       within(card("Everyday Checking")).getByRole("checkbox", {
-        name: "Select card",
+        name: "Select Everyday Checking",
       }),
     );
     expect(handleRowSelect).toHaveBeenCalledWith("r-checking", false);

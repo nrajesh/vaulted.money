@@ -280,6 +280,7 @@ const ScheduledTransactionsPage = () => {
       frequency_value?: string;
       frequency_unit?: string;
       account?: string;
+      recurrence_end_date?: string;
     },
   ) => {
     setIsSubmitting(true);
@@ -287,9 +288,13 @@ const ScheduledTransactionsPage = () => {
       const transactionData = {
         ...values,
         frequency: `${values.frequency_value}${values.frequency_unit}`,
+        // The form calls it recurrence_end_date; a schedule stores end_date.
+        // An empty box clears the end, so the schedule runs on.
+        end_date: values.recurrence_end_date || null,
       };
       delete transactionData.frequency_value;
       delete transactionData.frequency_unit;
+      delete transactionData.recurrence_end_date;
 
       const accountObj = accounts.find((a) => a.name === values.account);
       const currency = accountObj?.currency || "USD";

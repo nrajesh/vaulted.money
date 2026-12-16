@@ -132,6 +132,12 @@ export const useTransactionFormLogic = ({
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
+      // Pick the tab from the sign of the amount: + is credit, - is debit.
+      setTransactionType(
+        transactionToEdit && (transactionToEdit.amount ?? 0) >= 0
+          ? "income"
+          : "expense",
+      );
       if (transactionToEdit) {
         reset({
           date: transactionToEdit.date
