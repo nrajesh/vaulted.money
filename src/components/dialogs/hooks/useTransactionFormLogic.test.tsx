@@ -222,6 +222,23 @@ describe("useTransactionFormLogic", () => {
     expect(result.current.transactionType).toBe("income");
   });
 
+  it("switches the tab to match the sign when another transaction is opened", async () => {
+    const debit = { amount: -50 };
+    const credit = { amount: 100 };
+    const { result, rerender } = renderHook(
+      ({ edit }: { edit: { amount: number } }) =>
+        useTransactionFormLogic({ transactionToEdit: edit, isOpen: true }),
+      { initialProps: { edit: debit } },
+    );
+    expect(result.current.transactionType).toBe("expense");
+
+    rerender({ edit: credit });
+    await waitFor(() => expect(result.current.transactionType).toBe("income"));
+
+    rerender({ edit: debit });
+    await waitFor(() => expect(result.current.transactionType).toBe("expense"));
+  });
+
   it("should update account currency symbol when account changes", async () => {
     const { result } = renderHook(() =>
       useTransactionFormLogic({ isOpen: true }),
