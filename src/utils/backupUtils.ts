@@ -96,9 +96,10 @@ export const saveFile = async (
 /**
  * Version of the backup and sync file layout. Bump it only when an older app
  * would lose data by reading a newer file; continuity sync refuses files with
- * a higher number instead of overwriting them.
+ * a higher number instead of overwriting them. 10: attached bills moved to
+ * the `bills/` subfolder, which an older app does not look in.
  */
-export const SYNC_SCHEMA_VERSION = 9;
+export const SYNC_SCHEMA_VERSION = 10;
 
 /**
  * Generate a full backup object (all ledgers)

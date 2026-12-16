@@ -97,8 +97,8 @@ const makeFolder = () => {
   return {
     files,
     io: {
-      read: async (_folder: unknown, name: string) => {
-        const text = files.get(name);
+      read: async (_folder: unknown, name: string, subfolder?: string) => {
+        const text = files.get(subfolder ? `${subfolder}/${name}` : name);
         if (text === undefined) {
           const error = new Error("not here");
           error.name = "NotFoundError";
@@ -106,8 +106,13 @@ const makeFolder = () => {
         }
         return text;
       },
-      write: async (_folder: unknown, name: string, content: string) => {
-        files.set(name, content);
+      write: async (
+        _folder: unknown,
+        name: string,
+        content: string,
+        subfolder?: string,
+      ) => {
+        files.set(subfolder ? `${subfolder}/${name}` : name, content);
       },
     },
   };
@@ -644,7 +649,9 @@ describe(
     });
     const bytes = (n: number) => new Uint8Array([n, n, n]).buffer;
     const billFiles = (folder: ReturnType<typeof makeFolder>) =>
-      [...folder.files.keys()].filter((name) => name.startsWith("vm-bill-"));
+      [...folder.files.keys()].filter((name) =>
+        name.startsWith("bills/vm-bill-"),
+      );
 
     /** Both partners in step with one shared purchase. */
     const pair = async (passphrase: string | null = null) => {
@@ -672,9 +679,9 @@ describe(
       const { folder, mine, theirs, mySync, theirSync } = await pair("secret");
       mine.attach(bill("b1", "t1"), bytes(7));
       await mySync.engine.syncNow();
-      expect(billFiles(folder)).toEqual(["vm-bill-b1.json"]);
+      expect(billFiles(folder)).toEqual(["bills/vm-bill-b1.json"]);
       // Encrypted like the sync file.
-      expect(folder.files.get("vm-bill-b1.json")).toContain("ciphertext");
+      expect(folder.files.get("bills/vm-bill-b1.json")).toContain("ciphertext");
 
       await theirSync.engine.syncNow();
       expect(theirs.bills.map((b) => b.id)).toEqual(["b1"]);
@@ -697,8 +704,8 @@ describe(
       mine.attach(bill("b1", "t1"), bytes(1));
       await mySync.engine.syncNow();
       // The cloud delivered ledger.json first; the bill file is late.
-      const late = folder.files.get("vm-bill-b1.json")!;
-      folder.files.delete("vm-bill-b1.json");
+      const late = folder.files.get("bills/vm-bill-b1.json")!;
+      folder.files.delete("bills/vm-bill-b1.json");
 
       await theirSync.engine.syncNow();
       expect(theirs.bills.map((b) => b.id)).toEqual(["b1"]);
@@ -710,9 +717,44 @@ describe(
       expect(mine.billFiles.has("b1")).toBe(true);
 
       // The file arrives; the next sync fills it in.
-      folder.files.set("vm-bill-b1.json", late);
+      folder.files.set("bills/vm-bill-b1.json", late);
       await theirSync.engine.syncNow();
       expect(theirs.billFiles.has("b1")).toBe(true);
+    });
+
+    it("keeps new bill files in the bills subfolder, not beside ledger.json", async () => {
+      const { folder, mine, mySync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      expect(folder.files.has("bills/vm-bill-b1.json")).toBe(true);
+      expect(folder.files.has("vm-bill-b1.json")).toBe(false);
+    });
+
+    it("still reads a bill file an older app left beside ledger.json", async () => {
+      const { folder, mine, theirs, mySync, theirSync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(4));
+      await mySync.engine.syncNow();
+      // Move the file to the old location, as an older app wrote it.
+      const text = folder.files.get("bills/vm-bill-b1.json")!;
+      folder.files.delete("bills/vm-bill-b1.json");
+      folder.files.set("vm-bill-b1.json", text);
+      await theirSync.engine.syncNow();
+      expect(theirs.billFiles.has("b1")).toBe(true);
+    });
+
+    it("writes the bill beside ledger.json when the folder refuses a subfolder", async () => {
+      const folder = makeFolder();
+      const refuse = folder.io.write;
+      folder.io.write = async (f, name, content, subfolder) => {
+        if (subfolder) throw new Error("no subfolders here");
+        return refuse(f, name, content);
+      };
+      const mine = makeDevice({ transactions: [coffee] });
+      const mySync = startSync(mine, folder);
+      await mySync.engine.syncNow();
+      mine.attach(bill("b1", "t1"), bytes(1));
+      await mySync.engine.syncNow();
+      expect(folder.files.has("vm-bill-b1.json")).toBe(true);
     });
 
     it("a late bill locked with the old passphrase is written again with the new one", async () => {
@@ -720,8 +762,8 @@ describe(
       mine.attach(bill("b1", "t1"), bytes(5));
       await mySync.engine.syncNow();
       // The bill file arrives late on the partner's device.
-      const late = folder.files.get("vm-bill-b1.json")!;
-      folder.files.delete("vm-bill-b1.json");
+      const late = folder.files.get("bills/vm-bill-b1.json")!;
+      folder.files.delete("bills/vm-bill-b1.json");
       await theirSync.engine.syncNow();
       expect(theirs.billFiles.has("b1")).toBe(false);
 
@@ -733,12 +775,12 @@ describe(
         onLoaded: vi.fn(),
       });
       await theirSync.engine.syncNow();
-      folder.files.set("vm-bill-b1.json", late);
+      folder.files.set("bills/vm-bill-b1.json", late);
       await theirSync.engine.syncNow();
       expect(theirs.billFiles.has("b1")).toBe(true);
 
       // The shared file now opens with the new passphrase alone.
-      const rewritten = folder.files.get("vm-bill-b1.json")!;
+      const rewritten = folder.files.get("bills/vm-bill-b1.json")!;
       expect(rewritten).not.toBe(late);
       expect(await decodeBillFile(rewritten, "b1", ["new"])).not.toBeNull();
       expect(await decodeBillFile(rewritten, "b1", ["old"])).toBeNull();
@@ -749,7 +791,7 @@ describe(
       mine.attach(bill("b1", "t1"), bytes(1));
       await mySync.engine.syncNow();
       folder.files.set(
-        "vm-bill-b1.json",
+        "bills/vm-bill-b1.json",
         '{"version":1,"id":"b1","data":"AAAA","data_sha256":"x"}',
       );
       await theirSync.engine.syncNow();
@@ -803,7 +845,7 @@ describe(
         expect(mySync.engine.getStatus().state).toBe("idle");
         if (choice === "this-device") {
           expect(mine.bills.map((b) => b.id)).toEqual(["mine"]);
-          expect(billFiles(folder)).toContain("vm-bill-mine.json");
+          expect(billFiles(folder)).toContain("bills/vm-bill-mine.json");
         } else {
           expect(mine.bills.map((b) => b.id)).toEqual(["theirs"]);
           expect(mine.billFiles.has("theirs")).toBe(true);

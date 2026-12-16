@@ -1,3 +1,5 @@
+import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
+
 /**
  * Wrapper for the Web File System Access API
  */
@@ -36,8 +38,15 @@ export const verifyWebPermission = async (
 export const readWebFile = async (
   handle: FileSystemDirectoryHandle,
   filename: string,
+  subfolder?: SyncSubfolder,
 ): Promise<string> => {
-  const fileHandle = await handle.getFileHandle(filename, { create: false });
+  // Reading never creates the subfolder: a folder without one throws NotFound.
+  const directory = subfolder
+    ? await handle.getDirectoryHandle(requireSyncSubfolder(subfolder), {
+        create: false,
+      })
+    : handle;
+  const fileHandle = await directory.getFileHandle(filename, { create: false });
   const file = await fileHandle.getFile();
   return await file.text();
 };
@@ -46,8 +55,14 @@ export const writeWebFile = async (
   handle: FileSystemDirectoryHandle,
   filename: string,
   content: string,
+  subfolder?: SyncSubfolder,
 ): Promise<void> => {
-  const fileHandle = await handle.getFileHandle(filename, { create: true });
+  const directory = subfolder
+    ? await handle.getDirectoryHandle(requireSyncSubfolder(subfolder), {
+        create: true,
+      })
+    : handle;
+  const fileHandle = await directory.getFileHandle(filename, { create: true });
   const writable = await fileHandle.createWritable();
   await writable.write(content);
   await writable.close();
