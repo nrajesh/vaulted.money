@@ -2578,6 +2578,252 @@ describe("CSV import and export", () => {
   });
 });
 
+describe("bulk account edit", () => {
+  beforeEach(clearAll);
+
+  const setUp = async () => {
+    const ledger = await createLedger();
+    const make = (body: Record<string, unknown>) =>
+      ok<Entity>(call("POST", `/ledgers/${ledger.id}/accounts`, body), 201);
+    const checking = await make({ name: "Main", currency: "EUR" });
+    const card = await make({ name: "Card", currency: "EUR" });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-01-05",
+        account: "Main",
+        vendor: "Cafe",
+        category: "Food",
+        amount: -3,
+      }),
+      201,
+    );
+    return { ledger, checking, card, url: `/ledgers/${ledger.id}/accounts` };
+  };
+
+  it("changes several accounts at once, and a dry run changes nothing", async () => {
+    const { ledger, checking, card, url } = await setUp();
+    const body = {
+      updates: [
+        { id: checking.id, currency: "USD", starting_balance: 3697.61 },
+        { id: card.id, type: "Credit Card", credit_limit: 3750 },
+      ],
+    };
+
+    const dry = await ok<{ updated: number; changes: unknown[] }>(
+      call("PATCH", url, { ...body, dry_run: true }),
+    );
+    expect(dry).toMatchObject({ dry_run: true, updated: 2, unchanged: 0 });
+    expect(dry.changes).toEqual([
+      {
+        id: checking.id,
+        name: "Main",
+        changes: { currency: "USD", starting_balance: 3697.61 },
+      },
+      {
+        id: card.id,
+        name: "Card",
+        changes: { type: "Credit Card", credit_limit: 3750 },
+      },
+    ]);
+    const untouched = await ok<Entity>(call("GET", `${url}/${checking.id}`));
+    expect(untouched).toMatchObject({ currency: "EUR", starting_balance: 0 });
+
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      dry_run: false,
+      updated: 2,
+    });
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({
+      currency: "USD",
+      starting_balance: 3697.61,
+      type: "Checking",
+    });
+    expect(await ok<Entity>(call("GET", `${url}/${card.id}`))).toMatchObject({
+      type: "Credit Card",
+      credit_limit: 3750,
+    });
+    // The new currency reaches the account's transactions.
+    const txs = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/transactions`, undefined, {
+        account: "Main",
+      }),
+    );
+    expect(txs.data[0]).toMatchObject({ currency: "USD" });
+
+    // Same values again change nothing; null clears the limit.
+    expect(await ok(call("PATCH", url, body))).toMatchObject({
+      updated: 0,
+      unchanged: 2,
+    });
+    await ok(
+      call("PATCH", url, { updates: [{ id: card.id, credit_limit: null }] }),
+    );
+    expect(
+      (await ok<Entity>(call("GET", `${url}/${card.id}`))).credit_limit,
+    ).toBeUndefined();
+  });
+
+  it("refuses unknown, repeated or invalid updates and changes nothing", async () => {
+    const { checking, card, url } = await setUp();
+    const other = await createLedger();
+    const otherAccount = await ok<Entity>(
+      call("POST", `/ledgers/${other.id}/accounts`, {
+        name: "Elsewhere",
+        currency: "EUR",
+      }),
+      201,
+    );
+    const status = async (body: unknown) =>
+      (await call("PATCH", url, body)).status;
+
+    expect(
+      await status({
+        updates: [
+          { id: checking.id, type: "Savings" },
+          { id: otherAccount.id, type: "Savings" },
+        ],
+      }),
+    ).toBe(404);
+    expect(
+      await status({
+        updates: [
+          { id: card.id, type: "Savings" },
+          { id: card.id, type: "Other" },
+        ],
+      }),
+    ).toBe(400);
+    expect(await status({ updates: [] })).toBe(400);
+    expect(await status({ updates: [{ id: card.id, type: "Wallet" }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, credit_limit: -1 }] })).toBe(
+      400,
+    );
+    expect(await status({ updates: [{ id: card.id, name: "New" }] })).toBe(400);
+    expect(
+      await ok<Entity>(call("GET", `${url}/${checking.id}`)),
+    ).toMatchObject({ type: "Checking" });
+  });
+});
+
+describe("accounts CSV import, flexible columns", () => {
+  beforeEach(clearAll);
+
+  it("reads European amounts, other column names and the type from a group", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Name;Status;Group Name;Currency;Opening Balance;Notes",
+      'Main;Open;Primary;EUR;3.697,61;"IBAN line 1',
+      'line 2"',
+      "Rainy Day;Open;Savings;EUR;1.300,00;",
+      "Card CC;Open;Primary;EUR;-111,97;",
+      "Broker;Open;Investments;usd;25,90;",
+      "Auto Loan;Open;Debt;EUR;-35.461,36;",
+      ";;;;Approx. Available EUR;",
+    ].join("\n");
+    const dry = await ok<{ created: number; invalid: number }>(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+        csv,
+        dry_run: true,
+      }),
+    );
+    expect(dry).toMatchObject({ created: 5, invalid: 1 });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/accounts/import`, { csv }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    expect(byName["Main"]).toMatchObject({
+      starting_balance: 3697.61,
+      type: "Checking",
+      remarks: "IBAN line 1\nline 2",
+    });
+    expect(byName["Rainy Day"]).toMatchObject({
+      starting_balance: 1300,
+      type: "Savings",
+    });
+    expect(byName["Card CC"]).toMatchObject({
+      starting_balance: -111.97,
+      type: "Credit Card",
+    });
+    expect(byName["Broker"]).toMatchObject({
+      starting_balance: 25.9,
+      type: "Investment",
+      currency: "USD",
+    });
+    expect(byName["Auto Loan"]).toMatchObject({
+      starting_balance: -35461.36,
+      type: "Other",
+    });
+  });
+
+  it("reads the columns and amount format given, like the column picker", async () => {
+    const ledger = await createLedger();
+    const csv = [
+      "Label,Kind,Opening,Ccy,Bank",
+      "Pot,savings,1.500,EUR,First",
+      "Card,Credit Card,-20,EUR,Second",
+    ].join("\n");
+    const url = `/ledgers/${ledger.id}/accounts/import`;
+    await ok(
+      call("POST", url, {
+        csv,
+        columns: {
+          name: "Label",
+          type: "Kind",
+          starting_balance: "Opening",
+          currency: "Ccy",
+        },
+        decimal_separator: ",",
+      }),
+      201,
+    );
+    const { data } = await ok<{ data: Entity[] }>(
+      call("GET", `/ledgers/${ledger.id}/accounts`),
+    );
+    const byName = Object.fromEntries(data.map((a) => [a.name, a]));
+    // "Bank" was left out, so it is not read as remarks or anything else.
+    expect(byName["Pot"]).toMatchObject({
+      starting_balance: 1500,
+      type: "Savings",
+      currency: "EUR",
+    });
+    expect(byName["Pot"].remarks).not.toBe("First");
+    expect(byName["Card"]).toMatchObject({
+      starting_balance: -20,
+      type: "Credit Card",
+    });
+
+    // A column the file does not have, or a field the API does not know.
+    expect(
+      (await call("POST", url, { csv, columns: { name: "Nope" } })).status,
+    ).toBe(400);
+    expect(
+      (
+        await call("POST", url, {
+          csv,
+          columns: { name: "Label", colour: "Kind" },
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await call("POST", url, { csv, decimal_separator: "x" })).status,
+    ).toBe(400);
+  });
+
+  it("refuses a file with no account name column", async () => {
+    const ledger = await createLedger();
+    const res = await call("POST", `/ledgers/${ledger.id}/accounts/import`, {
+      csv: "Currency,Balance\nEUR,5",
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("settings and ledger shape", () => {
   beforeEach(clearAll);
 

@@ -76,7 +76,7 @@ describe("EntityCardGrid layout", () => {
 
   it("gives every select checkbox the 44px hit area", () => {
     renderGrid("type");
-    const boxes = screen.getAllByRole("checkbox", { name: "Select card" });
+    const boxes = screen.getAllByRole("checkbox", { name: /^Select / });
     expect(boxes).toHaveLength(3);
     boxes.forEach((box) => expect(box).toHaveClass("touch-target"));
   });

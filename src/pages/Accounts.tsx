@@ -11,6 +11,10 @@ import { ColumnDefinition } from "@/components/management/EntityCardGrid";
 import EntityManagementPage from "@/components/management/EntityManagementPage";
 import AccountDeduplicationDialog from "@/components/management/AccountDeduplicationDialog";
 import AccountBalanceReconciliationDialog from "@/components/management/AccountBalanceReconciliationDialog";
+import AccountCsvMappingDialog from "@/components/management/AccountCsvMappingDialog";
+import AccountBulkEditDialog from "@/components/management/AccountBulkEditDialog";
+import { Button } from "@/components/ui/button";
+import { Pencil } from "lucide-react";
 
 import { filterAccounts } from "@/utils/searchFilters";
 
@@ -18,7 +22,23 @@ const AccountsPage = () => {
   const { t } = useTranslation();
   const { accounts, isLoadingAccounts, invalidateAllData } = useTransactions();
   const { formatCurrency } = useCurrency();
-  const managementProps = usePayeeManagement(true);
+  const {
+    pendingAccountCsv,
+    cancelAccountCsv,
+    confirmAccountCsv,
+    ...managementProps
+  } = usePayeeManagement(true);
+  const [isBulkEditOpen, setIsBulkEditOpen] = React.useState(false);
+  const selectedAccounts = React.useMemo(
+    () =>
+      accounts.filter((account) =>
+        managementProps.selectedRows.includes(account.id),
+      ),
+    [accounts, managementProps.selectedRows],
+  );
+  const editSelectedLabel = t("accountBulkEdit.editSelected", {
+    defaultValue: "Edit selected",
+  });
 
   // Account types are stored in English; show them in the app language.
   const typeLabel = (type: string) => {
@@ -145,9 +165,39 @@ const AccountsPage = () => {
         BalanceReconciliationDialogComponent={
           AccountBalanceReconciliationDialog
         }
+        selectionActions={
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setIsBulkEditOpen(true)}
+            disabled={selectedAccounts.length === 0}
+            className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+            title={editSelectedLabel}
+          >
+            <Pencil className="h-4 w-4" />
+            <span className="sr-only">{editSelectedLabel}</span>
+            <span className="hidden sm:inline sm:ml-1">
+              {t("accountBulkEdit.edit", { defaultValue: "Edit" })}
+            </span>
+          </Button>
+        }
         groupBy="type"
         groupLabel={typeLabel}
         disablePagination={true}
+      />
+      <AccountBulkEditDialog
+        isOpen={isBulkEditOpen}
+        onClose={() => setIsBulkEditOpen(false)}
+        accounts={selectedAccounts}
+        onSaved={async () => {
+          managementProps.handleSelectAll(false, []);
+          await invalidateAllData();
+        }}
+      />
+      <AccountCsvMappingDialog
+        pending={pendingAccountCsv}
+        onCancel={cancelAccountCsv}
+        onConfirm={confirmAccountCsv}
       />
     </div>
   );
