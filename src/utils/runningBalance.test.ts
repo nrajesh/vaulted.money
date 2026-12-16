@@ -59,4 +59,16 @@ describe("computeRunningBalances", () => {
     );
     expect(balances.get("a")).toBe(6);
   });
+
+  it("orders a day by when rows were saved even if their times differ", () => {
+    const balances = computeRunningBalances(
+      [
+        tx("late", "Main", -5, "2026-01-01T18:00:00Z", "2026-01-01T09:00:00Z"),
+        tx("early", "Main", 20, "2026-01-01T00:00:00Z", "2026-01-01T10:00:00Z"),
+      ],
+      new Map(),
+    );
+    expect(balances.get("late")).toBe(-5);
+    expect(balances.get("early")).toBe(15);
+  });
 });

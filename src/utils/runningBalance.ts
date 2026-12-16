@@ -24,12 +24,16 @@ export function computeRunningBalances(
     return Number.isNaN(parsed) ? 0 : parsed;
   };
 
+  // The calendar day is read from the stored text, so two rows of one day
+  // are ordered by when they were saved whatever time of day they carry.
+  const dayOf = (value: string) => value.slice(0, 10);
   const ordered = transactions
     .filter((transaction) => !transaction.is_projected)
     .sort(
       (a, b) =>
-        time(a.date) - time(b.date) ||
+        dayOf(a.date).localeCompare(dayOf(b.date)) ||
         time(a.created_at) - time(b.created_at) ||
+        time(a.date) - time(b.date) ||
         a.id.localeCompare(b.id),
     );
 

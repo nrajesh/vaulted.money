@@ -44,6 +44,7 @@ export interface ExistingBudget {
   category_name: string;
   sub_category_name?: string | null;
   frequency?: string;
+  budget_scope?: string | null;
   is_goal?: boolean;
   is_active?: boolean;
   end_date?: string | null;
@@ -65,7 +66,10 @@ export function hasActiveMonthlyBudget(
     (budget) =>
       budget.category_name === category &&
       (budget.sub_category_name ?? null) === (subCategory ?? null) &&
-      budget.frequency === "Monthly" &&
+      // "1m" is how the budget form spells a monthly budget too.
+      (budget.frequency === "Monthly" || budget.frequency === "1m") &&
+      // A vendor or account budget that shares the name is a different thing.
+      (!budget.budget_scope || budget.budget_scope === "category") &&
       !budget.is_goal &&
       budget.is_active !== false &&
       (!budget.end_date || budget.end_date.slice(0, 10) >= today),
@@ -73,6 +77,18 @@ export function hasActiveMonthlyBudget(
 }
 
 const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth();
+
+/**
+ * The calendar month a stored date names. A date-only or UTC-midnight value
+ * is read from its text, not through a time zone, so a transaction saved on
+ * the 1st never slips into the month before.
+ */
+const monthOfStoredDate = (value: string): number => {
+  const match = /^(\d{4})-(\d{2})/.exec(value);
+  return match
+    ? Number(match[1]) * 12 + Number(match[2]) - 1
+    : monthIndex(new Date(value));
+};
 
 /**
  * Monthly budget suggestions from past spending.
@@ -105,7 +121,7 @@ export function buildBudgetSuggestions(
 
   // The window: the last N whole months, or from the first month on record.
   const dated = real
-    .map((t) => ({ t, month: monthIndex(new Date(t.date)) }))
+    .map((t) => ({ t, month: monthOfStoredDate(t.date) }))
     .filter(({ month }) => !Number.isNaN(month) && month < thisMonth);
   if (dated.length === 0) return [];
   const firstMonth =

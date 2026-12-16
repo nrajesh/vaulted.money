@@ -163,4 +163,27 @@ describe("buildBudgetSuggestions", () => {
       "Travel",
     ]);
   });
+
+  it("keeps a transaction on the 1st in its own month", () => {
+    const result = buildBudgetSuggestions(
+      [
+        tx("2026-11-01T00:00:00.000Z", -60),
+        tx("2026-12-01T00:00:00.000Z", -99),
+      ],
+      { period: 1, now, toLedgerCurrency: same },
+    );
+    // Nov 1st counts for November; Dec 1st is this month and is left out.
+    expect(result[0].averageSpend).toBe(60);
+  });
+
+  it("counts 1m budgets as monthly and ignores vendor and account budgets", () => {
+    const budgets = [
+      { category_name: "Food", frequency: "1m" },
+      { category_name: "Fun", frequency: "Monthly", budget_scope: "vendor" },
+      { category_name: "Gym", frequency: "Monthly", budget_scope: "category" },
+    ];
+    expect(hasActiveMonthlyBudget(budgets, "Food")).toBe(true);
+    expect(hasActiveMonthlyBudget(budgets, "Fun")).toBe(false);
+    expect(hasActiveMonthlyBudget(budgets, "Gym")).toBe(true);
+  });
 });
