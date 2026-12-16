@@ -246,6 +246,58 @@ export const parseSearchQuery = (
   const today = options.now ? new Date(options.now) : new Date();
   today.setHours(12, 0, 0, 0); // Normalize today to noon
 
+  // 1.0 "payee:zerodha" / "account:rajesh nro": the user says which kind of
+  // name it is, which settles names that are both an account and a payee.
+  // The longest run of words that names one thing wins; a single word may be
+  // part of a name ("account:rajesh").
+  const kindPrefix = /\b(payee|vendor|account):\s*/i;
+  for (let guard = 0; guard < 4; guard++) {
+    const found = kindPrefix.exec(remainingQuery);
+    if (!found) break;
+    const isAccount = found[1].toLowerCase() === "account";
+    const list = isAccount ? context.accounts : context.vendors;
+    const afterPrefix = remainingQuery.slice(found.index + found[0].length);
+    const words = afterPrefix.split(/\s+/).filter(Boolean);
+    let consumed = "";
+    let hits: { slug: string }[] = [];
+    for (let count = Math.min(words.length, 6); count >= 1; count--) {
+      const phrase = words.slice(0, count).join(" ").replace(/^"|"$/g, "");
+      const wanted = phrase.toLowerCase();
+      hits = list.filter((entity) => entity.name.toLowerCase() === wanted);
+      if (hits.length === 0 && count === 1) {
+        hits = list.filter((entity) =>
+          entity.name.toLowerCase().includes(wanted),
+        );
+      }
+      if (hits.length > 0) {
+        consumed = words.slice(0, count).join(" ");
+        break;
+      }
+    }
+    if (hits.length > 0) {
+      if (isAccount) {
+        result.selectedAccounts = Array.from(
+          new Set([
+            ...(result.selectedAccounts ?? []),
+            ...hits.map((hit) => hit.slug),
+          ]),
+        );
+      } else {
+        result.selectedVendors = Array.from(
+          new Set([...result.selectedVendors, ...hits.map((hit) => hit.slug)]),
+        );
+      }
+    }
+    // Drop the prefix, and the name too when it was understood.
+    remainingQuery = (
+      remainingQuery.slice(0, found.index) +
+      " " +
+      afterPrefix.slice(
+        consumed ? afterPrefix.indexOf(consumed) + consumed.length : 0,
+      )
+    ).trim();
+  }
+
   // Helper to replace matched text
   const replaceMatch = (match: string) => {
     remainingQuery = remainingQuery.replace(new RegExp(match, "gi"), "").trim();
@@ -1040,6 +1092,10 @@ export const parseSearchQuery = (
 
   // 2.0 Explicit Account Names
   // 2.0 Explicit Account Names (Full & Partial)
+  // A shared word ("Rajesh" in "Rajesh Euro", "Rajesh NRO") must pick every
+  // account that has it, so the words are only removed once all accounts
+  // have been looked at.
+  const matchedTokenRegexes: RegExp[] = [];
   context.accounts.forEach((acc) => {
     let matched = false;
 
@@ -1119,13 +1175,16 @@ export const parseSearchQuery = (
           )
             continue;
 
-          remainingQuery = remainingQuery.replace(tokenRegex, "").trim();
+          matchedTokenRegexes.push(tokenRegex);
           // Keep matching other tokens? Or break?
           // If "Primary Checking", and we matched "Primary", we are good.
           break;
         }
       }
     }
+  });
+  matchedTokenRegexes.forEach((tokenRegex) => {
+    remainingQuery = remainingQuery.replace(tokenRegex, "").trim();
   });
 
   // 2.05 Dynamic Account Groups (e.g. "Neobank accounts", "Primary Bank accounts")
@@ -1367,7 +1426,13 @@ export const parseSearchQuery = (
     };
     collect("category", context.categories, result.selectedCategories);
     collect("subCategory", context.subCategories, result.selectedSubCategories);
-    collect("vendor", context.vendors, result.selectedVendors);
+    // A name that is an account too is read as the account, not as a rival.
+    const accountSlugs = new Set(context.accounts.map((a) => a.slug));
+    collect(
+      "vendor",
+      context.vendors.filter((vendor) => !accountSlugs.has(vendor.slug)),
+      result.selectedVendors,
+    );
     collect("account", context.accounts, result.selectedAccounts ?? []);
 
     // Best match first. Where two names fit the same words equally well

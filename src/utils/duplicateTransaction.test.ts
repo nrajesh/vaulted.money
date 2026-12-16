@@ -36,3 +36,12 @@ describe("duplicateTransactionPayload", () => {
     ).toBe("(Copy)");
   });
 });
+
+describe("duplicating a row whose payee is also an account", () => {
+  it("stays one row unless it already was half of a transfer", () => {
+    expect(duplicateTransactionPayload(base).singleSided).toBe(true);
+    expect(
+      duplicateTransactionPayload({ ...base, transfer_id: "t1" }).singleSided,
+    ).toBe(false);
+  });
+});

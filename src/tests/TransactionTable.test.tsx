@@ -109,6 +109,33 @@ describe("TransactionTable", () => {
     attachments.ids = new Set();
   });
 
+  it("shows a balance column only when switched on, and remembers it", async () => {
+    localStorage.removeItem("transactions_show_balance");
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={mockTransactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          balances={new Map([["1", 1234.5]])}
+        />
+      </BrowserRouter>,
+    );
+    expect(
+      screen.queryByRole("columnheader", { name: "Balance" }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show balance" }));
+    expect(
+      screen.getByRole("columnheader", { name: "Balance" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("$1,234.50")).toBeInTheDocument();
+    expect(localStorage.getItem("transactions_show_balance")).toBe("1");
+    localStorage.removeItem("transactions_show_balance");
+  });
+
   it("renders 'Go to scheduled transaction' button with aria-label", () => {
     render(
       <BrowserRouter>

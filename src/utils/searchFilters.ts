@@ -65,6 +65,16 @@ export const filterAccounts = (accounts: Payee[], query: string): Payee[] => {
   const chosen = parsed.selectedAccounts;
 
   return accounts.filter((account) => {
+    // Typing a piece of a name ("eur", "volut") finds it wherever it sits in
+    // the name, currency, type or remarks, whatever else the parser reads.
+    if (
+      matchesSearchText(
+        [account.name, account.currency, account.type, account.remarks],
+        query,
+      )
+    )
+      return true;
+
     const balance = account.running_balance ?? 0;
 
     // An empty list means "all accounts"; "__no_match__" matches nothing.

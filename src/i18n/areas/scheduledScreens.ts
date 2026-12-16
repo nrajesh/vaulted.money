@@ -80,7 +80,7 @@ export const scheduledScreens: AreaTranslations = {
           "Occurrences up to today are added to your transactions automatically.",
         startDate: "Start date",
         startDateHint:
-          "Only future dates (from tomorrow onwards) can be selected.",
+          "Past dates are fine: the schedule carries on from the next date on or after today.",
         endDate: "End date (optional)",
         endDateHint: "Must be after the start date.",
         account: "Account",
@@ -235,7 +235,7 @@ export const scheduledScreens: AreaTranslations = {
           "Las repeticiones hasta hoy se añaden automáticamente a tus transacciones.",
         startDate: "Fecha de inicio",
         startDateHint:
-          "Solo se pueden elegir fechas futuras (a partir de mañana).",
+          "Se permiten fechas pasadas: continúa desde la primera fecha a partir de hoy.",
         endDate: "Fecha de fin (opcional)",
         endDateHint: "Debe ser posterior a la fecha de inicio.",
         account: "Cuenta",
@@ -383,7 +383,7 @@ export const scheduledScreens: AreaTranslations = {
         editTitle: "编辑计划交易",
         description: "截至今天的各次记录会自动添加到您的交易中。",
         startDate: "开始日期",
-        startDateHint: "只能选择未来日期（从明天起）。",
+        startDateHint: "可以选择过去的日期：计划会从今天起的下一个日期继续。",
         endDate: "结束日期（可选）",
         endDateHint: "必须晚于开始日期。",
         account: "账户",
@@ -537,7 +537,7 @@ export const scheduledScreens: AreaTranslations = {
           "Herhalingen tot en met vandaag worden automatisch aan je transacties toegevoegd.",
         startDate: "Startdatum",
         startDateHint:
-          "Alleen toekomstige datums (vanaf morgen) kunnen worden gekozen.",
+          "Datums in het verleden mogen: het schema gaat door vanaf de eerstvolgende datum vanaf vandaag.",
         endDate: "Einddatum (optioneel)",
         endDateHint: "Moet na de startdatum liggen.",
         account: "Rekening",
@@ -690,7 +690,8 @@ export const scheduledScreens: AreaTranslations = {
         description:
           "இன்று வரையிலான நிகழ்வுகள் உங்கள் பரிவர்த்தனைகளில் தானாகச் சேர்க்கப்படும்.",
         startDate: "தொடக்க தேதி",
-        startDateHint: "எதிர்கால தேதிகளை (நாளை முதல்) மட்டுமே தேர்ந்தெடுக்க முடியும்.",
+        startDateHint:
+          "கடந்த தேதிகளும் சரி: இன்று அல்லது அதன் பின் வரும் அடுத்த தேதியிலிருந்து தொடரும்.",
         endDate: "முடிவு தேதி (விருப்பம்)",
         endDateHint: "தொடக்க தேதிக்குப் பிறகு இருக்க வேண்டும்.",
         account: "கணக்கு",

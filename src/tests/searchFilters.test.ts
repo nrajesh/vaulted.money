@@ -4,6 +4,7 @@ import {
   matchesSearchText,
   matchesTransactionText,
 } from "../utils/searchFilters";
+import { buildSearchEntities } from "../utils/searchInterpretation";
 import { parseSearchQuery } from "../utils/searchParser";
 import type { Payee } from "../components/dialogs/AddEditPayeeDialog";
 
@@ -112,5 +113,76 @@ describe("what the old search handled", () => {
     expect(parsed.isAllTime).toBe(true);
     expect(parsed.dateRange).toBeUndefined();
     expect(parsed.searchTerm).toBe("groceries");
+  });
+});
+
+describe("account search finds every account sharing a word", () => {
+  const family = [
+    account({ name: "Rajesh Bunq", currency: "USD" }),
+    account({ name: "Rajesh Euro" }),
+    account({ name: "Rajesh Revolut EUR" }),
+    account({ name: "Fidelity Money Market Fund EUR" }),
+    account({ name: "Pavi ABN Checking", currency: "GBP" }),
+  ];
+
+  it("keeps all accounts with a shared whole word", () => {
+    expect(names(filterAccounts(family, "rajesh"))).toEqual([
+      "Rajesh Bunq",
+      "Rajesh Euro",
+      "Rajesh Revolut EUR",
+    ]);
+    expect(names(filterAccounts(family, "eur"))).toEqual([
+      "Rajesh Euro",
+      "Rajesh Revolut EUR",
+      "Fidelity Money Market Fund EUR",
+    ]);
+  });
+
+  it("matches partial words from the middle", () => {
+    expect(names(filterAccounts(family, "volut"))).toEqual([
+      "Rajesh Revolut EUR",
+    ]);
+  });
+
+  it("lets an account: prefix pick one account", () => {
+    expect(names(filterAccounts(family, "account:rajesh bunq"))).toEqual([
+      "Rajesh Bunq",
+    ]);
+  });
+});
+
+describe("a name that is both an account and a payee", () => {
+  it("stays in the payee list", () => {
+    const entities = buildSearchEntities({
+      accounts: [{ name: "Zerodha" }],
+      categories: [],
+      subCategories: [],
+      vendors: [{ name: "Zerodha" }, { name: "Jai Hind" }],
+    });
+    expect(entities.vendors.map((v) => v.name)).toEqual([
+      "Jai Hind",
+      "Zerodha",
+    ]);
+  });
+
+  it("understands payee: and account: prefixes", () => {
+    const context = buildSearchEntities({
+      accounts: [{ name: "Zerodha" }],
+      categories: [],
+      subCategories: [],
+      vendors: [{ name: "Zerodha" }, { name: "Jai Hind" }],
+    });
+    const payee = parseSearchQuery("payee:zerodha", context);
+    expect(payee.selectedVendors).toEqual(["zerodha"]);
+    expect(payee.selectedAccounts).toBeUndefined();
+    expect(payee.searchTerm).toBe("");
+
+    const multiWord = parseSearchQuery("payee:jai hind", context);
+    expect(multiWord.selectedVendors).toEqual(["jai-hind"]);
+    expect(multiWord.searchTerm).toBe("");
+
+    const account = parseSearchQuery("account:zerodha", context);
+    expect(account.selectedAccounts).toEqual(["zerodha"]);
+    expect(account.selectedVendors).toEqual([]);
   });
 });

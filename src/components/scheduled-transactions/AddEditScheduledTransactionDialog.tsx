@@ -142,12 +142,6 @@ export const AddEditScheduledTransactionDialog: React.FC<
     return formatDateToYYYYMMDD(tomorrow);
   }, []);
 
-  const dayAfterTomorrowDateString = React.useMemo(() => {
-    const dayAfter = new Date();
-    dayAfter.setDate(dayAfter.getDate() + 2);
-    return formatDateToYYYYMMDD(dayAfter);
-  }, []);
-
   React.useEffect(() => {
     if (isOpen) {
       if (transaction) {
@@ -192,6 +186,16 @@ export const AddEditScheduledTransactionDialog: React.FC<
     control: form.control,
     name: "date",
   });
+
+  // The end date must come after the start date, whichever day that is.
+  const dayAfterStart = React.useMemo(() => {
+    if (!watchedDate) return undefined;
+    const next = new Date(`${watchedDate}T12:00:00`);
+    if (Number.isNaN(next.getTime())) return undefined;
+    next.setDate(next.getDate() + 1);
+    return formatDateToYYYYMMDD(next);
+  }, [watchedDate]);
+
   const isVendorAnAccount = React.useMemo(() => {
     return allPayees.find((p) => p.value === watchedVendor)?.isAccount || false;
   }, [watchedVendor, allPayees]);
@@ -257,16 +261,12 @@ export const AddEditScheduledTransactionDialog: React.FC<
                         })}
                       </FormLabel>
                       <FormControl>
-                        <Input
-                          type="date"
-                          {...field}
-                          min={tomorrowDateString}
-                        />
+                        <Input type="date" {...field} />
                       </FormControl>
                       <FormDescription>
                         {t("scheduled.dialog.startDateHint", {
                           defaultValue:
-                            "Only future dates (from tomorrow onwards) can be selected.",
+                            "Past dates are fine: the schedule carries on from the next date on or after today.",
                         })}
                       </FormDescription>
                       <FormMessage />
@@ -286,20 +286,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                       <FormControl>
                         <Input
                           type="date"
-                          min={
-                            watchedDate
-                              ? formatDateToYYYYMMDD(
-                                  new Date(
-                                    Math.max(
-                                      new Date(watchedDate).getTime(),
-                                      new Date(
-                                        dayAfterTomorrowDateString,
-                                      ).getTime(),
-                                    ),
-                                  ),
-                                )
-                              : dayAfterTomorrowDateString
-                          }
+                          min={dayAfterStart}
                           {...field}
                           value={field.value || ""}
                         />
@@ -473,7 +460,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                     </FormItem>
                   )}
                 />
-                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(7rem,0.7fr)] items-end gap-2">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(7rem,0.7fr)] items-start gap-2">
                   <FormField
                     control={form.control}
                     name="frequency_value"

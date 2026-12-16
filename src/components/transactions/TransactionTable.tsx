@@ -62,7 +62,9 @@ interface TransactionTableProps {
     transactions: { id: string; transfer_id?: string }[],
   ) => void;
   onAddTransaction: (
-    transaction: Omit<Transaction, "id" | "created_at">,
+    transaction: Omit<Transaction, "id" | "created_at"> & {
+      singleSided?: boolean;
+    },
   ) => void;
   /** Opens the edit dialog. The phone card's menu has no mouse event. */
   onRowDoubleClick?: (
@@ -76,6 +78,8 @@ interface TransactionTableProps {
   onUnlinkTransaction?: (transferId: string) => void;
   onLinkTransactions?: (id1: string, id2: string) => void;
   accountCurrencyMap?: Map<string, string>;
+  /** Balance of the row's account after it, by transaction id. */
+  balances?: ReadonlyMap<string, number>;
   /**
    * "responsive" (default): cards on phones, the full table from md up.
    * "cards": always the card list, used as the left panel of the two-panel
@@ -134,8 +138,13 @@ const TransactionRow = React.memo(
     hasAttachment,
     onOpenAttachment,
     onDropFile,
+    showBalance,
+    balance,
   }: {
     transaction: Transaction;
+    /** Show the balance column; `balance` is empty for forecast rows. */
+    showBalance?: boolean;
+    balance?: number;
     hasAttachment?: boolean;
     onOpenAttachment?: (transaction: Transaction) => void;
     onDropFile?: (transaction: Transaction, file: File) => void;
@@ -199,7 +208,7 @@ const TransactionRow = React.memo(
 
       return (
         <span
-          className={`cursor-pointer flex items-center gap-1 ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
+          className={`cursor-pointer flex items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
         >
           {field === "amount"
             ? (value as number).toLocaleString(undefined, {
@@ -349,6 +358,19 @@ const TransactionRow = React.memo(
             >
               {renderCell("amount", transaction.amount)}
             </TableCell>
+            {showBalance && (
+              <TableCell className="whitespace-nowrap text-right tabular-nums text-slate-700 dark:text-slate-300">
+                {balance === undefined
+                  ? ""
+                  : balance.toLocaleString(undefined, {
+                      style: "currency",
+                      currency:
+                        accountCurrencyMap?.get(transaction.account) ||
+                        transaction.currency ||
+                        selectedCurrency,
+                    })}
+              </TableCell>
+            )}
           </TableRow>
         </ContextMenuTrigger>
         <ContextMenuContent className="w-64">
@@ -755,6 +777,7 @@ const TransactionTable = ({
   onUnlinkTransaction,
   onLinkTransactions,
   accountCurrencyMap,
+  balances,
   view = "responsive",
   activeTransactionId,
   onCardClick,
@@ -765,6 +788,17 @@ const TransactionTable = ({
   const { toast } = useToast();
   const { selectedCurrency } = useCurrency();
   const navigate = useNavigate();
+
+  // The balance column is optional and remembered on this device.
+  const [showBalance, setShowBalance] = useState(
+    () => localStorage.getItem("transactions_show_balance") === "1",
+  );
+  const toggleBalance = () =>
+    setShowBalance((current) => {
+      localStorage.setItem("transactions_show_balance", current ? "0" : "1");
+      return !current;
+    });
+  const balanceColumn = showBalance && !!balances;
 
   // Optimization: Calculate today once per render
   const today = useMemo(() => {
@@ -799,9 +833,29 @@ const TransactionTable = ({
   const todayPageRef = React.useRef(todayPage);
   todayPageRef.current = todayPage;
 
-  // Reset pagination when data length changes (e.g. filters applied)
+  // Reset pagination when the list changes shape (e.g. filters applied). A
+  // few rows added or removed (Duplicate, Delete) keep the reader where they
+  // are, so a copy does not throw them back to the first page.
+  const previousIdsRef = React.useRef<Set<string> | null>(null);
   React.useEffect(() => {
-    setCurrentPage(todayPageRef.current);
+    const previous = previousIdsRef.current;
+    const ids = new Set(transactions.map((transaction) => transaction.id));
+    previousIdsRef.current = ids;
+    const [smaller, larger] =
+      previous && previous.size <= ids.size
+        ? [previous, ids]
+        : [ids, previous ?? ids];
+    const sameList =
+      previous !== null &&
+      larger.size - smaller.size <= 20 &&
+      Array.from(smaller).every((id) => larger.has(id));
+    if (sameList) {
+      const lastPage = Math.max(1, Math.ceil(ids.size / pageSize));
+      setCurrentPage((page) => Math.min(page, lastPage));
+    } else {
+      setCurrentPage(todayPageRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactions.length]);
 
   // Calculate Pagination
@@ -897,16 +951,17 @@ const TransactionTable = ({
 
   const handleBulkDuplicate = () => {
     const toDuplicate = sortedData.filter((t) => selectedIds.has(t.id));
+    // Both halves of a transfer may be selected; one copy of the pair is
+    // enough, because adding a transfer creates both sides.
+    const copiedTransfers = new Set<string>();
     toDuplicate.forEach((t) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id, created_at, ...rest } = t;
+      if (t.transfer_id) {
+        if (copiedTransfers.has(t.transfer_id)) return;
+        copiedTransfers.add(t.transfer_id);
+      }
       onAddTransaction({
-        ...rest,
+        ...duplicateTransactionPayload(t),
         date: new Date().toISOString(),
-        remarks: `${t.remarks} (Copy)`,
-        recurrence_id: undefined,
-        is_scheduled_origin: undefined,
-        is_projected: undefined,
       });
     });
     setSelectedIds(new Set());
@@ -1216,13 +1271,20 @@ const TransactionTable = ({
                 onSortReset={handleHeaderRightClick}
                 className="text-right text-slate-800 dark:text-slate-200 font-semibold"
               />
+              {balanceColumn && (
+                <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("transactionsTable.headers.balance", {
+                    defaultValue: "Balance",
+                  })}
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {sortedData.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={balanceColumn ? 9 : 8}
                   className="text-center py-10 text-muted-foreground"
                 >
                   <EmptyState kind="transactions" />
@@ -1233,6 +1295,8 @@ const TransactionTable = ({
                 <TransactionRow
                   key={transaction.id}
                   transaction={transaction}
+                  showBalance={balanceColumn}
+                  balance={balances?.get(transaction.id)}
                   isSelected={selectedIds.has(transaction.id)}
                   onToggleSelect={toggleSelect}
                   onRowDoubleClick={onRowDoubleClick}
@@ -1288,6 +1352,20 @@ const TransactionTable = ({
                 ))}
               </SelectContent>
             </Select>
+            {balances && (
+              <Button
+                type="button"
+                variant={showBalance ? "secondary" : "outline"}
+                size="sm"
+                className="hidden md:inline-flex"
+                aria-pressed={showBalance}
+                onClick={toggleBalance}
+              >
+                {t("transactionsTable.showBalance", {
+                  defaultValue: "Show balance",
+                })}
+              </Button>
+            )}
             <div className="h-4 w-px bg-border mx-2" />
             <span>
               {t("management.status.page", {
