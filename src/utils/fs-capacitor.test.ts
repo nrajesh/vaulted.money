@@ -101,3 +101,14 @@ describe("folderLabel", () => {
     expect(folderLabel("/Users/me/Backups")).toBe("/Users/me/Backups");
   });
 });
+
+describe("folder bookmarks stay on the device", () => {
+  it("strips the bookmark from a schedule's path", async () => {
+    const { withoutFolderBookmark } = await import("@/utils/folderBookmark");
+    expect(
+      withoutFolderBookmark({ path: packFolder("file:///a/", "QUJD"), id: 1 }),
+    ).toEqual({ path: "file:///a/", id: 1 });
+    const plain = { path: "/Users/me/Backups" };
+    expect(withoutFolderBookmark(plain)).toBe(plain);
+  });
+});

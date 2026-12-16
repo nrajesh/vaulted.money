@@ -23,15 +23,30 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
         case badName
     }
 
+    /// iOS can mark a saved bookmark stale (the folder moved, the system
+    /// updated). The JavaScript side keeps the bookmark it first received, so
+    /// the refreshed copy is kept here, keyed by that original.
+    private let refreshedKey = "VaultedFolderRefreshedBookmarks"
+
+    private func refreshedBookmarks() -> [String: String] {
+        UserDefaults.standard.dictionary(forKey: refreshedKey) as? [String: String] ?? [:]
+    }
+
     /// Opens the folder, runs `work`, and closes it again.
     private func withFolder<T>(bookmark: String, work: (URL) throws -> T) throws -> T {
-        guard let data = Data(base64Encoded: bookmark) else { throw FolderError.badBookmark }
+        let current = refreshedBookmarks()[bookmark] ?? bookmark
+        guard let data = Data(base64Encoded: current) else { throw FolderError.badBookmark }
         var stale = false
         guard let folder = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else {
             throw FolderError.badBookmark
         }
         guard folder.startAccessingSecurityScopedResource() else { throw FolderError.noAccess }
         defer { folder.stopAccessingSecurityScopedResource() }
+        if stale, let fresh = try? folder.bookmarkData() {
+            var all = refreshedBookmarks()
+            all[bookmark] = fresh.base64EncodedString()
+            UserDefaults.standard.set(all, forKey: refreshedKey)
+        }
         return try work(folder)
     }
 

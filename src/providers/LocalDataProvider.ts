@@ -37,6 +37,7 @@ import {
   setSecretVerified,
 } from "@/lib/secureSecrets";
 import { removeAiApiKeyFromStorage } from "@/constants/aiApiKeyStorage";
+import { withoutFolderBookmark } from "@/utils/folderBookmark";
 import {
   backupConfigsForRestore,
   backupPasswordSecret,
@@ -1629,7 +1630,7 @@ export class LocalDataProvider implements DataProvider {
       // never leave this device (see utils/backupSecrets.ts).
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { directoryHandle, ...rest } = config;
-      return withoutBackupPassword(rest);
+      return withoutFolderBookmark(withoutBackupPassword(rest));
     });
 
     let parsedActiveCurrencies = [];
