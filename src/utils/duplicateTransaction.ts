@@ -8,10 +8,14 @@ import type { ScheduledTransaction, Transaction } from "@/types/dataProvider";
  */
 export function duplicateTransactionPayload(
   transaction: Transaction,
-): Omit<Transaction, "id" | "created_at"> {
+): Omit<Transaction, "id" | "created_at"> & { singleSided?: boolean } {
   const { id: _id, created_at: _createdAt, ...rest } = transaction;
   return {
     ...rest,
+    // A row that was never half of a transfer stays one row, even when its
+    // payee happens to share a name with an account (a transfer pair is made
+    // only from a row that already was one).
+    singleSided: !transaction.transfer_id,
     remarks: `${transaction.remarks ?? ""} (Copy)`.trim(),
     recurrence_id: undefined,
     is_scheduled_origin: undefined,

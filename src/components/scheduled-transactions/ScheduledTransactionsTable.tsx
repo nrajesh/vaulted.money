@@ -534,7 +534,7 @@ export function ScheduledTransactionsTable({
                     <ContextMenuTrigger asChild>
                       <TableRow
                         className={`group cursor-pointer hover:bg-muted/50 ${selectedIds.has(transaction.id) ? "bg-muted" : ""} ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
-                        onDoubleClick={() => onEdit && onEdit(transaction)}
+                        onClick={() => onEdit && onEdit(transaction)}
                       >
                         <TableCell
                           className="w-[40px]"
@@ -668,7 +668,9 @@ export function ScheduledTransactionsTable({
                             currentAccountCurrency,
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        >
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button

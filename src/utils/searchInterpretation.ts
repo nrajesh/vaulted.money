@@ -62,7 +62,6 @@ export const buildSearchEntities = (source: {
     }
     return Array.from(bySlug.values());
   };
-  const accountSlugs = new Set(source.accounts.map((a) => slugify(a.name)));
   const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name);
 
@@ -73,9 +72,7 @@ export const buildSearchEntities = (source: {
     vendors: unique([
       ...source.vendors,
       ...(source.extraVendorNames ?? []).map((name) => ({ name })),
-    ])
-      .filter((vendor) => !accountSlugs.has(vendor.slug))
-      .sort(byName),
+    ]).sort(byName),
   };
 };
 

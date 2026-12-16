@@ -391,6 +391,209 @@ describe("ledgers, accounts, vendors, categories", () => {
     ).toBe(404);
   });
 
+  it("accepts a recurring transaction that starts in the past, as the app does", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const created = await ok<{ date: string }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2020-01-15",
+        amount: -25,
+        account: "Wallet",
+        vendor: "Gym",
+        category: "Health",
+        frequency: "Monthly",
+      }),
+      201,
+    );
+    expect(created.date.slice(0, 10)).toBe("2020-01-15");
+  });
+
+  it("sets and removes a recurring transaction's end date", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const created = await ok<{ id: string; end_date?: string | null }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2030-01-15",
+        amount: -25,
+        account: "Wallet",
+        vendor: "Gym",
+        category: "Health",
+        frequency: "Monthly",
+        end_date: "2030-04-15",
+      }),
+      201,
+    );
+    expect(created.end_date?.slice(0, 10)).toBe("2030-04-15");
+    const cleared = await ok<{ end_date?: string | null }>(
+      call("PATCH", `${base}/scheduled-transactions/${created.id}`, {
+        end_date: null,
+      }),
+    );
+    expect(cleared.end_date ?? null).toBeNull();
+  });
+
+  it("reports the account balance after each transaction", async () => {
+    const ledger = await createLedger("USD");
+    const base = `/ledgers/${ledger.id}`;
+    await ok(
+      call("POST", `${base}/accounts`, {
+        name: "Checking",
+        currency: "USD",
+        starting_balance: 1000,
+      }),
+      201,
+    );
+    const first = await ok<{ id: string; balance_after: number }>(
+      call("POST", `${base}/transactions`, {
+        date: "2020-01-05",
+        amount: -250,
+        account: "Checking",
+        vendor: "Grocer",
+        category: "Food",
+      }),
+      201,
+    );
+    expect(first.balance_after).toBe(750);
+    const second = await ok<{ id: string; balance_after: number }>(
+      call("POST", `${base}/transactions`, {
+        date: "2020-02-05",
+        amount: 100,
+        account: "Checking",
+        vendor: "Refund",
+        category: "Food",
+      }),
+      201,
+    );
+    expect(second.balance_after).toBe(850);
+
+    // A filtered page still shows the balance from the whole ledger.
+    const page = await ok<{ data: { id: string; balance_after: number }[] }>(
+      call("GET", `${base}/transactions`, undefined, { vendor: "Refund" }),
+    );
+    expect(page.data.map((t) => t.balance_after)).toEqual([850]);
+    const fetched = await ok<{ balance_after: number }>(
+      call("GET", `${base}/transactions/${first.id}`),
+    );
+    expect(fetched.balance_after).toBe(750);
+    const patched = await ok<{ balance_after: number }>(
+      call("PATCH", `${base}/transactions/${first.id}`, { amount: -300 }),
+    );
+    expect(patched.balance_after).toBe(700);
+  });
+
+  it("suggests budgets from past spending without changing anything", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const today = new Date();
+    const monthsAgo = (months: number, day: number) =>
+      new Date(today.getFullYear(), today.getMonth() - months, day, 12)
+        .toISOString()
+        .slice(0, 10);
+    // A phone bill every month, and one handset bought in a single month.
+    for (const months of [1, 2, 3]) {
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: monthsAgo(months, 8),
+          amount: -70,
+          account: "Wallet",
+          vendor: "Phone Co",
+          category: "Bills",
+          sub_category: "Mobile Phone",
+        }),
+        201,
+      );
+    }
+    await ok(
+      call("POST", `${base}/transactions`, {
+        date: monthsAgo(2, 15),
+        amount: -800,
+        account: "Wallet",
+        vendor: "Phone Co",
+        category: "Bills",
+        sub_category: "Mobile Phone",
+      }),
+      201,
+    );
+
+    const result = await ok<{
+      period: string;
+      currency: string;
+      data: {
+        category: string;
+        sub_category: string | null;
+        suggested_amount: number;
+        typical_monthly_spend: number;
+        average_monthly_spend: number;
+      }[];
+    }>(call("GET", `${base}/budgets/suggestions`, undefined, { period: "3" }));
+    expect(result.period).toBe("3");
+    expect(result.currency).toBe("EUR");
+    const phone = result.data.find((s) => s.sub_category === "Mobile Phone")!;
+    expect(phone.suggested_amount).toBe(70); // the handset does not set it
+    expect(phone.average_monthly_spend).toBeGreaterThan(100);
+    expect(
+      (await ok<{ data: unknown[] }>(call("GET", `${base}/budgets`))).data,
+    ).toHaveLength(0);
+
+    // Once a monthly budget runs for it, it is no longer suggested.
+    await ok(
+      call("POST", `${base}/budgets`, {
+        category: "Bills",
+        sub_category: "Mobile Phone",
+        target_amount: 70,
+      }),
+      201,
+    );
+    const after = await ok<{ data: { sub_category: string | null }[] }>(
+      call("GET", `${base}/budgets/suggestions`, undefined, { period: "3" }),
+    );
+    expect(after.data.some((s) => s.sub_category === "Mobile Phone")).toBe(
+      false,
+    );
+
+    const bad = await call("GET", `${base}/budgets/suggestions`, undefined, {
+      period: "2",
+    });
+    expect(bad.status).toBe(400);
+  });
+
+  it("suggests recurring transactions found in the history", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const today = new Date();
+    for (const months of [1, 2, 3, 4]) {
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: new Date(today.getFullYear(), today.getMonth() - months, 12, 12)
+            .toISOString()
+            .slice(0, 10),
+          amount: -9.99,
+          account: "Wallet",
+          vendor: "Streamly",
+          category: "Entertainment",
+        }),
+        201,
+      );
+    }
+    const result = await ok<{
+      data: { vendor: string; frequency: string; amount: number }[];
+    }>(call("GET", `${base}/scheduled-transactions/suggestions`));
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        vendor: "Streamly",
+        frequency: "Monthly",
+        amount: -9.99,
+      }),
+    ]);
+    expect(
+      (
+        await ok<{ data: unknown[] }>(
+          call("GET", `${base}/scheduled-transactions`),
+        )
+      ).data,
+    ).toHaveLength(0);
+  });
+
   it("deletes a vendor or category without touching another ledger that uses the same names", async () => {
     const home = await createLedger();
     const other = await createLedger();

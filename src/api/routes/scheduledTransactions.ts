@@ -9,6 +9,7 @@ import {
   notFound,
   parse,
 } from "../http";
+import { detectRecurringPatterns } from "@/utils/smartScheduler";
 import type { RouteContext, RouteDef } from "../router";
 import { loadAccountResources, requireLedger } from "./shared";
 
@@ -80,6 +81,36 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         data: await services.dataProvider.getScheduledTransactions(
           params.ledgerId,
         ),
+      });
+    },
+  },
+  {
+    method: "GET",
+    path: "/ledgers/:ledgerId/scheduled-transactions/suggestions",
+    summary:
+      "Suggest recurring transactions found in the last year of history, as Auto-Schedule in the app does; changes nothing",
+    handler: async ({ params, services }) => {
+      await requireLedger(services, params.ledgerId);
+      const dp = services.dataProvider;
+      const [transactions, existing] = await Promise.all([
+        dp.getTransactions(params.ledgerId),
+        dp.getScheduledTransactions(params.ledgerId),
+      ]);
+      // Same rules as the app: three or more regular payments with the same
+      // payee, category and account, and no schedule for them yet. Send a
+      // suggestion to POST scheduled-transactions to create it.
+      const patterns = detectRecurringPatterns(transactions, existing);
+      return json({
+        data: patterns.map((pattern) => ({
+          date: pattern.date,
+          frequency: pattern.frequency,
+          amount: pattern.amount,
+          currency: pattern.currency,
+          account: pattern.account,
+          vendor: pattern.vendor,
+          category: pattern.category,
+          sub_category: pattern.sub_category ?? null,
+        })),
       });
     },
   },

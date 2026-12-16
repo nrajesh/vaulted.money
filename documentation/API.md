@@ -115,6 +115,8 @@ Under `/ledgers/{ledgerId}/transactions`.
 | `DELETE /transfer/{transferId}`     | delete both legs                                                                                                                                                                                                                                                                       |
 | `GET/PATCH/DELETE /{transactionId}` | On a linked transfer the other leg follows only what you changed: date, category, remarks, and the amount when both legs share a currency. Its account moves only when the new payee is an account, and its own payee text is kept. Deleting one leg deletes both. Both match the app. |
 
+**Balance after.** `GET` (the list), `GET /{transactionId}`, `POST`, `POST /bulk` and `PATCH` include `balance_after`: the account's balance, in its own currency, right after that transaction (the app's optional Balance column). It starts from the account's starting balance and adds the account's transactions oldest first; same-day transactions keep the order they were saved in. It is worked out from the whole ledger, so a filter or page never changes it, and future-dated transactions count in date order. It is `null` only if the transaction cannot be placed.
+
 **Attached bills.** `GET` (the list) and `GET /{transactionId}` include `has_attachment`: `true` when a bill (photo or PDF) is attached. Other routes that return transactions (create, update, search) do not include the field. Deleting a transaction, both legs of a transfer, all of a ledger's transactions or the ledger also deletes the attached bills.
 
 A transaction has at most one bill, at `/{transactionId}/attachment`:
@@ -162,9 +164,9 @@ Body: `{file_name, content_base64, account, password?, category?, sub_category?,
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.
 
-|                        |                                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). |
+|                        |                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). Prefix a name with `payee:` or `account:` (e.g. `payee:zerodha`) to say which kind it is when one name is both. |
 
 The response has three parts:
 
@@ -176,13 +178,14 @@ It reads names from the ledger's own accounts, vendors, categories and sub-categ
 
 ### Recurring (scheduled) transactions
 
-Under `/ledgers/{ledgerId}/scheduled-transactions`.
+Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, as in the app's dialog: the schedule then carries on from its next date on or after today (earlier dates are not added). `end_date` must not be before `date`; send `end_date: null` to remove an end.
 
-|                                   |                                                                                                                                     |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?}` |
-| `GET/PATCH/DELETE /{scheduledId}` | Deleting a schedule keeps the transactions it already created.                                                                      |
-| `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                       |
+|                                   |                                                                                                                                                                                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?}`                                                                                                             |
+| `GET/PATCH/DELETE /{scheduledId}` | Deleting a schedule keeps the transactions it already created.                                                                                                                                                                                  |
+| `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                                                                                                                                   |
+| `GET /suggestions`                | Recurring transactions found in the last year of history (three or more regular payments with the same payee, category and account, and no schedule yet), as **Auto-Schedule** does. Changes nothing; send a suggestion to `POST` to create it. |
 
 - `date` is the **next** occurrence. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
 - `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
@@ -201,6 +204,8 @@ Under `/ledgers/{ledgerId}/budgets`. Responses include the computed `spent_amoun
 - `frequency`: `Monthly` (default), `Quarterly`, `Yearly`, `One-time`, or a duration such as `3m`.
 
 `GET/PATCH/DELETE /{budgetId}`.
+
+`GET /suggestions?period=3&limit=10` proposes monthly budgets from past spending, as **Smart budget creation** does, and changes nothing. `period` is the number of whole months to look back (`1`, `3`, `6`, `12`) or `all`; the current month is left out. Each suggestion has `category`, `sub_category`, `suggested_amount` (a whole number in the ledger's currency), `typical_monthly_spend`, `average_monthly_spend`, and `transaction_count`. A category or sub-category that already has a running monthly budget (not a savings goal, switched off or ended) is left out, as in the app. Amounts are converted to the ledger's currency first, refunds reduce spending, income and transfers are left out, and `suggested_amount` is based on the **median** month, so one big purchase does not set the budget (`average_monthly_spend` shows what a plain average would have said). Create the ones you want with `POST`.
 
 `GET /history?periods=6` shows which budgets you keep missing: for every active recurring budget (monthly, quarterly or yearly) it returns `spent` against the target for each of the last `periods` periods (1-24, default 6), oldest first, with `over_by` and `missed`, plus a `summary` (`periods_counted`, `periods_missed`, `miss_rate_pct`, `average_spent`, `worst_overspend`). Periods before the budget's start date are left out, and the period still running is shown with `in_progress: true` but not counted. Savings goals and switched-off budgets are not listed; one-time and custom-range budgets are listed under `skipped` with the reason. Spending is calculated exactly as for `spent_amount`.
 

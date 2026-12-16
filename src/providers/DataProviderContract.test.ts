@@ -273,6 +273,22 @@ describe("DataProvider contract", () => {
     provider = createProvider();
   });
 
+  describe("saving an edited transaction", () => {
+    it("keeps a changed date and remarks", async () => {
+      const created = await provider.addTransaction(newTransaction());
+      await provider.updateTransaction({
+        ...created,
+        date: "2026-03-05",
+        remarks: "Edited note",
+      });
+
+      expect(await provider.getTransactionById(created.id)).toMatchObject({
+        date: "2026-03-05",
+        remarks: "Edited note",
+      });
+    });
+  });
+
   describe("lookups by id", () => {
     it("returns a transaction by id, or undefined when it does not exist", async () => {
       const created = await provider.addTransaction(newTransaction());

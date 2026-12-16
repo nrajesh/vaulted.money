@@ -16,7 +16,19 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { Loader2, Wand2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useTranslation } from "react-i18next";
-import { Transaction } from "@/data/finance-data";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import {
+  buildBudgetSuggestions,
+  hasActiveMonthlyBudget,
+  type SuggestionPeriod,
+} from "@/utils/smartBudgetSuggestions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { recordGenerated } from "@/utils/generatedHistory";
 import { viewChangesAction } from "@/components/ViewChangesAction";
 
@@ -29,18 +41,21 @@ interface SmartBudgetDialogProps {
 interface SuggestedBudget {
   category: string;
   subCategory?: string;
-  averageSpend: number;
+  typicalSpend: number;
   transactionCount: number;
   isSelected: boolean;
   proposedAmount: number;
 }
+
+const PERIODS: SuggestionPeriod[] = [1, 3, 6, 12, "all"];
 
 export function SmartBudgetDialog({
   isOpen,
   onClose,
   onSave,
 }: SmartBudgetDialogProps) {
-  const { transactions } = useTransactions();
+  const { transactions, accountCurrencyMap } = useTransactions();
+  const { convertBetweenCurrencies } = useCurrency();
   const dataProvider = useDataProvider();
   const { activeLedger } = useLedger();
   const { t } = useTranslation();
@@ -49,13 +64,31 @@ export function SmartBudgetDialog({
   const [suggestions, setSuggestions] = useState<SuggestedBudget[]>([]);
   const [isCalculating, setIsCalculating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // Three whole months is long enough to smooth out one odd month and short
+  // enough to reflect how you spend now.
+  const [period, setPeriod] = useState<SuggestionPeriod>(3);
 
   const calculateSuggestions = useCallback(async () => {
     setIsCalculating(true);
     // Simulate a brief calculation time for better UX or if we make it async later
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
-        const generatedSuggestions = generateBudgetSuggestions(transactions);
+        // Budgets that already run are not offered again.
+        const existing = activeLedger?.id
+          ? await dataProvider.getBudgetsWithSpending(activeLedger.id)
+          : [];
+        const ledgerCurrency = activeLedger?.currency || "USD";
+        const generatedSuggestions = buildBudgetSuggestions(transactions, {
+          period,
+          isExcluded: (category, subCategory) =>
+            hasActiveMonthlyBudget(existing, category, subCategory),
+          toLedgerCurrency: (amount, account, currency) =>
+            convertBetweenCurrencies(
+              amount,
+              accountCurrencyMap.get(account) || currency || ledgerCurrency,
+              ledgerCurrency,
+            ),
+        }).map((suggestion) => ({ ...suggestion, isSelected: true }));
         setSuggestions(generatedSuggestions);
       } catch (error) {
         console.error("Error calculating suggestions:", error);
@@ -63,89 +96,21 @@ export function SmartBudgetDialog({
         setIsCalculating(false);
       }
     }, 500);
-  }, [transactions]);
+  }, [
+    transactions,
+    period,
+    accountCurrencyMap,
+    convertBetweenCurrencies,
+    activeLedger?.currency,
+    activeLedger?.id,
+    dataProvider,
+  ]);
 
   useEffect(() => {
     if (isOpen) {
       calculateSuggestions();
     }
   }, [isOpen, calculateSuggestions]);
-
-  const generateBudgetSuggestions = (txs: Transaction[]): SuggestedBudget[] => {
-    // 1. Group transactions by Category (and SubCategory optionally, but let's stick to Category for now to keep it simple, or maybe top-level only?)
-    // The requirement says "10 categories or sub-categories". Let's do Category + SubCategory if available, else Category.
-
-    // Key: "Category:SubCategory" or "Category"
-    const groups: Record<
-      string,
-      {
-        total: number;
-        count: number;
-        months: Set<string>;
-        category: string;
-        sub: string | undefined;
-      }
-    > = {};
-
-    txs.forEach((t) => {
-      // Skip income and transfers for budgeting usually?
-      // Assumption: Budgeting is for expenses.
-      // We should check if transaction amount is negative (expense) or if type is 'expense'.
-      // Our data model usually has negative amounts for expenses or distinct types.
-      // Let's assume negative amounts are expenses or use t.type if available (not in standard Transaction interface apparently, checking context...)
-      // Standard Transaction has amount. Expenses are typically negative? Or positive?
-      // In many personal finance apps, expenses are entered as positive values in "Expense" categories.
-      // Let's assume we filter for "Expense" categories or rely on amount.
-      // Let's rely on categories that are NOT "Income" or "Transfer".
-
-      if (t.category === "Income" || t.category === "Transfer") return;
-
-      const key = t.sub_category
-        ? `${t.category} > ${t.sub_category}`
-        : t.category;
-
-      if (!groups[key]) {
-        groups[key] = {
-          total: 0,
-          count: 0,
-          months: new Set(),
-          category: t.category,
-          sub: t.sub_category || undefined,
-        };
-      }
-
-      // Sum absolute amounts for spending
-      groups[key].total += Math.abs(t.amount);
-      groups[key].count += 1;
-
-      const date = new Date(t.date);
-      const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
-      groups[key].months.add(monthKey);
-    });
-
-    // 2. Calculate averages and sort
-    const results = Object.values(groups).map((g) => {
-      const monthCount = g.months.size || 1;
-      // If data spans partial months, maybe max(months.size, 1)?
-      // Simple average: Total / MonthCount
-      const avg = g.total / monthCount;
-
-      return {
-        category: g.category,
-        subCategory: g.sub,
-        averageSpend: avg,
-        transactionCount: g.count,
-        isSelected: true, // Default to selected
-        proposedAmount: Math.ceil(avg), // Round up to nearest whole number
-      };
-    });
-
-    // 3. Sort by occurrences (transaction count) as per requirements "most transactions"
-    results.sort((a, b) => b.transactionCount - a.transactionCount);
-
-    // 4. Take top 10
-    return results.slice(0, 10);
-  };
 
   const handleCreateBudgets = async () => {
     setIsSaving(true);
@@ -188,12 +153,10 @@ export function SmartBudgetDialog({
         async () => {
           for (const item of selectedItems) {
             // Duplicate check: same category + sub_category + frequency + is_goal
-            const isDuplicate = existingBudgets.some(
-              (b) =>
-                b.category_name === item.category &&
-                (b.sub_category_name ?? null) === (item.subCategory ?? null) &&
-                b.frequency === "Monthly" &&
-                !b.is_goal,
+            const isDuplicate = hasActiveMonthlyBudget(
+              existingBudgets,
+              item.category,
+              item.subCategory,
             );
 
             if (isDuplicate) {
@@ -348,6 +311,40 @@ export function SmartBudgetDialog({
           </div>
         ) : (
           <div className="py-4 space-y-4">
+            <div className="flex items-center gap-2 text-sm">
+              <span id="smart-period-label">
+                {t("budgets.smart.period", {
+                  defaultValue: "Based on",
+                })}
+              </span>
+              <Select
+                value={String(period)}
+                onValueChange={(value) =>
+                  setPeriod(value === "all" ? "all" : (Number(value) as 1))
+                }
+              >
+                <SelectTrigger
+                  className="h-9 w-auto min-w-[10rem]"
+                  aria-labelledby="smart-period-label"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PERIODS.map((option) => (
+                    <SelectItem key={String(option)} value={String(option)}>
+                      {t(`budgets.smart.period_${option}`, {
+                        defaultValue:
+                          option === "all"
+                            ? "All history"
+                            : option === 1
+                              ? "Last month"
+                              : `Last ${option} months`,
+                      })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="rounded-md border">
               {/* Phones: checkbox and name, then the average and the amount on a second line. sm and up: one row of columns. */}
               <div className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b bg-muted/50 p-3 text-sm font-medium sm:grid-cols-12 sm:gap-4 sm:p-4">
@@ -369,7 +366,9 @@ export function SmartBudgetDialog({
                   {t("budgets.smart.category", { defaultValue: "Category" })}
                 </div>
                 <div className="hidden text-right sm:col-span-2 sm:block">
-                  {t("budgets.smart.avgSpend", { defaultValue: "Avg. spend" })}
+                  {t("budgets.smart.avgSpend", {
+                    defaultValue: "Typical month",
+                  })}
                 </div>
                 <div className="hidden text-right sm:col-span-3 sm:block">
                   {t("budgets.smart.budget", { defaultValue: "Budget" })}
@@ -422,10 +421,10 @@ export function SmartBudgetDialog({
                         <div className="whitespace-nowrap text-sm tabular-nums text-muted-foreground sm:col-span-2 sm:text-right">
                           <span className="sm:hidden">
                             {t("budgets.smart.avgSpend", {
-                              defaultValue: "Avg. spend",
+                              defaultValue: "Typical month",
                             })}{" "}
                           </span>
-                          {item.averageSpend.toLocaleString("en-US", {
+                          {item.typicalSpend.toLocaleString("en-US", {
                             style: "currency",
                             currency: activeLedger?.currency || "USD",
                             maximumFractionDigits: 0,
