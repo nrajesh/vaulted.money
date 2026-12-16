@@ -12,12 +12,14 @@ export const getCapacitorDirectoryHandle = async (): Promise<string> => {
     const result = await FilePicker.pickDirectory();
     // The picker returns a result with a path/uri
     // We return the path for future file operations
-    // On iOS the folder is only reachable again with the bookmark the picker
-    // returns, so keep it with the address.
-    return packFolder(
-      result.path,
-      Capacitor.getPlatform() === "ios" ? result.bookmark : undefined,
-    );
+    // Both phones can only get back into the folder with something the
+    // picker hands over once: iOS a bookmark, Android the folder's address
+    // (which it must be told to keep). Keep it with the address.
+    if (result.path && Capacitor.getPlatform() === "android") {
+      await VaultedFolder.persist({ bookmark: result.path });
+      return packFolder(result.path, result.path);
+    }
+    return packFolder(result.path, result.bookmark);
   } catch (err) {
     console.error("Failed to pick directory:", err);
     throw err;

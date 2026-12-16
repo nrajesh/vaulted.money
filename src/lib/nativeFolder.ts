@@ -1,12 +1,13 @@
 import { registerPlugin } from "@capacitor/core";
 
 /*
- * The in-repo iOS plugin that reads and writes files in a folder the person
- * picked (iCloud Drive and other providers). iOS lets an app into such a
- * folder only while it holds the folder's saved bookmark open, which the
- * standard Filesystem plugin never does. The Swift side is
- * `ios/App/App/VaultedFolderPlugin.swift` (keep the two in step). There is no
- * web or Android implementation: only call it on iOS.
+ * The in-repo phone plugin that reads and writes files in a folder the person
+ * picked (iCloud Drive, Dropbox, Google Drive, Downloads...). Both systems let
+ * an app into such a folder only through a saved "bookmark" (iOS) or a kept
+ * tree address (Android), which the standard Filesystem plugin never uses. The
+ * Swift and Java sides are `ios/App/App/VaultedFolderPlugin.swift` and
+ * `android/app/src/main/java/com/vaultedmoney/app/VaultedFolderPlugin.java`
+ * (keep the three in step). There is no web implementation.
  */
 
 export interface VaultedFolderPlugin {
@@ -18,6 +19,8 @@ export interface VaultedFolderPlugin {
   read(options: { bookmark: string; name: string }): Promise<{
     content: string;
   }>;
+  /** Android only: keep access to the picked folder across restarts. */
+  persist(options: { bookmark: string }): Promise<void>;
 }
 
 export const VaultedFolder =

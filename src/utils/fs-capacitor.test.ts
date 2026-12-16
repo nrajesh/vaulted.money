@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   write: vi.fn(),
   read: vi.fn(),
+  persist: vi.fn(),
   writeFile: vi.fn(),
   pickDirectory: vi.fn(),
   platform: { value: "ios" },
@@ -10,7 +11,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@capacitor/core", () => ({
   Capacitor: { getPlatform: () => mocks.platform.value },
-  registerPlugin: () => ({ write: mocks.write, read: mocks.read }),
+  registerPlugin: () => ({
+    write: mocks.write,
+    read: mocks.read,
+    persist: mocks.persist,
+  }),
 }));
 vi.mock("@capacitor/filesystem", () => ({
   Filesystem: { writeFile: mocks.writeFile, readFile: vi.fn() },
@@ -47,13 +52,19 @@ describe("iOS folder access", () => {
     expect(folderLabel(stored)).toBe("Vm");
   });
 
-  it("does not attach a bookmark on Android", async () => {
+  it("keeps access to the folder on Android and writes through the plugin", async () => {
     mocks.platform.value = "android";
-    mocks.pickDirectory.mockResolvedValue({
-      path: "content://x",
-      bookmark: "QUJD",
+    mocks.pickDirectory.mockResolvedValue({ path: "content://x/tree/y" });
+    const stored = await getCapacitorDirectoryHandle();
+    expect(mocks.persist).toHaveBeenCalledWith({
+      bookmark: "content://x/tree/y",
     });
-    expect(await getCapacitorDirectoryHandle()).toBe("content://x");
+    await writeCapacitorFile(stored, "b.lock", "data");
+    expect(mocks.write).toHaveBeenCalledWith({
+      bookmark: "content://x/tree/y",
+      name: "b.lock",
+      content: "data",
+    });
   });
 
   it("writes through the native folder plugin when a bookmark exists", async () => {
