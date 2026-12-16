@@ -413,7 +413,7 @@ export function SmartScheduleDialog({
                         </div>
                       )}
                       <div
-                        className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "opacity-50"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
+                        className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
                       >
                         <div className="col-span-1 flex flex-col items-center justify-center gap-1">
                           <Checkbox

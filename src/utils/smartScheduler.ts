@@ -195,7 +195,10 @@ export const detectRecurringPatterns = (
 
   const groups = new Map<string, Transaction[]>();
   transactions.forEach((t) => {
-    if (new Date(t.date) < threeYearsAgo) return;
+    const when = new Date(t.date);
+    // History only: a future-dated entry is not a past payment.
+    if (when < threeYearsAgo || differenceInCalendarDays(when, today) > 0)
+      return;
     // Amount stays out of the key so varying payments still group together.
     // Remarks stay in so differently labelled subscriptions stay apart.
     const key = [
@@ -226,14 +229,24 @@ export const detectRecurringPatterns = (
     );
     if (alreadyScheduled) return;
 
-    const sortByDate = (list: Transaction[]) =>
-      [...list].sort(
-        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-      );
-    const withinYear = sortByDate(
+    // Oldest first, one payment per calendar day, so duplicate rows neither
+    // pad the occurrence count nor skew the amounts.
+    const oneADay = (list: Transaction[]) => {
+      const seen = new Set<string>();
+      return [...list]
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .filter((t) => {
+          const d = new Date(t.date);
+          const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+          if (seen.has(dayKey)) return false;
+          seen.add(dayKey);
+          return true;
+        });
+    };
+    const withinYear = oneADay(
       all.filter((t) => new Date(t.date) >= oneYearAgo),
     );
-    const longRun = sortByDate(all);
+    const longRun = oneADay(all);
 
     let used = withinYear;
     let match = matchPeriod(

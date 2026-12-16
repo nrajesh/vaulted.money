@@ -181,4 +181,21 @@ describe("detectRecurringPatterns", () => {
     expect(thin).toBeDefined();
     expect(uneven.confidence).toBeLessThan(thin.confidence + 0.2);
   });
+
+  it("ignores future-dated entries", () => {
+    const history = series([30, 30, 30, 30]);
+    const future = tx(-200, -10, { id: "future" });
+    const [found] = detect([...history, future]);
+    expect(found.date < future.date).toBe(true);
+  });
+
+  it("counts distinct payment days toward the minimum", () => {
+    const two = [tx(3, -10), tx(33, -10)];
+    const padded = [
+      ...two,
+      tx(3, -10, { id: "d1" }),
+      tx(33, -10, { id: "d2" }),
+    ];
+    expect(detect(padded)).toHaveLength(0);
+  });
 });
