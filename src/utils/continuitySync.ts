@@ -473,10 +473,15 @@ export const createContinuitySync = ({
     };
   };
 
-  /** Writes bill files the folder does not have yet, before `ledger.json`. */
-  const writeBillFiles = async (isStale: () => boolean) => {
+  /**
+   * Writes bill files the folder does not have yet, before `ledger.json`.
+   * With `rewriteAll`, every bill is written again: the folder's copies are
+   * not trusted (a passphrase was set, changed or removed, or the folder was
+   * emptied), so a plain file never stays next to an encrypted ledger.
+   */
+  const writeBillFiles = async (isStale: () => boolean, rewriteAll = false) => {
     if (!settings) return;
-    const known = billsInFolder();
+    const known = rewriteAll ? new Set<string>() : billsInFolder();
     const bills = await settings.dataProvider.listAttachmentInfos();
     for (const bill of bills) {
       if (known.has(bill.id)) continue;
@@ -631,7 +636,7 @@ export const createContinuitySync = ({
         decoded.kind === "ok" &&
         decoded.usedPassphrase !== settings.passphrase
       ) {
-        await writeBillFiles(isStale);
+        await writeBillFiles(isStale, true);
         await writeFile(SYNC_FILE_NAME, localEnvelope);
       }
       if (isStale()) return;
@@ -640,7 +645,12 @@ export const createContinuitySync = ({
     }
     if (decision === "push") {
       // Bill files first, so the list never names a file that was not written.
-      await writeBillFiles(isStale);
+      // Written all again when the file is new or its passphrase differs: the
+      // bill files beside it were made for another state of the folder.
+      await writeBillFiles(
+        isStale,
+        decoded.kind !== "ok" || decoded.usedPassphrase !== settings.passphrase,
+      );
       if (isStale()) return;
       await writeFile(SYNC_FILE_NAME, localEnvelope);
       if (isStale()) return;
