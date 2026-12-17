@@ -23,13 +23,14 @@ describe("navConfig", () => {
       "ai",
       "more",
     ]);
-    expect(NAV_GROUPS.find((g) => g.id === "more")?.collapsible).toBe(true);
+    // Only three pages are left in it, so it is always shown, never folded.
+    expect(NAV_GROUPS.find((g) => g.id === "more")?.collapsible).toBeFalsy();
   });
 
-  it("offers Change history beside Backup", () => {
+  it("offers Change history in More options", () => {
     const more = NAV_GROUPS.find((g) => g.id === "more")!.items;
     const ids = more.map((item) => item.id);
-    expect(ids[ids.indexOf("backup") - 1]).toBe("changeHistory");
+    expect(ids).toContain("changeHistory");
     expect(findNavItem("changeHistory")?.to).toBe("/change-history");
   });
 

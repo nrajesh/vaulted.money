@@ -25,7 +25,12 @@ export const settingsTabItems = (): NavItem[] =>
   );
 
 /** Reachable from the pages above, so they must not bounce to the ledger list. */
-const OTHER_LEDGER_FREE_PATHS = ["/acknowledgments", "/donate"];
+const OTHER_LEDGER_FREE_PATHS = [
+  "/acknowledgments",
+  "/donate",
+  // The old "Your data" address; it only redirects to Backup & data.
+  "/data-management",
+];
 
 /** True on a page that is one of the settings tabs. */
 export const isSettingsTabPath = (pathname: string) =>

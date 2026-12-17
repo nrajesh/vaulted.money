@@ -349,13 +349,12 @@ Same text for Google Play ("Release notes") and the App Store ("What's New"). Po
 ```
 Bills, budgets and backups now do more of the chores.
 
-Smarter money
 • Smart schedules spot repeating bills and say how sure they are
 • Budget ideas from what you really spend, one tap to accept
 • A Balance column shows what is left after each transaction
-• Search understands more of how you talk
-• Edit many accounts at once; CSV imports behave better
-• Scheduled backups now reach your chosen folder on iPhone and Android
+• Pull down to sync your devices
+• Backup and data now live on one tidy page
+• Scheduled backups now reach your chosen folder
 • Plus security and usability updates under the hood
 ```
 

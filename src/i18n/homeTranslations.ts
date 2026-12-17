@@ -155,7 +155,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Buy Vaulted Money",
-      lead: "Pay once and the desktop app is yours: one purchase covers Mac, Windows and Linux, with no subscription and no account. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
+      lead: "Pay once and the desktop app is yours: one purchase covers Mac and Linux, with no subscription and no account. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
       openStore: "Open store →",
       comingSoon: "Coming soon",
       desktopPrice: "Paid · price varies by country",
@@ -326,7 +326,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Compra Vaulted Money",
-      lead: "Paga una vez por la app de escritorio para Mac, Windows y Linux. La versión web es gratuita; las apps de las tiendas son de pago y su precio varía según el país.",
+      lead: "Paga una vez por la app de escritorio para Mac y Linux. La versión web es gratuita; las apps de las tiendas son de pago y su precio varía según el país.",
       openStore: "Abrir tienda →",
       comingSoon: "Próximamente",
       desktopPrice: "De pago · el precio varía según el país",
@@ -489,7 +489,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "购买 Vaulted Money",
-      lead: "一次购买即可使用 Mac、Windows 和 Linux 桌面版。浏览器版免费；商店应用和桌面安装包需要付费，价格因国家/地区而异。",
+      lead: "一次购买即可使用 Mac 和 Linux 桌面版。浏览器版免费；商店应用和桌面安装包需要付费，价格因国家/地区而异。",
       openStore: "打开商店 →",
       comingSoon: "即将推出",
       desktopPrice: "付费 · 价格因国家/地区而异",
@@ -659,7 +659,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Koop Vaulted Money",
-      lead: "Betaal één keer voor de desktop-app voor Mac, Windows en Linux. De browserversie is gratis; store-apps en desktopinstallers zijn betaald en de prijs verschilt per land.",
+      lead: "Betaal één keer voor de desktop-app voor Mac en Linux. De browserversie is gratis; store-apps en desktopinstallers zijn betaald en de prijs verschilt per land.",
       openStore: "Winkel openen →",
       comingSoon: "Binnenkort",
       desktopPrice: "Betaald · prijs verschilt per land",
@@ -828,7 +828,7 @@ export const homeTranslations: Record<string, Record<string, unknown>> = {
     },
     stores: {
       heading: "Vaulted Money வாங்குங்கள்",
-      lead: "Mac, Windows, Linux டெஸ்க்டாப் செயலிக்கு ஒருமுறை செலுத்துங்கள். உலாவி பதிப்பு இலவசம்; ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை, நாட்டைப் பொறுத்து விலை மாறும்.",
+      lead: "Mac, Linux டெஸ்க்டாப் செயலிக்கு ஒருமுறை செலுத்துங்கள். உலாவி பதிப்பு இலவசம்; ஸ்டோர் செயலிகளும் டெஸ்க்டாப் நிறுவிகளும் கட்டணமானவை, நாட்டைப் பொறுத்து விலை மாறும்.",
       openStore: "கடையைத் திற →",
       comingSoon: "விரைவில்",
       desktopPrice: "கட்டணம் செலுத்த வேண்டும் · நாட்டைப் பொறுத்து விலை மாறும்",

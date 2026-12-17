@@ -12,8 +12,20 @@ const mockHandleClearAllFilters = vi.fn();
 vi.mock("@/components/attachments/AttachmentStorageNote", () => ({
   AttachmentStorageNote: () => null,
 }));
+const router = vi.hoisted(() => ({ tab: "manual" }));
+const mockSetSearchParams = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [
+    new URLSearchParams(router.tab ? { tab: router.tab } : {}),
+    mockSetSearchParams,
+  ],
+}));
+vi.mock("@/components/backup/ScheduledBackups", () => ({
+  default: () => <div>Scheduled backups panel</div>,
+}));
+vi.mock("@/components/backup/SafetyBackups", () => ({
+  default: () => <div>Safety backups panel</div>,
 }));
 
 vi.mock("@/context/DataProviderContext", () => ({
@@ -109,5 +121,38 @@ describe("DataManagementPage buttons on a phone (F21)", () => {
       expect(button.className).toContain("whitespace-normal");
       expect(button.className).toContain("min-h-11");
     }
+  });
+});
+
+describe("Backup and data tabs", () => {
+  it("opens on Automatic, with the scheduled and safety backups", () => {
+    router.tab = "";
+    render(<DataManagementPage />);
+    expect(screen.getByRole("tab", { name: "Automatic" })).toHaveAttribute(
+      "data-state",
+      "active",
+    );
+    expect(screen.getByText("Scheduled backups panel")).toBeInTheDocument();
+    expect(screen.getByText("Safety backups panel")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Export JSON" })).toBeNull();
+    router.tab = "manual";
+  });
+
+  it("offers exactly Automatic, Manual and Reset & demo", () => {
+    render(<DataManagementPage />);
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Automatic",
+      "Manual",
+      "Reset & demo",
+    ]);
+  });
+
+  it("shows the reset and demo cards on their tab", () => {
+    router.tab = "reset";
+    render(<DataManagementPage />);
+    expect(
+      screen.getByRole("button", { name: "Generate data" }),
+    ).toBeInTheDocument();
+    router.tab = "manual";
   });
 });
