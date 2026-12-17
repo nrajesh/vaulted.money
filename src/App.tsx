@@ -53,7 +53,6 @@ const Insights = lazy(() => import("@/pages/Insights"));
 const LedgerEntryPage = lazy(() => import("@/pages/LedgerEntryPage"));
 import { LedgerProvider } from "./contexts/LedgerContext";
 const DataManagementPage = lazy(() => import("@/pages/DataManagementPage"));
-const BackupPage = lazy(() => import("@/pages/BackupPage"));
 const CurrenciesPage = lazy(() => import("@/pages/CurrenciesPage"));
 const AiHubPage = lazy(() => import("@/pages/AiHubPage"));
 import BackupManager from "@/components/backup/BackupManager";
@@ -179,13 +178,19 @@ function App() {
                                     path="/language"
                                     element={<LanguagePage />}
                                   />
+                                  {/* "Your data" joined Backup as one page. */}
                                   <Route
                                     path="/data-management"
-                                    element={<DataManagementPage />}
+                                    element={
+                                      <Navigate
+                                        to="/backup?tab=manual"
+                                        replace
+                                      />
+                                    }
                                   />
                                   <Route
                                     path="/backup"
-                                    element={<BackupPage />}
+                                    element={<DataManagementPage />}
                                   />
                                   <Route
                                     path="/currencies"

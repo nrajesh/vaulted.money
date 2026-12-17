@@ -6,7 +6,6 @@ import {
   Clock,
   Coins,
   CreditCard,
-  DatabaseZap,
   FolderTree,
   Heart,
   History,
@@ -48,7 +47,6 @@ export type NavItemId =
   | "payees"
   | "aiAssistant"
   | "currencies"
-  | "yourData"
   | "changeHistory"
   | "backup"
   | "language"
@@ -239,13 +237,6 @@ export const NAV_GROUPS: NavGroup[] = [
         defaultLabel: "Currencies",
       },
       {
-        id: "yourData",
-        to: "/data-management",
-        icon: DatabaseZap,
-        labelKey: "nav.items.yourData",
-        defaultLabel: "Your data",
-      },
-      {
         id: "changeHistory",
         to: "/change-history",
         icon: History,
@@ -256,8 +247,8 @@ export const NAV_GROUPS: NavGroup[] = [
         id: "backup",
         to: "/backup",
         icon: Shield,
-        labelKey: "nav.items.backup",
-        defaultLabel: "Backup",
+        labelKey: "backupData.nav",
+        defaultLabel: "Backup & data",
       },
       {
         id: "language",

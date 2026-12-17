@@ -30,6 +30,8 @@ import {
 } from "./aiHub";
 import { aiPermission } from "./aiPermission";
 import { appLock } from "./appLock";
+import { backupData } from "./backupData";
+import { pullToSync } from "./pullToSync";
 import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
 import { billScan } from "./billScan";
@@ -90,6 +92,8 @@ export const areaTranslations: AreaTranslations[] = [
   aiHubMobile,
   aiPermission,
   appLock,
+  backupData,
+  pullToSync,
   quickHide,
   searchSuggestions,
   homeLanding,
