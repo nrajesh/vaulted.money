@@ -83,6 +83,15 @@ describe("router", () => {
     );
   });
 
+  it("reports liveness and the app version on /health", async () => {
+    vi.stubGlobal("__APP_VERSION__", "9.8.7");
+    const body = await ok<{ status: string; version: string }>(
+      call("GET", "/health"),
+    );
+    expect(body).toEqual({ status: "ok", version: "9.8.7" });
+    vi.unstubAllGlobals();
+  });
+
   it("returns 404 for unknown endpoints and 405 for wrong methods", async () => {
     expect((await call("GET", "/nope")).status).toBe(404);
     expect((await call("PUT", "/ledgers")).status).toBe(405);

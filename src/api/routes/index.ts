@@ -20,6 +20,7 @@ import { searchRoutes } from "./search";
 import { settingsRoutes } from "./settings";
 import { transactionRoutes } from "./transactions";
 import { vendorRoutes } from "./vendors";
+import { getAppVersion } from "@/utils/appVersion";
 
 const resourceRoutes: RouteDef[] = [
   ...ledgerRoutes,
@@ -62,8 +63,12 @@ export const routes: RouteDef[] = [
   {
     method: "GET",
     path: "/health",
-    summary: "Liveness check",
-    handler: () => ({ status: 200, body: { status: "ok" } }),
+    summary:
+      "Liveness check; also reports the app version (the same number as Settings > About)",
+    handler: () => ({
+      status: 200,
+      body: { status: "ok", version: getAppVersion() },
+    }),
   },
   ...resourceRoutes,
 ];

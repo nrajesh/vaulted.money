@@ -52,6 +52,7 @@ export const settingsScreen: AreaTranslations = {
       about: {
         title: "About",
         licenses: "Open source licenses",
+        version: "Version",
         support: "Support development",
       },
     },
@@ -104,6 +105,7 @@ export const settingsScreen: AreaTranslations = {
       about: {
         title: "Acerca de",
         licenses: "Licencias de código abierto",
+        version: "Versión",
         support: "Apoyar el desarrollo",
       },
     },
@@ -154,6 +156,7 @@ export const settingsScreen: AreaTranslations = {
       about: {
         title: "关于",
         licenses: "开源许可证",
+        version: "版本",
         support: "支持开发",
       },
     },
@@ -206,6 +209,7 @@ export const settingsScreen: AreaTranslations = {
       about: {
         title: "Over",
         licenses: "Open-sourcelicenties",
+        version: "Versie",
         support: "Ontwikkeling steunen",
       },
     },
@@ -258,6 +262,7 @@ export const settingsScreen: AreaTranslations = {
       about: {
         title: "பற்றி",
         licenses: "திறந்த மூல உரிமங்கள்",
+        version: "பதிப்பு",
         support: "மேம்பாட்டுக்கு ஆதரவளிக்கவும்",
       },
     },

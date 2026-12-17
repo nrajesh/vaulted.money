@@ -24,6 +24,8 @@ curl -H "Authorization: Bearer $VM_TOKEN" $VM            # list every endpoint
 
 Want an AI agent or model runner on this computer to use it (for example LM Studio with a local model, or Claude Code, which sends what it reads to Anthropic)? See the [MCP server](../mcp/README.md): twelve small tools instead of about 100, with previews before anything changes.
 
+`GET /api/v1/health` answers `{"status": "ok", "version": "2.6.0"}`. The second field is the app version, the same number Settings > About shows, so a script can check which release it is talking to.
+
 Prefer a GUI? A ready-made [Postman collection](postman/README.md) covers every endpoint. Building your own app or scripts? See the [API cookbook](API_COOKBOOK.md) and the machine-readable spec at `GET /api/v1/openapi.json`.
 
 ## Conventions

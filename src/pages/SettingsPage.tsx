@@ -28,6 +28,7 @@ import { Capacitor } from "@capacitor/core";
 import { SiteFooterContent } from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
 import { isAppBuild } from "@/utils/appBuild";
+import { getAppVersion } from "@/utils/appVersion";
 import { useTranslation } from "react-i18next";
 import { folderLabel } from "@/lib/nativeFolder";
 
@@ -307,6 +308,22 @@ const SettingsPage = () => {
                 title={t("settings.about.title", { defaultValue: "About" })}
                 icon={Info}
               >
+                {/* Selectable, so a reader can copy it into a bug report. */}
+                <div
+                  className={cn(
+                    "flex min-h-11 items-center justify-between gap-3 px-4 py-3 text-sm sm:px-6",
+                  )}
+                >
+                  <span className="font-medium">
+                    {t("settings.about.version", { defaultValue: "Version" })}
+                  </span>
+                  <span
+                    className="select-text tabular-nums text-muted-foreground"
+                    data-testid="app-version"
+                  >
+                    v{getAppVersion()}
+                  </span>
+                </div>
                 <SettingsLinkRow to="/acknowledgments" icon={Scale}>
                   {t("settings.about.licenses", {
                     defaultValue: "Open source licenses",
