@@ -4,6 +4,7 @@
 	"webDir": "dist",
 	"packageClassList": [
 		"AppPlugin",
+		"DevicePlugin",
 		"FilesystemPlugin",
 		"HapticsPlugin",
 		"FilePickerPlugin"

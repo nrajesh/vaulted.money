@@ -314,6 +314,8 @@ User-visible text goes through `t("key", { defaultValue })` and every key is add
 
 **Check every store field live before submitting.** Before any "Submit", open each field on a freshly loaded page and compare it with `documentation/STORE_LISTING.md`; write "done" in that file only after seeing the saved value. 2.5.0 first went to App Review with the old subtitle and keywords although the file said they were done. On the App Store the name and subtitle live under App Information, not on the version page; a version waiting for review can be removed, fixed and resubmitted.
 
+**After a release, refresh the mobile files.** `cap sync` rewrites `android/capacitor.settings.gradle`, `ios/App/App/capacitor.config.json` and `ios/App/CapApp-SPM/Package.swift` whenever the Capacitor version or a native plugin changes (2.6.0: Capacitor 9.2.0 and `@capacitor/device`). Commit them in their own small PR into `pre-prod`, then check they build: run `24 Build ALL mobile` from the Vaulted Money Commands folder (unsigned Android APK and iOS simulator app; both passed for 2.6.0). Do not add these files to `.gitignore`: they are tracked and the projects need them. `ios/App/CapApp-SPM/symlinks/` is local and ignored.
+
 **Release lessons from 2.5.0** (the first release Claude ran in every store):
 
 - **Polar:** an organization access token must not send `organization_id` (422). If the release run's upload fails, it keeps its installers; fix the script on `main` and run **Upload an earlier build to Polar** with the tag and run ID, instead of moving the tag (see "When the Polar upload fails" in `SETUP.md`). Check the result on Polar itself.
