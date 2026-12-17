@@ -790,7 +790,7 @@ describe(
       const { folder, mine, mySync } = await pair();
       mine.attach(bill("b1", "t1"), bytes(3));
       await mySync.engine.syncNow();
-      expect(folder.files.get("vm-bill-b1.json")).not.toContain("ciphertext");
+      expect(folder.files.get("bills/vm-bill-b1.json")).not.toContain("ciphertext");
 
       // Sync is switched off and on again (a screen change does this), so the
       // engine never sees the passphrase change from one value to the other.
@@ -803,7 +803,7 @@ describe(
       });
       await mySync.engine.syncNow();
 
-      const written = folder.files.get("vm-bill-b1.json")!;
+      const written = folder.files.get("bills/vm-bill-b1.json")!;
       expect(written).toContain("ciphertext");
       expect(await decodeBillFile(written, "b1", ["secret"])).not.toBeNull();
     });
@@ -815,7 +815,7 @@ describe(
       // The folder was emptied from outside the app.
       folder.files.clear();
       await mySync.engine.syncNow();
-      expect(billFiles(folder)).toEqual(["vm-bill-b1.json"]);
+      expect(billFiles(folder)).toEqual(["bills/vm-bill-b1.json"]);
     });
 
     it("a damaged bill file is skipped and the rest goes on", async () => {
