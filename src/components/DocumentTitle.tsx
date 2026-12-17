@@ -13,6 +13,7 @@ const APP_NAME = "Vaulted Money";
 const EXTRA_TITLES: Record<string, { key: string; defaultValue: string }> = {
   "/ledgers": { key: "a11y.pageTitle.ledgers", defaultValue: "Ledgers" },
   "/privacy": { key: "a11y.pageTitle.privacy", defaultValue: "Privacy policy" },
+  "/terms": { key: "a11y.pageTitle.terms", defaultValue: "Terms of use" },
   "/acknowledgments": {
     key: "a11y.pageTitle.acknowledgments",
     defaultValue: "Acknowledgments",

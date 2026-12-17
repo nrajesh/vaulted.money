@@ -33,6 +33,7 @@ const Index = lazy(() => import("@/pages/Index"));
 const IS_APP_BUILD = import.meta.env.MODE === "app";
 const HomePage = IS_APP_BUILD ? null : lazy(() => import("@/pages/HomePage"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
+const TermsOfUsePage = lazy(() => import("@/pages/TermsOfUsePage"));
 const Analytics = lazy(() => import("@/pages/Analytics"));
 const CalendarView = lazy(() => import("@/pages/CalendarView"));
 const Transactions = lazy(() => import("@/pages/Transactions"));
@@ -115,6 +116,10 @@ function App() {
                                 <Route
                                   path="/privacy"
                                   element={<PrivacyPolicyPage />}
+                                />
+                                <Route
+                                  path="/terms"
+                                  element={<TermsOfUsePage />}
                                 />
                                 <Route path="/" element={<AppShell />}>
                                   <Route path="dashboard" element={<Index />} />
