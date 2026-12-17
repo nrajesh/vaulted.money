@@ -96,6 +96,14 @@ export default defineConfig(() => ({
             path.resolve(__dirname, "dist", "privacy.html"),
             buildStaticPrivacyPage(fs.readFileSync(indexPath, "utf8")),
           );
+          // The Terms of use get the same treatment, served at `/terms`.
+          const { buildStaticTermsPage } = await loader.ssrLoadModule(
+            "/src/data/staticTermsHtml.ts",
+          );
+          fs.writeFileSync(
+            path.resolve(__dirname, "dist", "terms.html"),
+            buildStaticTermsPage(fs.readFileSync(indexPath, "utf8")),
+          );
         } finally {
           await loader.close();
         }

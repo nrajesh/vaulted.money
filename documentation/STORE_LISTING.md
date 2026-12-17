@@ -114,7 +114,7 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 | Privacy Policy URL | https://vaulted.money/privacy                   |
 | Terms of use URL   | https://vaulted.money/terms                     |
 
-The Terms of use page (`/terms`) can be added to store listings: put the URL in the description or the "License Agreement / EULA" field on the App Store, in the description on Google Play and the Microsoft Store, and on the Polar product page. It is optional and not yet entered anywhere. Have a lawyer check the wording first.
+The Terms of use page (`/terms`) can be added to store listings: put the URL in the description or the "License Agreement / EULA" field on the App Store, in the description on Google Play and the Microsoft Store, and on the Polar product page. The website build also writes a plain HTML copy (`dist/terms.html`), so crawlers that run no scripts can read it. It is optional and not yet entered anywhere. Have a lawyer check the wording first.
 
 ### Other fields
 
