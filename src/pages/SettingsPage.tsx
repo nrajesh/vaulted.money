@@ -29,6 +29,7 @@ import { SiteFooterContent } from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
 import { isAppBuild } from "@/utils/appBuild";
 import { getAppVersion } from "@/utils/appVersion";
+import { BraveHint } from "@/components/BraveHint";
 import { useTranslation } from "react-i18next";
 import { folderLabel } from "@/lib/nativeFolder";
 
@@ -207,12 +208,15 @@ const SettingsPage = () => {
                     passphrase panel would all be dead ends, so only the
                     reason is shown. */}
                 {!syncConfig.folderSyncSupported && (
-                  <p className="text-sm text-muted-foreground">
-                    {t("settings.sync.unsupported", {
-                      defaultValue:
-                        "Your browser does not support local folder sync. Please use Chrome, Edge, or the Vaulted Money desktop app.",
-                    })}
-                  </p>
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      {t("settings.sync.unsupported", {
+                        defaultValue:
+                          "Your browser does not support local folder sync. Please use Chrome, Edge, or the Vaulted Money desktop app.",
+                      })}
+                    </p>
+                    <BraveHint className="text-sm text-muted-foreground" />
+                  </>
                 )}
                 {syncConfig.folderSyncSupported &&
                   syncConfig.config.autoSyncEnabled && (

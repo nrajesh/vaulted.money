@@ -229,7 +229,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "more",
     labelKey: "nav.groups.more",
     defaultLabel: "More options",
-    collapsible: true,
     items: [
       {
         id: "currencies",

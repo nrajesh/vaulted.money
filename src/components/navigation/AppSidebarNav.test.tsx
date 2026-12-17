@@ -54,16 +54,15 @@ describe("AppSidebarNav", () => {
     );
   });
 
-  it("folds power-user pages away until opened", async () => {
+  it("lists More options open, with no fold button", () => {
     renderNav("/dashboard");
-    expect(screen.queryByRole("link", { name: "Change history" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
     expect(screen.getByRole("link", { name: "Change history" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Settings" })).toBeVisible();
   });
 
-  it("leaves the settings-bar pages out of the menu", async () => {
+  it("leaves the settings-bar pages out of the menu", () => {
     renderNav("/dashboard");
-    await userEvent.click(screen.getByRole("button", { name: "More options" }));
     for (const name of ["Currencies", "Language", "Backup & data"]) {
       expect(screen.queryByRole("link", { name })).toBeNull();
     }
