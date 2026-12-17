@@ -352,7 +352,7 @@ const SettingsPage = () => {
             <div
               className={cn("px-4 py-4 sm:px-6", !isAppBuild() && "md:hidden")}
             >
-              <SiteFooterContent />
+              <SiteFooterContent legalInDialog />
             </div>
           </SettingsGroup>
         </div>

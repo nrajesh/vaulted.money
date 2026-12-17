@@ -1,8 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { Check, Trash2 } from "lucide-react";
+import { Check, Languages, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { LanguageIcon } from "@/components/language/LanguageIcon";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -124,7 +123,7 @@ export const LanguageSwitcher = ({
   const active = i18nInstance.resolvedLanguage as SupportedLanguage;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
@@ -133,7 +132,10 @@ export const LanguageSwitcher = ({
           className="h-10 w-10 rounded-full bg-white/80 dark:bg-gray-800/80 backdrop-blur shadow-sm hover:bg-white dark:hover:bg-gray-700 border border-gray-200 dark:border-input"
           aria-label={t("language.label")}
         >
-          <LanguageIcon className="h-5 w-5 text-slate-600 dark:text-gray-300" />
+          <Languages
+            className="h-5 w-5 text-slate-600 dark:text-gray-300"
+            aria-hidden="true"
+          />
           <span className="sr-only">{t("language.label")}</span>
         </Button>
       </DropdownMenuTrigger>

@@ -83,12 +83,11 @@ describe("SettingsPage", () => {
     renderPage();
     expect(screen.getByText("Privacy-first")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Privacy policy" }),
-    ).toHaveAttribute("href", "/privacy");
-    expect(screen.getByRole("link", { name: "Terms of use" })).toHaveAttribute(
-      "href",
-      "/terms",
-    );
+      screen.getByRole("button", { name: "Privacy policy" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Terms of use" }),
+    ).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: "Imaginest" })[0],
     ).toHaveAttribute("href", "https://imaginest.nl");
