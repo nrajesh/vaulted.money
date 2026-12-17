@@ -345,20 +345,25 @@ First release on Google Play.
 
 ### Release notes for 2.6.0 [500]
 
-Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; the App Store was still waiting for review, so iPhone 2.6.0 (build 16) is submitted after 2.5.0 is approved.
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; Apple has approved 2.5.0 too, so iPhone 2.6.0 (build 16) can be submitted.
 
 **Native dependency:** 2.6.0 adds `@capacitor/device` (exact device model and OS version in the diagnostics and bug report). The iOS and Android builds must be made after `pnpm build:app` and `cap sync`, so they include it. The model stays on the device and goes nowhere unless the user pastes it, so the privacy answers (App Privacy, Data safety) do not change.
 
 ```
 Fewer chores, more answers.
 
+Smarter money
 • Smart schedules spot repeating bills and say how sure they are
-• Budget ideas from what you really spend, one tap to accept
-• A Balance column shows what is left after each transaction
-• Search understands more of how you talk
+• Budget ideas from what you spend, one tap to accept
+• A Balance column after each transaction
+• Search understands how you talk
+
+Backup and sync
 • Pull down to sync your devices
 • Backup and data on one tidy page
-• Scheduled backups now reach your chosen folder
+• Scheduled backups reach your chosen folder
+
+Clearer
 • Terms of use in plain words
 • Bug reports carry your exact version
 • Plus security and usability updates under the hood
