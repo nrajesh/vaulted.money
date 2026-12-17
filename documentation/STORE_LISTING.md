@@ -369,6 +369,12 @@ Clearer
 • Plus security and usability updates under the hood
 ```
 
+**Status of 2.6.0 (17 December 2026):** the GitHub release `v2.6.0` is published and Polar has the Mac and Linux files. Every field was checked on a freshly loaded page before each submit.
+
+- **App Store:** submitted 17 December 2026, in review: version 2.6.0 with build 16 (App Information name and subtitle and the keywords unchanged, What's New as above). The standard Apple EULA stays; the Terms page is not linked from the listing.
+- **Google Play:** submitted 17 December 2026 (submission 5, Production 20600): bundle built in Android Studio with the upload key. Managed publishing is on, so click Publish after approval.
+- **Microsoft Store:** submitted 17 December 2026 (submission 3): the 2.6.0 x64 and arm64 `.appx` packages, 2.5.0 packages removed, "What's new" and seven search terms entered. Waiting for certification.
+
 ### Release notes for 2.5.0 [500]
 
 Written to the release-notes standard in `documentation/CLAUDE.md` (Builds and releases): what users get, with a smile.
