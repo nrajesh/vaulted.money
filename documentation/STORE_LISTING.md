@@ -350,14 +350,17 @@ Same text for Google Play ("Release notes") and the App Store ("What's New"). Po
 **Native dependency:** 2.6.0 adds `@capacitor/device` (exact device model and OS version in the diagnostics and bug report). The iOS and Android builds must be made after `pnpm build:app` and `cap sync`, so they include it. The model stays on the device and goes nowhere unless the user pastes it, so the privacy answers (App Privacy, Data safety) do not change.
 
 ```
-Bills, budgets and backups now do more of the chores.
+Fewer chores, more answers.
 
 • Smart schedules spot repeating bills and say how sure they are
 • Budget ideas from what you really spend, one tap to accept
 • A Balance column shows what is left after each transaction
+• Search understands more of how you talk
 • Pull down to sync your devices
-• Backup and data now live on one tidy page
+• Backup and data on one tidy page
 • Scheduled backups now reach your chosen folder
+• Terms of use in plain words
+• Bug reports carry your exact version
 • Plus security and usability updates under the hood
 ```
 

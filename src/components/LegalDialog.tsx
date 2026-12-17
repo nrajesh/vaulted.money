@@ -36,7 +36,10 @@ export const LegalDialog = ({
       onOpenChange={(open) => !open && onClose()}
     >
       <DialogContent className="flex max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl flex-col gap-0 overflow-hidden p-0">
-        <DialogTitle className="sr-only">{title}</DialogTitle>
+        {/* A fixed title bar keeps the close button clear of the scrollbar. */}
+        <div className="flex h-16 shrink-0 items-center border-b px-4 pr-16 sm:px-6 sm:pr-16">
+          <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
+        </div>
         <DialogDescription className="sr-only">{title}</DialogDescription>
         <div className={cn("min-h-0 flex-1 overflow-y-auto")}>
           {document === "terms" ? (
