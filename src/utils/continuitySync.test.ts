@@ -790,7 +790,9 @@ describe(
       const { folder, mine, mySync } = await pair();
       mine.attach(bill("b1", "t1"), bytes(3));
       await mySync.engine.syncNow();
-      expect(folder.files.get("bills/vm-bill-b1.json")).not.toContain("ciphertext");
+      expect(folder.files.get("bills/vm-bill-b1.json")).not.toContain(
+        "ciphertext",
+      );
 
       // Sync is switched off and on again (a screen change does this), so the
       // engine never sees the passphrase change from one value to the other.
