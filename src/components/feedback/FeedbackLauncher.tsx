@@ -19,6 +19,7 @@ import {
   buildFeedbackDiagnostics,
   buildGitHubFeedbackUrl,
 } from "@/utils/feedbackLinks";
+import { getBuildNumber, getEnvironmentInfo } from "@/utils/environmentInfo";
 import { showError, showSuccess } from "@/utils/toast";
 
 const OPTIONS: Array<{
@@ -51,9 +52,6 @@ const OPTIONS: Array<{
     icon: AlertTriangle,
   },
 ];
-
-const getAppContext = () =>
-  navigator.userAgent.includes("Electron") ? "Electron App" : "Web App";
 
 interface FeedbackLauncherProps {
   triggerClassName?: string;
@@ -92,7 +90,10 @@ export const FeedbackLauncher = ({
   const copyDiagnostics = React.useCallback(async () => {
     const diagnosticsText = buildFeedbackDiagnostics({
       pathname: location.pathname,
-      appContext: getAppContext(),
+      environment: getEnvironmentInfo(),
+      build: await getBuildNumber(),
+      language: navigator.language,
+      screen: `${window.screen.width}x${window.screen.height} @${window.devicePixelRatio}x`,
       feedbackKind: selectedKind,
     });
 
@@ -123,7 +124,7 @@ export const FeedbackLauncher = ({
   const handleContinue = React.useCallback(() => {
     const feedbackUrl = buildGitHubFeedbackUrl(selectedKind, {
       pathname: location.pathname,
-      appContext: getAppContext(),
+      environment: getEnvironmentInfo(),
     });
 
     window.open(feedbackUrl, "_blank", "noopener,noreferrer");

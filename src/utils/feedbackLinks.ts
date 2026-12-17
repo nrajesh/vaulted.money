@@ -1,3 +1,8 @@
+import {
+  environmentLines,
+  type EnvironmentInfo,
+} from "@/utils/environmentInfo";
+
 /** Public repository home (README, stars, source). */
 export const GITHUB_REPO_URL = "https://github.com/nrajesh/vaulted.money/";
 /** The docs site (docs-site/), built from the repository's Markdown. Linked from the website only. */
@@ -18,24 +23,45 @@ export type FeedbackKind = (typeof FEEDBACK_KIND)[keyof typeof FEEDBACK_KIND];
 
 interface FeedbackContext {
   pathname: string;
-  appContext: string;
+  /** What the app is running as and in, for the pre-filled issue. */
+  environment?: EnvironmentInfo;
+  /** Kept for callers that only know the shell ("Web App", "Electron App"). */
+  appContext?: string;
 }
 
-interface DiagnosticsContext extends FeedbackContext {
+interface DiagnosticsContext {
+  pathname: string;
   feedbackKind: FeedbackKind;
   userAgent?: string;
   generatedAt?: string;
+  environment?: EnvironmentInfo;
+  /** The store build number, when there is one. */
+  build?: string;
+  language?: string;
+  screen?: string;
+  /** Used when no environment is given. */
+  appContext?: string;
 }
 
-const buildBugBody = ({
-  pathname,
-  appContext,
-}: FeedbackContext) => `**Describe the bug**
+const environmentSummary = ({ environment, appContext }: FeedbackContext) =>
+  environment
+    ? [
+        ` - App: ${environment.channel}, v${environment.version}`,
+        ` - OS: ${environment.os}${environment.device ? ` (${environment.device})` : ""}`,
+        ` - Browser: ${environment.browser}`,
+      ].join("\n")
+    : [
+        " - OS: [e.g. macOS, Windows]",
+        " - Browser: [e.g. chrome, safari]",
+        ` - Version/Build (Desktop/Web): [${appContext ?? ""}]`,
+      ].join("\n");
+
+const buildBugBody = (context: FeedbackContext) => `**Describe the bug**
 A clear and concise description of what the bug is.
 
 **To Reproduce**
 Steps to reproduce the behavior:
-1. Go to '${pathname}'
+1. Go to '${context.pathname}'
 2. Click on '...'
 3. Scroll down to '...'
 4. See error
@@ -46,15 +72,12 @@ A clear and concise description of what you expected to happen.
 **Screenshots**
 If applicable, add screenshots to help explain your problem.
 
-**Environment (please complete the following information):**
- - OS: [e.g. macOS, Windows]
- - Browser: [e.g. chrome, safari]
- - Version/Build (Desktop/Web): [${appContext}]`;
+**Environment (filled in for you; correct it if it looks wrong):**
+${environmentSummary(context)}`;
 
-const buildFeatureBody = ({
-  pathname,
-  appContext,
-}: FeedbackContext) => `**Is your feature request related to a problem? Please describe.**
+const buildFeatureBody = (
+  context: FeedbackContext,
+) => `**Is your feature request related to a problem? Please describe.**
 A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
 
 **Describe the solution you'd like**
@@ -64,8 +87,8 @@ A clear and concise description of what you want to happen.
 A clear and concise description of any alternative solutions or features you've considered.
 
 **Additional context**
-Current page: ${pathname}
-App context: ${appContext}`;
+Current page: ${context.pathname}
+App context: ${context.environment ? `${context.environment.channel}, v${context.environment.version}` : (context.appContext ?? "")}`;
 
 export const buildGitHubFeedbackUrl = (
   feedbackKind: FeedbackKind,
@@ -91,6 +114,10 @@ export const buildFeedbackDiagnostics = ({
   feedbackKind,
   userAgent,
   generatedAt,
+  environment,
+  build,
+  language,
+  screen,
 }: DiagnosticsContext) => {
   const timestamp = generatedAt ?? new Date().toISOString();
   const agent =
@@ -101,7 +128,9 @@ export const buildFeedbackDiagnostics = ({
     "Vaulted Money Diagnostics",
     `Type: ${feedbackKind}`,
     `Route: ${pathname}`,
-    `App: ${appContext}`,
+    ...(environment
+      ? environmentLines(environment, { build, language, screen })
+      : [`App: ${appContext ?? "N/A"}`]),
     `Timestamp: ${timestamp}`,
     `User Agent: ${agent}`,
   ].join("\n");
