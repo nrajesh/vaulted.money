@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
-import { isPullDown, usePullToSync } from "./usePullToSync";
+import { isPullDown, recordIdlePull, usePullToSync } from "./usePullToSync";
 
 const Probe = ({
   enabled = true,
@@ -89,5 +89,24 @@ describe("usePullToSync", () => {
     fireEvent.touchMove(container, touch(200, 300));
     fireEvent.touchEnd(container);
     expect(onPull).not.toHaveBeenCalled();
+  });
+});
+
+describe("recordIdlePull", () => {
+  it("warns on the third pull within 20 seconds, then starts over", () => {
+    let state = recordIdlePull([], 1000);
+    expect(state.warn).toBe(false);
+    state = recordIdlePull(state.recent, 5000);
+    expect(state.warn).toBe(false);
+    state = recordIdlePull(state.recent, 9000);
+    expect(state.warn).toBe(true);
+    expect(state.recent).toEqual([]);
+  });
+
+  it("does not warn when the pulls are far apart", () => {
+    let state = recordIdlePull([], 0);
+    state = recordIdlePull(state.recent, 15_000);
+    state = recordIdlePull(state.recent, 30_000);
+    expect(state.warn).toBe(false);
   });
 });

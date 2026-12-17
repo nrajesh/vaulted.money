@@ -21,8 +21,12 @@ import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { continuitySync } from "@/utils/continuitySync";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
-import { PULL_THRESHOLD, usePullToSync } from "@/hooks/usePullToSync";
-import { showError, showSuccess } from "@/utils/toast";
+import {
+  PULL_THRESHOLD,
+  recordIdlePull,
+  usePullToSync,
+} from "@/hooks/usePullToSync";
+import { showError, showInfo, showSuccess } from "@/utils/toast";
 import LoadingSpinner from "./feedback/LoadingSpinner";
 
 /**
@@ -33,7 +37,8 @@ import LoadingSpinner from "./feedback/LoadingSpinner";
  */
 export const ContinuitySyncManager = () => {
   const { t } = useTranslation();
-  const { config, isReady, needsPermission } = useSyncConfig();
+  const { config, isReady, needsPermission, folderSyncSupported } =
+    useSyncConfig();
   const passphrase = useSyncPassphrase();
   const dataProvider = useDataProvider();
   const { activeLedger, switchLedger } = useLedger();
@@ -122,12 +127,33 @@ export const ContinuitySyncManager = () => {
         : t("pullToSync.upToDate", { defaultValue: "Already up to date" }),
     );
   }, [t]);
+  // Pulls while sync is off: three within 20 seconds earn a hint, once.
+  const idlePulls = useRef<number[]>([]);
+  const onPull = useCallback(() => {
+    if (enabled) {
+      void pullSync();
+      return;
+    }
+    const result = recordIdlePull(idlePulls.current, Date.now());
+    idlePulls.current = result.recent;
+    if (result.warn) {
+      showInfo(
+        folderSyncSupported
+          ? t("pullToSync.setup", {
+              defaultValue: "Turn on sync in Settings first",
+            })
+          : t("pullToSync.unsupported", {
+              defaultValue: "Sync needs Chrome, Edge or the app",
+            }),
+      );
+    }
+  }, [enabled, folderSyncSupported, pullSync, t]);
   const pullDistance = usePullToSync({
-    enabled,
+    enabled: isReady,
     busy: status.state === "syncing" || status.state === "conflict",
-    onPull: () => void pullSync(),
+    onPull,
   });
-  const showPull = pullDistance > 0 || pullSyncing;
+  const showPull = enabled && (pullDistance > 0 || pullSyncing);
 
   if (status.state === "syncing" && status.loading) {
     return (

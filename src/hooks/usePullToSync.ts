@@ -5,6 +5,27 @@ export const PULL_THRESHOLD = 80;
 /** The pull stops following the finger here, like the system's own. */
 export const PULL_MAX = 120;
 
+/** Pulls with sync off that earn the hint, and the window they must fall in. */
+export const IDLE_PULLS_FOR_HINT = 3;
+export const IDLE_PULL_WINDOW_MS = 20_000;
+
+/**
+ * Records a pull made while sync is off. Returns the recent pulls to keep and
+ * whether this one is the third in a short while, which is when to say that
+ * sync has to be turned on first (the list then starts over).
+ */
+export const recordIdlePull = (
+  recent: number[],
+  now: number,
+): { recent: number[]; warn: boolean } => {
+  const within = [...recent, now].filter(
+    (time) => now - time < IDLE_PULL_WINDOW_MS,
+  );
+  return within.length >= IDLE_PULLS_FOR_HINT
+    ? { recent: [], warn: true }
+    : { recent: within, warn: false };
+};
+
 /**
  * Whether a gesture that started at (startX, startY) and is now at (x, y)
  * counts as a pull down: mostly vertical and downward. Sideways drags are

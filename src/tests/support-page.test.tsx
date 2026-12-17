@@ -46,7 +46,7 @@ describe("Support the project page", () => {
     expect(stores.getByText("Apple App Store")).toBeInTheDocument();
     expect(stores.getByText("Google Play Store")).toBeInTheDocument();
     expect(stores.getByText("Microsoft Store")).toBeInTheDocument();
-    expect(stores.getByText("Polar")).toBeInTheDocument();
+    expect(stores.getByText("Desktop app")).toBeInTheDocument();
     expect(stores.queryByText("Coming soon")).not.toBeInTheDocument();
     expect(screen.queryByText(/lemon squeezy/i)).not.toBeInTheDocument();
     // All three paid app-store listings and Polar are live.

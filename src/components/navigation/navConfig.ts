@@ -59,7 +59,9 @@ export type NavAvailability =
   /** Needs the Electron Local API bridge (desktop app only). */
   | "desktopBridge"
   /** Hidden in the iOS/Android builds (store rules on donations). */
-  | "notNative";
+  | "notNative"
+  /** A tab of the settings bar only: reached through Settings, not listed in the menu. */
+  | "settingsBar";
 
 export interface NavItem {
   id: NavItemId;
@@ -235,6 +237,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Coins,
         labelKey: "nav.items.currencies",
         defaultLabel: "Currencies",
+        availability: "settingsBar",
       },
       {
         id: "changeHistory",
@@ -249,6 +252,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Shield,
         labelKey: "backupData.nav",
         defaultLabel: "Backup & data",
+        availability: "settingsBar",
       },
       {
         id: "language",
@@ -256,6 +260,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Languages,
         labelKey: "nav.items.language",
         defaultLabel: "Language",
+        availability: "settingsBar",
       },
       {
         id: "settings",
@@ -269,7 +274,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/donate",
         icon: Heart,
         labelKey: "nav.items.donate",
-        defaultLabel: "Support the project",
+        defaultLabel: "Support",
         availability: "notNative",
       },
     ],
@@ -295,6 +300,8 @@ export const isNavItemVisible = (item: NavItem, env: NavEnvironment) => {
       return env.hasDesktopBridge;
     case "notNative":
       return !env.isNative;
+    case "settingsBar":
+      return false;
     default:
       return true;
   }

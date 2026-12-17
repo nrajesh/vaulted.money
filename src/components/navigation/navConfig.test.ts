@@ -26,7 +26,7 @@ describe("navConfig", () => {
     expect(NAV_GROUPS.find((g) => g.id === "more")?.collapsible).toBe(true);
   });
 
-  it("offers Change history beside Backup", () => {
+  it("offers Change history in More options", () => {
     const more = NAV_GROUPS.find((g) => g.id === "more")!.items;
     const ids = more.map((item) => item.id);
     expect(ids[ids.indexOf("backup") - 1]).toBe("changeHistory");

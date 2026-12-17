@@ -303,53 +303,54 @@ const SettingsPage = () => {
             <div className="space-y-4">
               <AppLockCard />
               <QuickHideCard />
-
-              <SettingsGroup
-                title={t("settings.about.title", { defaultValue: "About" })}
-                icon={Info}
-              >
-                {/* Selectable, so a reader can copy it into a bug report. */}
-                <div
-                  className={cn(
-                    "flex min-h-11 items-center justify-between gap-3 px-4 py-3 text-sm sm:px-6",
-                  )}
-                >
-                  <span className="font-medium">
-                    {t("settings.about.version", { defaultValue: "Version" })}
-                  </span>
-                  <span
-                    className="select-text tabular-nums text-muted-foreground"
-                    data-testid="app-version"
-                  >
-                    v{getAppVersion()}
-                  </span>
-                </div>
-                <SettingsLinkRow to="/acknowledgments" icon={Scale}>
-                  {t("settings.about.licenses", {
-                    defaultValue: "Open source licenses",
-                  })}
-                </SettingsLinkRow>
-                {!Capacitor.isNativePlatform() && (
-                  <SettingsLinkRow to="/donate" icon={Heart}>
-                    {t("settings.about.support", {
-                      defaultValue: "Support development",
-                    })}
-                  </SettingsLinkRow>
-                )}
-                {/* The footer's badges and links. Phones and the apps have no
-                  footer, so they are here; the website's desktop footer
-                  already shows them. */}
-                <div
-                  className={cn(
-                    "px-4 py-4 sm:px-6",
-                    !isAppBuild() && "md:hidden",
-                  )}
-                >
-                  <SiteFooterContent />
-                </div>
-              </SettingsGroup>
             </div>
           </section>
+        </div>
+
+        {/* About is short and wide: it runs under both columns so the page
+            ends level instead of leaving the left column half empty. */}
+        <div className="mt-8">
+          <SettingsGroup
+            title={t("settings.about.title", { defaultValue: "About" })}
+            icon={Info}
+          >
+            {/* Selectable, so a reader can copy it into a bug report. */}
+            <div
+              className={cn(
+                "flex min-h-11 items-center justify-between gap-3 px-4 py-3 text-sm sm:px-6",
+              )}
+            >
+              <span className="font-medium">
+                {t("settings.about.version", { defaultValue: "Version" })}
+              </span>
+              <span
+                className="select-text tabular-nums text-muted-foreground"
+                data-testid="app-version"
+              >
+                v{getAppVersion()}
+              </span>
+            </div>
+            <SettingsLinkRow to="/acknowledgments" icon={Scale}>
+              {t("settings.about.licenses", {
+                defaultValue: "Open source licenses",
+              })}
+            </SettingsLinkRow>
+            {!Capacitor.isNativePlatform() && (
+              <SettingsLinkRow to="/donate" icon={Heart}>
+                {t("settings.about.support", {
+                  defaultValue: "Support development",
+                })}
+              </SettingsLinkRow>
+            )}
+            {/* The footer's badges and links. Phones and the apps have no
+                  footer, so they are here; the website's desktop footer
+                  already shows them. */}
+            <div
+              className={cn("px-4 py-4 sm:px-6", !isAppBuild() && "md:hidden")}
+            >
+              <SiteFooterContent />
+            </div>
+          </SettingsGroup>
         </div>
       </div>
 
