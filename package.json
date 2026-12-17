@@ -42,6 +42,7 @@
   "dependencies": {
     "@capacitor/app": "^9.0.0",
     "@capacitor/core": "^9.1.1",
+    "@capacitor/device": "^9.0.2",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
     "@capawesome/capacitor-file-picker": "^8.1.1",

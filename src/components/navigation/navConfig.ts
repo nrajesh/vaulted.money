@@ -6,7 +6,6 @@ import {
   Clock,
   Coins,
   CreditCard,
-  DatabaseZap,
   FolderTree,
   Heart,
   History,
@@ -48,7 +47,6 @@ export type NavItemId =
   | "payees"
   | "aiAssistant"
   | "currencies"
-  | "yourData"
   | "changeHistory"
   | "backup"
   | "language"
@@ -61,7 +59,9 @@ export type NavAvailability =
   /** Needs the Electron Local API bridge (desktop app only). */
   | "desktopBridge"
   /** Hidden in the iOS/Android builds (store rules on donations). */
-  | "notNative";
+  | "notNative"
+  /** A tab of the settings bar only: reached through Settings, not listed in the menu. */
+  | "settingsBar";
 
 export interface NavItem {
   id: NavItemId;
@@ -229,7 +229,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "more",
     labelKey: "nav.groups.more",
     defaultLabel: "More options",
-    collapsible: true,
     items: [
       {
         id: "currencies",
@@ -237,13 +236,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Coins,
         labelKey: "nav.items.currencies",
         defaultLabel: "Currencies",
-      },
-      {
-        id: "yourData",
-        to: "/data-management",
-        icon: DatabaseZap,
-        labelKey: "nav.items.yourData",
-        defaultLabel: "Your data",
+        availability: "settingsBar",
       },
       {
         id: "changeHistory",
@@ -256,8 +249,9 @@ export const NAV_GROUPS: NavGroup[] = [
         id: "backup",
         to: "/backup",
         icon: Shield,
-        labelKey: "nav.items.backup",
-        defaultLabel: "Backup",
+        labelKey: "backupData.nav",
+        defaultLabel: "Backup & data",
+        availability: "settingsBar",
       },
       {
         id: "language",
@@ -265,6 +259,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Languages,
         labelKey: "nav.items.language",
         defaultLabel: "Language",
+        availability: "settingsBar",
       },
       {
         id: "settings",
@@ -278,7 +273,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/donate",
         icon: Heart,
         labelKey: "nav.items.donate",
-        defaultLabel: "Support the project",
+        defaultLabel: "Support",
         availability: "notNative",
       },
     ],
@@ -304,6 +299,8 @@ export const isNavItemVisible = (item: NavItem, env: NavEnvironment) => {
       return env.hasDesktopBridge;
     case "notNative":
       return !env.isNative;
+    case "settingsBar":
+      return false;
     default:
       return true;
   }

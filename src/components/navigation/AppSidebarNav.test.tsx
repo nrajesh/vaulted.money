@@ -54,19 +54,27 @@ describe("AppSidebarNav", () => {
     );
   });
 
-  it("folds power-user pages away until opened", async () => {
+  it("lists More options open, with no fold button", () => {
     renderNav("/dashboard");
-    expect(screen.queryByRole("link", { name: "Currencies" })).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "More options" }));
-    expect(screen.getByRole("link", { name: "Currencies" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Change history" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Settings" })).toBeVisible();
+  });
+
+  it("leaves the settings-bar pages out of the menu", () => {
+    renderNav("/dashboard");
+    for (const name of ["Currencies", "Language", "Backup & data"]) {
+      expect(screen.queryByRole("link", { name })).toBeNull();
+    }
+    expect(screen.getByRole("link", { name: "Settings" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Support" })).toBeVisible();
   });
 
   it("unfolds More options when the current page is inside it", () => {
-    renderNav("/currencies");
-    expect(screen.getByRole("link", { name: "Currencies" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    renderNav("/change-history");
+    expect(
+      screen.getByRole("link", { name: "Change history" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("has a single AI entry, also where agents cannot connect", () => {
@@ -96,14 +104,14 @@ describe("AppSidebarNav", () => {
     );
     // Icons only: the group is open and has no fold button.
     expect(
-      screen.getByRole("link", { name: "Currencies" }),
+      screen.getByRole("link", { name: "Change history" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
     // Pointer over the sidebar (it widens): still open, still no fold button.
     const sidebar = document.querySelector("[data-sidebar='sidebar']");
     if (sidebar) await userEvent.hover(sidebar);
     expect(
-      screen.getByRole("link", { name: "Currencies" }),
+      screen.getByRole("link", { name: "Change history" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
   });

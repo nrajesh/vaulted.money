@@ -512,10 +512,15 @@ export const createContinuitySync = ({
     };
   };
 
-  /** Writes bill files the folder does not have yet, before `ledger.json`. */
-  const writeBillFiles = async (isStale: () => boolean) => {
+  /**
+   * Writes bill files the folder does not have yet, before `ledger.json`.
+   * With `rewriteAll`, every bill is written again: the folder's copies are
+   * not trusted (a passphrase was set, changed or removed, or the folder was
+   * emptied), so a plain file never stays next to an encrypted ledger.
+   */
+  const writeBillFiles = async (isStale: () => boolean, rewriteAll = false) => {
     if (!settings) return;
-    const known = billsInFolder();
+    const known = rewriteAll ? new Set<string>() : billsInFolder();
     const bills = await settings.dataProvider.listAttachmentInfos();
     for (const bill of bills) {
       if (known.has(bill.id)) continue;
@@ -528,6 +533,24 @@ export const createContinuitySync = ({
       known.add(bill.id);
     }
     rememberBills(known);
+  };
+
+  /**
+   * True when a bill this device has is missing from the folder. One read of
+   * one bill is enough to notice a deleted `bills/` folder, and costs far
+   * less than checking every file on every sync.
+   */
+  const billFolderEmptiedFromOutside = async () => {
+    if (!settings) return false;
+    const bills = await settings.dataProvider.listAttachmentInfos();
+    const first = bills.find((bill) => billsInFolder().has(bill.id));
+    if (!first) return false;
+    try {
+      await readBillText(first.id);
+      return false;
+    } catch {
+      return true;
+    }
   };
 
   /** Fetches bill files that have arrived since; best effort, never fails a sync. */
@@ -668,8 +691,12 @@ export const createContinuitySync = ({
         decoded.kind === "ok" &&
         decoded.usedPassphrase !== settings.passphrase
       ) {
-        await writeBillFiles(isStale);
+        await writeBillFiles(isStale, true);
         await writeFile(SYNC_FILE_NAME, localEnvelope);
+      } else if (await billFolderEmptiedFromOutside()) {
+        // Nothing changed, but the bill files are gone (the `bills/` folder
+        // was deleted outside the app): write them all again.
+        await writeBillFiles(isStale, true);
       }
       if (isStale()) return;
       markSynced(localHash);
@@ -677,7 +704,12 @@ export const createContinuitySync = ({
     }
     if (decision === "push") {
       // Bill files first, so the list never names a file that was not written.
-      await writeBillFiles(isStale);
+      // Written all again when the file is new or its passphrase differs: the
+      // bill files beside it were made for another state of the folder.
+      await writeBillFiles(
+        isStale,
+        decoded.kind !== "ok" || decoded.usedPassphrase !== settings.passphrase,
+      );
       if (isStale()) return;
       await writeFile(SYNC_FILE_NAME, localEnvelope);
       if (isStale()) return;

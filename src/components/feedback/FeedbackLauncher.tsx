@@ -19,6 +19,12 @@ import {
   buildFeedbackDiagnostics,
   buildGitHubFeedbackUrl,
 } from "@/utils/feedbackLinks";
+import {
+  type EnvironmentInfo,
+  getBuildNumber,
+  getDetailedEnvironmentInfo,
+  getEnvironmentInfo,
+} from "@/utils/environmentInfo";
 import { showError, showSuccess } from "@/utils/toast";
 
 const OPTIONS: Array<{
@@ -51,9 +57,6 @@ const OPTIONS: Array<{
     icon: AlertTriangle,
   },
 ];
-
-const getAppContext = () =>
-  navigator.userAgent.includes("Electron") ? "Electron App" : "Web App";
 
 interface FeedbackLauncherProps {
   triggerClassName?: string;
@@ -88,11 +91,33 @@ export const FeedbackLauncher = ({
   const [selectedKind, setSelectedKind] = React.useState<FeedbackKind>(
     FEEDBACK_KIND.BUG,
   );
+  // Read ahead, while the dialog is open, so "Open GitHub issue" can stay a
+  // plain click (a browser blocks a new tab opened after waiting).
+  const [build, setBuild] = React.useState("");
+  const [environment, setEnvironment] = React.useState<EnvironmentInfo | null>(
+    null,
+  );
+  React.useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void getBuildNumber().then((value) => {
+      if (!cancelled) setBuild(value);
+    });
+    void getDetailedEnvironmentInfo().then((value) => {
+      if (!cancelled) setEnvironment(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   const copyDiagnostics = React.useCallback(async () => {
     const diagnosticsText = buildFeedbackDiagnostics({
       pathname: location.pathname,
-      appContext: getAppContext(),
+      environment: await getDetailedEnvironmentInfo(),
+      build: await getBuildNumber(),
+      language: navigator.language,
+      screen: `${window.screen.width}x${window.screen.height} @${window.devicePixelRatio}x`,
       feedbackKind: selectedKind,
     });
 
@@ -123,12 +148,13 @@ export const FeedbackLauncher = ({
   const handleContinue = React.useCallback(() => {
     const feedbackUrl = buildGitHubFeedbackUrl(selectedKind, {
       pathname: location.pathname,
-      appContext: getAppContext(),
+      environment: environment ?? getEnvironmentInfo(),
+      build,
     });
 
     window.open(feedbackUrl, "_blank", "noopener,noreferrer");
     setOpen(false);
-  }, [location.pathname, selectedKind, setOpen]);
+  }, [build, environment, location.pathname, selectedKind, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

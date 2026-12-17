@@ -25,7 +25,7 @@ export const homeLanding: AreaTranslations = {
           "Get Vaulted Money on Google Play for Android phones and tablets.",
       },
       stores: {
-        lead: "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
+        lead: "Pay once for the desktop app on Mac and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
         checkoutBy: "Checkout by Polar",
         desktopTitle: "Desktop app",
       },
@@ -143,7 +143,7 @@ export const homeLanding: AreaTranslations = {
           window: "November 2026",
           title: "Desktop app on Polar",
           summary:
-            "One purchase covers Mac, Windows and Linux. Private and offline, with no licence check and no update check.",
+            "One purchase covers Mac and Linux. Private and offline, with no licence check and no update check.",
         },
         localApiDetails: "Desktop Local API. OpenAPI and Postman collection.",
       },
@@ -291,7 +291,7 @@ export const homeLanding: AreaTranslations = {
           window: "Noviembre de 2026",
           title: "App de escritorio en Polar",
           summary:
-            "Una sola compra cubre Mac, Windows y Linux. Privada y sin conexión, sin comprobación de licencia ni de actualizaciones.",
+            "Una sola compra cubre Mac y Linux. Privada y sin conexión, sin comprobación de licencia ni de actualizaciones.",
         },
         localApiDetails:
           "API local de escritorio. Especificación OpenAPI y colección de Postman.",
@@ -434,7 +434,7 @@ export const homeLanding: AreaTranslations = {
           window: "2026 年 11 月",
           title: "桌面版应用登陆 Polar",
           summary:
-            "一次购买即可用于 Mac、Windows 和 Linux。私密、离线，无需许可证检查，也不检查更新。",
+            "一次购买即可用于 Mac 和 Linux。私密、离线，无需许可证检查，也不检查更新。",
         },
         localApiDetails: "桌面本地 API。提供 OpenAPI 描述和 Postman 集合。",
       },
@@ -583,7 +583,7 @@ export const homeLanding: AreaTranslations = {
           window: "November 2026",
           title: "Desktop-app op Polar",
           summary:
-            "Eén aankoop geldt voor Mac, Windows en Linux. Privé en offline, zonder licentiecontrole en zonder updatecontrole.",
+            "Eén aankoop geldt voor Mac en Linux. Privé en offline, zonder licentiecontrole en zonder updatecontrole.",
         },
         localApiDetails:
           "Local API voor desktop. OpenAPI-beschrijving en Postman-collectie.",
@@ -731,7 +731,7 @@ export const homeLanding: AreaTranslations = {
           window: "நவம்பர் 2026",
           title: "Polar-இல் டெஸ்க்டாப் செயலி",
           summary:
-            "ஒரே கொள்முதல் Mac, Windows, Linux மூன்றுக்கும் பொருந்தும். தனிப்பட்டது, ஆஃப்லைன்; உரிம சோதனையோ புதுப்பிப்பு சோதனையோ இல்லை.",
+            "ஒரே கொள்முதல் Mac, Linux இரண்டுக்கும் பொருந்தும். தனிப்பட்டது, ஆஃப்லைன்; உரிம சோதனையோ புதுப்பிப்பு சோதனையோ இல்லை.",
         },
         localApiDetails:
           "டெஸ்க்டாப் Local API. OpenAPI விளக்கமும் Postman தொகுப்பும்.",

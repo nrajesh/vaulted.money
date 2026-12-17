@@ -229,8 +229,7 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
     paths: ["/ai-providers", "/connect-agent"],
     cards: ["aiOptional", "connectApps"],
   },
-  { paths: ["/data-management"], cards: ["demo", "backup"] },
-  { paths: ["/backup"], cards: ["backup"] },
+  { paths: ["/backup", "/data-management"], cards: ["backup", "demo"] },
   { paths: ["/currencies"], cards: ["currencies"] },
   { paths: ["/ledgers"], cards: ["ledgers", "demo"] },
 ];
@@ -296,14 +295,9 @@ const SCREEN_ABOUT: Array<{ path: string; key: string; text: string }> = [
     text: "Optional, and off until you turn it on.",
   },
   {
-    path: "/data-management",
-    key: "pages.yourData.subtitle",
-    text: "Save, restore, reset, or try demo data.",
-  },
-  {
     path: "/backup",
-    key: "pages.backup.subtitle",
-    text: "Save a copy of your data locally.",
+    key: "backupData.subtitle",
+    text: "Back up, export, reset or try demo data.",
   },
   {
     path: "/currencies",

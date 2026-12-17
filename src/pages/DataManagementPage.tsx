@@ -24,7 +24,10 @@ import { saveAttachmentFile } from "@/utils/attachments/saveAttachmentFile";
 import { useBackupImport } from "@/hooks/useBackupImport";
 import { keepNoticesForReload } from "@/utils/reloadNotice";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ScheduledBackups from "@/components/backup/ScheduledBackups";
+import SafetyBackups from "@/components/backup/SafetyBackups";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -42,6 +45,12 @@ const DataManagementPage = () => {
   const { t } = useTranslation();
   const dataProvider = useDataProvider();
   const navigate = useNavigate();
+  // The open tab lives in the address (?tab=), so a link or the old "Your data"
+  // address can land on the right one.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const tab =
+    tabParam === "manual" || tabParam === "reset" ? tabParam : "automatic";
   const { generateDiverseDemoData, clearAllTransactions, invalidateAllData } =
     useTransactions();
   const { handleClearAllFilters } = useTransactionFilters();
@@ -239,153 +248,187 @@ const DataManagementPage = () => {
       <div className="app-page-header flex flex-col items-start justify-between md:flex-row md:items-center">
         <div>
           <h1 className="app-gradient-title app-page-title">
-            {t("nav.items.yourData", { defaultValue: "Your data" })}
+            {t("backupData.nav", { defaultValue: "Backup & data" })}
           </h1>
           <p className="app-page-about">
-            {t("pages.yourData.subtitle", {
-              defaultValue: "Save, restore, reset, or try demo data.",
+            {t("backupData.subtitle", {
+              defaultValue: "Back up, export, reset or try demo data.",
             })}
           </p>
         </div>
       </div>
 
-      <ThemedCard className="border-blue-200 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20">
-        <ThemedCardHeader>
-          <ThemedCardTitle
-            as="h2"
-            className="flex items-center gap-2 text-blue-900 dark:text-blue-100"
-          >
-            {t("dataManagement.manual.title", {
-              defaultValue: "Manual backup & restore",
-            })}
-          </ThemedCardTitle>
-        </ThemedCardHeader>
-        <ThemedCardContent className="space-y-4">
-          <Alert variant="warning">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>
-              {t("dataManagement.manual.importantTitle", {
-                defaultValue: "Important",
-              })}
-            </AlertTitle>
-            <AlertDescription>
-              {t("dataManagement.manual.importantBody", {
-                defaultValue:
-                  "Clearing your browser data deletes your records. Export backups regularly.",
-              })}
-            </AlertDescription>
-          </Alert>
+      <Tabs
+        value={tab}
+        onValueChange={(next) =>
+          setSearchParams({ tab: next }, { replace: true })
+        }
+      >
+        <TabsList
+          aria-label={t("backupData.tabsLabel", {
+            defaultValue: "Backup and data sections",
+          })}
+          className="mb-4 h-auto w-full flex-wrap justify-start sm:w-auto"
+        >
+          <TabsTrigger value="automatic" className="touch-target">
+            {t("backupData.tabs.automatic", { defaultValue: "Automatic" })}
+          </TabsTrigger>
+          <TabsTrigger value="manual" className="touch-target">
+            {t("backupData.tabs.manual", { defaultValue: "Manual" })}
+          </TabsTrigger>
+          <TabsTrigger value="reset" className="touch-target">
+            {t("backupData.tabs.reset", { defaultValue: "Reset & demo" })}
+          </TabsTrigger>
+        </TabsList>
 
-          {/* Two columns on a phone (one button per row left 40% of every row
+        <TabsContent value="automatic" className="space-y-4">
+          <ScheduledBackups />
+          <SafetyBackups />
+        </TabsContent>
+
+        <TabsContent value="manual" className="space-y-4">
+          <ThemedCard className="border-blue-200 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20">
+            <ThemedCardHeader>
+              <ThemedCardTitle
+                as="h2"
+                className="flex items-center gap-2 text-blue-900 dark:text-blue-100"
+              >
+                {t("dataManagement.manual.title", {
+                  defaultValue: "Manual backup & restore",
+                })}
+              </ThemedCardTitle>
+            </ThemedCardHeader>
+            <ThemedCardContent className="space-y-4">
+              <Alert variant="warning">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>
+                  {t("dataManagement.manual.importantTitle", {
+                    defaultValue: "Important",
+                  })}
+                </AlertTitle>
+                <AlertDescription>
+                  {t("dataManagement.manual.importantBody", {
+                    defaultValue:
+                      "Clearing your browser data deletes your records. Export backups regularly.",
+                  })}
+                </AlertDescription>
+              </Alert>
+
+              {/* Two columns on a phone (one button per row left 40% of every row
               empty); one row from 640px. Import takes the second row whole. */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-            <Button
-              onClick={handleExportPlain}
-              variant="outline"
-              className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
-            >
-              <FileJson className="mr-2 h-4 w-4 shrink-0" />
-              {t("dataManagement.manual.exportJson", {
-                defaultValue: "Export JSON",
-              })}
-            </Button>
-            <Button
-              onClick={() => setIsExportPasswordOpen(true)}
-              variant="outline"
-              className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
-            >
-              <FileLock className="mr-2 h-4 w-4 shrink-0" />
-              {t("dataManagement.manual.exportEncrypted", {
-                defaultValue: "Export encrypted",
-              })}
-            </Button>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                <Button
+                  onClick={handleExportPlain}
+                  variant="outline"
+                  className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
+                >
+                  <FileJson className="mr-2 h-4 w-4 shrink-0" />
+                  {t("dataManagement.manual.exportJson", {
+                    defaultValue: "Export JSON",
+                  })}
+                </Button>
+                <Button
+                  onClick={() => setIsExportPasswordOpen(true)}
+                  variant="outline"
+                  className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
+                >
+                  <FileLock className="mr-2 h-4 w-4 shrink-0" />
+                  {t("dataManagement.manual.exportEncrypted", {
+                    defaultValue: "Export encrypted",
+                  })}
+                </Button>
 
-            <div
-              className="mx-2 hidden h-8 w-px bg-border sm:block"
-              aria-hidden="true"
-            ></div>
+                <div
+                  className="mx-2 hidden h-8 w-px bg-border sm:block"
+                  aria-hidden="true"
+                ></div>
 
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-              accept={backupFileAccept() || undefined}
-            />
-            <Button
-              onClick={handleImportClick}
-              variant="outline"
-              className="col-span-2 h-auto min-h-11 whitespace-normal px-3 sm:col-span-1 sm:h-10 sm:min-h-0 sm:px-4"
-            >
-              <Upload className="mr-2 h-4 w-4 shrink-0" />
-              {t("dataManagement.manual.importJson", {
-                defaultValue: "Import JSON",
-              })}
-            </Button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                  accept={backupFileAccept() || undefined}
+                />
+                <Button
+                  onClick={handleImportClick}
+                  variant="outline"
+                  className="col-span-2 h-auto min-h-11 whitespace-normal px-3 sm:col-span-1 sm:h-10 sm:min-h-0 sm:px-4"
+                >
+                  <Upload className="mr-2 h-4 w-4 shrink-0" />
+                  {t("dataManagement.manual.importJson", {
+                    defaultValue: "Import JSON",
+                  })}
+                </Button>
+              </div>
+              <AttachmentStorageNote />
+            </ThemedCardContent>
+          </ThemedCard>
+        </TabsContent>
+
+        <TabsContent value="reset">
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* Reset Data Card */}
+            <ThemedCard className="border-red-200/50 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10">
+              <ThemedCardHeader>
+                <ThemedCardTitle
+                  as="h2"
+                  className="text-red-600 dark:text-red-400"
+                >
+                  {t("dataManagement.reset.title", {
+                    defaultValue: "Reset all data",
+                  })}
+                </ThemedCardTitle>
+                <ThemedCardDescription>
+                  {t("dataManagement.reset.description", {
+                    defaultValue:
+                      "Permanently delete all transaction, payee, and account records.",
+                  })}
+                </ThemedCardDescription>
+              </ThemedCardHeader>
+              <ThemedCardContent>
+                <Button
+                  variant="destructive"
+                  onClick={() => setIsResetConfirmOpen(true)}
+                >
+                  <DatabaseZap className="mr-2 h-4 w-4" />
+                  {t("dataManagement.reset.title", {
+                    defaultValue: "Reset all data",
+                  })}
+                </Button>
+              </ThemedCardContent>
+            </ThemedCard>
+
+            {/* Generate Demo Data Card */}
+            <ThemedCard className="border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/20 dark:bg-indigo-950/10">
+              <ThemedCardHeader>
+                <ThemedCardTitle
+                  as="h2"
+                  className="text-indigo-600 dark:text-indigo-400"
+                >
+                  {t("dataManagement.demo.title", {
+                    defaultValue: "Generate demo data",
+                  })}
+                </ThemedCardTitle>
+                <ThemedCardDescription>
+                  {t("dataManagement.demo.description", {
+                    defaultValue:
+                      "Generate diverse demo transactions. This will clear existing data first.",
+                  })}
+                </ThemedCardDescription>
+              </ThemedCardHeader>
+              <ThemedCardContent>
+                <Button onClick={() => setIsGenerateConfirmOpen(true)}>
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  {t("dataManagement.demo.button", {
+                    defaultValue: "Generate data",
+                  })}
+                </Button>
+              </ThemedCardContent>
+            </ThemedCard>
           </div>
-          <AttachmentStorageNote />
-        </ThemedCardContent>
-      </ThemedCard>
-
-      {/* Scheduled Backups Section Moved to /backup */}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Reset Data Card */}
-        <ThemedCard className="border-red-200/50 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10">
-          <ThemedCardHeader>
-            <ThemedCardTitle as="h2" className="text-red-600 dark:text-red-400">
-              {t("dataManagement.reset.title", {
-                defaultValue: "Reset all data",
-              })}
-            </ThemedCardTitle>
-            <ThemedCardDescription>
-              {t("dataManagement.reset.description", {
-                defaultValue:
-                  "Permanently delete all transaction, payee, and account records.",
-              })}
-            </ThemedCardDescription>
-          </ThemedCardHeader>
-          <ThemedCardContent>
-            <Button
-              variant="destructive"
-              onClick={() => setIsResetConfirmOpen(true)}
-            >
-              <DatabaseZap className="mr-2 h-4 w-4" />
-              {t("dataManagement.reset.title", {
-                defaultValue: "Reset all data",
-              })}
-            </Button>
-          </ThemedCardContent>
-        </ThemedCard>
-
-        {/* Generate Demo Data Card */}
-        <ThemedCard className="border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/20 dark:bg-indigo-950/10">
-          <ThemedCardHeader>
-            <ThemedCardTitle
-              as="h2"
-              className="text-indigo-600 dark:text-indigo-400"
-            >
-              {t("dataManagement.demo.title", {
-                defaultValue: "Generate demo data",
-              })}
-            </ThemedCardTitle>
-            <ThemedCardDescription>
-              {t("dataManagement.demo.description", {
-                defaultValue:
-                  "Generate diverse demo transactions. This will clear existing data first.",
-              })}
-            </ThemedCardDescription>
-          </ThemedCardHeader>
-          <ThemedCardContent>
-            <Button onClick={() => setIsGenerateConfirmOpen(true)}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              {t("dataManagement.demo.button", {
-                defaultValue: "Generate data",
-              })}
-            </Button>
-          </ThemedCardContent>
-        </ThemedCard>
-      </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Dialogs */}
       <ResetDataDialog

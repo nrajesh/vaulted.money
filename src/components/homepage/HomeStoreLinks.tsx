@@ -38,7 +38,7 @@ const CHANNEL_DETAILS: Record<
   polar: {
     logo: polarIcon,
     descriptionKey: "supportPage.stores.polar",
-    descriptionDefault: "Mac, Windows and Linux",
+    descriptionDefault: "Mac and Linux",
   },
 };
 
@@ -88,7 +88,7 @@ export default function HomeStoreLinks() {
         <p className="mb-6 max-w-4xl text-pretty text-slate-600 dark:text-slate-300">
           {t("home.stores.lead", {
             defaultValue:
-              "Pay once for the desktop app on Mac, Windows and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
+              "Pay once for the desktop app on Mac and Linux, with no subscription. The web edition is free; store apps and desktop installers are paid, with prices varying by country.",
           })}
         </p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

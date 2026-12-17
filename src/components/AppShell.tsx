@@ -84,7 +84,7 @@ const LedgerFreeShell = () => {
             find its links in Settings, under About. */}
         {!isAppBuild() && (
           <div className="hidden md:block">
-            <SiteFooter />
+            <SiteFooter legalInDialog />
           </div>
         )}
       </div>

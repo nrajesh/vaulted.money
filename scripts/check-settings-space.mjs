@@ -325,13 +325,13 @@ for (const [size, label] of [
   await noSidewaysScroll(page, where);
 }
 
-// F21. Your data: buttons in a two-column grid on a phone.
+// F21. Backup & data > Manual: buttons in a two-column grid on a phone.
 for (const [width, size] of [
   [360, "default"],
   [360, "larger"],
 ]) {
   const where = `your data ${width}px ${size}`;
-  const page = await open(width, size, "/data-management", 740);
+  const page = await open(width, size, "/backup?tab=manual", 740);
   const boxes = [];
   for (const n of [1, 2, 5])
     boxes.push(await box(page.locator(`main .grid-cols-2 > :nth-child(${n})`)));

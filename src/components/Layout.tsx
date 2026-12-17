@@ -608,7 +608,7 @@ const Layout = () => {
             have none: its badges and links are in Settings, under About. */}
         {footerShown && (
           <div className="hidden shrink-0 md:block">
-            <SiteFooter />
+            <SiteFooter legalInDialog />
           </div>
         )}
         {!isHomepageMobilePreview && (

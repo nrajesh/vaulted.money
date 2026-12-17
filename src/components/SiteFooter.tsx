@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LegalLink } from "@/components/LegalDialog";
 import { GITHUB_REPO_URL } from "@/utils/feedbackLinks";
 
 interface FooterLink {
@@ -11,6 +12,8 @@ interface FooterLink {
 
 interface SiteFooterProps {
   extraLinks?: FooterLink[];
+  /** Inside the app: open Privacy and Terms in a dialog, not a website page. */
+  legalInDialog?: boolean;
 }
 
 const footerLinkClassName =
@@ -21,7 +24,10 @@ const footerLinkClassName =
  * shows them on the website; in the apps and on phones (no footer there)
  * Settings shows the same block under About.
  */
-export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
+export const SiteFooterContent = ({
+  extraLinks = [],
+  legalInDialog = false,
+}: SiteFooterProps) => {
   const { t } = useTranslation();
 
   return (
@@ -39,11 +45,34 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
       </div>
 
       <div className="flex max-w-full flex-col items-center gap-1 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-4 sm:gap-y-2">
-        <Link to="/privacy" className={footerLinkClassName}>
-          {t("layout.footer.privacyPolicy", {
-            defaultValue: "Privacy policy",
-          })}
-        </Link>
+        {legalInDialog ? (
+          <LegalLink document="privacy" className={footerLinkClassName}>
+            {t("layout.footer.privacyPolicy", {
+              defaultValue: "Privacy policy",
+            })}
+          </LegalLink>
+        ) : (
+          <Link to="/privacy" className={footerLinkClassName}>
+            {t("layout.footer.privacyPolicy", {
+              defaultValue: "Privacy policy",
+            })}
+          </Link>
+        )}
+        <span
+          className="hidden text-muted-foreground/30 sm:inline"
+          aria-hidden="true"
+        >
+          |
+        </span>
+        {legalInDialog ? (
+          <LegalLink document="terms" className={footerLinkClassName}>
+            {t("layout.footer.termsOfUse", { defaultValue: "Terms of use" })}
+          </LegalLink>
+        ) : (
+          <Link to="/terms" className={footerLinkClassName}>
+            {t("layout.footer.termsOfUse", { defaultValue: "Terms of use" })}
+          </Link>
+        )}
         <span
           className="hidden text-muted-foreground/30 sm:inline"
           aria-hidden="true"
@@ -140,12 +169,15 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
   );
 };
 
-const SiteFooter = ({ extraLinks = [] }: SiteFooterProps) => (
+const SiteFooter = ({
+  extraLinks = [],
+  legalInDialog = false,
+}: SiteFooterProps) => (
   <footer
     className="shrink-0 border-t border-border/60 bg-background px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6"
     role="contentinfo"
   >
-    <SiteFooterContent extraLinks={extraLinks} />
+    <SiteFooterContent extraLinks={extraLinks} legalInDialog={legalInDialog} />
   </footer>
 );
 

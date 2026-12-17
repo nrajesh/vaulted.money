@@ -69,7 +69,7 @@ How bills are stored:
 - The app keeps its own copy on this device. Nothing is uploaded. If the original file is moved or deleted later, the copy is still there.
 - Photos are made smaller (to about 1600 pixels on the long side, WebP or JPEG). Small PDFs (up to 500 KB) are kept as they are; bigger ones are kept as an image of their first five pages.
 - Deleting a transaction deletes its bill. **Undo** in the message after a delete brings both back. Undoing **Delete all** in Change history brings the transactions back without their bills. Duplicating a transaction does not copy the bill.
-- **Your data** shows how much space this ledger's bills use, and warns when the device's storage is nearly full. The first time you attach a bill, the app asks the browser to keep its storage (so it is not cleared to free space).
+- **Backup & data → Manual** shows how much space this ledger's bills use, and warns when the device's storage is nearly full. The first time you attach a bill, the app asks the browser to keep its storage (so it is not cleared to free space).
 - If a bill's file cannot be found, the viewer says so; the transaction itself is never affected.
 
 ## Searching And Filtering
@@ -199,11 +199,13 @@ Linking two selected transactions by hand also keeps their categories, as does e
 - An import that replaced or tidied up data can't be undone here; use its safety copy.
 - The history stays on this device. It is not in backups, exports or sync, and restoring a backup clears it. The newest 50 runs per ledger are kept, with at most 20,000 transactions.
 
-On a "Before an AI change" safety copy (Backup screen), **See what changed** lists the categories in the open ledger that differ from that copy, including your own later edits.
+On a "Before an AI change" safety copy (**Backup & data → Automatic**), **See what changed** lists the categories in the open ledger that differ from that copy, including your own later edits.
 
 ## Backups
 
 Because Vaulted Money is local-first, backups matter.
+
+**Backup & data** is one page with three tabs: **Automatic** (scheduled backups and safety copies), **Manual** (export and import a file) and **Reset & demo**. The old **Your data** address opens its Manual tab.
 
 Use backup exports before:
 
@@ -230,7 +232,7 @@ Some actions change a lot of your data at once. Just before one of them, the app
 - **Reset all data**
 - restoring a backup file or a safety copy
 
-The copies are listed under **Automatic safety copies** on the **Backup** screen, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
+The copies are listed under **Automatic safety copies** under **Backup & data → Automatic**, newest first, with why and when each was made and how many ledgers it holds. The app keeps the last 5 and deletes older ones by itself.
 
 - **Restore** replaces all your current data with the copy. Before it does, the app saves a copy of your current data, so you can undo the restore. The app then reloads.
 - **Save as file** keeps a copy as a backup file you can store wherever you like.
@@ -251,7 +253,9 @@ Things to know:
 2. Set the same **sync passphrase** on each device. The file (`ledger.json`) is encrypted on the device before your cloud service ever sees it. The passphrase stays on the device and is never put in a backup.
 3. Work as usual. Changes are written to the folder as you go and picked up when you open or return to the app on another device.
 
-If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup** if you need it.
+**Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-Device Continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
+
+If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup & data → Manual** if you need it.
 
 **Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once into a `bills` folder inside your sync folder, so `ledger.json` stays easy to find. Bill files that an earlier version left next to `ledger.json` are still read. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there (in `bills`, or beside `ledger.json` for older ones) when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 
@@ -273,7 +277,7 @@ On a touch screen, the cards in these lists answer to a finger:
 | Budgets                       | Delete     | Edit        |
 | Accounts, payees, categories  | Delete     | Edit        |
 | Currencies                    | Delete     | —           |
-| Safety copies (Backup screen) | Delete     | —           |
+| Safety copies (Backup & data) | Delete     | —           |
 
 Where a list shows as a table instead of cards, nothing swipes. Scheduled transactions are cards only on narrow screens such as a phone; an iPad shows them as a table. Transactions are cards on a phone and in the list beside the details panel, but not in the full table.
 
@@ -322,6 +326,10 @@ Quick hide covers the whole app with one press, for when someone walks past or y
 - It stays hidden after you quit and reopen the app.
 - While hidden, the **Local API answers `423 locked`**, so a script or an AI agent cannot read what the screen hides. Unlock the app and try again.
 - It is a privacy screen for someone looking at an unlocked computer. It does not encrypt your books, and someone with developer tools open on the website can step round it.
+
+## Terms of use
+
+The terms live at `/terms` (https://vaulted.money/terms), linked next to "Privacy policy" in the website footer and under Settings > About. In plain words they say the app is provided as it is, that backups (scheduled backups and exports) and access to your own devices, passwords and passphrases are your responsibility, that we are not liable for lost data or access to the extent the law allows (mandatory consumer rights stay), and that nothing in the app is financial, tax or legal advice. The text is in `src/i18n/areas/termsOfUse.ts`; the page is `src/pages/TermsOfUsePage.tsx`.
 
 ## Privacy Model
 

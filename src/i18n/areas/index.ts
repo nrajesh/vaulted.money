@@ -30,6 +30,9 @@ import {
 } from "./aiHub";
 import { aiPermission } from "./aiPermission";
 import { appLock } from "./appLock";
+import { backupData } from "./backupData";
+import { browserSupport } from "./browserSupport";
+import { pullToSync } from "./pullToSync";
 import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
 import { billScan } from "./billScan";
@@ -55,6 +58,7 @@ import { gridsAndCards } from "./gridsAndCards";
 import { phoneFilters } from "./phoneFilters";
 import { longLists } from "./longLists";
 import { tabletAndWide } from "./tabletAndWide";
+import { termsOfUse } from "./termsOfUse";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -80,6 +84,7 @@ export const areaTranslations: AreaTranslations[] = [
   plainLanguage,
   helpDrawer,
   supportPage,
+  termsOfUse,
   aiHub,
   aiHubFlow,
   aiHubReady,
@@ -90,6 +95,9 @@ export const areaTranslations: AreaTranslations[] = [
   aiHubMobile,
   aiPermission,
   appLock,
+  backupData,
+  browserSupport,
+  pullToSync,
   quickHide,
   searchSuggestions,
   homeLanding,

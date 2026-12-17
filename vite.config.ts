@@ -31,9 +31,18 @@ const WEB_ONLY_PUBLIC_FILES = [
   ".DS_Store",
 ];
 
+/**
+ * The version in package.json, read from the file. `npm_package_version` is
+ * only set when a package script starts Vite, so a server started any other
+ * way showed "vdev" in Settings > About and the backups carried "undefined".
+ */
+const APP_VERSION: string = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "package.json"), "utf8"),
+).version;
+
 export default defineConfig(() => ({
   define: {
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   server: {
     host: "::",
@@ -86,6 +95,14 @@ export default defineConfig(() => ({
           fs.writeFileSync(
             path.resolve(__dirname, "dist", "privacy.html"),
             buildStaticPrivacyPage(fs.readFileSync(indexPath, "utf8")),
+          );
+          // The Terms of use get the same treatment, served at `/terms`.
+          const { buildStaticTermsPage } = await loader.ssrLoadModule(
+            "/src/data/staticTermsHtml.ts",
+          );
+          fs.writeFileSync(
+            path.resolve(__dirname, "dist", "terms.html"),
+            buildStaticTermsPage(fs.readFileSync(indexPath, "utf8")),
           );
         } finally {
           await loader.close();

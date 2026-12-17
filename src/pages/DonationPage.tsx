@@ -1,3 +1,7 @@
+import appleStoreIcon from "../../documentation/store-icons/apple-app-store.svg";
+import googlePlayIcon from "../../documentation/store-icons/google-play.svg";
+import microsoftStoreIcon from "../../documentation/store-icons/microsoft-store.svg";
+import polarIcon from "../../documentation/store-icons/polar.svg";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -5,12 +9,9 @@ import {
   Check,
   Code2,
   Heart,
-  Monitor,
   ShieldCheck,
-  Smartphone,
   Star,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -31,27 +32,27 @@ const SPONSORS_URL = "https://github.com/sponsors/nrajesh";
  */
 const STORE_DETAILS: Record<
   StoreChannelKey,
-  { icon: LucideIcon; descriptionKey: string; descriptionDefault: string }
+  { logo: string; descriptionKey: string; descriptionDefault: string }
 > = {
   appStore: {
-    icon: Smartphone,
+    logo: appleStoreIcon,
     descriptionKey: "supportPage.stores.appStore",
     descriptionDefault: "iPhone and iPad",
   },
   playStore: {
-    icon: Smartphone,
+    logo: googlePlayIcon,
     descriptionKey: "supportPage.stores.playStore",
     descriptionDefault: "Android phones and tablets",
   },
   microsoftStore: {
-    icon: Monitor,
+    logo: microsoftStoreIcon,
     descriptionKey: "supportPage.stores.microsoftStore",
     descriptionDefault: "Windows devices",
   },
   polar: {
-    icon: Monitor,
+    logo: polarIcon,
     descriptionKey: "supportPage.stores.polar",
-    descriptionDefault: "Mac, Windows and Linux",
+    descriptionDefault: "Mac and Linux",
   },
 };
 
@@ -261,20 +262,26 @@ export default function DonationPage() {
           <ul className="divide-y">
             {storeChannels.map((channel) => {
               const details = STORE_DETAILS[channel.key];
-              const Icon = details.icon;
               const isLive = channel.active && channel.url;
               return (
                 <li
                   key={channel.key}
                   className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6"
                 >
-                  <Icon
-                    className="h-6 w-6 shrink-0 text-muted-foreground"
+                  <img
+                    src={details.logo}
+                    alt=""
                     aria-hidden="true"
+                    className="h-8 w-8 shrink-0 object-contain"
                   />
                   <div className="min-w-[10rem] flex-1">
                     <p className="font-semibold text-foreground">
-                      {channel.label}
+                      {/* Named for what it is, not for the payment firm. */}
+                      {channel.key === "polar"
+                        ? t("home.stores.desktopTitle", {
+                            defaultValue: "Desktop app",
+                          })
+                        : channel.label}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {t(details.descriptionKey, {
@@ -285,7 +292,7 @@ export default function DonationPage() {
                   {isLive ? (
                     <Button
                       asChild
-                      className="h-auto min-h-11 whitespace-normal"
+                      className="h-auto min-h-11 w-full whitespace-normal sm:w-64"
                     >
                       <a
                         href={channel.url!}

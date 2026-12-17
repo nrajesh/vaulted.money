@@ -68,7 +68,7 @@ describe("AppShell", () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     renderAt("/settings");
     scrollTo.mockClear();
-    await userEvent.click(screen.getByRole("link", { name: "Backup" }));
+    await userEvent.click(screen.getByRole("link", { name: "Backup & data" }));
     expect(screen.getByText("backup page")).toBeInTheDocument();
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
     scrollTo.mockRestore();
@@ -115,9 +115,9 @@ describe("AppShell", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Backup" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(
+      screen.getByRole("link", { name: "Backup & data" }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("marks the AI tab on the old connect-agent address too", () => {
@@ -153,7 +153,7 @@ describe("AppShell", () => {
     ]) {
       expect(isLedgerFreePath(path)).toBe(true);
     }
-    for (const path of ["/transactions", "/dashboard", "/data-management"]) {
+    for (const path of ["/transactions", "/dashboard"]) {
       expect(isLedgerFreePath(path)).toBe(false);
     }
   });

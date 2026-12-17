@@ -33,6 +33,7 @@ const Index = lazy(() => import("@/pages/Index"));
 const IS_APP_BUILD = import.meta.env.MODE === "app";
 const HomePage = IS_APP_BUILD ? null : lazy(() => import("@/pages/HomePage"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
+const TermsOfUsePage = lazy(() => import("@/pages/TermsOfUsePage"));
 const Analytics = lazy(() => import("@/pages/Analytics"));
 const CalendarView = lazy(() => import("@/pages/CalendarView"));
 const Transactions = lazy(() => import("@/pages/Transactions"));
@@ -53,7 +54,6 @@ const Insights = lazy(() => import("@/pages/Insights"));
 const LedgerEntryPage = lazy(() => import("@/pages/LedgerEntryPage"));
 import { LedgerProvider } from "./contexts/LedgerContext";
 const DataManagementPage = lazy(() => import("@/pages/DataManagementPage"));
-const BackupPage = lazy(() => import("@/pages/BackupPage"));
 const CurrenciesPage = lazy(() => import("@/pages/CurrenciesPage"));
 const AiHubPage = lazy(() => import("@/pages/AiHubPage"));
 import BackupManager from "@/components/backup/BackupManager";
@@ -117,6 +117,10 @@ function App() {
                                   path="/privacy"
                                   element={<PrivacyPolicyPage />}
                                 />
+                                <Route
+                                  path="/terms"
+                                  element={<TermsOfUsePage />}
+                                />
                                 <Route path="/" element={<AppShell />}>
                                   <Route path="dashboard" element={<Index />} />
                                   <Route
@@ -179,13 +183,19 @@ function App() {
                                     path="/language"
                                     element={<LanguagePage />}
                                   />
+                                  {/* "Your data" joined Backup as one page. */}
                                   <Route
                                     path="/data-management"
-                                    element={<DataManagementPage />}
+                                    element={
+                                      <Navigate
+                                        to="/backup?tab=manual"
+                                        replace
+                                      />
+                                    }
                                   />
                                   <Route
                                     path="/backup"
-                                    element={<BackupPage />}
+                                    element={<DataManagementPage />}
                                   />
                                   <Route
                                     path="/currencies"

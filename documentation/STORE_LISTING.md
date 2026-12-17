@@ -112,6 +112,9 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 | Support URL        | https://github.com/nrajesh/vaulted.money/issues |
 | Marketing URL      | https://vaulted.money                           |
 | Privacy Policy URL | https://vaulted.money/privacy                   |
+| Terms of use URL   | https://vaulted.money/terms                     |
+
+The Terms of use page (`/terms`) can be added to store listings: put the URL in the description or the "License Agreement / EULA" field on the App Store, in the description on Google Play and the Microsoft Store, and on the Polar product page. The website build also writes a plain HTML copy (`dist/terms.html`), so crawlers that run no scripts can read it. It is optional and not yet entered anywhere. Have a lawyer check the wording first.
 
 ### Other fields
 
@@ -342,18 +345,27 @@ First release on Google Play.
 
 ### Release notes for 2.6.0 [500]
 
-Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; the App Store was still waiting for review, so iPhone 2.6.0 (build 16) is submitted after 2.5.0 is approved.
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; Apple has approved 2.5.0 too, so iPhone 2.6.0 (build 16) can be submitted.
+
+**Native dependency:** 2.6.0 adds `@capacitor/device` (exact device model and OS version in the diagnostics and bug report). The iOS and Android builds must be made after `pnpm build:app` and `cap sync`, so they include it. The model stays on the device and goes nowhere unless the user pastes it, so the privacy answers (App Privacy, Data safety) do not change.
 
 ```
-Bills, budgets and backups now do more of the chores.
+Fewer chores, more answers.
 
 Smarter money
 • Smart schedules spot repeating bills and say how sure they are
-• Budget ideas from what you really spend, one tap to accept
-• A Balance column shows what is left after each transaction
-• Search understands more of how you talk
-• Edit many accounts at once; CSV imports behave better
-• Scheduled backups now reach your chosen folder on iPhone and Android
+• Budget ideas from what you spend, one tap to accept
+• A Balance column after each transaction
+• Search understands how you talk
+
+Backup and sync
+• Pull down to sync your devices
+• Backup and data on one tidy page
+• Scheduled backups reach your chosen folder
+
+Clearer
+• Terms of use in plain words
+• Bug reports carry your exact version
 • Plus security and usability updates under the hood
 ```
 

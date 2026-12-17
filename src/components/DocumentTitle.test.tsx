@@ -32,6 +32,7 @@ describe("DocumentTitle", () => {
     ["/reports/advanced", "Reports: Detailed · Vaulted Money"],
     ["/ledgers", "Ledgers · Vaulted Money"],
     ["/privacy", "Privacy policy · Vaulted Money"],
+    ["/terms", "Terms of use · Vaulted Money"],
     ["/no-such-page", "Page not found · Vaulted Money"],
   ])("%s is titled %s", (path, title) => {
     expect(titleAt(path)).toBe(title);

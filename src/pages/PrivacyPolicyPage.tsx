@@ -57,56 +57,71 @@ const contactLinks: Record<ContactLinkKey, string> = {
 
 const subheading = "text-base font-semibold text-slate-900 dark:text-slate-100";
 
-const PrivacyPolicyPage = () => {
+/** `embedded`: shown inside a dialog, so no page header, back button or footer. */
+const PrivacyPolicyPage = ({ embedded = false }: { embedded?: boolean }) => {
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
-    <main className="min-h-screen bg-background pt-20 text-foreground sm:pt-24">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/90 pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))] shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/90">
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 sm:h-24">
-          <Link
-            to="/"
-            className="flex min-w-0 items-center gap-3"
-            aria-label="Vaulted Money home"
-          >
-            <BrandLockup size="header" />
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 rounded-full border border-slate-200 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-700 dark:bg-slate-900/80 dark:hover:bg-slate-800"
-              onClick={() =>
-                setTheme(resolvedTheme === "dark" ? "light" : "dark")
-              }
-              aria-label="Toggle theme"
+    <main
+      className={
+        embedded
+          ? "bg-background text-foreground"
+          : "min-h-screen bg-background pt-20 text-foreground sm:pt-24"
+      }
+    >
+      {!embedded && (
+        <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/90 pl-[calc(1rem+var(--safe-area-left))] pr-[calc(1rem+var(--safe-area-right))] shadow-sm backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/90">
+          <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 sm:h-24">
+            <Link
+              to="/"
+              className="flex min-w-0 items-center gap-3"
+              aria-label="Vaulted Money home"
             >
-              {resolvedTheme === "dark" ? (
-                <Sun className="h-5 w-5 text-amber-400" />
-              ) : (
-                <Moon className="h-5 w-5 text-slate-600" />
-              )}
-            </Button>
-            <Button asChild variant="outline" className="hidden sm:inline-flex">
-              <Link to="/ledgers">
-                Open app
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
+              <BrandLockup size="header" />
+            </Link>
+
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 rounded-full border border-slate-200 bg-white/80 shadow-sm backdrop-blur hover:bg-white dark:border-slate-700 dark:bg-slate-900/80 dark:hover:bg-slate-800"
+                onClick={() =>
+                  setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                }
+                aria-label="Toggle theme"
+              >
+                {resolvedTheme === "dark" ? (
+                  <Sun className="h-5 w-5 text-amber-400" />
+                ) : (
+                  <Moon className="h-5 w-5 text-slate-600" />
+                )}
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="hidden sm:inline-flex"
+              >
+                <Link to="/ledgers">
+                  Open app
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       <section className="border-b border-slate-200 bg-[linear-gradient(180deg,hsl(var(--background)),rgba(248,250,252,0.72))] px-4 py-10 dark:border-slate-800 dark:bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--secondary)/0.45))]">
         <div className="mx-auto max-w-6xl">
-          <Button asChild variant="ghost" className="mb-4 -ml-3">
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </Link>
-          </Button>
+          {!embedded && (
+            <Button asChild variant="ghost" className="mb-4 -ml-3">
+              <Link to="/">
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Link>
+            </Button>
+          )}
 
           <div className="max-w-6xl">
             <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
@@ -305,7 +320,7 @@ const PrivacyPolicyPage = () => {
         </div>
       </section>
 
-      <SiteFooter />
+      {!embedded && <SiteFooter />}
     </main>
   );
 };
