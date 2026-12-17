@@ -327,6 +327,10 @@ Quick hide covers the whole app with one press, for when someone walks past or y
 - While hidden, the **Local API answers `423 locked`**, so a script or an AI agent cannot read what the screen hides. Unlock the app and try again.
 - It is a privacy screen for someone looking at an unlocked computer. It does not encrypt your books, and someone with developer tools open on the website can step round it.
 
+## Terms of use
+
+The terms live at `/terms` (https://vaulted.money/terms), linked next to "Privacy policy" in the website footer and under Settings > About. In plain words they say the app is provided as it is, that backups (scheduled backups and exports) and access to your own devices, passwords and passphrases are your responsibility, that we are not liable for lost data or access to the extent the law allows (mandatory consumer rights stay), and that nothing in the app is financial, tax or legal advice. The text is in `src/i18n/areas/termsOfUse.ts`; the page is `src/pages/TermsOfUsePage.tsx`.
+
 ## Privacy Model
 
 By default, Vaulted Money stores data locally in browser storage or the Electron app's local storage. There is no hosted Vaulted Money account and no central Vaulted Money server.

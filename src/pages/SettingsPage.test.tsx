@@ -85,6 +85,10 @@ describe("SettingsPage", () => {
     expect(
       screen.getByRole("link", { name: "Privacy policy" }),
     ).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Terms of use" })).toHaveAttribute(
+      "href",
+      "/terms",
+    );
     expect(
       screen.getAllByRole("link", { name: "Imaginest" })[0],
     ).toHaveAttribute("href", "https://imaginest.nl");

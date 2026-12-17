@@ -50,6 +50,15 @@ export const SiteFooterContent = ({ extraLinks = [] }: SiteFooterProps) => {
         >
           |
         </span>
+        <Link to="/terms" className={footerLinkClassName}>
+          {t("layout.footer.termsOfUse", { defaultValue: "Terms of use" })}
+        </Link>
+        <span
+          className="hidden text-muted-foreground/30 sm:inline"
+          aria-hidden="true"
+        >
+          |
+        </span>
         <span className="hidden sm:inline">
           {t("layout.footer.madeBy", { defaultValue: "Made by " })}
           <a
