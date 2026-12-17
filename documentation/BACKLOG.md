@@ -2,6 +2,13 @@
 
 Work agreed for later releases. Move an item into a spec under `specs/` when it starts.
 
+## After 2.6.0
+
+- **Sync now button for laptops and browsers.** Put it in the header's "More actions" menu with its own icon (not the circular arrow that Reset uses), showing when it last synced. Phones already pull down to sync.
+- **Show balance / Hide balance.** The Transactions button should read "Hide balance" while the Balance column is on.
+- **Pager stays put.** On Transactions (and other paged tables) First, Previous, Next and Last move when a page has fewer rows. Keep the table at a steady height, or pin the pager, so it stays in one place on every page.
+- **Re-render the homepage videos** (showreel and API demo) so they show the Backup & data tabs. No release needed.
+
 ## 2.5.1
 
 Agreed with the owner on 15 December 2026.
@@ -168,4 +175,3 @@ Agreed with the owner for later this week. Nothing here blocks the 2.4.0 submiss
 - **Dashboard: say what the filters leave alone.** On Overview, the "Saved per month" and "Budget status" cards ignore the filter chips and the search box (they describe the whole ledger and the budgets), while Net, Income, Expenses, the category chart and the activity list follow them. Nothing says so, so it reads as a bug ("groceries last month" changes the lower figures only). Add a short label to both cards, such as "Not affected by filters", in all five languages, and check both themes and a 360px phone at Larger text. Needs a new build.
 - **Rebuild the store images from the current UI.** The header image (`header.mjs`) and the store screenshots still show older wording on the dashboard cards ("Financial runway", "Total Savings" instead of "Saved per month", "Net worth"). Rebuild them after the dashboard labels change, then upload the header, iPhone, Duo and iPad sets again (and the Google Play and Microsoft Store sets). Keep the subtitle "Secure, private money tracker" on the header.
 - **Play Data safety vs the Apple label.** Apple now declares Other Financial Info (see `documentation/STORE_LISTING.md`, App Privacy); Play still says "No data collected". Decide whether to match them.
-
