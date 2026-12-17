@@ -1,4 +1,4 @@
-import { BraveHint } from "@/components/BraveHint";
+import { BrowserHint } from "@/components/BrowserHint";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -376,7 +376,7 @@ const ScheduledBackups = () => {
                 "Scheduled backups need the desktop or mobile app, or Chrome, Edge or Opera.",
             })}
           </p>
-          <BraveHint className="mt-1 text-sm" />
+          <BrowserHint className="mt-1 text-sm" />
         </div>
       )}
 
