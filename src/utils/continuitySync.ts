@@ -535,6 +535,24 @@ export const createContinuitySync = ({
     rememberBills(known);
   };
 
+  /**
+   * True when a bill this device has is missing from the folder. One read of
+   * one bill is enough to notice a deleted `bills/` folder, and costs far
+   * less than checking every file on every sync.
+   */
+  const billFolderEmptiedFromOutside = async () => {
+    if (!settings) return false;
+    const bills = await settings.dataProvider.listAttachmentInfos();
+    const first = bills.find((bill) => billsInFolder().has(bill.id));
+    if (!first) return false;
+    try {
+      await readBillText(first.id);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
   /** Fetches bill files that have arrived since; best effort, never fails a sync. */
   const fetchMissingBills = async (isStale: () => boolean) => {
     if (!settings) return;
@@ -675,6 +693,10 @@ export const createContinuitySync = ({
       ) {
         await writeBillFiles(isStale, true);
         await writeFile(SYNC_FILE_NAME, localEnvelope);
+      } else if (await billFolderEmptiedFromOutside()) {
+        // Nothing changed, but the bill files are gone (the `bills/` folder
+        // was deleted outside the app): write them all again.
+        await writeBillFiles(isStale, true);
       }
       if (isStale()) return;
       markSynced(localHash);

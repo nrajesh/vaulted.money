@@ -820,6 +820,19 @@ describe(
       expect(billFiles(folder)).toEqual(["bills/vm-bill-b1.json"]);
     });
 
+    it("bill files come back when only the bills folder was deleted", async () => {
+      const { folder, mine, mySync } = await pair();
+      mine.attach(bill("b1", "t1"), bytes(3));
+      await mySync.engine.syncNow();
+      // Only the bill files are removed; ledger.json is untouched.
+      for (const name of [...folder.files.keys()]) {
+        if (name.startsWith("bills/")) folder.files.delete(name);
+      }
+      expect(billFiles(folder)).toEqual([]);
+      await mySync.engine.syncNow();
+      expect(billFiles(folder)).toEqual(["bills/vm-bill-b1.json"]);
+    });
+
     it("a damaged bill file is skipped and the rest goes on", async () => {
       const { folder, mine, theirs, mySync, theirSync } = await pair();
       mine.attach(bill("b1", "t1"), bytes(1));
