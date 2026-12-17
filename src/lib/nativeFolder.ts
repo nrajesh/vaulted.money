@@ -15,8 +15,14 @@ export interface VaultedFolderPlugin {
     bookmark: string;
     name: string;
     content: string;
+    /** One fixed subfolder name (`bills`); anything else is refused. */
+    subfolder?: string;
   }): Promise<void>;
-  read(options: { bookmark: string; name: string }): Promise<{
+  read(options: {
+    bookmark: string;
+    name: string;
+    subfolder?: string;
+  }): Promise<{
     content: string;
   }>;
   /** Android only: keep access to the picked folder across restarts. */

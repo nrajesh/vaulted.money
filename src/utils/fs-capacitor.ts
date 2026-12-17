@@ -2,6 +2,7 @@ import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { FilePicker } from "@capawesome/capacitor-file-picker";
 import { Capacitor } from "@capacitor/core";
 import { VaultedFolder, packFolder, unpackFolder } from "@/lib/nativeFolder";
+import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
 
 /**
  * Wrapper for the Native Capacitor File System API (iOS/Android)
@@ -46,16 +47,20 @@ export const verifyCapacitorPermission = async (): Promise<boolean> => {
 export const readCapacitorFile = async (
   stored: string,
   filename: string,
+  subfolder?: SyncSubfolder,
 ): Promise<string> => {
+  if (subfolder) requireSyncSubfolder(subfolder);
   const { path, bookmark } = unpackFolder(stored);
   if (bookmark) {
-    return (await VaultedFolder.read({ bookmark, name: filename })).content;
+    return (await VaultedFolder.read({ bookmark, name: filename, subfolder }))
+      .content;
   }
   // If we have a custom path from the picker, we use it as the base
+  const relative = subfolder ? `${subfolder}/${filename}` : filename;
   const fullPath =
     path && path !== "NATIVE_DOCUMENTS_DIRECTORY"
-      ? `${path}/${filename}`
-      : filename;
+      ? `${path}/${relative}`
+      : relative;
 
   const contents = await Filesystem.readFile({
     path: fullPath,
@@ -73,16 +78,24 @@ export const writeCapacitorFile = async (
   stored: string,
   filename: string,
   content: string,
+  subfolder?: SyncSubfolder,
 ): Promise<void> => {
+  if (subfolder) requireSyncSubfolder(subfolder);
   const { path, bookmark } = unpackFolder(stored);
   if (bookmark) {
-    await VaultedFolder.write({ bookmark, name: filename, content });
+    await VaultedFolder.write({
+      bookmark,
+      name: filename,
+      content,
+      subfolder,
+    });
     return;
   }
+  const relative = subfolder ? `${subfolder}/${filename}` : filename;
   const fullPath =
     path && path !== "NATIVE_DOCUMENTS_DIRECTORY"
-      ? `${path}/${filename}`
-      : filename;
+      ? `${path}/${relative}`
+      : relative;
 
   await Filesystem.writeFile({
     path: fullPath,

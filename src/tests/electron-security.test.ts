@@ -6,6 +6,7 @@ import {
   loadAuthorizedFolders,
   saveAuthorizedFolders,
   isFolderAuthorized,
+  isSyncDirAuthorized,
 } from "../../electron/security";
 
 const TEST_CONFIG_PATH = path.join(
@@ -53,5 +54,22 @@ describe("Electron Security Logic", () => {
 
     expect(isFolderAuthorized(authorizedPath, folders)).toBe(true);
     expect(isFolderAuthorized("/unauthorized/path", folders)).toBe(false);
+  });
+});
+
+describe("isSyncDirAuthorized", () => {
+  const folders = new Set<string>([path.normalize("/data/sync")]);
+
+  it("accepts an authorised folder and its bills subfolder only", () => {
+    expect(isSyncDirAuthorized("/data/sync", folders)).toBe(true);
+    expect(isSyncDirAuthorized("/data/sync/bills", folders)).toBe(true);
+  });
+
+  it("refuses other names, deeper folders and traversal", () => {
+    expect(isSyncDirAuthorized("/data/sync/other", folders)).toBe(false);
+    expect(isSyncDirAuthorized("/data/sync/bills/deeper", folders)).toBe(false);
+    expect(isSyncDirAuthorized("/data/sync/../bills", folders)).toBe(false);
+    expect(isSyncDirAuthorized("/etc/bills", folders)).toBe(false);
+    expect(isSyncDirAuthorized("", folders)).toBe(false);
   });
 });

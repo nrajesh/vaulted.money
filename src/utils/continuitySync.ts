@@ -9,6 +9,7 @@ import {
 import { decryptData, encryptData } from "./crypto";
 import { generateBackupData, SYNC_SCHEMA_VERSION } from "./backupUtils";
 import { readSyncFile, writeSyncFile } from "./fs-adapter";
+import type { SyncSubfolder } from "./syncSubfolders";
 import { makeSafetyBackup } from "./safetyBackup";
 
 /**
@@ -48,11 +49,15 @@ import { makeSafetyBackup } from "./safetyBackup";
  * `ledger.json` lists the bills (details only, under `data.attachments`), so
  * adding or removing one changes the fingerprint. Each bill's bytes travel in
  * a file of its own, `vm-bill-<id>.json` (encrypted with the passphrase like
- * the sync file), written once and never rewritten: a replaced bill gets a new
+ * the sync file), kept in the `bills/` subfolder beside `ledger.json` and
+ * written once and never rewritten: a replaced bill gets a new
  * id. Cloud folders deliver files in any order, so a bill whose file has not
  * arrived is "not here yet", never "deleted": its details are kept and the
  * file is fetched on a later sync. Only a list without the bill removes it.
  * A file from an app before bills (no `attachments` list) removes nothing.
+ * Folders made before the subfolder hold their bill files beside `ledger.json`:
+ * a bill is read from `bills/` first and then from there, and every new write
+ * goes to `bills/` (the old copy is left alone).
  */
 
 export const SYNC_FILE_NAME = "ledger.json";
@@ -229,6 +234,9 @@ export const encodeSyncFile = async (
 
 export const billFileName = (id: string) => `vm-bill-${id}.json`;
 
+/** Where bill files live, inside the sync folder. */
+export const BILLS_SUBFOLDER: SyncSubfolder = "bills";
+
 const toBase64 = (bytes: Uint8Array) => {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -333,8 +341,17 @@ export type SyncStatus =
 export type ConflictChoice = "this-device" | "sync-folder";
 
 export interface SyncFileIO {
-  read: (folder: unknown, name: string) => Promise<string>;
-  write: (folder: unknown, name: string, content: string) => Promise<void>;
+  read: (
+    folder: unknown,
+    name: string,
+    subfolder?: SyncSubfolder,
+  ) => Promise<string>;
+  write: (
+    folder: unknown,
+    name: string,
+    content: string,
+    subfolder?: SyncSubfolder,
+  ) => Promise<void>;
 }
 
 export interface SyncSettings {
@@ -397,8 +414,9 @@ const BILLS_PER_SYNC = 25;
 
 // Looked up on each call, not bound once, so tests can mock the adapter.
 const defaultIO: SyncFileIO = {
-  read: (folder, name) => readSyncFile(folder, name),
-  write: (folder, name, content) => writeSyncFile(folder, name, content),
+  read: (folder, name, subfolder) => readSyncFile(folder, name, subfolder),
+  write: (folder, name, content, subfolder) =>
+    writeSyncFile(folder, name, content, subfolder),
 };
 
 interface PendingConflict {
@@ -457,6 +475,27 @@ export const createContinuitySync = ({
     memory.setBillsInFolder?.([...ids]);
   };
 
+  /** Writes a bill file into `bills/`; a folder that refuses a subfolder gets it beside `ledger.json`. */
+  const writeBillText = async (id: string, text: string) => {
+    if (!settings) return;
+    try {
+      await io.write(settings.folder, billFileName(id), text, BILLS_SUBFOLDER);
+    } catch {
+      if (!settings) return;
+      await io.write(settings.folder, billFileName(id), text);
+    }
+  };
+
+  /** Reads a bill file from `bills/`, else from beside `ledger.json` (older folders). */
+  const readBillText = async (id: string): Promise<string> => {
+    if (!settings) throw new Error("Sync is not set up");
+    try {
+      return await io.read(settings.folder, billFileName(id), BILLS_SUBFOLDER);
+    } catch {
+      return await io.read(settings.folder, billFileName(id));
+    }
+  };
+
   /** This device's books, with the bill list the sync file carries. */
   const localBooks = async () => {
     if (!settings) throw new Error("Sync is not set up");
@@ -482,9 +521,8 @@ export const createContinuitySync = ({
       if (known.has(bill.id)) continue;
       const data = await settings.dataProvider.getAttachmentFile(bill.id);
       if (!data || isStale() || !settings) continue;
-      await io.write(
-        settings.folder,
-        billFileName(bill.id),
+      await writeBillText(
+        bill.id,
         await encodeBillFile(bill.id, data, settings.passphrase),
       );
       known.add(bill.id);
@@ -505,7 +543,7 @@ export const createContinuitySync = ({
       if (isStale() || !settings) return;
       let text: string;
       try {
-        text = await io.read(settings.folder, billFileName(bill.id));
+        text = await readBillText(bill.id);
       } catch {
         continue; // Not here yet.
       }
@@ -523,9 +561,8 @@ export const createContinuitySync = ({
       }
       if (!data || isStale() || !settings) continue;
       if (lockedWithOldPassphrase) {
-        await io.write(
-          settings.folder,
-          billFileName(bill.id),
+        await writeBillText(
+          bill.id,
           await encodeBillFile(bill.id, data, settings.passphrase),
         );
         if (isStale() || !settings) return;
