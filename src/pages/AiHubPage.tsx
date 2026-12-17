@@ -1,3 +1,4 @@
+import { LegalLink } from "@/components/LegalDialog";
 import { Capacitor } from "@capacitor/core";
 import * as React from "react";
 import {
@@ -16,7 +17,6 @@ import {
   Unlink,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import { FeatureHint } from "@/components/help/FeatureHint";
 import AIProviderManagement from "@/components/management/AIProviderManagement";
 import ApiAccessCard from "@/components/settings/ApiAccessCard";
@@ -456,14 +456,14 @@ const AiHubPage = ({ focus }: { focus?: "agents" }) => {
                   defaultValue:
                     "Auto-categorize sends payee, category and sub-category names to the AI provider you choose, and only after you allow it.",
                 })}{" "}
-                <Link
-                  to="/privacy"
+                <LegalLink
+                  document="privacy"
                   className="underline underline-offset-4 hover:text-foreground"
                 >
                   {t("aiPermission.hubPolicy", {
                     defaultValue: "Privacy policy",
                   })}
-                </Link>
+                </LegalLink>
               </p>
               <AIProviderManagement
                 onProvidersChange={setProviders}

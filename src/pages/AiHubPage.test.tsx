@@ -260,9 +260,10 @@ describe("AiHubPage", () => {
         /Auto-categorize sends payee, category and sub-category names to the AI provider you choose, and only after you allow it/,
       ),
     ).toBeInTheDocument();
+    // Opens as a window over the screen, not a website page.
     expect(
-      screen.getByRole("link", { name: "Privacy policy" }),
-    ).toHaveAttribute("href", "/privacy");
+      screen.getByRole("button", { name: "Privacy policy" }),
+    ).toBeInTheDocument();
   });
 
   it("shows both parts when arriving at the agent address", async () => {
