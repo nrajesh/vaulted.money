@@ -105,6 +105,91 @@ export const getBuildNumber = async (): Promise<string> => {
   }
 };
 
+/** Marketing names for recent iPhones; iOS only reports the identifier. */
+const IPHONE_NAMES: Record<string, string> = {
+  "iPhone12,1": "iPhone 11",
+  "iPhone12,3": "iPhone 11 Pro",
+  "iPhone12,5": "iPhone 11 Pro Max",
+  "iPhone12,8": "iPhone SE (2nd generation)",
+  "iPhone13,1": "iPhone 12 mini",
+  "iPhone13,2": "iPhone 12",
+  "iPhone13,3": "iPhone 12 Pro",
+  "iPhone13,4": "iPhone 12 Pro Max",
+  "iPhone14,2": "iPhone 13 Pro",
+  "iPhone14,3": "iPhone 13 Pro Max",
+  "iPhone14,4": "iPhone 13 mini",
+  "iPhone14,5": "iPhone 13",
+  "iPhone14,6": "iPhone SE (3rd generation)",
+  "iPhone14,7": "iPhone 14",
+  "iPhone14,8": "iPhone 14 Plus",
+  "iPhone15,2": "iPhone 14 Pro",
+  "iPhone15,3": "iPhone 14 Pro Max",
+  "iPhone15,4": "iPhone 15",
+  "iPhone15,5": "iPhone 15 Plus",
+  "iPhone16,1": "iPhone 15 Pro",
+  "iPhone16,2": "iPhone 15 Pro Max",
+  "iPhone17,1": "iPhone 16 Pro",
+  "iPhone17,2": "iPhone 16 Pro Max",
+  "iPhone17,3": "iPhone 16",
+  "iPhone17,4": "iPhone 16 Plus",
+  "iPhone17,5": "iPhone 16e",
+};
+
+/** Turns what the device reports into a readable model name. */
+export const describeDeviceModel = (
+  model: string,
+  manufacturer: string | undefined,
+  platform: string,
+): string | undefined => {
+  const trimmed = model.trim();
+  if (!trimmed) return undefined;
+  if (platform === "ios") {
+    const name = IPHONE_NAMES[trimmed];
+    // Keep the identifier too: iPads and newer phones show it alone.
+    return name ? `${name} (${trimmed})` : trimmed;
+  }
+  const maker = manufacturer?.trim();
+  if (!maker || trimmed.toLowerCase().startsWith(maker.toLowerCase())) {
+    return trimmed;
+  }
+  return `${maker.charAt(0).toUpperCase()}${maker.slice(1)} ${trimmed}`;
+};
+
+/**
+ * The environment with the exact device model and OS version from the native
+ * app (iOS shares no model in its user agent). It stays on the device. On the
+ * web and desktop, or if the plugin call fails, it is the user-agent reading.
+ */
+export const getDetailedEnvironmentInfo = async (
+  agent?: string,
+): Promise<EnvironmentInfo> => {
+  const info = getEnvironmentInfo(agent);
+  if (!Capacitor.isNativePlatform()) return info;
+  try {
+    const { Device } = await import("@capacitor/device");
+    const details = await Device.getInfo();
+    const platform = details.platform;
+    const osName =
+      details.operatingSystem === "ios"
+        ? "iOS"
+        : details.operatingSystem === "android"
+          ? "Android"
+          : undefined;
+    return {
+      ...info,
+      os:
+        osName && details.osVersion
+          ? `${osName} ${details.osVersion}`
+          : info.os,
+      device:
+        describeDeviceModel(details.model, details.manufacturer, platform) ??
+        info.device,
+    };
+  } catch {
+    return info;
+  }
+};
+
 /** The lines of a diagnostics report that describe the environment. */
 export const environmentLines = (
   info: EnvironmentInfo,

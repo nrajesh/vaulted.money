@@ -1,5 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Capacitor } from "@capacitor/core";
 import {
+  describeDeviceModel,
+  getDetailedEnvironmentInfo,
   environmentLines,
   getEnvironmentInfo,
   parseBrowser,
@@ -99,5 +102,58 @@ describe("environment details for bug reports", () => {
     const lines = environmentLines(getEnvironmentInfo(IPHONE));
     expect(lines.some((line) => line.startsWith("Device:"))).toBe(false);
     expect(lines.some((line) => line.startsWith("Language:"))).toBe(false);
+  });
+});
+
+const getInfo = vi.hoisted(() => vi.fn());
+vi.mock("@capacitor/device", () => ({ Device: { getInfo } }));
+
+describe("exact device details from the native app", () => {
+  beforeEach(() => {
+    getInfo.mockReset();
+    vi.restoreAllMocks();
+  });
+
+  it("names the iPhone model and keeps the identifier", async () => {
+    vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+    vi.spyOn(Capacitor, "getPlatform").mockReturnValue("ios");
+    getInfo.mockResolvedValue({
+      model: "iPhone16,1",
+      manufacturer: "Apple",
+      platform: "ios",
+      operatingSystem: "ios",
+      osVersion: "18.7.1",
+    });
+    const info = await getDetailedEnvironmentInfo(IPHONE);
+    expect(info.device).toBe("iPhone 15 Pro (iPhone16,1)");
+    expect(info.os).toBe("iOS 18.7.1");
+  });
+
+  it("shows an unknown iPad by its identifier", () => {
+    expect(describeDeviceModel("iPad14,3", "Apple", "ios")).toBe("iPad14,3");
+  });
+
+  it("adds the maker to an Android model", async () => {
+    expect(describeDeviceModel("Pixel 8", "Google", "android")).toBe(
+      "Google Pixel 8",
+    );
+    expect(describeDeviceModel("Samsung SM-S911B", "samsung", "android")).toBe(
+      "Samsung SM-S911B",
+    );
+  });
+
+  it("falls back to the user agent when the call fails", async () => {
+    vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+    getInfo.mockRejectedValue(new Error("no plugin"));
+    const info = await getDetailedEnvironmentInfo(ANDROID);
+    expect(info.device).toBe("Pixel 8");
+    expect(info.os).toBe("Android 14");
+  });
+
+  it("does not call the plugin on web or desktop", async () => {
+    vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(false);
+    const info = await getDetailedEnvironmentInfo(ELECTRON);
+    expect(getInfo).not.toHaveBeenCalled();
+    expect(info.browser).toContain("Electron 33");
   });
 });
