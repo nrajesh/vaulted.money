@@ -82,6 +82,19 @@ describe("environment details for bug reports", () => {
     expect(body).not.toContain("[e.g.");
   });
 
+  it("puts the build number in the GitHub issue too", () => {
+    vi.stubGlobal("__APP_VERSION__", "2.6.0");
+    const url = buildGitHubFeedbackUrl("bug", {
+      pathname: "/budgets",
+      environment: getEnvironmentInfo(IPHONE),
+      build: "16",
+    });
+    vi.unstubAllGlobals();
+    expect(new URL(url).searchParams.get("body")).toContain(
+      "v2.6.0 (build 16)",
+    );
+  });
+
   it("leaves out empty extras", () => {
     const lines = environmentLines(getEnvironmentInfo(IPHONE));
     expect(lines.some((line) => line.startsWith("Device:"))).toBe(false);

@@ -86,6 +86,19 @@ export const FeedbackLauncher = ({
   const [selectedKind, setSelectedKind] = React.useState<FeedbackKind>(
     FEEDBACK_KIND.BUG,
   );
+  // Read ahead, while the dialog is open, so "Open GitHub issue" can stay a
+  // plain click (a browser blocks a new tab opened after waiting).
+  const [build, setBuild] = React.useState("");
+  React.useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void getBuildNumber().then((value) => {
+      if (!cancelled) setBuild(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   const copyDiagnostics = React.useCallback(async () => {
     const diagnosticsText = buildFeedbackDiagnostics({
@@ -125,11 +138,12 @@ export const FeedbackLauncher = ({
     const feedbackUrl = buildGitHubFeedbackUrl(selectedKind, {
       pathname: location.pathname,
       environment: getEnvironmentInfo(),
+      build,
     });
 
     window.open(feedbackUrl, "_blank", "noopener,noreferrer");
     setOpen(false);
-  }, [location.pathname, selectedKind, setOpen]);
+  }, [build, location.pathname, selectedKind, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

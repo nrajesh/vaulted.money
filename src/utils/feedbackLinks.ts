@@ -25,6 +25,8 @@ interface FeedbackContext {
   pathname: string;
   /** What the app is running as and in, for the pre-filled issue. */
   environment?: EnvironmentInfo;
+  /** The store build number of the iPhone or Android app, when there is one. */
+  build?: string;
   /** Kept for callers that only know the shell ("Web App", "Electron App"). */
   appContext?: string;
 }
@@ -43,10 +45,14 @@ interface DiagnosticsContext {
   appContext?: string;
 }
 
-const environmentSummary = ({ environment, appContext }: FeedbackContext) =>
+const environmentSummary = ({
+  environment,
+  appContext,
+  build,
+}: FeedbackContext) =>
   environment
     ? [
-        ` - App: ${environment.channel}, v${environment.version}`,
+        ` - App: ${environment.channel}, v${environment.version}${build ? ` (build ${build})` : ""}`,
         ` - OS: ${environment.os}${environment.device ? ` (${environment.device})` : ""}`,
         ` - Browser: ${environment.browser}`,
       ].join("\n")
