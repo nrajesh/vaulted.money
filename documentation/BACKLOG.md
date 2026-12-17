@@ -169,4 +169,3 @@ Agreed with the owner for later this week. Nothing here blocks the 2.4.0 submiss
 - **Rebuild the store images from the current UI.** The header image (`header.mjs`) and the store screenshots still show older wording on the dashboard cards ("Financial runway", "Total Savings" instead of "Saved per month", "Net worth"). Rebuild them after the dashboard labels change, then upload the header, iPhone, Duo and iPad sets again (and the Google Play and Microsoft Store sets). Keep the subtitle "Secure, private money tracker" on the header.
 - **Play Data safety vs the Apple label.** Apple now declares Other Financial Info (see `documentation/STORE_LISTING.md`, App Privacy); Play still says "No data collected". Decide whether to match them.
 
-- **Static HTML for /terms.** Like `/privacy`, give the Terms page a script-free copy (`dist/terms.html`, a `vercel.json` rewrite) before the URL goes into a store listing. Found by Codex on the Terms PR.
