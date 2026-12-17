@@ -141,4 +141,12 @@ describe("SettingsPage", () => {
     expect(edit.parentElement).toBe(create.parentElement);
     expect(edit.parentElement?.className).toContain("grid-cols-2");
   });
+
+  it("shows the app version in About so people can quote it in bug reports", () => {
+    vi.stubGlobal("__APP_VERSION__", "9.8.7");
+    ledger.active = null;
+    renderPage();
+    expect(screen.getByTestId("app-version")).toHaveTextContent("v9.8.7");
+    vi.unstubAllGlobals();
+  });
 });
