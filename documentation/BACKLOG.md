@@ -7,7 +7,7 @@ Work agreed for later releases. Move an item into a spec under `specs/` when it 
 - **Sync now button for laptops and browsers.** Put it in the header's "More actions" menu with its own icon (not the circular arrow that Reset uses), showing when it last synced. Phones already pull down to sync.
 - **Show balance / Hide balance.** The Transactions button should read "Hide balance" while the Balance column is on.
 - **Pager stays put.** On Transactions (and other paged tables) First, Previous, Next and Last move when a page has fewer rows. Keep the table at a steady height, or pin the pager, so it stays in one place on every page.
-- **Re-render the homepage videos** (showreel and API demo) so they show the Backup & data tabs. No release needed.
+- **Videos show the old menus.** The sync demo (one ledger, two devices, 0:03 of the laptop shot) shows the sidebar from before 2.6.0: Your data, Backup, Language and Currencies are listed, and "Support the project" is not "Support". Not worth re-rendering alone, because each film adds tens of MB to the public history. At the next planned video refresh, capture without the sidebar in frame (crop to the page, or collapse the menu) so menu changes never date the films. The showreel scenes do not use the old Backup page.
 
 ## 2.5.1
 
