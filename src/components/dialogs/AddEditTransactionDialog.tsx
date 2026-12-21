@@ -1189,8 +1189,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             name="remarks"
                             render={({ field }) => (
                               <FormItem className="space-y-0">
-                                <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                  <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                {/* Notes can be long ("Contract K17300012 (Copy)"):
+                                    the value gets a full-width line of its own so
+                                    the end of the text is never clipped. */}
+                                <div className="flex min-h-14 flex-col justify-center gap-1 px-4 py-2">
+                                  <FormLabel className="min-w-0 text-base font-medium">
                                     {t(
                                       "dialogs.addEditTransaction.fields.mobileNotes",
                                       { defaultValue: "Notes" },
@@ -1200,7 +1203,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     <Input
                                       {...field}
                                       placeholder="Optional"
-                                      className="h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-right text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                      className="h-10 w-full min-w-0 border-0 bg-transparent px-0 text-left text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                   </FormControl>
                                 </div>
