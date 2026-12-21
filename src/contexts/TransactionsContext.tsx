@@ -1,5 +1,6 @@
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
+import { toStoredDate } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 import {
@@ -643,7 +644,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           transfer_id: transferId,
           user_id: ledgerId,
           category: "Transfer",
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
         };
         // Destructure receivingAmount as we don't store it in the source side amount field directly usually
         // but the dialog sends it.
@@ -676,7 +677,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           transfer_id: transferId,
           user_id: ledgerId,
           category: "Transfer",
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
         };
         const { receivingAmount: _receivingAmount2, ...cleanDest } =
           destTransaction;
@@ -694,7 +695,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const added = await dataProvider.addTransaction({
           ...transaction,
           user_id: ledgerId,
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
           currency:
             ((transaction as Record<string, unknown>).currency as string) ||
             "USD", // Ensure currency is present
@@ -712,6 +713,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         receivingAmount?: number;
       },
     ) => {
+      // The form hands over a plain "yyyy-MM-dd"; store it as local noon.
+      transaction = { ...transaction, date: toStoredDate(transaction.date) };
+
       // Read before saving: the other side only follows what changes.
       const previous = await dataProvider.getTransactionById(transaction.id);
 
