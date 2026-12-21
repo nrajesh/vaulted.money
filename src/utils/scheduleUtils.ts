@@ -23,7 +23,8 @@ export function hasScheduleEnded(
  * Scheduled screen shows and posts it. The edit form holds an unsigned figure
  * and takes the sign from its Expense or Income tab, so the caller passes the
  * signed `amount`; copying the form's figure made an expense schedule post as
- * income from then on.
+ * income from then on. The frequency is copied only when the form really
+ * has one (not "None").
  */
 export function applyOccurrenceEditToSchedule(
   schedule: ScheduledTransaction,
@@ -39,6 +40,11 @@ export function applyOccurrenceEditToSchedule(
     recurrenceEndDate?: string;
   },
 ): ScheduledTransaction {
+  // An occurrence that carries no frequency of its own shows "None" in the
+  // form. Writing that onto the schedule made it fall back to monthly, so a
+  // quarterly or "3m" schedule quietly changed. The schedule keeps its own.
+  const keepsOwnFrequency =
+    !edit.recurrenceFrequency || edit.recurrenceFrequency === "None";
   return {
     ...schedule,
     account: edit.account,
@@ -47,7 +53,9 @@ export function applyOccurrenceEditToSchedule(
     sub_category: edit.sub_category || null,
     amount: edit.amount,
     remarks: edit.remarks || null,
-    frequency: edit.recurrenceFrequency as ScheduledTransaction["frequency"],
+    frequency: keepsOwnFrequency
+      ? schedule.frequency
+      : (edit.recurrenceFrequency as ScheduledTransaction["frequency"]),
     end_date: edit.recurrenceEndDate || null,
   };
 }

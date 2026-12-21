@@ -48,4 +48,27 @@ describe("applyOccurrenceEditToSchedule", () => {
     expect(updated.date).toBe(loanSchedule.date);
     expect(updated.user_id).toBe("home");
   });
+
+  it("keeps the schedule's own frequency when the form says None", () => {
+    const quarterly = { ...loanSchedule, frequency: "3m" };
+    for (const recurrenceFrequency of ["None", "", undefined]) {
+      const updated = applyOccurrenceEditToSchedule(quarterly, {
+        account: "Auto Loan",
+        vendor: "Kia Finance",
+        amount: -475,
+        recurrenceFrequency,
+      });
+      expect(updated.frequency).toBe("3m");
+    }
+  });
+
+  it("copies a frequency the form really has", () => {
+    const updated = applyOccurrenceEditToSchedule(loanSchedule, {
+      account: "Auto Loan",
+      vendor: "Kia Finance",
+      amount: -475,
+      recurrenceFrequency: "Weekly",
+    });
+    expect(updated.frequency).toBe("Weekly");
+  });
 });
