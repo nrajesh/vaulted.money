@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
+import { buildTransferCounterparts } from "@/utils/transferCounterparty";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -135,6 +136,7 @@ const TransactionRow = React.memo(
     navigate,
     toast,
     isValidTransfer,
+    payeeLabel,
     hasAttachment,
     onOpenAttachment,
     onDropFile,
@@ -171,6 +173,8 @@ const TransactionRow = React.memo(
     navigate: ReturnType<typeof useNavigate>; // useNavigate return type is NavigateFunction.
     toast: ReturnType<typeof useToast>["toast"]; // `useToast` return type.
     isValidTransfer: boolean;
+    /** Payee, or the other account of a transfer that has no payee text. */
+    payeeLabel: string;
   }) => {
     const { t, i18n } = useTranslation();
     const isFuture = useMemo(() => {
@@ -276,11 +280,7 @@ const TransactionRow = React.memo(
               <div className="flex flex-col items-center justify-center gap-1">
                 <Checkbox
                   aria-label={t("transactionsTable.selectTransaction", {
-                    name:
-                      transaction.vendor ||
-                      t("transactionsTable.noPayee", {
-                        defaultValue: "No payee",
-                      }),
+                    name: payeeLabel,
                     defaultValue: "Select transaction: {{name}}",
                   })}
                   checked={isSelected}
@@ -342,7 +342,10 @@ const TransactionRow = React.memo(
               {renderCell("sub_category", transaction.sub_category)}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
-              {renderCell("vendor", transaction.vendor)}
+              {renderCell(
+                "vendor",
+                transaction.vendor || (isValidTransfer ? payeeLabel : ""),
+              )}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
               {renderCell("account", transaction.account)}
@@ -452,6 +455,7 @@ const TransactionMobileCard = React.memo(
     navigate,
     toast,
     isValidTransfer,
+    payeeLabel,
     selectionActive,
     hasAttachment,
     onOpenAttachment,
@@ -486,6 +490,8 @@ const TransactionMobileCard = React.memo(
     navigate: ReturnType<typeof useNavigate>;
     toast: ReturnType<typeof useToast>["toast"];
     isValidTransfer: boolean;
+    /** Payee, or the other account of a transfer that has no payee text. */
+    payeeLabel: string;
     /** Something is selected (bulk mode): the card does not swipe. */
     selectionActive: boolean;
   }) => {
@@ -518,11 +524,7 @@ const TransactionMobileCard = React.memo(
         selectedCurrency,
     });
 
-    const payeeName =
-      transaction.vendor ||
-      t("transactionsTable.noPayee", {
-        defaultValue: "No payee",
-      });
+    const payeeName = payeeLabel;
 
     // One action list for the swipe buttons, the "…" menu and long press, in
     // the order the card's right-click menu had: select, edit (not for a
@@ -630,11 +632,7 @@ const TransactionMobileCard = React.memo(
               <div className="flex min-w-0 items-start gap-3">
                 <Checkbox
                   aria-label={t("transactionsTable.selectTransaction", {
-                    name:
-                      transaction.vendor ||
-                      t("transactionsTable.noPayee", {
-                        defaultValue: "No payee",
-                      }),
+                    name: payeeLabel,
                     defaultValue: "Select transaction: {{name}}",
                   })}
                   checked={isSelected}
@@ -651,10 +649,7 @@ const TransactionMobileCard = React.memo(
                   <div className="flex min-w-0 items-start gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       <div className="min-w-0 break-words text-base font-bold leading-snug">
-                        {transaction.vendor ||
-                          t("transactionsTable.noPayee", {
-                            defaultValue: "No payee",
-                          })}
+                        {payeeLabel}
                       </div>
                       {transaction.transfer_id && isValidTransfer && (
                         <button
@@ -806,6 +801,39 @@ const TransactionTable = ({
     d.setHours(0, 0, 0, 0);
     return d;
   }, []);
+
+  // A transfer linked by hand or imported can have no payee text: show the
+  // other account instead of "No payee".
+  const transferCounterparts = useMemo(
+    () => buildTransferCounterparts(transactions),
+    [transactions],
+  );
+  const { t: translate } = useTranslation();
+  const payeeLabelFor = useCallback(
+    (transaction: Transaction) => {
+      if (transaction.vendor) return transaction.vendor;
+      const other = transaction.transfer_id
+        ? transferCounterparts
+            .get(transaction.transfer_id)
+            ?.find((row) => row.id !== transaction.id)?.account
+        : undefined;
+      if (other) {
+        return transaction.amount < 0
+          ? translate("transactionsTable.transferTo", {
+              account: other,
+              defaultValue: "Transfer to {{account}}",
+            })
+          : translate("transactionsTable.transferFrom", {
+              account: other,
+              defaultValue: "Transfer from {{account}}",
+            });
+      }
+      return translate("transactionsTable.noPayee", {
+        defaultValue: "No payee",
+      });
+    },
+    [transferCounterparts, translate],
+  );
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -1177,6 +1205,7 @@ const TransactionTable = ({
                   )
                 }
                 selectionActive={numSelected > 0}
+                payeeLabel={payeeLabelFor(transaction)}
                 hasAttachment={attachmentIds.has(transaction.id)}
                 onOpenAttachment={openAttachment}
                 onDropFile={dropFile}
@@ -1315,6 +1344,7 @@ const TransactionTable = ({
                       !transaction.transfer_id.startsWith("split-")
                     )
                   }
+                  payeeLabel={payeeLabelFor(transaction)}
                   hasAttachment={attachmentIds.has(transaction.id)}
                   onOpenAttachment={openAttachment}
                   onDropFile={dropFile}

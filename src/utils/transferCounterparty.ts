@@ -1,0 +1,39 @@
+import type { Transaction } from "@/types/dataProvider";
+
+/** A transfer link that joins two rows (not the "split-" groups). */
+export const isLinkedTransfer = (transaction: {
+  transfer_id?: string | null;
+}): boolean =>
+  !!(transaction.transfer_id && !transaction.transfer_id.startsWith("split-"));
+
+/**
+ * The account on the other side of a linked transfer. Entries linked by hand
+ * or imported can have no payee text at all: a transfer has no payee, its
+ * "payee" is the other account. Returns null when this is not a linked
+ * transfer or the other row is not in `all`.
+ */
+export function transferCounterpartyAccount(
+  transaction: { id?: string; transfer_id?: string | null },
+  all: ReadonlyArray<Pick<Transaction, "id" | "transfer_id" | "account">>,
+): string | null {
+  if (!isLinkedTransfer(transaction)) return null;
+  const other = all.find(
+    (row) =>
+      row.transfer_id === transaction.transfer_id && row.id !== transaction.id,
+  );
+  return other?.account || null;
+}
+
+/** Builds the lookup once for a list, instead of scanning it per row. */
+export function buildTransferCounterparts(
+  all: ReadonlyArray<Pick<Transaction, "id" | "transfer_id" | "account">>,
+): Map<string, { id: string; account: string }[]> {
+  const byLink = new Map<string, { id: string; account: string }[]>();
+  for (const row of all) {
+    if (!isLinkedTransfer(row)) continue;
+    const list = byLink.get(row.transfer_id as string) ?? [];
+    list.push({ id: row.id, account: row.account });
+    byLink.set(row.transfer_id as string, list);
+  }
+  return byLink;
+}

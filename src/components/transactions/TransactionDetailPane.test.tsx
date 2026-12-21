@@ -103,4 +103,50 @@ describe("TransactionDetailPane", () => {
     renderPane(make({ is_projected: true }));
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   });
+
+  it("names the other account for a linked transfer that has no payee", () => {
+    const outgoing = make({
+      id: "out",
+      vendor: "",
+      account: "Checking",
+      amount: -100,
+      transfer_id: "link-1",
+      category: "Transfer",
+    });
+    const incoming = make({
+      id: "in",
+      vendor: "",
+      account: "Savings",
+      amount: 100,
+      transfer_id: "link-1",
+      category: "Transfer",
+    });
+    const { unmount } = render(
+      <TransactionDetailPane
+        transaction={outgoing}
+        allTransactions={[outgoing, incoming]}
+        currencyFor={() => "EUR"}
+        onEdit={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "Transfer to Savings" }),
+    ).toBeInTheDocument();
+    unmount();
+    render(
+      <TransactionDetailPane
+        transaction={incoming}
+        allTransactions={[outgoing, incoming]}
+        currencyFor={() => "EUR"}
+        onEdit={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { name: "Transfer from Checking" }),
+    ).toBeInTheDocument();
+  });
 });

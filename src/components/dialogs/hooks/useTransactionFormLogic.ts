@@ -7,6 +7,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import { historicalMapping } from "@/hooks/useAutoCategorize";
 
 export const transactionFormSchema = z
@@ -35,6 +36,8 @@ export type AddEditTransactionFormValues = z.infer<
 
 interface UseTransactionFormLogicProps {
   transactionToEdit?: Partial<{
+    id: string;
+    transfer_id: string | null;
     date: string;
     account: string;
     vendor: string;
@@ -129,6 +132,11 @@ export const useTransactionFormLogic = ({
       : null;
   const isCategoryLocked = isTransfer && !keptCategory;
 
+  // Read inside the reset below without re-running it (and wiping what is
+  // being typed) every time the list refreshes.
+  const allTransactionsRef = useRef(allTransactions);
+  allTransactionsRef.current = allTransactions;
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
@@ -144,7 +152,15 @@ export const useTransactionFormLogic = ({
             ? formatDateToYYYYMMDD(new Date(transactionToEdit.date))
             : formatDateToYYYYMMDD(new Date()),
           account: transactionToEdit.account || "",
-          vendor: transactionToEdit.vendor || "",
+          // A transfer linked by hand or imported can have no payee text; its
+          // payee is the account on the other side.
+          vendor:
+            transactionToEdit.vendor ||
+            transferCounterpartyAccount(
+              transactionToEdit,
+              allTransactionsRef.current,
+            ) ||
+            "",
           category: transactionToEdit.category || "",
           sub_category: transactionToEdit.sub_category || "",
           amount: Math.abs(transactionToEdit.amount || 0),
