@@ -343,6 +343,28 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
+### Release notes for 2.6.1 [500]
+
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.6.0 was submitted to all three stores on 17 December 2026.
+
+**No native dependency changes** since 2.6.0 (Capacitor 9.2.0 and Electron are as before), but the iOS and Android builds must still be made after `pnpm build:app` and `cap sync`. The version is 2.6.1: Android `versionCode` 20601, iOS build 17.
+
+```
+Same money, fewer surprises.
+
+• Travel without losing a day: dates stay as you pick them
+• Editing a repeating payment keeps expenses as expenses
+• Scheduled transfers post once, not twice
+• New switch: a payee named like your account can be a normal payment
+• One-off transfers between currencies post correctly
+• Messages disappear on their own
+• Long notes show in full on your phone
+• Linked transfers name the other account
+• Plus security and usability updates under the hood
+```
+
+**Status of 2.6.1:** not tagged or submitted yet. Before any "Submit", open each store field on a freshly loaded page and compare it with this file.
+
 ### Release notes for 2.6.0 [500]
 
 Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.5.0 is live on Google Play (published 16 December 2026) and the Microsoft Store; Apple has approved 2.5.0 too, so iPhone 2.6.0 (build 16) can be submitted.
