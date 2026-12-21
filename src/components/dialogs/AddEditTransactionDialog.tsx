@@ -1,3 +1,4 @@
+import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import {
@@ -50,6 +51,7 @@ import {
   AddEditTransactionFormValues,
 } from "./hooks/useTransactionFormLogic";
 import { useTranslation } from "react-i18next";
+import { TransferChoiceSwitch } from "@/components/TransferChoiceSwitch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isAiReady } from "@/utils/aiModels";
 import {
@@ -273,6 +275,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     transactionType,
     setTransactionType,
     isTransfer,
+    canChooseTransfer,
+    transferChoice,
+    setTransferChoice,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
@@ -280,6 +285,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     autoCalculatedReceivingAmount,
     allAccounts,
   } = useTransactionFormLogic({ transactionToEdit, isOpen });
+
+  // The schema lets a payee share the account's name only when it is a normal
+  // payment, so it needs to know the switch.
+  const isNormalPayment = canChooseTransfer && !transferChoice;
+  React.useEffect(() => {
+    form.setValue("singleSided", isNormalPayment);
+  }, [form, isNormalPayment]);
 
   const accountValue = form.watch("account");
   const vendorValue = form.watch("vendor");
@@ -498,6 +510,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
     const transactionData = {
       ...transactionToEdit,
+      // Only a new entry chooses; a duplicate keeps what its original was.
+      ...(canChooseTransfer ? { singleSided: !transferChoice } : {}),
       date: values.date,
       account: values.account,
       vendor: values.vendor,
@@ -531,18 +545,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           (s) => s.id === transactionToEdit.recurrence_id,
         );
         if (originalSchedule) {
-          await updateScheduledTransaction({
-            ...originalSchedule,
-            account: values.account,
-            vendor: values.vendor,
-            category: values.category || "",
-            sub_category: values.sub_category || null,
-            amount: values.amount,
-            remarks: values.remarks || null,
-            frequency: values.recurrenceFrequency as
-              "None" | "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly",
-            end_date: values.recurrenceEndDate || null,
-          });
+          await updateScheduledTransaction(
+            applyOccurrenceEditToSchedule(originalSchedule, {
+              ...values,
+              amount: finalAmount,
+            }),
+          );
         }
       }
     } else {
@@ -601,10 +609,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     () =>
       baseAccountOptions.map((option) => ({
         ...option,
-        disabled:
-          option.value === vendorValue && allAccounts.includes(vendorValue),
+        // The same name is allowed when the payee is a normal payment.
+        disabled: option.value === vendorValue && isTransfer,
       })),
-    [baseAccountOptions, vendorValue, allAccounts],
+    [baseAccountOptions, vendorValue, isTransfer],
   );
 
   const combinedBaseVendorOptions = React.useMemo(
@@ -615,14 +623,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     [baseAccountOptions, baseVendorOptions],
   );
 
-  const filteredCombinedVendorOptions = React.useMemo(
-    () =>
-      combinedBaseVendorOptions.map((option) => ({
-        ...option,
-        disabled: option.value === accountValue,
-      })),
-    [combinedBaseVendorOptions, accountValue],
-  );
+  // Naming the account as the payee is caught on save, unless the switch makes
+  // it a normal payment, so no option is blocked here.
+  const filteredCombinedVendorOptions = combinedBaseVendorOptions;
 
   const categoryOptions = React.useMemo(
     () =>
@@ -978,6 +981,16 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             onClick={() => setMobilePicker("vendor")}
                           />
+                          {canChooseTransfer && (
+                            <>
+                              <div className="border-t" />
+                              <TransferChoiceSwitch
+                                className="px-4 py-3"
+                                checked={transferChoice}
+                                onChange={setTransferChoice}
+                              />
+                            </>
+                          )}
                           {!isTransfer && vendorValue && config.provider && (
                             <>
                               <div className="border-t" />
@@ -1421,6 +1434,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   { defaultValue: "No results found." },
                                 )}
                               />
+                              {canChooseTransfer && (
+                                <TransferChoiceSwitch
+                                  className="mt-2"
+                                  checked={transferChoice}
+                                  onChange={setTransferChoice}
+                                />
+                              )}
                               {!isTransfer &&
                                 field.value &&
                                 config.provider && (
