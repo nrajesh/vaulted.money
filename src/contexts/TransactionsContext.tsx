@@ -957,10 +957,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     async (transaction: Omit<ScheduledTransaction, "id" | "created_at">) => {
       const userId = ledgerId;
 
-      // Check for transfer
-      const isTransfer = accounts.some(
-        (acc) => acc.name === transaction.vendor,
-      );
+      // A payee named like an account is a transfer, unless the schedule was
+      // saved as a normal payment ("Transfer between my accounts" off).
+      const isTransfer =
+        !transaction.single_sided &&
+        accounts.some((acc) => acc.name === transaction.vendor);
 
       if (isTransfer) {
         const transferId = uuidv4();
@@ -1033,9 +1034,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       const userId = transaction.user_id || ledgerId;
 
       // 1. Determine if this update makes it a Transfer
-      const isTargetTransfer = accounts.some(
-        (acc) => acc.name === transaction.vendor,
-      );
+      const isTargetTransfer =
+        !transaction.single_sided &&
+        accounts.some((acc) => acc.name === transaction.vendor);
       const hasTransferId = !!transaction.transfer_id;
 
       if (hasTransferId && !isTargetTransfer) {
@@ -1520,6 +1521,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       today.setHours(0, 0, 0, 0); // Normalize to start of day for comparison
 
       let processedCount = 0;
+      // A transfer is stored as two schedules, one per account. Each one posts
+      // the whole transfer, so only the first one met in this pass may post it
+      // (both still move to their next date), or it posted twice.
+      const postedTransfers = new Set<string>();
 
       for (const st of freshSchedules) {
         if (operationProgressRef.current) break; // Break loop if an operation is in progress
@@ -1614,9 +1619,15 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             is_scheduled_origin: true,
             user_id: st.user_id,
             recurrence_id: st.id,
+            // A payee named like an account is a normal payment when the
+            // schedule was saved that way.
+            singleSided: st.single_sided === true,
           };
 
-          await addTransaction(transactionPayload);
+          const alreadyPosted =
+            !!st.transfer_id && postedTransfers.has(st.transfer_id);
+          if (st.transfer_id) postedTransfers.add(st.transfer_id);
+          if (!alreadyPosted) await addTransaction(transactionPayload);
 
           // 2. Advance Schedule
           const newNextDate = calculateNextDate(nextDate, st.frequency);

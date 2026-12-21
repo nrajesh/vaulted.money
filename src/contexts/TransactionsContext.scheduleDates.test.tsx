@@ -1,6 +1,6 @@
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
@@ -92,5 +92,91 @@ describe("schedules that start today, west of UTC", () => {
     renderHook(() => useTransactions(), { wrapper });
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(await provider.getTransactions("home")).toHaveLength(0);
+  });
+});
+
+/* A payee that shares an account's name: a transfer, or a normal payment. */
+describe("schedules to a payee named like an account", () => {
+  // A pass that is still moving schedules on would write its rows back after
+  // the next test cleared the tables.
+  afterEach(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Broker", true, "home");
+  });
+
+  const due = (extra: Record<string, unknown> = {}) => ({
+    user_id: "home",
+    account: "Checking",
+    vendor: "Broker",
+    category: "Investments",
+    amount: -2000,
+    currency: "EUR",
+    date: new Date().toISOString(),
+    frequency: "1m",
+    ...extra,
+  });
+
+  const addSchedule = async (extra?: Record<string, unknown>) => {
+    const view = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(view.result.current.accounts).toHaveLength(2));
+    await act(async () => {
+      await view.result.current.addScheduledTransaction(due(extra) as never);
+    });
+    return view;
+  };
+
+  it("makes a linked pair of schedules when it is a transfer", async () => {
+    await addSchedule();
+    const rows = await provider.getScheduledTransactions("home");
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.transfer_id)).toBe(true);
+  });
+
+  it("makes one plain schedule when it is a normal payment", async () => {
+    await addSchedule({ single_sided: true });
+    const rows = await provider.getScheduledTransactions("home");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].transfer_id).toBeFalsy();
+    expect(rows[0].single_sided).toBe(true);
+    expect(rows[0].category).toBe("Investments");
+  });
+
+  it("posts a due transfer once, not once per schedule", async () => {
+    await addSchedule();
+    await waitFor(async () => {
+      expect((await provider.getTransactions("home")).length).toBeGreaterThan(
+        0,
+      );
+    });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const posted = await provider.getTransactions("home");
+    expect(posted).toHaveLength(2);
+    expect(new Set(posted.map((row) => row.transfer_id)).size).toBe(1);
+    // Both schedules moved on.
+    const next = await provider.getScheduledTransactions("home");
+    expect(next.every((row) => new Date(row.date) > new Date())).toBe(true);
+  });
+
+  it("posts a due normal payment as one transaction in its own category", async () => {
+    await addSchedule({ single_sided: true });
+    await waitFor(async () => {
+      expect((await provider.getTransactions("home")).length).toBeGreaterThan(
+        0,
+      );
+    });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const posted = await provider.getTransactions("home");
+    expect(posted).toHaveLength(1);
+    expect(posted[0]).toMatchObject({
+      account: "Checking",
+      vendor: "Broker",
+      category: "Investments",
+      amount: -2000,
+    });
+    expect(posted[0].transfer_id).toBeFalsy();
   });
 });

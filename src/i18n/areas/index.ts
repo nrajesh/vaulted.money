@@ -50,6 +50,7 @@ import { accountBulkEdit } from "./accountBulkEdit";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
+import { transferChoice } from "./transferChoice";
 import { consistency } from "./consistency";
 import { totalsLabels } from "./totalsLabels";
 import { dashboardScope } from "./dashboardScope";
@@ -109,6 +110,7 @@ export const areaTranslations: AreaTranslations[] = [
   changeHistory,
   resetSafety,
   importDuplicates,
+  transferChoice,
   consistency,
   totalsLabels,
   dashboardScope,
