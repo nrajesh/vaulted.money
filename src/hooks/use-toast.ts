@@ -3,6 +3,7 @@ import * as React from "react";
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 1;
+const DEFAULT_TOAST_DURATION = 5000;
 const TOAST_REMOVE_DELAY = 1000000;
 
 type ToasterToast = ToastProps & {
@@ -157,6 +158,11 @@ function toast({ ...props }: Toast) {
       },
     },
   });
+
+  // Radix pauses its own timer while the toast is hovered or focused, and on a
+  // phone a tap leaves it paused for good. Dismiss on a plain timer as well.
+  const lifetime = props.duration ?? DEFAULT_TOAST_DURATION;
+  if (Number.isFinite(lifetime)) setTimeout(dismiss, lifetime);
 
   return {
     id: id,
