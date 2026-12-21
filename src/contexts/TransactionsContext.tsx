@@ -661,7 +661,18 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           ...transaction,
           account: transaction.vendor, // Swap account and vendor
           vendor: transaction.account,
-          amount: transaction.receivingAmount || -transaction.amount, // Use receiving amount (positive usually)
+          // The other leg always has the opposite sign. A typed receiving
+          // amount (another currency) only supplies the size, never the sign.
+          amount: transaction.receivingAmount
+            ? transaction.amount < 0
+              ? Math.abs(transaction.receivingAmount)
+              : -Math.abs(transaction.receivingAmount)
+            : -transaction.amount,
+          // This leg lives in the destination account, so it takes that
+          // account's currency, not the source's.
+          currency:
+            accounts.find((acc) => acc.name === transaction.vendor)?.currency ||
+            (transaction as Record<string, unknown>).currency,
           transfer_id: transferId,
           user_id: ledgerId,
           category: "Transfer",

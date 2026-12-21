@@ -3,6 +3,7 @@ import * as React from "react";
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 1;
+const DEFAULT_TOAST_DURATION = 5000;
 const TOAST_REMOVE_DELAY = 1000000;
 
 type ToasterToast = ToastProps & {
@@ -146,6 +147,22 @@ function toast({ ...props }: Toast) {
     });
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id });
 
+  let dismissTimer: ReturnType<typeof setTimeout> | undefined;
+  let remaining = props.duration ?? DEFAULT_TOAST_DURATION;
+  let startedAt = 0;
+  function startDismissTimer() {
+    if (!Number.isFinite(remaining)) return;
+    clearTimeout(dismissTimer);
+    startedAt = Date.now();
+    dismissTimer = setTimeout(dismiss, remaining);
+  }
+  function pauseDismissTimer() {
+    if (!dismissTimer) return;
+    clearTimeout(dismissTimer);
+    dismissTimer = undefined;
+    remaining = Math.max(remaining - (Date.now() - startedAt), 1000);
+  }
+
   dispatch({
     type: "ADD_TOAST",
     toast: {
@@ -155,8 +172,24 @@ function toast({ ...props }: Toast) {
       onOpenChange: (open) => {
         if (!open) dismiss();
       },
+      // Keyboard focus inside the toast (its Undo button) holds the timer, so
+      // the control never disappears while someone is using it.
+      onFocus: (event) => {
+        props.onFocus?.(event);
+        pauseDismissTimer();
+      },
+      onBlur: (event) => {
+        props.onBlur?.(event);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          startDismissTimer();
+        }
+      },
     },
   });
+
+  // Radix pauses its own timer while the toast is hovered or focused, and on a
+  // phone a tap leaves it paused for good. Dismiss on a plain timer as well.
+  startDismissTimer();
 
   return {
     id: id,
