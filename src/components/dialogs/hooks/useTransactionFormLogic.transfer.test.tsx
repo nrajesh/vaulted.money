@@ -121,4 +121,27 @@ describe("Transfer between my accounts, in the transaction form", () => {
     expect(view.result.current.transferChoice).toBe(false);
     expect(view.result.current.isTransfer).toBe(false);
   });
+
+  it("still infers the other account for a saved transfer with no payee text, and offers no switch", async () => {
+    stable.transactions.transactions = [
+      { id: "t2", transfer_id: "x", account: "Broker" },
+    ];
+    try {
+      const view = open({
+        id: "t1",
+        account: "Checking",
+        vendor: "",
+        category: "Transfer",
+        amount: -5,
+        transfer_id: "x",
+      });
+      await waitFor(() =>
+        expect(view.result.current.form.getValues("vendor")).toBe("Broker"),
+      );
+      expect(view.result.current.canChooseTransfer).toBe(false);
+      expect(view.result.current.isTransfer).toBe(true);
+    } finally {
+      stable.transactions.transactions = [];
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import {
   ArrowLeftRight,
   CalendarClock,
@@ -110,9 +111,25 @@ export function TransactionDetailPane({
   const isTransfer = !!(
     transaction.transfer_id && !transaction.transfer_id.startsWith("split-")
   );
+  const otherAccount = transaction.vendor
+    ? null
+    : transferCounterpartyAccount(transaction, allTransactions);
   const payee =
     transaction.vendor ||
-    t("transactionsTable.noPayee", { defaultValue: "No payee" });
+    (otherAccount
+      ? t(
+          transaction.amount < 0
+            ? "transactionsTable.transferTo"
+            : "transactionsTable.transferFrom",
+          {
+            account: otherAccount,
+            defaultValue:
+              transaction.amount < 0
+                ? "Transfer to {{account}}"
+                : "Transfer from {{account}}",
+          },
+        )
+      : t("transactionsTable.noPayee", { defaultValue: "No payee" }));
 
   const facts: { label: string; value: React.ReactNode }[] = [
     {

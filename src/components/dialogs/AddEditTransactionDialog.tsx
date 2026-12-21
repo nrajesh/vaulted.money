@@ -284,6 +284,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     destinationAccountCurrency,
     autoCalculatedReceivingAmount,
     allAccounts,
+    baselineVendor,
   } = useTransactionFormLogic({ transactionToEdit, isOpen });
 
   // The schema lets a payee share the account's name only when it is a normal
@@ -526,7 +527,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         receivingAmountTyped ||
         finalAmount !== transactionToEdit.amount ||
         values.account !== transactionToEdit.account ||
-        values.vendor !== transactionToEdit.vendor
+        values.vendor !== baselineVendor
           ? values.receivingAmount
           : undefined,
       recurrence_frequency: values.recurrenceFrequency,

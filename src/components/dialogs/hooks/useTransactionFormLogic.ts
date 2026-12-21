@@ -7,6 +7,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import { historicalMapping } from "@/hooks/useAutoCategorize";
 
 export const transactionFormSchema = z
@@ -37,6 +38,8 @@ export type AddEditTransactionFormValues = z.infer<
 
 interface UseTransactionFormLogicProps {
   transactionToEdit?: Partial<{
+    id: string;
+    transfer_id: string | null;
     date: string;
     account: string;
     vendor: string;
@@ -47,7 +50,6 @@ interface UseTransactionFormLogicProps {
     receivingAmount: number;
     recurrence_frequency: string;
     recurrence_end_date: string;
-    id: string;
     /** Set by Duplicate when the original was not a linked transfer. */
     singleSided: boolean;
   }> | null;
@@ -123,6 +125,20 @@ export const useTransactionFormLogic = ({
     [allAccounts, vendorValue],
   );
 
+  // The payee the form opens with: the saved one, or for a linked transfer
+  // without payee text the account on the other side. Every "did the payee
+  // change?" check compares against this, so the inferred value never counts
+  // as an edit (which would reset the category or re-sync the other leg).
+  const baselineVendor = useMemo(
+    () =>
+      transactionToEdit
+        ? transactionToEdit.vendor ||
+          transferCounterpartyAccount(transactionToEdit, allTransactions) ||
+          ""
+        : "",
+    [transactionToEdit, allTransactions],
+  );
+
   // A payee named like one of the accounts (a broker that is also an account)
   // can be a transfer or a normal payment. On a new entry the person says
   // which; a saved transaction keeps what it is, and so does a duplicate of
@@ -146,10 +162,15 @@ export const useTransactionFormLogic = ({
   const keptCategory =
     savedCategory &&
     !["transfer", "uncategorized"].includes(savedCategory.toLowerCase()) &&
-    vendorValue === transactionToEdit?.vendor
+    vendorValue === baselineVendor
       ? savedCategory
       : null;
   const isCategoryLocked = isTransfer && !keptCategory;
+
+  // Read inside the reset below without re-running it (and wiping what is
+  // being typed) every time the list refreshes.
+  const allTransactionsRef = useRef(allTransactions);
+  allTransactionsRef.current = allTransactions;
 
   // Reset Form on Open/Edit Change
   useEffect(() => {
@@ -166,7 +187,15 @@ export const useTransactionFormLogic = ({
             ? formatDateToYYYYMMDD(new Date(transactionToEdit.date))
             : formatDateToYYYYMMDD(new Date()),
           account: transactionToEdit.account || "",
-          vendor: transactionToEdit.vendor || "",
+          // A transfer linked by hand or imported can have no payee text; its
+          // payee is the account on the other side.
+          vendor:
+            transactionToEdit.vendor ||
+            transferCounterpartyAccount(
+              transactionToEdit,
+              allTransactionsRef.current,
+            ) ||
+            "",
           category: transactionToEdit.category || "",
           sub_category: transactionToEdit.sub_category || "",
           amount: Math.abs(transactionToEdit.amount || 0),
@@ -322,7 +351,7 @@ export const useTransactionFormLogic = ({
   );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
-    if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
+    if (transactionToEdit && vendorValue === baselineVendor) return;
 
     const category = getValues("category") || "";
     const subCategory = getValues("sub_category") || "";
@@ -350,6 +379,7 @@ export const useTransactionFormLogic = ({
     filledIn.current = { category: usual.categoryName, subCategory: nextSub };
   }, [
     vendorValue,
+    baselineVendor,
     isTransfer,
     transactionToEdit,
     newestFirst,
@@ -371,5 +401,6 @@ export const useTransactionFormLogic = ({
     destinationAccountCurrency,
     autoCalculatedReceivingAmount,
     allAccounts,
+    baselineVendor,
   };
 };
