@@ -152,3 +152,55 @@ describe("TransactionsContext deleteEntity for categories", () => {
     });
   });
 });
+
+describe("TransactionsContext addTransaction for a cross-currency transfer", () => {
+  beforeEach(async () => {
+    await db.open();
+    await db.transaction("rw", db.tables, async () => {
+      await Promise.all(db.tables.map((table) => table.clear()));
+    });
+  });
+
+  const addTransfer = async (amount: number) => {
+    await provider.ensurePayeeExists("Revolut EUR", true, "home", {
+      currency: "EUR",
+      startingBalance: 1000,
+      type: "Checking",
+    });
+    await provider.ensurePayeeExists("Revolut USD", true, "home", {
+      currency: "USD",
+      startingBalance: 1000,
+      type: "Checking",
+    });
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.accounts.length).toBe(2));
+    await act(async () => {
+      await result.current.addTransaction({
+        date: "2026-12-20",
+        account: "Revolut EUR",
+        vendor: "Revolut USD",
+        category: "Transfer",
+        amount,
+        receivingAmount: 250,
+        currency: "EUR",
+        remarks: "",
+      } as never);
+    });
+    return provider.getTransactions("home");
+  };
+
+  it("gives the receiving leg the opposite sign and the destination currency", async () => {
+    const rows = await addTransfer(-235.14);
+    const out = rows.find((t) => t.account === "Revolut EUR");
+    const into = rows.find((t) => t.account === "Revolut USD");
+    expect(out?.amount).toBe(-235.14);
+    expect(out?.currency).toBe("EUR");
+    expect(into?.amount).toBe(250);
+    expect(into?.currency).toBe("USD");
+  });
+
+  it("makes the receiving leg negative when the entered side is positive", async () => {
+    const rows = await addTransfer(235.14);
+    expect(rows.find((t) => t.account === "Revolut USD")?.amount).toBe(-250);
+  });
+});
