@@ -417,6 +417,32 @@ describe("ledgers, accounts, vendors, categories", () => {
     expect(created.date.slice(0, 10)).toBe("2020-01-15");
   });
 
+  it("keeps single_sided on a recurring transaction, and omits it otherwise", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const body = {
+      date: "2030-01-15",
+      amount: -25,
+      account: "Wallet",
+      vendor: "Broker",
+      category: "Investments",
+      frequency: "Monthly",
+    };
+    const normal = await ok<{ single_sided?: boolean }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        ...body,
+        single_sided: true,
+      }),
+      201,
+    );
+    expect(normal.single_sided).toBe(true);
+    const plain = await ok<{ single_sided?: boolean }>(
+      call("POST", `${base}/scheduled-transactions`, body),
+      201,
+    );
+    expect(plain.single_sided).toBeUndefined();
+  });
+
   it("sets and removes a recurring transaction's end date", async () => {
     const ledger = await createLedger();
     const base = `/ledgers/${ledger.id}`;

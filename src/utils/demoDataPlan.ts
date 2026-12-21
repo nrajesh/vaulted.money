@@ -278,6 +278,11 @@ class Sim {
     dayOfMonth?: number;
     remarks: string;
     ignoredDates?: Date[];
+    /**
+     * The vendor shares an account's name but this is a normal payment to it,
+     * not a transfer ("Transfer between my accounts" off).
+     */
+    normalPayment?: boolean;
     /** Make it a linked transfer pair into this account. */
     transferTo?: {
       account: string;
@@ -380,6 +385,7 @@ class Sim {
         vendor: spec.vendor,
         amount: outNow,
         currency: this.currencyOf(spec.account),
+        ...(spec.normalPayment ? { single_sided: true } : {}),
       });
     }
   }
@@ -642,6 +648,21 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     dayOfMonth: 26,
     remarks: "Pay yourself first 💰",
     transferTo: { account: SAVE, amountIn: (out) => out },
+  });
+  // The broker is also an account, so the payee has the same name: a normal
+  // payment (switch off), not a transfer, filed under Fees.
+  sim.recurring({
+    key: "broker-fee",
+    account: CHECK,
+    vendor: BROKER,
+    category: "Fees",
+    subCategory: "Bank Fees",
+    amount: () => -4.9,
+    frequency: "Monthly",
+    from: addMonthsClamped(start, 1, 28),
+    dayOfMonth: 28,
+    remarks: "Broker platform fee (a normal payment, not a transfer)",
+    normalPayment: true,
   });
   sim.recurring({
     key: "invest",

@@ -29,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TransferChoiceSwitch } from "@/components/TransferChoiceSwitch";
 import { Combobox } from "@/components/ui/combobox";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -200,14 +201,33 @@ export const AddEditScheduledTransactionDialog: React.FC<
     return allPayees.find((p) => p.value === watchedVendor)?.isAccount || false;
   }, [watchedVendor, allPayees]);
 
+  // A payee named like an account is a transfer or a normal payment. A saved
+  // schedule that is already a linked transfer stays one; every other one gets
+  // the switch (a copy made from a transaction starts as that transaction was).
+  const isSavedTransfer = Boolean(transaction?.id && transaction.transfer_id);
+  const canChooseTransfer = isVendorAnAccount && !isSavedTransfer;
+  const [transferChoice, setTransferChoice] = React.useState(true);
   React.useEffect(() => {
-    if (isVendorAnAccount) {
+    if (!isOpen) return;
+    setTransferChoice(
+      transaction
+        ? transaction.id
+          ? !transaction.single_sided
+          : Boolean(transaction.transfer_id)
+        : true,
+    );
+  }, [isOpen, transaction]);
+  const isTransferNow =
+    isVendorAnAccount && (isSavedTransfer || transferChoice);
+
+  React.useEffect(() => {
+    if (isTransferNow) {
       form.setValue("category", "Transfer", { shouldValidate: true });
       form.setValue("sub_category", "", { shouldValidate: true });
     } else if (form.getValues("category") === "Transfer") {
       form.setValue("category", "", { shouldValidate: true });
     }
-  }, [isVendorAnAccount, form]);
+  }, [isTransferNow, form]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -245,7 +265,13 @@ export const AddEditScheduledTransactionDialog: React.FC<
                 );
                 const currency = selectedAccount?.currency || "USD";
 
-                onSubmit({ ...values, frequency, currency });
+                onSubmit({
+                  ...values,
+                  frequency,
+                  currency,
+                  // Always sent, so a payee changed to a plain one clears it.
+                  single_sided: canChooseTransfer && !transferChoice,
+                });
               })}
               className="space-y-4"
             >
@@ -361,6 +387,13 @@ export const AddEditScheduledTransactionDialog: React.FC<
                           defaultValue: "No payee found.",
                         })}
                       />
+                      {canChooseTransfer && (
+                        <TransferChoiceSwitch
+                          className="mt-2"
+                          checked={transferChoice}
+                          onChange={setTransferChoice}
+                        />
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -393,7 +426,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                         emptyPlaceholder={t("scheduled.dialog.noCategory", {
                           defaultValue: "No category found.",
                         })}
-                        disabled={isVendorAnAccount}
+                        disabled={isTransferNow}
                       />
                       <FormMessage />
                     </FormItem>
@@ -427,7 +460,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                         emptyPlaceholder={t("scheduled.dialog.noSubCategory", {
                           defaultValue: "No sub-category found.",
                         })}
-                        disabled={isVendorAnAccount}
+                        disabled={isTransferNow}
                       />
                       <FormMessage />
                     </FormItem>

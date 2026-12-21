@@ -24,8 +24,10 @@ export const transactionFormSchema = z
     receivingAmount: z.coerce.number().optional(),
     recurrenceFrequency: z.string().optional(),
     recurrenceEndDate: z.string().optional(),
+    /** Off-switch of "Transfer between my accounts": a normal payment. */
+    singleSided: z.boolean().optional(),
   })
-  .refine((data) => data.account !== data.vendor, {
+  .refine((data) => data.singleSided === true || data.account !== data.vendor, {
     message: "Source and destination accounts cannot be the same.",
     path: ["vendor"],
   });
@@ -48,6 +50,8 @@ interface UseTransactionFormLogicProps {
     receivingAmount: number;
     recurrence_frequency: string;
     recurrence_end_date: string;
+    /** Set by Duplicate when the original was not a linked transfer. */
+    singleSided: boolean;
   }> | null;
   isOpen: boolean;
 }
@@ -116,7 +120,7 @@ export const useTransactionFormLogic = ({
   });
 
   const allAccounts = useMemo(() => accounts.map((p) => p.name), [accounts]);
-  const isTransfer = useMemo(
+  const nameMatchesAccount = useMemo(
     () => allAccounts.includes(vendorValue),
     [allAccounts, vendorValue],
   );
@@ -134,6 +138,23 @@ export const useTransactionFormLogic = ({
         : "",
     [transactionToEdit, allTransactions],
   );
+
+  // A payee named like one of the accounts (a broker that is also an account)
+  // can be a transfer or a normal payment. On a new entry the person says
+  // which; a saved transaction keeps what it is, and so does a duplicate of
+  // one that was not a linked transfer.
+  const isNewEntry = !transactionToEdit?.id;
+  const canChooseTransfer = nameMatchesAccount && isNewEntry;
+  const [transferChoice, setTransferChoice] = useState(true);
+  const singleSidedVendor =
+    transactionToEdit?.singleSided === true
+      ? (transactionToEdit.vendor ?? null)
+      : null;
+  useEffect(() => {
+    setTransferChoice(!vendorValue || vendorValue !== singleSidedVendor);
+  }, [vendorValue, singleSidedVendor, isOpen]);
+
+  const isTransfer = nameMatchesAccount && (!isNewEntry || transferChoice);
 
   // A saved transfer keeps the category it already has (see "Keep my
   // categories"). Only a newly chosen destination account forces "Transfer".
@@ -371,6 +392,9 @@ export const useTransactionFormLogic = ({
     transactionType,
     setTransactionType,
     isTransfer,
+    canChooseTransfer,
+    transferChoice,
+    setTransferChoice,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,

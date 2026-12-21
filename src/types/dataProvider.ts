@@ -141,6 +141,12 @@ export interface ScheduledTransaction {
   last_processed?: string | null;
   ignored_dates?: string[]; // Array of ISO date strings to skip
   transfer_id?: string | null;
+  /**
+   * True for a schedule whose payee shares an account's name but is a normal
+   * payment, not a transfer between accounts ("Transfer between my accounts"
+   * is off). Without it, a payee named like an account makes a transfer.
+   */
+  single_sided?: boolean;
 }
 
 export interface Ledger {
