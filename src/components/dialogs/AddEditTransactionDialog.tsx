@@ -1,3 +1,4 @@
+import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import {
@@ -531,18 +532,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           (s) => s.id === transactionToEdit.recurrence_id,
         );
         if (originalSchedule) {
-          await updateScheduledTransaction({
-            ...originalSchedule,
-            account: values.account,
-            vendor: values.vendor,
-            category: values.category || "",
-            sub_category: values.sub_category || null,
-            amount: values.amount,
-            remarks: values.remarks || null,
-            frequency: values.recurrenceFrequency as
-              "None" | "Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly",
-            end_date: values.recurrenceEndDate || null,
-          });
+          await updateScheduledTransaction(
+            applyOccurrenceEditToSchedule(originalSchedule, {
+              ...values,
+              amount: finalAmount,
+            }),
+          );
         }
       }
     } else {
