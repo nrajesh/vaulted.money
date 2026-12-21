@@ -1,6 +1,6 @@
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
-import { toStoredDate } from "@/lib/utils";
+import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 import {
@@ -1524,7 +1524,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       for (const st of freshSchedules) {
         if (operationProgressRef.current) break; // Break loop if an operation is in progress
 
-        const nextDate = new Date(st.date);
+        // A plain "yyyy-MM-dd" is that day, not midnight UTC (which west of
+        // UTC is the evening before and made today's occurrence look past).
+        const nextDate = parseStoredDate(st.date);
         nextDate.setHours(0, 0, 0, 0);
 
         // A schedule past its end date creates nothing more.
@@ -1555,7 +1557,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // Update the schedule with the new date
           await dataProvider.updateScheduledTransaction({
             ...st,
-            date: advancedDate.toISOString(),
+            date: atLocalNoon(advancedDate).toISOString(),
           });
 
           // We DO NOT execute the transaction here. We just updated the date.
@@ -1588,7 +1590,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
             await dataProvider.updateScheduledTransaction({
               ...st,
-              date: newNextDate.toISOString(),
+              date: atLocalNoon(newNextDate).toISOString(),
             });
 
             processedCount++;
@@ -1621,7 +1623,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
           await dataProvider.updateScheduledTransaction({
             ...st,
-            date: newNextDate.toISOString(),
+            date: atLocalNoon(newNextDate).toISOString(),
           });
 
           processedCount++;
