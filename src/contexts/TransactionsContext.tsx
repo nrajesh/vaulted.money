@@ -1,5 +1,6 @@
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
+import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
 import {
@@ -643,7 +644,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           transfer_id: transferId,
           user_id: ledgerId,
           category: "Transfer",
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
         };
         // Destructure receivingAmount as we don't store it in the source side amount field directly usually
         // but the dialog sends it.
@@ -661,11 +662,22 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           ...transaction,
           account: transaction.vendor, // Swap account and vendor
           vendor: transaction.account,
-          amount: transaction.receivingAmount || -transaction.amount, // Use receiving amount (positive usually)
+          // The other leg always has the opposite sign. A typed receiving
+          // amount (another currency) only supplies the size, never the sign.
+          amount: transaction.receivingAmount
+            ? transaction.amount < 0
+              ? Math.abs(transaction.receivingAmount)
+              : -Math.abs(transaction.receivingAmount)
+            : -transaction.amount,
+          // This leg lives in the destination account, so it takes that
+          // account's currency, not the source's.
+          currency:
+            accounts.find((acc) => acc.name === transaction.vendor)?.currency ||
+            (transaction as Record<string, unknown>).currency,
           transfer_id: transferId,
           user_id: ledgerId,
           category: "Transfer",
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
         };
         const { receivingAmount: _receivingAmount2, ...cleanDest } =
           destTransaction;
@@ -683,7 +695,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const added = await dataProvider.addTransaction({
           ...transaction,
           user_id: ledgerId,
-          date: new Date(transaction.date).toISOString(),
+          date: toStoredDate(transaction.date),
           currency:
             ((transaction as Record<string, unknown>).currency as string) ||
             "USD", // Ensure currency is present
@@ -701,6 +713,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         receivingAmount?: number;
       },
     ) => {
+      // The form hands over a plain "yyyy-MM-dd"; store it as local noon.
+      transaction = { ...transaction, date: toStoredDate(transaction.date) };
+
       // Read before saving: the other side only follows what changes.
       const previous = await dataProvider.getTransactionById(transaction.id);
 
@@ -942,10 +957,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     async (transaction: Omit<ScheduledTransaction, "id" | "created_at">) => {
       const userId = ledgerId;
 
-      // Check for transfer
-      const isTransfer = accounts.some(
-        (acc) => acc.name === transaction.vendor,
-      );
+      // A payee named like an account is a transfer, unless the schedule was
+      // saved as a normal payment ("Transfer between my accounts" off).
+      const isTransfer =
+        !transaction.single_sided &&
+        accounts.some((acc) => acc.name === transaction.vendor);
 
       if (isTransfer) {
         const transferId = uuidv4();
@@ -1018,9 +1034,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       const userId = transaction.user_id || ledgerId;
 
       // 1. Determine if this update makes it a Transfer
-      const isTargetTransfer = accounts.some(
-        (acc) => acc.name === transaction.vendor,
-      );
+      const isTargetTransfer =
+        !transaction.single_sided &&
+        accounts.some((acc) => acc.name === transaction.vendor);
       const hasTransferId = !!transaction.transfer_id;
 
       if (hasTransferId && !isTargetTransfer) {
@@ -1505,11 +1521,17 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       today.setHours(0, 0, 0, 0); // Normalize to start of day for comparison
 
       let processedCount = 0;
+      // A transfer is stored as two schedules, one per account. Each one posts
+      // the whole transfer, so only the first one met in this pass may post it
+      // (both still move to their next date), or it posted twice.
+      const postedTransfers = new Set<string>();
 
       for (const st of freshSchedules) {
         if (operationProgressRef.current) break; // Break loop if an operation is in progress
 
-        const nextDate = new Date(st.date);
+        // A plain "yyyy-MM-dd" is that day, not midnight UTC (which west of
+        // UTC is the evening before and made today's occurrence look past).
+        const nextDate = parseStoredDate(st.date);
         nextDate.setHours(0, 0, 0, 0);
 
         // A schedule past its end date creates nothing more.
@@ -1540,7 +1562,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // Update the schedule with the new date
           await dataProvider.updateScheduledTransaction({
             ...st,
-            date: advancedDate.toISOString(),
+            date: atLocalNoon(advancedDate).toISOString(),
           });
 
           // We DO NOT execute the transaction here. We just updated the date.
@@ -1573,7 +1595,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
             await dataProvider.updateScheduledTransaction({
               ...st,
-              date: newNextDate.toISOString(),
+              date: atLocalNoon(newNextDate).toISOString(),
             });
 
             processedCount++;
@@ -1597,16 +1619,22 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             is_scheduled_origin: true,
             user_id: st.user_id,
             recurrence_id: st.id,
+            // A payee named like an account is a normal payment when the
+            // schedule was saved that way.
+            singleSided: st.single_sided === true,
           };
 
-          await addTransaction(transactionPayload);
+          const alreadyPosted =
+            !!st.transfer_id && postedTransfers.has(st.transfer_id);
+          if (st.transfer_id) postedTransfers.add(st.transfer_id);
+          if (!alreadyPosted) await addTransaction(transactionPayload);
 
           // 2. Advance Schedule
           const newNextDate = calculateNextDate(nextDate, st.frequency);
 
           await dataProvider.updateScheduledTransaction({
             ...st,
-            date: newNextDate.toISOString(),
+            date: atLocalNoon(newNextDate).toISOString(),
           });
 
           processedCount++;

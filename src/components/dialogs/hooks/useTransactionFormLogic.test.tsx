@@ -323,4 +323,32 @@ describe("useTransactionFormLogic", () => {
       expect(result.current.form.getValues("category")).toBe("Loans"),
     );
   });
+
+  it("treats the payee inferred for a linked transfer as unchanged", async () => {
+    // A transfer linked by hand: no payee text, the other leg is in Account 2.
+    mockTransactions.push({
+      id: "other",
+      account: "Account 2",
+      transfer_id: "link-1",
+      amount: 45,
+    });
+    const transactionToEdit = {
+      id: "mine",
+      transfer_id: "link-1",
+      account: "Account 1",
+      vendor: "",
+      category: "Loans",
+      amount: -50,
+    };
+    const { result } = renderHook(() =>
+      useTransactionFormLogic({ transactionToEdit, isOpen: true }),
+    );
+    await waitFor(() => expect(result.current.isTransfer).toBe(true));
+    expect(result.current.form.getValues("vendor")).toBe("Account 2");
+    // The inferred payee is the baseline: not an edit, so the saved category
+    // stays and the dialog does not re-sync the other leg's amount.
+    expect(result.current.baselineVendor).toBe("Account 2");
+    expect(result.current.form.getValues("category")).toBe("Loans");
+    expect(result.current.isCategoryLocked).toBe(false);
+  });
 });

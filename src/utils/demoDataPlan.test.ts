@@ -115,6 +115,29 @@ describe("demo plan: scenarios", () => {
     expect([...currencies].sort()).toEqual(["EUR", "GBP", "INR", "USD"]);
   });
 
+  it("shows a payee that shares an account's name as a normal payment, not a transfer", () => {
+    for (const plan of plans) {
+      const accountNames = new Set(plan.accounts.map((a) => a.name));
+      const schedule = plan.scheduled.find((s) => s.single_sided);
+      if (!schedule) continue;
+      // The payee is named like an account, yet the schedule has no transfer link.
+      expect(accountNames.has(schedule.vendor)).toBe(true);
+      expect(schedule.transfer_id).toBeFalsy();
+      const posted = plan.transactions.filter(
+        (t) => t.scheduleKey === schedule.key,
+      );
+      expect(posted.length).toBeGreaterThan(0);
+      for (const t of posted) {
+        expect(t.vendor).toBe(schedule.vendor);
+        expect(t.transfer_id).toBeFalsy();
+        expect(t.category).not.toBe("Transfer");
+      }
+    }
+    expect(all((plan) => plan.scheduled).some((s) => s.single_sided)).toBe(
+      true,
+    );
+  });
+
   it("uses every account type", () => {
     const types = new Set(all((p) => p.accounts).map((a) => a.type));
     expect([...types].sort()).toEqual(

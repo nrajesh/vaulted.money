@@ -6862,6 +6862,10 @@
                   "    pm.expect(json.amount).to.be.a(\"number\").and.to.equal(-900);",
                   "});",
                   "",
+                  "pm.test(\"single_sided is kept when sent\", () => {",
+                  "    pm.expect(json.single_sided).to.equal(true);",
+                  "});",
+                  "",
                   "pm.test(\"Frequency is present and a non-empty string\", () => {",
                   "    pm.expect(json.frequency).to.be.a(\"string\").and.to.have.length.above(0);",
                   "});",
@@ -6881,7 +6885,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"date\": \"{{nextMonth}}\",\n  \"amount\": -900,\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"frequency\": \"1m\",\n  \"remarks\": \"Rent\"\n}",
+              "raw": "{\n  \"date\": \"{{nextMonth}}\",\n  \"amount\": -900,\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"frequency\": \"1m\",\n  \"remarks\": \"Rent\",\n  \"single_sided\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

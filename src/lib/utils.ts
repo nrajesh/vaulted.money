@@ -32,7 +32,48 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, ""); // Remove dashes from start and end
 }
 
+/**
+ * Turns the date picked in a form ("2026-12-21") into the value we store.
+ *
+ * `new Date("2026-12-21")` is midnight UTC, which west of UTC is still the
+ * evening of the day before, so the transaction showed up a day early. A
+ * transaction date is a calendar day, so keep it at local noon: that stays on
+ * the same day in any time zone within 12 hours of where it was entered.
+ * Anything that is not a plain date (an existing ISO timestamp) is kept as is.
+ */
+export function toStoredDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return new Date(value).toISOString();
+  const [, year, month, day] = match;
+  return new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    12,
+  ).toISOString();
+}
+
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** The same calendar day at local noon, which no zone within 12 hours moves. */
+export function atLocalNoon(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+}
+
+/**
+ * Reads a stored date. A plain "2026-12-21" (older schedules, and what the API
+ * accepts) is that calendar day, not midnight UTC, which west of UTC is the
+ * evening before. Anything else is a timestamp and is read as one.
+ */
+export function parseStoredDate(value: string): Date {
+  const match = DATE_ONLY.exec(value);
+  if (!match) return new Date(value);
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+}
+
 export function formatDateToYYYYMMDD(date: Date | string): string {
+  // Already the day itself: going through Date would shift it west of UTC.
+  if (typeof date === "string" && DATE_ONLY.test(date)) return date;
   const dateObj = typeof date === "string" ? new Date(date) : date;
   if (isNaN(dateObj.getTime())) return "";
   return format(dateObj, "yyyy-MM-dd");

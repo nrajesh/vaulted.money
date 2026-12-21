@@ -7,6 +7,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import { historicalMapping } from "@/hooks/useAutoCategorize";
 
 export const transactionFormSchema = z
@@ -23,8 +24,10 @@ export const transactionFormSchema = z
     receivingAmount: z.coerce.number().optional(),
     recurrenceFrequency: z.string().optional(),
     recurrenceEndDate: z.string().optional(),
+    /** Off-switch of "Transfer between my accounts": a normal payment. */
+    singleSided: z.boolean().optional(),
   })
-  .refine((data) => data.account !== data.vendor, {
+  .refine((data) => data.singleSided === true || data.account !== data.vendor, {
     message: "Source and destination accounts cannot be the same.",
     path: ["vendor"],
   });
@@ -35,6 +38,8 @@ export type AddEditTransactionFormValues = z.infer<
 
 interface UseTransactionFormLogicProps {
   transactionToEdit?: Partial<{
+    id: string;
+    transfer_id: string | null;
     date: string;
     account: string;
     vendor: string;
@@ -45,6 +50,8 @@ interface UseTransactionFormLogicProps {
     receivingAmount: number;
     recurrence_frequency: string;
     recurrence_end_date: string;
+    /** Set by Duplicate when the original was not a linked transfer. */
+    singleSided: boolean;
   }> | null;
   isOpen: boolean;
 }
@@ -113,10 +120,41 @@ export const useTransactionFormLogic = ({
   });
 
   const allAccounts = useMemo(() => accounts.map((p) => p.name), [accounts]);
-  const isTransfer = useMemo(
+  const nameMatchesAccount = useMemo(
     () => allAccounts.includes(vendorValue),
     [allAccounts, vendorValue],
   );
+
+  // The payee the form opens with: the saved one, or for a linked transfer
+  // without payee text the account on the other side. Every "did the payee
+  // change?" check compares against this, so the inferred value never counts
+  // as an edit (which would reset the category or re-sync the other leg).
+  const baselineVendor = useMemo(
+    () =>
+      transactionToEdit
+        ? transactionToEdit.vendor ||
+          transferCounterpartyAccount(transactionToEdit, allTransactions) ||
+          ""
+        : "",
+    [transactionToEdit, allTransactions],
+  );
+
+  // A payee named like one of the accounts (a broker that is also an account)
+  // can be a transfer or a normal payment. On a new entry the person says
+  // which; a saved transaction keeps what it is, and so does a duplicate of
+  // one that was not a linked transfer.
+  const isNewEntry = !transactionToEdit?.id;
+  const canChooseTransfer = nameMatchesAccount && isNewEntry;
+  const [transferChoice, setTransferChoice] = useState(true);
+  const singleSidedVendor =
+    transactionToEdit?.singleSided === true
+      ? (transactionToEdit.vendor ?? null)
+      : null;
+  useEffect(() => {
+    setTransferChoice(!vendorValue || vendorValue !== singleSidedVendor);
+  }, [vendorValue, singleSidedVendor, isOpen]);
+
+  const isTransfer = nameMatchesAccount && (!isNewEntry || transferChoice);
 
   // A saved transfer keeps the category it already has (see "Keep my
   // categories"). Only a newly chosen destination account forces "Transfer".
@@ -124,10 +162,15 @@ export const useTransactionFormLogic = ({
   const keptCategory =
     savedCategory &&
     !["transfer", "uncategorized"].includes(savedCategory.toLowerCase()) &&
-    vendorValue === transactionToEdit?.vendor
+    vendorValue === baselineVendor
       ? savedCategory
       : null;
   const isCategoryLocked = isTransfer && !keptCategory;
+
+  // Read inside the reset below without re-running it (and wiping what is
+  // being typed) every time the list refreshes.
+  const allTransactionsRef = useRef(allTransactions);
+  allTransactionsRef.current = allTransactions;
 
   // Reset Form on Open/Edit Change
   useEffect(() => {
@@ -144,7 +187,15 @@ export const useTransactionFormLogic = ({
             ? formatDateToYYYYMMDD(new Date(transactionToEdit.date))
             : formatDateToYYYYMMDD(new Date()),
           account: transactionToEdit.account || "",
-          vendor: transactionToEdit.vendor || "",
+          // A transfer linked by hand or imported can have no payee text; its
+          // payee is the account on the other side.
+          vendor:
+            transactionToEdit.vendor ||
+            transferCounterpartyAccount(
+              transactionToEdit,
+              allTransactionsRef.current,
+            ) ||
+            "",
           category: transactionToEdit.category || "",
           sub_category: transactionToEdit.sub_category || "",
           amount: Math.abs(transactionToEdit.amount || 0),
@@ -300,7 +351,7 @@ export const useTransactionFormLogic = ({
   );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
-    if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
+    if (transactionToEdit && vendorValue === baselineVendor) return;
 
     const category = getValues("category") || "";
     const subCategory = getValues("sub_category") || "";
@@ -328,6 +379,7 @@ export const useTransactionFormLogic = ({
     filledIn.current = { category: usual.categoryName, subCategory: nextSub };
   }, [
     vendorValue,
+    baselineVendor,
     isTransfer,
     transactionToEdit,
     newestFirst,
@@ -340,11 +392,15 @@ export const useTransactionFormLogic = ({
     transactionType,
     setTransactionType,
     isTransfer,
+    canChooseTransfer,
+    transferChoice,
+    setTransferChoice,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
     destinationAccountCurrency,
     autoCalculatedReceivingAmount,
     allAccounts,
+    baselineVendor,
   };
 };

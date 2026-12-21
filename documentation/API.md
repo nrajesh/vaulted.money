@@ -184,12 +184,13 @@ Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, a
 
 |                                   |                                                                                                                                                                                                                                                 |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?}`                                                                                                             |
+| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?, single_sided?}`                                                                                              |
 | `GET/PATCH/DELETE /{scheduledId}` | Deleting a schedule keeps the transactions it already created.                                                                                                                                                                                  |
 | `POST /{scheduledId}/skip`        | `{date}`: skip one occurrence                                                                                                                                                                                                                   |
 | `GET /suggestions`                | Recurring transactions found in the last year of history (three or more regular payments with the same payee, category and account, and no schedule yet), as **Auto-Schedule** does. Changes nothing; send a suggestion to `POST` to create it. |
 
 - `date` is the **next** occurrence. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
+- A schedule whose `vendor` has the same name as an account is posted as a transfer between the two accounts. Send `single_sided: true` to post it as a normal payment instead, as the app's **Transfer between my accounts** switch does when it is off (responses carry the field only when it is true).
 - `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
 - Accounts, vendors and categories that do not exist yet are created; `currency` defaults to the account's.
 

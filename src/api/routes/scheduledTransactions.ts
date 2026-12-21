@@ -34,6 +34,11 @@ const baseSchema = z.object({
   remarks: z.string().nullish(),
   currency: currencyCodeSchema.optional(),
   ignored_dates: z.array(isoDateSchema).optional(),
+  /**
+   * true when a payee that shares an account's name is a normal payment, not a
+   * transfer ("Transfer between my accounts" off in the app).
+   */
+  single_sided: z.boolean().optional(),
 });
 const patchSchema = baseSchema.partial();
 
@@ -142,6 +147,7 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         end_date: input.end_date ?? null,
         remarks: input.remarks ?? null,
         ignored_dates: input.ignored_dates ?? [],
+        ...(input.single_sided ? { single_sided: true } : {}),
       });
       return json(created, 201);
     },

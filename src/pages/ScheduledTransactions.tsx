@@ -13,7 +13,7 @@ import { ScheduledSearchFilterBar } from "@/components/scheduled-transactions/Sc
 import { SmartScheduleDialog } from "@/components/scheduled-transactions/SmartScheduleDialog";
 import { addMonths, addWeeks, addYears } from "date-fns";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { slugify } from "@/lib/utils";
+import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
 import { duplicateScheduledTransactionPayload } from "@/utils/duplicateTransaction";
 import { useTranslation } from "react-i18next";
@@ -287,6 +287,9 @@ const ScheduledTransactionsPage = () => {
     try {
       const transactionData = {
         ...values,
+        // The form gives a plain day; keep it at local noon so it stays that
+        // day when the processing reads it in another time zone.
+        date: values.date ? toStoredDate(values.date) : values.date,
         frequency: `${values.frequency_value}${values.frequency_unit}`,
         // The form calls it recurrence_end_date; a schedule stores end_date.
         // An empty box clears the end, so the schedule runs on.
