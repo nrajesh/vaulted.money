@@ -32,6 +32,27 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, ""); // Remove dashes from start and end
 }
 
+/**
+ * Turns the date picked in a form ("2026-12-21") into the value we store.
+ *
+ * `new Date("2026-12-21")` is midnight UTC, which west of UTC is still the
+ * evening of the day before, so the transaction showed up a day early. A
+ * transaction date is a calendar day, so keep it at local noon: that stays on
+ * the same day in any time zone within 12 hours of where it was entered.
+ * Anything that is not a plain date (an existing ISO timestamp) is kept as is.
+ */
+export function toStoredDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return new Date(value).toISOString();
+  const [, year, month, day] = match;
+  return new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    12,
+  ).toISOString();
+}
+
 export function formatDateToYYYYMMDD(date: Date | string): string {
   const dateObj = typeof date === "string" ? new Date(date) : date;
   if (isNaN(dateObj.getTime())) return "";
