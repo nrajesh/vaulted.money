@@ -352,14 +352,20 @@ Same text for Google Play ("Release notes") and the App Store ("What's New"). Po
 ```
 Same money, fewer surprises.
 
-• Travel without losing a day: dates stay as you pick them
-• Editing a repeating payment keeps expenses as expenses
-• Scheduled transfers post once, not twice
+Dates and schedules
+• Travel without losing a day
+• Schedules that start today run today
+• Editing a repeat keeps expenses as expenses
+• Scheduled transfers post once
+
+Transfers
 • New switch: a payee named like your account can be a normal payment
-• One-off transfers between currencies post correctly
-• Messages disappear on their own
-• Long notes show in full on your phone
+• One-off currency transfers post correctly
 • Linked transfers name the other account
+
+Clearer
+• Long notes show in full on phones
+• Messages disappear on their own
 • Plus security and usability updates under the hood
 ```
 
