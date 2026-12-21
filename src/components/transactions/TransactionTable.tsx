@@ -805,8 +805,8 @@ const TransactionTable = ({
   // A transfer linked by hand or imported can have no payee text: show the
   // other account instead of "No payee".
   const transferCounterparts = useMemo(
-    () => buildTransferCounterparts(transactions),
-    [transactions],
+    () => buildTransferCounterparts(allData ?? transactions),
+    [allData, transactions],
   );
   const { t: translate } = useTranslation();
   const payeeLabelFor = useCallback(

@@ -279,6 +279,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     destinationAccountCurrency,
     autoCalculatedReceivingAmount,
     allAccounts,
+    baselineVendor,
   } = useTransactionFormLogic({ transactionToEdit, isOpen });
 
   const accountValue = form.watch("account");
@@ -512,7 +513,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         receivingAmountTyped ||
         finalAmount !== transactionToEdit.amount ||
         values.account !== transactionToEdit.account ||
-        values.vendor !== transactionToEdit.vendor
+        values.vendor !== baselineVendor
           ? values.receivingAmount
           : undefined,
       recurrence_frequency: values.recurrenceFrequency,

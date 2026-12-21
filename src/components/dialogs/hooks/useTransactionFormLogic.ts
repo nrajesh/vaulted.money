@@ -121,13 +121,27 @@ export const useTransactionFormLogic = ({
     [allAccounts, vendorValue],
   );
 
+  // The payee the form opens with: the saved one, or for a linked transfer
+  // without payee text the account on the other side. Every "did the payee
+  // change?" check compares against this, so the inferred value never counts
+  // as an edit (which would reset the category or re-sync the other leg).
+  const baselineVendor = useMemo(
+    () =>
+      transactionToEdit
+        ? transactionToEdit.vendor ||
+          transferCounterpartyAccount(transactionToEdit, allTransactions) ||
+          ""
+        : "",
+    [transactionToEdit, allTransactions],
+  );
+
   // A saved transfer keeps the category it already has (see "Keep my
   // categories"). Only a newly chosen destination account forces "Transfer".
   const savedCategory = transactionToEdit?.category?.trim();
   const keptCategory =
     savedCategory &&
     !["transfer", "uncategorized"].includes(savedCategory.toLowerCase()) &&
-    vendorValue === transactionToEdit?.vendor
+    vendorValue === baselineVendor
       ? savedCategory
       : null;
   const isCategoryLocked = isTransfer && !keptCategory;
@@ -316,7 +330,7 @@ export const useTransactionFormLogic = ({
   );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
-    if (transactionToEdit && vendorValue === transactionToEdit.vendor) return;
+    if (transactionToEdit && vendorValue === baselineVendor) return;
 
     const category = getValues("category") || "";
     const subCategory = getValues("sub_category") || "";
@@ -344,6 +358,7 @@ export const useTransactionFormLogic = ({
     filledIn.current = { category: usual.categoryName, subCategory: nextSub };
   }, [
     vendorValue,
+    baselineVendor,
     isTransfer,
     transactionToEdit,
     newestFirst,
@@ -362,5 +377,6 @@ export const useTransactionFormLogic = ({
     destinationAccountCurrency,
     autoCalculatedReceivingAmount,
     allAccounts,
+    baselineVendor,
   };
 };
