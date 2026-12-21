@@ -4,6 +4,8 @@ Work agreed for later releases. Move an item into a spec under `specs/` when it 
 
 ## After 2.6.0
 
+- **Recurring transfers across currencies.** `addScheduledTransaction` and `updateScheduledTransaction` in `TransactionsContext.tsx` give the other leg `-amount` in the source currency, with no conversion, so a recurring EUR to USD transfer posts the wrong figure and currency. The recurring form needs a receiving amount (as the transaction dialog has), and the destination leg its own account's currency. Related to the one-off fix in #551, which does not repair transfers saved before it.
+- **Repair cross-currency transfers saved before #551.** Receiving legs saved with the same sign, or the sending account's currency, stay wrong. Offer a check that lists such pairs (opposite-sign rule, currency differs from the account's) for the user to confirm.
 - **Sync now button for laptops and browsers.** Put it in the header's "More actions" menu with its own icon (not the circular arrow that Reset uses), showing when it last synced. Phones already pull down to sync.
 - **Show balance / Hide balance.** The Transactions button should read "Hide balance" while the Balance column is on.
 - **Pager stays put.** On Transactions (and other paged tables) First, Previous, Next and Last move when a page has fewer rows. Keep the table at a steady height, or pin the pager, so it stays in one place on every page.
