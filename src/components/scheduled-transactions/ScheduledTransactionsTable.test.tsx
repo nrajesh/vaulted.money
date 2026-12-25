@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ScheduledTransactionsTable } from "./ScheduledTransactionsTable";
 import type { ScheduledTransaction } from "@/types/dataProvider";
@@ -54,5 +54,37 @@ describe("ScheduledTransactionsTable ended marker", () => {
       schedule({ id: "s2", end_date: null }),
     ]);
     expect(screen.queryByText("Ended")).toBeNull();
+  });
+});
+
+describe("ScheduledTransactionsTable opening a bill", () => {
+  const open = () => {
+    const onEdit = vi.fn();
+    const view = render(
+      <MemoryRouter>
+        <ScheduledTransactionsTable
+          transactions={[schedule({})]}
+          onEdit={onEdit}
+        />
+      </MemoryRouter>,
+    );
+    return { ...view, onEdit };
+  };
+
+  it("edits on a click on the phone card, not on its checkbox", () => {
+    const { container, onEdit } = open();
+    const card = container.querySelector<HTMLElement>(".app-mobile-row")!;
+    fireEvent.click(card.querySelector('[role="checkbox"]')!);
+    expect(onEdit).not.toHaveBeenCalled();
+    fireEvent.click(card);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  it("edits on Enter on the focused table row", () => {
+    const { container, onEdit } = open();
+    const row = container.querySelector<HTMLElement>("tbody tr")!;
+    expect(row).toHaveAttribute("tabindex", "0");
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 });

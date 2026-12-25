@@ -362,7 +362,19 @@ export function ScheduledTransactionsTable({
                   <div
                     className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
                       selectedIds.has(transaction.id) ? "app-row-selected" : ""
-                    } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+                    } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onEdit ? "cursor-pointer" : ""}`}
+                    // A tap opens the bill, as a transaction card does.
+                    onClick={(e) => {
+                      if (
+                        (e.target as HTMLElement).closest(
+                          "button, a, input, [role='checkbox']",
+                        ) ||
+                        window.getSelection()?.toString()
+                      ) {
+                        return;
+                      }
+                      onEdit?.(transaction);
+                    }}
                   >
                     {/* One fixed layout, about 110px tall: payee, amount and
                         the "…" menu on the first line, then date, repeat and
@@ -404,7 +416,10 @@ export function ScheduledTransactionsTable({
                           </span>
                           {/* The button is 44px tall; the negative margins
                               keep it from making the line taller. */}
-                          <div className="-mr-2 -my-3 shrink-0">
+                          <div
+                            className="-mr-2 -my-3 shrink-0"
+                            onClick={(event) => event.stopPropagation()}
+                          >
                             {menuButton}
                           </div>
                         </div>
@@ -534,7 +549,16 @@ export function ScheduledTransactionsTable({
                     <ContextMenuTrigger asChild>
                       <TableRow
                         className={`group cursor-pointer hover:bg-muted/50 ${selectedIds.has(transaction.id) ? "bg-muted" : ""} ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+                        tabIndex={0}
                         onClick={() => onEdit && onEdit(transaction)}
+                        onKeyDown={(e) => {
+                          if (
+                            e.key === "Enter" &&
+                            e.target === e.currentTarget
+                          ) {
+                            onEdit?.(transaction);
+                          }
+                        }}
                       >
                         <TableCell
                           className="w-[40px]"

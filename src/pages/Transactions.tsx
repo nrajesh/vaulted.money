@@ -211,12 +211,18 @@ const Transactions = () => {
     return [];
   }, [scheduledTransactions, dateRange?.to]);
 
+  const combinedTransactions = React.useMemo(
+    () => [...allTransactions, ...projectedTransactions],
+    [allTransactions, projectedTransactions],
+  );
+
   // Every account's balance after each of its transactions. Built from the
   // whole ledger, never the filtered list, so a filter cannot change it.
+  // Upcoming bills get a projected balance.
   const runningBalances = React.useMemo(
     () =>
       computeRunningBalances(
-        allTransactions,
+        combinedTransactions,
         new Map(
           (accounts || []).map((account) => [
             account.name.trim().toLowerCase(),
@@ -224,12 +230,7 @@ const Transactions = () => {
           ]),
         ),
       ),
-    [allTransactions, accounts],
-  );
-
-  const combinedTransactions = React.useMemo(
-    () => [...allTransactions, ...projectedTransactions],
-    [allTransactions, projectedTransactions],
+    [combinedTransactions, accounts],
   );
 
   // "Show" on the added toast links to one entry (?id=), as a schedule's
