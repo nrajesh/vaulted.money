@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useForm, type Resolver } from "react-hook-form";
@@ -276,8 +277,6 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
   const targetAmount = form.watch("target_amount");
   const targetDateStr = form.watch("target_date");
 
-  const selectedCategoryId = form.watch("category_id");
-
   // Monthly contribution for goals
   const computedMonthlyContribution = React.useMemo(() => {
     if (!isGoal || !targetAmount || targetAmount <= 0) return null;
@@ -311,12 +310,24 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
 
   // Options for goal context dropdown
 
-  const filteredSubCategories = React.useMemo(() => {
-    if (!selectedCategoryId) return [];
-    return subCategories.filter(
-      (sub) => sub.category_id === selectedCategoryId,
-    );
-  }, [selectedCategoryId, subCategories]);
+  const selectedSubCategoryId = form.watch("sub_category_id");
+  // One "Category:Sub-category" list; the two ids travel together.
+  const categoryPathChoices = React.useMemo(
+    () =>
+      categories
+        .filter((c) => c.name !== "Transfer")
+        .flatMap((c) => [
+          { value: `${c.id}|`, label: c.name },
+          ...subCategories
+            .filter((s) => s.category_id === c.id)
+            .map((s) => ({
+              value: `${c.id}|${s.id}`,
+              label: categoryPathLabel(c.name, s.name),
+            })),
+        ])
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [categories, subCategories],
+  );
 
   // Reset on open/close
   React.useEffect(() => {
@@ -755,17 +766,16 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                       render={({ field }) => (
                         <FormItem>
                           <Combobox
-                            options={categories
-                              .filter((c) => c.name !== "Transfer")
-                              .map((cat) => ({
-                                value: cat.id,
-                                label: cat.name,
-                              }))
-                              .sort((a, b) => a.label.localeCompare(b.label))}
-                            value={field.value || ""}
-                            onChange={(val) => {
-                              field.onChange(val);
-                              form.setValue("sub_category_id", null);
+                            options={categoryPathChoices}
+                            value={
+                              field.value
+                                ? `${field.value}|${selectedSubCategoryId || ""}`
+                                : ""
+                            }
+                            onChange={(choice) => {
+                              const [category, sub] = choice.split("|");
+                              field.onChange(category || "");
+                              form.setValue("sub_category_id", sub || null);
                             }}
                             placeholder={t("budgets.dialog.selectCategory", {
                               defaultValue: "Select a category...",
@@ -778,50 +788,16 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                               defaultValue: "No category found.",
                             })}
                           />
+                          <FormDescription className="text-xs">
+                            {t("budgets.dialog.narrowToSub", {
+                              defaultValue:
+                                "Optionally narrow to a sub-category.",
+                            })}
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    {filteredSubCategories.length > 0 && (
-                      <FormField
-                        control={form.control}
-                        name="sub_category_id"
-                        render={({ field }) => (
-                          <FormItem>
-                            <Combobox
-                              options={filteredSubCategories
-                                .map((sub) => ({
-                                  value: sub.id,
-                                  label: sub.name,
-                                }))
-                                .sort((a, b) => a.label.localeCompare(b.label))}
-                              value={field.value || ""}
-                              onChange={(val) => field.onChange(val || null)}
-                              placeholder={t(
-                                "budgets.dialog.allSubCategories",
-                                {
-                                  defaultValue: "All sub-categories",
-                                },
-                              )}
-                              searchPlaceholder={t("budgets.dialog.search", {
-                                defaultValue: "Search...",
-                              })}
-                              emptyPlaceholder={t(
-                                "budgets.dialog.noSubCategories",
-                                { defaultValue: "No sub-categories" },
-                              )}
-                            />
-                            <FormDescription className="text-xs">
-                              {t("budgets.dialog.narrowToSub", {
-                                defaultValue:
-                                  "Optionally narrow to a sub-category.",
-                              })}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    )}
                   </>
                 ) : (
                   <FormField

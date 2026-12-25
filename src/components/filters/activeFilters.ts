@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { slugify } from "@/lib/utils";
 import { formatDisplayDate } from "@/utils/dateFormat";
@@ -71,7 +72,7 @@ export const useActiveFilterItems = (
     sortOrder,
     setSortOrder,
   } = filters;
-  const { accounts, categories, vendors } = useTransactions();
+  const { accounts, categories, subCategories, vendors } = useTransactions();
 
   const chips: ActiveFilterItem[] = [];
   const renderChip = (
@@ -149,12 +150,24 @@ export const useActiveFilterItems = (
       .split("-")
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
+    // With one category holding the name, show the pair.
+    const matches = (subCategories ?? []).filter(
+      (s) => slugify(s.name) === slug,
+    );
+    const parent = categories.find((c) => c.id === matches[0]?.category_id);
+    const label =
+      matches.length === 1 && parent
+        ? t("filters.active.category", {
+            name: categoryPathLabel(parent.name, matches[0].name),
+            defaultValue: "Category: {{name}}",
+          })
+        : t("filters.active.subCategory", {
+            name,
+            defaultValue: `Sub: ${name}`,
+          });
     chips.push(
       renderChip(
-        t("filters.active.subCategory", {
-          name,
-          defaultValue: `Sub: ${name}`,
-        }),
+        label,
         () => {
           setSelectedSubCategories(
             selectedSubCategories.filter((s) => s !== slug),
