@@ -373,7 +373,7 @@ Clearer
 
 - **App Store:** submitted 25 December 2026, waiting for review (Apple says up to 48 hours; review had not started by the evening of 25 December): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
 - **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Approved by Google and published the same day (Submission activity shows "Published"; managed publishing, so the owner pressed Publish). The store listing was not changed.
-- **Microsoft Store:** not built for 2.6.1. The 2.6.0 submission is still waiting for certification and the Windows PC is away for about two weeks, so the 2.6.1 packages wait until then.
+- **Microsoft Store:** 2.6.0 passed certification on 25 December 2026 and the owner published it (Partner Center showed submission 3 "In publishing"). Not built for 2.6.1: the Windows PC is away for about one to two weeks, so the 2.6.1 packages wait until then.
 
 ### Release notes for 2.6.0 [500]
 
@@ -405,7 +405,7 @@ Clearer
 
 - **App Store:** submitted 17 December 2026, approved and released the same day (App Store Connect shows "Ready for Distribution"): version 2.6.0 with build 16 (App Information name and subtitle and the keywords unchanged, What's New as above). The standard Apple EULA stays; the Terms page is not linked from the listing.
 - **Google Play:** submitted 17 December 2026 (submission 5, Production 20600): bundle built in Android Studio with the upload key. Managed publishing is on, so click Publish after approval. Published the same day: Play Console shows 20600 (2.6.0) "Available on Google Play", full rollout.
-- **Microsoft Store:** submitted 17 December 2026 (submission 3): the 2.6.0 x64 and arm64 `.appx` packages, 2.5.0 packages removed, "What's new" and seven search terms entered. Waiting for certification.
+- **Microsoft Store:** submitted 17 December 2026 (submission 3): the 2.6.0 x64 and arm64 `.appx` packages, 2.5.0 packages removed, "What's new" and seven search terms entered. Passed certification and published on 25 December 2026.
 
 ### Release notes for 2.5.0 [500]
 
