@@ -36,12 +36,15 @@ const DialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     /** Extra classes for the close button, e.g. to keep it clear of an inner scrollbar. */
     closeClassName?: string;
+    /** For a full-screen form that has its own Cancel button. */
+    hideClose?: boolean;
   }
 >(
   (
     {
       className,
       closeClassName,
+      hideClose,
       children,
       onOpenAutoFocus,
       onCloseAutoFocus,
@@ -68,17 +71,19 @@ const DialogContent = React.forwardRef<
         >
           {children}
           {/* 44×44px target for every dialog (same size as the sheet's close button). The icon stays 16px. */}
-          <DialogPrimitive.Close
-            className={cn(
-              "absolute right-3 top-3 sm:right-4 sm:top-4 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent",
-              closeClassName,
-            )}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">
-              {t("dialogs.common.close", { defaultValue: "Close" })}
-            </span>
-          </DialogPrimitive.Close>
+          {!hideClose && (
+            <DialogPrimitive.Close
+              className={cn(
+                "absolute right-3 top-3 sm:right-4 sm:top-4 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent",
+                closeClassName,
+              )}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">
+                {t("dialogs.common.close", { defaultValue: "Close" })}
+              </span>
+            </DialogPrimitive.Close>
+          )}
         </DialogPrimitive.Content>
       </DialogPortal>
     );

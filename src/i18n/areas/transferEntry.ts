@@ -5,6 +5,15 @@ export const transferEntry: AreaTranslations = {
   en: {
     dialogs: {
       addEditTransaction: {
+        title: {
+          addExpense: "Add expense",
+          addIncome: "Add income",
+          addTransfer: "Add transfer",
+          editExpense: "Edit expense",
+          editIncome: "Edit income",
+          editTransfer: "Edit transfer",
+        },
+        actions: { saveShort: "Save" },
         tabs: { transfer: "Transfer" },
         fields: { fromAccount: "From account", toAccount: "To account" },
         errors: { chooseAccount: "Choose one of your accounts." },
@@ -15,6 +24,15 @@ export const transferEntry: AreaTranslations = {
   es: {
     dialogs: {
       addEditTransaction: {
+        title: {
+          addExpense: "Añadir gasto",
+          addIncome: "Añadir ingreso",
+          addTransfer: "Añadir transferencia",
+          editExpense: "Editar gasto",
+          editIncome: "Editar ingreso",
+          editTransfer: "Editar transferencia",
+        },
+        actions: { saveShort: "Guardar" },
         tabs: { transfer: "Transferencia" },
         fields: {
           fromAccount: "Cuenta de origen",
@@ -28,6 +46,15 @@ export const transferEntry: AreaTranslations = {
   zh: {
     dialogs: {
       addEditTransaction: {
+        title: {
+          addExpense: "添加支出",
+          addIncome: "添加收入",
+          addTransfer: "添加转账",
+          editExpense: "编辑支出",
+          editIncome: "编辑收入",
+          editTransfer: "编辑转账",
+        },
+        actions: { saveShort: "保存" },
         tabs: { transfer: "转账" },
         fields: { fromAccount: "转出账户", toAccount: "转入账户" },
         errors: { chooseAccount: "请选择您的一个账户。" },
@@ -38,6 +65,15 @@ export const transferEntry: AreaTranslations = {
   nl: {
     dialogs: {
       addEditTransaction: {
+        title: {
+          addExpense: "Uitgave toevoegen",
+          addIncome: "Inkomst toevoegen",
+          addTransfer: "Overboeking toevoegen",
+          editExpense: "Uitgave bewerken",
+          editIncome: "Inkomst bewerken",
+          editTransfer: "Overboeking bewerken",
+        },
+        actions: { saveShort: "Opslaan" },
         tabs: { transfer: "Overboeking" },
         fields: { fromAccount: "Van rekening", toAccount: "Naar rekening" },
         errors: { chooseAccount: "Kies een van uw rekeningen." },
@@ -48,6 +84,15 @@ export const transferEntry: AreaTranslations = {
   ta: {
     dialogs: {
       addEditTransaction: {
+        title: {
+          addExpense: "செலவைச் சேர்",
+          addIncome: "வருமானத்தைச் சேர்",
+          addTransfer: "பரிமாற்றத்தைச் சேர்",
+          editExpense: "செலவைத் திருத்து",
+          editIncome: "வருமானத்தைத் திருத்து",
+          editTransfer: "பரிமாற்றத்தைத் திருத்து",
+        },
+        actions: { saveShort: "சேமி" },
         tabs: { transfer: "பரிமாற்றம்" },
         fields: { fromAccount: "அனுப்பும் கணக்கு", toAccount: "பெறும் கணக்கு" },
         errors: { chooseAccount: "உங்கள் கணக்குகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்." },
