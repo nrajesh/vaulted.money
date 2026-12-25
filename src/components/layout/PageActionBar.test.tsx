@@ -107,10 +107,9 @@ describe("PageActionBar on a phone header", () => {
     expect(bar(container).className).toContain("w-full");
   });
 
-  it("keeps two buttons full width even when the page opts in", () => {
+  it("keeps a bar full width when its page has not opted in", () => {
     const { container } = render(
       <PageActionBar
-        besideTitleOnPhone
         primary={{ id: "add", label: "Add account", onSelect: vi.fn() }}
         secondary={[{ id: "x", label: "Export", onSelect: vi.fn() }]}
       />,
@@ -130,5 +129,29 @@ describe("PageActionBar on a phone header", () => {
     expect(body).not.toContain("flex-col");
     // From 640px up the title and bar stay on one line.
     expect(body).toContain("sm:flex-nowrap");
+  });
+});
+
+describe("the add action on phones", () => {
+  it("floats as a + button that keeps its name", () => {
+    render(
+      <PageActionBar
+        primary={{ id: "add", label: "Add account", onSelect: vi.fn() }}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Add account" });
+    expect(button).toHaveAttribute("data-floating-add");
+    expect(button.className).toContain("max-md:fixed");
+  });
+
+  it("lets the menu share the title row, as the + is not in it", () => {
+    const { container } = render(
+      <PageActionBar
+        besideTitleOnPhone
+        primary={{ id: "add", label: "Add account", onSelect: vi.fn() }}
+        secondary={[{ id: "x", label: "Export", onSelect: vi.fn() }]}
+      />,
+    );
+    expect(container.firstElementChild).toHaveAttribute("data-lone-button");
   });
 });

@@ -519,6 +519,13 @@ input[type="date"] {
   max-width: 100%;
 }
 
+/* Room to scroll the last row clear of a page's floating + button. */
+@media (width < 48rem) {
+  .page-container:has([data-floating-add]) {
+    padding-bottom: 5rem;
+  }
+}
+
 /* While a lock or quick-hide cover is up, nothing else on the page may show:
    not the app, an open dialog or sheet, nor a toast. Plain CSS on purpose, so
    it beats the utility classes those use. */
