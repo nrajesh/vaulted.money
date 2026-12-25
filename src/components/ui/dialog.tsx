@@ -113,7 +113,7 @@ const DialogContent = React.forwardRef<
             </div>
             <div
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]",
+                "min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[env(safe-area-inset-bottom)]",
                 !phoneSheet.flush && "space-y-4 p-4",
               )}
             >

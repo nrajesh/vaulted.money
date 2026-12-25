@@ -66,15 +66,38 @@ export function Combobox({
   const arrowedRef = React.useRef(false);
 
   const selectedOption = options.find((option) => option.value === value);
+  // What the box shows for the choice made, listed or newly typed.
+  const chosenLabel = selectedOption?.label ?? value;
 
+  // The blur below looks again a moment later, after a pick has landed.
+  const latest = React.useRef({ value, inputValue, chosenLabel });
+  latest.current = { value, inputValue, chosenLabel };
+
+  // A pick closes the list. On a touch screen it also leaves the field, which
+  // puts the keyboard away; otherwise the text is selected, ready to replace.
+  const finishPick = () => {
+    setOpen(false);
+    if (window.matchMedia?.("(pointer: coarse)").matches) {
+      inputRef.current?.blur();
+    } else {
+      requestAnimationFrame(() => {
+        const box = inputRef.current;
+        // Not once typing has started, or its first letter would be replaced.
+        if (box?.value === latest.current.chosenLabel) box.select();
+      });
+    }
+  };
+
+  const selectedLabel = selectedOption?.label;
   React.useEffect(() => {
     // When the component mounts or value changes, set the input value to the label of the selected option
-    if (selectedOption) {
-      setInputValue(selectedOption.label);
+    if (selectedLabel !== undefined) {
+      setInputValue(selectedLabel);
     } else if (value) {
       setInputValue(value);
     }
-  }, [selectedOption, value]);
+    // The label, not the option: callers build new option objects each render.
+  }, [selectedLabel, value]);
 
   return (
     <div className={cn("min-w-0", className)}>
@@ -86,7 +109,7 @@ export function Combobox({
         // keyboard user can open the list and arrow to another one. Once they
         // type, cmdk's normal matching applies.
         filter={(itemValue, search, keywords) =>
-          selectedOption && search === selectedOption.label
+          chosenLabel && search === chosenLabel
             ? 1
             : defaultFilter(itemValue, search, keywords)
         }
@@ -108,6 +131,7 @@ export function Combobox({
               onValueChange={(next) => {
                 arrowedRef.current = false;
                 setInputValue(next);
+                if (!disabled) setOpen(true);
               }}
               onKeyDown={(e) => {
                 const shouldStop = consumeEscapeEvent ?? true;
@@ -146,7 +170,11 @@ export function Combobox({
                 // Give time for item selection to register
                 setTimeout(() => {
                   setOpen(false);
+                  // Back in the field already: leave what is being typed.
+                  if (document.activeElement === inputRef.current) return;
                   arrowedRef.current = false;
+                  // Read now, not when the blur fired: a pick may have landed.
+                  const { value, inputValue, chosenLabel } = latest.current;
                   const typedMatch = options.find(
                     (option) =>
                       !option.disabled &&
@@ -162,18 +190,14 @@ export function Combobox({
                       onChange("");
                     }
                     setInputValue("");
-                  } else if (selectedOption) {
-                    setInputValue(selectedOption.label);
-                  } else if (value) {
-                    setInputValue(value);
                   } else {
-                    setInputValue("");
+                    setInputValue(chosenLabel);
                   }
                 }, 200);
               }}
               onFocus={(e) => {
                 setOpen(true);
-                setActiveValue(selectedOption?.label ?? "");
+                setActiveValue(chosenLabel);
                 // Typing replaces the current choice instead of adding to it.
                 e.currentTarget.select();
               }}
@@ -195,7 +219,12 @@ export function Combobox({
                       onSelect={() => {
                         onChange(option.value);
                         setInputValue(option.label);
-                        setOpen(false);
+                        latest.current = {
+                          value: option.value,
+                          inputValue: option.label,
+                          chosenLabel: option.label,
+                        };
+                        finishPick();
                       }}
                       onMouseDown={(e) => {
                         e.preventDefault();
@@ -214,6 +243,7 @@ export function Combobox({
 
                   {onCreate &&
                     inputValue.trim() !== "" &&
+                    inputValue !== chosenLabel &&
                     !options.some(
                       (opt) =>
                         opt.label.toLowerCase() === inputValue.toLowerCase(),
@@ -223,14 +253,18 @@ export function Combobox({
                         value={inputValue}
                         onSelect={() => {
                           onCreate(inputValue);
-                          setInputValue(inputValue);
-                          setOpen(false);
+                          latest.current = {
+                            value: inputValue,
+                            inputValue,
+                            chosenLabel: inputValue,
+                          };
+                          finishPick();
                         }}
                         onMouseDown={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                         }}
-                        className="cursor-pointer font-medium text-primary"
+                        className="mt-1 cursor-pointer border border-dashed border-primary/60 font-medium text-primary"
                       >
                         Create "{inputValue}"
                       </CommandItem>

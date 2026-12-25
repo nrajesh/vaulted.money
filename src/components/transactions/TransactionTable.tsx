@@ -858,7 +858,11 @@ const TransactionTable = ({
       const other = transaction.transfer_id
         ? transferCounterparts
             .get(transaction.transfer_id)
-            ?.find((row) => row.id !== transaction.id)?.account
+            ?.find(
+              (row) =>
+                row.id !== transaction.id &&
+                row.account !== transaction.account,
+            )?.account
         : undefined;
       // Say which way the money went: an account name on its own, beside a
       // minus sign, reads as if that account had paid.

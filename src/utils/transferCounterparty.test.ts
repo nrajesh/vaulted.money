@@ -27,3 +27,15 @@ describe("transferCounterpartyAccount", () => {
     expect(map.has("split-1")).toBe(false);
   });
 });
+
+describe("a repeating transfer", () => {
+  it("finds the other account, not the next occurrence of its own", () => {
+    const series = [
+      { id: "a1", transfer_id: "r", account: "Reserve" },
+      { id: "a2", transfer_id: "r", account: "Reserve" },
+      { id: "b1", transfer_id: "r", account: "Checking" },
+    ];
+    expect(transferCounterpartyAccount(series[0], series)).toBe("Checking");
+    expect(transferCounterpartyAccount(series[2], series)).toBe("Reserve");
+  });
+});

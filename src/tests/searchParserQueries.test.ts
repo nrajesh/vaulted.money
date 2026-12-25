@@ -443,3 +443,27 @@ describe("one largest or smallest", () => {
     });
   });
 });
+
+describe("search parser: years", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 8, 10, 0, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    "next year",
+    "coming year",
+    "upcoming year",
+    "2027",
+    "in 2027",
+    "Netflix 2027",
+  ])("reads %s as the whole of 2027", (query) => {
+    expect(range(query)).toEqual(["2027-01-01", "2027-12-31"]);
+  });
+
+  it("still reads a number as an amount when it is one", () => {
+    expect(range("over 2027")).toEqual([undefined, undefined]);
+    expect(parseSearchQuery("over 2027", context).minAmount).toBe(2027);
+  });
+});

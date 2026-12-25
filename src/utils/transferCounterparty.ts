@@ -17,9 +17,14 @@ export function transferCounterpartyAccount(
   all: ReadonlyArray<Pick<Transaction, "id" | "transfer_id" | "account">>,
 ): string | null {
   if (!isLinkedTransfer(transaction)) return null;
+  // The other account, not just another row: every repeat of a scheduled
+  // transfer carries the same link.
+  const own = all.find((row) => row.id === transaction.id)?.account;
   const other = all.find(
     (row) =>
-      row.transfer_id === transaction.transfer_id && row.id !== transaction.id,
+      row.transfer_id === transaction.transfer_id &&
+      row.id !== transaction.id &&
+      row.account !== own,
   );
   return other?.account || null;
 }
