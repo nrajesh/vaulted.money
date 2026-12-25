@@ -371,8 +371,8 @@ Clearer
 
 **Status of 2.6.1 (25 December 2026):** the GitHub release `v2.6.1` is published (on `main` commit `c4e19b0f`) and Polar has the Mac and Linux files. The pictures, name, subtitle and keywords are unchanged: the iPhone and iPad slots keep the 2.6.0 pictures.
 
-- **App Store:** submitted 25 December 2026, in review (Apple says up to 48 hours): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
-- **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Managed publishing is on, so click Publish after approval. The store listing was not changed.
+- **App Store:** submitted 25 December 2026, waiting for review (Apple says up to 48 hours; review had not started by the evening of 25 December): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
+- **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Approved by Google the same day. Managed publishing is on, so nothing is live until Publish is pressed in Publishing overview (Publish 1 change). The store listing was not changed.
 - **Microsoft Store:** not built for 2.6.1. The 2.6.0 submission is still waiting for certification and the Windows PC is away for about two weeks, so the 2.6.1 packages wait until then.
 
 ### Release notes for 2.6.0 [500]
