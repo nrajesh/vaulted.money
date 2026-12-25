@@ -69,6 +69,8 @@ interface TransactionTableProps {
       singleSided?: boolean;
     },
   ) => void;
+  /** Opens the add window with a copy of the row. */
+  onDuplicate?: (transaction: Transaction) => void;
   /** Opens the edit dialog. The phone card's menu has no mouse event. */
   onRowDoubleClick?: (
     transaction: Transaction,
@@ -129,7 +131,7 @@ const TransactionRow = React.memo(
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
-    onAddTransaction,
+    onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
     accountCurrencyMap,
@@ -159,9 +161,7 @@ const TransactionRow = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
-    onAddTransaction: (
-      transaction: Omit<Transaction, "id" | "created_at">,
-    ) => void;
+    onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
       clearSelection: () => void,
@@ -427,12 +427,7 @@ const TransactionRow = React.memo(
                 })
               : t("transactionsTable.schedule", { defaultValue: "Schedule" })}
           </ContextMenuItem>
-          <ContextMenuItem
-            inset
-            onClick={() =>
-              onAddTransaction(duplicateTransactionPayload(transaction))
-            }
-          >
+          <ContextMenuItem inset onClick={() => onDuplicate(transaction)}>
             <Copy className="h-4 w-4 mr-2" />{" "}
             {t("transactionsTable.duplicate", { defaultValue: "Duplicate" })}
           </ContextMenuItem>
@@ -464,7 +459,7 @@ const TransactionMobileCard = React.memo(
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
-    onAddTransaction,
+    onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
     accountCurrencyMap,
@@ -494,9 +489,7 @@ const TransactionMobileCard = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
-    onAddTransaction: (
-      transaction: Omit<Transaction, "id" | "created_at">,
-    ) => void;
+    onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
       clearSelection: () => void,
@@ -558,8 +551,7 @@ const TransactionMobileCard = React.memo(
         defaultValue: "Duplicate {{name}}",
       }),
       icon: Copy,
-      onSelect: () =>
-        onAddTransaction(duplicateTransactionPayload(transaction)),
+      onSelect: () => onDuplicate(transaction),
     };
     const deleteAction: CardAction = {
       id: "delete",
@@ -811,6 +803,7 @@ const TransactionTable = ({
   loading,
   onDeleteTransactions,
   onAddTransaction,
+  onDuplicate,
   onScheduleTransactions,
   onRowDoubleClick,
   onUnlinkTransaction,
@@ -822,6 +815,14 @@ const TransactionTable = ({
   onCardClick,
 }: TransactionTableProps) => {
   const cardsOnly = view === "cards";
+  // Without a window to open, Duplicate adds the copy straight away.
+  const duplicate = React.useCallback(
+    (transaction: Transaction) =>
+      onDuplicate
+        ? onDuplicate(transaction)
+        : onAddTransaction(duplicateTransactionPayload(transaction)),
+    [onDuplicate, onAddTransaction],
+  );
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { toast } = useToast();
@@ -1251,7 +1252,7 @@ const TransactionTable = ({
                   onToggleSelect={toggleSelect}
                   onRowDoubleClick={onRowDoubleClick}
                   onUnlinkTransaction={onUnlinkTransaction}
-                  onAddTransaction={onAddTransaction}
+                  onDuplicate={duplicate}
                   onScheduleTransactions={onScheduleTransactions}
                   onDeleteTransactions={onDeleteTransactions}
                   accountCurrencyMap={accountCurrencyMap}
@@ -1381,7 +1382,7 @@ const TransactionTable = ({
                     onToggleSelect={toggleSelect}
                     onRowDoubleClick={onRowDoubleClick}
                     onUnlinkTransaction={onUnlinkTransaction}
-                    onAddTransaction={onAddTransaction}
+                    onDuplicate={duplicate}
                     onScheduleTransactions={onScheduleTransactions}
                     onDeleteTransactions={onDeleteTransactions}
                     accountCurrencyMap={accountCurrencyMap}

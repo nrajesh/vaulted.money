@@ -75,6 +75,7 @@ import {
 } from "@/hooks/useAttachments";
 import { useQuery } from "@tanstack/react-query";
 import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
+import { DateShortcuts } from "./DateShortcuts";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
@@ -567,7 +568,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       // When editing, the received amount is only passed on if it was typed or
       // the transfer itself changed; the window fills it in by itself.
       receivingAmount:
-        !transactionToEdit ||
+        !transactionToEdit?.id ||
         receivingAmountTyped ||
         finalAmount !== transactionToEdit.amount ||
         values.account !== transactionToEdit.account ||
@@ -579,7 +580,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       currency: activeAccountCurrencyCode,
     };
 
-    if (transactionToEdit) {
+    if (transactionToEdit?.id) {
       // @ts-expect-error - overriding properties makes TS think id is missing
       await updateTransaction({
         ...transactionData,
@@ -754,7 +755,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
   const isFormLoading =
     isLoadingAccounts || isLoadingVendors || isLoadingCategories;
-  const isEditMode = !!transactionToEdit;
+  // A copy (Duplicate) arrives filled in but without an id: it is still new.
+  const isEditMode = !!transactionToEdit?.id;
 
   // Bill scanning (spec 036): fills in what was read, attaches the file and
   // says which fields to check. Never saves on its own.
@@ -772,6 +774,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   React.useEffect(() => {
     isOpenRef.current = isOpen;
   }, [isOpen]);
+  const pickDate = (date: string) =>
+    form.setValue("date", date, { shouldDirty: true, shouldValidate: true });
   const applyScan = React.useCallback(
     ({ fields, file, alreadyAttachedTo }: ScanResult) => {
       // Belt and braces with the button's own guard: never after closing.
@@ -1369,6 +1373,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         />
                                       </FormControl>
                                     </div>
+                                    {!isEditMode && (
+                                      <DateShortcuts
+                                        value={field.value}
+                                        onPick={pickDate}
+                                        className="px-4 pb-3"
+                                      />
+                                    )}
                                     <FieldNote warning className="px-4 pb-2">
                                       {dateCheck}
                                     </FieldNote>
@@ -1789,6 +1800,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     {...field}
                                   />
                                 </FormControl>
+                                {!isEditMode && (
+                                  <DateShortcuts
+                                    value={field.value}
+                                    onPick={pickDate}
+                                  />
+                                )}
                                 <FieldNote warning>{dateCheck}</FieldNote>
                                 <FormMessage />
                               </FormItem>
