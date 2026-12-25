@@ -1,3 +1,4 @@
+import { useSteadyHeight } from "@/hooks/useSteadyHeight";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
@@ -934,6 +935,11 @@ const TransactionTable = ({
     [sortedData, offset, pageSize],
   );
 
+  // The page buttons stay put when the last page has fewer rows.
+  const listRef = useSteadyHeight<HTMLDivElement>(
+    paginatedData.length === pageSize,
+  );
+
   // Clip icons: one lookup for the visible page, ids only.
   const visibleIds = useMemo(
     () => paginatedData.filter((t) => !t.is_projected).map((t) => t.id),
@@ -1205,169 +1211,30 @@ const TransactionTable = ({
         </div>
       </div>
 
-      {/* Mobile View */}
-      {/* The cards sit in one column, and in two from 576px of list width
+      <div ref={listRef}>
+        {/* Mobile View */}
+        {/* The cards sit in one column, and in two from 576px of list width
           (a container query, so the list inside the split's narrow pane stays
           one column while a 768px tablet gets two cards per row). */}
-      <div
-        className={cn("@container", cardsOnly ? "" : "block md:hidden")}
-        data-testid="transaction-card-list"
-      >
-        <div className="grid items-start gap-3 @xl:grid-cols-2 [&>*]:min-w-0">
-          {sortedData.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground border rounded-md @xl:col-span-2">
-              <EmptyState kind="transactions" />
-            </div>
-          ) : (
-            paginatedData.map((transaction) => (
-              <TransactionMobileCard
-                showBalance={balanceColumn}
-                balance={balances?.get(transaction.id)}
-                key={transaction.id}
-                transaction={transaction}
-                isSelected={selectedIds.has(transaction.id)}
-                isActive={activeTransactionId === transaction.id}
-                onCardClick={onCardClick}
-                onToggleSelect={toggleSelect}
-                onRowDoubleClick={onRowDoubleClick}
-                onUnlinkTransaction={onUnlinkTransaction}
-                onAddTransaction={onAddTransaction}
-                onScheduleTransactions={onScheduleTransactions}
-                onDeleteTransactions={onDeleteTransactions}
-                accountCurrencyMap={accountCurrencyMap}
-                selectedCurrency={selectedCurrency}
-                today={today}
-                navigate={navigate}
-                toast={toast}
-                isValidTransfer={
-                  !!(
-                    transaction.transfer_id &&
-                    !transaction.transfer_id.startsWith("split-")
-                  )
-                }
-                selectionActive={numSelected > 0}
-                payeeLabel={payeeLabelFor(transaction)}
-                hasAttachment={attachmentIds.has(transaction.id)}
-                onOpenAttachment={openAttachment}
-                onDropFile={dropFile}
-              />
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Desktop View */}
-      <div
-        className={cardsOnly ? "hidden" : "hidden md:block rounded-md border"}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px]">
-                <Checkbox
-                  checked={allCurrentPageSelected}
-                  onCheckedChange={toggleSelectAll}
-                  aria-label={t("transactionsTable.selectAllPage", {
-                    defaultValue: "Select all transactions on this page",
-                  })}
-                />
-              </TableHead>
-              <SortableHeader
-                label={t("transactionsTable.headers.date", {
-                  defaultValue: "Date",
-                })}
-                sortKey="date"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.category", {
-                  defaultValue: "Category",
-                })}
-                sortKey="category"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.subCategory", {
-                  defaultValue: "Sub-category",
-                })}
-                sortKey="sub_category"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.payee", {
-                  defaultValue: "Payee",
-                })}
-                sortKey="vendor"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.account", {
-                  defaultValue: "Account",
-                })}
-                sortKey="account"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.notes", {
-                  defaultValue: "Notes",
-                })}
-                sortKey="remarks"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.amount", {
-                  defaultValue: "Amount",
-                })}
-                sortKey="amount"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-right text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              {balanceColumn && (
-                <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
-                  {t("transactionsTable.headers.balance", {
-                    defaultValue: "Balance",
-                  })}
-                </TableHead>
-              )}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <div
+          className={cn("@container", cardsOnly ? "" : "block md:hidden")}
+          data-testid="transaction-card-list"
+        >
+          <div className="grid items-start gap-3 @xl:grid-cols-2 [&>*]:min-w-0">
             {sortedData.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={balanceColumn ? 9 : 8}
-                  className="text-center py-10 text-muted-foreground"
-                >
-                  <EmptyState kind="transactions" />
-                </TableCell>
-              </TableRow>
+              <div className="text-center py-10 text-muted-foreground border rounded-md @xl:col-span-2">
+                <EmptyState kind="transactions" />
+              </div>
             ) : (
               paginatedData.map((transaction) => (
-                <TransactionRow
-                  key={transaction.id}
-                  transaction={transaction}
+                <TransactionMobileCard
                   showBalance={balanceColumn}
                   balance={balances?.get(transaction.id)}
+                  key={transaction.id}
+                  transaction={transaction}
                   isSelected={selectedIds.has(transaction.id)}
+                  isActive={activeTransactionId === transaction.id}
+                  onCardClick={onCardClick}
                   onToggleSelect={toggleSelect}
                   onRowDoubleClick={onRowDoubleClick}
                   onUnlinkTransaction={onUnlinkTransaction}
@@ -1385,6 +1252,7 @@ const TransactionTable = ({
                       !transaction.transfer_id.startsWith("split-")
                     )
                   }
+                  selectionActive={numSelected > 0}
                   payeeLabel={payeeLabelFor(transaction)}
                   hasAttachment={attachmentIds.has(transaction.id)}
                   onOpenAttachment={openAttachment}
@@ -1392,8 +1260,148 @@ const TransactionTable = ({
                 />
               ))
             )}
-          </TableBody>
-        </Table>
+          </div>
+        </div>
+
+        {/* Desktop View */}
+        <div
+          className={cardsOnly ? "hidden" : "hidden md:block rounded-md border"}
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={allCurrentPageSelected}
+                    onCheckedChange={toggleSelectAll}
+                    aria-label={t("transactionsTable.selectAllPage", {
+                      defaultValue: "Select all transactions on this page",
+                    })}
+                  />
+                </TableHead>
+                <SortableHeader
+                  label={t("transactionsTable.headers.date", {
+                    defaultValue: "Date",
+                  })}
+                  sortKey="date"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.category", {
+                    defaultValue: "Category",
+                  })}
+                  sortKey="category"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.subCategory", {
+                    defaultValue: "Sub-category",
+                  })}
+                  sortKey="sub_category"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.payee", {
+                    defaultValue: "Payee",
+                  })}
+                  sortKey="vendor"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.account", {
+                    defaultValue: "Account",
+                  })}
+                  sortKey="account"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.notes", {
+                    defaultValue: "Notes",
+                  })}
+                  sortKey="remarks"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.amount", {
+                    defaultValue: "Amount",
+                  })}
+                  sortKey="amount"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-right text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                {balanceColumn && (
+                  <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
+                    {t("transactionsTable.headers.balance", {
+                      defaultValue: "Balance",
+                    })}
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortedData.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={balanceColumn ? 9 : 8}
+                    className="text-center py-10 text-muted-foreground"
+                  >
+                    <EmptyState kind="transactions" />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                paginatedData.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.id}
+                    transaction={transaction}
+                    showBalance={balanceColumn}
+                    balance={balances?.get(transaction.id)}
+                    isSelected={selectedIds.has(transaction.id)}
+                    onToggleSelect={toggleSelect}
+                    onRowDoubleClick={onRowDoubleClick}
+                    onUnlinkTransaction={onUnlinkTransaction}
+                    onAddTransaction={onAddTransaction}
+                    onScheduleTransactions={onScheduleTransactions}
+                    onDeleteTransactions={onDeleteTransactions}
+                    accountCurrencyMap={accountCurrencyMap}
+                    selectedCurrency={selectedCurrency}
+                    today={today}
+                    navigate={navigate}
+                    toast={toast}
+                    isValidTransfer={
+                      !!(
+                        transaction.transfer_id &&
+                        !transaction.transfer_id.startsWith("split-")
+                      )
+                    }
+                    payeeLabel={payeeLabelFor(transaction)}
+                    hasAttachment={attachmentIds.has(transaction.id)}
+                    onOpenAttachment={openAttachment}
+                    onDropFile={dropFile}
+                  />
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       {/* Pagination Footer */}

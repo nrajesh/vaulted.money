@@ -290,3 +290,41 @@ Contant 20,00`);
     expect(fields.amount).toMatchObject({ value: 7.34, confidence: "high" });
   });
 });
+
+describe("invoices", () => {
+  it("takes the company that sent it, not the customer or a heading line", () => {
+    const fields = extractBillFields(
+      [
+        "Original for recipient",
+        "Bill to:",
+        "Jan de Vries Consulting BV",
+        "Dorpsstraat 1",
+        "Northwind Heating B.V.",
+        "Total 121,00",
+      ].join("\n"),
+    );
+    expect(fields.payee?.value).toBe("Northwind Heating B.V.");
+  });
+
+  it("does not take a customer's name for the payee", () => {
+    const fields = extractBillFields(
+      ["INVOICE", "Billed to", "Jane Roe", "Acme Cleaning", "Total 10.00"].join(
+        "\n",
+      ),
+    );
+    expect(fields.payee?.value).toBe("Acme Cleaning");
+  });
+
+  it("prefers subtotal plus tax over a total that does not add up", () => {
+    const fields = extractBillFields(
+      [
+        "Acme Ltd",
+        "Subtotal 100,00",
+        "VAT 21,00",
+        "Total 100,00",
+        "Pay 121,00",
+      ].join("\n"),
+    );
+    expect(fields.amount?.value).toBe(121);
+  });
+});

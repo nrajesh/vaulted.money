@@ -439,7 +439,25 @@ const labelledPayee = (lines: string[]) => {
   return undefined;
 };
 
-const findPayee = (lines: string[], payees: string[]) => {
+/** "Bill to" and the like: the lines after it name the customer. */
+const CUSTOMER_LABEL =
+  /^(?:bill(?:ed)? to|invoice to|ship(?:ped)? to|sold to|customer|factuuradres|factuur aan|klant|rechnung an|facturar a|cliente)\b/i;
+
+/** Endings that mark a company's name. */
+const COMPANY =
+  /(?:^|[\s,])(?:b\.?v\.?|n\.?v\.?|ltd\.?|llc|inc\.?|gmbh|plc|s\.a\.|s\.l\.|pvt\.?|limited)$/i;
+
+/** The lines without the customer's block (the label and the name under it). */
+const withoutCustomer = (lines: string[]) => {
+  let skip = 0;
+  return lines.filter((line) => {
+    if (CUSTOMER_LABEL.test(line)) skip = 2;
+    return skip === 0 || (skip--, false);
+  });
+};
+
+const findPayee = (allLines: string[], payees: string[]) => {
+  const lines = withoutCustomer(allLines);
   // A known payee anywhere near the top wins.
   for (const line of lines.slice(0, 8)) {
     const known = matchPayee(line, payees);
@@ -454,6 +472,14 @@ const findPayee = (lines: string[], payees: string[]) => {
       ? { value: known, confidence: "high" as Confidence, isNew: false }
       : { value: labelled, confidence: "low" as Confidence, isNew: true };
   }
+  // A company name is likelier the sender than whatever comes first.
+  const company = lines.find(
+    (line) => COMPANY.test(line) && looksLikeName(line),
+  );
+  if (company) {
+    const value = company.replace(/\s+/g, " ").slice(0, 60);
+    return { value, confidence: "low" as Confidence, isNew: true };
+  }
   // Otherwise the first line that reads like a name.
   const first = lines
     .slice(0, 6)
@@ -463,6 +489,7 @@ const findPayee = (lines: string[], payees: string[]) => {
         !includesAny(line.toLowerCase(), [
           ...TOTAL,
           ...NOT_TOTAL,
+          "original",
           "receipt",
           "invoice",
           "factuur",
@@ -482,6 +509,50 @@ const findPayee = (lines: string[], payees: string[]) => {
   return { value, confidence: "low" as Confidence, isNew: true };
 };
 
+const SUBTOTAL = ["subtotal", "sub total", "subtotaal", "zwischensumme"];
+const TAX = /\b(?:vat|btw|tax|iva|mwst)\b/i;
+
+/** Checks the total against "subtotal plus tax", where a bill shows both. */
+const crossCheck = (
+  amount: BillFields["amount"],
+  lines: string[],
+  separator?: "." | ",",
+): BillFields["amount"] => {
+  const lastAmount = (line: string) => {
+    // A rate ("VAT 21%") is not money.
+    const found = amountsIn(line.replace(/\d+(?:[.,]\d+)?\s*%/g, "")).filter(
+      (token) => /[.,]\d{2}$/.test(token),
+    );
+    return found.length
+      ? readAmount(found[found.length - 1], separator).value
+      : undefined;
+  };
+  const subtotals = lines.filter((line) =>
+    includesAny(line.toLowerCase(), SUBTOTAL),
+  );
+  const taxes = lines
+    .filter(
+      (line) =>
+        TAX.test(line) && !includesAny(line.toLowerCase(), [...TOTAL, "incl"]),
+    )
+    .map(lastAmount)
+    .filter((value) => value !== undefined);
+  const subtotal =
+    subtotals.length === 1 ? lastAmount(subtotals[0]) : undefined;
+  if (!amount || subtotal === undefined || taxes.length === 0) return amount;
+
+  const cents = (value: number) => Math.round(value * 100);
+  const sum = taxes.reduce((total, tax) => total + cents(tax), cents(subtotal));
+  if (cents(amount.value) === sum) return { ...amount, confidence: "high" };
+  const printed = lines.some((line) => {
+    const value = lastAmount(line);
+    return value !== undefined && cents(value) === sum;
+  });
+  if (printed) return { ...amount, value: sum / 100, confidence: "high" };
+  // Otherwise leave it: many receipts have the tax inside the subtotal.
+  return amount;
+};
+
 export const extractBillFields = (
   text: string,
   options: ExtractOptions = {},
@@ -493,7 +564,11 @@ export const extractBillFields = (
   const decimalSeparator = detectDecimalSeparator(text);
   return {
     decimalSeparator,
-    amount: findAmount(lines, decimalSeparator),
+    amount: crossCheck(
+      findAmount(lines, decimalSeparator),
+      lines,
+      decimalSeparator,
+    ),
     date: findDate(text, options.dateOrder),
     payee: findPayee(lines, options.payees ?? []),
   };
