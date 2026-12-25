@@ -778,12 +778,17 @@ export class LocalDataProvider implements DataProvider {
       await db.scheduled_transactions.bulkDelete(ids);
       // What it already posted stays, as ordinary entries: a link left behind
       // made them still ask about "current and future".
-      await db.transactions.where("recurrence_id").anyOf(ids).modify({
-        recurrence_id: null,
-        recurrence_frequency: undefined,
-        recurrence_end_date: undefined,
-        is_scheduled_origin: false,
-      });
+      await db.transactions
+        .where("recurrence_id")
+        .anyOf(ids)
+        .modify((row) => {
+          row.recurrence_id = null;
+          row.recurrence_frequency = undefined;
+          row.recurrence_end_date = undefined;
+          row.is_scheduled_origin = false;
+          // The note the app used to fill in itself; it is not true any more.
+          if (row.remarks === "Recurring") row.remarks = "";
+        });
     });
   }
 

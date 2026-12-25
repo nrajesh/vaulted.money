@@ -2286,6 +2286,28 @@ describe("deleting a schedule", () => {
     ).toBeFalsy();
   });
 
+  it("drops the note the app once added for a repeat, never a real one", async () => {
+    const provider = createProvider();
+    const [auto] = await provider.addRepeatingTransactions(
+      [{ ...monthly(), remarks: "Recurring" }],
+      now,
+    );
+    const [mine] = await provider.addRepeatingTransactions(
+      [{ ...monthly(), remarks: "Rent for the studio" }],
+      now,
+    );
+
+    await provider.deleteMultipleScheduledTransactions([
+      auto.recurrence_id!,
+      mine.recurrence_id!,
+    ]);
+
+    expect((await provider.getTransactionById(auto.id))?.remarks).toBeFalsy();
+    expect((await provider.getTransactionById(mine.id))?.remarks).toBe(
+      "Rent for the studio",
+    );
+  });
+
   it("lets an entry with a link to a missing schedule repeat again", async () => {
     const provider = createProvider();
     const saved = await provider.addTransaction({
