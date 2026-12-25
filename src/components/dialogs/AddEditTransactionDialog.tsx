@@ -54,7 +54,7 @@ import {
   AddEditTransactionFormValues,
 } from "./hooks/useTransactionFormLogic";
 import { useTranslation } from "react-i18next";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useIsCompactScreen } from "@/hooks/use-mobile";
 import { isAiReady } from "@/utils/aiModels";
 import {
   AttachmentField,
@@ -112,12 +112,14 @@ const MobileSelectionRow = ({
     disabled={disabled}
     className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-60"
   >
-    {/* The label keeps its width; the value takes what is left and wraps. */}
-    <span className="max-w-[55%] shrink-0 break-words text-base font-medium text-foreground">
-      {label}
-    </span>
-    <span className="min-w-0 flex-1 break-words text-right text-base text-muted-foreground">
-      {displayValue(value, placeholder)}
+    {/* A value too wide to sit beside the label drops under it, whole words. */}
+    <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+      <span className="max-w-full break-words text-base font-medium text-foreground">
+        {label}
+      </span>
+      <span className="ml-auto max-w-full break-words text-right text-base text-muted-foreground">
+        {displayValue(value, placeholder)}
+      </span>
     </span>
     {!disabled && (
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
@@ -161,7 +163,7 @@ const MobilePickerView = ({
     !options.some((option) => option.label.toLowerCase() === normalizedQuery);
 
   return (
-    <div className="flex h-[min(82dvh,42rem)] min-w-0 flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex min-h-14 items-center gap-2 border-b px-3 pr-14">
         <Button
           type="button"
@@ -257,7 +259,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   } = useTransactions();
   const { currencySymbols, formatCurrency } = useCurrency();
   const { t, i18n } = useTranslation();
-  const isMobile = useIsMobile();
+  const isMobile = useIsCompactScreen();
 
   const [recurrenceDialogOpen, setRecurrenceDialogOpen] = React.useState(false);
   const [pendingValues, setPendingValues] =
@@ -930,6 +932,31 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     setTransactionType(next);
   };
 
+  const formId = React.useId();
+  const sheetTitle = isEditMode
+    ? {
+        expense: t("dialogs.addEditTransaction.title.editExpense", {
+          defaultValue: "Edit expense",
+        }),
+        income: t("dialogs.addEditTransaction.title.editIncome", {
+          defaultValue: "Edit income",
+        }),
+        transfer: t("dialogs.addEditTransaction.title.editTransfer", {
+          defaultValue: "Edit transfer",
+        }),
+      }[transactionType]
+    : {
+        expense: t("dialogs.addEditTransaction.title.addExpense", {
+          defaultValue: "Add expense",
+        }),
+        income: t("dialogs.addEditTransaction.title.addIncome", {
+          defaultValue: "Add income",
+        }),
+        transfer: t("dialogs.addEditTransaction.title.addTransfer", {
+          defaultValue: "Add transfer",
+        }),
+      }[transactionType];
+
   const openNativeDatePicker = React.useCallback(
     (inputRef: React.RefObject<HTMLInputElement | null>) => {
       const input = inputRef.current;
@@ -958,10 +985,16 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent
-          className="w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
+          // Phones: a full-screen sheet whose Cancel and Save stay in reach.
+          className={
+            isMobile
+              ? "left-0 top-0 block h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none border-0 p-0 sm:rounded-none sm:p-0 pl-[var(--safe-area-left)] pr-[var(--safe-area-right)] data-[state=closed]:slide-out-to-left-0 data-[state=closed]:slide-out-to-top-0 data-[state=open]:slide-in-from-left-0 data-[state=open]:slide-in-from-top-0"
+              : "w-[calc(100%-1rem)] max-w-2xl overflow-hidden p-0"
+          }
           onPointerDownOutside={ignoreDoubleClickClose}
           // The form scrolls inside its own box, so its scrollbar runs down the
           // right edge; keep the close button clear of it, in line with the title.
+          hideClose={isMobile}
           closeClassName="right-3 top-3 sm:right-7 sm:top-11"
         >
           {mobilePickerConfig ? (
@@ -970,908 +1003,816 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
               onBack={() => setMobilePicker(null)}
             />
           ) : (
-            <div className="max-h-[calc(100dvh-1rem-2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
-              <DialogHeader className="pr-12 text-left sm:pr-12">
-                <DialogTitle>
-                  {isEditMode
-                    ? t("dialogs.addEditTransaction.title.edit", {
-                        defaultValue: "Edit transaction",
-                      })
-                    : t("dialogs.addEditTransaction.title.add", {
-                        defaultValue: "Add new transaction",
-                      })}
-                </DialogTitle>
-                <DialogDescription>
-                  {isEditMode
-                    ? t("dialogs.addEditTransaction.description.edit", {
-                        defaultValue: "Modify the details of this transaction.",
-                      })
-                    : t("dialogs.addEditTransaction.description.add", {
-                        defaultValue:
-                          "Quickly add a new transaction to your records.",
-                      })}
-                </DialogDescription>
-              </DialogHeader>
-              {isFormLoading ? (
-                <div className="flex justify-center items-center h-40">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div
+              className={
+                isMobile
+                  ? "flex h-dvh flex-col pt-[env(safe-area-inset-top)]"
+                  : "max-h-[calc(100dvh-1rem-2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] overflow-y-auto px-4 pb-4 pt-5 sm:p-6"
+              }
+            >
+              {isMobile ? (
+                <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b px-2 py-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-11 px-3 text-base"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    {t("common.cancel", { defaultValue: "Cancel" })}
+                  </Button>
+                  <DialogTitle className="break-words text-center text-base leading-snug">
+                    {sheetTitle}
+                  </DialogTitle>
+                  <Button
+                    type="submit"
+                    form={formId}
+                    className="h-11 px-3 text-base"
+                    disabled={isFormLoading || form.formState.isSubmitting}
+                  >
+                    {form.formState.isSubmitting && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    {t("dialogs.addEditTransaction.actions.saveShort", {
+                      defaultValue: "Save",
+                    })}
+                  </Button>
                 </div>
               ) : (
-                <Form {...form}>
-                  <form
-                    onSubmit={form.handleSubmit(onSubmit, (errors) =>
-                      console.error("Form Validation Errors:", errors),
-                    )}
-                    className={
-                      isMobile
-                        ? "mt-4 space-y-4"
-                        : "mt-4 grid grid-cols-2 gap-4"
-                    }
-                  >
-                    {/* Scan bill and Expense/Income share one row on wider screens. */}
-                    <div
+                <DialogHeader className="pr-12 text-left sm:pr-12">
+                  <DialogTitle>
+                    {isEditMode
+                      ? t("dialogs.addEditTransaction.title.edit", {
+                          defaultValue: "Edit transaction",
+                        })
+                      : t("dialogs.addEditTransaction.title.add", {
+                          defaultValue: "Add new transaction",
+                        })}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {isEditMode
+                      ? t("dialogs.addEditTransaction.description.edit", {
+                          defaultValue:
+                            "Modify the details of this transaction.",
+                        })
+                      : t("dialogs.addEditTransaction.description.add", {
+                          defaultValue:
+                            "Quickly add a new transaction to your records.",
+                        })}
+                  </DialogDescription>
+                </DialogHeader>
+              )}
+              <div
+                className={
+                  isMobile
+                    ? "min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+                    : "contents"
+                }
+              >
+                {isFormLoading ? (
+                  <div className="flex justify-center items-center h-40">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : (
+                  <Form {...form}>
+                    <form
+                      id={formId}
+                      onSubmit={form.handleSubmit(onSubmit, (errors) =>
+                        console.error("Form Validation Errors:", errors),
+                      )}
                       className={
                         isMobile
-                          ? "space-y-4"
-                          : "col-span-2 flex items-center gap-4"
+                          ? "mt-4 space-y-4"
+                          : "mt-4 grid grid-cols-2 gap-4"
                       }
                     >
-                      {!isEditMode && (
-                        <ScanBillButton
-                          payees={allVendors}
-                          onScanned={applyScan}
-                        />
-                      )}
-                      <Tabs
-                        value={transactionType}
-                        onValueChange={(v) => chooseType(v as TransactionType)}
-                        className="min-w-0 flex-1"
+                      {/* Scan bill and Expense/Income share one row on wider screens. */}
+                      <div
+                        className={
+                          isMobile
+                            ? "space-y-4"
+                            : "col-span-2 flex items-center gap-4"
+                        }
                       >
-                        <TabsList className="grid h-auto w-full grid-cols-3">
-                          <TabsTrigger
-                            value="expense"
-                            disabled={lockedType === "transfer"}
-                            className="h-auto whitespace-normal"
-                          >
-                            {t("dialogs.addEditTransaction.tabs.expense", {
-                              defaultValue: "Expense",
-                            })}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="income"
-                            disabled={lockedType === "transfer"}
-                            className="h-auto whitespace-normal"
-                          >
-                            {t("dialogs.addEditTransaction.tabs.income", {
-                              defaultValue: "Income",
-                            })}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="transfer"
-                            disabled={lockedType === "not-transfer"}
-                            className="h-auto whitespace-normal"
-                          >
-                            {t("dialogs.addEditTransaction.tabs.transfer", {
-                              defaultValue: "Transfer",
-                            })}
-                          </TabsTrigger>
-                        </TabsList>
-                      </Tabs>
-                    </div>
-                    {isMobile ? (
-                      <>
-                        <div className="overflow-hidden rounded-lg border bg-card">
-                          <MobileSelectionRow
-                            label={
-                              isTransfer
-                                ? transferAccountLabel
-                                : t(
-                                    "dialogs.addEditTransaction.fields.mobileAccount",
-                                    { defaultValue: "Account" },
-                                  )
-                            }
-                            value={accountValue}
-                            placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.mobileChoose",
-                              { defaultValue: "Choose" },
-                            )}
-                            onClick={() => setMobilePicker("account")}
+                        {!isEditMode && (
+                          <ScanBillButton
+                            payees={allVendors}
+                            onScanned={applyScan}
                           />
-                          <div className="border-t" />
-                          <MobileSelectionRow
-                            label={
-                              isTransfer
-                                ? transferOtherLabel
-                                : t(
-                                    "dialogs.addEditTransaction.fields.mobilePayee",
-                                    { defaultValue: "Payee" },
-                                  )
-                            }
-                            value={vendorValue}
-                            placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.mobileChoose",
-                              { defaultValue: "Choose" },
-                            )}
-                            onClick={() => setMobilePicker("vendor")}
-                          />
-                          {!isTransfer && vendorValue && config.provider && (
-                            <>
-                              <div className="border-t" />
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                className="h-12 w-full justify-center text-primary"
-                                onClick={handleAutoCategorize}
-                                disabled={isAiLoading}
-                              >
-                                {isAiLoading ? (
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                ) : (
-                                  "✨ "
-                                )}
-                                {t(
-                                  "dialogs.addEditTransaction.actions.autoCategorize",
-                                  { defaultValue: "Auto-Categorize" },
-                                )}
-                              </Button>
-                            </>
-                          )}
-                          <div className="border-t" />
-                          <MobileSelectionRow
-                            label={t(
-                              "dialogs.addEditTransaction.fields.category",
-                              {
-                                defaultValue: "Category",
-                              },
-                            )}
-                            value={
-                              isCategoryLocked ? "Transfer" : categoryValue
-                            }
-                            placeholder={t(
-                              "dialogs.addEditTransaction.placeholders.mobileChoose",
-                              { defaultValue: "Choose" },
-                            )}
-                            onClick={() => setMobilePicker("category")}
-                            disabled={isCategoryLocked}
-                          />
-                          {!isCategoryLocked && (
-                            <>
-                              <div className="border-t" />
-                              <MobileSelectionRow
-                                label={t(
-                                  "dialogs.addEditTransaction.fields.subCategory",
-                                  { defaultValue: "Sub-category" },
-                                )}
-                                value={subCategoryValue}
-                                placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.mobileOptional",
-                                  { defaultValue: "Optional" },
-                                )}
-                                onClick={() => setMobilePicker("subCategory")}
-                              />
-                            </>
-                          )}
-                        </div>
-
-                        {mobileSummaryError && (
-                          <p className="px-1 text-sm font-medium text-destructive-text">
-                            {mobileSummaryError}
-                          </p>
                         )}
+                        <Tabs
+                          value={transactionType}
+                          onValueChange={(v) =>
+                            chooseType(v as TransactionType)
+                          }
+                          className="min-w-0 flex-1"
+                        >
+                          <TabsList className="grid h-auto w-full grid-cols-3">
+                            <TabsTrigger
+                              value="expense"
+                              disabled={lockedType === "transfer"}
+                              className="h-auto whitespace-normal"
+                            >
+                              {t("dialogs.addEditTransaction.tabs.expense", {
+                                defaultValue: "Expense",
+                              })}
+                            </TabsTrigger>
+                            <TabsTrigger
+                              value="income"
+                              disabled={lockedType === "transfer"}
+                              className="h-auto whitespace-normal"
+                            >
+                              {t("dialogs.addEditTransaction.tabs.income", {
+                                defaultValue: "Income",
+                              })}
+                            </TabsTrigger>
+                            <TabsTrigger
+                              value="transfer"
+                              disabled={lockedType === "not-transfer"}
+                              className="h-auto whitespace-normal"
+                            >
+                              {t("dialogs.addEditTransaction.tabs.transfer", {
+                                defaultValue: "Transfer",
+                              })}
+                            </TabsTrigger>
+                          </TabsList>
+                        </Tabs>
+                      </div>
+                      {isMobile ? (
+                        <>
+                          <div className="overflow-hidden rounded-lg border bg-card">
+                            <MobileSelectionRow
+                              label={
+                                isTransfer
+                                  ? transferAccountLabel
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobileAccount",
+                                      { defaultValue: "Account" },
+                                    )
+                              }
+                              value={accountValue}
+                              placeholder={t(
+                                "dialogs.addEditTransaction.placeholders.mobileChoose",
+                                { defaultValue: "Choose" },
+                              )}
+                              onClick={() => setMobilePicker("account")}
+                            />
+                            <div className="border-t" />
+                            <MobileSelectionRow
+                              label={
+                                isTransfer
+                                  ? transferOtherLabel
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobilePayee",
+                                      { defaultValue: "Payee" },
+                                    )
+                              }
+                              value={vendorValue}
+                              placeholder={t(
+                                "dialogs.addEditTransaction.placeholders.mobileChoose",
+                                { defaultValue: "Choose" },
+                              )}
+                              onClick={() => setMobilePicker("vendor")}
+                            />
+                            {!isTransfer && vendorValue && config.provider && (
+                              <>
+                                <div className="border-t" />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  className="h-12 w-full justify-center text-primary"
+                                  onClick={handleAutoCategorize}
+                                  disabled={isAiLoading}
+                                >
+                                  {isAiLoading ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  ) : (
+                                    "✨ "
+                                  )}
+                                  {t(
+                                    "dialogs.addEditTransaction.actions.autoCategorize",
+                                    { defaultValue: "Auto-Categorize" },
+                                  )}
+                                </Button>
+                              </>
+                            )}
+                            <div className="border-t" />
+                            <MobileSelectionRow
+                              label={t(
+                                "dialogs.addEditTransaction.fields.category",
+                                {
+                                  defaultValue: "Category",
+                                },
+                              )}
+                              value={
+                                isCategoryLocked ? "Transfer" : categoryValue
+                              }
+                              placeholder={t(
+                                "dialogs.addEditTransaction.placeholders.mobileChoose",
+                                { defaultValue: "Choose" },
+                              )}
+                              onClick={() => setMobilePicker("category")}
+                              disabled={isCategoryLocked}
+                            />
+                            {!isCategoryLocked && (
+                              <>
+                                <div className="border-t" />
+                                <MobileSelectionRow
+                                  label={t(
+                                    "dialogs.addEditTransaction.fields.subCategory",
+                                    { defaultValue: "Sub-category" },
+                                  )}
+                                  value={subCategoryValue}
+                                  placeholder={t(
+                                    "dialogs.addEditTransaction.placeholders.mobileOptional",
+                                    { defaultValue: "Optional" },
+                                  )}
+                                  onClick={() => setMobilePicker("subCategory")}
+                                />
+                              </>
+                            )}
+                          </div>
 
-                        <div className="overflow-hidden rounded-lg border bg-card">
-                          <FormField
-                            control={form.control}
-                            name="date"
-                            render={({ field }) => {
-                              const { ref, ...dateFieldProps } = field;
+                          {mobileSummaryError && (
+                            <p className="px-1 text-sm font-medium text-destructive-text">
+                              {mobileSummaryError}
+                            </p>
+                          )}
 
-                              return (
-                                <FormItem className="space-y-0">
-                                  <div className="relative">
-                                    <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
-                                      <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                        {t(
-                                          "dialogs.addEditTransaction.fields.date",
-                                          {
-                                            defaultValue: "Date",
-                                          },
-                                        )}
-                                      </FormLabel>
-                                      <span className="text-base text-muted-foreground">
-                                        {formatCompactDate(
-                                          dateFieldProps.value,
-                                        )}
-                                      </span>
-                                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                          <div className="overflow-hidden rounded-lg border bg-card">
+                            <FormField
+                              control={form.control}
+                              name="date"
+                              render={({ field }) => {
+                                const { ref, ...dateFieldProps } = field;
+
+                                return (
+                                  <FormItem className="space-y-0">
+                                    <div className="relative">
+                                      <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                        <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                          {t(
+                                            "dialogs.addEditTransaction.fields.date",
+                                            {
+                                              defaultValue: "Date",
+                                            },
+                                          )}
+                                        </FormLabel>
+                                        <span className="text-base text-muted-foreground">
+                                          {formatCompactDate(
+                                            dateFieldProps.value,
+                                          )}
+                                        </span>
+                                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                      </div>
+                                      <FormControl>
+                                        <Input
+                                          type="date"
+                                          {...dateFieldProps}
+                                          ref={(element) => {
+                                            ref(element);
+                                            mobileDateInputRef.current =
+                                              element;
+                                          }}
+                                          onClick={() =>
+                                            openNativeDatePicker(
+                                              mobileDateInputRef,
+                                            )
+                                          }
+                                          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                        />
+                                      </FormControl>
                                     </div>
+                                    <FormMessage className="px-4 pb-2" />
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                            <div className="border-t" />
+                            <FormField
+                              control={form.control}
+                              name="amount"
+                              render={({ field }) => (
+                                <FormItem className="space-y-0">
+                                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                                    <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                      {t(
+                                        "dialogs.addEditTransaction.fields.mobileAmount",
+                                        { defaultValue: "Amount" },
+                                      )}
+                                    </FormLabel>
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <span className="text-base text-muted-foreground">
+                                        {accountCurrencySymbol}
+                                      </span>
+                                      <FormControl>
+                                        <AmountInput
+                                          {...field}
+                                          placeholder={t(
+                                            "dialogs.addEditTransaction.placeholders.amount",
+                                            { defaultValue: "0.00" },
+                                          )}
+                                          className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        />
+                                      </FormControl>
+                                    </div>
+                                  </div>
+                                  <FormMessage className="px-4 pb-2" />
+                                </FormItem>
+                              )}
+                            />
+                            {showReceivingValueField && (
+                              <>
+                                <div className="border-t" />
+                                <FormField
+                                  control={form.control}
+                                  name="receivingAmount"
+                                  render={({ field }) => (
+                                    <FormItem className="space-y-0">
+                                      <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                                        <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                          {t(
+                                            "dialogs.addEditTransaction.fields.mobileReceivingAmount",
+                                            { defaultValue: "Receiving" },
+                                          )}
+                                        </FormLabel>
+                                        <div className="flex min-w-0 items-center gap-2">
+                                          <span className="text-base text-muted-foreground">
+                                            {currencySymbols[
+                                              destinationAccountCurrency ||
+                                                "USD"
+                                            ] || destinationAccountCurrency}
+                                          </span>
+                                          <FormControl>
+                                            <Input
+                                              type="number"
+                                              step="0.01"
+                                              {...field}
+                                              value={
+                                                field.value === 0
+                                                  ? ""
+                                                  : field.value
+                                              }
+                                              onChange={(e) =>
+                                                field.onChange(
+                                                  e.target.value === ""
+                                                    ? 0
+                                                    : parseFloat(
+                                                        e.target.value,
+                                                      ),
+                                                )
+                                              }
+                                              placeholder={autoCalculatedReceivingAmount.toFixed(
+                                                2,
+                                              )}
+                                              className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                            />
+                                          </FormControl>
+                                        </div>
+                                      </div>
+                                      <FormDescription className="px-4 pb-2 text-xs">
+                                        Auto-calculated:{" "}
+                                        {formatCurrency(
+                                          autoCalculatedReceivingAmount,
+                                          destinationAccountCurrency || "USD",
+                                        )}
+                                      </FormDescription>
+                                      <FormMessage className="px-4 pb-2" />
+                                    </FormItem>
+                                  )}
+                                />
+                              </>
+                            )}
+                          </div>
+
+                          <div className="overflow-hidden rounded-lg border bg-card">
+                            <FormField
+                              control={form.control}
+                              name="remarks"
+                              render={({ field }) => (
+                                <FormItem className="space-y-0">
+                                  {/* Notes can be long ("Contract K17300012 (Copy)"):
+                                    the value gets a full-width line of its own so
+                                    the end of the text is never clipped. */}
+                                  <div className="flex min-h-14 flex-col justify-center gap-1 px-4 py-2">
+                                    <FormLabel className="min-w-0 text-base font-medium">
+                                      {t(
+                                        "dialogs.addEditTransaction.fields.mobileNotes",
+                                        { defaultValue: "Notes" },
+                                      )}
+                                    </FormLabel>
                                     <FormControl>
                                       <Input
-                                        type="date"
-                                        {...dateFieldProps}
-                                        ref={(element) => {
-                                          ref(element);
-                                          mobileDateInputRef.current = element;
-                                        }}
-                                        onClick={() =>
-                                          openNativeDatePicker(
-                                            mobileDateInputRef,
-                                          )
-                                        }
-                                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                        {...field}
+                                        placeholder="Optional"
+                                        className="h-10 w-full min-w-0 border-0 bg-transparent px-0 text-left text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                                       />
                                     </FormControl>
                                   </div>
                                   <FormMessage className="px-4 pb-2" />
                                 </FormItem>
-                              );
-                            }}
-                          />
-                          <div className="border-t" />
-                          <FormField
-                            control={form.control}
-                            name="amount"
-                            render={({ field }) => (
-                              <FormItem className="space-y-0">
-                                <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                  <FormLabel className="min-w-0 flex-1 text-base font-medium">
-                                    {t(
-                                      "dialogs.addEditTransaction.fields.mobileAmount",
-                                      { defaultValue: "Amount" },
-                                    )}
-                                  </FormLabel>
-                                  <div className="flex min-w-0 items-center gap-2">
-                                    <span className="text-base text-muted-foreground">
-                                      {accountCurrencySymbol}
-                                    </span>
-                                    <FormControl>
-                                      <AmountInput
-                                        {...field}
-                                        placeholder={t(
-                                          "dialogs.addEditTransaction.placeholders.amount",
-                                          { defaultValue: "0.00" },
-                                        )}
-                                        className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                                      />
-                                    </FormControl>
-                                  </div>
-                                </div>
-                                <FormMessage className="px-4 pb-2" />
-                              </FormItem>
-                            )}
-                          />
-                          {showReceivingValueField && (
-                            <>
-                              <div className="border-t" />
-                              <FormField
-                                control={form.control}
-                                name="receivingAmount"
-                                render={({ field }) => (
-                                  <FormItem className="space-y-0">
-                                    <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                      <FormLabel className="min-w-0 flex-1 text-base font-medium">
-                                        {t(
-                                          "dialogs.addEditTransaction.fields.mobileReceivingAmount",
-                                          { defaultValue: "Receiving" },
-                                        )}
-                                      </FormLabel>
-                                      <div className="flex min-w-0 items-center gap-2">
-                                        <span className="text-base text-muted-foreground">
-                                          {currencySymbols[
-                                            destinationAccountCurrency || "USD"
-                                          ] || destinationAccountCurrency}
-                                        </span>
-                                        <FormControl>
-                                          <Input
-                                            type="number"
-                                            step="0.01"
-                                            {...field}
-                                            value={
-                                              field.value === 0
-                                                ? ""
-                                                : field.value
-                                            }
-                                            onChange={(e) =>
-                                              field.onChange(
-                                                e.target.value === ""
-                                                  ? 0
-                                                  : parseFloat(e.target.value),
-                                              )
-                                            }
-                                            placeholder={autoCalculatedReceivingAmount.toFixed(
-                                              2,
-                                            )}
-                                            className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                                          />
-                                        </FormControl>
-                                      </div>
-                                    </div>
-                                    <FormDescription className="px-4 pb-2 text-xs">
-                                      Auto-calculated:{" "}
-                                      {formatCurrency(
-                                        autoCalculatedReceivingAmount,
-                                        destinationAccountCurrency || "USD",
-                                      )}
-                                    </FormDescription>
-                                    <FormMessage className="px-4 pb-2" />
-                                  </FormItem>
-                                )}
-                              />
-                            </>
-                          )}
-                        </div>
-
-                        <div className="overflow-hidden rounded-lg border bg-card">
-                          <FormField
-                            control={form.control}
-                            name="remarks"
-                            render={({ field }) => (
-                              <FormItem className="space-y-0">
-                                {/* Notes can be long ("Contract K17300012 (Copy)"):
-                                    the value gets a full-width line of its own so
-                                    the end of the text is never clipped. */}
-                                <div className="flex min-h-14 flex-col justify-center gap-1 px-4 py-2">
-                                  <FormLabel className="min-w-0 text-base font-medium">
-                                    {t(
-                                      "dialogs.addEditTransaction.fields.mobileNotes",
-                                      { defaultValue: "Notes" },
-                                    )}
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      {...field}
-                                      placeholder="Optional"
-                                      className="h-10 w-full min-w-0 border-0 bg-transparent px-0 text-left text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                                    />
-                                  </FormControl>
-                                </div>
-                                <FormMessage className="px-4 pb-2" />
-                              </FormItem>
-                            )}
-                          />
-                          <div className="border-t" />
-                          <FormField
-                            control={form.control}
-                            name="recurrenceFrequency"
-                            render={({ field }) => (
-                              <FormItem className="space-y-0">
-                                <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                  <FormLabel className="min-w-0 flex-1 text-base font-medium">
-                                    {t(
-                                      "dialogs.addEditTransaction.fields.mobileRepeat",
-                                      { defaultValue: "Repeats" },
-                                    )}
-                                  </FormLabel>
-                                  <Select
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
-                                  >
-                                    <FormControl>
-                                      <SelectTrigger className="h-10 w-auto min-w-28 justify-end gap-2 border-0 bg-transparent px-0 text-base shadow-none focus:ring-0">
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="None">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.none",
-                                          { defaultValue: "None" },
-                                        )}
-                                      </SelectItem>
-                                      <SelectItem value="Daily">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.daily",
-                                          { defaultValue: "Daily" },
-                                        )}
-                                      </SelectItem>
-                                      <SelectItem value="Weekly">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.weekly",
-                                          { defaultValue: "Weekly" },
-                                        )}
-                                      </SelectItem>
-                                      <SelectItem value="Monthly">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.monthly",
-                                          { defaultValue: "Monthly" },
-                                        )}
-                                      </SelectItem>
-                                      <SelectItem value="Quarterly">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.quarterly",
-                                          { defaultValue: "Quarterly" },
-                                        )}
-                                      </SelectItem>
-                                      <SelectItem value="Yearly">
-                                        {t(
-                                          "dialogs.addEditTransaction.recurrenceOptions.yearly",
-                                          { defaultValue: "Yearly" },
-                                        )}
-                                      </SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                                <FormMessage className="px-4 pb-2" />
-                              </FormItem>
-                            )}
-                          />
-                          {recurrenceFrequency &&
-                            recurrenceFrequency !== "None" && (
-                              <>
-                                <div className="border-t" />
-                                <FormField
-                                  control={form.control}
-                                  name="recurrenceEndDate"
-                                  render={({ field }) => {
-                                    const { ref, ...endDateFieldProps } = field;
-
-                                    return (
-                                      <FormItem className="space-y-0">
-                                        <div className="relative">
-                                          <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
-                                            <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                              {t(
-                                                "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
-                                                { defaultValue: "Ends" },
-                                              )}
-                                            </FormLabel>
-                                            <span className="text-base text-muted-foreground">
-                                              {formatCompactDate(
-                                                endDateFieldProps.value,
-                                              )}
-                                            </span>
-                                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                                          </div>
-                                          <FormControl>
-                                            <Input
-                                              type="date"
-                                              {...endDateFieldProps}
-                                              ref={(element) => {
-                                                ref(element);
-                                                mobileRecurrenceEndDateInputRef.current =
-                                                  element;
-                                              }}
-                                              onClick={() =>
-                                                openNativeDatePicker(
-                                                  mobileRecurrenceEndDateInputRef,
-                                                )
-                                              }
-                                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                            />
-                                          </FormControl>
-                                        </div>
-                                        <FormMessage className="px-4 pb-2" />
-                                      </FormItem>
-                                    );
-                                  }}
-                                />
-                              </>
-                            )}
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <FormField
-                          control={form.control}
-                          name="date"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {t("dialogs.addEditTransaction.fields.date", {
-                                  defaultValue: "Date",
-                                })}
-                              </FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="date"
-                                  className="text-base md:text-sm"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="account"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {isTransfer
-                                  ? transferAccountLabel
-                                  : t(
-                                      "dialogs.addEditTransaction.fields.mobileAccount",
-                                      { defaultValue: "Account" },
-                                    )}
-                              </FormLabel>
-                              <Combobox
-                                options={filteredAccountOptions}
-                                value={field.value}
-                                onChange={field.onChange}
-                                onCreate={(value) => field.onChange(value)}
-                                placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectAccount",
-                                  { defaultValue: "Select an account..." },
-                                )}
-                                searchPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.searchAccounts",
-                                  { defaultValue: "Search accounts..." },
-                                )}
-                                emptyPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.noAccountFound",
-                                  { defaultValue: "No account found." },
-                                )}
-                              />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="vendor"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {isTransfer
-                                  ? transferOtherLabel
-                                  : t(
-                                      "dialogs.addEditTransaction.fields.mobilePayee",
-                                      { defaultValue: "Payee" },
-                                    )}
-                              </FormLabel>
-                              <Combobox
-                                options={filteredCombinedVendorOptions}
-                                value={field.value}
-                                onChange={field.onChange}
-                                onCreate={(value) => field.onChange(value)}
-                                placeholder={t(
-                                  isTransfer
-                                    ? "dialogs.addEditTransaction.placeholders.selectAccount"
-                                    : "dialogs.addEditTransaction.placeholders.selectPayee",
-                                  {
-                                    defaultValue: isTransfer
-                                      ? "Select an account..."
-                                      : "Select a payee...",
-                                  },
-                                )}
-                                searchPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.searchGeneric",
-                                  { defaultValue: "Search..." },
-                                )}
-                                emptyPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.noResults",
-                                  { defaultValue: "No results found." },
-                                )}
-                              />
-                              {!isTransfer &&
-                                field.value &&
-                                config.provider && (
-                                  <div className="flex justify-end mt-1">
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="sm"
-                                      className="h-6 text-xs px-2 text-primary hover:text-primary hover:bg-primary/10"
-                                      onClick={handleAutoCategorize}
-                                      disabled={isAiLoading}
-                                    >
-                                      {isAiLoading ? (
-                                        <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                                      ) : (
-                                        "✨ "
-                                      )}
+                              )}
+                            />
+                            <div className="border-t" />
+                            <FormField
+                              control={form.control}
+                              name="recurrenceFrequency"
+                              render={({ field }) => (
+                                <FormItem className="space-y-0">
+                                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                                    <FormLabel className="min-w-0 flex-1 text-base font-medium">
                                       {t(
-                                        "dialogs.addEditTransaction.actions.autoCategorize",
-                                        { defaultValue: "Auto-Categorize" },
+                                        "dialogs.addEditTransaction.fields.mobileRepeat",
+                                        { defaultValue: "Repeats" },
                                       )}
-                                    </Button>
+                                    </FormLabel>
+                                    <Select
+                                      onValueChange={field.onChange}
+                                      defaultValue={field.value}
+                                    >
+                                      <FormControl>
+                                        <SelectTrigger className="h-10 w-auto min-w-28 justify-end gap-2 border-0 bg-transparent px-0 text-base shadow-none focus:ring-0">
+                                          <SelectValue />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        <SelectItem value="None">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.none",
+                                            { defaultValue: "None" },
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value="Daily">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.daily",
+                                            { defaultValue: "Daily" },
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value="Weekly">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.weekly",
+                                            { defaultValue: "Weekly" },
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value="Monthly">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.monthly",
+                                            { defaultValue: "Monthly" },
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value="Quarterly">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.quarterly",
+                                            { defaultValue: "Quarterly" },
+                                          )}
+                                        </SelectItem>
+                                        <SelectItem value="Yearly">
+                                          {t(
+                                            "dialogs.addEditTransaction.recurrenceOptions.yearly",
+                                            { defaultValue: "Yearly" },
+                                          )}
+                                        </SelectItem>
+                                      </SelectContent>
+                                    </Select>
                                   </div>
-                                )}
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="category"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.category",
-                                  {
-                                    defaultValue: "Category",
-                                  },
-                                )}
-                              </FormLabel>
-                              <Combobox
-                                options={categoryOptions}
-                                value={field.value || ""}
-                                onChange={field.onChange}
-                                onCreate={(value) => field.onChange(value)}
-                                placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectCategory",
-                                  { defaultValue: "Select a category..." },
-                                )}
-                                searchPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.searchCategories",
-                                  { defaultValue: "Search categories..." },
-                                )}
-                                emptyPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.noCategoryFound",
-                                  { defaultValue: "No category found." },
-                                )}
-                                disabled={isCategoryLocked}
-                              />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="sub_category"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.subCategory",
-                                  {
-                                    defaultValue: "Sub-category",
-                                  },
-                                )}
-                              </FormLabel>
-                              <Combobox
-                                options={subCategoryOptions}
-                                value={field.value || ""}
-                                onChange={field.onChange}
-                                onCreate={(value) => field.onChange(value)}
-                                placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectOrCreate",
-                                  { defaultValue: "Select or create..." },
-                                )}
-                                searchPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.searchSubCategories",
-                                  { defaultValue: "Search sub-categories..." },
-                                )}
-                                emptyPlaceholder={t(
-                                  "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
-                                  { defaultValue: "No sub-category found." },
-                                )}
-                                disabled={isCategoryLocked}
-                              />
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="amount"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {showReceivingValueField
-                                  ? t(
-                                      "dialogs.addEditTransaction.fields.amountSent",
-                                      { defaultValue: "Amount sent" },
-                                    )
-                                  : t(
-                                      "dialogs.addEditTransaction.fields.mobileAmount",
-                                      { defaultValue: "Amount" },
-                                    )}
-                              </FormLabel>
-                              <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
-                                  {accountCurrencySymbol}
-                                </span>
+                                  <FormMessage className="px-4 pb-2" />
+                                </FormItem>
+                              )}
+                            />
+                            {recurrenceFrequency &&
+                              recurrenceFrequency !== "None" && (
+                                <>
+                                  <div className="border-t" />
+                                  <FormField
+                                    control={form.control}
+                                    name="recurrenceEndDate"
+                                    render={({ field }) => {
+                                      const { ref, ...endDateFieldProps } =
+                                        field;
+
+                                      return (
+                                        <FormItem className="space-y-0">
+                                          <div className="relative">
+                                            <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                              <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                                {t(
+                                                  "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
+                                                  { defaultValue: "Ends" },
+                                                )}
+                                              </FormLabel>
+                                              <span className="text-base text-muted-foreground">
+                                                {formatCompactDate(
+                                                  endDateFieldProps.value,
+                                                )}
+                                              </span>
+                                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                            </div>
+                                            <FormControl>
+                                              <Input
+                                                type="date"
+                                                {...endDateFieldProps}
+                                                ref={(element) => {
+                                                  ref(element);
+                                                  mobileRecurrenceEndDateInputRef.current =
+                                                    element;
+                                                }}
+                                                onClick={() =>
+                                                  openNativeDatePicker(
+                                                    mobileRecurrenceEndDateInputRef,
+                                                  )
+                                                }
+                                                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                              />
+                                            </FormControl>
+                                          </div>
+                                          <FormMessage className="px-4 pb-2" />
+                                        </FormItem>
+                                      );
+                                    }}
+                                  />
+                                </>
+                              )}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <FormField
+                            control={form.control}
+                            name="date"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {t("dialogs.addEditTransaction.fields.date", {
+                                    defaultValue: "Date",
+                                  })}
+                                </FormLabel>
                                 <FormControl>
-                                  <AmountInput
+                                  <Input
+                                    type="date"
+                                    className="text-base md:text-sm"
                                     {...field}
-                                    placeholder={t(
-                                      "dialogs.addEditTransaction.placeholders.amount",
-                                      { defaultValue: "0.00" },
-                                    )}
-                                    className="pl-8"
                                   />
                                 </FormControl>
-                              </div>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {showReceivingValueField && (
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
                           <FormField
                             control={form.control}
-                            name="receivingAmount"
+                            name="account"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {isTransfer
+                                    ? transferAccountLabel
+                                    : t(
+                                        "dialogs.addEditTransaction.fields.mobileAccount",
+                                        { defaultValue: "Account" },
+                                      )}
+                                </FormLabel>
+                                <Combobox
+                                  options={filteredAccountOptions}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                  onCreate={(value) => field.onChange(value)}
+                                  placeholder={t(
+                                    "dialogs.addEditTransaction.placeholders.selectAccount",
+                                    { defaultValue: "Select an account..." },
+                                  )}
+                                  searchPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.searchAccounts",
+                                    { defaultValue: "Search accounts..." },
+                                  )}
+                                  emptyPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.noAccountFound",
+                                    { defaultValue: "No account found." },
+                                  )}
+                                />
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="vendor"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {isTransfer
+                                    ? transferOtherLabel
+                                    : t(
+                                        "dialogs.addEditTransaction.fields.mobilePayee",
+                                        { defaultValue: "Payee" },
+                                      )}
+                                </FormLabel>
+                                <Combobox
+                                  options={filteredCombinedVendorOptions}
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                  onCreate={(value) => field.onChange(value)}
+                                  placeholder={t(
+                                    isTransfer
+                                      ? "dialogs.addEditTransaction.placeholders.selectAccount"
+                                      : "dialogs.addEditTransaction.placeholders.selectPayee",
+                                    {
+                                      defaultValue: isTransfer
+                                        ? "Select an account..."
+                                        : "Select a payee...",
+                                    },
+                                  )}
+                                  searchPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.searchGeneric",
+                                    { defaultValue: "Search..." },
+                                  )}
+                                  emptyPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.noResults",
+                                    { defaultValue: "No results found." },
+                                  )}
+                                />
+                                {!isTransfer &&
+                                  field.value &&
+                                  config.provider && (
+                                    <div className="flex justify-end mt-1">
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-6 text-xs px-2 text-primary hover:text-primary hover:bg-primary/10"
+                                        onClick={handleAutoCategorize}
+                                        disabled={isAiLoading}
+                                      >
+                                        {isAiLoading ? (
+                                          <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                                        ) : (
+                                          "✨ "
+                                        )}
+                                        {t(
+                                          "dialogs.addEditTransaction.actions.autoCategorize",
+                                          { defaultValue: "Auto-Categorize" },
+                                        )}
+                                      </Button>
+                                    </div>
+                                  )}
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="category"
                             render={({ field }) => (
                               <FormItem className="min-w-0">
                                 <FormLabel>
                                   {t(
-                                    "dialogs.addEditTransaction.fields.amountReceived",
-                                    { defaultValue: "Amount received" },
+                                    "dialogs.addEditTransaction.fields.category",
+                                    {
+                                      defaultValue: "Category",
+                                    },
                                   )}
+                                </FormLabel>
+                                <Combobox
+                                  options={categoryOptions}
+                                  value={field.value || ""}
+                                  onChange={field.onChange}
+                                  onCreate={(value) => field.onChange(value)}
+                                  placeholder={t(
+                                    "dialogs.addEditTransaction.placeholders.selectCategory",
+                                    { defaultValue: "Select a category..." },
+                                  )}
+                                  searchPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.searchCategories",
+                                    { defaultValue: "Search categories..." },
+                                  )}
+                                  emptyPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.noCategoryFound",
+                                    { defaultValue: "No category found." },
+                                  )}
+                                  disabled={isCategoryLocked}
+                                />
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="sub_category"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {t(
+                                    "dialogs.addEditTransaction.fields.subCategory",
+                                    {
+                                      defaultValue: "Sub-category",
+                                    },
+                                  )}
+                                </FormLabel>
+                                <Combobox
+                                  options={subCategoryOptions}
+                                  value={field.value || ""}
+                                  onChange={field.onChange}
+                                  onCreate={(value) => field.onChange(value)}
+                                  placeholder={t(
+                                    "dialogs.addEditTransaction.placeholders.selectOrCreate",
+                                    { defaultValue: "Select or create..." },
+                                  )}
+                                  searchPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.searchSubCategories",
+                                    {
+                                      defaultValue: "Search sub-categories...",
+                                    },
+                                  )}
+                                  emptyPlaceholder={t(
+                                    "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
+                                    { defaultValue: "No sub-category found." },
+                                  )}
+                                  disabled={isCategoryLocked}
+                                />
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="amount"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {showReceivingValueField
+                                    ? t(
+                                        "dialogs.addEditTransaction.fields.amountSent",
+                                        { defaultValue: "Amount sent" },
+                                      )
+                                    : t(
+                                        "dialogs.addEditTransaction.fields.mobileAmount",
+                                        { defaultValue: "Amount" },
+                                      )}
                                 </FormLabel>
                                 <div className="relative">
                                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
-                                    {currencySymbols[
-                                      destinationAccountCurrency || "USD"
-                                    ] || destinationAccountCurrency}
+                                    {accountCurrencySymbol}
                                   </span>
                                   <FormControl>
-                                    <Input
-                                      type="number"
-                                      step="0.01"
+                                    <AmountInput
                                       {...field}
-                                      value={
-                                        field.value === 0 ? "" : field.value
-                                      }
-                                      onChange={(e) =>
-                                        field.onChange(
-                                          e.target.value === ""
-                                            ? 0
-                                            : parseFloat(e.target.value),
-                                        )
-                                      }
-                                      placeholder={autoCalculatedReceivingAmount.toFixed(
-                                        2,
+                                      placeholder={t(
+                                        "dialogs.addEditTransaction.placeholders.amount",
+                                        { defaultValue: "0.00" },
                                       )}
                                       className="pl-8"
                                     />
                                   </FormControl>
                                 </div>
-                                <FormDescription>
-                                  This is the amount received in the destination
-                                  account's currency. Auto-calculated:{" "}
-                                  {formatCurrency(
-                                    autoCalculatedReceivingAmount,
-                                    destinationAccountCurrency || "USD",
-                                  )}
-                                </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
                           />
-                        )}
 
-                        <FormField
-                          control={form.control}
-                          name="remarks"
-                          render={({ field }) => (
-                            <FormItem className="col-span-2">
-                              <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.remarks",
-                                  {
-                                    defaultValue: "Remarks",
-                                  },
-                                )}
-                              </FormLabel>
-                              <FormControl>
-                                <Input {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {/* Recurrence Fields */}
-                        <FormField
-                          control={form.control}
-                          name="recurrenceFrequency"
-                          render={({ field }) => (
-                            <FormItem className="min-w-0">
-                              <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.recurrenceFrequency",
-                                  {
-                                    defaultValue: "Repeats",
-                                  },
-                                )}
-                              </FormLabel>
-                              <Select
-                                onValueChange={field.onChange}
-                                defaultValue={field.value}
-                              >
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue
-                                      placeholder={t(
-                                        "dialogs.addEditTransaction.placeholders.recurrence",
-                                        {
-                                          defaultValue:
-                                            "Choose how often it repeats",
-                                        },
-                                      )}
-                                    />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  <SelectItem value="None">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.none",
-                                      {
-                                        defaultValue: "None",
-                                      },
-                                    )}
-                                  </SelectItem>
-                                  <SelectItem value="Daily">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.daily",
-                                      {
-                                        defaultValue: "Daily",
-                                      },
-                                    )}
-                                  </SelectItem>
-                                  <SelectItem value="Weekly">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.weekly",
-                                      {
-                                        defaultValue: "Weekly",
-                                      },
-                                    )}
-                                  </SelectItem>
-                                  <SelectItem value="Monthly">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.monthly",
-                                      { defaultValue: "Monthly" },
-                                    )}
-                                  </SelectItem>
-                                  <SelectItem value="Quarterly">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.quarterly",
-                                      { defaultValue: "Quarterly" },
-                                    )}
-                                  </SelectItem>
-                                  <SelectItem value="Yearly">
-                                    {t(
-                                      "dialogs.addEditTransaction.recurrenceOptions.yearly",
-                                      {
-                                        defaultValue: "Yearly",
-                                      },
-                                    )}
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormDescription>
-                                {t(
-                                  "dialogs.addEditTransaction.helper.recurrenceFrequency",
-                                  {
-                                    defaultValue:
-                                      "Set how often this transaction should repeat.",
-                                  },
-                                )}
-                              </FormDescription>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        {recurrenceFrequency &&
-                          recurrenceFrequency !== "None" && (
+                          {showReceivingValueField && (
                             <FormField
                               control={form.control}
-                              name="recurrenceEndDate"
+                              name="receivingAmount"
                               render={({ field }) => (
                                 <FormItem className="min-w-0">
                                   <FormLabel>
                                     {t(
-                                      "dialogs.addEditTransaction.fields.recurrenceEndDate",
-                                      {
-                                        defaultValue: "Recurrence end date",
-                                      },
+                                      "dialogs.addEditTransaction.fields.amountReceived",
+                                      { defaultValue: "Amount received" },
                                     )}
                                   </FormLabel>
-                                  <FormControl>
-                                    <Input type="date" {...field} />
-                                  </FormControl>
+                                  <div className="relative">
+                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
+                                      {currencySymbols[
+                                        destinationAccountCurrency || "USD"
+                                      ] || destinationAccountCurrency}
+                                    </span>
+                                    <FormControl>
+                                      <Input
+                                        type="number"
+                                        step="0.01"
+                                        {...field}
+                                        value={
+                                          field.value === 0 ? "" : field.value
+                                        }
+                                        onChange={(e) =>
+                                          field.onChange(
+                                            e.target.value === ""
+                                              ? 0
+                                              : parseFloat(e.target.value),
+                                          )
+                                        }
+                                        placeholder={autoCalculatedReceivingAmount.toFixed(
+                                          2,
+                                        )}
+                                        className="pl-8"
+                                      />
+                                    </FormControl>
+                                  </div>
                                   <FormDescription>
-                                    {t(
-                                      "dialogs.addEditTransaction.helper.recurrenceEndDate",
-                                      {
-                                        defaultValue:
-                                          "The date after which this transaction will no longer recur.",
-                                      },
+                                    This is the amount received in the
+                                    destination account's currency.
+                                    Auto-calculated:{" "}
+                                    {formatCurrency(
+                                      autoCalculatedReceivingAmount,
+                                      destinationAccountCurrency || "USD",
                                     )}
                                   </FormDescription>
                                   <FormMessage />
@@ -1879,66 +1820,205 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               )}
                             />
                           )}
-                      </>
-                    )}
 
-                    {scanNotes.length > 0 && (
-                      <div
-                        role="status"
-                        className={
-                          isMobile
-                            ? "text-sm text-amber-800 dark:text-amber-300"
-                            : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
-                        }
-                      >
-                        {scanNotes.map((note) => (
-                          <p key={note}>{note}</p>
-                        ))}
-                      </div>
-                    )}
-                    <AttachmentField
-                      existing={existingAttachment}
-                      change={attachmentChange}
-                      onChange={setAttachmentChange}
-                    />
+                          <FormField
+                            control={form.control}
+                            name="remarks"
+                            render={({ field }) => (
+                              <FormItem className="col-span-2">
+                                <FormLabel>
+                                  {t(
+                                    "dialogs.addEditTransaction.fields.remarks",
+                                    {
+                                      defaultValue: "Remarks",
+                                    },
+                                  )}
+                                </FormLabel>
+                                <FormControl>
+                                  <Input {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                    <DialogFooter
-                      className={
-                        isMobile ? "gap-2 pt-1" : "col-span-2 gap-2 sm:gap-0"
-                      }
-                    >
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        className={
-                          isMobile ? "h-12 w-full text-base" : undefined
-                        }
-                      >
-                        {t("common.cancel", { defaultValue: "Cancel" })}
-                      </Button>
-                      <Button
-                        type="submit"
-                        disabled={form.formState.isSubmitting}
-                        className={
-                          isMobile ? "h-12 w-full text-base" : undefined
-                        }
-                      >
-                        {form.formState.isSubmitting && (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        )}
-                        {isEditMode
-                          ? t("dialogs.addEditTransaction.actions.save", {
-                              defaultValue: "Save changes",
-                            })
-                          : t("dialogs.addEditTransaction.actions.add", {
-                              defaultValue: "Add transaction",
-                            })}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
-              )}
+                          {/* Recurrence Fields */}
+                          <FormField
+                            control={form.control}
+                            name="recurrenceFrequency"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {t(
+                                    "dialogs.addEditTransaction.fields.recurrenceFrequency",
+                                    {
+                                      defaultValue: "Repeats",
+                                    },
+                                  )}
+                                </FormLabel>
+                                <Select
+                                  onValueChange={field.onChange}
+                                  defaultValue={field.value}
+                                >
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue
+                                        placeholder={t(
+                                          "dialogs.addEditTransaction.placeholders.recurrence",
+                                          {
+                                            defaultValue:
+                                              "Choose how often it repeats",
+                                          },
+                                        )}
+                                      />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="None">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.none",
+                                        {
+                                          defaultValue: "None",
+                                        },
+                                      )}
+                                    </SelectItem>
+                                    <SelectItem value="Daily">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.daily",
+                                        {
+                                          defaultValue: "Daily",
+                                        },
+                                      )}
+                                    </SelectItem>
+                                    <SelectItem value="Weekly">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.weekly",
+                                        {
+                                          defaultValue: "Weekly",
+                                        },
+                                      )}
+                                    </SelectItem>
+                                    <SelectItem value="Monthly">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.monthly",
+                                        { defaultValue: "Monthly" },
+                                      )}
+                                    </SelectItem>
+                                    <SelectItem value="Quarterly">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.quarterly",
+                                        { defaultValue: "Quarterly" },
+                                      )}
+                                    </SelectItem>
+                                    <SelectItem value="Yearly">
+                                      {t(
+                                        "dialogs.addEditTransaction.recurrenceOptions.yearly",
+                                        {
+                                          defaultValue: "Yearly",
+                                        },
+                                      )}
+                                    </SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormDescription>
+                                  {t(
+                                    "dialogs.addEditTransaction.helper.recurrenceFrequency",
+                                    {
+                                      defaultValue:
+                                        "Set how often this transaction should repeat.",
+                                    },
+                                  )}
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          {recurrenceFrequency &&
+                            recurrenceFrequency !== "None" && (
+                              <FormField
+                                control={form.control}
+                                name="recurrenceEndDate"
+                                render={({ field }) => (
+                                  <FormItem className="min-w-0">
+                                    <FormLabel>
+                                      {t(
+                                        "dialogs.addEditTransaction.fields.recurrenceEndDate",
+                                        {
+                                          defaultValue: "Recurrence end date",
+                                        },
+                                      )}
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Input type="date" {...field} />
+                                    </FormControl>
+                                    <FormDescription>
+                                      {t(
+                                        "dialogs.addEditTransaction.helper.recurrenceEndDate",
+                                        {
+                                          defaultValue:
+                                            "The date after which this transaction will no longer recur.",
+                                        },
+                                      )}
+                                    </FormDescription>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            )}
+                        </>
+                      )}
+
+                      {scanNotes.length > 0 && (
+                        <div
+                          role="status"
+                          className={
+                            isMobile
+                              ? "text-sm text-amber-800 dark:text-amber-300"
+                              : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
+                          }
+                        >
+                          {scanNotes.map((note) => (
+                            <p key={note}>{note}</p>
+                          ))}
+                        </div>
+                      )}
+                      <AttachmentField
+                        existing={existingAttachment}
+                        change={attachmentChange}
+                        onChange={setAttachmentChange}
+                      />
+
+                      {!isMobile && (
+                        <DialogFooter className="col-span-2 gap-2 sm:gap-0">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                          >
+                            {t("common.cancel", { defaultValue: "Cancel" })}
+                          </Button>
+                          <Button
+                            type="submit"
+                            disabled={form.formState.isSubmitting}
+                          >
+                            {form.formState.isSubmitting && (
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            )}
+                            {isEditMode
+                              ? t("dialogs.addEditTransaction.actions.save", {
+                                  defaultValue: "Save changes",
+                                })
+                              : t("dialogs.addEditTransaction.actions.add", {
+                                  defaultValue: "Add transaction",
+                                })}
+                          </Button>
+                        </DialogFooter>
+                      )}
+                    </form>
+                  </Form>
+                )}
+              </div>
             </div>
           )}
         </DialogContent>
