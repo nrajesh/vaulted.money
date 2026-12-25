@@ -1,3 +1,4 @@
+import { toStoredDate } from "@/lib/utils";
 import type {
   Budget,
   Category,
@@ -149,7 +150,7 @@ export function planTidyUp(rows: LedgerRows, now: Date) {
     const next = new Date(s.date);
     const end = noonDayBefore(next < now ? next : now);
     if (s.end_date && new Date(s.end_date) <= end) return [];
-    return [{ ...s, end_date: end.toISOString() }];
+    return [{ ...s, end_date: toStoredDate(end.toISOString()) }];
   });
 
   const removedVendorNames = new Set(vendors.map((v) => clean(v.name)));

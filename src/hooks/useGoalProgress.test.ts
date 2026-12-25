@@ -149,7 +149,7 @@ describe("calculateGoalProgress", () => {
   it("calculates expected progress without target_date (current month)", () => {
     const budget = makeBudget({ target_date: null });
     // Feb 11, 2026: 28 days in Feb, day 11
-    const now = new Date("2026-02-11T12:00:00.000Z");
+    const now = new Date(2026, 1, 11, 12);
     const result = calculateGoalProgress(budget, [], [], now);
     const expected = (11 / 28) * 100;
     expect(result.expectedProgress).toBeCloseTo(expected, 1);

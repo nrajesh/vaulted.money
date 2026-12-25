@@ -1,3 +1,4 @@
+import { toStoredDate } from "@/lib/utils";
 import { parseRobustAmount, parseRobustDate } from "@/utils/importUtils";
 
 /**
@@ -311,7 +312,7 @@ const noon = (y: number, m: number, d: number) => {
   return date.getFullYear() === y &&
     date.getMonth() === m &&
     date.getDate() === d
-    ? date.toISOString()
+    ? toStoredDate(date.toISOString())
     : undefined;
 };
 

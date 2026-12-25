@@ -283,7 +283,7 @@ describe("DataProvider contract", () => {
       });
 
       expect(await provider.getTransactionById(created.id)).toMatchObject({
-        date: "2026-03-05",
+        date: "2026-03-05T12:00:00",
         remarks: "Edited note",
       });
     });
@@ -1534,7 +1534,7 @@ describe("removeUnusedEntities", () => {
 
   it("ends an overdue schedule before it was due, so nothing is generated", async () => {
     await seed();
-    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00.000Z" });
+    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00" });
 
     await provider.removeUnusedEntities(LEDGER, { now: NOW });
 

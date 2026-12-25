@@ -1,3 +1,4 @@
+import { toStoredDate } from "@/lib/utils";
 import { parseStoredDate } from "@/lib/utils";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
@@ -152,7 +153,7 @@ export function planSchedule(
 
   if (hasScheduleEnded(entry.endDate, next)) return null;
   return {
-    date: next.toISOString(),
+    date: toStoredDate(next.toISOString()),
     frequency,
     end_date: entry.endDate || null,
   };

@@ -33,24 +33,19 @@ export function slugify(text: string): string {
 }
 
 /**
- * Turns the date picked in a form ("2026-12-21") into the value we store.
- *
- * `new Date("2026-12-21")` is midnight UTC, which west of UTC is still the
- * evening of the day before, so the transaction showed up a day early. A
- * transaction date is a calendar day, so keep it at local noon: that stays on
- * the same day in any time zone within 12 hours of where it was entered.
- * Anything that is not a plain date (an existing ISO timestamp) is kept as is.
+ * A transaction belongs to a calendar day, not to a moment. It is saved as
+ * text with no time zone, "2026-12-21T12:00:00", so it reads as the same day
+ * wherever the device is. A plain day is taken as written; a moment counts as
+ * the day it is here. Anything unreadable is returned unchanged.
  */
 export function toStoredDate(value: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return new Date(value).toISOString();
-  const [, year, month, day] = match;
-  return new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    12,
-  ).toISOString();
+  const written =
+    /^(\d{4}-\d{2}-\d{2})(?:$|T12:00:00$|T00:00:00(?:\.000)?Z$)/.exec(value);
+  if (written) return `${written[1]}T12:00:00`;
+  const moment = new Date(value);
+  return Number.isNaN(moment.getTime())
+    ? value
+    : `${format(moment, "yyyy-MM-dd")}T12:00:00`;
 }
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;

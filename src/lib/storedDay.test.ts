@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Dexie from "dexie";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 
 const zone = process.env.TZ;
 
-describe("the day of a transaction while travelling", () => {
+describe("the day of a transaction", () => {
   const provider = new LocalDataProvider();
   beforeEach(async () => {
     await db.open();
@@ -25,70 +25,58 @@ describe("the day of a transaction while travelling", () => {
     amount: -3,
     currency: "EUR",
   });
-  const dayOf = async (id: string) =>
-    formatDateToYYYYMMDD((await provider.getTransactionById(id))!.date);
+  const saved = async (id: string) =>
+    (await provider.getTransactionById(id))!.date;
 
-  it.each([
-    ["Pacific/Auckland", "America/Los_Angeles"],
-    ["America/Los_Angeles", "Pacific/Auckland"],
-  ])("stays the same from %s to %s", async (from, to) => {
-    process.env.TZ = from;
-    const saved = await provider.addTransaction(
-      row(toStoredDate("2026-01-15")),
+  it.each(["Pacific/Auckland", "America/Los_Angeles", "Asia/Kolkata"])(
+    "is saved as plain text in %s",
+    async (where) => {
+      process.env.TZ = where;
+      const { id } = await provider.addTransaction(
+        row(toStoredDate("2026-01-15")),
+      );
+      expect(await saved(id)).toBe("2026-01-15T12:00:00");
+      process.env.TZ = "Pacific/Kiritimati";
+      expect(formatDateToYYYYMMDD(new Date(await saved(id)))).toBe(
+        "2026-01-15",
+      );
+    },
+  );
+
+  it("turns a moment or a plain day into the day, on add and on change", async () => {
+    process.env.TZ = "Pacific/Auckland";
+    const { id } = await provider.addTransaction(
+      row(new Date(2026, 0, 15, 8, 30).toISOString()),
     );
-    process.env.TZ = to;
-    expect(await dayOf(saved.id)).toBe("2026-01-15");
-    // Saving it again, or editing something else, keeps the day too.
-    const read = (await provider.getTransactionById(saved.id))!;
-    await provider.updateTransaction({ ...read, amount: -4 });
-    await db.transactions.update(saved.id, { remarks: "coffee" });
-    expect(await dayOf(saved.id)).toBe("2026-01-15");
-    process.env.TZ = from;
-    expect(await dayOf(saved.id)).toBe("2026-01-15");
+    expect(await saved(id)).toBe("2026-01-15T12:00:00");
+    await db.transactions.update(id, { date: "2026-02-02" });
+    expect(await saved(id)).toBe("2026-02-02T12:00:00");
   });
 
-  it("follows a changed date, and hides the stored day from readers", async () => {
-    const saved = await provider.addTransaction(
-      row(toStoredDate("2026-01-15")),
-    );
-    const read = (await provider.getTransactionById(saved.id))!;
-    expect(read).not.toHaveProperty("day");
-    await provider.updateTransaction({
-      ...read,
-      date: toStoredDate("2026-02-02"),
-    });
-    expect(await dayOf(saved.id)).toBe("2026-02-02");
-  });
-
-  it("leaves the time alone while the day is right", async () => {
-    const early = new Date(2026, 0, 15, 8, 30).toISOString();
-    const saved = await provider.addTransaction(row(early));
-    expect((await provider.getTransactionById(saved.id))!.date).toBe(early);
-  });
-
-  it("leaves a plain day as it was given", async () => {
-    const saved = await provider.addTransaction(row("2026-01-15"));
-    expect((await provider.getTransactionById(saved.id))!.date).toBe(
-      "2026-01-15",
-    );
-  });
-
-  it("gives rows saved by an older version the day they show today", async () => {
+  it("converts rows saved by older versions", async () => {
     await db.delete();
     const old = new Dexie("FinanceTrackerDB");
-    old.version(13).stores({
+    old.version(14).stores({
       transactions: "id, user_id, date",
       scheduled_transactions: "id, user_id, date",
     });
     await old.table("transactions").bulkAdd([
-      { ...row(toStoredDate("2026-01-15")), id: "noon" },
+      { ...row(toStoredDate("2026-01-15")), id: "plain" },
+      { ...row(new Date(2026, 0, 16, 12).toISOString()), id: "instant" },
       { ...row("2026-01-20T00:00:00.000Z"), id: "midnight" },
+      {
+        ...row("2026-01-01T00:00:00.000Z"),
+        id: "test-build",
+        day: "2026-01-25",
+      },
     ]);
     old.close();
 
     await db.open();
 
-    expect(await dayOf("noon")).toBe("2026-01-15");
-    expect(await dayOf("midnight")).toBe("2026-01-20");
+    expect(await saved("plain")).toBe("2026-01-15T12:00:00");
+    expect(await saved("instant")).toBe("2026-01-16T12:00:00");
+    expect(await saved("midnight")).toBe("2026-01-20T12:00:00");
+    expect(await saved("test-build")).toBe("2026-01-25T12:00:00");
   });
 });

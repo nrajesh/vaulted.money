@@ -1,3 +1,4 @@
+import { toStoredDate } from "@/lib/utils";
 import type { AIProvider } from "@/types/dataProvider";
 import { askAiProvider, parseAiJson } from "@/hooks/useAutoCategorize";
 import type { BillFields } from "./extractBillFields";
@@ -46,7 +47,7 @@ const isoNoon = (value: unknown) => {
   return date.getFullYear() === y &&
     date.getMonth() === m &&
     date.getDate() === d
-    ? date.toISOString()
+    ? toStoredDate(date.toISOString())
     : undefined;
 };
 

@@ -27,7 +27,7 @@ import {
 } from "@/hooks/useAutoCategorize";
 import { requestAiConsent } from "@/utils/aiConsent";
 import { isAiReady } from "@/utils/aiModels";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 import { pdfPasswordProblem } from "@/utils/attachments/pdfjs";
 import { matchPayee } from "@/utils/billScan/extractBillFields";
 import { parseStatement } from "@/utils/statementImport/parseStatement";
@@ -489,7 +489,7 @@ export const StatementImportDialog = ({
         dataProvider,
         activeLedger.id,
         ticked.map((row) => ({
-          date: new Date(`${row.date}T12:00:00`).toISOString(),
+          date: toStoredDate(row.date),
           vendor: row.vendor,
           amount: Number(row.amount),
           remarks: row.remarks,

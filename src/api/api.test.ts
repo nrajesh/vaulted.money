@@ -3379,7 +3379,7 @@ describe("transfer legs", () => {
     );
     expect(other).toMatchObject({
       amount: 75,
-      date: "2026-03-05",
+      date: "2026-03-05T12:00:00",
       remarks: "rent top-up",
       account: "Savings",
       vendor: "Checking",

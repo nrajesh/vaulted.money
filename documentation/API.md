@@ -44,6 +44,8 @@ Dates must be real calendar days, either `YYYY-MM-DD` or a full ISO 8601 timesta
 
 Ledger data is addressed explicitly (`/ledgers/{ledgerId}/...`); the API never depends on which ledger is open in the UI. The open UI is refreshed after each change made through the API.
 
+**Dates.** A transaction or schedule date is a calendar day with no time zone. Send `YYYY-MM-DD`; replies give `YYYY-MM-DDT12:00:00` (no `Z`), so the day is the same wherever it is read. A full timestamp is accepted and counts as the day it is on the computer running the app.
+
 Transactions, recurring transactions and budgets refer to accounts, vendors, categories and sub-categories by **name**. Renames and deletes therefore update or remove those records too, but only in the ledger in the path: another ledger that uses the same name is never changed. A rename to a name already in use returns `409` and changes nothing. The app's own edit and delete buttons do exactly the same.
 
 ### While the app is hidden
