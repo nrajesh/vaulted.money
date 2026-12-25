@@ -432,7 +432,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           />
         </div>
         {!disablePagination && (
-          <div className="flex items-center justify-between">
+          <div className="pager-dock flex items-center justify-between gap-2 pr-16 md:pr-0">
             <div className="text-sm text-muted-foreground">
               {numSelected > 0
                 ? t("management.status.rowsSelected", {
