@@ -3,6 +3,7 @@ import type { AreaTranslations } from "./types";
 /** The Transfer choice in Add and Edit transaction. Machine-written: ask a native speaker to review. */
 export const transferEntry: AreaTranslations = {
   en: {
+    categoryName: { noColon: "Names cannot contain a colon (:)." },
     dialogs: {
       addEditTransaction: {
         title: {
@@ -22,6 +23,7 @@ export const transferEntry: AreaTranslations = {
     },
   },
   es: {
+    categoryName: { noColon: "Los nombres no pueden contener dos puntos (:)." },
     dialogs: {
       addEditTransaction: {
         title: {
@@ -44,6 +46,7 @@ export const transferEntry: AreaTranslations = {
     },
   },
   zh: {
+    categoryName: { noColon: "名称不能包含冒号 (:)。" },
     dialogs: {
       addEditTransaction: {
         title: {
@@ -63,6 +66,7 @@ export const transferEntry: AreaTranslations = {
     },
   },
   nl: {
+    categoryName: { noColon: "Namen mogen geen dubbele punt (:) bevatten." },
     dialogs: {
       addEditTransaction: {
         title: {
@@ -82,6 +86,7 @@ export const transferEntry: AreaTranslations = {
     },
   },
   ta: {
+    categoryName: { noColon: "பெயர்களில் முக்காற்புள்ளி (:) இருக்கக்கூடாது." },
     dialogs: {
       addEditTransaction: {
         title: {

@@ -1,3 +1,4 @@
+import { assertCategoryName } from "@/utils/categoryPath";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { useTransactions } from "@/contexts/TransactionsContext";
@@ -40,6 +41,7 @@ const CategoriesPage = () => {
     }) => {
       // Same rename as the Local API: updates every transaction, recurring
       // transaction and budget in the ledger that stores the category name.
+      assertCategoryName(newName);
       await dataProvider.renameCategory(categoryId, newName.trim());
     },
     onSuccess: async () => {

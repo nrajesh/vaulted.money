@@ -1,3 +1,4 @@
+import { assertCategoryName } from "@/utils/categoryPath";
 import * as React from "react";
 import { useEntityManagement } from "./useEntityManagement";
 import { useTransactions } from "@/contexts/TransactionsContext";
@@ -60,6 +61,7 @@ export const useCategoryManagement = () => {
   const addCategoryMutation = useMutation({
     mutationFn: async (newCategoryName: string) => {
       if (!activeLedger?.id) throw new Error("No active ledger.");
+      assertCategoryName(newCategoryName);
       await dataProvider.ensureCategoryExists(
         newCategoryName.trim(),
         activeLedger.id,
@@ -102,6 +104,7 @@ export const useCategoryManagement = () => {
       categoryId: string;
       name: string;
     }) => {
+      assertCategoryName(name);
       if (!activeLedger?.id) throw new Error("No active ledger.");
       await dataProvider.ensureSubCategoryExists(
         name.trim(),
@@ -129,6 +132,7 @@ export const useCategoryManagement = () => {
       oldSubCategoryName: string;
       newSubCategoryName: string;
     }) => {
+      assertCategoryName(newSubCategoryName);
       const subCategoryId = await findSubCategoryId(
         categoryId,
         categoryName,
