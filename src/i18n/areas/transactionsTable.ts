@@ -27,6 +27,8 @@ export const transactionsTable: AreaTranslations = {
         description: "Could not find the original scheduled transaction.",
       },
       noPayee: "No payee",
+      toAccount: "To {{account}}",
+      fromAccount: "From {{account}}",
       transferTo: "Transfer to {{account}}",
       transferFrom: "Transfer from {{account}}",
       details: {
@@ -102,6 +104,8 @@ export const transactionsTable: AreaTranslations = {
         description: "No se encontró la transacción programada original.",
       },
       noPayee: "Sin beneficiario",
+      toAccount: "A {{account}}",
+      fromAccount: "Desde {{account}}",
       transferTo: "Transferencia a {{account}}",
       transferFrom: "Transferencia desde {{account}}",
       details: {
@@ -176,6 +180,8 @@ export const transactionsTable: AreaTranslations = {
         description: "找不到原始的计划交易。",
       },
       noPayee: "无收款方",
+      toAccount: "转入 {{account}}",
+      fromAccount: "转自 {{account}}",
       transferTo: "转入 {{account}}",
       transferFrom: "转自 {{account}}",
       details: {
@@ -249,6 +255,8 @@ export const transactionsTable: AreaTranslations = {
         description: "De oorspronkelijke geplande transactie is niet gevonden.",
       },
       noPayee: "Geen begunstigde",
+      toAccount: "Naar {{account}}",
+      fromAccount: "Van {{account}}",
       transferTo: "Overboeking naar {{account}}",
       transferFrom: "Overboeking van {{account}}",
       details: {
@@ -323,6 +331,8 @@ export const transactionsTable: AreaTranslations = {
         description: "அசல் திட்டமிட்ட பரிவர்த்தனை கிடைக்கவில்லை.",
       },
       noPayee: "பெறுநர் இல்லை",
+      toAccount: "{{account}} கணக்கிற்கு",
+      fromAccount: "{{account}} கணக்கிலிருந்து",
       transferTo: "{{account}} கணக்கிற்கு மாற்றம்",
       transferFrom: "{{account}} கணக்கிலிருந்து மாற்றம்",
       details: {

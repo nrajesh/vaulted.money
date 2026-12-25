@@ -1634,7 +1634,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             sub_category: st.sub_category,
             amount: st.amount,
             currency: st.currency,
-            remarks: st.remarks || "Recurring",
+            remarks: st.remarks || "",
             is_scheduled_origin: true,
             user_id: st.user_id,
             recurrence_id: st.id,

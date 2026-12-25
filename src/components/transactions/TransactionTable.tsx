@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
@@ -325,7 +326,8 @@ const TransactionRow = React.memo(
                     onOpen={() => onOpenAttachment(transaction)}
                   />
                 )}
-                {transaction.is_scheduled_origin && (
+                {(transaction.is_scheduled_origin ||
+                  transaction.recurrence_id) && (
                   <button
                     type="button"
                     title={t("transactionsTable.goToSchedule", {
@@ -354,7 +356,7 @@ const TransactionRow = React.memo(
             <TableCell className="text-slate-700 dark:text-slate-300">
               {renderCell(
                 "vendor",
-                transaction.vendor || (isValidTransfer ? payeeLabel : ""),
+                isValidTransfer ? payeeLabel : transaction.vendor,
               )}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
@@ -744,7 +746,8 @@ const TransactionMobileCard = React.memo(
                         })}
                       </span>
                     )}
-                    {transaction.is_scheduled_origin && (
+                    {(transaction.is_scheduled_origin ||
+                      transaction.recurrence_id) && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -850,29 +853,33 @@ const TransactionTable = ({
   const { t: translate } = useTranslation();
   const payeeLabelFor = useCallback(
     (transaction: Transaction) => {
-      if (transaction.vendor) return transaction.vendor;
       const other = transaction.transfer_id
         ? transferCounterparts
             .get(transaction.transfer_id)
             ?.find((row) => row.id !== transaction.id)?.account
         : undefined;
-      if (other) {
+      // Say which way the money went: an account name on its own, beside a
+      // minus sign, reads as if that account had paid.
+      if (other && (!transaction.vendor || transaction.vendor === other)) {
         return transaction.amount < 0
-          ? translate("transactionsTable.transferTo", {
+          ? translate("transactionsTable.toAccount", {
               account: other,
-              defaultValue: "Transfer to {{account}}",
+              defaultValue: "To {{account}}",
             })
-          : translate("transactionsTable.transferFrom", {
+          : translate("transactionsTable.fromAccount", {
               account: other,
-              defaultValue: "Transfer from {{account}}",
+              defaultValue: "From {{account}}",
             });
       }
+      if (transaction.vendor) return transaction.vendor;
       return translate("transactionsTable.noPayee", {
         defaultValue: "No payee",
       });
     },
     [transferCounterparts, translate],
   );
+
+  const isPhone = useIsMobile();
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -1066,6 +1073,12 @@ const TransactionTable = ({
   const allCurrentPageSelected =
     paginatedData.length > 0 &&
     paginatedData.every((t) => selectedIds.has(t.id));
+
+  const pageStatus = translate("management.status.page", {
+    page: currentPage,
+    total: totalPages,
+    defaultValue: "Page {{page}} of {{total}}",
+  });
 
   return (
     <div className="space-y-4">
@@ -1442,14 +1455,12 @@ const TransactionTable = ({
                     })}
               </Button>
             )}
-            <div className="h-4 w-px bg-border mx-2" />
-            <span>
-              {t("management.status.page", {
-                page: currentPage,
-                total: totalPages,
-                defaultValue: "Page {{page}} of {{total}}",
-              })}
-            </span>
+            {!isPhone && (
+              <>
+                <div className="h-4 w-px bg-border mx-2" />
+                <span>{pageStatus}</span>
+              </>
+            )}
           </div>
 
           <Pagination className="pager-dock-phone w-full justify-center pr-16 md:order-2 md:ml-auto md:w-auto md:justify-end md:pr-0">
@@ -1471,6 +1482,11 @@ const TransactionTable = ({
 
               {/* Simple Page Indicator / Jumper could go here, but focusing on Nav controls for now */}
 
+              {isPhone && (
+                <PaginationItem className="text-sm text-muted-foreground">
+                  {pageStatus}
+                </PaginationItem>
+              )}
               <PaginationItem>
                 <PaginationNext
                   onClick={() =>
