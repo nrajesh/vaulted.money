@@ -124,6 +124,28 @@ jobs:
           path: android/app/src/main/assets/public
           destination: android-web-assets
 
+  # Runs on every branch, unlike cap-sync, so a Dependabot PR is caught too.
+  generated-files:
+    executor: node-executor
+    steps:
+      - setup-pnpm
+      - run:
+          name: Regenerate the acknowledgments and the Capacitor plugin files
+          command: |
+            node scripts/generate-acknowledgments.mjs
+            # cap update refuses to run without a web assets folder; an empty page is enough here
+            mkdir -p dist
+            echo '<!doctype html>' > dist/index.html
+            pnpm exec cap update ios
+            pnpm exec cap update android
+      - run:
+          name: Generated files are committed
+          command: |
+            if ! git diff --exit-code -- android/capacitor.settings.gradle ios/App/CapApp-SPM/Package.swift ios/App/App/capacitor.config.json src/data/acknowledgments.generated.ts; then
+              echo "A generated file is out of date. Run 'pnpm mobile:refresh' (Node 24) and commit the files shown above (see documentation/CLAUDE.md)."
+              exit 1
+            fi
+
   # Optional: Bundle size analysis (install vite-bundle-visualizer to enable)
   analyze-bundle:
     executor: node-executor
@@ -178,6 +200,7 @@ workflows:
       - lint-and-typecheck
       - security-audit
       - docs-site
+      - generated-files
       - test:
           requires:
             - lint-and-typecheck
