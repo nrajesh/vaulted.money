@@ -406,7 +406,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .app-table-shell {
-    @apply overflow-hidden rounded-xl bg-transparent;
+    @apply overflow-clip rounded-xl bg-transparent;
   }
 
   .app-table-toolbar {
@@ -478,7 +478,36 @@ html[data-reduce-motion="true"] *::after {
 
   /* Centralized container dimensions based on Analytics base */
   .page-container {
-    @apply w-full max-w-full min-w-0 space-y-6 p-3 sm:p-6 min-h-[calc(100vh-[env(safe-area-inset-top)])] transition-all duration-500 bg-background overflow-x-hidden;
+    @apply w-full max-w-full min-w-0 space-y-6 p-3 sm:p-6 min-h-[calc(100vh-[env(safe-area-inset-top)])] transition-all duration-500 bg-background overflow-x-clip;
+  }
+
+  /* The page buttons of a long list stay at the bottom of the screen, above
+     the phone tab bar, while the list scrolls with the page. Ancestors clip
+     rather than hide overflow, or this would not stick. The -phone and -wide
+     forms dock only below or from 768px. */
+  .pager-dock,
+  .pager-dock-wide {
+    @apply z-20 border-t bg-background py-2;
+  }
+
+  .pager-dock {
+    @apply sticky;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 767px) {
+    .pager-dock-phone {
+      @apply sticky z-20 border-t bg-background py-2;
+      bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .pager-dock,
+    .pager-dock-wide {
+      @apply sticky;
+      bottom: 0;
+    }
   }
 }
 

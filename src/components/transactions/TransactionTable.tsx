@@ -1,4 +1,3 @@
-import { useSteadyHeight } from "@/hooks/useSteadyHeight";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
@@ -935,11 +934,6 @@ const TransactionTable = ({
     [sortedData, offset, pageSize],
   );
 
-  // The page buttons stay put when the last page has fewer rows.
-  const listRef = useSteadyHeight<HTMLDivElement>(
-    paginatedData.length === pageSize,
-  );
-
   // Clip icons: one lookup for the visible page, ids only.
   const visibleIds = useMemo(
     () => paginatedData.filter((t) => !t.is_projected).map((t) => t.id),
@@ -1211,7 +1205,7 @@ const TransactionTable = ({
         </div>
       </div>
 
-      <div ref={listRef}>
+      <div>
         {/* Mobile View */}
         {/* The cards sit in one column, and in two from 576px of list width
           (a container query, so the list inside the split's narrow pane stays
@@ -1406,8 +1400,8 @@ const TransactionTable = ({
 
       {/* Pagination Footer */}
       {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-20 md:pb-2">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground order-2 sm:order-1">
+        <div className="contents pager-dock-wide md:flex md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground md:order-1">
             <span>
               {t("transactionsTable.rowsPerPage", {
                 defaultValue: "Rows per page",
@@ -1458,7 +1452,7 @@ const TransactionTable = ({
             </span>
           </div>
 
-          <Pagination className="w-full justify-center order-1 sm:w-auto sm:justify-end sm:order-2">
+          <Pagination className="pager-dock-phone w-full justify-center pr-16 md:order-2 md:ml-auto md:w-auto md:justify-end md:pr-0">
             <PaginationContent className="w-full justify-between sm:w-auto sm:justify-start">
               <PaginationItem>
                 <PaginationFirst

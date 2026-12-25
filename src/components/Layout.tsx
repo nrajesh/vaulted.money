@@ -588,13 +588,13 @@ const Layout = () => {
           id="main-content"
           tabIndex={-1}
           className={cn(
-            "flex-1 min-w-0 overflow-y-auto focus:outline-none overflow-x-hidden bg-background pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0",
+            "flex-1 min-w-0 focus:outline-none overflow-x-clip bg-background pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0",
             // Room under the content equal to the add button's height plus
             // its gap, so the button never covers the last card or column.
             addButtonShown
               ? "pb-16 sm:pb-[4.5rem] md:pb-20"
               : cn("pb-6", footerShown && "md:pb-0"),
-            isHomepageMobilePreview && "h-full overscroll-none",
+            isHomepageMobilePreview && "h-full overflow-y-auto overscroll-none",
           )}
         >
           {isSettingsTabPath(location.pathname) && (

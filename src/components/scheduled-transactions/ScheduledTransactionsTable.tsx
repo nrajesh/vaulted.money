@@ -1,4 +1,3 @@
-import { useSteadyHeight } from "@/hooks/useSteadyHeight";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import * as React from "react";
 import {
@@ -187,9 +186,6 @@ export function ScheduledTransactionsTable({
 
   const totalPages = Math.ceil(transactions.length / transactionsPerPage);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
-  const listRef = useSteadyHeight<HTMLDivElement>(
-    currentTransactions.length === transactionsPerPage,
-  );
 
   React.useEffect(() => {
     setCurrentPage(1);
@@ -322,7 +318,7 @@ export function ScheduledTransactionsTable({
         </div>
       </div>
 
-      <div ref={listRef} className="space-y-4">
+      <div className="space-y-4">
         {/* Mobile View */}
         <div className="block md:hidden space-y-4">
           {transactions.length === 0 ? (
@@ -840,7 +836,7 @@ export function ScheduledTransactionsTable({
         </div>
       </div>
       {totalPages > 1 && (
-        <div className="flex justify-center">
+        <div className="pager-dock flex justify-center pr-16 md:pr-0">
           <Pagination>
             <PaginationContent>
               <PaginationItem>
