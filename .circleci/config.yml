@@ -133,6 +133,9 @@ jobs:
           name: Regenerate the acknowledgments and the Capacitor plugin files
           command: |
             node scripts/generate-acknowledgments.mjs
+            # cap update refuses to run without a web assets folder; an empty page is enough here
+            mkdir -p dist
+            echo '<!doctype html>' > dist/index.html
             pnpm exec cap update ios
             pnpm exec cap update android
       - run:
