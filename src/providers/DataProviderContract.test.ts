@@ -2254,3 +2254,50 @@ describe("repeating an entry saved earlier", () => {
     );
   });
 });
+
+describe("deleting a schedule", () => {
+  beforeEach(resetStorage);
+
+  const monthly = () =>
+    newTransaction({
+      date: new Date(2026, 0, 15, 12).toISOString(),
+      recurrence_frequency: "Monthly",
+    });
+  const now = new Date(2026, 0, 20, 12);
+
+  it("leaves its transactions as ordinary entries", async () => {
+    const provider = createProvider();
+    const [first] = await provider.addRepeatingTransactions([monthly()], now);
+    const [other] = await provider.addRepeatingTransactions([monthly()], now);
+
+    await provider.deleteScheduledTransaction(first.recurrence_id!);
+
+    const unlinked = await provider.getTransactionById(first.id);
+    expect(unlinked?.recurrence_id).toBeFalsy();
+    expect(unlinked?.recurrence_frequency).toBeFalsy();
+    expect(unlinked?.is_scheduled_origin).toBeFalsy();
+    expect((await provider.getTransactionById(other.id))?.recurrence_id).toBe(
+      other.recurrence_id,
+    );
+
+    await provider.deleteMultipleScheduledTransactions([other.recurrence_id!]);
+    expect(
+      (await provider.getTransactionById(other.id))?.recurrence_id,
+    ).toBeFalsy();
+  });
+
+  it("lets an entry with a link to a missing schedule repeat again", async () => {
+    const provider = createProvider();
+    const saved = await provider.addTransaction({
+      ...monthly(),
+      recurrence_id: "deleted-long-ago",
+    });
+
+    await provider.startRepeating([saved.id], now);
+
+    const [schedule] = await provider.getScheduledTransactions(LEDGER);
+    expect((await provider.getTransactionById(saved.id))?.recurrence_id).toBe(
+      schedule.id,
+    );
+  });
+});

@@ -541,8 +541,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       // @ts-expect-error - overriding properties makes TS think id is missing
       await updateTransaction({
         ...transactionData,
+        ...(!isRecurring && transactionToEdit.recurrence_id
+          ? { recurrence_id: null, is_scheduled_origin: false }
+          : {}),
         startRepeating:
-          !transactionToEdit.recurrence_id &&
+          !isRecurring &&
           !!values.recurrenceFrequency &&
           values.recurrenceFrequency !== "None",
       });
@@ -613,8 +616,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     onOpenChange(false);
   };
 
+  // Entries saved before deleting a schedule cleared its links can still name
+  // one that is gone; they are not part of any series.
+  const isRecurring = scheduledTransactions.some(
+    (s) => s.id === transactionToEdit?.recurrence_id,
+  );
+
   const onSubmit = async (values: AddEditTransactionFormValues) => {
-    if (transactionToEdit && transactionToEdit.recurrence_id) {
+    if (isRecurring) {
       setPendingValues(values);
       setRecurrenceDialogOpen(true);
     } else {
