@@ -132,6 +132,7 @@ export const PhoneFilters = ({
           type="button"
           variant="outline"
           onClick={onReset}
+          disabled={count === 0}
           className="h-auto min-h-11 w-full gap-2 whitespace-normal"
         >
           <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />

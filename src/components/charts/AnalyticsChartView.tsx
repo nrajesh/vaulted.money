@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ThemedCard, ThemedCardContent } from "@/components/ThemedCard";
 import { type Transaction } from "@/data/finance-data";
 import {
@@ -71,11 +71,18 @@ export function AnalyticsChartView({
   const filterTo = filterDateRange?.to ?? filterDateRange?.from;
   const filterFromTime = filterFrom?.getTime();
   const filterToTime = filterTo?.getTime();
-  const { setCustomRange } = analytics;
+  const { setCustomRange, setPeriod } = analytics;
+  const followsFilter = useRef(false);
   useEffect(() => {
-    if (filterFromTime === undefined || filterToTime === undefined) return;
+    if (filterFromTime === undefined || filterToTime === undefined) {
+      // The filter was removed: leave its dates behind too.
+      if (followsFilter.current) setPeriod("1M");
+      followsFilter.current = false;
+      return;
+    }
+    followsFilter.current = true;
     setCustomRange(new Date(filterFromTime), new Date(filterToTime));
-  }, [filterFromTime, filterToTime, setCustomRange]);
+  }, [filterFromTime, filterToTime, setCustomRange, setPeriod]);
 
   const handleNavigateBack = useCallback(() => {
     if (analytics.canNavigateBack) {
