@@ -12,6 +12,7 @@ const renderHeader = (over: Partial<Record<string, () => void>> = {}) => {
     onImportClick: vi.fn(),
     onExportClick: vi.fn(),
     onDetectTransfers: vi.fn(),
+    onCheckTransfers: vi.fn(),
     onAddTransaction: vi.fn(),
     onCleanUpDuplicates: vi.fn(),
     onShowHistory: vi.fn(),

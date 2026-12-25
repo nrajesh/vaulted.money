@@ -73,12 +73,13 @@ const AccountsPage = () => {
       }),
       accessor: "name",
       cellRenderer: (item) => (
-        <div
+        <button
+          type="button"
           onClick={() => managementProps.handlePayeeNameClick(item.name)}
-          className="cursor-pointer font-medium hover:text-primary hover:underline text-slate-700 dark:text-slate-200"
+          className="border-0 bg-transparent p-0 text-left cursor-pointer font-medium hover:text-primary hover:underline text-slate-700 dark:text-slate-200"
         >
           {item.name}
-        </div>
+        </button>
       ),
     },
     {
@@ -117,12 +118,13 @@ const AccountsPage = () => {
       card: "meta",
       unit: true,
       cellRenderer: (item) => (
-        <span
-          className="text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:text-primary hover:underline"
+        <button
+          type="button"
+          className="border-0 bg-transparent p-0 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:text-primary hover:underline"
           onClick={() => managementProps.handlePayeeNameClick(item.name)}
         >
           {item.totalTransactions || 0}
-        </span>
+        </button>
       ),
     },
   ];

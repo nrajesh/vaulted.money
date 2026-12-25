@@ -16,6 +16,7 @@ import {
   FILTER_LEDGER_KEY,
   PAGE_FILTERS_PREFIX,
   reviveDateRange,
+  ACCOUNTS_CLEARED_KEY,
 } from "@/utils/filterStorage";
 
 interface FilterContextType {
@@ -191,6 +192,7 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
     setSelectedSubCategories([]);
     setSelectedVendors([]);
     setSavedDateRange(currentMonth());
+    localStorage.removeItem(ACCOUNTS_CLEARED_KEY);
     setExcludeTransfers(false);
     setMinAmount(undefined);
     setMaxAmount(undefined);

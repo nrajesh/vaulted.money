@@ -440,6 +440,8 @@ TransactionRow.displayName = "TransactionRow";
 const TransactionMobileCard = React.memo(
   ({
     transaction,
+    showBalance,
+    balance,
     isSelected,
     isActive,
     onCardClick,
@@ -465,6 +467,8 @@ const TransactionMobileCard = React.memo(
     hasAttachment?: boolean;
     onOpenAttachment?: (transaction: Transaction) => void;
     onDropFile?: (transaction: Transaction, file: File) => void;
+    showBalance?: boolean;
+    balance?: number;
     isSelected: boolean;
     isActive?: boolean;
     onCardClick?: (transaction: Transaction) => void;
@@ -733,6 +737,23 @@ const TransactionMobileCard = React.memo(
                       />
                     )}
                   </div>
+
+                  {showBalance && balance !== undefined && (
+                    <div className="mb-2 text-sm tabular-nums text-slate-600 dark:text-slate-400">
+                      {t("transactionsTable.headers.balance", {
+                        defaultValue: "Balance",
+                      })}{" "}
+                      <span className="whitespace-nowrap">
+                        {balance.toLocaleString(undefined, {
+                          style: "currency",
+                          currency:
+                            accountCurrencyMap?.get(transaction.account) ||
+                            transaction.currency ||
+                            selectedCurrency,
+                        })}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
@@ -1182,6 +1203,8 @@ const TransactionTable = ({
           ) : (
             paginatedData.map((transaction) => (
               <TransactionMobileCard
+                showBalance={balanceColumn}
+                balance={balances?.get(transaction.id)}
                 key={transaction.id}
                 transaction={transaction}
                 isSelected={selectedIds.has(transaction.id)}
@@ -1357,7 +1380,7 @@ const TransactionTable = ({
 
       {/* Pagination Footer */}
       {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-20 md:pb-2">
           <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground order-2 sm:order-1">
             <span>
               {t("transactionsTable.rowsPerPage", {
@@ -1387,13 +1410,16 @@ const TransactionTable = ({
                 type="button"
                 variant={showBalance ? "secondary" : "outline"}
                 size="sm"
-                className="hidden md:inline-flex"
                 aria-pressed={showBalance}
                 onClick={toggleBalance}
               >
-                {t("transactionsTable.showBalance", {
-                  defaultValue: "Show balance",
-                })}
+                {showBalance
+                  ? t("transactionsTable.hideBalance", {
+                      defaultValue: "Hide balance",
+                    })
+                  : t("transactionsTable.showBalance", {
+                      defaultValue: "Show balance",
+                    })}
               </Button>
             )}
             <div className="h-4 w-px bg-border mx-2" />

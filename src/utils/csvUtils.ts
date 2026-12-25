@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { parseDateFromDDMMYYYY } from "@/lib/utils";
+import { atLocalNoon, parseDateFromDDMMYYYY } from "@/lib/utils";
 import { parseRobustDate, resolveDateFormat } from "./importUtils";
 import { parse } from "date-fns";
 
@@ -114,7 +114,7 @@ export function parseCSVRow(
     if (row.Frequency && row.Frequency !== "None") {
       recurrenceFrequency = row.Frequency;
       recurrenceEndDate = row["End Date"]
-        ? parseDateFromDDMMYYYY(row["End Date"]).toISOString()
+        ? atLocalNoon(parseDateFromDDMMYYYY(row["End Date"])).toISOString()
         : null;
     }
 
@@ -123,7 +123,7 @@ export function parseCSVRow(
       row.is_scheduled_origin === "true" || row.is_scheduled_origin === true;
 
     return {
-      date: parseDateFromDDMMYYYY(row.Date).toISOString(),
+      date: atLocalNoon(parseDateFromDDMMYYYY(row.Date)).toISOString(),
       account: row.Account,
       vendor: row.Vendor,
       category: row.Category,

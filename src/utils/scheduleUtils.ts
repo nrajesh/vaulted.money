@@ -1,3 +1,4 @@
+import { parseStoredDate } from "@/lib/utils";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
 /**
@@ -57,5 +58,102 @@ export function applyOccurrenceEditToSchedule(
       ? schedule.frequency
       : (edit.recurrenceFrequency as ScheduledTransaction["frequency"]),
     end_date: edit.recurrenceEndDate || null,
+  };
+}
+
+/** Moves a schedule on by one interval: "Monthly", "Quarterly", "3m" and so on. */
+export function nextScheduleDate(currentDate: Date, frequency: string): Date {
+  const newDate = new Date(currentDate);
+  let intervalValue = 1;
+  let intervalUnit = "m";
+
+  if (frequency === "Quarterly") {
+    intervalValue = 3;
+  } else if (["Daily", "Weekly", "Monthly", "Yearly"].includes(frequency)) {
+    switch (frequency) {
+      case "Daily":
+        intervalUnit = "d";
+        break;
+      case "Weekly":
+        intervalUnit = "w";
+        break;
+      case "Monthly":
+        intervalUnit = "m";
+        break;
+      case "Yearly":
+        intervalUnit = "y";
+        break;
+    }
+  } else {
+    const match = frequency.match(/^(\d+)([dwmy])$/);
+    if (match) {
+      // A zero interval would return the same date forever, and the caller
+      // loops until the date reaches today, which would hang the app on launch.
+      intervalValue = Math.max(1, parseInt(match[1], 10));
+      intervalUnit = match[2];
+    }
+  }
+
+  switch (intervalUnit) {
+    case "d":
+      newDate.setDate(newDate.getDate() + intervalValue);
+      break;
+    case "w":
+      newDate.setDate(newDate.getDate() + intervalValue * 7);
+      break;
+    case "m":
+      newDate.setMonth(newDate.getMonth() + intervalValue);
+      break;
+    case "y":
+      newDate.setFullYear(newDate.getFullYear() + intervalValue);
+      break;
+    default:
+      newDate.setMonth(newDate.getMonth() + 1);
+      break;
+  }
+  return newDate;
+}
+
+/** The words the transaction window uses, as a schedule stores them. */
+export const REPEAT_FREQUENCIES: Record<string, string> = {
+  Daily: "1d",
+  Weekly: "1w",
+  Monthly: "1m",
+  Quarterly: "3m",
+  Yearly: "1y",
+};
+
+/** The window's word for a stored interval, or "None" when it has no word. */
+export const repeatWord = (frequency?: string | null) =>
+  Object.keys(REPEAT_FREQUENCIES).find(
+    (word) => word === frequency || REPEAT_FREQUENCIES[word] === frequency,
+  ) ?? "None";
+
+/**
+ * The schedule a new repeating entry needs. The entry is the first occurrence,
+ * so the schedule starts at the next one that is today or later; past ones are
+ * never filled in. Null when nothing is left to schedule.
+ */
+export function planSchedule(
+  entry: {
+    date: string;
+    frequency?: string | null;
+    endDate?: string | null;
+  },
+  now: Date = new Date(),
+): { date: string; frequency: string; end_date: string | null } | null {
+  const frequency = REPEAT_FREQUENCIES[entry.frequency ?? ""];
+  if (!frequency) return null;
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const first = parseStoredDate(entry.date);
+  let next = nextScheduleDate(first, frequency);
+  while (next < today) next = nextScheduleDate(next, frequency);
+
+  if (hasScheduleEnded(entry.endDate, next)) return null;
+  return {
+    date: next.toISOString(),
+    frequency,
+    end_date: entry.endDate || null,
   };
 }

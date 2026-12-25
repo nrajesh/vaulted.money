@@ -1,3 +1,4 @@
+import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 import { backupFileAccept } from "@/utils/appBuild";
 import * as React from "react";
 import {
@@ -208,7 +209,9 @@ const DataManagementPage = () => {
       // Clear non-filter persistent state if desired
       localStorage.removeItem("activeLedgerId");
       localStorage.removeItem("userLoggedOut");
-      // filter_selectedAccounts is handled by handleClearAllFilters
+      // filter_selectedAccounts is handled by handleClearAllFilters; new data
+      // gets the smart account picks again.
+      localStorage.removeItem(ACCOUNTS_CLEARED_KEY);
 
       showSuccess(
         t("dataManagement.reset.done", {

@@ -1,3 +1,4 @@
+import { repeatWord } from "@/utils/scheduleUtils";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,6 +49,7 @@ interface UseTransactionFormLogicProps {
     amount: number;
     remarks: string;
     receivingAmount: number;
+    recurrence_id?: string | null;
     recurrence_frequency: string;
     recurrence_end_date: string;
     /** Set by Duplicate when the original was not a linked transfer. */
@@ -64,6 +66,7 @@ export const useTransactionFormLogic = ({
     accountCurrencyMap,
     accounts,
     transactions: allTransactions = [],
+    scheduledTransactions = [],
   } = useTransactions();
   const { currencySymbols, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
@@ -172,6 +175,9 @@ export const useTransactionFormLogic = ({
   const allTransactionsRef = useRef(allTransactions);
   allTransactionsRef.current = allTransactions;
 
+  const schedulesRef = useRef(scheduledTransactions);
+  schedulesRef.current = scheduledTransactions;
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
@@ -182,6 +188,12 @@ export const useTransactionFormLogic = ({
           : "expense",
       );
       if (transactionToEdit) {
+        // Repeats comes from the schedule the row belongs to. A row linked to
+        // none does not repeat, whatever was once typed on it.
+        const schedule = schedulesRef.current.find(
+          (s) => s.id === transactionToEdit.recurrence_id,
+        );
+        const endDate = schedule?.end_date;
         reset({
           date: transactionToEdit.date
             ? formatDateToYYYYMMDD(new Date(transactionToEdit.date))
@@ -201,11 +213,9 @@ export const useTransactionFormLogic = ({
           amount: Math.abs(transactionToEdit.amount || 0),
           remarks: transactionToEdit.remarks || "",
           receivingAmount: transactionToEdit.receivingAmount || 0,
-          recurrenceFrequency: transactionToEdit.recurrence_frequency || "None",
-          recurrenceEndDate: transactionToEdit.recurrence_end_date
-            ? formatDateToYYYYMMDD(
-                new Date(transactionToEdit.recurrence_end_date),
-              )
+          recurrenceFrequency: repeatWord(schedule?.frequency),
+          recurrenceEndDate: endDate
+            ? formatDateToYYYYMMDD(new Date(endDate))
             : "",
         });
       } else {

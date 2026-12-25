@@ -1,5 +1,6 @@
 "use client";
 
+import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
 import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
 
 import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
@@ -68,6 +69,7 @@ const isUncategorized = (t: { category?: string | null }) =>
 
 const Transactions = () => {
   const { t } = useTranslation();
+  const { toast } = useToast();
   //   const session = useSession();
   const {
     transactions: allTransactions,
@@ -117,13 +119,26 @@ const Transactions = () => {
     setMaxAmount,
     setLimit,
     setTransactionType,
+    handleResetFilters,
   } = useTransactionFilters();
 
   const location = useLocation();
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (location.state) {
+    if (location.state?.reveal) {
+      // "Show" after adding: a filter must not hide the new row.
+      handleResetFilters();
+      toast({
+        title: t("transactions.toasts.filterUpdated.title", {
+          defaultValue: "Filter updated",
+        }),
+        description: t("transactions.toasts.filtersCleared", {
+          defaultValue: "Filters cleared so you can see the new transaction.",
+        }),
+      });
+      navigate(location.pathname, { replace: true, state: null });
+    } else if (location.state) {
       // A tapped budget opens its transactions (see budgetNavigation.ts).
       applyBudgetNavigation(location.state as BudgetNavigationState, {
         setSearchTerm,
@@ -154,12 +169,18 @@ const Transactions = () => {
     setSelectedSubCategories,
     setSelectedVendors,
     setDateRange,
+    handleResetFilters,
+    location.pathname,
+    navigate,
+    t,
+    toast,
   ]);
 
   const dataProvider = useDataProvider();
   const warnSafetyCopy = useSafetyBackupWarning();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isRepairOpen, setIsRepairOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
 
@@ -176,8 +197,6 @@ const Transactions = () => {
   const [unlinkTransferId, setUnlinkTransferId] = useState<string | null>(null);
 
   const [isBulkCategorizing, setIsBulkCategorizing] = useState(false);
-
-  const { toast } = useToast();
 
   const projectedTransactions = React.useMemo(() => {
     if (scheduledTransactions.length > 0) {
@@ -973,6 +992,7 @@ const Transactions = () => {
             onImportStatement={() => setIsStatementOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
+            onCheckTransfers={() => setIsRepairOpen(true)}
             onAddTransaction={() => {
               setEditingTransaction(null);
               setIsDialogOpen(true);
@@ -1050,6 +1070,11 @@ const Transactions = () => {
           )}
         </div>
       </div>
+
+      <RepairTransfersDialog
+        isOpen={isRepairOpen}
+        onOpenChange={setIsRepairOpen}
+      />
 
       <StatementImportDialog
         open={isStatementOpen}

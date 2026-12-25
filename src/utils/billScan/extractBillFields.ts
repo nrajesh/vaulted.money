@@ -68,11 +68,24 @@ const TOTAL = [
 ];
 /** Weaker still: a confirmation or statement line that names the amount. */
 const AMOUNT_WORDS = ["amount", "paid", "betaald", "pagado", "bezahlt", "已付"];
+/** Says the figure includes tax, so it is what was paid. */
+const INCLUDES_TAX = [
+  "incl",
+  "inkl",
+  "inclusief",
+  "ttc",
+  "brutto",
+  "iva incluido",
+  "total gross",
+];
 /** Lines that look like a total but are not the amount paid. */
 const NOT_TOTAL = [
   "subtotal",
   "sub total",
   "subtotaal",
+  "excl",
+  "netto",
+  "total ht",
   "zwischensumme",
   "btw",
   "vat",
@@ -171,15 +184,28 @@ const amountsWithCurrency = (line: string) => {
 export const readAmount = (token: string, separator?: "." | ",") => {
   // "1,234" or "1.234" with no known separator: a thousand or one and a bit?
   const ambiguous = !separator && /^\d{1,3}[.,]\d{3}$/.test(token);
-  return { value: Math.abs(parseRobustAmount(token, separator)), ambiguous };
+  // No thousands mark is followed by one or two digits, so "18.70" on a
+  // comma-decimal bill is a misread comma, not eighteen hundred and seventy.
+  const ending = /([.,])\d{1,2}$/.exec(token)?.[1] as "." | "," | undefined;
+  return {
+    value: Math.abs(parseRobustAmount(token, ending ?? separator)),
+    ambiguous,
+  };
 };
 
+/** "Total incl. VAT": a total that names the tax it already contains. */
+const isGrossTotal = (line: string) =>
+  includesAny(line, INCLUDES_TAX) && includesAny(line, TOTAL);
+
 const findAmount = (lines: string[], separator?: "." | ",") => {
-  const pick = (words: string[]) => {
+  const pick = (
+    words: string[],
+    skip = (line: string) => includesAny(line, NOT_TOTAL),
+  ) => {
     // The last matching line: totals come after their parts.
     for (let i = lines.length - 1; i >= 0; i--) {
       const lower = lines[i].toLowerCase();
-      if (!includesAny(lower, words) || includesAny(lower, NOT_TOTAL)) continue;
+      if (!includesAny(lower, words) || skip(lower)) continue;
       // On a bill that writes cents, a bare "3" or "1" on a total line is a
       // count or a misread figure ("3 Totaal cob 1S"), not the total. A grouped
       // whole amount ("Total 1,234") still counts.
@@ -212,7 +238,12 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
     }
     return undefined;
   };
-  const strong = pick(GRAND_TOTAL) ?? pick(TOTAL) ?? pick(AMOUNT_WORDS);
+  // A gross total names the tax, which would otherwise rule its line out.
+  const strong =
+    pick(TOTAL, (line) => !isGrossTotal(line)) ??
+    pick(GRAND_TOTAL) ??
+    pick(TOTAL) ??
+    pick(AMOUNT_WORDS);
   if (strong) {
     const read = readAmount(strong, separator);
     if (read.value > 0) {

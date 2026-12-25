@@ -131,7 +131,8 @@ describe("TransactionTable", () => {
     expect(
       screen.getByRole("columnheader", { name: "Balance" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("$1,234.50")).toBeInTheDocument();
+    // The table cell and the phone card (CSS shows one of them).
+    expect(screen.getAllByText("$1,234.50")).toHaveLength(2);
     expect(localStorage.getItem("transactions_show_balance")).toBe("1");
     localStorage.removeItem("transactions_show_balance");
   });

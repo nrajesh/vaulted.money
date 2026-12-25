@@ -361,6 +361,16 @@ export interface DataProvider {
   deleteMultipleScheduledTransactions(ids: string[]): Promise<void>;
 
   // Payees/Vendors/Accounts
+  /**
+   * Saves entries that repeat (one row, or both legs of a transfer) together
+   * with the schedules for their later occurrences, linked, all or nothing.
+   */
+  addRepeatingTransactions(
+    rows: Omit<Transaction, "id" | "created_at">[],
+    now?: Date,
+  ): Promise<Transaction[]>;
+  /** Starts a schedule for saved rows that have none, and links them. */
+  startRepeating(ids: string[], now?: Date): Promise<void>;
   ensurePayeeExists(
     name: string,
     isAccount: boolean,

@@ -355,7 +355,7 @@ export function SmartScheduleDialog({
         ) : (
           <div className="py-4 space-y-4">
             <div className="rounded-md border">
-              <div className="grid grid-cols-12 gap-4 p-4 font-medium text-sm bg-muted/50 border-b items-center">
+              <div className="flex gap-4 p-3 sm:grid sm:grid-cols-12 sm:p-4 font-medium text-sm bg-muted/50 border-b items-center">
                 <div className="col-span-1 flex justify-center">
                   <Checkbox
                     aria-label={t("scheduled.smart.selectAll", {
@@ -370,20 +370,20 @@ export function SmartScheduleDialog({
                     }
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="hidden sm:block col-span-2">
                   {t("scheduled.smart.frequency", {
                     defaultValue: "Repeats",
                   })}
                 </div>
-                <div className="col-span-4">
+                <div className="hidden sm:block col-span-4">
                   {t("scheduled.smart.payee", {
                     defaultValue: "Payee / account",
                   })}
                 </div>
-                <div className="col-span-3">
+                <div className="hidden sm:block col-span-3">
                   {t("scheduled.smart.category", { defaultValue: "Category" })}
                 </div>
-                <div className="col-span-2 text-right">
+                <div className="hidden sm:block col-span-2 text-right">
                   {t("scheduled.smart.amount", { defaultValue: "Amount" })}
                 </div>
               </div>
@@ -413,9 +413,9 @@ export function SmartScheduleDialog({
                         </div>
                       )}
                       <div
-                        className={`grid grid-cols-12 gap-4 p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
+                        className={`grid grid-cols-[auto_minmax(0,1fr)_7rem] gap-x-3 gap-y-1 p-3 sm:grid-cols-12 sm:gap-4 sm:p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
                       >
-                        <div className="col-span-1 flex flex-col items-center justify-center gap-1">
+                        <div className="row-span-3 flex flex-col items-center justify-center gap-1 sm:col-span-1 sm:row-span-1">
                           <Checkbox
                             aria-label={t("scheduled.smart.selectOne", {
                               number: idx + 1,
@@ -480,14 +480,14 @@ export function SmartScheduleDialog({
                             </button>
                           )}
                         </div>
-                        <div className="col-span-2 text-xs">
+                        <div className="col-start-2 row-start-3 text-xs sm:col-span-2 sm:col-start-auto sm:row-start-auto">
                           <span className="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-full">
                             {repeatLabel(item.frequency, t)}
                           </span>
                         </div>
-                        <div className="col-span-4 flex flex-col">
+                        <div className="col-start-2 row-start-1 flex min-w-0 flex-col sm:col-span-4 sm:col-start-auto sm:row-start-auto">
                           <span
-                            className="font-medium truncate"
+                            className="font-medium break-words sm:truncate"
                             title={item.vendor}
                           >
                             {item.vendor}
@@ -499,7 +499,7 @@ export function SmartScheduleDialog({
                             {item.account}
                           </span>
                         </div>
-                        <div className="col-span-3 flex flex-col">
+                        <div className="col-start-2 row-start-2 flex min-w-0 flex-col sm:col-span-3 sm:col-start-auto sm:row-start-auto">
                           <span
                             className="text-sm truncate"
                             title={item.category}
@@ -512,7 +512,7 @@ export function SmartScheduleDialog({
                             </span>
                           )}
                         </div>
-                        <div className="col-span-2">
+                        <div className="col-start-3 row-start-1 sm:col-span-2 sm:col-start-auto sm:row-start-auto">
                           <Input
                             type="number"
                             value={item.amount}
