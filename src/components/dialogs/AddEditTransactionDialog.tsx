@@ -599,9 +599,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
             altText={t("transactionsTable.added.show", {
               defaultValue: "Show",
             })}
-            onClick={() =>
-              navigate("/transactions", { state: { reveal: true } })
-            }
+            onClick={() => navigate(`/transactions?id=${added.id}`)}
           >
             {t("transactionsTable.added.show", { defaultValue: "Show" })}
           </ToastAction>

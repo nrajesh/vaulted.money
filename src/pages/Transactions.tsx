@@ -1,5 +1,6 @@
 "use client";
 
+import { findBrokenTransfers } from "@/utils/brokenTransfers";
 import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
 import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
 
@@ -7,7 +8,7 @@ import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import React, { useState } from "react";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import { findTransferPairs } from "@/utils/transactionMaintenance";
 import { viewChangesAction } from "@/components/ViewChangesAction";
@@ -32,6 +33,7 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { ReferenceChip } from "@/components/filters/ReferenceChip";
 import { SearchFilterBar } from "@/components/filters/SearchFilterBar";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 // import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
@@ -126,19 +128,7 @@ const Transactions = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (location.state?.reveal) {
-      // "Show" after adding: a filter must not hide the new row.
-      handleResetFilters();
-      toast({
-        title: t("transactions.toasts.filterUpdated.title", {
-          defaultValue: "Filter updated",
-        }),
-        description: t("transactions.toasts.filtersCleared", {
-          defaultValue: "Filters cleared so you can see the new transaction.",
-        }),
-      });
-      navigate(location.pathname, { replace: true, state: null });
-    } else if (location.state) {
+    if (location.state) {
       // A tapped budget opens its transactions (see budgetNavigation.ts).
       applyBudgetNavigation(location.state as BudgetNavigationState, {
         setSearchTerm,
@@ -181,6 +171,11 @@ const Transactions = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isRepairOpen, setIsRepairOpen] = useState(false);
+  // A repair for transfers older versions saved wrongly; most people have none.
+  const hasBrokenTransfers = React.useMemo(
+    () => findBrokenTransfers(allTransactions, accounts).length > 0,
+    [allTransactions, accounts],
+  );
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
 
@@ -237,7 +232,45 @@ const Transactions = () => {
     [allTransactions, projectedTransactions],
   );
 
+  // "Show" on the added toast links to one entry (?id=), as a schedule's
+  // calendar button does. It shows whatever the filters say.
+  const [searchParams] = useSearchParams();
+  const targetId = searchParams.get("id");
+  const clearTargetId = React.useCallback(
+    () => navigate("/transactions", { replace: true }),
+    [navigate],
+  );
+  // Searching or filtering leaves the single entry. Accounts are left out:
+  // the default account is selected by itself once accounts load.
+  const filterSignature = JSON.stringify([
+    searchTerm,
+    selectedCategories,
+    selectedSubCategories,
+    selectedVendors,
+    dateRange,
+    excludeTransfers,
+    minAmount,
+    maxAmount,
+    limit,
+    transactionType,
+  ]);
+  const signatureRef = React.useRef(filterSignature);
+  React.useEffect(() => {
+    if (signatureRef.current === filterSignature) return;
+    signatureRef.current = filterSignature;
+    if (targetId) clearTargetId();
+  }, [filterSignature, targetId, clearTargetId]);
+
   const filteredTransactions = React.useMemo(() => {
+    if (targetId) {
+      const target = combinedTransactions.find((row) => row.id === targetId);
+      // A transfer is one entry to the user: show both of its sides.
+      return combinedTransactions.filter(
+        (row) =>
+          row.id === targetId ||
+          (!!target?.transfer_id && row.transfer_id === target.transfer_id),
+      );
+    }
     let result = combinedTransactions.filter((t) => {
       if (dateRange?.from) {
         const tDate = new Date(t.date);
@@ -332,6 +365,7 @@ const Transactions = () => {
     limit,
     sortOrder,
     transactionType,
+    targetId,
   ]);
 
   // Memoized handlers to prevent unnecessary re-renders of TransactionTable/TransactionRow
@@ -992,7 +1026,9 @@ const Transactions = () => {
             onImportStatement={() => setIsStatementOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
-            onCheckTransfers={() => setIsRepairOpen(true)}
+            onCheckTransfers={
+              hasBrokenTransfers ? () => setIsRepairOpen(true) : undefined
+            }
             onAddTransaction={() => {
               setEditingTransaction(null);
               setIsDialogOpen(true);
@@ -1008,6 +1044,7 @@ const Transactions = () => {
 
         <div>
           <SearchFilterBar trailing={layoutToggle} />
+          {targetId && <ReferenceChip onClear={clearTargetId} />}
         </div>
       </div>
 

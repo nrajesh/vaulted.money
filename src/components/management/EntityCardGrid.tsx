@@ -50,6 +50,11 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   groupBy?: keyof T;
   /** Display text for a group heading; defaults to the raw value. */
   groupLabel?: (value: string) => string;
+  /**
+   * Every card the same height: the name on one line (cut with "…"; the
+   * details show all of it), then the figure and the quiet line.
+   */
+  uniformRows?: boolean;
 }
 
 const plain = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
@@ -86,6 +91,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   isDeletable = () => true,
   groupBy,
   groupLabel,
+  uniformRows = false,
 }: EntityListProps<T>) => {
   const { t } = useTranslation();
   const [detailsId, setDetailsId] = React.useState<string | null>(null);
@@ -129,6 +135,13 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     const metaValues = meta
       .map((col) => ({ col, value: plain(col, item) }))
       .filter(({ value }) => !isBlank(value));
+    const metaLine = metaValues.map(({ col, value }, index) => (
+      <React.Fragment key={col.header}>
+        {index > 0 && " · "}
+        {value}
+        {col.unit && ` ${col.header.toLowerCase()}`}
+      </React.Fragment>
+    ));
     // One list for the swipe buttons and the long-press menu; the same
     // handlers as the inline Edit and Delete buttons.
     const editAction: CardAction = {
@@ -199,32 +212,47 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                 Larger text on a phone, about 45px per card); the name and
                 amount wrap in the room that is left. */}
             <div data-card-name="" className="min-w-0 flex-1">
-              {/* Wraps: when the name and the amount don't fit side by side
+              {uniformRows ? (
+                <>
+                  <div
+                    data-card-title=""
+                    className="relative z-10 w-fit max-w-full truncate text-base font-semibold [&>button]:block [&>button]:max-w-full [&>button]:truncate"
+                  >
+                    {nameColumn ? rendered(nameColumn, item) : item.name}
+                  </div>
+                  <p className="mt-0.5 flex min-w-0 items-baseline gap-x-2 text-sm text-muted-foreground">
+                    {primary && (
+                      <span className="shrink-0 text-base font-semibold tabular-nums text-foreground">
+                        {plain(primary, item)}
+                      </span>
+                    )}
+                    <span className="min-w-0 truncate">{metaLine}</span>
+                  </p>
+                </>
+              ) : (
+                <>
+                  {/* Wraps: when the name and the amount don't fit side by side
                   (Larger text, 360px), the amount moves below the name
                   rather than squeezing it to a letter per line. */}
-              <div
-                data-card-heading=""
-                className="flex flex-wrap items-baseline justify-between gap-x-3"
-              >
-                <div className="relative z-10 min-w-0 break-words text-base font-semibold">
-                  {nameColumn ? rendered(nameColumn, item) : item.name}
-                </div>
-                {primary && (
-                  <div className="shrink-0 text-base font-semibold tabular-nums">
-                    {plain(primary, item)}
+                  <div
+                    data-card-heading=""
+                    className="flex flex-wrap items-baseline justify-between gap-x-3"
+                  >
+                    <div className="relative z-10 min-w-0 break-words text-base font-semibold">
+                      {nameColumn ? rendered(nameColumn, item) : item.name}
+                    </div>
+                    {primary && (
+                      <div className="shrink-0 text-base font-semibold tabular-nums">
+                        {plain(primary, item)}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              {metaValues.length > 0 && (
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {metaValues.map(({ col, value }, index) => (
-                    <React.Fragment key={col.header}>
-                      {index > 0 && " · "}
-                      {value}
-                      {col.unit && ` ${col.header.toLowerCase()}`}
-                    </React.Fragment>
-                  ))}
-                </p>
+                  {metaValues.length > 0 && (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {metaLine}
+                    </p>
+                  )}
+                </>
               )}
             </div>
             {isUpdating && editing ? (

@@ -48,4 +48,15 @@ describe("TransactionPageHeader", () => {
     );
     expect(props.onExportClick).toHaveBeenCalledTimes(1);
   });
+
+  it("offers the transfer repair only when there is something to repair", async () => {
+    const first = renderHeader();
+    await userEvent.click(screen.getByRole("button", { name: /actions/i }));
+    expect(screen.getByText("Check older transfers")).toBeInTheDocument();
+    first.unmount();
+
+    renderHeader({ onCheckTransfers: undefined });
+    await userEvent.click(screen.getByRole("button", { name: /actions/i }));
+    expect(screen.queryByText("Check older transfers")).not.toBeInTheDocument();
+  });
 });

@@ -146,6 +146,7 @@ const AccountsPage = () => {
           defaultValue: "accounts",
         })}
         data={sortedAccounts}
+        uniformRows
         isLoading={isLoadingAccounts}
         columns={columns}
         AddEditDialogComponent={(props) => (

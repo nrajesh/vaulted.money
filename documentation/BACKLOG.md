@@ -8,8 +8,6 @@ Work agreed for later releases. Move an item into a spec under `specs/` when it 
 
 Plan: `specs/037-release-2-6-2/plan.md`.
 
-- **Standard-height rows for accounts and transactions.** Long names and notes are cut to one line with "…"; tapping opens the full details. Details in the plan.
-
 ## After 2.6.0
 
 - **Featuring nomination for the next major update.** In App Store Connect: Distribution, Featuring Nominations, the blue + next to Nominations. A nomination is for one dated event, not the whole app. Apple asks for at least 3 weeks' notice (up to 3 months for wider consideration), and the form offers App Launch, App Enhancements and New Content. The "Vaulted Money 2.0 launch" nomination (28 November to 19 December 2026) got no reply. Do not nominate fix releases such as 2.6.1; nominate the next headline update as App Enhancements, once it has a date, and lead with privacy ("your money never leaves your device"). Candidates for that update: a CLI (a thin tool over the desktop Local API, so it needs the desktop app running) and watchOS and Wear OS apps (no watch code exists; both need new native projects and a phone-to-watch data bridge, weeks to months of work).

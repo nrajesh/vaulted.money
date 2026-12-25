@@ -32,7 +32,7 @@ const columns: ColumnDefinition<Row>[] = [
   { header: "Type", accessor: "type" },
 ];
 
-function renderGrid(groupBy?: keyof Row) {
+function renderGrid(groupBy?: keyof Row, uniformRows?: boolean) {
   return render(
     <TooltipProvider>
       <EntityCardGrid<Row>
@@ -46,6 +46,7 @@ function renderGrid(groupBy?: keyof Row) {
         isEditing={() => false}
         isUpdating={false}
         groupBy={groupBy}
+        uniformRows={uniformRows}
       />
     </TooltipProvider>,
   );
@@ -72,6 +73,13 @@ describe("EntityCardGrid layout", () => {
     const { container } = renderGrid();
     expect(container.querySelector("ul.grid")).not.toBeNull();
     expect(container.querySelector(".md\\:columns-2")).toBeNull();
+  });
+
+  it("cuts long names to one line when rows are uniform", () => {
+    const { container } = renderGrid("type", true);
+    const names = container.querySelectorAll("[data-card-title]");
+    expect(names).toHaveLength(3);
+    names.forEach((name) => expect(name).toHaveClass("truncate"));
   });
 
   it("gives every select checkbox the 44px hit area", () => {
