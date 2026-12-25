@@ -144,7 +144,7 @@ const TransactionRow = React.memo(
     balance,
   }: {
     transaction: Transaction;
-    /** Show the balance column; `balance` is empty for forecast rows. */
+    /** Show the balance; a forecast row carries a projected one. */
     showBalance?: boolean;
     balance?: number;
     hasAttachment?: boolean;
@@ -372,7 +372,7 @@ const TransactionRow = React.memo(
               {renderCell("amount", transaction.amount)}
             </TableCell>
             {showBalance && (
-              <TableCell className="whitespace-nowrap text-right tabular-nums text-slate-700 dark:text-slate-300">
+              <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-sky-800 dark:text-sky-300">
                 {balance === undefined
                   ? ""
                   : balance.toLocaleString(undefined, {
@@ -717,6 +717,26 @@ const TransactionMobileCard = React.memo(
                         {transaction.account}
                       </span>
                     </span>
+                    {showBalance && balance !== undefined && (
+                      <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-sky-800 dark:text-sky-300">
+                        <span className="sr-only">
+                          {t("transactionsTable.headers.balance", {
+                            defaultValue: "Balance",
+                          })}{" "}
+                        </span>
+                        (
+                        <span>
+                          {balance.toLocaleString(undefined, {
+                            style: "currency",
+                            currency:
+                              accountCurrencyMap?.get(transaction.account) ||
+                              transaction.currency ||
+                              selectedCurrency,
+                          })}
+                        </span>
+                        )
+                      </span>
+                    )}
                     {!accountCurrencyMap?.has(transaction.account) && (
                       <span className="shrink-0 text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
                         {t("transactionsTable.former", {
@@ -750,25 +770,6 @@ const TransactionMobileCard = React.memo(
                       />
                     )}
                   </div>
-
-                  {showBalance && (
-                    <div className="mb-2 truncate text-sm tabular-nums text-slate-600 dark:text-slate-400">
-                      {t("transactionsTable.headers.balance", {
-                        defaultValue: "Balance",
-                      })}{" "}
-                      <span className="whitespace-nowrap">
-                        {balance === undefined
-                          ? "-"
-                          : balance.toLocaleString(undefined, {
-                              style: "currency",
-                              currency:
-                                accountCurrencyMap?.get(transaction.account) ||
-                                transaction.currency ||
-                                selectedCurrency,
-                            })}
-                      </span>
-                    </div>
-                  )}
 
                   <div className="flex min-w-0 items-center gap-2 overflow-hidden">
                     <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
