@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useState, useEffect, useCallback } from "react";
 import {
   Dialog,
@@ -147,7 +148,10 @@ export function SmartBudgetDialog({
           ledgerId,
           action: "generate_budgets",
           created: selectedItems.map((item) =>
-            [item.category, item.subCategory].filter(Boolean).join(" / "),
+            categoryPathLabel(
+              item.category,
+              (item.subCategory as string) || "",
+            ),
           ),
         },
         async () => {
@@ -401,12 +405,9 @@ export function SmartBudgetDialog({
                       {/* The name wraps instead of being cut off. */}
                       <div className="min-w-0 sm:col-span-6">
                         <div className="break-words font-medium">
-                          {item.category}
-                          {item.subCategory && (
-                            <span className="ml-1 text-xs text-muted-foreground">
-                              {" "}
-                              &gt; {item.subCategory}
-                            </span>
+                          {categoryPathLabel(
+                            item.category,
+                            item.subCategory || "",
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground">

@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/utils";
 import * as React from "react";
 import {
   ConversationalSearchInput,
@@ -126,12 +127,30 @@ export const TransactionSearchBox = ({
     [accounts, categories, subCategories, vendors, transactions],
   );
 
+  // Suggestions name the pair, one for each category that has the name.
+  const categoryPairs = React.useMemo(
+    () =>
+      (subCategories ?? []).flatMap((s) => {
+        const parent = categories.find((c) => c.id === s.category_id);
+        return [
+          {
+            name: s.name,
+            slug: slugify(s.name),
+            ...(parent && {
+              parent: { name: parent.name, slug: slugify(parent.name) },
+            }),
+          },
+        ];
+      }),
+    [categories, subCategories],
+  );
+
   const searchInput = (
     <ConversationalSearchInput
       onUpdate={handleUpdate}
       placeholder={placeholder}
       categories={entities.categories}
-      subCategories={entities.subCategories}
+      subCategories={categoryPairs}
       accounts={entities.accounts}
       vendors={entities.vendors}
     />

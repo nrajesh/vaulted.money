@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useId, useState } from "react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
@@ -275,12 +276,9 @@ export function BudgetCard({
           {budgetScope === "category" && !budget.sub_category_name && (
             <Tag className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
           )}
-          {displayName}
-          {budgetScope === "category" && budget.sub_category_name && (
-            <span className="text-base font-normal text-slate-500 dark:text-slate-400">
-              {">"} {budget.sub_category_name}
-            </span>
-          )}
+          {budgetScope === "category" && budget.sub_category_name
+            ? categoryPathLabel(displayName, budget.sub_category_name)
+            : displayName}
         </CardTitle>
         <CardDescription className="text-slate-600 dark:text-slate-400">
           <button
@@ -474,13 +472,10 @@ function GoalCard({
             {(budget.budget_scope || "category") !== "category" &&
             budget.budget_scope_name
               ? budget.budget_scope_name
-              : budget.category_name}
-            {(budget.budget_scope || "category") === "category" &&
-              budget.sub_category_name && (
-                <span className="text-lg font-normal text-emerald-700 dark:text-emerald-400">
-                  {">"} {budget.sub_category_name}
-                </span>
-              )}
+              : categoryPathLabel(
+                  budget.category_name,
+                  budget.sub_category_name || "",
+                )}
           </CardTitle>
           {/* On-track / Off-track badge */}
           <div

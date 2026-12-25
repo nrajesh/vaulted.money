@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { Fragment, useState, useEffect, useCallback } from "react";
 import {
   Dialog,
@@ -504,13 +505,11 @@ export function SmartScheduleDialog({
                             className="text-sm truncate"
                             title={item.category}
                           >
-                            {item.category}
+                            {categoryPathLabel(
+                              item.category,
+                              item.sub_category || "",
+                            )}
                           </span>
-                          {item.sub_category && (
-                            <span className="text-xs text-muted-foreground truncate">
-                              {item.sub_category}
-                            </span>
-                          )}
                         </div>
                         <div className="col-start-3 row-start-1 sm:col-span-2 sm:col-start-auto sm:row-start-auto">
                           <Input

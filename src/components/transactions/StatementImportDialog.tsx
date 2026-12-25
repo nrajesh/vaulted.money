@@ -1,3 +1,9 @@
+import {
+  categoryPathKey,
+  categoryPathOptions,
+  parseCategoryKey,
+  splitTypedCategory,
+} from "@/utils/categoryPath";
 import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -553,12 +559,13 @@ export const StatementImportDialog = ({
             : t("statementImport.why.payee", {
                 defaultValue: "No payee found",
               });
-  const subCategoryOptions = (categoryName: string) => {
-    const id = (categories ?? []).find((c) => c.name === categoryName)?.id;
-    return (subCategories ?? [])
-      .filter((sub) => sub.category_id === id)
-      .map((sub) => ({ value: sub.name, label: sub.name }));
-  };
+  const categoryChoices = (row: { category: string; subCategory: string }) => [
+    { value: UNCATEGORIZED, label: UNCATEGORIZED },
+    ...categoryPathOptions(categories ?? [], subCategories ?? [], [], {
+      category: row.category === UNCATEGORIZED ? "" : row.category,
+      subCategory: row.subCategory,
+    }).filter((option) => !option.label.startsWith(UNCATEGORIZED)),
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -847,7 +854,6 @@ export const StatementImportDialog = ({
                 const amount = Number(row.amount);
                 const reasons = reasonsFor(row);
                 const needsLook = reasons.length > 0;
-                const subOptions = subCategoryOptions(row.category);
                 return (
                   <li
                     key={row.index}
@@ -920,51 +926,44 @@ export const StatementImportDialog = ({
                           update(row.index, { amount: e.target.value })
                         }
                       />
-                      <div className="order-4 col-span-2 grid min-w-0 grid-cols-2 gap-2 sm:order-none sm:col-span-3 lg:col-span-2">
+                      <div className="order-4 col-span-2 min-w-0 sm:order-none sm:col-span-3 lg:col-span-2">
                         <Combobox
                           inputId={`statement-row-category-${row.index}`}
                           ariaLabel={t("statementImport.rowCategory", {
                             defaultValue: "Category",
                           })}
-                          options={categoryOptions}
-                          value={row.category}
-                          onChange={(name) =>
-                            update(row.index, {
-                              category: name || UNCATEGORIZED,
-                              subCategory: "",
-                              categoryFrom: undefined,
-                            })
+                          options={categoryChoices(row)}
+                          value={
+                            row.category === UNCATEGORIZED
+                              ? UNCATEGORIZED
+                              : categoryPathKey(row.category, row.subCategory)
                           }
-                          onCreate={(name) =>
+                          onChange={(key) => {
+                            const path =
+                              key && key !== UNCATEGORIZED
+                                ? parseCategoryKey(key)
+                                : {
+                                    category: UNCATEGORIZED,
+                                    subCategory: "",
+                                  };
                             update(row.index, {
-                              category: name.trim() || UNCATEGORIZED,
-                              subCategory: "",
+                              ...path,
                               categoryFrom: undefined,
-                            })
-                          }
+                            });
+                          }}
+                          onCreate={(text) => {
+                            const path = splitTypedCategory(
+                              text,
+                              categories ?? [],
+                            );
+                            update(row.index, {
+                              category: path.category || UNCATEGORIZED,
+                              subCategory: path.subCategory,
+                              categoryFrom: undefined,
+                            });
+                          }}
                           placeholder={t("statementImport.rowCategory", {
                             defaultValue: "Category",
-                          })}
-                          emptyPlaceholder={t("statementImport.noMatch", {
-                            defaultValue: "No match. Keep typing to add it.",
-                          })}
-                        />
-                        <Combobox
-                          inputId={`statement-row-sub-${row.index}`}
-                          ariaLabel={t("statementImport.rowSubCategory", {
-                            defaultValue: "Sub-category",
-                          })}
-                          options={subOptions}
-                          value={row.subCategory}
-                          onChange={(name) =>
-                            update(row.index, { subCategory: name })
-                          }
-                          onCreate={(name) =>
-                            update(row.index, { subCategory: name.trim() })
-                          }
-                          disabled={row.category === UNCATEGORIZED}
-                          placeholder={t("statementImport.rowSubCategory", {
-                            defaultValue: "Sub-category",
                           })}
                           emptyPlaceholder={t("statementImport.noMatch", {
                             defaultValue: "No match. Keep typing to add it.",

@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import * as React from "react";
 import {
   Search,
@@ -43,7 +44,11 @@ interface ConversationalSearchInputProps {
     options?: SearchUpdateOptions,
   ) => void;
   categories: { name: string; slug: string }[];
-  subCategories?: { name: string; slug: string }[];
+  subCategories?: {
+    name: string;
+    slug: string;
+    parent?: { name: string; slug: string };
+  }[];
   accounts: { name: string; slug: string; type?: string }[];
   vendors: { name: string; slug: string }[];
   currentFilters?: ParsedFilterState;
@@ -445,18 +450,26 @@ export function ConversationalSearchInput({
               {c.name}
             </CommandItem>
           ))}
-          {subCategories.map((s) => (
-            <CommandItem
-              key={"sub-" + s.slug}
-              value={s.name}
-              onSelect={() => onUpdate({ selectedSubCategories: [s.slug] })}
-            >
-              <Tag className="mr-2 h-4 w-4 opacity-50" />
-              {`${s.name} ${t("filters.conversational.subCategorySuffix", {
-                defaultValue: "(Sub)",
-              })}`}
-            </CommandItem>
-          ))}
+          {subCategories.map((s) => {
+            const label = s.parent
+              ? categoryPathLabel(s.parent.name, s.name)
+              : s.name;
+            return (
+              <CommandItem
+                key={`sub-${s.parent?.slug}-${s.slug}`}
+                value={label}
+                onSelect={() =>
+                  onUpdate({
+                    ...(s.parent && { selectedCategories: [s.parent.slug] }),
+                    selectedSubCategories: [s.slug],
+                  })
+                }
+              >
+                <Tag className="mr-2 h-4 w-4 opacity-50" />
+                {label}
+              </CommandItem>
+            );
+          })}
         </CommandGroup>
 
         <CommandGroup
