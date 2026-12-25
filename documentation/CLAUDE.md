@@ -234,7 +234,7 @@ i18next 27 tightened `TFunction`'s overloads, so passing `t` to a helper typed `
 Prettier 3.10 measures Tamil and other Indic strings differently, which rewrapped 17 files in `src/i18n/`. When a Prettier bump fails `format:check`, run `pnpm exec prettier --write "src/**/*.{ts,tsx,css}"` and commit the result.
 
 **Commit the regenerated acknowledgments**
-`pnpm build` and the test suite regenerate `src/data/acknowledgments.generated.ts` from installed versions. Commit the regenerated file along with the dependency bump so the Acknowledgments page lists the versions that actually ship.
+`pnpm build` and the test suite regenerate `src/data/acknowledgments.generated.ts` from installed versions. Commit the regenerated file along with the dependency bump so the Acknowledgments page lists the versions that actually ship. The `cap-sync` CI job fails when this file, or the mobile files below, are out of date: run `pnpm mobile:refresh` (needs Node 24) and commit what changed. A Dependabot PR therefore stays red until someone pushes the regenerated files to it.
 
 ---
 

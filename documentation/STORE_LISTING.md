@@ -347,7 +347,7 @@ First release on Google Play.
 
 Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.6.0 was submitted to all three stores on 17 December 2026.
 
-**No native dependency changes** since 2.6.0 (Capacitor 9.2.0 and Electron are as before), but the iOS and Android builds must still be made after `pnpm build:app` and `cap sync`. The version is 2.6.1: Android `versionCode` 20601, iOS build 17.
+**One native plugin changed** since 2.6.0: `@capawesome/capacitor-file-picker` went from 8.1.1 to 9.0.0 (Capacitor 9.2.0 and Electron are as before). The app uses it only to choose the backup and sync folder, so after any build with it, check on a real iPhone and Android phone that choosing a folder still works and the folder is still there after restarting the app. The iOS and Android builds must be made after `pnpm build:app` and `cap sync`. The version is 2.6.1: Android `versionCode` 20601, iOS build 17.
 
 ```
 Same money, fewer surprises.
@@ -372,7 +372,7 @@ Clearer
 **Status of 2.6.1 (25 December 2026):** the GitHub release `v2.6.1` is published (on `main` commit `c4e19b0f`) and Polar has the Mac and Linux files. The pictures, name, subtitle and keywords are unchanged: the iPhone and iPad slots keep the 2.6.0 pictures.
 
 - **App Store:** submitted 25 December 2026, waiting for review (Apple says up to 48 hours; review had not started by the evening of 25 December): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
-- **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Approved by Google the same day. Managed publishing is on, so nothing is live until Publish is pressed in Publishing overview (Publish 1 change). The store listing was not changed.
+- **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Approved by Google and published the same day (Submission activity shows "Published"; managed publishing, so the owner pressed Publish). The store listing was not changed.
 - **Microsoft Store:** not built for 2.6.1. The 2.6.0 submission is still waiting for certification and the Windows PC is away for about two weeks, so the 2.6.1 packages wait until then.
 
 ### Release notes for 2.6.0 [500]

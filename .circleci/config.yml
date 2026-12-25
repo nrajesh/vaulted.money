@@ -117,6 +117,13 @@ jobs:
       - run:
           name: Sync Web Assets to Android
           command: npx cap sync android
+      - run:
+          name: Generated files are committed
+          command: |
+            if ! git diff --exit-code -- android/capacitor.settings.gradle ios/App/CapApp-SPM/Package.swift ios/App/App/capacitor.config.json src/data/acknowledgments.generated.ts; then
+              echo "A generated file is out of date. Run 'pnpm mobile:refresh' and commit the files shown above (see documentation/CLAUDE.md)."
+              exit 1
+            fi
       - store_artifacts:
           path: ios/App/App/public
           destination: ios-web-assets
