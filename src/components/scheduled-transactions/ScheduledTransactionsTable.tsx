@@ -1,3 +1,4 @@
+import { useSteadyHeight } from "@/hooks/useSteadyHeight";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import * as React from "react";
 import {
@@ -186,6 +187,9 @@ export function ScheduledTransactionsTable({
 
   const totalPages = Math.ceil(transactions.length / transactionsPerPage);
   const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  const listRef = useSteadyHeight<HTMLDivElement>(
+    currentTransactions.length === transactionsPerPage,
+  );
 
   React.useEffect(() => {
     setCurrentPage(1);
@@ -318,510 +322,523 @@ export function ScheduledTransactionsTable({
         </div>
       </div>
 
-      {/* Mobile View */}
-      <div className="block md:hidden space-y-4">
-        {transactions.length === 0 ? (
-          <div className="text-center py-8 text-slate-500 bg-white/50 dark:bg-black/20 backdrop-blur-sm rounded-md border">
-            <EmptyState kind="scheduled" />
-          </div>
-        ) : (
-          currentTransactions.map((transaction, index) => {
-            if (!transaction) return null;
-            const currentAccountCurrency =
-              accountCurrencyMap.get(transaction.account) ||
-              transaction.currency ||
-              "USD";
+      <div ref={listRef} className="space-y-4">
+        {/* Mobile View */}
+        <div className="block md:hidden space-y-4">
+          {transactions.length === 0 ? (
+            <div className="text-center py-8 text-slate-500 bg-white/50 dark:bg-black/20 backdrop-blur-sm rounded-md border">
+              <EmptyState kind="scheduled" />
+            </div>
+          ) : (
+            currentTransactions.map((transaction, index) => {
+              if (!transaction) return null;
+              const currentAccountCurrency =
+                accountCurrencyMap.get(transaction.account) ||
+                transaction.currency ||
+                "USD";
 
-            const cardActions = cardActionsFor(transaction);
-            const payeeName =
-              transaction.vendor ||
-              t("scheduled.table.unknown", { defaultValue: "Unknown" });
+              const cardActions = cardActionsFor(transaction);
+              const payeeName =
+                transaction.vendor ||
+                t("scheduled.table.unknown", { defaultValue: "Unknown" });
 
-            return (
-              <SwipeableCard
-                key={transaction.id || `sched-txn-${index}`}
-                // The card's own corners, so the sliding layer (the page
-                // colour, which the translucent card sits on) never shows
-                // square corners behind it.
-                className="rounded-xl"
-                leftAction={cardActions.remove}
-                rightAction={cardActions.duplicate}
-                menuActions={cardActions.menu}
-                menuButtonLabel={
-                  cardActions.menu.length > 0
-                    ? t("cardGestures.moreActionsFor", {
-                        name: payeeName,
-                        defaultValue: "More actions for {{name}}",
-                      })
-                    : undefined
-                }
-                // While anything is selected the list is in bulk mode.
-                disabled={selectedIds.size > 0}
-              >
-                {({ menuButton }) => (
-                  <div
-                    className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
-                      selectedIds.has(transaction.id) ? "app-row-selected" : ""
-                    } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onEdit ? "cursor-pointer" : ""}`}
-                    // A tap opens the bill, as a transaction card does.
-                    onClick={(e) => {
-                      if (
-                        (e.target as HTMLElement).closest(
-                          "button, a, input, [role='checkbox']",
-                        ) ||
-                        window.getSelection()?.toString()
-                      ) {
-                        return;
-                      }
-                      onEdit?.(transaction);
-                    }}
-                  >
-                    {/* One fixed layout, about 110px tall: payee, amount and
+              return (
+                <SwipeableCard
+                  key={transaction.id || `sched-txn-${index}`}
+                  // The card's own corners, so the sliding layer (the page
+                  // colour, which the translucent card sits on) never shows
+                  // square corners behind it.
+                  className="rounded-xl"
+                  leftAction={cardActions.remove}
+                  rightAction={cardActions.duplicate}
+                  menuActions={cardActions.menu}
+                  menuButtonLabel={
+                    cardActions.menu.length > 0
+                      ? t("cardGestures.moreActionsFor", {
+                          name: payeeName,
+                          defaultValue: "More actions for {{name}}",
+                        })
+                      : undefined
+                  }
+                  // While anything is selected the list is in bulk mode.
+                  disabled={selectedIds.size > 0}
+                >
+                  {({ menuButton }) => (
+                    <div
+                      className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
+                        selectedIds.has(transaction.id)
+                          ? "app-row-selected"
+                          : ""
+                      } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onEdit ? "cursor-pointer" : ""}`}
+                      // A tap opens the bill, as a transaction card does.
+                      onClick={(e) => {
+                        if (
+                          (e.target as HTMLElement).closest(
+                            "button, a, input, [role='checkbox']",
+                          ) ||
+                          window.getSelection()?.toString()
+                        ) {
+                          return;
+                        }
+                        onEdit?.(transaction);
+                      }}
+                    >
+                      {/* One fixed layout, about 110px tall: payee, amount and
                         the "…" menu on the first line, then date, repeat and
                         account as one flowing line, then the category chips.
                         The line wraps (never a two-column grid) so Larger
                         text on a 360px phone cannot push a date into the
                         next fact. */}
-                    <div className="flex min-w-0 items-start gap-3">
-                      <Checkbox
-                        checked={selectedIds.has(transaction.id)}
-                        onCheckedChange={() => toggleSelect(transaction.id)}
-                        aria-label={t("scheduled.table.selectOne", {
-                          name: transaction.vendor,
-                          defaultValue:
-                            "Select scheduled transaction for {{name}}",
-                        })}
-                        className="touch-target mt-1 flex-shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex min-w-0 items-start gap-2">
-                          <div className="flex min-w-0 flex-1 items-center gap-2">
-                            <span className="min-w-0 break-words text-base font-bold leading-snug text-slate-800 dark:text-slate-100">
-                              {transaction.vendor ||
+                      <div className="flex min-w-0 items-start gap-3">
+                        <Checkbox
+                          checked={selectedIds.has(transaction.id)}
+                          onCheckedChange={() => toggleSelect(transaction.id)}
+                          aria-label={t("scheduled.table.selectOne", {
+                            name: transaction.vendor,
+                            defaultValue:
+                              "Select scheduled transaction for {{name}}",
+                          })}
+                          className="touch-target mt-1 flex-shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 items-start gap-2">
+                            <div className="flex min-w-0 flex-1 items-center gap-2">
+                              <span className="min-w-0 break-words text-base font-bold leading-snug text-slate-800 dark:text-slate-100">
+                                {transaction.vendor ||
+                                  t("scheduled.table.unknown", {
+                                    defaultValue: "Unknown",
+                                  })}
+                              </span>
+                              {transaction.transfer_id && (
+                                <Link className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+                              )}
+                            </div>
+                            <span
+                              className={`whitespace-nowrap text-lg font-bold tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                            >
+                              {formatCurrency(
+                                transaction.amount,
+                                currentAccountCurrency,
+                              )}
+                            </span>
+                            {/* The button is 44px tall; the negative margins
+                              keep it from making the line taller. */}
+                            <div
+                              className="-mr-2 -my-3 shrink-0"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              {menuButton}
+                            </div>
+                          </div>
+
+                          <div
+                            data-schedule-facts=""
+                            className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600 dark:text-slate-400"
+                          >
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {renderNextDate(transaction)}
+                            </span>
+                            <span>
+                              {transaction.frequency
+                                ? repeatLabel(transaction.frequency, t)
+                                : t("scheduled.table.na", {
+                                    defaultValue: "N/A",
+                                  })}
+                            </span>
+                            <span className="min-w-0 break-words">
+                              {transaction.account ||
                                 t("scheduled.table.unknown", {
                                   defaultValue: "Unknown",
                                 })}
                             </span>
-                            {transaction.transfer_id && (
-                              <Link className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-                            )}
                           </div>
-                          <span
-                            className={`whitespace-nowrap text-lg font-bold tabular-nums ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
-                          >
-                            {formatCurrency(
-                              transaction.amount,
-                              currentAccountCurrency,
-                            )}
-                          </span>
-                          {/* The button is 44px tall; the negative margins
-                              keep it from making the line taller. */}
-                          <div
-                            className="-mr-2 -my-3 shrink-0"
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            {menuButton}
-                          </div>
-                        </div>
 
-                        <div
-                          data-schedule-facts=""
-                          className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-600 dark:text-slate-400"
-                        >
-                          <span className="font-medium text-slate-700 dark:text-slate-300">
-                            {renderNextDate(transaction)}
-                          </span>
-                          <span>
-                            {transaction.frequency
-                              ? repeatLabel(transaction.frequency, t)
-                              : t("scheduled.table.na", {
-                                  defaultValue: "N/A",
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <span
+                              className={cn(
+                                badgeVariants({ variant: "outline" }),
+                                "text-xs",
+                              )}
+                            >
+                              {transaction.category ||
+                                t("scheduled.table.uncategorized", {
+                                  defaultValue: "Uncategorized",
                                 })}
-                          </span>
-                          <span className="min-w-0 break-words">
-                            {transaction.account ||
-                              t("scheduled.table.unknown", {
-                                defaultValue: "Unknown",
-                              })}
-                          </span>
-                        </div>
-
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span
-                            className={cn(
-                              badgeVariants({ variant: "outline" }),
-                              "text-xs",
+                            </span>
+                            {transaction.sub_category && (
+                              <Badge variant="secondary" className="text-xs">
+                                {transaction.sub_category}
+                              </Badge>
                             )}
-                          >
-                            {transaction.category ||
-                              t("scheduled.table.uncategorized", {
-                                defaultValue: "Uncategorized",
-                              })}
-                          </span>
-                          {transaction.sub_category && (
-                            <Badge variant="secondary" className="text-xs">
-                              {transaction.sub_category}
-                            </Badge>
-                          )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </SwipeableCard>
-            );
-          })
-        )}
-      </div>
+                  )}
+                </SwipeableCard>
+              );
+            })
+          )}
+        </div>
 
-      {/* Desktop View */}
-      <div className="hidden md:block rounded-md border bg-white/50 dark:bg-black/20 backdrop-blur-sm overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px]">
-                <Checkbox
-                  checked={
-                    transactions.length > 0 &&
-                    selectedIds.size === transactions.length
-                  }
-                  onCheckedChange={toggleSelectAll}
-                  aria-label={t("scheduled.table.selectAll", {
-                    defaultValue: "Select all scheduled transactions",
-                  })}
-                />
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.nextDate", {
-                  defaultValue: "Next date",
-                })}
-              </TableHead>
-              <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.frequency", {
-                  defaultValue: "Repeats",
-                })}
-              </TableHead>
-              <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.vendorAccount", {
-                  defaultValue: "Payee / account",
-                })}
-              </TableHead>
-              <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.category", {
-                  defaultValue: "Category",
-                })}
-              </TableHead>
-              <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.subCategory", {
-                  defaultValue: "Sub-category",
-                })}
-              </TableHead>
-              <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
-                {t("scheduled.table.headers.amount", {
-                  defaultValue: "Amount",
-                })}
-              </TableHead>
-              <TableHead className="w-[50px]"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {transactions.length === 0 ? (
+        {/* Desktop View */}
+        <div className="hidden md:block rounded-md border bg-white/50 dark:bg-black/20 backdrop-blur-sm overflow-hidden">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="text-center py-10 text-slate-500"
-                >
-                  <EmptyState kind="scheduled" />
-                </TableCell>
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={
+                      transactions.length > 0 &&
+                      selectedIds.size === transactions.length
+                    }
+                    onCheckedChange={toggleSelectAll}
+                    aria-label={t("scheduled.table.selectAll", {
+                      defaultValue: "Select all scheduled transactions",
+                    })}
+                  />
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.nextDate", {
+                    defaultValue: "Next date",
+                  })}
+                </TableHead>
+                <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.frequency", {
+                    defaultValue: "Repeats",
+                  })}
+                </TableHead>
+                <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.vendorAccount", {
+                    defaultValue: "Payee / account",
+                  })}
+                </TableHead>
+                <TableHead className="text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.category", {
+                    defaultValue: "Category",
+                  })}
+                </TableHead>
+                <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.subCategory", {
+                    defaultValue: "Sub-category",
+                  })}
+                </TableHead>
+                <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
+                  {t("scheduled.table.headers.amount", {
+                    defaultValue: "Amount",
+                  })}
+                </TableHead>
+                <TableHead className="w-[50px]"></TableHead>
               </TableRow>
-            ) : (
-              currentTransactions.map((transaction, index) => {
-                // Defensive coding against incomplete data
-                if (!transaction) return null;
+            </TableHeader>
+            <TableBody>
+              {transactions.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={8}
+                    className="text-center py-10 text-slate-500"
+                  >
+                    <EmptyState kind="scheduled" />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                currentTransactions.map((transaction, index) => {
+                  // Defensive coding against incomplete data
+                  if (!transaction) return null;
 
-                const currentAccountCurrency =
-                  accountCurrencyMap.get(transaction.account) ||
-                  transaction.currency ||
-                  "USD";
+                  const currentAccountCurrency =
+                    accountCurrencyMap.get(transaction.account) ||
+                    transaction.currency ||
+                    "USD";
 
-                return (
-                  <ContextMenu key={transaction.id || `sched-txn-${index}`}>
-                    <ContextMenuTrigger asChild>
-                      <TableRow
-                        className={`group cursor-pointer hover:bg-muted/50 ${selectedIds.has(transaction.id) ? "bg-muted" : ""} ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
-                        tabIndex={0}
-                        onClick={() => onEdit && onEdit(transaction)}
-                        onKeyDown={(e) => {
-                          if (
-                            e.key === "Enter" &&
-                            e.target === e.currentTarget
-                          ) {
-                            onEdit?.(transaction);
-                          }
-                        }}
-                      >
-                        <TableCell
-                          className="w-[40px]"
-                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                  return (
+                    <ContextMenu key={transaction.id || `sched-txn-${index}`}>
+                      <ContextMenuTrigger asChild>
+                        <TableRow
+                          className={`group cursor-pointer hover:bg-muted/50 ${selectedIds.has(transaction.id) ? "bg-muted" : ""} ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+                          tabIndex={0}
+                          onClick={() => onEdit && onEdit(transaction)}
+                          onKeyDown={(e) => {
+                            if (
+                              e.key === "Enter" &&
+                              e.target === e.currentTarget
+                            ) {
+                              onEdit?.(transaction);
+                            }
+                          }}
                         >
-                          <Checkbox
-                            checked={selectedIds.has(transaction.id)}
-                            onCheckedChange={() => toggleSelect(transaction.id)}
-                            aria-label={t("scheduled.table.selectOne", {
-                              name: transaction.vendor,
-                              defaultValue:
-                                "Select scheduled transaction for {{name}}",
-                            })}
-                          />
-                        </TableCell>
-                        {/* The date never breaks across lines; Payee takes
+                          <TableCell
+                            className="w-[40px]"
+                            onClick={(e: React.MouseEvent) =>
+                              e.stopPropagation()
+                            }
+                          >
+                            <Checkbox
+                              checked={selectedIds.has(transaction.id)}
+                              onCheckedChange={() =>
+                                toggleSelect(transaction.id)
+                              }
+                              aria-label={t("scheduled.table.selectOne", {
+                                name: transaction.vendor,
+                                defaultValue:
+                                  "Select scheduled transaction for {{name}}",
+                              })}
+                            />
+                          </TableCell>
+                          {/* The date never breaks across lines; Payee takes
                             the slack instead (it wraps by words). */}
-                        <TableCell className="whitespace-nowrap text-slate-700 dark:text-slate-300 font-medium">
-                          {renderNextDate(transaction)}
-                          {/* Below 1100px the Repeats column is hidden so
+                          <TableCell className="whitespace-nowrap text-slate-700 dark:text-slate-300 font-medium">
+                            {renderNextDate(transaction)}
+                            {/* Below 1100px the Repeats column is hidden so
                               Payee keeps its room; the repeat sits under the
                               date instead. */}
-                          <div className="min-[1100px]:hidden text-xs font-normal text-slate-500 dark:text-slate-400">
+                            <div className="min-[1100px]:hidden text-xs font-normal text-slate-500 dark:text-slate-400">
+                              {transaction.frequency
+                                ? repeatLabel(transaction.frequency, t)
+                                : t("scheduled.table.na", {
+                                    defaultValue: "N/A",
+                                  })}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden min-[1100px]:table-cell text-slate-500 dark:text-slate-400 text-sm">
                             {transaction.frequency
                               ? repeatLabel(transaction.frequency, t)
                               : t("scheduled.table.na", {
                                   defaultValue: "N/A",
                                 })}
-                          </div>
-                        </TableCell>
-                        <TableCell className="hidden min-[1100px]:table-cell text-slate-500 dark:text-slate-400 text-sm">
-                          {transaction.frequency
-                            ? repeatLabel(transaction.frequency, t)
-                            : t("scheduled.table.na", { defaultValue: "N/A" })}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center">
-                            {transaction.transfer_id && (
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center">
+                              {transaction.transfer_id && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onUnlink)
+                                      onUnlink(transaction.transfer_id!);
+                                  }}
+                                  className="mr-1 p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors group/link"
+                                  aria-label={t("scheduled.table.unlinkPair", {
+                                    defaultValue: "Unlink pair",
+                                  })}
+                                  title={t("scheduled.table.unlinkPair", {
+                                    defaultValue: "Unlink pair",
+                                  })}
+                                >
+                                  <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 group-hover/link:text-red-500" />
+                                </button>
+                              )}
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  if (onUnlink)
-                                    onUnlink(transaction.transfer_id!);
+                                  handleVendorClick(transaction.vendor);
                                 }}
-                                className="mr-1 p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors group/link"
-                                aria-label={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink pair",
-                                })}
-                                title={t("scheduled.table.unlinkPair", {
-                                  defaultValue: "Unlink pair",
-                                })}
+                                className="appearance-none bg-transparent border-0 p-0 text-left font-medium cursor-pointer hover:text-primary hover:underline text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-sm"
                               >
-                                <Link className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 group-hover/link:text-red-500" />
+                                {transaction.vendor ||
+                                  t("scheduled.table.unknown", {
+                                    defaultValue: "Unknown",
+                                  })}
                               </button>
-                            )}
+                            </div>
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleVendorClick(transaction.vendor);
+                                handleAccountClick(transaction.account);
                               }}
-                              className="appearance-none bg-transparent border-0 p-0 text-left font-medium cursor-pointer hover:text-primary hover:underline text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-sm"
+                              className="appearance-none bg-transparent border-0 p-0 text-left text-sm text-slate-500 dark:text-slate-400 cursor-pointer hover:text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-sm"
                             >
-                              {transaction.vendor ||
+                              {transaction.account ||
                                 t("scheduled.table.unknown", {
                                   defaultValue: "Unknown",
                                 })}
                             </button>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAccountClick(transaction.account);
-                            }}
-                            className="appearance-none bg-transparent border-0 p-0 text-left text-sm text-slate-500 dark:text-slate-400 cursor-pointer hover:text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 rounded-sm"
-                          >
-                            {transaction.account ||
-                              t("scheduled.table.unknown", {
-                                defaultValue: "Unknown",
-                              })}
-                          </button>
-                        </TableCell>
-                        <TableCell>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCategoryClick(transaction.category);
-                            }}
-                            className={cn(
-                              badgeVariants({ variant: "outline" }),
-                              "text-slate-700 dark:text-slate-300",
-                              transaction.category !== "Transfer" &&
-                                "cursor-pointer hover:border-primary",
-                            )}
-                          >
-                            {transaction.category ||
-                              t("scheduled.table.uncategorized", {
-                                defaultValue: "Uncategorized",
-                              })}
-                          </button>
-                          {/* Below 1100px the Sub-category column is hidden
+                          </TableCell>
+                          <TableCell>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCategoryClick(transaction.category);
+                              }}
+                              className={cn(
+                                badgeVariants({ variant: "outline" }),
+                                "text-slate-700 dark:text-slate-300",
+                                transaction.category !== "Transfer" &&
+                                  "cursor-pointer hover:border-primary",
+                              )}
+                            >
+                              {transaction.category ||
+                                t("scheduled.table.uncategorized", {
+                                  defaultValue: "Uncategorized",
+                                })}
+                            </button>
+                            {/* Below 1100px the Sub-category column is hidden
                               to give the others room; its badge moves here. */}
-                          {transaction.sub_category && (
-                            <div className="mt-1 min-[1100px]:hidden">
+                            {transaction.sub_category && (
+                              <div className="mt-1 min-[1100px]:hidden">
+                                <Badge
+                                  variant="outline"
+                                  className="text-xs text-slate-700 dark:text-slate-300 font-normal"
+                                >
+                                  {transaction.sub_category}
+                                </Badge>
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell className="hidden min-[1100px]:table-cell">
+                            {transaction.sub_category && (
                               <Badge
                                 variant="outline"
                                 className="text-xs text-slate-700 dark:text-slate-300 font-normal"
                               >
                                 {transaction.sub_category}
                               </Badge>
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="hidden min-[1100px]:table-cell">
-                          {transaction.sub_category && (
-                            <Badge
-                              variant="outline"
-                              className="text-xs text-slate-700 dark:text-slate-300 font-normal"
-                            >
-                              {transaction.sub_category}
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell
-                          className={`whitespace-nowrap tabular-nums text-right font-medium ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                            )}
+                          </TableCell>
+                          <TableCell
+                            className={`whitespace-nowrap tabular-nums text-right font-medium ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+                          >
+                            {formatCurrency(
+                              transaction.amount,
+                              currentAccountCurrency,
+                            )}
+                          </TableCell>
+                          <TableCell
+                            onClick={(e: React.MouseEvent) =>
+                              e.stopPropagation()
+                            }
+                          >
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  className="touch-target h-8 w-8 p-0"
+                                >
+                                  <span className="sr-only">
+                                    {t("scheduled.table.openMenu", {
+                                      defaultValue: "Open menu",
+                                    })}
+                                  </span>
+                                  <MoreHorizontal className="h-4 w-4 text-slate-500" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>
+                                  {t("scheduled.table.actions", {
+                                    defaultValue: "Actions",
+                                  })}
+                                </DropdownMenuLabel>
+                                {onProcessToday && (
+                                  <DropdownMenuItem
+                                    onClick={() => onProcessToday(transaction)}
+                                  >
+                                    <PlayCircle className="mr-2 h-4 w-4" />{" "}
+                                    {t("scheduled.table.makeHappenToday", {
+                                      defaultValue: "Make happen today",
+                                    })}
+                                  </DropdownMenuItem>
+                                )}
+                                {onEdit && (
+                                  <DropdownMenuItem
+                                    onClick={() => onEdit(transaction)}
+                                  >
+                                    <Pencil className="mr-2 h-4 w-4" />{" "}
+                                    {t("scheduled.table.edit", {
+                                      defaultValue: "Edit",
+                                    })}
+                                  </DropdownMenuItem>
+                                )}
+                                {onDuplicate && (
+                                  <DropdownMenuItem
+                                    onClick={() => onDuplicate(transaction)}
+                                  >
+                                    <Copy className="mr-2 h-4 w-4" />{" "}
+                                    {t("scheduled.table.duplicate", {
+                                      defaultValue: "Duplicate",
+                                    })}
+                                  </DropdownMenuItem>
+                                )}
+                                {onDelete && (
+                                  <DropdownMenuItem
+                                    onClick={() => onDelete(transaction.id)}
+                                    className="text-destructive-text"
+                                  >
+                                    <Trash className="mr-2 h-4 w-4" />{" "}
+                                    {t("scheduled.table.delete", {
+                                      defaultValue: "Delete",
+                                    })}
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem
+                          inset
+                          onClick={() => toggleSelect(transaction.id)}
                         >
-                          {formatCurrency(
-                            transaction.amount,
-                            currentAccountCurrency,
-                          )}
-                        </TableCell>
-                        <TableCell
-                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                        >
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                className="touch-target h-8 w-8 p-0"
-                              >
-                                <span className="sr-only">
-                                  {t("scheduled.table.openMenu", {
-                                    defaultValue: "Open menu",
-                                  })}
-                                </span>
-                                <MoreHorizontal className="h-4 w-4 text-slate-500" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>
-                                {t("scheduled.table.actions", {
-                                  defaultValue: "Actions",
-                                })}
-                              </DropdownMenuLabel>
-                              {onProcessToday && (
-                                <DropdownMenuItem
-                                  onClick={() => onProcessToday(transaction)}
-                                >
-                                  <PlayCircle className="mr-2 h-4 w-4" />{" "}
-                                  {t("scheduled.table.makeHappenToday", {
-                                    defaultValue: "Make happen today",
-                                  })}
-                                </DropdownMenuItem>
-                              )}
-                              {onEdit && (
-                                <DropdownMenuItem
-                                  onClick={() => onEdit(transaction)}
-                                >
-                                  <Pencil className="mr-2 h-4 w-4" />{" "}
-                                  {t("scheduled.table.edit", {
-                                    defaultValue: "Edit",
-                                  })}
-                                </DropdownMenuItem>
-                              )}
-                              {onDuplicate && (
-                                <DropdownMenuItem
-                                  onClick={() => onDuplicate(transaction)}
-                                >
-                                  <Copy className="mr-2 h-4 w-4" />{" "}
-                                  {t("scheduled.table.duplicate", {
-                                    defaultValue: "Duplicate",
-                                  })}
-                                </DropdownMenuItem>
-                              )}
-                              {onDelete && (
-                                <DropdownMenuItem
-                                  onClick={() => onDelete(transaction.id)}
-                                  className="text-destructive-text"
-                                >
-                                  <Trash className="mr-2 h-4 w-4" />{" "}
-                                  {t("scheduled.table.delete", {
-                                    defaultValue: "Delete",
-                                  })}
-                                </DropdownMenuItem>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent>
-                      <ContextMenuItem
-                        inset
-                        onClick={() => toggleSelect(transaction.id)}
-                      >
-                        {selectedIds.has(transaction.id)
-                          ? t("scheduled.table.deselect", {
-                              defaultValue: "Deselect",
-                            })
-                          : t("scheduled.table.select", {
-                              defaultValue: "Select",
+                          {selectedIds.has(transaction.id)
+                            ? t("scheduled.table.deselect", {
+                                defaultValue: "Deselect",
+                              })
+                            : t("scheduled.table.select", {
+                                defaultValue: "Select",
+                              })}
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                        {onProcessToday && (
+                          <ContextMenuItem
+                            onClick={() => onProcessToday(transaction)}
+                          >
+                            <PlayCircle className="mr-2 h-4 w-4" />{" "}
+                            {t("scheduled.table.makeHappenToday", {
+                              defaultValue: "Make happen today",
                             })}
-                      </ContextMenuItem>
-                      <ContextMenuSeparator />
-                      {onProcessToday && (
-                        <ContextMenuItem
-                          onClick={() => onProcessToday(transaction)}
-                        >
-                          <PlayCircle className="mr-2 h-4 w-4" />{" "}
-                          {t("scheduled.table.makeHappenToday", {
-                            defaultValue: "Make happen today",
-                          })}
-                        </ContextMenuItem>
-                      )}
-                      <ContextMenuSeparator />
-                      {onEdit && (
-                        <ContextMenuItem onClick={() => onEdit(transaction)}>
-                          <Pencil className="mr-2 h-4 w-4" />{" "}
-                          {t("scheduled.table.edit", { defaultValue: "Edit" })}
-                        </ContextMenuItem>
-                      )}
-                      {onDuplicate && (
-                        <ContextMenuItem
-                          onClick={() => onDuplicate(transaction)}
-                        >
-                          <Copy className="mr-2 h-4 w-4" />{" "}
-                          {t("scheduled.table.duplicate", {
-                            defaultValue: "Duplicate",
-                          })}
-                        </ContextMenuItem>
-                      )}
-                      {onDelete && (
-                        <ContextMenuItem
-                          onClick={() => onDelete(transaction.id)}
-                          className="text-destructive-text"
-                        >
-                          <Trash className="mr-2 h-4 w-4" />{" "}
-                          {t("scheduled.table.delete", {
-                            defaultValue: "Delete",
-                          })}
-                        </ContextMenuItem>
-                      )}
-                    </ContextMenuContent>
-                  </ContextMenu>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
+                          </ContextMenuItem>
+                        )}
+                        <ContextMenuSeparator />
+                        {onEdit && (
+                          <ContextMenuItem onClick={() => onEdit(transaction)}>
+                            <Pencil className="mr-2 h-4 w-4" />{" "}
+                            {t("scheduled.table.edit", {
+                              defaultValue: "Edit",
+                            })}
+                          </ContextMenuItem>
+                        )}
+                        {onDuplicate && (
+                          <ContextMenuItem
+                            onClick={() => onDuplicate(transaction)}
+                          >
+                            <Copy className="mr-2 h-4 w-4" />{" "}
+                            {t("scheduled.table.duplicate", {
+                              defaultValue: "Duplicate",
+                            })}
+                          </ContextMenuItem>
+                        )}
+                        {onDelete && (
+                          <ContextMenuItem
+                            onClick={() => onDelete(transaction.id)}
+                            className="text-destructive-text"
+                          >
+                            <Trash className="mr-2 h-4 w-4" />{" "}
+                            {t("scheduled.table.delete", {
+                              defaultValue: "Delete",
+                            })}
+                          </ContextMenuItem>
+                        )}
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
-
       {totalPages > 1 && (
         <div className="flex justify-center">
           <Pagination>

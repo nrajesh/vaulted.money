@@ -1,4 +1,5 @@
 import Dexie, { Table } from "dexie";
+import { keepCalendarDay, storedDay } from "@/lib/storedDay";
 import {
   Transaction,
   Budget,
@@ -88,6 +89,24 @@ export class FinanceDatabase extends Dexie {
       attachments: "id, transaction_id, ledger_id, sha256, created_at",
       attachment_files: "id",
     });
+
+    // The calendar day beside the date (see storedDay.ts). Older rows get the
+    // day they show today; their date is left as it was.
+    this.version(14)
+      .stores({})
+      .upgrade(async (transaction) => {
+        for (const name of ["transactions", "scheduled_transactions"]) {
+          await transaction
+            .table(name)
+            .toCollection()
+            .modify((row) => {
+              row.day = storedDay(row.date);
+            });
+        }
+      });
+
+    keepCalendarDay(this.transactions);
+    keepCalendarDay(this.scheduled_transactions);
   }
 }
 

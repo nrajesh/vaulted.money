@@ -251,6 +251,9 @@ Transactions, recurring transactions and budgets store vendor, account, category
 **Scope every name match to the ledger**
 The same name can exist in several ledgers and mean different things. A query like `where("vendor").equals(name)` without a `user_id` check changes every ledger. The deletes used to wipe other ledgers' recurring transactions this way. `src/providers/DataProviderContract.test.ts` seeds two ledgers with identical names to catch it.
 
+**The stored day wins over the stored time**
+Transactions and schedules keep their calendar day beside the date (`src/lib/storedDay.ts`, Dexie hooks), and every read gives local noon of that day, so travelling never moves an entry. Write dates with `toStoredDate`; never read or write the `day` field elsewhere.
+
 **Sub-category budgets match by name in any category**
 Rename or delete a `sub_category` budget only when no other sub-category in the ledger still has that name.
 
