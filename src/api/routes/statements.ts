@@ -13,7 +13,7 @@ import {
   alreadyInAccount,
   saveStatementRows,
 } from "@/utils/statementImport/saveStatementRows";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 import { ApiError, badRequest, json, notFound, parse } from "../http";
 import type { RouteDef } from "../router";
 import { cleanBase64, decodeBase64, tooLarge } from "./attachments";
@@ -193,7 +193,7 @@ export const statementRoutes: RouteDef[] = [
           dp,
           params.ledgerId,
           toAdd.map((row) => ({
-            date: new Date(`${row.date}T12:00:00`).toISOString(),
+            date: toStoredDate(row.date),
             vendor: row.payee,
             amount: row.amount,
             remarks: row.description,

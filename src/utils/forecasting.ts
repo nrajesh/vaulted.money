@@ -1,3 +1,4 @@
+import { toStoredDate } from "@/lib/utils";
 import { ScheduledTransaction, Transaction } from "@/types/dataProvider";
 import {
   addDays,
@@ -123,7 +124,7 @@ export function projectScheduledTransactions(
         projected.push({
           id: `proj_${st.id}_${currentDate.toISOString()}`, // Virtual ID
           user_id: st.user_id,
-          date: currentDate.toISOString(),
+          date: toStoredDate(currentDate.toISOString()),
           amount: st.amount,
           currency: st.currency,
           account: st.account,

@@ -1,4 +1,5 @@
-import { parse } from "date-fns";
+import { format, parse } from "date-fns";
+import { toStoredDate } from "@/lib/utils";
 
 // Pre-allocate format arrays to avoid reallocation on every function call
 const dmyFormats = [
@@ -45,9 +46,7 @@ function tryFormats(dateString: string, formats: string[]): string | null {
     if (!isNaN(parsed.getTime())) {
       // Sanity check: year should be reasonable (e.g., within +/- 100 years) or > 1900
       if (parsed.getFullYear() > 1900 && parsed.getFullYear() < 2100) {
-        // Set to noon to avoid timezone shifts when converting to UTC
-        parsed.setHours(12, 0, 0, 0);
-        return parsed.toISOString();
+        return toStoredDate(format(parsed, "yyyy-MM-dd"));
       }
     }
   }
@@ -103,8 +102,7 @@ export function parseRobustDate(
   const isoTry = new Date(dateString);
   if (!isNaN(isoTry.getTime())) {
     // Set to noon to avoid timezone shifts
-    isoTry.setHours(12, 0, 0, 0);
-    return isoTry.toISOString();
+    return toStoredDate(format(isoTry, "yyyy-MM-dd"));
   }
 
   return null;
