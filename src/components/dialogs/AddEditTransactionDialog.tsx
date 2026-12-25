@@ -1,5 +1,12 @@
 import type { TransactionType } from "@/components/dialogs/hooks/useTransactionFormLogic";
 import { formatDisplayDate } from "@/utils/dateFormat";
+import {
+  categoryPathKey,
+  categoryPathOptions,
+  parseCategoryKey,
+  splitTypedCategory,
+  type CategoryPath,
+} from "@/utils/categoryPath";
 import { planSchedule } from "@/utils/scheduleUtils";
 import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
 import { isAiConsentDeclined } from "@/utils/aiConsent";
@@ -75,7 +82,7 @@ interface AddEditTransactionDialogProps {
   transactionToEdit?: Record<string, unknown> | null;
 }
 
-type MobilePickerKind = "account" | "vendor" | "category" | "subCategory";
+type MobilePickerKind = "account" | "vendor" | "category";
 
 type PickerOption = {
   value: string;
@@ -252,7 +259,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     isLoadingAccounts,
     isLoadingVendors,
     isLoadingCategories,
-    allSubCategories,
     subCategories,
     accountCurrencyMap,
     transactions: allTransactions,
@@ -665,16 +671,43 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     ? baseAccountOptions.filter((option) => option.value !== accountValue)
     : baseVendorOptions;
 
+  const categoryKey = categoryPathKey(
+    categoryValue || "",
+    subCategoryValue || "",
+  );
   const categoryOptions = React.useMemo(
     () =>
-      allCategories
-        .filter((c) => c.name !== "Transfer")
-        .map((cat) => ({ value: cat.name, label: cat.name })),
-    [allCategories],
+      categoryPathOptions(allCategories, subCategories, allTransactions, {
+        category: categoryValue || "",
+        subCategory: subCategoryValue || "",
+      }),
+    [
+      allCategories,
+      subCategories,
+      allTransactions,
+      categoryValue,
+      subCategoryValue,
+    ],
   );
-  const subCategoryOptions = React.useMemo(
-    () => allSubCategories.map((sub) => ({ value: sub, label: sub })),
-    [allSubCategories],
+  const setCategoryPath = React.useCallback(
+    ({ category, subCategory }: CategoryPath) => {
+      const set = {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      };
+      form.setValue("sub_category", subCategory, set);
+      form.setValue("category", category, set);
+    },
+    [form],
+  );
+  const chooseCategory = React.useCallback(
+    (key: string) => setCategoryPath(parseCategoryKey(key)),
+    [setCategoryPath],
+  );
+  const createCategory = React.useCallback(
+    (text: string) => setCategoryPath(splitTypedCategory(text, allCategories)),
+    [setCategoryPath, allCategories],
   );
 
   const showReceivingValueField =
@@ -752,10 +785,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   }, [isOpen]);
 
   const setMobileStringField = React.useCallback(
-    (
-      field: "account" | "vendor" | "category" | "sub_category",
-      value: string,
-    ) => {
+    (field: "account" | "vendor", value: string) => {
       form.setValue(field, value, {
         shouldDirty: true,
         shouldTouch: true,
@@ -824,56 +854,41 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       };
     }
 
-    if (mobilePicker === "category") {
-      return {
-        title: t("dialogs.addEditTransaction.fields.category", {
-          defaultValue: "Category",
-        }),
-        value: categoryValue || "",
-        options: categoryOptions,
-        searchPlaceholder: t(
-          "dialogs.addEditTransaction.placeholders.searchCategories",
-          { defaultValue: "Search categories..." },
-        ),
-        emptyPlaceholder: t(
-          "dialogs.addEditTransaction.placeholders.noCategoryFound",
-          { defaultValue: "No category found." },
-        ),
-        createLabel: (query: string) => `Create "${query}"`,
-        onSelect: (value: string) => setMobileStringField("category", value),
-        onCreate: (value: string) => setMobileStringField("category", value),
-      };
-    }
-
     return {
-      title: t("dialogs.addEditTransaction.fields.subCategory", {
-        defaultValue: "Sub-category",
+      title: t("dialogs.addEditTransaction.fields.category", {
+        defaultValue: "Category",
       }),
-      value: subCategoryValue || "",
-      options: subCategoryOptions,
+      value: categoryKey,
+      options: categoryOptions,
       searchPlaceholder: t(
-        "dialogs.addEditTransaction.placeholders.searchSubCategories",
-        { defaultValue: "Search sub-categories..." },
+        "dialogs.addEditTransaction.placeholders.searchCategories",
+        { defaultValue: "Search categories..." },
       ),
       emptyPlaceholder: t(
-        "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
-        { defaultValue: "No sub-category found." },
+        "dialogs.addEditTransaction.placeholders.noCategoryFound",
+        { defaultValue: "No category found." },
       ),
       createLabel: (query: string) => `Create "${query}"`,
-      onSelect: (value: string) => setMobileStringField("sub_category", value),
-      onCreate: (value: string) => setMobileStringField("sub_category", value),
+      onSelect: (value: string) => {
+        chooseCategory(value);
+        setMobilePicker(null);
+      },
+      onCreate: (value: string) => {
+        createCategory(value);
+        setMobilePicker(null);
+      },
     };
   }, [
     accountValue,
+    categoryKey,
     categoryOptions,
-    categoryValue,
+    chooseCategory,
+    createCategory,
     filteredAccountOptions,
     filteredCombinedVendorOptions,
     isTransfer,
     mobilePicker,
     setMobileStringField,
-    subCategoryOptions,
-    subCategoryValue,
     t,
     transferAccountLabel,
     transferOtherLabel,
@@ -1204,7 +1219,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 },
                               )}
                               value={
-                                isCategoryLocked ? "Transfer" : categoryValue
+                                isCategoryLocked
+                                  ? "Transfer"
+                                  : categoryOptions.find(
+                                      (option) => option.value === categoryKey,
+                                    )?.label
                               }
                               placeholder={t(
                                 "dialogs.addEditTransaction.placeholders.mobileChoose",
@@ -1213,23 +1232,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               onClick={() => setMobilePicker("category")}
                               disabled={isCategoryLocked}
                             />
-                            {!isCategoryLocked && (
-                              <>
-                                <div className="border-t" />
-                                <MobileSelectionRow
-                                  label={t(
-                                    "dialogs.addEditTransaction.fields.subCategory",
-                                    { defaultValue: "Sub-category" },
-                                  )}
-                                  value={subCategoryValue}
-                                  placeholder={t(
-                                    "dialogs.addEditTransaction.placeholders.mobileOptional",
-                                    { defaultValue: "Optional" },
-                                  )}
-                                  onClick={() => setMobilePicker("subCategory")}
-                                />
-                              </>
-                            )}
                           </div>
 
                           {mobileSummaryError && (
@@ -1659,7 +1661,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           <FormField
                             control={form.control}
                             name="category"
-                            render={({ field }) => (
+                            render={() => (
                               <FormItem className="min-w-0">
                                 <FormLabel>
                                   {t(
@@ -1671,9 +1673,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 </FormLabel>
                                 <Combobox
                                   options={categoryOptions}
-                                  value={field.value || ""}
-                                  onChange={field.onChange}
-                                  onCreate={(value) => field.onChange(value)}
+                                  value={categoryKey}
+                                  onChange={chooseCategory}
+                                  onCreate={createCategory}
                                   placeholder={t(
                                     "dialogs.addEditTransaction.placeholders.selectCategory",
                                     { defaultValue: "Select a category..." },
@@ -1685,44 +1687,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   emptyPlaceholder={t(
                                     "dialogs.addEditTransaction.placeholders.noCategoryFound",
                                     { defaultValue: "No category found." },
-                                  )}
-                                  disabled={isCategoryLocked}
-                                />
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name="sub_category"
-                            render={({ field }) => (
-                              <FormItem className="min-w-0">
-                                <FormLabel>
-                                  {t(
-                                    "dialogs.addEditTransaction.fields.subCategory",
-                                    {
-                                      defaultValue: "Sub-category",
-                                    },
-                                  )}
-                                </FormLabel>
-                                <Combobox
-                                  options={subCategoryOptions}
-                                  value={field.value || ""}
-                                  onChange={field.onChange}
-                                  onCreate={(value) => field.onChange(value)}
-                                  placeholder={t(
-                                    "dialogs.addEditTransaction.placeholders.selectOrCreate",
-                                    { defaultValue: "Select or create..." },
-                                  )}
-                                  searchPlaceholder={t(
-                                    "dialogs.addEditTransaction.placeholders.searchSubCategories",
-                                    {
-                                      defaultValue: "Search sub-categories...",
-                                    },
-                                  )}
-                                  emptyPlaceholder={t(
-                                    "dialogs.addEditTransaction.placeholders.noSubCategoryFound",
-                                    { defaultValue: "No sub-category found." },
                                   )}
                                   disabled={isCategoryLocked}
                                 />
