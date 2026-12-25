@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +11,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -45,6 +47,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
   onSubmit,
   isSubmitting = false,
 }) => {
+  const { t } = useTranslation();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { name: "" },
@@ -54,13 +57,20 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
     if (isOpen) form.reset({ name: "" });
   }, [isOpen, form]);
 
+  const formId = React.useId();
+
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
     onSubmit(values.name.trim());
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        phoneSheet={{
+          title: "Add category",
+          save: { form: formId, disabled: isSubmitting },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Add category</DialogTitle>
           <DialogDescription>
@@ -69,6 +79,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
         </DialogHeader>
         <Form {...form}>
           <form
+            id={formId}
             onSubmit={form.handleSubmit(handleSubmit)}
             className="space-y-4"
           >
@@ -90,7 +101,16 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
               )}
             />
             <DialogFooter>
-              <Button type="submit" disabled={isSubmitting}>
+              <DialogClose asChild>
+                <Button type="button" variant="outline" data-sheet-action="">
+                  {t("common.cancel", { defaultValue: "Cancel" })}
+                </Button>
+              </DialogClose>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                data-sheet-action=""
+              >
                 {isSubmitting ? "Adding..." : "Add"}
               </Button>
             </DialogFooter>

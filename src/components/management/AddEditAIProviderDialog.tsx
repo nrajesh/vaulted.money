@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -488,7 +489,20 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       {/* Header and footer stay put; only the fields scroll on short screens. */}
-      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] flex-col gap-0 p-0 sm:max-w-[540px]">
+      <DialogContent
+        className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] flex-col gap-0 p-0 sm:max-w-[540px]"
+        phoneSheet={{
+          title: provider
+            ? t("aiProviders.dialog.titleEdit", {
+                defaultValue: "Edit AI provider",
+              })
+            : t("aiProviders.dialog.titleAdd", {
+                defaultValue: "Add AI provider",
+              }),
+          save: { onClick: () => void form.handleSubmit(onSubmit)() },
+          flush: true,
+        }}
+      >
         <DialogHeader className="border-b py-4 pl-5 pr-14 text-left">
           <DialogTitle>
             {provider
@@ -893,7 +907,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
               </section>
             </div>
 
-            <DialogFooter className="flex-row items-center justify-between gap-2 border-t px-5 py-3 sm:justify-between">
+            <DialogFooter className="flex-row flex-wrap items-center justify-between gap-2 border-t px-5 py-3 sm:justify-between">
               <Button
                 type="button"
                 variant="outline"
@@ -910,7 +924,17 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
                   defaultValue: "Test connection",
                 })}
               </Button>
-              <Button type="submit">
+              <DialogClose asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="ml-auto"
+                  data-sheet-action=""
+                >
+                  {t("common.cancel", { defaultValue: "Cancel" })}
+                </Button>
+              </DialogClose>
+              <Button type="submit" data-sheet-action="">
                 {t("aiProviders.dialog.save", {
                   defaultValue: "Save provider",
                 })}

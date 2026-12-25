@@ -57,7 +57,15 @@ export function BatchScheduleDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        phoneSheet={{
+          title: t("scheduled.batch.title", {
+            count,
+            defaultValue: "Schedule {{count}} transactions",
+          }),
+          save: { onClick: handleConfirm },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {t("scheduled.batch.title", {
@@ -122,10 +130,14 @@ export function BatchScheduleDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            data-sheet-action=""
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             {t("scheduled.dialog.cancel", { defaultValue: "Cancel" })}
           </Button>
-          <Button onClick={handleConfirm}>
+          <Button data-sheet-action="" onClick={handleConfirm}>
             {t("scheduled.batch.scheduleAll", { defaultValue: "Schedule all" })}
           </Button>
         </DialogFooter>

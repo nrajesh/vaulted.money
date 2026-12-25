@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import * as React from "react";
 import {
@@ -456,16 +457,14 @@ export function ScheduledTransactionsTable({
                                 "text-xs",
                               )}
                             >
-                              {transaction.category ||
+                              {categoryPathLabel(
+                                transaction.category,
+                                transaction.sub_category || "",
+                              ) ||
                                 t("scheduled.table.uncategorized", {
                                   defaultValue: "Uncategorized",
                                 })}
                             </span>
-                            {transaction.sub_category && (
-                              <Badge variant="secondary" className="text-xs">
-                                {transaction.sub_category}
-                              </Badge>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -514,11 +513,6 @@ export function ScheduledTransactionsTable({
                     defaultValue: "Category",
                   })}
                 </TableHead>
-                <TableHead className="hidden min-[1100px]:table-cell text-slate-800 dark:text-slate-200 font-semibold">
-                  {t("scheduled.table.headers.subCategory", {
-                    defaultValue: "Sub-category",
-                  })}
-                </TableHead>
                 <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
                   {t("scheduled.table.headers.amount", {
                     defaultValue: "Amount",
@@ -531,7 +525,7 @@ export function ScheduledTransactionsTable({
               {transactions.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={7}
                     className="text-center py-10 text-slate-500"
                   >
                     <EmptyState kind="scheduled" />
@@ -665,33 +659,14 @@ export function ScheduledTransactionsTable({
                                   "cursor-pointer hover:border-primary",
                               )}
                             >
-                              {transaction.category ||
+                              {categoryPathLabel(
+                                transaction.category,
+                                transaction.sub_category || "",
+                              ) ||
                                 t("scheduled.table.uncategorized", {
                                   defaultValue: "Uncategorized",
                                 })}
                             </button>
-                            {/* Below 1100px the Sub-category column is hidden
-                              to give the others room; its badge moves here. */}
-                            {transaction.sub_category && (
-                              <div className="mt-1 min-[1100px]:hidden">
-                                <Badge
-                                  variant="outline"
-                                  className="text-xs text-slate-700 dark:text-slate-300 font-normal"
-                                >
-                                  {transaction.sub_category}
-                                </Badge>
-                              </div>
-                            )}
-                          </TableCell>
-                          <TableCell className="hidden min-[1100px]:table-cell">
-                            {transaction.sub_category && (
-                              <Badge
-                                variant="outline"
-                                className="text-xs text-slate-700 dark:text-slate-300 font-normal"
-                              >
-                                {transaction.sub_category}
-                              </Badge>
-                            )}
                           </TableCell>
                           <TableCell
                             className={`whitespace-nowrap tabular-nums text-right font-medium ${transaction.amount > 0 ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}

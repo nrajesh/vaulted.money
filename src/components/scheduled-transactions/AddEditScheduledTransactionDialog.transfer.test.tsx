@@ -54,7 +54,8 @@ const open = (transaction: ScheduledTransaction | null) => {
       accounts={accounts as never}
       allPayees={allPayees}
       categories={[{ id: "c1", name: "Investments" }] as never}
-      allSubCategories={[]}
+      subCategories={[]}
+      transactions={[]}
       isLoading={false}
     />,
   );

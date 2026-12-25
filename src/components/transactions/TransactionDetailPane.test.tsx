@@ -59,7 +59,7 @@ describe("TransactionDetailPane", () => {
       within(pane).getByRole("heading", { name: "Albert Heijn" }),
     ).toBeInTheDocument();
     expect(within(pane).getByText(/54\.20/)).toBeInTheDocument();
-    for (const value of ["Checking", "Food", "Groceries", "Weekly shop"]) {
+    for (const value of ["Checking", "Food:Groceries", "Weekly shop"]) {
       expect(within(pane).getByText(value)).toBeInTheDocument();
     }
   });
