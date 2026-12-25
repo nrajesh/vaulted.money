@@ -350,56 +350,58 @@ export const AddEditScheduledTransactionDialog: React.FC<
               className="space-y-4"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {t("scheduled.dialog.startDate", {
-                          defaultValue: "Start date",
-                        })}
-                      </FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        {t("scheduled.dialog.startDateHint", {
-                          defaultValue:
-                            "Past dates are fine: the schedule carries on from the next date on or after today.",
-                        })}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="recurrence_end_date"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {t("scheduled.dialog.endDate", {
-                          defaultValue: "End date (optional)",
-                        })}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="date"
-                          min={dayAfterStart}
-                          {...field}
-                          value={field.value || ""}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        {t("scheduled.dialog.endDateHint", {
-                          defaultValue: "Must be after the start date.",
-                        })}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="col-span-full grid min-w-0 grid-cols-2 items-start gap-3">
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem className="min-w-0">
+                        <FormLabel>
+                          {t("scheduled.dialog.startDate", {
+                            defaultValue: "Start date",
+                          })}
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          {t("scheduled.dialog.startDateHint", {
+                            defaultValue:
+                              "Past dates are fine: the schedule carries on from the next date on or after today.",
+                          })}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="recurrence_end_date"
+                    render={({ field }) => (
+                      <FormItem className="min-w-0">
+                        <FormLabel>
+                          {t("scheduled.dialog.endDate", {
+                            defaultValue: "End date (optional)",
+                          })}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            min={dayAfterStart}
+                            {...field}
+                            value={field.value || ""}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t("scheduled.dialog.endDateHint", {
+                            defaultValue: "Must be after the start date.",
+                          })}
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
                   name="account"

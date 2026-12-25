@@ -518,6 +518,10 @@ export const parseSearchQuery = (
       from: startOfYear(subWeeks(today, 52)),
       to: endOfYear(subWeeks(today, 52)),
     };
+  } else if (/\b(next|coming|upcoming) year\b/.test(lowerQuery)) {
+    replaceMatch("(next|coming|upcoming) year");
+    const next = addMonths(today, 12);
+    result.dateRange = { from: startOfYear(next), to: endOfYear(next) };
   }
 
   // --- Quarter Parsing ---
@@ -897,6 +901,22 @@ export const parseSearchQuery = (
       result.dateRange = { from: startDate, to: endDate };
       remainingQuery = remainingQuery.replace(monthYearMatch[0], "").trim();
     }
+  }
+
+  // A year on its own ("2027", "rent in 2027") means that whole year, unless
+  // the words or symbol before it make it an amount or a count.
+  const bareYear = result.dateRange
+    ? null
+    : remainingQuery.match(
+        /(?<!\b(?:over|under|above|below|than|of|amount|exactly|equals?|top|to|and|between|last|past|next|coming)\s)(?<![$€£₹.,\-/\d])\b(?:(?:in|for|during)\s+)?((?:19|20)\d{2})\b(?![.,\-/]?\d)(?!\s*(?:days?|weeks?|months?|years?|euros?|dollars?)\b)/i,
+      );
+  if (bareYear) {
+    const year = parseInt(bareYear[1], 10);
+    result.dateRange = {
+      from: new Date(year, 0, 1, 12),
+      to: new Date(year, 11, 31, 12),
+    };
+    remainingQuery = remainingQuery.replace(bareYear[0], "").trim();
   }
 
   // --- 1.1 Generic Relative Date Parsing ("last 3 months", "past 30 days", "last one year", "one year data") ---

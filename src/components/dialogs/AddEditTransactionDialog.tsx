@@ -127,7 +127,9 @@ const MobileSelectionRow = ({
     >
       {/* A value too wide to sit beside the label drops under it, whole words. */}
       <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-        <span className="max-w-full break-words text-base font-medium text-foreground">
+        <span
+          className={`max-w-full break-words text-base font-medium ${error ? "text-destructive-text" : "text-foreground"}`}
+        >
           {label}
         </span>
         <span className="ml-auto max-w-full break-words text-right text-base text-muted-foreground">

@@ -511,6 +511,14 @@ html[data-reduce-motion="true"] *::after {
   }
 }
 
+/* Safari gives a date box a width of its own, wider than its column. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* While a lock or quick-hide cover is up, nothing else on the page may show:
    not the app, an open dialog or sheet, nor a toast. Plain CSS on purpose, so
    it beats the utility classes those use. */
