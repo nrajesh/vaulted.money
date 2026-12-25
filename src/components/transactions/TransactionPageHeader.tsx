@@ -27,7 +27,8 @@ interface TransactionPageHeaderProps {
   onImportStatement?: () => void;
   onExportClick: () => void;
   onDetectTransfers: () => void;
-  onCheckTransfers: () => void;
+  /** Absent while no saved transfer looks wrong: the item is then hidden. */
+  onCheckTransfers?: () => void;
   onAddTransaction: () => void;
   onCleanUpDuplicates: () => void;
   onShowHistory?: () => void;
@@ -66,17 +67,21 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
       }),
       onSelect: onDetectTransfers,
     },
-    {
-      id: "check-transfers",
-      icon: ArrowLeftRight,
-      label: t("transactions.header.checkTransfers", {
-        defaultValue: "Check older transfers",
-      }),
-      description: t("pageActions.descriptions.checkTransfers", {
-        defaultValue: "Correct transfers that were saved wrongly",
-      }),
-      onSelect: onCheckTransfers,
-    },
+    ...(onCheckTransfers
+      ? [
+          {
+            id: "check-transfers",
+            icon: ArrowLeftRight,
+            label: t("transactions.header.checkTransfers", {
+              defaultValue: "Check older transfers",
+            }),
+            description: t("pageActions.descriptions.checkTransfers", {
+              defaultValue: "Correct transfers that were saved wrongly",
+            }),
+            onSelect: onCheckTransfers,
+          },
+        ]
+      : []),
     {
       id: "cleanup-duplicates",
       icon: Sparkles,

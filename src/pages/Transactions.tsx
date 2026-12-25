@@ -1,5 +1,6 @@
 "use client";
 
+import { findBrokenTransfers } from "@/utils/brokenTransfers";
 import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
 import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
 
@@ -170,6 +171,11 @@ const Transactions = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isRepairOpen, setIsRepairOpen] = useState(false);
+  // A repair for transfers older versions saved wrongly; most people have none.
+  const hasBrokenTransfers = React.useMemo(
+    () => findBrokenTransfers(allTransactions, accounts).length > 0,
+    [allTransactions, accounts],
+  );
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
 
@@ -1020,7 +1026,9 @@ const Transactions = () => {
             onImportStatement={() => setIsStatementOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
-            onCheckTransfers={() => setIsRepairOpen(true)}
+            onCheckTransfers={
+              hasBrokenTransfers ? () => setIsRepairOpen(true) : undefined
+            }
             onAddTransaction={() => {
               setEditingTransaction(null);
               setIsDialogOpen(true);
