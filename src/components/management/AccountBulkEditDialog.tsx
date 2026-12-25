@@ -230,7 +230,7 @@ const AccountBulkEditDialog = ({
             >
               {t("accountBulkEdit.forAll", { defaultValue: "For all" })}
             </h3>
-            <div className="grid gap-1.5">
+            <div data-form-item="" className="grid gap-1.5">
               <Label htmlFor="account-bulk-all-type">
                 {t("accountBulkEdit.fields.type", {
                   defaultValue: "Account type",
@@ -262,7 +262,7 @@ const AccountBulkEditDialog = ({
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-1.5">
+            <div data-form-item="" className="grid gap-1.5">
               <Label htmlFor="account-bulk-all-currency">
                 {t("accountBulkEdit.fields.currency", {
                   defaultValue: "Currency",
@@ -311,7 +311,7 @@ const AccountBulkEditDialog = ({
                     {account.name}
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="grid gap-1.5">
+                    <div data-form-item="" className="grid gap-1.5">
                       <Label htmlFor={`${prefix}-type`}>
                         {t("accountBulkEdit.fields.type", {
                           defaultValue: "Account type",
@@ -338,7 +338,7 @@ const AccountBulkEditDialog = ({
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="grid gap-1.5">
+                    <div data-form-item="" className="grid gap-1.5">
                       <Label htmlFor={`${prefix}-currency`}>
                         {t("accountBulkEdit.fields.currency", {
                           defaultValue: "Currency",
@@ -371,7 +371,7 @@ const AccountBulkEditDialog = ({
                           </p>
                         )}
                     </div>
-                    <div className="grid gap-1.5">
+                    <div data-form-item="" className="grid gap-1.5">
                       <Label htmlFor={`${prefix}-balance`}>
                         {t("accountBulkEdit.fields.startingBalance", {
                           defaultValue: "Starting balance",
@@ -404,7 +404,7 @@ const AccountBulkEditDialog = ({
                       )}
                     </div>
                     {row.type === "Credit Card" && (
-                      <div className="grid gap-1.5">
+                      <div data-form-item="" className="grid gap-1.5">
                         <Label htmlFor={`${prefix}-limit`}>
                           {t("accountBulkEdit.fields.creditLimit", {
                             defaultValue: "Credit limit",

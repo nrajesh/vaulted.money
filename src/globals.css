@@ -526,6 +526,62 @@ input[type="date"] {
   }
 }
 
+/*
+ * Phone add and edit sheets: each field is a filled row like the transaction
+ * window's, the label on the left and a short value on the right. A row too
+ * narrow for both puts the value below. Unlayered so it beats the control's
+ * own utilities.
+ */
+.phone-fields [data-form-item] {
+  @apply flex flex-wrap items-center gap-x-3 rounded-lg border bg-card px-3 py-1.5;
+}
+
+.phone-fields [data-form-item] > * {
+  @apply m-0 min-w-0 basis-full;
+}
+
+.phone-fields [data-form-item] > label {
+  @apply flex min-h-10 basis-auto items-center;
+}
+
+.phone-fields
+  [data-form-item]
+  :is(
+    input:not([type="checkbox"], [type="radio"]),
+    textarea,
+    button[role="combobox"]
+  ) {
+  @apply border-0 bg-transparent px-0 shadow-none;
+}
+
+.phone-fields
+  [data-form-item]
+  > :is(input:not([type="checkbox"], [type="radio"]), button[role="combobox"]) {
+  @apply w-auto flex-1 basis-28 justify-end gap-2 text-right;
+}
+
+/* The type-ahead box draws its own outline; the row is enough. */
+.phone-fields [data-form-item] [data-combobox-box] {
+  @apply border-0 bg-transparent px-0 ring-offset-0;
+}
+
+/* Tick boxes and switches keep their own size and colours. */
+.phone-fields [data-form-item] > :is([role="checkbox"], [role="switch"]) {
+  @apply m-0 flex-none basis-auto;
+}
+
+.phone-fields
+  [data-form-item]
+  > :is([role="checkbox"], [role="switch"])
+  ~ :not(input) {
+  @apply flex-1 basis-0;
+}
+
+/* A date needs its whole row, or it is cut off in half a column. */
+.phone-fields [data-form-item] > input[type="date"] {
+  @apply basis-full justify-start text-left;
+}
+
 /* While a lock or quick-hide cover is up, nothing else on the page may show:
    not the app, an open dialog or sheet, nor a toast. Plain CSS on purpose, so
    it beats the utility classes those use. */

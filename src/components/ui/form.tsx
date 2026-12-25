@@ -87,7 +87,12 @@ const FormItem = React.forwardRef<
 
   return (
     <FormItemContext.Provider value={value}>
-      <div ref={ref} className={cn("space-y-2", className)} {...props} />
+      <div
+        ref={ref}
+        data-form-item=""
+        className={cn("space-y-2", className)}
+        {...props}
+      />
     </FormItemContext.Provider>
   );
 });

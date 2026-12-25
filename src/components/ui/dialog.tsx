@@ -114,7 +114,7 @@ const DialogContent = React.forwardRef<
             <div
               className={cn(
                 "min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[env(safe-area-inset-bottom)]",
-                !phoneSheet.flush && "space-y-4 p-4",
+                !phoneSheet.flush && "phone-fields space-y-4 p-4",
               )}
             >
               <PhoneSheetContext.Provider value>

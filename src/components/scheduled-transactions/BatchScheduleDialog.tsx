@@ -82,7 +82,10 @@ export function BatchScheduleDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
+          <div
+            data-form-item=""
+            className="grid grid-cols-4 items-center gap-4"
+          >
             <Label htmlFor="date" className="text-right">
               {t("scheduled.batch.startDate", { defaultValue: "Start date" })}
             </Label>
@@ -94,7 +97,10 @@ export function BatchScheduleDialog({
               className="col-span-3"
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
+          <div
+            data-form-item=""
+            className="grid grid-cols-4 items-center gap-4"
+          >
             <Label className="text-right">
               {t("scheduled.batch.frequency", { defaultValue: "Repeats" })}
             </Label>

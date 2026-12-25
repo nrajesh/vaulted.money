@@ -350,7 +350,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
               className="space-y-4"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="col-span-full grid min-w-0 grid-cols-2 items-start gap-3">
+                <div className="col-span-full grid min-w-0 grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] items-start gap-3">
                   <FormField
                     control={form.control}
                     name="date"
