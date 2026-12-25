@@ -80,6 +80,33 @@ describe("TransactionTable", () => {
     },
   ];
 
+  it("keeps every card and row the same height", () => {
+    const { container } = render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={mockTransactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    const cards = container.querySelectorAll(".app-mobile-row");
+    expect(cards).toHaveLength(2);
+    cards.forEach((card) => {
+      // One line each, with a line kept for notes even when there are none.
+      expect(card.querySelector("[data-row-payee]")).toHaveClass("truncate");
+      expect(card.querySelector("[data-row-notes]")).toHaveClass("truncate");
+    });
+    container
+      .querySelectorAll("[data-cell-text]")
+      .forEach((text) => expect(text).toHaveClass("truncate"));
+    expect(
+      container.querySelectorAll("[data-cell-text]").length,
+    ).toBeGreaterThan(0);
+  });
+
   it("shows the clip only on rows with a bill, and it opens the viewer", async () => {
     attachments.ids = new Set(["2"]);
     const onRowDoubleClick = vi.fn();

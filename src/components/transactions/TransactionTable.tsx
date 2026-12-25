@@ -212,7 +212,7 @@ const TransactionRow = React.memo(
 
       return (
         <span
-          className={`cursor-pointer flex items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
+          className={`cursor-pointer flex min-w-0 items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
         >
           {field === "amount"
             ? (value as number).toLocaleString(undefined, {
@@ -224,7 +224,17 @@ const TransactionRow = React.memo(
               })
             : field === "date"
               ? formatDisplayDate(value as string, i18n.language)
-              : (value as React.ReactNode) || "-"}
+              : // One line per row: long text is cut, and the row opens to
+                // show all of it.
+                ((
+                  <span
+                    data-cell-text=""
+                    className="block max-w-[14rem] truncate"
+                    title={(value as string) || undefined}
+                  >
+                    {(value as React.ReactNode) || "-"}
+                  </span>
+                ) as React.ReactNode)}
           {isFormerAccount && (
             <span
               className="text-[10px] bg-slate-100 dark:bg-slate-800 px-1 rounded font-normal not-italic"
@@ -652,7 +662,10 @@ const TransactionMobileCard = React.memo(
                     and keeps the room that is left at Larger text. */}
                   <div className="flex min-w-0 items-start gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <div className="min-w-0 break-words text-base font-bold leading-snug">
+                      <div
+                        data-row-payee=""
+                        className="min-w-0 truncate text-base font-bold leading-snug"
+                      >
                         {payeeLabel}
                       </div>
                       {transaction.transfer_id && isValidTransfer && (
@@ -690,8 +703,8 @@ const TransactionMobileCard = React.memo(
                       {menuButton}
                     </div>
                   </div>
-                  <div className="mb-2 mt-1 flex min-w-0 flex-wrap items-center gap-x-1 break-words text-sm text-slate-500 dark:text-slate-400">
-                    <span>
+                  <div className="mb-2 mt-1 flex h-6 min-w-0 items-center gap-x-1 text-sm text-slate-500 dark:text-slate-400">
+                    <span className="min-w-0 truncate">
                       {formatDisplayDate(transaction.date, i18n.language)}{" "}
                       {" \u00b7 "}
                       <span
@@ -705,7 +718,7 @@ const TransactionMobileCard = React.memo(
                       </span>
                     </span>
                     {!accountCurrencyMap?.has(transaction.account) && (
-                      <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
+                      <span className="shrink-0 text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
                         {t("transactionsTable.former", {
                           defaultValue: "Former",
                         })}
@@ -724,7 +737,7 @@ const TransactionMobileCard = React.memo(
                         aria-label={t("transactionsTable.goToSchedule", {
                           defaultValue: "Go to scheduled transaction",
                         })}
-                        className="touch-target ml-1 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
                       >
                         <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
@@ -733,44 +746,48 @@ const TransactionMobileCard = React.memo(
                       <AttachmentButton
                         payee={transaction.vendor}
                         onOpen={() => onOpenAttachment(transaction)}
-                        className="ml-1"
+                        className="ml-1 shrink-0"
                       />
                     )}
                   </div>
 
-                  {showBalance && balance !== undefined && (
-                    <div className="mb-2 text-sm tabular-nums text-slate-600 dark:text-slate-400">
+                  {showBalance && (
+                    <div className="mb-2 truncate text-sm tabular-nums text-slate-600 dark:text-slate-400">
                       {t("transactionsTable.headers.balance", {
                         defaultValue: "Balance",
                       })}{" "}
                       <span className="whitespace-nowrap">
-                        {balance.toLocaleString(undefined, {
-                          style: "currency",
-                          currency:
-                            accountCurrencyMap?.get(transaction.account) ||
-                            transaction.currency ||
-                            selectedCurrency,
-                        })}
+                        {balance === undefined
+                          ? "-"
+                          : balance.toLocaleString(undefined, {
+                              style: "currency",
+                              currency:
+                                accountCurrencyMap?.get(transaction.account) ||
+                                transaction.currency ||
+                                selectedCurrency,
+                            })}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                  <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+                    <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
                       {transaction.category}
                     </span>
                     {transaction.sub_category && (
-                      <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                      <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
                         {transaction.sub_category}
                       </span>
                     )}
                   </div>
 
-                  {transaction.remarks && (
-                    <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
-                      {transaction.remarks}
-                    </div>
-                  )}
+                  {/* Kept when empty, so every card is as tall as the next. */}
+                  <div
+                    data-row-notes=""
+                    className="mt-2 truncate text-sm text-slate-600 dark:text-slate-400"
+                  >
+                    {transaction.remarks || "\u00a0"}
+                  </div>
                 </div>
               </div>
             </div>

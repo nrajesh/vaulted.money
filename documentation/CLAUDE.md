@@ -127,7 +127,10 @@ The sidebar and the phone bottom bar render from `src/components/navigation/navC
 `SheetContent` has no placeholder title. Give it a visible `SheetTitle`, or `srTitle` when it has none (the phone menus), so screen readers never announce a generic name.
 
 **Check Larger text on a 360px phone**
-The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate, keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
+The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate (except account and transaction rows, below), keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
+
+**Account and transaction rows are all the same height**
+Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap.
 
 **Close buttons and phone pickers are 44px**
 The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.

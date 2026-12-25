@@ -140,10 +140,12 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   BalanceReconciliationDialogComponent,
   groupBy,
   groupLabel,
+  uniformRows,
   disablePagination = false,
   TableComponent = EntityCardGrid,
 }: EntityManagementPageProps<T> & {
   disablePagination?: boolean;
+  uniformRows?: boolean;
   TableComponent?: React.ComponentType<{
     data: T[];
     columns: ColumnDefinition<T>[];
@@ -157,6 +159,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
     isUpdating: boolean;
     groupBy?: keyof T;
     groupLabel?: (value: string) => string;
+    uniformRows?: boolean;
   }>;
 }) => {
   const { t } = useTranslation();
@@ -425,6 +428,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
             isUpdating={isUpdating}
             groupBy={groupBy}
             groupLabel={groupLabel}
+            uniformRows={uniformRows}
           />
         </div>
         {!disablePagination && (
