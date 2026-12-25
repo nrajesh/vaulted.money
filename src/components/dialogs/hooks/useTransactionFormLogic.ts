@@ -58,6 +58,8 @@ interface UseTransactionFormLogicProps {
   isOpen: boolean;
 }
 
+export type TransactionType = "expense" | "income" | "transfer";
+
 export const useTransactionFormLogic = ({
   transactionToEdit,
   isOpen,
@@ -73,13 +75,8 @@ export const useTransactionFormLogic = ({
   const { activeLedger } = useLedger();
   const dataProvider = useDataProvider();
 
-  const [transactionType, setTransactionType] = useState<"expense" | "income">(
-    transactionToEdit
-      ? (transactionToEdit.amount ?? 0) >= 0
-        ? "income"
-        : "expense"
-      : "expense",
-  );
+  const [transactionType, setTransactionType] =
+    useState<TransactionType>("expense");
   const [accountCurrencySymbol, setAccountCurrencySymbol] = useState<string>(
     currencySymbols[selectedCurrency] || selectedCurrency,
   );
@@ -123,10 +120,34 @@ export const useTransactionFormLogic = ({
   });
 
   const allAccounts = useMemo(() => accounts.map((p) => p.name), [accounts]);
-  const nameMatchesAccount = useMemo(
-    () => allAccounts.includes(vendorValue),
-    [allAccounts, vendorValue],
-  );
+
+  // A saved entry is a transfer when it is linked to another side. A new one
+  // (a duplicate, say) is when its payee is one of the accounts, unless its
+  // original was a normal payment to that name.
+  const isSaved = !!transactionToEdit?.id;
+  const isLinked =
+    !!transactionToEdit?.transfer_id &&
+    !transactionToEdit.transfer_id.startsWith("split-");
+  const startingType = (): TransactionType => {
+    if (!transactionToEdit) return "expense";
+    const transfer = isSaved
+      ? isLinked
+      : transactionToEdit.singleSided !== true &&
+        allAccounts.includes(transactionToEdit.vendor ?? "");
+    if (transfer) return "transfer";
+    // The sign of the amount: + is money in, - is money out.
+    return (transactionToEdit.amount ?? 0) >= 0 ? "income" : "expense";
+  };
+  const startingTypeRef = useRef(startingType);
+  startingTypeRef.current = startingType;
+
+  // The other side of a saved transfer was made with it, so a saved entry
+  // neither becomes a transfer nor stops being one.
+  const lockedType = !isSaved ? null : isLinked ? "transfer" : "not-transfer";
+  /** The receiving side of a saved transfer: its account is where it went. */
+  const isIncomingLeg = isLinked && (transactionToEdit?.amount ?? 0) > 0;
+
+  const isTransfer = transactionType === "transfer";
 
   // The payee the form opens with: the saved one, or for a linked transfer
   // without payee text the account on the other side. Every "did the payee
@@ -141,23 +162,6 @@ export const useTransactionFormLogic = ({
         : "",
     [transactionToEdit, allTransactions],
   );
-
-  // A payee named like one of the accounts (a broker that is also an account)
-  // can be a transfer or a normal payment. On a new entry the person says
-  // which; a saved transaction keeps what it is, and so does a duplicate of
-  // one that was not a linked transfer.
-  const isNewEntry = !transactionToEdit?.id;
-  const canChooseTransfer = nameMatchesAccount && isNewEntry;
-  const [transferChoice, setTransferChoice] = useState(true);
-  const singleSidedVendor =
-    transactionToEdit?.singleSided === true
-      ? (transactionToEdit.vendor ?? null)
-      : null;
-  useEffect(() => {
-    setTransferChoice(!vendorValue || vendorValue !== singleSidedVendor);
-  }, [vendorValue, singleSidedVendor, isOpen]);
-
-  const isTransfer = nameMatchesAccount && (!isNewEntry || transferChoice);
 
   // A saved transfer keeps the category it already has (see "Keep my
   // categories"). Only a newly chosen destination account forces "Transfer".
@@ -181,12 +185,7 @@ export const useTransactionFormLogic = ({
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
-      // Pick the tab from the sign of the amount: + is credit, - is debit.
-      setTransactionType(
-        transactionToEdit && (transactionToEdit.amount ?? 0) >= 0
-          ? "income"
-          : "expense",
-      );
+      setTransactionType(startingTypeRef.current());
       if (transactionToEdit) {
         // Repeats comes from the schedule the row belongs to. A row linked to
         // none does not repeat, whatever was once typed on it.
@@ -402,9 +401,8 @@ export const useTransactionFormLogic = ({
     transactionType,
     setTransactionType,
     isTransfer,
-    canChooseTransfer,
-    transferChoice,
-    setTransferChoice,
+    lockedType,
+    isIncomingLeg,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
