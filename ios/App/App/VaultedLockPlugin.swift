@@ -229,5 +229,7 @@ class VaultedBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(VaultedLockPlugin())
         bridge?.registerPluginInstance(VaultedFolderPlugin())
+        // Swipe from the screen edge to go back, as in other iPhone apps.
+        bridge?.webView?.allowsBackForwardNavigationGestures = true
     }
 }

@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "@/utils/dateFormat";
+import { planSchedule } from "@/utils/scheduleUtils";
 import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
@@ -254,7 +256,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     transactions: allTransactions,
   } = useTransactions();
   const { currencySymbols, formatCurrency } = useCurrency();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
 
   const [recurrenceDialogOpen, setRecurrenceDialogOpen] = React.useState(false);
@@ -537,7 +539,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
     if (transactionToEdit) {
       // @ts-expect-error - overriding properties makes TS think id is missing
-      await updateTransaction(transactionData);
+      await updateTransaction({
+        ...transactionData,
+        startRepeating:
+          !transactionToEdit.recurrence_id &&
+          !!values.recurrenceFrequency &&
+          values.recurrenceFrequency !== "None",
+      });
       if (editedId) await applyAttachmentChange(editedId);
 
       if (updateFuture && transactionToEdit.recurrence_id) {
@@ -557,23 +565,43 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     } else {
       const added = await addTransaction(transactionData);
       await applyAttachmentChange(added.id);
+      const next = planSchedule({
+        date: values.date,
+        frequency: values.recurrenceFrequency,
+        endDate: values.recurrenceEndDate,
+      });
+      const summary = t("transactionsTable.added.description", {
+        vendor: values.vendor,
+        amount: formatCurrency(finalAmount, activeAccountCurrencyCode),
+        defaultValue: "{{vendor}}: {{amount}}",
+      });
       // Without this the dialog just closes and the new row may be on another
       // page, so say what happened and offer to open the list.
       toast({
         title: t("transactionsTable.added.title", {
           defaultValue: "Transaction added",
         }),
-        description: t("transactionsTable.added.description", {
-          vendor: values.vendor,
-          amount: formatCurrency(finalAmount, activeAccountCurrencyCode),
-          defaultValue: "{{vendor}}: {{amount}}",
-        }),
+        description: next ? (
+          <>
+            <span className="block">{summary}</span>
+            <span className="block">
+              {t("transactionsTable.added.scheduled", {
+                date: formatDisplayDate(next.date, i18n.language),
+                defaultValue: "Next one scheduled for {{date}}",
+              })}
+            </span>
+          </>
+        ) : (
+          summary
+        ),
         action: (
           <ToastAction
             altText={t("transactionsTable.added.show", {
               defaultValue: "Show",
             })}
-            onClick={() => navigate("/transactions")}
+            onClick={() =>
+              navigate("/transactions", { state: { reveal: true } })
+            }
           >
             {t("transactionsTable.added.show", { defaultValue: "Show" })}
           </ToastAction>
@@ -653,9 +681,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
   // Bill scanning (spec 036): fills in what was read, attaches the file and
   // says which fields to check. Never saves on its own.
-  const [scanNote, setScanNote] = React.useState<string | null>(null);
+  // What the last scan was unsure of, with the value it left in each field. A
+  // line goes once the person changes that field.
+  const [scan, setScan] = React.useState<{
+    check: Partial<Record<"date" | "amount" | "vendor", unknown>>;
+    attachedTo?: ScanResult["alreadyAttachedTo"];
+    newPayee: boolean;
+  } | null>(null);
   React.useEffect(() => {
-    if (isOpen) setScanNote(null);
+    if (isOpen) setScan(null);
   }, [isOpen]);
   const isOpenRef = React.useRef(isOpen);
   React.useEffect(() => {
@@ -681,42 +715,19 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       if (fields.payee) form.setValue("vendor", fields.payee.value, set);
       setAttachmentChange({ kind: "set", file });
 
-      const check = [
-        (!fields.date || fields.date.confidence === "low") &&
-          t("billScan.field.date", { defaultValue: "date" }),
-        (!fields.amount || fields.amount.confidence === "low") &&
-          t("billScan.field.amount", { defaultValue: "amount" }),
-        !fields.payee && t("billScan.field.payee", { defaultValue: "payee" }),
-      ].filter(Boolean);
-      const notes = [];
-      if (alreadyAttachedTo) {
-        notes.push(
-          t("billScan.alreadyAttached", {
-            ...alreadyAttachedTo,
-            defaultValue:
-              "This bill is already attached to {{vendor}} on {{date}}.",
-          }),
-        );
-      }
-      if (check.length > 0) {
-        notes.push(
-          t("billScan.check", {
-            fields: check.join(", "),
-            defaultValue: "Please check: {{fields}}.",
-          }),
-        );
-      }
-      // A new payee is only a note, as in batch scan: it is added on save.
-      if (fields.payee?.isNew) {
-        notes.push(
-          t("billScan.newPayee", {
-            defaultValue: "New payee; it is added when you save.",
-          }),
-        );
-      }
-      setScanNote(notes.length ? notes.join(" ") : null);
+      const check: Partial<Record<"date" | "amount" | "vendor", unknown>> = {};
+      if (!fields.date || fields.date.confidence === "low")
+        check.date = form.getValues("date");
+      if (!fields.amount || fields.amount.confidence === "low")
+        check.amount = form.getValues("amount");
+      if (!fields.payee) check.vendor = form.getValues("vendor");
+      setScan({
+        check,
+        attachedTo: alreadyAttachedTo,
+        newPayee: !!fields.payee?.isNew,
+      });
     },
-    [form, t],
+    [form],
   );
 
   React.useEffect(() => {
@@ -844,6 +855,45 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     form.formState.errors.account?.message ||
     form.formState.errors.vendor?.message;
 
+  const [scannedDate, scannedAmount, scannedPayee] = form.watch([
+    "date",
+    "amount",
+    "vendor",
+  ]);
+  const squash = (name: string) => name.toLowerCase().replace(/\s+/g, "");
+  const unchecked = scan
+    ? [
+        "date" in scan.check &&
+          scan.check.date === scannedDate &&
+          t("billScan.field.date", { defaultValue: "date" }),
+        "amount" in scan.check &&
+          scan.check.amount === scannedAmount &&
+          t("billScan.field.amount", { defaultValue: "amount" }),
+        "vendor" in scan.check &&
+          scan.check.vendor === scannedPayee &&
+          t("billScan.field.payee", { defaultValue: "payee" }),
+      ].filter(Boolean)
+    : [];
+  const scanNotes = [
+    scan?.attachedTo &&
+      t("billScan.alreadyAttached", {
+        ...scan.attachedTo,
+        defaultValue:
+          "This bill is already attached to {{vendor}} on {{date}}.",
+      }),
+    unchecked.length > 0 &&
+      t("billScan.check", {
+        fields: unchecked.join(", "),
+        defaultValue: "Please check: {{fields}}.",
+      }),
+    scan?.newPayee &&
+      !!scannedPayee &&
+      !vendors.some((v) => squash(v.name) === squash(scannedPayee)) &&
+      t("billScan.newPayee", {
+        defaultValue: "New payee; it is added when you save.",
+      }),
+  ].filter((note): note is string => !!note);
+
   const openNativeDatePicker = React.useCallback(
     (inputRef: React.RefObject<HTMLInputElement | null>) => {
       const input = inputRef.current;
@@ -854,8 +904,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       };
 
       if (typeof pickerInput.showPicker === "function") {
-        pickerInput.showPicker();
-        return;
+        try {
+          pickerInput.showPicker();
+          return;
+        } catch {
+          // Already open, or not allowed here: fall through.
+        }
       }
 
       input.focus();
@@ -880,7 +934,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
               onBack={() => setMobilePicker(null)}
             />
           ) : (
-            <div className="max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
+            <div className="max-h-[calc(100dvh-1rem-2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] overflow-y-auto px-4 pb-4 pt-5 sm:p-6">
               <DialogHeader className="pr-12 text-left sm:pr-12">
                 <DialogTitle>
                   {isEditMode
@@ -1066,38 +1120,40 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
                               return (
                                 <FormItem className="space-y-0">
-                                  <FormControl>
-                                    <Input
-                                      type="date"
-                                      {...dateFieldProps}
-                                      ref={(element) => {
-                                        ref(element);
-                                        mobileDateInputRef.current = element;
-                                      }}
-                                      tabIndex={-1}
-                                      className="sr-only"
-                                    />
-                                  </FormControl>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      openNativeDatePicker(mobileDateInputRef)
-                                    }
-                                    className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
-                                  >
-                                    <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                      {t(
-                                        "dialogs.addEditTransaction.fields.date",
-                                        {
-                                          defaultValue: "Date",
-                                        },
-                                      )}
-                                    </FormLabel>
-                                    <span className="text-base text-muted-foreground">
-                                      {formatCompactDate(dateFieldProps.value)}
-                                    </span>
-                                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                                  </button>
+                                  <div className="relative">
+                                    <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                      <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                        {t(
+                                          "dialogs.addEditTransaction.fields.date",
+                                          {
+                                            defaultValue: "Date",
+                                          },
+                                        )}
+                                      </FormLabel>
+                                      <span className="text-base text-muted-foreground">
+                                        {formatCompactDate(
+                                          dateFieldProps.value,
+                                        )}
+                                      </span>
+                                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                    </div>
+                                    <FormControl>
+                                      <Input
+                                        type="date"
+                                        {...dateFieldProps}
+                                        ref={(element) => {
+                                          ref(element);
+                                          mobileDateInputRef.current = element;
+                                        }}
+                                        onClick={() =>
+                                          openNativeDatePicker(
+                                            mobileDateInputRef,
+                                          )
+                                        }
+                                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                      />
+                                    </FormControl>
+                                  </div>
                                   <FormMessage className="px-4 pb-2" />
                                 </FormItem>
                               );
@@ -1303,41 +1359,39 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
                                     return (
                                       <FormItem className="space-y-0">
-                                        <FormControl>
-                                          <Input
-                                            type="date"
-                                            {...endDateFieldProps}
-                                            ref={(element) => {
-                                              ref(element);
-                                              mobileRecurrenceEndDateInputRef.current =
-                                                element;
-                                            }}
-                                            tabIndex={-1}
-                                            className="sr-only"
-                                          />
-                                        </FormControl>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            openNativeDatePicker(
-                                              mobileRecurrenceEndDateInputRef,
-                                            )
-                                          }
-                                          className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
-                                        >
-                                          <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                            {t(
-                                              "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
-                                              { defaultValue: "Ends" },
-                                            )}
-                                          </FormLabel>
-                                          <span className="text-base text-muted-foreground">
-                                            {formatCompactDate(
-                                              endDateFieldProps.value,
-                                            )}
-                                          </span>
-                                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                                        </button>
+                                        <div className="relative">
+                                          <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                            <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                              {t(
+                                                "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
+                                                { defaultValue: "Ends" },
+                                              )}
+                                            </FormLabel>
+                                            <span className="text-base text-muted-foreground">
+                                              {formatCompactDate(
+                                                endDateFieldProps.value,
+                                              )}
+                                            </span>
+                                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                          </div>
+                                          <FormControl>
+                                            <Input
+                                              type="date"
+                                              {...endDateFieldProps}
+                                              ref={(element) => {
+                                                ref(element);
+                                                mobileRecurrenceEndDateInputRef.current =
+                                                  element;
+                                              }}
+                                              onClick={() =>
+                                                openNativeDatePicker(
+                                                  mobileRecurrenceEndDateInputRef,
+                                                )
+                                              }
+                                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                            />
+                                          </FormControl>
+                                        </div>
                                         <FormMessage className="px-4 pb-2" />
                                       </FormItem>
                                     );
@@ -1780,8 +1834,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                       </>
                     )}
 
-                    {scanNote && (
-                      <p
+                    {scanNotes.length > 0 && (
+                      <div
                         role="status"
                         className={
                           isMobile
@@ -1789,8 +1843,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
                         }
                       >
-                        {scanNote}
-                      </p>
+                        {scanNotes.map((note) => (
+                          <p key={note}>{note}</p>
+                        ))}
+                      </div>
                     )}
                     <AttachmentField
                       existing={existingAttachment}
@@ -1798,7 +1854,21 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                       onChange={setAttachmentChange}
                     />
 
-                    <DialogFooter className={isMobile ? "pt-1" : "col-span-2"}>
+                    <DialogFooter
+                      className={
+                        isMobile ? "gap-2 pt-1" : "col-span-2 gap-2 sm:gap-0"
+                      }
+                    >
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                        className={
+                          isMobile ? "h-12 w-full text-base" : undefined
+                        }
+                      >
+                        {t("common.cancel", { defaultValue: "Cancel" })}
+                      </Button>
                       <Button
                         type="submit"
                         disabled={form.formState.isSubmitting}

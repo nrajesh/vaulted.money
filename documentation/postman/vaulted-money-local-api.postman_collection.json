@@ -4440,6 +4440,119 @@
           ]
         },
         {
+          "name": "Create repeating expense",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Linked to its schedule\", () => pm.expect(json.recurrence_id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"repeatingId\", json.id);",
+                  "pm.collectionVariables.set(\"repeatingScheduleId\", json.recurrence_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "transactions"]
+            },
+            "description": "Add transaction with Repeats set: the schedule for later occurrences is created and linked.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{today}}\",\n  \"amount\": -15,\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Gym\",\n  \"category\": \"PM Health\",\n  \"recurrence_frequency\": \"Monthly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove the repeating schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/scheduled-transactions/{{repeatingScheduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "scheduled-transactions",
+                "{{repeatingScheduleId}}"
+              ]
+            },
+            "description": "Keeps the later folders' totals unchanged."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove the repeating expense",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/transactions/{{repeatingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "transactions",
+                "{{repeatingId}}"
+              ]
+            },
+            "description": "Keeps the later folders' totals unchanged."
+          },
+          "response": []
+        },
+        {
           "name": "Bulk create",
           "event": [
             {

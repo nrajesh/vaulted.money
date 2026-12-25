@@ -1,3 +1,4 @@
+import { parseStoredDate } from "@/lib/utils";
 import { Budget, Transaction, Account, Vendor } from "@/types/dataProvider";
 import {
   startOfMonth,
@@ -32,12 +33,12 @@ export function getBudgetPeriod(
     endDate = endOfMonth(now);
   } else if (freq === "Yearly") {
     startDate = new Date(now.getFullYear(), 0, 1);
-    endDate = new Date(now.getFullYear(), 11, 31);
+    endDate = endOfDay(new Date(now.getFullYear(), 11, 31));
   } else if (freq === "Quarterly") {
     const currentMonth = now.getMonth();
     const startMonth = currentMonth - (currentMonth % 3);
     startDate = new Date(now.getFullYear(), startMonth, 1);
-    endDate = new Date(now.getFullYear(), startMonth + 3, 0);
+    endDate = endOfDay(new Date(now.getFullYear(), startMonth + 3, 0));
   } else {
     // One-time or custom range or "Once"
     startDate = parseISO(budget.start_date);
@@ -121,7 +122,7 @@ export function calculateBudgetSpent(
     if (!countsTransfers && !countsAsSpendingOrIncome(t)) return false;
 
     // Date Check logic
-    let txDate = new Date(t.date);
+    let txDate = parseStoredDate(t.date);
     if (!isValid(txDate)) {
       const parsed = parse(t.date, "dd/MM/yyyy", new Date());
       if (isValid(parsed)) txDate = parsed;

@@ -9,6 +9,7 @@ import {
   Tags,
   ScanLine,
   FileText,
+  ArrowLeftRight,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FeatureHint } from "@/components/help/FeatureHint";
@@ -26,6 +27,7 @@ interface TransactionPageHeaderProps {
   onImportStatement?: () => void;
   onExportClick: () => void;
   onDetectTransfers: () => void;
+  onCheckTransfers: () => void;
   onAddTransaction: () => void;
   onCleanUpDuplicates: () => void;
   onShowHistory?: () => void;
@@ -41,6 +43,7 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
   onImportStatement,
   onExportClick,
   onDetectTransfers,
+  onCheckTransfers,
   onAddTransaction,
   onCleanUpDuplicates,
   onShowHistory,
@@ -62,6 +65,17 @@ export const TransactionPageHeader: React.FC<TransactionPageHeaderProps> = ({
         defaultValue: "Pair money moved between your own accounts",
       }),
       onSelect: onDetectTransfers,
+    },
+    {
+      id: "check-transfers",
+      icon: ArrowLeftRight,
+      label: t("transactions.header.checkTransfers", {
+        defaultValue: "Check older transfers",
+      }),
+      description: t("pageActions.descriptions.checkTransfers", {
+        defaultValue: "Correct transfers that were saved wrongly",
+      }),
+      onSelect: onCheckTransfers,
     },
     {
       id: "cleanup-duplicates",

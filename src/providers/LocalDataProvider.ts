@@ -1,3 +1,4 @@
+import { planSchedule } from "@/utils/scheduleUtils";
 import { readCurrencyState } from "@/api/currencySettings";
 import { prepareBackupForAdding } from "@/utils/backupMerge";
 import { planTidyUp, withIncoming } from "@/utils/tidyUpPlan";
@@ -246,27 +247,89 @@ export class LocalDataProvider implements DataProvider {
       }
     }
 
+    const currency =
+      transaction.currency ||
+      (await this.getAccountCurrency(transaction.account, ledgerId));
+
     // Ensure Vendor/Payee exists
     if (transaction.vendor) {
       await this.ensurePayeeExists(transaction.vendor, false, ledgerId, {
-        currency: transaction.currency,
+        currency,
       });
     }
 
     // Ensure Account exists
     if (transaction.account) {
       await this.ensurePayeeExists(transaction.account, true, ledgerId, {
-        currency: transaction.currency,
+        currency,
       });
     }
 
     const newTransaction: Transaction = {
       ...transaction,
+      currency,
       id: uuidv4(),
       created_at: new Date().toISOString(),
     };
     await db.transactions.add(newTransaction);
     return newTransaction;
+  }
+
+  async addRepeatingTransactions(
+    rows: Omit<Transaction, "id" | "created_at">[],
+    now: Date = new Date(),
+  ): Promise<Transaction[]> {
+    return await db.transaction("rw", db.tables, async () => {
+      const saved: Transaction[] = [];
+      for (const row of rows) {
+        saved.push(await this.addTransaction(row));
+      }
+      await this.startRepeating(
+        saved.map((t) => t.id),
+        now,
+      );
+      return (await db.transactions.bulkGet(
+        saved.map((t) => t.id),
+      )) as Transaction[];
+    });
+  }
+
+  async startRepeating(ids: string[], now: Date = new Date()): Promise<void> {
+    await db.transaction("rw", db.tables, async () => {
+      const found = await db.transactions.bulkGet(ids);
+      const rows = found.filter((t) => t && !t.recurrence_id) as Transaction[];
+      const pair = rows.length > 1 ? uuidv4() : null;
+      for (const row of rows) {
+        const plan = planSchedule(
+          {
+            date: row.date,
+            frequency: row.recurrence_frequency,
+            endDate: row.recurrence_end_date,
+          },
+          now,
+        );
+        if (!plan) continue;
+        const schedule = await this.addScheduledTransaction({
+          ...plan,
+          user_id: row.user_id,
+          account: row.account,
+          vendor: row.vendor,
+          category: row.category,
+          sub_category: row.sub_category ?? null,
+          amount: row.amount,
+          currency: row.currency,
+          remarks: row.remarks ?? null,
+          transfer_id: pair,
+          // A lone row is a payment even when its payee is named like an
+          // account; without this the schedule would post a transfer.
+          ...(!pair &&
+            (await this.checkIfPayeeIsAccount(row.vendor, row.user_id)) && {
+              single_sided: true,
+            }),
+        });
+        await db.transactions.update(row.id, { recurrence_id: schedule.id });
+      }
+    });
   }
 
   async addMultipleTransactions(
@@ -739,7 +802,8 @@ export class LocalDataProvider implements DataProvider {
           await db.accounts.add({
             id: accountId,
             user_id: ledgerId,
-            currency: options?.currency || "USD",
+            currency:
+              options?.currency || (await this.ledgerCurrency(ledgerId)),
             starting_balance: options?.startingBalance || 0,
             remarks:
               options?.remarks ||
@@ -762,7 +826,7 @@ export class LocalDataProvider implements DataProvider {
         await db.accounts.add({
           id: accountId,
           user_id: ledgerId,
-          currency: options?.currency || "USD",
+          currency: options?.currency || (await this.ledgerCurrency(ledgerId)),
           starting_balance: options?.startingBalance || 0,
           remarks:
             options?.remarks ||
@@ -799,10 +863,20 @@ export class LocalDataProvider implements DataProvider {
     accountName: string,
     ledgerId: string,
   ): Promise<string> {
-    const account = await db.accounts
-      .where({ user_id: ledgerId, remarks: accountName })
+    const vendor = await db.vendors
+      .where("[user_id+name]")
+      .equals([ledgerId, (accountName || "").trim()])
       .first();
-    return account?.currency || "USD";
+    const account = vendor?.account_id
+      ? await db.accounts.get(vendor.account_id)
+      : undefined;
+    return account?.currency || (await this.ledgerCurrency(ledgerId));
+  }
+
+  /** The currency for money whose own currency nobody has stated. */
+  private async ledgerCurrency(ledgerId: string): Promise<string> {
+    const ledger = await db.ledgers.get(ledgerId);
+    return ledger?.currency || "USD";
   }
 
   async getAllVendors(ledgerId: string): Promise<Vendor[]> {

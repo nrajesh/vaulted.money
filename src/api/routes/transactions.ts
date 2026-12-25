@@ -38,6 +38,13 @@ const txSchema = z.object({
   currency: currencyCodeSchema.optional(),
 });
 const patchSchema = txSchema.partial();
+/** A single new transaction may repeat, as in the Add transaction window. */
+const createSchema = txSchema.extend({
+  recurrence_frequency: z
+    .enum(["None", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly"])
+    .optional(),
+  recurrence_end_date: isoDateSchema.nullish(),
+});
 const clearSchema = z
   .object({
     /** Only count what would go; change nothing. */
@@ -79,7 +86,7 @@ async function createTransaction(
     input.currency ??
     accounts.find((a) => a.name === input.account)?.currency ??
     ledgerCurrency;
-  return ctx.services.dataProvider.addTransaction({
+  const row = {
     user_id: ctx.params.ledgerId,
     date: input.date,
     amount: input.amount,
@@ -89,7 +96,21 @@ async function createTransaction(
     category: input.category,
     sub_category: input.sub_category ?? null,
     remarks: input.remarks ?? null,
-  });
+  };
+  const { recurrence_frequency, recurrence_end_date } = input as z.output<
+    typeof createSchema
+  >;
+  if (!recurrence_frequency || recurrence_frequency === "None") {
+    return ctx.services.dataProvider.addTransaction(row);
+  }
+  const [saved] = await ctx.services.dataProvider.addRepeatingTransactions([
+    {
+      ...row,
+      recurrence_frequency,
+      recurrence_end_date: recurrence_end_date ?? undefined,
+    },
+  ]);
+  return saved;
 }
 
 /** Import artefacts carry a "split-" id and are not real linked transfers. */
@@ -250,11 +271,18 @@ export const transactionRoutes: RouteDef[] = [
   {
     method: "POST",
     path: "/ledgers/:ledgerId/transactions",
-    summary: "Create a transaction",
-    body: txSchema,
+    summary:
+      "Create a transaction; recurrence_frequency also schedules the repeats",
+    body: createSchema,
     handler: async (ctx) => {
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
-      const input = parse(txSchema, ctx.body);
+      const input = parse(createSchema, ctx.body);
+      if (
+        input.recurrence_end_date &&
+        input.recurrence_end_date.slice(0, 10) < input.date.slice(0, 10)
+      ) {
+        throw badRequest('"recurrence_end_date" must not be before "date"');
+      }
       const [created] = await withBalanceAfter(ctx.services, ledger.id, [
         await createTransaction(ctx, input, ledger.currency),
       ]);

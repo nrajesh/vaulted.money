@@ -263,3 +263,30 @@ describe("currency beside its own figure", () => {
     ).toBe(42);
   });
 });
+
+describe("totals that include tax, and damaged decimal marks", () => {
+  it.each(["18.70", "18.10"])(
+    "reads %s on a comma-decimal receipt as a decimal",
+    (total) => {
+      const fields = extractBillFields(`Winkel
+Appels 2,00
+Kaas 7,80
+Totaal ${total}
+Contant 20,00`);
+
+      expect(fields.amount?.value).toBe(Number(total));
+    },
+  );
+
+  it.each([
+    ["Dutch", "Totaal excl. btw 6,07", "btw 1,27", "Totaal (incl. btw) 7,34"],
+    ["English", "Total excl. VAT 6.07", "VAT 1.27", "Total incl. VAT 7.34"],
+    ["German", "Gesamt netto 6,07", "MwSt 1,27", "Gesamt inkl. MwSt 7,34"],
+    ["French", "Total HT 6,07", "TVA 1,27", "Total TTC 7,34"],
+    ["gross first", "Total incl. tax 7.34", "Tax 1.27", "Total excl. tax 6.07"],
+  ])("takes the figure with tax on a %s invoice", (_, ...lines) => {
+    const fields = extractBillFields(["Energie BV", ...lines].join("\n"));
+
+    expect(fields.amount).toMatchObject({ value: 7.34, confidence: "high" });
+  });
+});

@@ -180,3 +180,45 @@ describe("schedules to a payee named like an account", () => {
     expect(posted[0].transfer_id).toBeFalsy();
   });
 });
+
+describe("repeating transfers between currencies", () => {
+  afterEach(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Euro", true, "home", { currency: "EUR" });
+    await provider.ensurePayeeExists("Dollar", true, "home", {
+      currency: "USD",
+    });
+  });
+
+  it("schedules and posts each side in its own money", async () => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.accounts).toHaveLength(2));
+
+    await act(() =>
+      result.current.addScheduledTransaction({
+        user_id: "home",
+        account: "Euro",
+        vendor: "Dollar",
+        category: "Transfer",
+        amount: -100,
+        receivingAmount: 108,
+        currency: "EUR",
+        date: formatDateToYYYYMMDD(new Date()),
+        frequency: "1m",
+      }),
+    );
+
+    await waitFor(async () => {
+      const posted = await provider.getTransactions("home");
+      expect(
+        posted.map((t) => [t.account, t.amount, t.currency]).sort(),
+      ).toEqual([
+        ["Dollar", 108, "USD"],
+        ["Euro", -100, "EUR"],
+      ]);
+    });
+  });
+});

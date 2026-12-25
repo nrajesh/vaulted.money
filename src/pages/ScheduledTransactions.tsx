@@ -247,10 +247,20 @@ const ScheduledTransactionsPage = () => {
           }),
         is_scheduled_origin: true,
         user_id: st.user_id,
-        // recurrence_id: st.id
+        recurrence_id: st.id,
       };
+      const pair = scheduledTransactions.find(
+        (s) =>
+          !!st.transfer_id &&
+          s.transfer_id === st.transfer_id &&
+          s.id !== st.id,
+      );
 
-      await addTransaction(transactionPayload);
+      await addTransaction(
+        pair && pair.currency !== st.currency
+          ? { ...transactionPayload, receivingAmount: Math.abs(pair.amount) }
+          : transactionPayload,
+      );
 
       const currentNextDate = new Date(st.date);
       const nextDate = calculateNextDate(currentNextDate, st.frequency);
@@ -405,6 +415,14 @@ const ScheduledTransactionsPage = () => {
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         transaction={editingTransaction}
+        savedReceived={
+          scheduledTransactions.find(
+            (s) =>
+              !!editingTransaction?.transfer_id &&
+              s.transfer_id === editingTransaction.transfer_id &&
+              s.id !== editingTransaction.id,
+          )?.amount
+        }
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
         accounts={accounts}

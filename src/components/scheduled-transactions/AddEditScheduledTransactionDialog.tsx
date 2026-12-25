@@ -1,3 +1,4 @@
+import { Label } from "@/components/ui/label";
 import * as React from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -47,6 +48,8 @@ interface AddEditScheduledTransactionDialogProps {
     values: Omit<ScheduledTransactionType, "id" | "created_at" | "user_id">,
   ) => void;
   isSubmitting: boolean;
+  /** The other side's figure, for a saved transfer. */
+  savedReceived?: number;
   accounts: Payee[];
   allPayees: { value: string; label: string; isAccount: boolean }[];
   categories: Category[];
@@ -112,6 +115,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
   transaction,
   onSubmit,
   isSubmitting,
+  savedReceived,
   accounts,
   allPayees,
   categories,
@@ -220,6 +224,25 @@ export const AddEditScheduledTransactionDialog: React.FC<
   const isTransferNow =
     isVendorAnAccount && (isSavedTransfer || transferChoice);
 
+  // Two accounts in different currencies need both figures: what leaves, and
+  // what arrives.
+  const watchedAccount = useWatch({ control: form.control, name: "account" });
+  const currencyOf = (name: string) =>
+    accounts.find((a) => a.name === name)?.currency;
+  const arrivingCurrency = currencyOf(watchedVendor);
+  const needsReceived =
+    isTransferNow &&
+    !!currencyOf(watchedAccount) &&
+    !!arrivingCurrency &&
+    currencyOf(watchedAccount) !== arrivingCurrency;
+  const [received, setReceived] = React.useState("");
+  const [receivedMissing, setReceivedMissing] = React.useState(false);
+  React.useEffect(() => {
+    if (!isOpen) return;
+    setReceived(savedReceived ? String(Math.abs(savedReceived)) : "");
+    setReceivedMissing(false);
+  }, [isOpen, transaction, savedReceived]);
+
   React.useEffect(() => {
     if (isTransferNow) {
       form.setValue("category", "Transfer", { shouldValidate: true });
@@ -265,8 +288,15 @@ export const AddEditScheduledTransactionDialog: React.FC<
                 );
                 const currency = selectedAccount?.currency || "USD";
 
+                const receivingAmount = Math.abs(Number(received));
+                if (needsReceived && !receivingAmount) {
+                  setReceivedMissing(true);
+                  return;
+                }
+
                 onSubmit({
                   ...values,
+                  ...(needsReceived && { receivingAmount }),
                   frequency,
                   currency,
                   // Always sent, so a payee changed to a plain one clears it.
@@ -566,6 +596,35 @@ export const AddEditScheduledTransactionDialog: React.FC<
                   />
                 </div>
               </div>
+              {needsReceived && (
+                <div className="space-y-2">
+                  <Label htmlFor="scheduled-received">
+                    {t("scheduled.dialog.receivedAmount", {
+                      currency: arrivingCurrency,
+                      defaultValue: "Amount received ({{currency}})",
+                    })}
+                  </Label>
+                  <Input
+                    id="scheduled-received"
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    value={received}
+                    aria-invalid={receivedMissing}
+                    onChange={(e) => {
+                      setReceived(e.target.value);
+                      setReceivedMissing(false);
+                    }}
+                  />
+                  {receivedMissing && (
+                    <p className="text-sm font-medium text-destructive-text">
+                      {t("scheduled.dialog.errors.amountZero", {
+                        defaultValue: "Amount cannot be zero",
+                      })}
+                    </p>
+                  )}
+                </div>
+              )}
               <FormField
                 control={form.control}
                 name="remarks"

@@ -143,7 +143,8 @@ export function findDuplicateRecurringInstances(
   );
   for (const t of sorted) {
     if (!t.recurrence_id) continue;
-    const key = `${t.recurrence_id}|${t.date.substring(0, 10)}`;
+    // The two legs of a repeated transfer share both, but not the account.
+    const key = `${t.recurrence_id}|${t.date.substring(0, 10)}|${t.account}`;
     if (seen.has(key)) duplicates.push(t.id);
     else seen.add(key);
   }

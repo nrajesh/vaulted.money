@@ -6,6 +6,9 @@ import type { DateRange } from "react-day-picker";
  */
 export const FILTER_LEDGER_KEY = "filter_ledgerId";
 
+/** Set by Reset: no account is picked on purpose, so none is picked for them. */
+export const ACCOUNTS_CLEARED_KEY = "filter_accountsCleared";
+
 /** Screens with their own filter set (Upcoming bills) save it under this prefix. */
 export const PAGE_FILTERS_PREFIX = "filter_page_";
 

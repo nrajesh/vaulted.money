@@ -4405,3 +4405,44 @@ describe("importing bank statements", () => {
     ).toBe(404);
   });
 });
+
+describe("repeating transactions", () => {
+  beforeEach(clearAll);
+
+  const body = {
+    date: new Date().toISOString().slice(0, 10),
+    amount: -15,
+    account: "Bank",
+    vendor: "Gym",
+    category: "Health",
+    recurrence_frequency: "Monthly",
+  };
+
+  it("creates the linked schedule", async () => {
+    const ledger = await createLedger();
+    const created = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, body),
+      201,
+    );
+    const schedules = await ok<Entity[]>(
+      call("GET", `/ledgers/${ledger.id}/scheduled-transactions`),
+    );
+
+    expect(JSON.stringify(schedules)).toContain(String(created.recurrence_id));
+  });
+
+  it("rejects an unknown frequency and an end before the date", async () => {
+    const ledger = await createLedger();
+    for (const patch of [
+      { recurrence_frequency: "Fortnightly" },
+      { recurrence_end_date: "2000-01-01" },
+    ]) {
+      const response = await call(
+        "POST",
+        `/ledgers/${ledger.id}/transactions`,
+        { ...body, ...patch },
+      );
+      expect(response.status).toBe(400);
+    }
+  });
+});

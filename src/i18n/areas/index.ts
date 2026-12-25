@@ -5,6 +5,7 @@ import { ledgerEntry } from "./ledgerEntry";
 import { shell } from "./shell";
 import { feedback } from "./feedback";
 import { transactionsTable } from "./transactionsTable";
+import { transferRepair } from "./transferRepair";
 import { budgets } from "./budgets";
 import { scheduledScreens } from "./scheduledScreens";
 import { settingsScreen } from "./settingsScreen";
@@ -71,6 +72,7 @@ export const areaTranslations: AreaTranslations[] = [
   shell,
   feedback,
   transactionsTable,
+  transferRepair,
   budgets,
   scheduledScreens,
   settingsScreen,

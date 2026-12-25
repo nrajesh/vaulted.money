@@ -157,3 +157,52 @@ describe("calculateBudgetSpent and transfers", () => {
     expect(spent).toBe(400);
   });
 });
+
+describe("calculateBudgetSpent and plain dates", () => {
+  it("counts an entry dated the 1st in that month, in every time zone", () => {
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const firstOfMonth = { ...tx("Visa", -40), date: `${month}-01` };
+
+    expect(
+      calculateBudgetSpent(
+        {
+          ...budget,
+          start_date: `${month}-01`,
+          account_scope: "ALL",
+          account_scope_values: [],
+        } as Budget,
+        [firstOfMonth],
+        [],
+        [],
+        identity,
+        "EUR",
+      ),
+    ).toBe(40);
+  });
+});
+
+describe("calculateBudgetSpent on the last day of a period", () => {
+  it.each(["Quarterly", "Yearly"])("counts 31 December (%s)", (frequency) => {
+    const lastDay = {
+      ...tx("Visa", -40),
+      date: new Date(2026, 11, 31, 12).toISOString(),
+    };
+
+    expect(
+      calculateBudgetSpent(
+        {
+          ...budget,
+          frequency,
+          account_scope: "ALL",
+          account_scope_values: [],
+        } as Budget,
+        [lastDay],
+        [],
+        [],
+        identity,
+        "EUR",
+        new Date(2026, 11, 31, 18),
+      ),
+    ).toBe(40);
+  });
+});

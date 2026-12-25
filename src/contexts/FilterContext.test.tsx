@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { FilterProvider, useFilter } from "@/contexts/FilterContext";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 import { useLocalTransactionFilters } from "@/hooks/transactions/useLocalTransactionFilters";
-import { FILTER_LEDGER_KEY } from "@/utils/filterStorage";
+import { ACCOUNTS_CLEARED_KEY, FILTER_LEDGER_KEY } from "@/utils/filterStorage";
 
 // The ledger the app has open; tests change it to switch ledgers.
 const ledgerState: { activeLedger: { id: string } | null } = {
@@ -43,7 +43,11 @@ const applySearch = (filters: ReturnType<typeof useFilter>) => {
   filters.setDateRange(undefined);
 };
 
-const expectCleared = (filters: ReturnType<typeof useFilter>) => {
+/** Another ledger starts on this month; Reset shows all time. */
+const expectCleared = (
+  filters: ReturnType<typeof useFilter>,
+  dates: "this month" | "all time" = "this month",
+) => {
   expect(filters.searchTerm).toBe("");
   expect(filters.rawSearchQuery).toBe("");
   expect(filters.selectedCategories).toEqual([]);
@@ -53,8 +57,8 @@ const expectCleared = (filters: ReturnType<typeof useFilter>) => {
   expect(filters.sortOrder).toBeUndefined();
   expect(filters.transactionType).toBeUndefined();
   expect(filters.excludeTransfers).toBe(false);
-  // Back to this month, not "all time".
-  expect(filters.dateRange?.from).toBeInstanceOf(Date);
+  if (dates === "all time") expect(filters.dateRange).toBeUndefined();
+  else expect(filters.dateRange?.from).toBeInstanceOf(Date);
 };
 
 describe("FilterProvider: search and filters per ledger", () => {
@@ -170,7 +174,10 @@ describe("FilterProvider: search and filters per ledger", () => {
     );
     act(() => applySearch(result.current.shared));
     act(() => result.current.actions.handleResetFilters());
-    expectCleared(result.current.shared);
+    expectCleared(result.current.shared, "all time");
+    // All time and all accounts, and the smart picks stay away.
+    expect(result.current.shared.dateRange).toBeUndefined();
+    expect(localStorage.getItem(ACCOUNTS_CLEARED_KEY)).toBe("true");
   });
 });
 

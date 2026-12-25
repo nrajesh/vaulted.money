@@ -316,10 +316,15 @@ export function BudgetCard({
       <CardContent className="space-y-2 p-4 pt-0">
         <div className="flex flex-wrap justify-between gap-x-3 text-sm font-medium text-slate-700 dark:text-slate-300">
           <span>
-            {t("budgets.card.spent", {
-              amount: formatCurrency(budget.spent_amount, budget.currency),
-              defaultValue: "Spent: {{amount}}",
-            })}
+            {budget.spent_amount < 0
+              ? t("budgets.card.received", {
+                  amount: formatCurrency(-budget.spent_amount, budget.currency),
+                  defaultValue: "{{amount}} more received than spent",
+                })
+              : t("budgets.card.spent", {
+                  amount: formatCurrency(budget.spent_amount, budget.currency),
+                  defaultValue: "Spent: {{amount}}",
+                })}
           </span>
           <span>
             {t("budgets.card.target", {
