@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useTransactionFormLogic } from "./useTransactionFormLogic";
 
-/* A payee named like an account: a transfer, or a normal payment. */
+/* Expense, Income or Transfer: what the form opens as, and what is locked. */
 
 // Stable values: a new array on every render would loop the hook's effects.
 const stable = vi.hoisted(() => ({
@@ -52,94 +52,68 @@ const chooseVendor = async (view: ReturnType<typeof open>, vendor: string) => {
   });
 };
 
-describe("Transfer between my accounts, in the transaction form", () => {
-  it("is not offered for an ordinary payee", async () => {
-    const view = open(null);
-    await chooseVendor(view, "Landlord");
-    expect(view.result.current.canChooseTransfer).toBe(false);
-    expect(view.result.current.isTransfer).toBe(false);
-  });
+const opened = async (edit: Record<string, unknown>) => {
+  const view = open(edit);
+  await waitFor(() =>
+    expect(view.result.current.form.getValues("vendor")).toBe("Broker"),
+  );
+  return view.result.current;
+};
+const saved = {
+  id: "t1",
+  account: "Checking",
+  vendor: "Broker",
+  category: "Investments",
+  amount: -5,
+};
 
-  it("is on by default for a new entry whose payee is an account", async () => {
+describe("the type a transaction form opens with", () => {
+  it("is an expense for a new entry, and a payee named like an account does not change that", async () => {
     const view = open(null);
     await chooseVendor(view, "Broker");
-    expect(view.result.current.canChooseTransfer).toBe(true);
-    expect(view.result.current.transferChoice).toBe(true);
-    expect(view.result.current.isTransfer).toBe(true);
+    expect(view.result.current.transactionType).toBe("expense");
+    expect(view.result.current.isTransfer).toBe(false);
+    expect(view.result.current.lockedType).toBeNull();
+  });
+
+  it("locks the category once Transfer is chosen", async () => {
+    const view = open(null);
+    await act(async () => view.result.current.setTransactionType("transfer"));
+    await chooseVendor(view, "Broker");
     expect(view.result.current.isCategoryLocked).toBe(true);
   });
 
-  it("turned off is a normal payment: category free, income allowed", async () => {
-    const view = open(null);
-    await chooseVendor(view, "Broker");
-    await act(async () => view.result.current.setTransferChoice(false));
-    expect(view.result.current.isTransfer).toBe(false);
-    expect(view.result.current.isCategoryLocked).toBe(false);
-    await waitFor(() =>
-      expect(view.result.current.form.getValues("category")).not.toBe(
-        "Transfer",
-      ),
+  it("stays a transfer for a saved linked pair, on either side", async () => {
+    const out = await opened({ ...saved, transfer_id: "x" });
+    expect(out.transactionType).toBe("transfer");
+    expect(out.lockedType).toBe("transfer");
+    expect(out.isIncomingLeg).toBe(false);
+
+    const into = await opened({ ...saved, amount: 5, transfer_id: "x" });
+    expect(into.isIncomingLeg).toBe(true);
+  });
+
+  it("keeps a saved payment to an account-named payee a payment", async () => {
+    const result = await opened(saved);
+    expect(result.transactionType).toBe("expense");
+    expect(result.lockedType).toBe("not-transfer");
+  });
+
+  it("copies a normal payment as a payment, and an unmarked one as a transfer", async () => {
+    const { id: _id, ...copy } = saved;
+    expect((await opened({ ...copy, singleSided: true })).transactionType).toBe(
+      "expense",
     );
+    expect((await opened(copy)).transactionType).toBe("transfer");
   });
 
-  it("goes back on when another account is chosen as the payee", async () => {
-    const view = open(null);
-    await chooseVendor(view, "Broker");
-    await act(async () => view.result.current.setTransferChoice(false));
-    await chooseVendor(view, "Checking");
-    expect(view.result.current.transferChoice).toBe(true);
-  });
-
-  it("is not offered when editing a saved transaction", async () => {
-    const view = open({
-      id: "t1",
-      account: "Checking",
-      vendor: "Broker",
-      category: "Transfer",
-      amount: -5,
-      transfer_id: "x",
-    });
-    await waitFor(() =>
-      expect(view.result.current.form.getValues("vendor")).toBe("Broker"),
-    );
-    expect(view.result.current.canChooseTransfer).toBe(false);
-    expect(view.result.current.isTransfer).toBe(true);
-  });
-
-  it("starts off for a copy of a row that was not a linked transfer", async () => {
-    const view = open({
-      account: "Checking",
-      vendor: "Broker",
-      category: "Investments",
-      amount: -5,
-      singleSided: true,
-    });
-    await waitFor(() =>
-      expect(view.result.current.form.getValues("vendor")).toBe("Broker"),
-    );
-    expect(view.result.current.canChooseTransfer).toBe(true);
-    expect(view.result.current.transferChoice).toBe(false);
-    expect(view.result.current.isTransfer).toBe(false);
-  });
-
-  it("still infers the other account for a saved transfer with no payee text, and offers no switch", async () => {
+  it("still infers the other account for a saved transfer with no payee text", async () => {
     stable.transactions.transactions = [
       { id: "t2", transfer_id: "x", account: "Broker" },
     ];
     try {
-      const view = open({
-        id: "t1",
-        account: "Checking",
-        vendor: "",
-        category: "Transfer",
-        amount: -5,
-        transfer_id: "x",
-      });
-      await waitFor(() =>
-        expect(view.result.current.form.getValues("vendor")).toBe("Broker"),
-      );
-      expect(view.result.current.canChooseTransfer).toBe(false);
-      expect(view.result.current.isTransfer).toBe(true);
+      const result = await opened({ ...saved, vendor: "", transfer_id: "x" });
+      expect(result.isTransfer).toBe(true);
     } finally {
       stable.transactions.transactions = [];
     }

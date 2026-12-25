@@ -253,12 +253,13 @@ describe("useTransactionFormLogic", () => {
     });
   });
 
-  it("should detect transfer when vendor is an account", async () => {
+  it("is a transfer only when Transfer is chosen", async () => {
     const { result } = renderHook(() =>
       useTransactionFormLogic({ isOpen: true }),
     );
 
     act(() => {
+      result.current.setTransactionType("transfer");
       result.current.form.setValue("vendor", "Account 2");
     });
 
@@ -273,6 +274,7 @@ describe("useTransactionFormLogic", () => {
     );
 
     act(() => {
+      result.current.setTransactionType("transfer");
       result.current.form.setValue("vendor", "Account 2");
     });
 
@@ -287,6 +289,7 @@ describe("useTransactionFormLogic", () => {
     );
 
     act(() => {
+      result.current.setTransactionType("transfer");
       result.current.form.setValue("account", "Account 1"); // USD
       result.current.form.setValue("vendor", "Account 2"); // EUR
       result.current.form.setValue("amount", 100);

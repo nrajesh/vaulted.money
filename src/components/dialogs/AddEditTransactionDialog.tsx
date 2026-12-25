@@ -1,3 +1,4 @@
+import type { TransactionType } from "@/components/dialogs/hooks/useTransactionFormLogic";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import { planSchedule } from "@/utils/scheduleUtils";
 import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
@@ -53,7 +54,6 @@ import {
   AddEditTransactionFormValues,
 } from "./hooks/useTransactionFormLogic";
 import { useTranslation } from "react-i18next";
-import { TransferChoiceSwitch } from "@/components/TransferChoiceSwitch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isAiReady } from "@/utils/aiModels";
 import {
@@ -277,9 +277,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     transactionType,
     setTransactionType,
     isTransfer,
-    canChooseTransfer,
-    transferChoice,
-    setTransferChoice,
+    lockedType,
+    isIncomingLeg,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,
@@ -289,12 +288,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     baselineVendor,
   } = useTransactionFormLogic({ transactionToEdit, isOpen });
 
-  // The schema lets a payee share the account's name only when it is a normal
-  // payment, so it needs to know the switch.
-  const isNormalPayment = canChooseTransfer && !transferChoice;
+  // The schema lets a payee share the account's name only outside a transfer.
   React.useEffect(() => {
-    form.setValue("singleSided", isNormalPayment);
-  }, [form, isNormalPayment]);
+    form.setValue("singleSided", !isTransfer);
+  }, [form, isTransfer]);
 
   const accountValue = form.watch("account");
   const vendorValue = form.watch("vendor");
@@ -506,15 +503,17 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     values: AddEditTransactionFormValues,
     updateFuture: boolean = false,
   ) => {
-    const finalAmount =
-      transactionType === "expense"
-        ? -Math.abs(values.amount)
-        : Math.abs(values.amount);
+    const incoming =
+      transactionType === "income" || (isTransfer && isIncomingLeg);
+    const finalAmount = incoming
+      ? Math.abs(values.amount)
+      : -Math.abs(values.amount);
 
     const transactionData = {
       ...transactionToEdit,
-      // Only a new entry chooses; a duplicate keeps what its original was.
-      ...(canChooseTransfer ? { singleSided: !transferChoice } : {}),
+      // A payee named like an account is a normal payment unless this is a
+      // transfer. A saved entry keeps what it is.
+      ...(!transactionToEdit?.id ? { singleSided: !isTransfer } : {}),
       date: values.date,
       account: values.account,
       vendor: values.vendor,
@@ -623,6 +622,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   );
 
   const onSubmit = async (values: AddEditTransactionFormValues) => {
+    if (isTransfer && !allAccounts.includes(values.vendor)) {
+      form.setError("vendor", {
+        message: t("dialogs.addEditTransaction.errors.chooseAccount", {
+          defaultValue: "Choose one of your accounts.",
+        }),
+      });
+      return;
+    }
     if (isRecurring) {
       setPendingValues(values);
       setRecurrenceDialogOpen(true);
@@ -651,17 +658,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     [baseAccountOptions, vendorValue, isTransfer],
   );
 
-  const combinedBaseVendorOptions = React.useMemo(
-    () =>
-      [...baseAccountOptions, ...baseVendorOptions].sort((a, b) =>
-        a.label.localeCompare(b.label),
-      ),
-    [baseAccountOptions, baseVendorOptions],
-  );
-
-  // Naming the account as the payee is caught on save, unless the switch makes
-  // it a normal payment, so no option is blocked here.
-  const filteredCombinedVendorOptions = combinedBaseVendorOptions;
+  // A transfer goes to one of the other accounts; otherwise it is a payee.
+  const filteredCombinedVendorOptions = isTransfer
+    ? baseAccountOptions.filter((option) => option.value !== accountValue)
+    : baseVendorOptions;
 
   const categoryOptions = React.useMemo(
     () =>
@@ -719,7 +719,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         );
       }
       if (fields.amount) form.setValue("amount", fields.amount.value, set);
-      if (fields.payee) form.setValue("vendor", fields.payee.value, set);
+      // A bill is something paid, not money moved between accounts.
+      if (fields.payee) {
+        setTransactionType((type) => (type === "transfer" ? "expense" : type));
+        form.setValue("vendor", fields.payee.value, set);
+      }
       setAttachmentChange({ kind: "set", file });
 
       const check: Partial<Record<"date" | "amount" | "vendor", unknown>> = {};
@@ -734,7 +738,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         newPayee: !!fields.payee?.isNew,
       });
     },
-    [form],
+    [form, setTransactionType],
   );
 
   React.useEffect(() => {
@@ -760,14 +764,25 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     [form],
   );
 
+  const fromLabel = t("dialogs.addEditTransaction.fields.fromAccount", {
+    defaultValue: "From account",
+  });
+  const toLabel = t("dialogs.addEditTransaction.fields.toAccount", {
+    defaultValue: "To account",
+  });
+  const transferAccountLabel = isIncomingLeg ? toLabel : fromLabel;
+  const transferOtherLabel = isIncomingLeg ? fromLabel : toLabel;
+
   const mobilePickerConfig = React.useMemo(() => {
     if (!mobilePicker) return null;
 
     if (mobilePicker === "account") {
       return {
-        title: t("dialogs.addEditTransaction.fields.mobileAccount", {
-          defaultValue: "Account",
-        }),
+        title: isTransfer
+          ? transferAccountLabel
+          : t("dialogs.addEditTransaction.fields.mobileAccount", {
+              defaultValue: "Account",
+            }),
         value: accountValue,
         options: filteredAccountOptions,
         searchPlaceholder: t(
@@ -786,9 +801,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
     if (mobilePicker === "vendor") {
       return {
-        title: t("dialogs.addEditTransaction.fields.mobilePayeeAccount", {
-          defaultValue: "Payee or account",
-        }),
+        title: isTransfer
+          ? transferOtherLabel
+          : t("dialogs.addEditTransaction.fields.mobilePayee", {
+              defaultValue: "Payee",
+            }),
         value: vendorValue,
         options: filteredCombinedVendorOptions,
         searchPlaceholder: t(
@@ -850,11 +867,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     categoryValue,
     filteredAccountOptions,
     filteredCombinedVendorOptions,
+    isTransfer,
     mobilePicker,
     setMobileStringField,
     subCategoryOptions,
     subCategoryValue,
     t,
+    transferAccountLabel,
+    transferOtherLabel,
     vendorValue,
   ]);
 
@@ -900,6 +920,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         defaultValue: "New payee; it is added when you save.",
       }),
   ].filter((note): note is string => !!note);
+
+  const chooseType = (next: TransactionType) => {
+    // A payee is not an account, and the other way round.
+    if ((next === "transfer") !== isTransfer) {
+      form.setValue("vendor", "");
+      form.clearErrors("vendor");
+    }
+    setTransactionType(next);
+  };
 
   const openNativeDatePicker = React.useCallback(
     (inputRef: React.RefObject<HTMLInputElement | null>) => {
@@ -995,21 +1024,35 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                       )}
                       <Tabs
                         value={transactionType}
-                        onValueChange={(v) =>
-                          !isTransfer &&
-                          setTransactionType(v as "expense" | "income")
-                        }
+                        onValueChange={(v) => chooseType(v as TransactionType)}
                         className="min-w-0 flex-1"
                       >
-                        <TabsList className="grid w-full grid-cols-2">
-                          <TabsTrigger value="expense">
+                        <TabsList className="grid h-auto w-full grid-cols-3">
+                          <TabsTrigger
+                            value="expense"
+                            disabled={lockedType === "transfer"}
+                            className="h-auto whitespace-normal"
+                          >
                             {t("dialogs.addEditTransaction.tabs.expense", {
                               defaultValue: "Expense",
                             })}
                           </TabsTrigger>
-                          <TabsTrigger value="income" disabled={isTransfer}>
+                          <TabsTrigger
+                            value="income"
+                            disabled={lockedType === "transfer"}
+                            className="h-auto whitespace-normal"
+                          >
                             {t("dialogs.addEditTransaction.tabs.income", {
                               defaultValue: "Income",
+                            })}
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="transfer"
+                            disabled={lockedType === "not-transfer"}
+                            className="h-auto whitespace-normal"
+                          >
+                            {t("dialogs.addEditTransaction.tabs.transfer", {
+                              defaultValue: "Transfer",
                             })}
                           </TabsTrigger>
                         </TabsList>
@@ -1019,10 +1062,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                       <>
                         <div className="overflow-hidden rounded-lg border bg-card">
                           <MobileSelectionRow
-                            label={t(
-                              "dialogs.addEditTransaction.fields.mobileAccount",
-                              { defaultValue: "Account" },
-                            )}
+                            label={
+                              isTransfer
+                                ? transferAccountLabel
+                                : t(
+                                    "dialogs.addEditTransaction.fields.mobileAccount",
+                                    { defaultValue: "Account" },
+                                  )
+                            }
                             value={accountValue}
                             placeholder={t(
                               "dialogs.addEditTransaction.placeholders.mobileChoose",
@@ -1032,10 +1079,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           />
                           <div className="border-t" />
                           <MobileSelectionRow
-                            label={t(
-                              "dialogs.addEditTransaction.fields.mobilePayee",
-                              { defaultValue: "Payee" },
-                            )}
+                            label={
+                              isTransfer
+                                ? transferOtherLabel
+                                : t(
+                                    "dialogs.addEditTransaction.fields.mobilePayee",
+                                    { defaultValue: "Payee" },
+                                  )
+                            }
                             value={vendorValue}
                             placeholder={t(
                               "dialogs.addEditTransaction.placeholders.mobileChoose",
@@ -1043,16 +1094,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             )}
                             onClick={() => setMobilePicker("vendor")}
                           />
-                          {canChooseTransfer && (
-                            <>
-                              <div className="border-t" />
-                              <TransferChoiceSwitch
-                                className="px-4 py-3"
-                                checked={transferChoice}
-                                onChange={setTransferChoice}
-                              />
-                            </>
-                          )}
                           {!isTransfer && vendorValue && config.provider && (
                             <>
                               <div className="border-t" />
@@ -1437,10 +1478,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           render={({ field }) => (
                             <FormItem className="min-w-0">
                               <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.mobileAccount",
-                                  { defaultValue: "Account" },
-                                )}
+                                {isTransfer
+                                  ? transferAccountLabel
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobileAccount",
+                                      { defaultValue: "Account" },
+                                    )}
                               </FormLabel>
                               <Combobox
                                 options={filteredAccountOptions}
@@ -1470,10 +1513,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           render={({ field }) => (
                             <FormItem className="min-w-0">
                               <FormLabel>
-                                {t(
-                                  "dialogs.addEditTransaction.fields.mobilePayeeAccount",
-                                  { defaultValue: "Payee or account" },
-                                )}
+                                {isTransfer
+                                  ? transferOtherLabel
+                                  : t(
+                                      "dialogs.addEditTransaction.fields.mobilePayee",
+                                      { defaultValue: "Payee" },
+                                    )}
                               </FormLabel>
                               <Combobox
                                 options={filteredCombinedVendorOptions}
@@ -1481,10 +1526,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 onChange={field.onChange}
                                 onCreate={(value) => field.onChange(value)}
                                 placeholder={t(
-                                  "dialogs.addEditTransaction.placeholders.selectVendorOrAccount",
+                                  isTransfer
+                                    ? "dialogs.addEditTransaction.placeholders.selectAccount"
+                                    : "dialogs.addEditTransaction.placeholders.selectPayee",
                                   {
-                                    defaultValue:
-                                      "Select a payee or account...",
+                                    defaultValue: isTransfer
+                                      ? "Select an account..."
+                                      : "Select a payee...",
                                   },
                                 )}
                                 searchPlaceholder={t(
@@ -1496,13 +1544,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   { defaultValue: "No results found." },
                                 )}
                               />
-                              {canChooseTransfer && (
-                                <TransferChoiceSwitch
-                                  className="mt-2"
-                                  checked={transferChoice}
-                                  onChange={setTransferChoice}
-                                />
-                              )}
                               {!isTransfer &&
                                 field.value &&
                                 config.provider && (
