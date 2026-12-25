@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogClose,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -73,6 +75,8 @@ export function ManageLedgerDialog({
       currency: "EUR",
     },
   });
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isOpen) {
@@ -166,7 +170,14 @@ export function ManageLedgerDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-1rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0">
+      <DialogContent
+        className="w-[calc(100%-1rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0"
+        phoneSheet={{
+          title: isEditing ? "Edit Ledger" : "Create New Ledger",
+          save: { onClick: () => void form.handleSubmit(onSubmit)() },
+          flush: true,
+        }}
+      >
         <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {isEditing ? "Edit Ledger" : "Create New Ledger"}
@@ -309,8 +320,14 @@ export function ManageLedgerDialog({
                   Delete
                 </Button>
               )}
+              <DialogClose asChild>
+                <Button type="button" variant="outline" data-sheet-action="">
+                  {t("common.cancel", { defaultValue: "Cancel" })}
+                </Button>
+              </DialogClose>
               <Button
                 type="submit"
+                data-sheet-action=""
                 onClick={form.handleSubmit(onSubmit)}
                 className="w-full sm:w-auto"
               >

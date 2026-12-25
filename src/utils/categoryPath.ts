@@ -20,7 +20,7 @@ export const parseCategoryKey = (key: string): CategoryPath => {
 
 // Names saved before ":" was ruled out get another separator, so the reader
 // can still tell where the category ends.
-const categoryPathLabel = (category: string, subCategory: string) => {
+export const categoryPathLabel = (category: string, subCategory: string) => {
   if (!subCategory) return category;
   const separator = `${category}${subCategory}`.includes(":") ? " › " : ":";
   return `${category}${separator}${subCategory}`;

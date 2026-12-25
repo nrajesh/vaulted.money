@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import React, { useMemo } from "react";
 import { format } from "date-fns";
 import { Account, Transaction, Budget } from "@/types/dataProvider";
@@ -108,8 +109,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                               {" \u2022 "}
                             </>
                           )}
-                          {t.category}
-                          {t.sub_category && ` / ${t.sub_category}`}
+                          {categoryPathLabel(t.category, t.sub_category || "")}
                         </span>
                       </div>
                       <div

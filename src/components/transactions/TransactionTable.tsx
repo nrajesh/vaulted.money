@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
@@ -348,10 +349,13 @@ const TransactionRow = React.memo(
               </div>
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300 font-medium">
-              {renderCell("category", transaction.category)}
-            </TableCell>
-            <TableCell className="text-slate-700 dark:text-slate-300">
-              {renderCell("sub_category", transaction.sub_category)}
+              {renderCell(
+                "category",
+                categoryPathLabel(
+                  transaction.category,
+                  transaction.sub_category || "",
+                ),
+              )}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
               {renderCell(
@@ -776,13 +780,11 @@ const TransactionMobileCard = React.memo(
 
                   <div className="flex min-w-0 items-center gap-2 overflow-hidden">
                     <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                      {transaction.category}
+                      {categoryPathLabel(
+                        transaction.category,
+                        transaction.sub_category || "",
+                      )}
                     </span>
-                    {transaction.sub_category && (
-                      <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                        {transaction.sub_category}
-                      </span>
-                    )}
                   </div>
 
                   {/* Kept when empty, so every card is as tall as the next. */}
@@ -1306,16 +1308,6 @@ const TransactionTable = ({
                   className="text-slate-800 dark:text-slate-200 font-semibold"
                 />
                 <SortableHeader
-                  label={t("transactionsTable.headers.subCategory", {
-                    defaultValue: "Sub-category",
-                  })}
-                  sortKey="sub_category"
-                  sortConfig={sortConfig}
-                  onSort={handleHeaderClick}
-                  onSortReset={handleHeaderRightClick}
-                  className="text-slate-800 dark:text-slate-200 font-semibold"
-                />
-                <SortableHeader
                   label={t("transactionsTable.headers.payee", {
                     defaultValue: "Payee",
                   })}
@@ -1368,7 +1360,7 @@ const TransactionTable = ({
               {sortedData.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={balanceColumn ? 9 : 8}
+                    colSpan={balanceColumn ? 8 : 7}
                     className="text-center py-10 text-muted-foreground"
                   >
                     <EmptyState kind="transactions" />

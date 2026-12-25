@@ -1,3 +1,11 @@
+import type { SubCategory, Transaction } from "@/types/dataProvider";
+import {
+  categoryPathKey,
+  categoryPathOptions,
+  parseCategoryKey,
+  splitTypedCategory,
+  type CategoryPath,
+} from "@/utils/categoryPath";
 import { Label } from "@/components/ui/label";
 import * as React from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -53,7 +61,9 @@ interface AddEditScheduledTransactionDialogProps {
   accounts: Payee[];
   allPayees: { value: string; label: string; isAccount: boolean }[];
   categories: Category[];
-  allSubCategories: string[];
+  subCategories: SubCategory[];
+  /** For sub-categories only used on entries. */
+  transactions: Transaction[];
   isLoading: boolean;
 }
 
@@ -119,7 +129,8 @@ export const AddEditScheduledTransactionDialog: React.FC<
   accounts,
   allPayees,
   categories,
-  allSubCategories,
+  subCategories,
+  transactions,
   isLoading,
 }) => {
   const { t } = useTranslation();
@@ -181,6 +192,26 @@ export const AddEditScheduledTransactionDialog: React.FC<
       }
     }
   }, [isOpen, transaction, form, tomorrowDateString]);
+
+  const formId = React.useId();
+
+  const [category, subCategory] = useWatch({
+    control: form.control,
+    name: ["category", "sub_category"],
+  });
+  const categoryKey = categoryPathKey(category || "", subCategory || "");
+  const categoryOptions =
+    category === "Transfer"
+      ? [{ value: categoryKey, label: "Transfer" }]
+      : categoryPathOptions(categories, subCategories, transactions, {
+          category: category || "",
+          subCategory: subCategory || "",
+        });
+  const setCategory = (path: CategoryPath) => {
+    const set = { shouldDirty: true, shouldValidate: true };
+    form.setValue("sub_category", path.subCategory, set);
+    form.setValue("category", path.category, set);
+  };
 
   const watchedVendor = useWatch({
     control: form.control,
@@ -254,7 +285,19 @@ export const AddEditScheduledTransactionDialog: React.FC<
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        className="sm:max-w-2xl max-h-[90vh] overflow-y-auto"
+        phoneSheet={{
+          title: transaction
+            ? t("scheduled.dialog.editTitle", {
+                defaultValue: "Edit scheduled transaction",
+              })
+            : t("scheduled.dialog.addTitle", {
+                defaultValue: "Add scheduled transaction",
+              }),
+          save: { form: formId, disabled: isSubmitting },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {transaction
@@ -279,6 +322,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
         ) : (
           <Form {...form}>
             <form
+              id={formId}
               onSubmit={form.handleSubmit((values) => {
                 // Construct frequency string
                 const frequency = `${values.frequency_value}${values.frequency_unit}`;
@@ -431,7 +475,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
                 <FormField
                   control={form.control}
                   name="category"
-                  render={({ field }) => (
+                  render={() => (
                     <FormItem>
                       <FormLabel>
                         {t("scheduled.dialog.category", {
@@ -439,13 +483,12 @@ export const AddEditScheduledTransactionDialog: React.FC<
                         })}
                       </FormLabel>
                       <Combobox
-                        options={categories.map((category) => ({
-                          value: category.name,
-                          label: category.name,
-                        }))}
-                        value={field.value}
-                        onChange={field.onChange}
-                        onCreate={(value) => field.onChange(value)}
+                        options={categoryOptions}
+                        value={categoryKey}
+                        onChange={(key) => setCategory(parseCategoryKey(key))}
+                        onCreate={(text) =>
+                          setCategory(splitTypedCategory(text, categories))
+                        }
                         placeholder={t("scheduled.dialog.selectCategory", {
                           defaultValue: "Select category",
                         })}
@@ -455,40 +498,6 @@ export const AddEditScheduledTransactionDialog: React.FC<
                         )}
                         emptyPlaceholder={t("scheduled.dialog.noCategory", {
                           defaultValue: "No category found.",
-                        })}
-                        disabled={isTransferNow}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="sub_category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {t("scheduled.dialog.subCategory", {
-                          defaultValue: "Sub-category",
-                        })}
-                      </FormLabel>
-                      <Combobox
-                        options={allSubCategories.map((sub) => ({
-                          value: sub,
-                          label: sub,
-                        }))}
-                        value={field.value || ""}
-                        onChange={field.onChange}
-                        onCreate={(value) => field.onChange(value)}
-                        placeholder={t("scheduled.dialog.selectOrCreate", {
-                          defaultValue: "Select or create...",
-                        })}
-                        searchPlaceholder={t(
-                          "scheduled.dialog.searchSubCategories",
-                          { defaultValue: "Search sub-categories..." },
-                        )}
-                        emptyPlaceholder={t("scheduled.dialog.noSubCategory", {
-                          defaultValue: "No sub-category found.",
                         })}
                         disabled={isTransferNow}
                       />
@@ -649,6 +658,7 @@ export const AddEditScheduledTransactionDialog: React.FC<
               />
               <DialogFooter className="pt-4">
                 <Button
+                  data-sheet-action=""
                   type="button"
                   variant="outline"
                   onClick={() => onOpenChange(false)}
@@ -656,7 +666,11 @@ export const AddEditScheduledTransactionDialog: React.FC<
                 >
                   {t("scheduled.dialog.cancel", { defaultValue: "Cancel" })}
                 </Button>
-                <Button type="submit" disabled={isSubmitting}>
+                <Button
+                  data-sheet-action=""
+                  type="submit"
+                  disabled={isSubmitting}
+                >
                   {isSubmitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}

@@ -1,3 +1,4 @@
+import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -399,6 +400,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     vendors,
   ]);
 
+  const formId = React.useId();
+  const isCompact = useIsCompactScreen();
+
   const onSubmit = async (values: BudgetFormData) => {
     if (!activeLedger) return;
     const ledgerId = activeLedger.id;
@@ -579,6 +583,24 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
         className="max-h-[90vh] overflow-y-auto sm:max-w-lg lg:max-w-3xl"
         // No field is focused (a phone keyboard would pop up), but focus still
         // moves into the window, so keyboard and screen reader users are in it.
+        phoneSheet={{
+          title: budget
+            ? isGoal
+              ? t("budgets.dialog.title.editGoal", {
+                  defaultValue: "Edit goal",
+                })
+              : t("budgets.dialog.title.editBudget", {
+                  defaultValue: "Edit budget",
+                })
+            : isGoal
+              ? t("budgets.dialog.title.createGoal", {
+                  defaultValue: "Create goal",
+                })
+              : t("budgets.dialog.title.createBudget", {
+                  defaultValue: "Create budget",
+                }),
+          save: { form: formId, disabled: isSubmitting },
+        }}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.focus();
@@ -621,6 +643,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
         </DialogHeader>
         <Form {...form}>
           <form
+            id={formId}
             onSubmit={form.handleSubmit(onSubmit)}
             // One column up to 1024px; from there two columns (what to track
             // and how much on the left, when and who on the right), so the
@@ -1239,26 +1262,28 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isSubmitting} size="sm">
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                {budget
-                  ? isGoal
-                    ? t("budgets.dialog.submit.updateGoal", {
-                        defaultValue: "Update goal",
-                      })
-                    : t("budgets.dialog.submit.updateBudget", {
-                        defaultValue: "Update budget",
-                      })
-                  : isGoal
-                    ? t("budgets.dialog.submit.createGoal", {
-                        defaultValue: "Create goal",
-                      })
-                    : t("budgets.dialog.submit.createBudget", {
-                        defaultValue: "Create budget",
-                      })}
-              </Button>
+              {!isCompact && (
+                <Button type="submit" disabled={isSubmitting} size="sm">
+                  {isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {budget
+                    ? isGoal
+                      ? t("budgets.dialog.submit.updateGoal", {
+                          defaultValue: "Update goal",
+                        })
+                      : t("budgets.dialog.submit.updateBudget", {
+                          defaultValue: "Update budget",
+                        })
+                    : isGoal
+                      ? t("budgets.dialog.submit.createGoal", {
+                          defaultValue: "Create goal",
+                        })
+                      : t("budgets.dialog.submit.createBudget", {
+                          defaultValue: "Create budget",
+                        })}
+                </Button>
+              )}
             </div>
           </form>
         </Form>

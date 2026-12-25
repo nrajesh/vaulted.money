@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
@@ -146,17 +147,12 @@ export function TransactionDetailPane({
       label: t("transactionsTable.headers.category", {
         defaultValue: "Category",
       }),
-      value: transaction.category,
+      value: categoryPathLabel(
+        transaction.category,
+        transaction.sub_category || "",
+      ),
     },
   ];
-  if (transaction.sub_category) {
-    facts.push({
-      label: t("transactionsTable.headers.subCategory", {
-        defaultValue: "Sub-category",
-      }),
-      value: transaction.sub_category,
-    });
-  }
   if (transaction.remarks) {
     facts.push({
       label: t("transactionsTable.headers.notes", { defaultValue: "Notes" }),

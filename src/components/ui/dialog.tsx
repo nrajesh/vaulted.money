@@ -5,8 +5,26 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useReturnFocus } from "@/hooks/useReturnFocus";
+import { useIsCompactScreen } from "@/hooks/use-mobile";
+
+/** True inside a window that is showing as a phone sheet. */
+const PhoneSheetContext = React.createContext(false);
+
+export interface PhoneSheet {
+  title: string;
+  save: {
+    /** The id of the form to submit, or give `onClick`. */
+    form?: string;
+    onClick?: () => void;
+    disabled?: boolean;
+    label?: string;
+  };
+  /** The window's content brings its own padding. */
+  flush?: boolean;
+}
 
 const Dialog = DialogPrimitive.Root;
 
@@ -38,6 +56,12 @@ const DialogContent = React.forwardRef<
     closeClassName?: string;
     /** For a full-screen form that has its own Cancel button. */
     hideClose?: boolean;
+    /**
+     * Add and edit windows: on a phone, fill the screen with Cancel, the title
+     * and Save in a bar that stays put. Buttons marked `data-sheet-action` in
+     * the footer give way to it.
+     */
+    phoneSheet?: PhoneSheet;
   }
 >(
   (
@@ -45,6 +69,7 @@ const DialogContent = React.forwardRef<
       className,
       closeClassName,
       hideClose,
+      phoneSheet,
       children,
       onOpenAutoFocus,
       onCloseAutoFocus,
@@ -54,6 +79,52 @@ const DialogContent = React.forwardRef<
   ) => {
     const { t } = useTranslation();
     const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
+    const isCompact = useIsCompactScreen();
+    if (phoneSheet && isCompact) {
+      return (
+        <DialogPortal>
+          <DialogOverlay />
+          <DialogPrimitive.Content
+            ref={ref}
+            className="fixed inset-0 z-50 flex h-dvh flex-col bg-background pl-[var(--safe-area-left)] pr-[var(--safe-area-right)] pt-[env(safe-area-inset-top)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+            aria-describedby={undefined}
+            {...returnFocus}
+            {...props}
+          >
+            <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b px-2 py-2">
+              <DialogPrimitive.Close className="h-11 rounded-md px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {t("common.cancel", { defaultValue: "Cancel" })}
+              </DialogPrimitive.Close>
+              <DialogPrimitive.Title className="break-words text-center text-base font-semibold leading-snug">
+                {phoneSheet.title}
+              </DialogPrimitive.Title>
+              <Button
+                type={phoneSheet.save.form ? "submit" : "button"}
+                form={phoneSheet.save.form}
+                onClick={phoneSheet.save.onClick}
+                disabled={phoneSheet.save.disabled}
+                className="h-11 px-3 text-base"
+              >
+                {phoneSheet.save.label ??
+                  t("dialogs.addEditTransaction.actions.saveShort", {
+                    defaultValue: "Save",
+                  })}
+              </Button>
+            </div>
+            <div
+              className={cn(
+                "min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]",
+                !phoneSheet.flush && "space-y-4 p-4",
+              )}
+            >
+              <PhoneSheetContext.Provider value>
+                {children}
+              </PhoneSheetContext.Provider>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPortal>
+      );
+    }
     return (
       <DialogPortal>
         <DialogOverlay />
@@ -109,30 +180,37 @@ DialogHeader.displayName = "DialogHeader";
 const DialogFooter = ({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className,
-    )}
-    {...props}
-  />
-);
+}: React.HTMLAttributes<HTMLDivElement>) => {
+  const inSheet = React.useContext(PhoneSheetContext);
+  return (
+    <div
+      className={cn(
+        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+        className,
+        inSheet && "gap-2 [&>[data-sheet-action]]:hidden",
+      )}
+      {...props}
+    />
+  );
+};
 DialogFooter.displayName = "DialogFooter";
 
 const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
-      className,
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  if (React.useContext(PhoneSheetContext)) return null;
+  return (
+    <DialogPrimitive.Title
+      ref={ref}
+      className={cn(
+        "text-lg font-semibold leading-none tracking-tight",
+        className,
+      )}
+      {...props}
+    />
+  );
+});
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
 const DialogDescription = React.forwardRef<

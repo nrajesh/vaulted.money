@@ -1,3 +1,4 @@
+import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -72,6 +73,7 @@ const AccountBulkEditDialog = ({
   onSaved,
 }: AccountBulkEditDialogProps) => {
   const { t } = useTranslation();
+  const isCompact = useIsCompactScreen();
   const { availableCurrencies } = useCurrency();
   const { activeLedger } = useLedger();
   const dataProvider = useDataProvider();
@@ -188,7 +190,20 @@ const AccountBulkEditDialog = ({
         if (!open && !isSaving) onClose();
       }}
     >
-      <DialogContent className="grid max-h-[90dvh] w-[calc(100%-1rem)] max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0">
+      <DialogContent
+        className="grid max-h-[90dvh] w-[calc(100%-1rem)] max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0"
+        phoneSheet={{
+          title: t("accountBulkEdit.title", {
+            count: accounts.length,
+            defaultValue: "Edit {{count}} accounts",
+          }),
+          save: {
+            onClick: () => void save(),
+            disabled: isSaving || hasInvalid || updates.length === 0,
+          },
+          flush: true,
+        }}
+      >
         <DialogHeader className="border-b pb-3 pl-4 pr-14 pt-4 sm:pl-6 sm:pr-14">
           <DialogTitle>
             {t("accountBulkEdit.title", {
@@ -443,21 +458,25 @@ const AccountBulkEditDialog = ({
               defaultValue: "{{count}} accounts changed",
             })}
           </p>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isSaving}
-            className="w-full sm:w-auto"
-          >
-            {t("accountBulkEdit.cancel", { defaultValue: "Cancel" })}
-          </Button>
-          <Button
-            onClick={() => void save()}
-            disabled={isSaving || hasInvalid || updates.length === 0}
-            className="w-full sm:w-auto"
-          >
-            {t("accountBulkEdit.save", { defaultValue: "Save changes" })}
-          </Button>
+          {!isCompact && (
+            <>
+              <Button
+                variant="outline"
+                onClick={onClose}
+                disabled={isSaving}
+                className="w-full sm:w-auto"
+              >
+                {t("accountBulkEdit.cancel", { defaultValue: "Cancel" })}
+              </Button>
+              <Button
+                onClick={() => void save()}
+                disabled={isSaving || hasInvalid || updates.length === 0}
+                className="w-full sm:w-auto"
+              >
+                {t("accountBulkEdit.save", { defaultValue: "Save changes" })}
+              </Button>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

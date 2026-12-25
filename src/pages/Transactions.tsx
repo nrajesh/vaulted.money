@@ -1221,7 +1221,8 @@ const Transactions = () => {
         isLoading={false}
         accounts={accounts || []}
         categories={categories || []}
-        allSubCategories={subCategories?.map((s) => s.name) || []}
+        subCategories={subCategories || []}
+        transactions={allTransactions}
         allPayees={[
           ...(accounts || []).map((a) => ({
             value: a.name,

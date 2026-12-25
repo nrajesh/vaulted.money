@@ -145,7 +145,16 @@ const AccountBalanceReconciliationDialog: React.FC<
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[800px]">
+      <DialogContent
+        className="sm:max-w-[800px]"
+        phoneSheet={{
+          title: "Reconcile account balances",
+          save: {
+            onClick: handleReconcile,
+            disabled: isProcessing || selectedIds.length === 0,
+          },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Reconcile account balances</DialogTitle>
           <DialogDescription>
@@ -214,10 +223,11 @@ const AccountBalanceReconciliationDialog: React.FC<
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button data-sheet-action="" variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button
+            data-sheet-action=""
             onClick={handleReconcile}
             disabled={isProcessing || selectedIds.length === 0}
           >

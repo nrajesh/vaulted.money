@@ -29,7 +29,8 @@ const ScheduledTransactionsPage = () => {
     accounts,
     vendors,
     categories,
-    allSubCategories,
+    subCategories,
+    transactions,
     addTransaction, // For processing 'make happen today'
     invalidateAllData,
     deleteMultipleScheduledTransactions,
@@ -439,7 +440,8 @@ const ScheduledTransactionsPage = () => {
           })),
         ].sort((a, b) => a.label.localeCompare(b.label))}
         categories={categories}
-        allSubCategories={allSubCategories}
+        subCategories={subCategories}
+        transactions={transactions}
         isLoading={false}
       />
 
