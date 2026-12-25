@@ -6,6 +6,7 @@ export const transferEntry: AreaTranslations = {
     categoryName: { noColon: "Names cannot contain a colon (:)." },
     dialogs: {
       addEditTransaction: {
+        helper: { addedOnSave: "New, added when you save" },
         title: {
           addExpense: "Add expense",
           addIncome: "Add income",
@@ -26,6 +27,7 @@ export const transferEntry: AreaTranslations = {
     categoryName: { noColon: "Los nombres no pueden contener dos puntos (:)." },
     dialogs: {
       addEditTransaction: {
+        helper: { addedOnSave: "Nuevo, se añade al guardar" },
         title: {
           addExpense: "Añadir gasto",
           addIncome: "Añadir ingreso",
@@ -49,6 +51,7 @@ export const transferEntry: AreaTranslations = {
     categoryName: { noColon: "名称不能包含冒号 (:)。" },
     dialogs: {
       addEditTransaction: {
+        helper: { addedOnSave: "新名称，保存时添加" },
         title: {
           addExpense: "添加支出",
           addIncome: "添加收入",
@@ -69,6 +72,7 @@ export const transferEntry: AreaTranslations = {
     categoryName: { noColon: "Namen mogen geen dubbele punt (:) bevatten." },
     dialogs: {
       addEditTransaction: {
+        helper: { addedOnSave: "Nieuw, wordt toegevoegd bij opslaan" },
         title: {
           addExpense: "Uitgave toevoegen",
           addIncome: "Inkomst toevoegen",
@@ -89,6 +93,7 @@ export const transferEntry: AreaTranslations = {
     categoryName: { noColon: "பெயர்களில் முக்காற்புள்ளி (:) இருக்கக்கூடாது." },
     dialogs: {
       addEditTransaction: {
+        helper: { addedOnSave: "புதியது, சேமிக்கும்போது சேர்க்கப்படும்" },
         title: {
           addExpense: "செலவைச் சேர்",
           addIncome: "வருமானத்தைச் சேர்",

@@ -11,7 +11,7 @@
   "src/components/dashboard/calendar/DailyTransactions.tsx": 5,
   "src/components/dialogs/AddCategoryDialog.tsx": 3,
   "src/components/dialogs/AddEditPayeeDialog.tsx": 17,
-  "src/components/dialogs/AddEditTransactionDialog.tsx": 7,
+  "src/components/dialogs/AddEditTransactionDialog.tsx": 6,
   "src/components/dialogs/CurrencyConversionDialog.tsx": 16,
   "src/components/dialogs/ManageLedgerDialog.tsx": 13,
   "src/components/feedback/LoadingSpinner.tsx": 1,
