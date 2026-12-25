@@ -1,6 +1,6 @@
 # 038: Add and Edit transaction redesign
 
-Status: approved 25 December 2026. Steps 1 to 3 are built.
+Status: approved 25 December 2026. Steps 1 to 4 are built.
 Background: the "Redesign Add and Edit transaction" entry in `documentation/BACKLOG.md`.
 
 ## Goal

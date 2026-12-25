@@ -36,6 +36,7 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { AmountInput } from "@/components/ui/amount-input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { Combobox } from "@/components/ui/combobox";
@@ -106,33 +107,64 @@ const MobileSelectionRow = ({
   placeholder,
   onClick,
   disabled,
+  note,
+  error,
 }: {
   label: string;
   value?: string;
   placeholder: string;
   onClick: () => void;
   disabled?: boolean;
+  note?: React.ReactNode;
+  error?: string;
 }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    disabled={disabled}
-    className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-60"
-  >
-    {/* A value too wide to sit beside the label drops under it, whole words. */}
-    <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
-      <span className="max-w-full break-words text-base font-medium text-foreground">
-        {label}
+  <div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-60"
+    >
+      {/* A value too wide to sit beside the label drops under it, whole words. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+        <span className="max-w-full break-words text-base font-medium text-foreground">
+          {label}
+        </span>
+        <span className="ml-auto max-w-full break-words text-right text-base text-muted-foreground">
+          {displayValue(value, placeholder)}
+        </span>
       </span>
-      <span className="ml-auto max-w-full break-words text-right text-base text-muted-foreground">
-        {displayValue(value, placeholder)}
-      </span>
-    </span>
-    {!disabled && (
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      {!disabled && (
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      )}
+    </button>
+    {note}
+    {error && (
+      <p className="px-4 pb-2 text-sm font-medium text-destructive-text">
+        {error}
+      </p>
     )}
-  </button>
+  </div>
 );
+
+/** A hint or warning about one field, shown under it. */
+const FieldNote = ({
+  children,
+  warning,
+  className = "",
+}: {
+  children?: React.ReactNode;
+  warning?: boolean;
+  className?: string;
+}) =>
+  children ? (
+    <p
+      role="status"
+      className={`text-sm ${warning ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground"} ${className}`}
+    >
+      {children}
+    </p>
+  ) : null;
 
 const MobilePickerView = ({
   title,
@@ -182,7 +214,7 @@ const MobilePickerView = ({
           <ArrowLeft className="h-5 w-5" />
           <span className="sr-only">Back</span>
         </Button>
-        <h2 className="min-w-0 flex-1 truncate text-center text-lg font-semibold">
+        <h2 className="min-w-0 flex-1 break-words text-center text-lg font-semibold">
           {title}
         </h2>
       </div>
@@ -207,7 +239,7 @@ const MobilePickerView = ({
             onClick={() => onCreate(query.trim())}
             className="flex min-h-14 w-full min-w-0 items-center justify-between gap-3 border-b px-4 py-3 text-left text-primary"
           >
-            <span className="min-w-0 truncate font-medium">
+            <span className="min-w-0 break-words font-medium">
               {createLabel(query.trim())}
             </span>
             <ChevronRight className="h-4 w-4 shrink-0" />
@@ -228,7 +260,7 @@ const MobilePickerView = ({
                 onClick={() => onSelect(option.value)}
                 className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-45"
               >
-                <span className="min-w-0 flex-1 truncate text-base">
+                <span className="min-w-0 flex-1 break-words text-base">
                   {option.label}
                 </span>
                 {value === option.value && (
@@ -250,6 +282,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   transactionToEdit,
 }) => {
   const {
+    accounts,
     addTransaction,
     updateTransaction,
     updateScheduledTransaction,
@@ -895,48 +928,81 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     vendorValue,
   ]);
 
-  const mobileSummaryError =
-    form.formState.errors.account?.message ||
-    form.formState.errors.vendor?.message;
-
   const [scannedDate, scannedAmount, scannedPayee] = form.watch([
     "date",
     "amount",
     "vendor",
   ]);
   const squash = (name: string) => name.toLowerCase().replace(/\s+/g, "");
-  const unchecked = scan
-    ? [
-        "date" in scan.check &&
-          scan.check.date === scannedDate &&
-          t("billScan.field.date", { defaultValue: "date" }),
-        "amount" in scan.check &&
-          scan.check.amount === scannedAmount &&
-          t("billScan.field.amount", { defaultValue: "amount" }),
-        "vendor" in scan.check &&
-          scan.check.vendor === scannedPayee &&
-          t("billScan.field.payee", { defaultValue: "payee" }),
-      ].filter(Boolean)
-    : [];
-  const scanNotes = [
-    scan?.attachedTo &&
-      t("billScan.alreadyAttached", {
+  const attachedNote = scan?.attachedTo
+    ? t("billScan.alreadyAttached", {
         ...scan.attachedTo,
         defaultValue:
           "This bill is already attached to {{vendor}} on {{date}}.",
-      }),
-    unchecked.length > 0 &&
-      t("billScan.check", {
-        fields: unchecked.join(", "),
-        defaultValue: "Please check: {{fields}}.",
-      }),
-    scan?.newPayee &&
-      !!scannedPayee &&
-      !vendors.some((v) => squash(v.name) === squash(scannedPayee)) &&
-      t("billScan.newPayee", {
-        defaultValue: "New payee; it is added when you save.",
-      }),
-  ].filter((note): note is string => !!note);
+      })
+    : null;
+  // "Please check" goes under the field the scan was unsure of.
+  const checkNote = (
+    field: "date" | "amount" | "vendor",
+    current: unknown,
+    name: string,
+  ) =>
+    scan && field in scan.check && scan.check[field] === current
+      ? t("billScan.check", {
+          fields: name,
+          defaultValue: "Please check: {{fields}}.",
+        })
+      : null;
+  const dateCheck = checkNote(
+    "date",
+    scannedDate,
+    t("billScan.field.date", { defaultValue: "date" }),
+  );
+  const amountCheck = checkNote(
+    "amount",
+    scannedAmount,
+    t("billScan.field.amount", { defaultValue: "amount" }),
+  );
+  const payeeCheck = checkNote(
+    "vendor",
+    scannedPayee,
+    t("billScan.field.payee", { defaultValue: "payee" }),
+  );
+
+  // Says so when saving will add a payee, account or category.
+  const addedOnSave = t("dialogs.addEditTransaction.helper.addedOnSave", {
+    defaultValue: "New, added when you save",
+  });
+  const isNewName = (name: string, known: string[]) =>
+    !!name && !known.some((other) => squash(other) === squash(name));
+  const newAccountNote = isNewName(
+    accountValue,
+    accounts.map((a) => a.name),
+  )
+    ? addedOnSave
+    : null;
+  const newPayeeNote =
+    !isTransfer &&
+    isNewName(
+      vendorValue,
+      vendors.map((v) => v.name),
+    )
+      ? addedOnSave
+      : null;
+  const knownCategoryLabels = React.useMemo(
+    () =>
+      categoryPathOptions(allCategories, subCategories, allTransactions, {
+        category: "",
+        subCategory: "",
+      }).map((option) => option.value),
+    [allCategories, subCategories, allTransactions],
+  );
+  const newCategoryNote =
+    !isCategoryLocked &&
+    categoryKey &&
+    !knownCategoryLabels.includes(categoryKey)
+      ? addedOnSave
+      : null;
 
   const chooseType = (next: TransactionType) => {
     // A payee is not an account, and the other way round.
@@ -1170,6 +1236,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 { defaultValue: "Choose" },
                               )}
                               onClick={() => setMobilePicker("account")}
+                              note={
+                                <FieldNote className="px-4 pb-2">
+                                  {newAccountNote}
+                                </FieldNote>
+                              }
+                              error={form.formState.errors.account?.message}
                             />
                             <div className="border-t" />
                             <MobileSelectionRow
@@ -1187,6 +1259,17 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 { defaultValue: "Choose" },
                               )}
                               onClick={() => setMobilePicker("vendor")}
+                              note={
+                                <>
+                                  <FieldNote warning className="px-4 pb-2">
+                                    {payeeCheck}
+                                  </FieldNote>
+                                  <FieldNote className="px-4 pb-2">
+                                    {newPayeeNote}
+                                  </FieldNote>
+                                </>
+                              }
+                              error={form.formState.errors.vendor?.message}
                             />
                             {!isTransfer && vendorValue && config.provider && (
                               <>
@@ -1230,15 +1313,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 { defaultValue: "Choose" },
                               )}
                               onClick={() => setMobilePicker("category")}
+                              note={
+                                <FieldNote className="px-4 pb-2">
+                                  {newCategoryNote}
+                                </FieldNote>
+                              }
+                              error={form.formState.errors.category?.message}
                               disabled={isCategoryLocked}
                             />
                           </div>
-
-                          {mobileSummaryError && (
-                            <p className="px-1 text-sm font-medium text-destructive-text">
-                              {mobileSummaryError}
-                            </p>
-                          )}
 
                           <div className="overflow-hidden rounded-lg border bg-card">
                             <FormField
@@ -1284,6 +1367,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         />
                                       </FormControl>
                                     </div>
+                                    <FieldNote warning className="px-4 pb-2">
+                                      {dateCheck}
+                                    </FieldNote>
                                     <FormMessage className="px-4 pb-2" />
                                   </FormItem>
                                 );
@@ -1318,6 +1404,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       </FormControl>
                                     </div>
                                   </div>
+                                  <FieldNote warning className="px-4 pb-2">
+                                    {amountCheck}
+                                  </FieldNote>
                                   <FormMessage className="px-4 pb-2" />
                                 </FormItem>
                               )}
@@ -1403,10 +1492,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       )}
                                     </FormLabel>
                                     <FormControl>
-                                      <Input
+                                      <Textarea
                                         {...field}
-                                        placeholder="Optional"
-                                        className="h-10 w-full min-w-0 border-0 bg-transparent px-0 text-left text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        rows={2}
+                                        placeholder={t(
+                                          "dialogs.addEditTransaction.placeholders.mobileOptional",
+                                          { defaultValue: "Optional" },
+                                        )}
+                                        className="min-h-12 w-full min-w-0 resize-y border-0 bg-transparent px-0 text-left text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                                       />
                                     </FormControl>
                                   </div>
@@ -1539,27 +1632,6 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         <>
                           <FormField
                             control={form.control}
-                            name="date"
-                            render={({ field }) => (
-                              <FormItem className="min-w-0">
-                                <FormLabel>
-                                  {t("dialogs.addEditTransaction.fields.date", {
-                                    defaultValue: "Date",
-                                  })}
-                                </FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="text-base md:text-sm"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
                             name="account"
                             render={({ field }) => (
                               <FormItem className="min-w-0">
@@ -1589,6 +1661,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     { defaultValue: "No account found." },
                                   )}
                                 />
+                                <FieldNote>{newAccountNote}</FieldNote>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1654,6 +1727,8 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       </Button>
                                     </div>
                                   )}
+                                <FieldNote warning>{payeeCheck}</FieldNote>
+                                <FieldNote>{newPayeeNote}</FieldNote>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1690,6 +1765,29 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   )}
                                   disabled={isCategoryLocked}
                                 />
+                                <FieldNote>{newCategoryNote}</FieldNote>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="date"
+                            render={({ field }) => (
+                              <FormItem className="min-w-0">
+                                <FormLabel>
+                                  {t("dialogs.addEditTransaction.fields.date", {
+                                    defaultValue: "Date",
+                                  })}
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="date"
+                                    className="text-base md:text-sm"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FieldNote warning>{dateCheck}</FieldNote>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1725,6 +1823,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     />
                                   </FormControl>
                                 </div>
+                                <FieldNote warning>{amountCheck}</FieldNote>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1799,7 +1898,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   )}
                                 </FormLabel>
                                 <FormControl>
-                                  <Input {...field} />
+                                  <Textarea
+                                    {...field}
+                                    rows={2}
+                                    className="min-h-10"
+                                  />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -1933,20 +2036,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                         </>
                       )}
 
-                      {scanNotes.length > 0 && (
-                        <div
-                          role="status"
-                          className={
-                            isMobile
-                              ? "text-sm text-amber-800 dark:text-amber-300"
-                              : "col-span-2 text-sm text-amber-800 dark:text-amber-300"
-                          }
-                        >
-                          {scanNotes.map((note) => (
-                            <p key={note}>{note}</p>
-                          ))}
-                        </div>
-                      )}
+                      <FieldNote
+                        warning
+                        className={isMobile ? "" : "col-span-2"}
+                      >
+                        {attachedNote}
+                      </FieldNote>
                       <AttachmentField
                         existing={existingAttachment}
                         change={attachmentChange}

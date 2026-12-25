@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AddEditTransactionDialog from "./AddEditTransactionDialog";
@@ -27,8 +27,8 @@ const stubs = vi.hoisted(() => ({
     selectedCurrency: "USD",
   },
   ledger: { activeLedger: { id: "l1", currency: "USD" } },
-  data: {},
-  ai: { config: null },
+  data: { getAccountCurrency: async () => "USD" },
+  ai: { config: {} },
 }));
 vi.mock("@/contexts/TransactionsContext", () => ({
   useTransactions: () => stubs.transactions,
@@ -87,5 +87,40 @@ describe("AddEditTransactionDialog", () => {
       screen.getByRole("button", { name: "Add transaction" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  const row = (name: RegExp) => screen.getByRole("button", { name });
+
+  it.each([
+    [/^Payee/, "Search...", "Corner Bakery"],
+    [/^Category/, "Search categories...", "Pets:Vet"],
+    [/^Account/, "Search accounts...", "Holiday Fund"],
+  ])("says a new name is added on saving, under %s", (name, search, text) => {
+    matchPhone(true);
+    open();
+    fireEvent.click(row(name));
+    fireEvent.change(screen.getByPlaceholderText(search), {
+      target: { value: text },
+    });
+    fireEvent.click(row(new RegExp(`^Create "${text}"`)));
+    expect(row(name).parentElement).toHaveTextContent(
+      "New, added when you save",
+    );
+  });
+
+  it("shows each missing field's message under that field", async () => {
+    matchPhone(true);
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Account is required")).toBeInTheDocument();
+    expect(row(/^Account/).parentElement).toHaveTextContent(
+      "Account is required",
+    );
+  });
+
+  it.each([true, false])("takes notes over several lines", (phone) => {
+    matchPhone(phone);
+    open();
+    expect(screen.getByLabelText(/^(Notes|Remarks)$/).tagName).toBe("TEXTAREA");
   });
 });
