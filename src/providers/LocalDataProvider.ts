@@ -297,7 +297,11 @@ export class LocalDataProvider implements DataProvider {
   async startRepeating(ids: string[], now: Date = new Date()): Promise<void> {
     await db.transaction("rw", db.tables, async () => {
       const found = await db.transactions.bulkGet(ids);
-      const rows = found.filter((t) => t && !t.recurrence_id) as Transaction[];
+      // A link to a schedule that is gone does not count.
+      const linked = await db.scheduled_transactions.bulkGet(
+        found.map((t) => t?.recurrence_id || ""),
+      );
+      const rows = found.filter((t, i) => t && !linked[i]) as Transaction[];
       const pair = rows.length > 1 ? uuidv4() : null;
       for (const row of rows) {
         const plan = planSchedule(
@@ -766,11 +770,21 @@ export class LocalDataProvider implements DataProvider {
   }
 
   async deleteScheduledTransaction(id: string): Promise<void> {
-    await db.scheduled_transactions.delete(id);
+    await this.deleteMultipleScheduledTransactions([id]);
   }
 
   async deleteMultipleScheduledTransactions(ids: string[]): Promise<void> {
-    await db.scheduled_transactions.bulkDelete(ids);
+    await db.transaction("rw", db.tables, async () => {
+      await db.scheduled_transactions.bulkDelete(ids);
+      // What it already posted stays, as ordinary entries: a link left behind
+      // made them still ask about "current and future".
+      await db.transactions.where("recurrence_id").anyOf(ids).modify({
+        recurrence_id: null,
+        recurrence_frequency: undefined,
+        recurrence_end_date: undefined,
+        is_scheduled_origin: false,
+      });
+    });
   }
 
   // Payees/Vendors/Accounts
