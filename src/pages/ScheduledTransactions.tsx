@@ -366,6 +366,7 @@ const ScheduledTransactionsPage = () => {
             </p>
           </div>
           <PageActionBar
+            besideTitleOnPhone
             primary={{
               id: "add-scheduled",
               icon: Plus,

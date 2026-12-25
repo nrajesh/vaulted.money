@@ -10,7 +10,7 @@ import { AddEditBudgetDialog } from "../components/budgets/AddEditBudgetDialog";
 import { useToast } from "@/components/ui/use-toast";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
-import { PlusCircle, Wand2, Trash2, ListChecks } from "lucide-react";
+import { Wand2, Trash2, ListChecks, Plus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -265,9 +265,10 @@ export default function BudgetsPage() {
           </p>
         </div>
         <PageActionBar
+          besideTitleOnPhone
           primary={{
             id: "create-budget",
-            icon: PlusCircle,
+            icon: Plus,
             label: t("budgets.page.create", { defaultValue: "Create budget" }),
             onSelect: () => handleOpenDialog(),
           }}

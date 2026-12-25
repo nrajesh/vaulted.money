@@ -11,7 +11,6 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import {
-  PlusCircle,
   Scale,
   Eraser,
   CopyMinus,
@@ -21,6 +20,7 @@ import {
   Download,
   Trash2,
   X,
+  Plus,
 } from "lucide-react";
 import LoadingOverlay from "@/components/feedback/LoadingOverlay";
 import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
@@ -220,9 +220,10 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           {subtitle && <div className="app-page-about">{subtitle}</div>}
         </div>
         <PageActionBar
+          besideTitleOnPhone
           primary={{
             id: "add",
-            icon: PlusCircle,
+            icon: Plus,
             label: t("management.actions.add", {
               name: entityName,
               defaultValue: "Add {{name}}",
