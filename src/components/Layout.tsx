@@ -63,6 +63,7 @@ import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
 import { GlobalProgressDialog } from "@/components/dialogs/GlobalProgressDialog";
 import { useTranslation } from "react-i18next";
 import SiteFooter from "@/components/SiteFooter";
+import { AppActionsListener } from "@/components/AppActionsListener";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AppSidebarNav } from "@/components/navigation/AppSidebarNav";
 import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
@@ -606,6 +607,7 @@ const Layout = () => {
             </div>
           )}
           <Outlet />
+          <AppActionsListener />
         </main>
         {/* The website keeps its footer at desktop width. Phones and the apps
             have none: its badges and links are in Settings, under About. */}

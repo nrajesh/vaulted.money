@@ -1,5 +1,6 @@
 "use client";
 
+import type { AppAction } from "@/utils/appActions";
 import { ToastAction } from "@/components/ui/toast";
 import { findBrokenTransfers } from "@/utils/brokenTransfers";
 import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
@@ -47,7 +48,7 @@ import {
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
 import { projectScheduledTransactions } from "@/utils/forecasting";
-import { addMonths } from "date-fns";
+import { addMonths, format } from "date-fns";
 import { Transaction } from "@/data/finance-data";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { TransactionPageHeader } from "@/components/transactions/TransactionPageHeader";
@@ -128,7 +129,7 @@ const Transactions = () => {
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (location.state) {
+    if (location.state && !("appAction" in (location.state as object))) {
       // A tapped budget opens its transactions (see budgetNavigation.ts).
       applyBudgetNavigation(location.state as BudgetNavigationState, {
         setSearchTerm,
@@ -192,6 +193,42 @@ const Transactions = () => {
   const [unlinkTransferId, setUnlinkTransferId] = useState<string | null>(null);
 
   const [isBulkCategorizing, setIsBulkCategorizing] = useState(false);
+
+  // A shortcut on the app icon, or Siri (see appActions.ts).
+  const appAction = (location.state as { appAction?: AppAction } | null)
+    ?.appAction;
+  React.useEffect(() => {
+    if (!appAction) return;
+    if (appAction.type === "add-transaction") {
+      const { amount, payee, account } = appAction.draft;
+      const known = accounts.find(
+        (a) => a.name.toLowerCase() === account?.toLowerCase(),
+      );
+      setEditingTransaction(
+        (amount || payee || known
+          ? {
+              date: `${format(new Date(), "yyyy-MM-dd")}T12:00:00`,
+              account: known?.name ?? "",
+              vendor: payee ?? "",
+              category: "",
+              remarks: "",
+              amount: -(amount ?? 0),
+              singleSided: true,
+            }
+          : null) as Transaction | null,
+      );
+      setIsDialogOpen(true);
+    } else if (appAction.type === "search") {
+      handleResetFilters();
+      // The box mounts with the page; open it on the next frame.
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLButtonElement>("[data-search-trigger]")
+          ?.click(),
+      );
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [appAction, accounts, handleResetFilters, navigate, location.pathname]);
 
   const projectedTransactions = React.useMemo(() => {
     if (scheduledTransactions.length > 0) {

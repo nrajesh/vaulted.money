@@ -639,6 +639,7 @@ export function ConversationalSearchInput({
             setInput((previous) => previous + event.key);
             setOpen(true);
           }}
+          data-search-trigger=""
           className={cn(
             "w-full min-w-0 justify-between h-11 text-base text-muted-foreground bg-white/80 dark:bg-background/50 backdrop-blur-md font-normal",
             className,

@@ -1,3 +1,5 @@
+import type { AppAction } from "@/utils/appActions";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as React from "react";
 import { FeatureHint } from "@/components/help/FeatureHint";
 import { useTranslation } from "react-i18next";
@@ -150,6 +152,19 @@ const AccountsPage = () => {
         ]),
     },
   ];
+
+  // "Add account" from the app icon's shortcuts (see appActions.ts).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const wantsNewAccount =
+    (location.state as { appAction?: AppAction } | null)?.appAction?.type ===
+    "add-account";
+  const { handleAddClick } = managementProps;
+  React.useEffect(() => {
+    if (!wantsNewAccount) return;
+    handleAddClick();
+    navigate(location.pathname, { replace: true, state: null });
+  }, [wantsNewAccount, handleAddClick, navigate, location.pathname]);
 
   const columns: ColumnDefinition<Payee>[] = [
     {

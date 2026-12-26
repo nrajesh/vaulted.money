@@ -1,2 +1,5 @@
 "NSFaceIDUsageDescription" = "Vaulted Money 使用 Face ID 解锁应用，以及已保存的 AI 密钥和密码。";
 "NSCameraUsageDescription" = "仅当你拍摄账单照片以附加到交易时，Vaulted Money 才会使用相机。照片保存在此设备上。";
+"shortcut_add_transaction" = "添加交易";
+"shortcut_add_account" = "添加账户";
+"shortcut_search" = "搜索交易";
