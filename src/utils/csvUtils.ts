@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { atLocalNoon, parseDateFromDDMMYYYY } from "@/lib/utils";
+import { atLocalNoon, parseDateFromDDMMYYYY, toStoredDate } from "@/lib/utils";
 import { parseRobustDate, resolveDateFormat } from "./importUtils";
 import { parse } from "date-fns";
 
@@ -226,7 +226,7 @@ export function parseImportedData(
         // If I pass "Remarks" in the required list, the output key will be "Remarks".
 
         return {
-          date: dateObj.toISOString(),
+          date: toStoredDate(dateObj.toISOString()),
           account,
           vendor,
           category,

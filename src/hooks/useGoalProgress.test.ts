@@ -140,7 +140,7 @@ describe("calculateGoalProgress", () => {
       target_date: "2026-03-01T00:00:00.000Z",
     });
     // 59 total days (Jan 1 -> Mar 1), now = Jan 31 = 30 days elapsed
-    const now = new Date("2026-01-31T00:00:00.000Z");
+    const now = new Date(2026, 0, 31, 12);
     const result = calculateGoalProgress(budget, [], [], now);
     const expected = (30 / 59) * 100;
     expect(result.expectedProgress).toBeCloseTo(expected, 1);

@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { savedLocationMessage } from "@/utils/savedLocation";
 import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 import { backupFileAccept } from "@/utils/appBuild";
@@ -78,7 +79,7 @@ const DataManagementPage = () => {
 
       // JSON, or a zip when there are attached bills (spec 036).
       const file = await buildBackupFile(dataProvider, { pretty: true });
-      const filename = `budget_backup_${new Date().toISOString().split("T")[0]}.${file.extension}`;
+      const filename = `budget_backup_${formatDateToYYYYMMDD(new Date())}.${file.extension}`;
       let success: boolean;
       if (typeof file.content === "string") {
         success = await saveFile(filename, file.content, description);
@@ -127,7 +128,7 @@ const DataManagementPage = () => {
       // The usual encrypted text file; with bills, the zip travels inside.
       const { content } = await buildBackupFile(dataProvider, { password });
       const encrypted = content as string;
-      const filename = `budget_backup_enc_${new Date().toISOString().split("T")[0]}.lock`;
+      const filename = `budget_backup_enc_${formatDateToYYYYMMDD(new Date())}.lock`;
 
       const success = await saveFile(
         filename,

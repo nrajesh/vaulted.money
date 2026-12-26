@@ -1,11 +1,10 @@
-import { parseStoredDate } from "@/lib/utils";
+import { parseStoredDate, budgetDay } from "@/lib/utils";
 import { Budget, Transaction, Account, Vendor } from "@/types/dataProvider";
 import {
   startOfMonth,
   endOfMonth,
   isWithinInterval,
   endOfDay,
-  parseISO,
   parse,
   isValid,
 } from "date-fns";
@@ -41,8 +40,8 @@ export function getBudgetPeriod(
     endDate = endOfDay(new Date(now.getFullYear(), startMonth + 3, 0));
   } else {
     // One-time or custom range or "Once"
-    startDate = parseISO(budget.start_date);
-    endDate = budget.end_date ? parseISO(budget.end_date) : endOfDay(now);
+    startDate = budgetDay(budget.start_date);
+    endDate = endOfDay(budget.end_date ? budgetDay(budget.end_date) : now);
   }
   return { startDate, endDate };
 }

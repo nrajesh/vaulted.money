@@ -13,7 +13,7 @@ import {
 } from "@/utils/importUtils";
 import { showError } from "@/utils/toast";
 import { useToast } from "@/components/ui/use-toast";
-import { slugify } from "@/lib/utils";
+import { slugify, formatDateToYYYYMMDD } from "@/lib/utils";
 import { Transaction, AccountType, Ledger } from "@/types/dataProvider";
 import { saveFile } from "@/utils/backupUtils";
 import { sanitizeCSVField } from "@/utils/csvUtils";
@@ -158,7 +158,7 @@ export const useTransactionPageActions = (
 
     // Template Generation if empty
     if (filteredTransactions.length === 0) {
-      const today = new Date().toISOString().split("T")[0];
+      const today = formatDateToYYYYMMDD(new Date());
       const transferId1 =
         "TRF-SAME-" + Math.random().toString(36).substr(2, 4).toUpperCase();
       const transferId2 =

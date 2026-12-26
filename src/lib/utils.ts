@@ -66,6 +66,15 @@ export function parseStoredDate(value: string): Date {
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
 }
 
+/**
+ * The first moment of a budget's start, end or target day. Older budgets saved
+ * the day as midnight in London, which west of there reads as the day before.
+ */
+export function budgetDay(value: string): Date {
+  const day = parseStoredDate(toStoredDate(value));
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate());
+}
+
 export function formatDateToYYYYMMDD(date: Date | string): string {
   // Already the day itself: going through Date would shift it west of UTC.
   if (typeof date === "string" && DATE_ONLY.test(date)) return date;

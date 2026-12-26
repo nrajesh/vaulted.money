@@ -29,8 +29,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
-import { startOfMonth, endOfMonth, endOfDay, parseISO } from "date-fns";
+import { cn, formatCurrency, budgetDay } from "@/lib/utils";
+import { startOfMonth, endOfMonth, endOfDay } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useGoalProgress } from "@/hooks/useGoalProgress";
@@ -119,8 +119,8 @@ export function BudgetCard({
       startDate = new Date(now.getFullYear(), startMonth, 1);
       endDate = new Date(now.getFullYear(), startMonth + 3, 0);
     } else {
-      startDate = parseISO(budget.start_date);
-      endDate = budget.end_date ? parseISO(budget.end_date) : endOfDay(now);
+      startDate = budgetDay(budget.start_date);
+      endDate = endOfDay(budget.end_date ? budgetDay(budget.end_date) : now);
     }
 
     // 2. Determine Account Scope
