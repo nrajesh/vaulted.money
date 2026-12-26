@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import { cn } from "@/lib/utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 /** How many earlier payments to the same payee the panel lists. */
 const PAYEE_HISTORY_LIMIT = 5;
@@ -41,14 +42,6 @@ interface TransactionDetailPaneProps {
   onDelete: (transaction: Transaction) => void;
   className?: string;
 }
-
-const formatMoney = (amount: number, currency: string) => {
-  try {
-    return amount.toLocaleString(undefined, { style: "currency", currency });
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
-};
 
 const amountTone = (amount: number) =>
   amount < 0
@@ -71,6 +64,7 @@ export function TransactionDetailPane({
   className,
 }: TransactionDetailPaneProps) {
   const { t, i18n } = useTranslation();
+  const { formatCurrency } = useCurrency();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Latest real payments to the same payee in this ledger (newest first).
@@ -198,7 +192,7 @@ export function TransactionDetailPane({
             amountTone(transaction.amount),
           )}
         >
-          {formatMoney(transaction.amount, currency)}
+          {formatCurrency(transaction.amount, currency)}
         </p>
       </header>
 
@@ -261,7 +255,7 @@ export function TransactionDetailPane({
                       amountTone(item.amount),
                     )}
                   >
-                    {formatMoney(item.amount, currencyFor(item))}
+                    {formatCurrency(item.amount, currencyFor(item))}
                   </span>
                 </button>
               </li>

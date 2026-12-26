@@ -1,3 +1,4 @@
+import { housekeepingWords } from "./housekeeping";
 import { accountOrderWords } from "./accountOrder";
 import { a11yNameWords } from "./a11yNames";
 import { gaps } from "./gaps";
@@ -77,6 +78,7 @@ export const areaTranslations: AreaTranslations[] = [
   dateShortcutWords,
   a11yNameWords,
   accountOrderWords,
+  housekeepingWords,
   accessibility,
   management,
   ledgerEntry,

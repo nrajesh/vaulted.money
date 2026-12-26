@@ -24,7 +24,7 @@ export const InsightCard = ({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border p-6 shadow-xl transition-all duration-300 hover:scale-[1.02] group",
+        "relative overflow-hidden rounded-2xl border p-6 shadow-xl transition duration-300 hover:scale-[1.02] group",
         // Light Mode Styles
         "bg-white/70 border-slate-200 text-slate-900",
         // Dark Mode Styles

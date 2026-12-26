@@ -1,0 +1,39 @@
+# main serves both the website and the browser app. Website changes may go
+# there at any time; app changes only as a release, so the browser app does not
+# run ahead of the stores.
+name: Release guard
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  app-changes-need-a-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: List app changes in this pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          IS_RELEASE_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'release') }}
+        run: |
+          app_changes=$(git diff --name-only "$BASE...$HEAD" | grep -Ev \
+            '^(docs-site/|documentation/|docs/|specs/|marketing/|\.github/|.*\.md$|src/pages/(HomePage|PrivacyPolicyPage)|src/components/homepage/|src/i18n/homeTranslations)' || true)
+          if [ -z "$app_changes" ]; then
+            echo "Website and documentation changes only."
+          elif [[ "$TITLE" == Release* ]] || [ "$IS_RELEASE_LABEL" = "true" ]; then
+            echo "Marked as a release."
+          else
+            echo "These app files would reach the browser app outside a release:"
+            echo "$app_changes"
+            echo "Title the pull request 'Release x.y.z' or add the 'release' label."
+            exit 1
+          fi

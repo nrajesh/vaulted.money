@@ -4,7 +4,6 @@ Work agreed for later releases. Move an item into a spec under `specs/` when it 
 
 ## For 2.6.2 (added 25 December 2026)
 
-
 Plan: `specs/037-release-2-6-2/plan.md`.
 
 ## After 2.6.0
@@ -23,7 +22,6 @@ Plan: `specs/037-release-2-6-2/plan.md`.
   3. **Say what the scan is doing and when it is done.** Today the button shows a spinner and "Reading the bill…", then the fields fill in silently, and a note appears only when something needs checking, so a clean scan looks like nothing happened. Show what stage it is in (reading the photo, finding the amount), briefly highlight each field as it is filled (not with motion when Reduced Motion is on), and finish with a clear "Scan complete" message that names what was filled, announced to screen readers (`aria-live`). Do the same in the batch scan dialog.
      Verify: tests in `src/utils/billScan/extractBillFields.test.ts` for dot-for-comma totals ("18.70", "18.10") and for the three cross-checks; new strings in all five languages; lint, typecheck, format check, build; both themes and a 360px phone.
 - **Tapping Notes opens a larger editor on phones.** In Add/Edit transaction the Notes value is a one-line field, so long notes (for example "Contract K17300012 (Copy)" after Duplicate) can be clipped. Tapping the row should open a full-height sheet with a multi-line text area, Cancel and Save, like the Notes sheet on iPhone, and the row itself should show a short preview. Until then the value has its own full-width line (`claude/notes-field-width`).
-- **Sync now button for laptops and browsers.** Put it in the header's "More actions" menu with its own icon (not the circular arrow that Reset uses), showing when it last synced. Phones already pull down to sync.
 - **Contrast: one measured standard across the whole app, in light and dark.** Raised 19 December 2026 from the Expense / Income toggle, but the ask is wider: every screen should read with the same contrast, whichever theme is on. The toggle is the first example: in Add and Edit transaction it has no outline, it is `TabsList` (`bg-muted`) with the selected tab on `bg-background` and a faint shadow (`src/components/ui/tabs.tsx`), so on the dark dialog (screenshot, 18 December 2026) it is hard to tell the control from the page, or which type is chosen.
   - **Fix the shared parts first, not screen by screen.** Give the control an outline in `--input` and the selected segment its own visible border (3:1 against what is around it, WCAG 1.4.11, see "Measure outlines" in `documentation/CLAUDE.md`); put it in the shared `Tabs` (check the other `Tabs` users first) or a variant, so every segmented control in the app agrees.
   - **Then sweep the rest the same way:** inputs, selects, switches, checkboxes, outline buttons, cards, badges, chart colours, disabled and placeholder text, hidden/muted rows (the new Hidden accounts look must pass too). Pair every text colour with a `dark:` colour and never fade text with `opacity-*` (see "Text contrast is measured, not eyeballed").
@@ -76,14 +74,6 @@ GitHub issues are too technical for most people. In the app, "Report a bug" and 
 - Test the mail link in a browser, the desktop app (Electron already allows `mailto:` in `electron/navigationGuard.ts`), iPhone and Android.
 - Same address on the website, the docs site and the store listings; new text in all five languages.
 
-### Release guard on pre-prod to main
-
-The website (homepage, /privacy, docs and marketing pages) and the browser app under /ledgers are one site, deployed from `main` on every merge. The rule: website-only changes may reach `main` at any time; app changes reach `main` only as a release, promoted together with the store submission (the browser app does not wait for store review). Add a CI check on pull requests into `main` that lists files changed since the last release tag outside the website-only paths, and fails unless the pull request is marked as a release (a label or a "Release x.y.z" title).
-
-### Build guide points at the latest release
-
-The README and the docs site build guide tell people to build from the latest release tag (`git clone --branch vX.Y.Z`, or the GitHub "Latest release" page), not from `main`, so code builds match the stores and the browser app. Moving the repository to an Imaginest organisation is a separate, optional step: a transfer (not a mirror) keeps history, stars and old links working.
-
 ## 2.1
 
 ### Larger Text that meets Apple's bar
@@ -101,11 +91,7 @@ The app ignores the iPhone's text-size setting, and its own "Larger" setting sto
 
 ### Android: remove unused resources
 
-Code shrinking is on. `shrinkResources` is still not set in `android/app/build.gradle`; turn it on and test the release build on a real device.
-
-### Desktop: a "Check for updates" button
-
-The desktop app is sold on Polar with no automatic updates, because a background check would have to phone home. Add a **Check for updates** button on the desktop app only (Electron). It should do nothing until someone clicks it, then open the Polar customer portal (https://polar.sh/imaginest/portal) in the browser, where buyers download new versions with the email they bought with. No background check, no version lookup and no data sent. Phones need nothing: the app stores update them, and the website is always current. Show the installed version next to the button, and translate the text into all five languages.
+`shrinkResources` is on; check a release build on a real Android phone (icons, splash, notifications).
 
 ### Mac App Store
 
@@ -228,7 +214,6 @@ Built on desktop and the website. Nothing here changes data; the first one is ne
 - **Global shortcut.** The shortcut works only while the app has focus. A system-wide one would hide it from another app, but can clash with other programs.
 - **Notifications and window title.** Plan says generic text while hidden. The desktop app sends no notifications today and the title and tray tooltip carry no amounts, so nothing to do until notifications exist.
 - **Local API 423 in Postman.** No request can switch quick hide on. Revisit if the API ever gets a way to lock or unlock.
-- **ESLint and `.cache`.** `pnpm lint` fails locally when a `.cache/ios-dd` build exists (it lints Capacitor's generated files). Add `.cache` to the ESLint ignores in a small PR.
 
 ## App lock follow-ups (2026-12-04)
 

@@ -21,13 +21,21 @@ import { useLedger } from "@/contexts/LedgerContext";
 import { useSyncConfig } from "@/hooks/useSyncConfig";
 import { SyncSecurityPanel } from "@/components/settings/SyncSecurityPanel";
 import { Switch } from "@/components/ui/switch";
-import { Info, FolderOpen, ShieldAlert, Scale, Heart } from "lucide-react";
+import {
+  Info,
+  FolderOpen,
+  ShieldAlert,
+  Scale,
+  Heart,
+  Download,
+} from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { SiteFooterContent } from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
 import { isAppBuild } from "@/utils/appBuild";
+import { isElectron } from "@/utils/electron";
 import { getAppVersion } from "@/utils/appVersion";
 import { BrowserHint } from "@/components/BrowserHint";
 import { useTranslation } from "react-i18next";
@@ -334,6 +342,22 @@ const SettingsPage = () => {
                 v{getAppVersion()}
               </span>
             </div>
+            {isElectron() && (
+              // The desktop app never checks by itself: this only opens the
+              // buyer's download page in the browser when asked.
+              <button
+                type="button"
+                className="flex min-h-11 w-full items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-sm font-medium hover:bg-accent sm:px-6"
+                onClick={() =>
+                  window.open("https://polar.sh/imaginest/portal", "_blank")
+                }
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {t("housekeeping.checkUpdates", {
+                  defaultValue: "Check for updates",
+                })}
+              </button>
+            )}
             <SettingsLinkRow to="/acknowledgments" icon={Scale}>
               {t("settings.about.licenses", {
                 defaultValue: "Open source licenses",

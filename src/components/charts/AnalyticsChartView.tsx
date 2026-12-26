@@ -145,7 +145,7 @@ export function AnalyticsChartView({
             <div className="flex items-center gap-1 bg-muted/60 rounded-full p-1">
               <button
                 onClick={() => setChartMode("line")}
-                className={`p-2 rounded-full transition-all duration-200 ${
+                className={`p-2 rounded-full transition duration-200 ${
                   chartMode === "line"
                     ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -172,7 +172,7 @@ export function AnalyticsChartView({
               </button>
               <button
                 onClick={() => setChartMode("bar")}
-                className={`p-2 rounded-full transition-all duration-200 ${
+                className={`p-2 rounded-full transition duration-200 ${
                   chartMode === "bar"
                     ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -201,7 +201,7 @@ export function AnalyticsChartView({
               </button>
               <button
                 onClick={() => setChartMode("pie")}
-                className={`p-2 rounded-full transition-all duration-200 ${
+                className={`p-2 rounded-full transition duration-200 ${
                   chartMode === "pie"
                     ? "bg-foreground text-background shadow-sm"
                     : "text-muted-foreground hover:text-foreground"

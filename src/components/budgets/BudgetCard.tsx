@@ -539,7 +539,7 @@ function GoalCard({
           {expanded && (
             // Pacing marker: a vertical line showing expected progress.
             <div
-              className="absolute top-0 h-full w-0.5 transition-all duration-500"
+              className="absolute top-0 h-full w-0.5 transition-[left] duration-500"
               style={{ left: `${Math.min(expectedProgress, 100)}%` }}
               title={t("budgets.card.paceTitle", {
                 percent: expectedProgress.toFixed(0),

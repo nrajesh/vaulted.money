@@ -570,7 +570,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
         key={value}
         type="button"
         onClick={onClick}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${colorMap[activeColor]}`}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${colorMap[activeColor]}`}
       >
         <Icon className="h-3 w-3" />
         {label}

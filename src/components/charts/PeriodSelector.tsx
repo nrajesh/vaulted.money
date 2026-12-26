@@ -51,7 +51,7 @@ export function PeriodSelector({
           key={p.value}
           onClick={() => onPeriodChange(p.value)}
           className={`
-            px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200
+            px-4 py-1.5 rounded-full text-sm font-semibold transition duration-200
             ${
               period === p.value
                 ? "bg-foreground text-background shadow-sm"
@@ -67,7 +67,7 @@ export function PeriodSelector({
         <PopoverTrigger asChild>
           <button
             className={`
-              p-2 rounded-full transition-all duration-200
+              p-2 rounded-full transition duration-200
               ${
                 period === "custom"
                   ? "bg-foreground text-background"
