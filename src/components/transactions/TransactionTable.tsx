@@ -357,8 +357,9 @@ const TransactionRow = React.memo(
                     title={t("transactionsTable.unlink", {
                       defaultValue: "Unlink transfer",
                     })}
-                    aria-label={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink transfer",
+                    aria-label={t("transactionsTable.unlinkNamed", {
+                      name: payeeLabel,
+                      defaultValue: "Unlink transfer: {{name}}",
                     })}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -740,8 +741,9 @@ const TransactionMobileCard = React.memo(
                           title={t("transactionsTable.unlink", {
                             defaultValue: "Unlink transfer",
                           })}
-                          aria-label={t("transactionsTable.unlink", {
-                            defaultValue: "Unlink transfer",
+                          aria-label={t("transactionsTable.unlinkNamed", {
+                            name: payeeLabel,
+                            defaultValue: "Unlink transfer: {{name}}",
                           })}
                           onClick={(e) => {
                             e.stopPropagation();

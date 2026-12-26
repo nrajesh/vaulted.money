@@ -76,6 +76,12 @@ const swipeLeft = (name: string) =>
 const swipeRight = (name: string) =>
   swipe(nameIn(name), { x: 100, y: 100 }, { x: 230, y: 100 });
 
+/** The button a swipe uncovers: outside the card's sliding layer. */
+const revealed = (row: HTMLElement, name: string) =>
+  within(row)
+    .queryAllByRole("button", { name })
+    .find((button) => !button.closest("[data-swipe-content]"))!;
+
 describe.each([
   ["budget", spending],
   ["goal", goal],
@@ -87,19 +93,19 @@ describe.each([
     const { onDelete } = renderCard(budget);
 
     expect(card(name)).not.toBeNull();
-    expect(
-      within(card(name)).queryByRole("button", { name: `Delete ${name}` }),
-    ).toBeNull();
+    expect(revealed(card(name), `Delete ${name}`)).toBeUndefined();
     swipeLeft(name);
     // Revealing alone deletes nothing.
     expect(onDelete).not.toHaveBeenCalled();
-    await user.click(
-      within(card(name)).getByRole("button", { name: `Delete ${name}` }),
-    );
+    await user.click(revealed(card(name), `Delete ${name}`));
     expect(onDelete).toHaveBeenCalledWith(budget.id);
 
     // The inline Delete button stays and uses the same handler.
-    await user.click(screen.getByRole("button", { name: "Delete budget" }));
+    await user.click(
+      screen
+        .getAllByRole("button", { name: /^Delete / })
+        .find((button) => button.closest("[data-swipe-content]"))!,
+    );
     expect(onDelete).toHaveBeenLastCalledWith(budget.id);
     expect(onDelete).toHaveBeenCalledTimes(2);
   });
@@ -110,14 +116,10 @@ describe.each([
 
     swipeRight(name);
     expect(onEdit).not.toHaveBeenCalled();
-    await user.click(
-      within(card(name)).getByRole("button", { name: `Edit ${name}` }),
-    );
+    await user.click(revealed(card(name), `Edit ${name}`));
     expect(onEdit).toHaveBeenCalledWith(budget);
     expect(onDelete).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("button", { name: "Edit budget" }),
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Edit / })).toHaveLength(2);
   });
 
   it("a long press opens a menu with Edit and Delete", async () => {

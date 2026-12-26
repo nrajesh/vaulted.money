@@ -514,6 +514,10 @@ export const CurrencyManagement = () => {
                             >
                               <Input
                                 type="number"
+                                aria-label={t("currencies.rateFor", {
+                                  code: currency.code,
+                                  defaultValue: "Exchange rate for {{code}}",
+                                })}
                                 className="h-8 w-full text-right text-base md:text-sm"
                                 value={rateRelativeToSelected.toFixed(4)}
                                 step="0.0001"
@@ -536,7 +540,13 @@ export const CurrencyManagement = () => {
                                     onClick={() =>
                                       removeCurrency(currency.code)
                                     }
-                                    aria-label="Remove currency"
+                                    aria-label={t(
+                                      "management.actions.deleteNamed",
+                                      {
+                                        name: currency.code,
+                                        defaultValue: "Delete {{name}}",
+                                      },
+                                    )}
                                   >
                                     <Trash2 className="h-4 w-4" />
                                   </Button>
