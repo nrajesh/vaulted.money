@@ -7,6 +7,8 @@ Vaulted Money's desktop app can expose its data over a local HTTP API, so script
 - **The app must be running.** Closing the window only hides it, so the API keeps working until you quit the app.
 - **Local-first.** The server binds to `127.0.0.1` and is never reachable from the network. The API itself sends nothing off the device, but an AI agent you connect to it sends what it reads to its AI provider (Anthropic, for Claude). A local model keeps everything on the device.
 
+For terminals and scripts, [`cli/vaulted.mjs`](../cli/README.md) wraps the common requests.
+
 ## Quick start
 
 1. Open **Settings**, scroll to the **Local API** card (below Cross-Device Continuity, above About), switch it on, and copy the token. The card appears in every build, but it only has controls in the desktop app.
