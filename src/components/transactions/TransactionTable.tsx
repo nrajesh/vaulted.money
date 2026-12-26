@@ -1,3 +1,4 @@
+import { addDays, format } from "date-fns";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -69,6 +70,9 @@ interface TransactionTableProps {
       singleSided?: boolean;
     },
   ) => void;
+  /** Gives these rows the day "yyyy-MM-dd". */
+  onMove?: (transactions: Transaction[], day: string) => void;
+  onCopyToToday?: (transactions: Transaction[]) => void;
   /** Opens the add window with a copy of the row. */
   onDuplicate?: (transaction: Transaction) => void;
   /** Opens the edit dialog. The phone card's menu has no mouse event. */
@@ -95,6 +99,48 @@ interface TransactionTableProps {
   activeTransactionId?: string | null;
   /** Tapping a card calls this instead of `onRowDoubleClick` when given. */
   onCardClick?: (transaction: Transaction) => void;
+}
+
+type DateChoice = "copy" | -1 | 0 | 1;
+
+/** The menu's date entries; a projected row is not a real entry yet. */
+function useDateMenu(
+  transaction: Transaction,
+  onDateChoice?: (transaction: Transaction, choice: DateChoice) => void,
+) {
+  const { t } = useTranslation();
+  if (!onDateChoice || transaction.is_projected) return [];
+  const entry = (id: string, choice: DateChoice, label: string) => ({
+    id,
+    label,
+    onSelect: () => onDateChoice(transaction, choice),
+  });
+  return [
+    entry(
+      "copy-today",
+      "copy",
+      t("transactionsTable.copyToToday", { defaultValue: "Copy to today" }),
+    ),
+    entry(
+      "move-yesterday",
+      -1,
+      t("transactionsTable.moveToYesterday", {
+        defaultValue: "Move to yesterday",
+      }),
+    ),
+    entry(
+      "move-today",
+      0,
+      t("transactionsTable.moveToToday", { defaultValue: "Move to today" }),
+    ),
+    entry(
+      "move-tomorrow",
+      1,
+      t("transactionsTable.moveToTomorrow", {
+        defaultValue: "Move to tomorrow",
+      }),
+    ),
+  ];
 }
 
 // Opens the schedule a transaction came from. A projected row is not a real
@@ -131,6 +177,7 @@ const TransactionRow = React.memo(
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
+    onDateChoice,
     onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
@@ -161,6 +208,7 @@ const TransactionRow = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
+    onDateChoice?: (transaction: Transaction, choice: DateChoice) => void;
     onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
@@ -250,6 +298,8 @@ const TransactionRow = React.memo(
         </span>
       );
     };
+
+    const dateMenu = useDateMenu(transaction, onDateChoice);
 
     return (
       <ContextMenu>
@@ -431,6 +481,11 @@ const TransactionRow = React.memo(
             <Copy className="h-4 w-4 mr-2" />{" "}
             {t("transactionsTable.duplicate", { defaultValue: "Duplicate" })}
           </ContextMenuItem>
+          {dateMenu.map((item) => (
+            <ContextMenuItem key={item.id} inset onClick={item.onSelect}>
+              {item.label}
+            </ContextMenuItem>
+          ))}
           <ContextMenuItem
             inset
             className="text-red-600"
@@ -463,6 +518,7 @@ const TransactionMobileCard = React.memo(
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
+    onDateChoice,
     onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
@@ -493,6 +549,7 @@ const TransactionMobileCard = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
+    onDateChoice?: (transaction: Transaction, choice: DateChoice) => void;
     onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
@@ -570,6 +627,7 @@ const TransactionMobileCard = React.memo(
       destructive: true,
       onSelect: () => onDeleteTransactions([{ id: transaction.id }]),
     };
+    const dateMenu = useDateMenu(transaction, onDateChoice);
     const menuActions: CardAction[] = [
       {
         id: "select",
@@ -599,6 +657,7 @@ const TransactionMobileCard = React.memo(
         onSelect: () => onScheduleTransactions?.([transaction], () => {}),
       },
       duplicateAction,
+      ...dateMenu,
       deleteAction,
     ];
 
@@ -810,6 +869,8 @@ const TransactionTable = ({
   onDeleteTransactions,
   onAddTransaction,
   onDuplicate,
+  onMove,
+  onCopyToToday,
   onScheduleTransactions,
   onRowDoubleClick,
   onUnlinkTransaction,
@@ -1026,6 +1087,33 @@ const TransactionTable = ({
       });
     },
     [sortedData, allData],
+  );
+
+  // From a ticked row's menu the choice covers every ticked row. Kept in a
+  // ref so the memoised rows do not redraw each time the ticks change.
+  const dateChoiceRef = React.useRef<
+    (transaction: Transaction, choice: DateChoice) => void
+  >(() => {});
+  dateChoiceRef.current = (transaction, choice) => {
+    const picked = selectedIds.has(transaction.id)
+      ? sortedData.filter((t) => selectedIds.has(t.id) && !t.is_projected)
+      : [transaction];
+    // A transfer moves or copies as one: the other side follows.
+    const seen = new Set<string>();
+    const rows = picked.filter((t) => {
+      if (!t.transfer_id) return true;
+      if (seen.has(t.transfer_id)) return false;
+      seen.add(t.transfer_id);
+      return true;
+    });
+    if (choice === "copy") onCopyToToday?.(rows);
+    else onMove?.(rows, format(addDays(new Date(), choice), "yyyy-MM-dd"));
+    setSelectedIds(new Set());
+  };
+  const chooseDate = useCallback(
+    (transaction: Transaction, choice: DateChoice) =>
+      dateChoiceRef.current(transaction, choice),
+    [],
   );
 
   // Bulk Actions
@@ -1260,6 +1348,7 @@ const TransactionTable = ({
                   onToggleSelect={toggleSelect}
                   onRowDoubleClick={onRowDoubleClick}
                   onUnlinkTransaction={onUnlinkTransaction}
+                  onDateChoice={onMove ? chooseDate : undefined}
                   onDuplicate={duplicate}
                   onScheduleTransactions={onScheduleTransactions}
                   onDeleteTransactions={onDeleteTransactions}
@@ -1390,6 +1479,7 @@ const TransactionTable = ({
                     onToggleSelect={toggleSelect}
                     onRowDoubleClick={onRowDoubleClick}
                     onUnlinkTransaction={onUnlinkTransaction}
+                    onDateChoice={onMove ? chooseDate : undefined}
                     onDuplicate={duplicate}
                     onScheduleTransactions={onScheduleTransactions}
                     onDeleteTransactions={onDeleteTransactions}
