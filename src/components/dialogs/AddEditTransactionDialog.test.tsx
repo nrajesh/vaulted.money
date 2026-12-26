@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { addDays, format } from "date-fns";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AddEditTransactionDialog from "./AddEditTransactionDialog";
@@ -16,7 +17,7 @@ const stubs = vi.hoisted(() => ({
     transactions: [],
     scheduledTransactions: [],
     accountCurrencyMap: new Map(),
-    addTransaction: () => {},
+    addTransaction: async () => ({ id: "new" }),
     updateTransaction: () => {},
     updateScheduledTransaction: () => {},
   },
@@ -62,6 +63,15 @@ const open = () =>
       </MemoryRouter>
     </QueryClientProvider>,
   );
+
+const copy = {
+  date: "2026-01-05T12:00:00",
+  account: "Checking",
+  vendor: "Corner Bakery",
+  category: "Food",
+  amount: -20,
+  singleSided: true,
+};
 
 describe("AddEditTransactionDialog", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -117,6 +127,41 @@ describe("AddEditTransactionDialog", () => {
       "Account is required",
     );
   });
+
+  it.each([true, false])(
+    "saves a copy as a new transaction, with one-tap dates",
+    async (phone) => {
+      matchPhone(phone);
+      const add = vi.spyOn(stubs.transactions, "addTransaction");
+      const update = vi.spyOn(stubs.transactions, "updateTransaction");
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <AddEditTransactionDialog
+              isOpen
+              onOpenChange={vi.fn()}
+              transactionToEdit={copy}
+            />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Tomorrow" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: phone ? "Save" : /add transaction/i,
+        }),
+      );
+      const tomorrow = format(addDays(new Date(), 1), "yyyy-MM-dd");
+      await waitFor(() =>
+        expect(add).toHaveBeenCalledWith(
+          expect.objectContaining({ date: tomorrow, amount: -20 }),
+        ),
+      );
+      expect(update).not.toHaveBeenCalled();
+      add.mockRestore();
+      update.mockRestore();
+    },
+  );
 
   it.each([true, false])("takes notes over several lines", (phone) => {
     matchPhone(phone);

@@ -26,7 +26,7 @@ import {
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { computeRunningBalances } from "@/utils/runningBalance";
-import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
+import { transactionCopyToEdit } from "@/utils/duplicateTransaction";
 import { cn } from "@/lib/utils";
 import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
@@ -985,6 +985,18 @@ const Transactions = () => {
     [setEditingTransaction, setIsDialogOpen],
   );
 
+  // Duplicate opens the add window filled in, dated today.
+  const handleDuplicate = React.useCallback(
+    (transaction: Transaction) => {
+      // No id: the window adds it as a new transaction.
+      setEditingTransaction(
+        transactionCopyToEdit(transaction, allTransactions) as Transaction,
+      );
+      setIsDialogOpen(true);
+    },
+    [allTransactions, setEditingTransaction, setIsDialogOpen],
+  );
+
   // The List and details / Table switch shares the filter row with Reset
   // (it used to sit alone on a row of its own, 52px tall). It shows only when
   // the page is wide enough for the split, as before.
@@ -1070,6 +1082,7 @@ const Transactions = () => {
             onRefresh={invalidateAllData}
             onDeleteTransactions={handleDeleteTransactionsWrapper}
             onAddTransaction={addTransaction}
+            onDuplicate={handleDuplicate}
             onScheduleTransactions={handleScheduleTransactions}
             onUnlinkTransaction={handleUnlinkTransaction}
             onLinkTransactions={handleLinkTransactions}
@@ -1092,9 +1105,7 @@ const Transactions = () => {
                 setEditingTransaction(transaction);
                 setIsDialogOpen(true);
               }}
-              onDuplicate={(transaction) =>
-                addTransaction(duplicateTransactionPayload(transaction))
-              }
+              onDuplicate={handleDuplicate}
               onDelete={(transaction) => {
                 setDetailId(null);
                 handleDeleteTransactionsWrapper([

@@ -1,4 +1,6 @@
+import { format } from "date-fns";
 import type { ScheduledTransaction, Transaction } from "@/types/dataProvider";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 
 /**
  * The record "Duplicate" adds: the same transaction without its id, its
@@ -22,6 +24,25 @@ export function duplicateTransactionPayload(
     is_projected: undefined,
     recurrence_frequency: undefined,
     recurrence_end_date: undefined,
+  };
+}
+
+/**
+ * What Duplicate opens the add window with: a new transaction dated today,
+ * changed and saved by the user, so it needs no "(Copy)" note.
+ */
+export function transactionCopyToEdit(
+  transaction: Transaction,
+  all: Transaction[],
+  now = new Date(),
+) {
+  return {
+    ...duplicateTransactionPayload(transaction),
+    date: `${format(now, "yyyy-MM-dd")}T12:00:00`,
+    remarks: transaction.remarks ?? "",
+    // A linked transfer may name its other side only through the link.
+    vendor:
+      transaction.vendor || transferCounterpartyAccount(transaction, all) || "",
   };
 }
 
