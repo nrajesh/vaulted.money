@@ -18,4 +18,6 @@ export interface CardAction {
   onSelect: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  /** Entries opened from this one, so a long menu stays short. */
+  children?: CardAction[];
 }

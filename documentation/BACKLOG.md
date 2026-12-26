@@ -60,13 +60,7 @@ Agreed with the owner on 15 December 2026.
 
 ### Bug reports and feedback by email
 
-GitHub issues are too technical for most people. In the app, "Report a bug" and "Send feedback" (`src/utils/feedbackLinks.ts`) open the person's own mail app with a filled-in email instead of a new GitHub issue: subject "[Vaulted Money x.y.z] Bug report" (or "Feedback"), plus the screen, platform (user agent) and time the diagnostics helper already gathers. The release version, build number, OS, device (Android) and browser are now gathered by `src/utils/environmentInfo.ts` and fill the GitHub bug template and the copied diagnostics; the email route is still to do. Nothing is sent until they press Send.
-
-- Send to a separate alias (for example `feedback@imaginest.nl`, an alias of the iCloud mailbox), so it can be filtered or replaced without touching apps@. The owner sets up the alias.
-- Build the address when the button is pressed, never as plain text in the page, so address-collecting bots cannot read it. No web form.
-- Keep a small "or report it on GitHub" link for technical people. Security reports keep their own route and are never posted publicly.
-- Test the mail link in a browser, the desktop app (Electron already allows `mailto:` in `electron/navigationGuard.ts`), iPhone and Android.
-- Same address on the website, the docs site and the store listings; new text in all five languages.
+Built: the app opens an email to apps@imaginest.nl, with GitHub as the second way. Still open: the same address on the website, docs site and store listings; test the mail link on real devices and the desktop app. Spam filtering such as Turnstile needs a web form on the website; only add one if the address gets spam.
 
 ## 2.1
 

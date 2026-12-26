@@ -1051,7 +1051,9 @@ const Transactions = () => {
   );
 
   const handleShowOnly = React.useCallback(
-    (field: "vendor" | "category" | "account", value: string) => {
+    (field: "vendor" | "category" | "account", name: string) => {
+      // The filters hold slugs, as the filter pickers do.
+      const value = slugify(name);
       if (field === "vendor") setSelectedVendors([value]);
       else if (field === "account") setSelectedAccounts([value]);
       else {

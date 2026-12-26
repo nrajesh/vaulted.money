@@ -644,6 +644,7 @@ describe("copy to today and move to a day", () => {
     const user = userEvent.setup();
     const { onMove } = show([row("Bakery"), row("Cinema")]);
     await user.click(more("Bakery"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
     await user.click(
       screen.getByRole("menuitem", { name: "Move to yesterday" }),
     );
@@ -659,6 +660,7 @@ describe("copy to today and move to a day", () => {
     await user.click(tick("Bakery"));
     await user.click(tick("Cinema"));
     await user.click(more("Cinema"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
     await user.click(
       screen.getByRole("menuitem", { name: "Move to tomorrow" }),
     );
@@ -677,6 +679,7 @@ describe("copy to today and move to a day", () => {
     ]);
     await user.click(tick("Out"));
     await user.click(more("Out"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
     await user.click(screen.getByRole("menuitem", { name: "Copy to today" }));
     expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
   });
@@ -763,6 +766,7 @@ describe("show only this", () => {
       await user.click(
         screen.getByRole("button", { name: "More actions for Bakery" }),
       );
+      await user.click(screen.getByRole("menuitem", { name: "Show only" }));
       await user.click(screen.getByRole("menuitem", { name }));
       expect(onShowOnly).toHaveBeenLastCalledWith(field, value);
     }

@@ -231,3 +231,31 @@ export class MissingAccountNameColumnError extends Error {
     this.name = "MissingAccountNameColumnError";
   }
 }
+
+const quoted = (text: string) => `"${text.replace(/"/g, '""')}"`;
+
+/** The accounts file Export writes; `readAccountCsvRows` reads it back. */
+export function accountsCsv(
+  accounts: {
+    name: string;
+    currency?: string | null;
+    starting_balance?: number | null;
+    remarks?: string | null;
+    type?: string | null;
+    hidden?: boolean;
+  }[],
+): string {
+  return [
+    "Account Name,Currency,Starting Balance,Remarks,Hidden,Type",
+    ...accounts.map((a) =>
+      [
+        quoted(a.name),
+        a.currency || "USD",
+        a.starting_balance || 0,
+        quoted(a.remarks || ""),
+        a.hidden ? "yes" : "",
+        a.type || "Checking",
+      ].join(","),
+    ),
+  ].join("\n");
+}
