@@ -14,8 +14,11 @@ export const importOptions: AreaTranslations = {
       add: "Add",
       replace: "Replace transactions",
       removeUnused: "Remove unused payees & categories",
-      tidied:
-        "Removed: {{items}} unused items, {{budgets}} budgets. Schedules ended: {{schedules}}.",
+      tidiedItems: "Unused payees and categories removed: {{items}}.",
+      tidiedBudgets: "Budgets removed: {{budgets}}.",
+      tidiedSchedules: "Schedules ended: {{schedules}}.",
+      replacesEverywhere:
+        "Replaces all current data, here and on the devices you sync with. A copy is kept in your sync folder.",
       reset: "Reset current data",
       adds_one: "Adds {{count}} ledger. Yours stay.",
       adds_other: "Adds {{count}} ledgers. Yours stay.",
@@ -26,7 +29,8 @@ export const importOptions: AreaTranslations = {
       title: "Import backup",
       imported: 'Imported {{count}} transactions into "{{name}}".',
       failed: "Import failed: {{message}}",
-      done: "Data imported successfully!",
+      doneCounts:
+        "Import complete. Ledgers: {{ledgers}}. Transactions: {{transactions}}.",
     },
   },
   es: {
@@ -37,8 +41,11 @@ export const importOptions: AreaTranslations = {
       add: "Añadir",
       replace: "Reemplazar transacciones",
       removeUnused: "Quitar beneficiarios y categorías sin uso",
-      tidied:
-        "Quitados: {{items}} sin uso, {{budgets}} presupuestos. Programaciones finalizadas: {{schedules}}.",
+      tidiedItems: "Beneficiarios y categorías sin uso quitados: {{items}}.",
+      tidiedBudgets: "Presupuestos quitados: {{budgets}}.",
+      tidiedSchedules: "Programaciones finalizadas: {{schedules}}.",
+      replacesEverywhere:
+        "Reemplaza todos los datos actuales, aquí y en los dispositivos que sincronizas. Se guarda una copia en tu carpeta de sincronización.",
       reset: "Borrar datos actuales",
       adds_one: "Añade {{count}} libro. Los tuyos se quedan.",
       adds_other: "Añade {{count}} libros. Los tuyos se quedan.",
@@ -49,7 +56,8 @@ export const importOptions: AreaTranslations = {
       title: "Importar copia",
       imported: "{{count}} transacciones importadas en «{{name}}».",
       failed: "Error al importar: {{message}}",
-      done: "¡Datos importados!",
+      doneCounts:
+        "Importación completa. Libros: {{ledgers}}. Transacciones: {{transactions}}.",
     },
   },
   zh: {
@@ -60,8 +68,11 @@ export const importOptions: AreaTranslations = {
       add: "追加",
       replace: "替换交易",
       removeUnused: "删除未使用的收款人和类别",
-      tidied:
-        "已删除：{{items}} 项未使用内容、{{budgets}} 个预算。已结束定期计划：{{schedules}}。",
+      tidiedItems: "已删除未使用的收款人和类别：{{items}}。",
+      tidiedBudgets: "已删除预算：{{budgets}}。",
+      tidiedSchedules: "已结束定期计划：{{schedules}}。",
+      replacesEverywhere:
+        "替换当前所有数据，包括与你同步的其他设备上的数据。同步文件夹中会保留一份副本。",
       reset: "清除当前数据",
       adds_one: "添加 {{count}} 个账本，现有账本保留。",
       adds_other: "添加 {{count}} 个账本，现有账本保留。",
@@ -72,7 +83,7 @@ export const importOptions: AreaTranslations = {
       title: "导入备份",
       imported: '已将 {{count}} 笔交易导入"{{name}}"。',
       failed: "导入失败：{{message}}",
-      done: "数据导入成功！",
+      doneCounts: "导入完成。账本：{{ledgers}}。交易：{{transactions}}。",
     },
   },
   nl: {
@@ -83,8 +94,11 @@ export const importOptions: AreaTranslations = {
       add: "Toevoegen",
       replace: "Transacties vervangen",
       removeUnused: "Ongebruikte begunstigden en categorieën wissen",
-      tidied:
-        "Gewist: {{items}} ongebruikte items, {{budgets}} budgetten. Schema's beëindigd: {{schedules}}.",
+      tidiedItems: "Ongebruikte begunstigden en categorieën gewist: {{items}}.",
+      tidiedBudgets: "Budgetten gewist: {{budgets}}.",
+      tidiedSchedules: "Schema's beëindigd: {{schedules}}.",
+      replacesEverywhere:
+        "Vervangt alle huidige gegevens, hier en op de apparaten waarmee je synchroniseert. Er blijft een kopie in je synchronisatiemap.",
       reset: "Huidige gegevens wissen",
       adds_one: "Voegt {{count}} grootboek toe. Het jouwe blijft.",
       adds_other: "Voegt {{count}} grootboeken toe. De jouwe blijven.",
@@ -95,7 +109,8 @@ export const importOptions: AreaTranslations = {
       title: "Back-up importeren",
       imported: '{{count}} transacties geïmporteerd in "{{name}}".',
       failed: "Importeren mislukt: {{message}}",
-      done: "Gegevens geïmporteerd!",
+      doneCounts:
+        "Import voltooid. Grootboeken: {{ledgers}}. Transacties: {{transactions}}.",
     },
   },
   ta: {
@@ -106,8 +121,11 @@ export const importOptions: AreaTranslations = {
       add: "சேர்",
       replace: "பரிவர்த்தனைகளை மாற்று",
       removeUnused: "பயன்படாத பெறுநர், வகைகளை நீக்கு",
-      tidied:
-        "நீக்கப்பட்டவை: பயன்படாத {{items}}, பட்ஜெட்கள் {{budgets}}. முடிந்த அட்டவணைகள்: {{schedules}}.",
+      tidiedItems: "பயன்படாத பெறுநர்களும் வகைகளும் நீக்கப்பட்டன: {{items}}.",
+      tidiedBudgets: "நீக்கப்பட்ட பட்ஜெட்கள்: {{budgets}}.",
+      tidiedSchedules: "முடிந்த அட்டவணைகள்: {{schedules}}.",
+      replacesEverywhere:
+        "இங்கும் நீங்கள் ஒத்திசைக்கும் சாதனங்களிலும் உள்ள எல்லாத் தரவும் மாற்றப்படும். ஒரு நகல் உங்கள் ஒத்திசைவுக் கோப்புறையில் வைக்கப்படும்.",
       reset: "தற்போதைய தரவை அழி",
       adds_one: "{{count}} கணக்கேடு சேரும். உங்களுடையவை இருக்கும்.",
       adds_other: "{{count}} கணக்கேடுகள் சேரும். உங்களுடையவை இருக்கும்.",
@@ -118,7 +136,8 @@ export const importOptions: AreaTranslations = {
       title: "காப்புப்பிரதி இறக்குமதி",
       imported: '"{{name}}" இல் {{count}} பரிவர்த்தனைகள் இறக்குமதியாயின.',
       failed: "இறக்குமதி தோல்வி: {{message}}",
-      done: "தரவு இறக்குமதியானது!",
+      doneCounts:
+        "இறக்குமதி முடிந்தது. கணக்கேடுகள்: {{ledgers}}. பரிவர்த்தனைகள்: {{transactions}}.",
     },
   },
 };

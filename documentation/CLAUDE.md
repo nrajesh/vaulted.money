@@ -205,6 +205,16 @@ These came from reworking natural-language search.
 
 **Dates written with `new Date(y, m, d, 12)`; today comes from `options.now`.** Order matters in the parser: "2 weeks from today" must be read before the bare word "today" is removed.
 
+## Bill scan and sync — lessons learned
+
+These came from the owner's test of build 20 (26 December 2026): a receipt on a granite worktop was read as 247.80.
+
+**Test scanning on a photo, not on text.** The text rules were fine; the reader never got the text. Every platform uses the same reader (PP-OCRv6 through `onnxruntime-web`, `src/utils/billScan/photoReader.ts`), so a fix reaches all of them. Measure a change on a set of public receipt photos (CORD v2), with part of the set kept aside, never on one bill. Try a very large photo (30 megapixels or more) on Android as well: its web view refuses `image.decode()` on those, so open pictures through `withDecodedImage` only. Never commit a real receipt: keep the text it gave, with names and numbers changed.
+
+**An import must tell sync.** After any import call `continuitySync.notifyChange()`, or `booksReplaced()` when it replaced everything. Left to find out later, sync asks about "changes on two devices" the person never made.
+
+---
+
 ## Security — lessons learned
 
 These vulnerabilities were found and fixed in the Electron IPC layer.

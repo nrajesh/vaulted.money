@@ -25,6 +25,17 @@ describe("tidyUpMessage", () => {
           schedules_ended: 4,
         }),
       ]),
-    ).toBe("Removed: 3 unused items, 3 budgets. Schedules ended: 4.");
+    ).toBe(
+      "Unused payees and categories removed: 3. Budgets removed: 3. Schedules ended: 4.",
+    );
+  });
+
+  it("leaves out what was not removed, and says nothing for nothing", async () => {
+    const t = (await i18n.createInstance().init({ lng: "en" })) ?? i18n.t;
+
+    expect(tidyUpMessage(t, [result({ vendors: ["A"] })])).toBe(
+      "Unused payees and categories removed: 1.",
+    );
+    expect(tidyUpMessage(t, [result({}), result({})])).toBe("");
   });
 });

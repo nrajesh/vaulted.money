@@ -113,6 +113,16 @@ const NOT_TOTAL = [
   "punten",
   "points",
 ];
+const SUBTOTAL = ["subtotal", "sub total", "subtotaal", "zwischensumme"];
+/** Something taken off the price. */
+const REDUCTIONS = [
+  "voordeel",
+  "korting",
+  "discount",
+  "saving",
+  "descuento",
+  "rabatt",
+];
 /** Money handed over, not spent: "Contant 150,00", "Cash tendered". */
 const TENDERED = [
   "contant",
@@ -152,7 +162,13 @@ export const detectDecimalSeparator = (text: string): "." | "," | undefined => {
 };
 
 const amountsIn = (line: string) =>
-  [...line.replace(/(\d) (\d{3})(?!\d)/g, "$1$2").matchAll(AMOUNT)]
+  [
+    ...line
+      // "20  000": a faint mark split one figure in two; no price is "000".
+      .replace(/(\d) {1,2}(000)(?!\d)/g, "$1$2")
+      .replace(/(\d) (\d{3})(?!\d)/g, "$1$2")
+      .matchAll(AMOUNT),
+  ]
     .map((m) => m[0].trim())
     .filter((token) => !/^\d{4}$/.test(token)); // years, store numbers
 
@@ -182,15 +198,25 @@ const amountsWithCurrency = (line: string) => {
     });
 };
 
+/** Whole amounts written in groups of three: "38.000", "1,565,938". */
+const GROUPED = /^-?\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/;
+
 export const readAmount = (token: string, separator?: "." | ",") => {
-  // "1,234" or "1.234" with no known separator: a thousand or one and a bit?
-  const ambiguous = !separator && /^\d{1,3}[.,]\d{3}$/.test(token);
+  // Prices have no three decimals, so "38.000" is thirty-eight thousand. The
+  // mark may still be a misread one, unless the bill's cents use the other.
+  const grouped = GROUPED.exec(token);
+  if (grouped) {
+    return {
+      value: Math.abs(Number(token.replace(/[.,]/g, ""))),
+      ambiguous: !separator || grouped[1] === separator,
+    };
+  }
   // No thousands mark is followed by one or two digits, so "18.70" on a
   // comma-decimal bill is a misread comma, not eighteen hundred and seventy.
   const ending = /([.,])\d{1,2}$/.exec(token)?.[1] as "." | "," | undefined;
   return {
     value: Math.abs(parseRobustAmount(token, ending ?? separator)),
-    ambiguous,
+    ambiguous: false,
   };
 };
 
@@ -199,6 +225,12 @@ const isGrossTotal = (line: string) =>
   includesAny(line, INCLUDES_TAX) && includesAny(line, TOTAL);
 
 const findAmount = (lines: string[], separator?: "." | ",") => {
+  // Whole amounts in groups of three, more than once, and no cents anywhere: a
+  // currency written without them (rupiah, yen), so nothing is ambiguous.
+  const wholeOnly =
+    !separator &&
+    lines.flatMap(amountsIn).filter((token) => GROUPED.test(token)).length > 1;
+  const notZero = (token: string) => /[1-9]/.test(token);
   const pick = (
     words: string[],
     skip = (line: string) => includesAny(line, NOT_TOTAL),
@@ -211,10 +243,16 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
       // count or a misread figure ("3 Totaal cob 1S"), not the total. A grouped
       // whole amount ("Total 1,234") still counts.
       const money = (found: string[]) =>
-        separator
-          ? found.filter((token) => /[.,]\d{1,2}$|\d[.,\s]\d{3}$/.test(token))
+        separator || wholeOnly
+          ? found.filter(
+              (token) =>
+                /[.,]\d{1,2}$|\d[.,\s]\d{3}$/.test(token) ||
+                // Without cents a price may have lost its mark: "20000".
+                (wholeOnly && /^\d{5,8}$/.test(token)),
+            )
           : found;
-      let tokens = money(amountsIn(lines[i]));
+      // "Total items 0" says nothing about the amount to pay.
+      let tokens = money(amountsIn(lines[i])).filter(notZero);
       // "TOTAL" alone on its line, the amount on the next. Only when the
       // line holds nothing but the label: "Totaal prijsvoordeel" with its
       // figure misread must not borrow the next line's VAT base.
@@ -231,28 +269,53 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
         tokens.length === 0 &&
         next &&
         labelOnly &&
-        !includesAny(next.toLowerCase(), NOT_TOTAL)
+        // A figure that is there but unreadable is no reason to take the
+        // next line's, and the cash handed over never is the total.
+        !/\d/.test(lines[i]) &&
+        !includesAny(next.toLowerCase(), [...NOT_TOTAL, ...TENDERED])
       ) {
-        tokens = money(amountsIn(next));
+        tokens = money(amountsIn(next)).filter(notZero);
       }
       if (tokens.length > 0) return tokens[tokens.length - 1];
     }
     return undefined;
   };
   // A gross total names the tax, which would otherwise rule its line out.
+  // "Total tax included: 5,272" can also mean the tax alone, so a larger plain
+  // total wins: nothing on a bill is more than its gross total.
+  const gross = pick(TOTAL, (line) => !isGrossTotal(line));
+  const plain = pick(GRAND_TOTAL) ?? pick(TOTAL);
+  const valueOf = (token: string) => readAmount(token, separator).value;
   const strong =
-    pick(TOTAL, (line) => !isGrossTotal(line)) ??
-    pick(GRAND_TOTAL) ??
-    pick(TOTAL) ??
-    pick(AMOUNT_WORDS);
+    gross && plain
+      ? valueOf(plain) > valueOf(gross)
+        ? plain
+        : gross
+      : (gross ?? plain ?? pick(AMOUNT_WORDS));
   if (strong) {
     const read = readAmount(strong, separator);
+    if (wholeOnly) read.ambiguous = false;
     if (read.value > 0) {
       return {
         ...read,
-        confidence: (read.ambiguous ? "low" : "high") as Confidence,
+        // "247.8" is a figure with a digit lost, not a price: ask.
+        confidence: (read.ambiguous || /[.,]\d$/.test(strong)
+          ? "low"
+          : "high") as Confidence,
       };
     }
+  }
+  // Only a subtotal: the nearest thing to a total this bill shows, unless
+  // something was taken off it afterwards.
+  const reduced = lines.some((line) =>
+    includesAny(line.toLowerCase(), REDUCTIONS),
+  );
+  const subtotal = reduced ? undefined : pick(SUBTOTAL, () => false);
+  if (subtotal) {
+    return {
+      ...readAmount(subtotal, separator),
+      confidence: "low" as Confidence,
+    };
   }
   // No total line. Score what is left: a figure beside a currency sign or
   // code beats a bare number (an account or reference number), and among
@@ -268,7 +331,8 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
     const found = amountsWithCurrency(line);
     for (const { token, withCurrency: beside } of found) {
       const withCurrency = beside || (labelCurrency && found.length === 1);
-      const hasDecimals = /[.,]\d{1,2}$/.test(token);
+      const hasDecimals =
+        /[.,]\d{1,2}$/.test(token) || (wholeOnly && GROUPED.test(token));
       if (!hasDecimals && !withCurrency) continue;
       if (!hasDecimals && token.replace(/\D/g, "").length > 7) continue;
       const read = readAmount(token, separator);
@@ -506,11 +570,16 @@ const findPayee = (allLines: string[], payees: string[]) => {
         !/(www\.|https?:|@|\btel\b|\+\d)/i.test(line),
     );
   if (!first) return undefined;
-  const value = first.replace(/\s+/g, " ").trim().slice(0, 60);
+  // The paper's edge or a crease before the name reads as a thin stroke:
+  // "I HARBOUR", "| Kiosk".
+  const value = first
+    .replace(/^(?:[|Il1!i{}[\]()_~=—-]\s+)+/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
   return { value, confidence: "low" as Confidence, isNew: true };
 };
 
-const SUBTOTAL = ["subtotal", "sub total", "subtotaal", "zwischensumme"];
 const TAX = /\b(?:vat|btw|tax|iva|mwst)\b/i;
 
 /** Checks the total against "subtotal plus tax", where a bill shows both. */
@@ -543,13 +612,21 @@ const crossCheck = (
   if (!amount || subtotal === undefined || taxes.length === 0) return amount;
 
   const cents = (value: number) => Math.round(value * 100);
-  const sum = taxes.reduce((total, tax) => total + cents(tax), cents(subtotal));
-  if (cents(amount.value) === sum) return { ...amount, confidence: "high" };
-  const printed = lines.some((line) => {
-    const value = lastAmount(line);
-    return value !== undefined && cents(value) === sum;
-  });
-  if (printed) return { ...amount, value: sum / 100, confidence: "high" };
+  // Tills often print the same tax twice ("TAX 3.63", then "8.25% TAX RATE
+  // 3.63"), so it is counted once too.
+  const sums = [taxes, [...new Set(taxes)]].map((each) =>
+    each.reduce((total, tax) => total + cents(tax), cents(subtotal)),
+  );
+  if (sums.includes(cents(amount.value)))
+    return { ...amount, confidence: "high" };
+  const printed = sums.find((sum) =>
+    lines.some((line) => {
+      const value = lastAmount(line);
+      return value !== undefined && cents(value) === sum;
+    }),
+  );
+  if (printed !== undefined)
+    return { ...amount, value: printed / 100, confidence: "high" };
   // Otherwise leave it: many receipts have the tax inside the subtotal.
   return amount;
 };

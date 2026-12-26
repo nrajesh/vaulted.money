@@ -10,7 +10,7 @@ let ledgers: Ledger[] = [];
 const generateDiverseDemoData = vi.fn(async () => undefined);
 
 vi.mock("@/context/DataProviderContext", () => ({
-  useDataProvider: () => ({}),
+  useDataProvider: () => ({ getLedgers: async () => ledgers }),
 }));
 vi.mock("@/contexts/LedgerContext", () => ({
   useLedger: () => ({

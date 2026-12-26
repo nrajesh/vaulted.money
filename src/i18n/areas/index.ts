@@ -51,6 +51,7 @@ import { browserSupport } from "./browserSupport";
 import { pullToSync } from "./pullToSync";
 import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
+import { backupFirst } from "./backupFirst";
 import { billScan } from "./billScan";
 import { statementImport } from "./statementImport";
 import { aiErrors } from "./aiErrors";
@@ -154,6 +155,7 @@ export const areaTranslations: AreaTranslations[] = [
   tabletAndWide,
   attachments,
   billScan,
+  backupFirst,
   statementImport,
   aiErrors,
   loading,

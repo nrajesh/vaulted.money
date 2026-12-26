@@ -151,7 +151,7 @@ export const BatchScanDialog = ({
     if (!files.length || !activeLedger) return;
     const controller = new AbortController();
     abort.current = controller;
-    const reader = createBillReader(i18n.language);
+    const reader = createBillReader();
     controller.signal.addEventListener("abort", () => void reader.close());
     setPhase("reading");
     setAiFilled(new Set());

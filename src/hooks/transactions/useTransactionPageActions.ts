@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import Papa from "papaparse";
 import { useTranslation } from "react-i18next";
 import { writeCsvImport } from "@/utils/csvImport";
+import { continuitySync } from "@/utils/continuitySync";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
@@ -696,7 +697,9 @@ export const useTransactionPageActions = (
           }
 
           desc += " Use Detect transfers to review possible transfer pairs.";
-          if (tidied) desc += ` ${tidyUpMessage(t, [tidied])}`;
+          const tidiedText = tidied && tidyUpMessage(t, [tidied]);
+          if (tidiedText) desc += ` ${tidiedText}`;
+          continuitySync.notifyChange();
           if (tidyFailed) {
             desc += ` ${t("importOptions.tidyFailed", {
               defaultValue: "Imported, but the tidy-up failed.",

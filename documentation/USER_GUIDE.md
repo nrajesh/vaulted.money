@@ -57,7 +57,7 @@ A transaction that comes back on a schedule has a **Repeats** setting (for examp
 You can keep a photo or PDF of a bill with a transaction.
 
 - Open the transaction (or add a new one) and choose **Attach file**. Pick a photo or a PDF, up to 25 MB.
-- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. If the exact same file is already attached to another transaction, a note tells you which one.
+- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. Photos are read the same way on every device; Tamil print is not supported. If the bill shows no date, the date already filled in is kept and a note says so. If the exact same file is already attached to another transaction, a note tells you which one.
 - To add several at once, open **Transactions → Actions → Scan bills** and pick the photos or PDFs (on a computer you can pick a folder). They are read one by one on this device; you can stop at any time and review what was read so far. On the review screen, rows marked **Check** need you first (an unclear or missing date, total or payee). A payee you have not used before gets a note and is added to your payees when you save. The same file picked twice, or one already attached to a transaction, starts unticked. A bill with the same date, payee and amount as an existing purchase is only a note and stays ticked, because repeat purchases happen. Choose the account and category once at the top, then **Add**. The whole batch appears in **Change history**, where one Undo removes it.
 - Or drop a file on a transaction in the list (desktop app, website, and iPhone or iPad when you drag a file in from another app). If it already has a bill, you are asked before it is replaced.
 - A bill's amount never has to match the transaction: a shared lunch or a part payment is fine.
@@ -238,6 +238,8 @@ The copies are listed under **Automatic safety copies** under **Backup & data �
 - **Save as file** keeps a copy as a backup file you can store wherever you like.
 - **Delete** (in the **⋯** menu) removes one copy. To remove several, tap **Select**, tick the ones you want and delete them together.
 
+**A backup file in your own folder.** Before **Generate demo data**, **Reset all data** or an import that replaces everything, the app also saves a full backup file, attached bills included, in a folder you choose. It asks for the folder the first time and uses the same one after that, or the folder of a scheduled backup if you have one (that file is encrypted with the schedule's password). A file in a folder you picked yourself is not encrypted. You can go on without a file, or cancel. Some browsers can't save to a folder; there, export a backup first. Unticking **Keep a safety copy on this device** in the reset window also skips this file.
+
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
@@ -255,7 +257,11 @@ Things to know:
 
 **Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-Device Continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
 
-If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup & data → Manual** if you need it.
+When a sync brings in changes from another device, a short message says so.
+
+If both devices changed since they last synced, the app asks which copy to keep, and shows how many ledgers and transactions each one holds and when the other was saved. The copy you do not choose is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup & data → Manual** if you need it.
+
+**Importing a backup while syncing.** With **Reset current data** ticked, the imported books replace the ones in the sync folder too, and so on your other devices, without a question; the folder's previous copy is kept as a `ledger-conflict-` file. Another device with changes of its own still asks before it takes them. Without that tick, the imported ledgers are added and synced like any other change.
 
 **Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once into a `bills` folder inside your sync folder, so `ledger.json` stays easy to find. Bill files that an earlier version left next to `ledger.json` are still read. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there (in `bills`, or beside `ledger.json` for older ones) when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 

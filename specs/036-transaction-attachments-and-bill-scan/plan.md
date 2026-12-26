@@ -1,5 +1,7 @@
 # 036 — Transaction attachments and bill scanning
 
+> **Changed 26 December 2026:** photos are read with PP-OCRv6 models through `onnxruntime-web`, not tesseract.js. Mentions of Tesseract below describe the first version.
+
 Source: user request (2026-12-09) plus the owner's notes, recorded in `documentation/BACKLOG.md` → Later. This plan replaces that backlog entry once work starts.
 
 ## Goal

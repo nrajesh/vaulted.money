@@ -891,6 +891,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     check: Partial<Record<"date" | "amount" | "vendor", unknown>>;
     attachedTo?: ScanResult["alreadyAttachedTo"];
     newPayee: boolean;
+    noDate: boolean;
   } | null>(null);
   React.useEffect(() => {
     if (isOpen) setScan(null);
@@ -936,6 +937,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         check,
         attachedTo: alreadyAttachedTo,
         newPayee: !!fields.payee?.isNew,
+        noDate: !fields.date,
       });
     },
     [form, setTransactionType],
@@ -1085,11 +1087,18 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           defaultValue: "Please check: {{fields}}.",
         })
       : null;
-  const dateCheck = checkNote(
+  const dateToCheck = checkNote(
     "date",
     scannedDate,
     t("billScan.field.date", { defaultValue: "date" }),
   );
+  // No date on the bill is no mistake in the date shown: say it plainly.
+  const dateCheck =
+    dateToCheck && scan?.noDate
+      ? t("billScan.noDate", {
+          defaultValue: "No date found on the bill, so this one was kept.",
+        })
+      : dateToCheck;
   const amountCheck = checkNote(
     "amount",
     scannedAmount,
@@ -1540,7 +1549,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         className="px-4 pb-3"
                                       />
                                     )}
-                                    <FieldNote warning className="px-4 pb-2">
+                                    <FieldNote
+                                      warning={!scan?.noDate}
+                                      className="px-4 pb-2"
+                                    >
                                       {dateCheck}
                                     </FieldNote>
                                     <FormMessage className="px-4 pb-2" />
@@ -2020,7 +2032,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     earliest={earliestStart}
                                   />
                                 )}
-                                <FieldNote warning>{dateCheck}</FieldNote>
+                                <FieldNote warning={!scan?.noDate}>
+                                  {dateCheck}
+                                </FieldNote>
                                 <FormMessage />
                               </FormItem>
                             )}
