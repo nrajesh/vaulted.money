@@ -1,6 +1,7 @@
-import i18n from "i18next";
+import i18n, { type BackendModule, type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
-import { resources, type SupportedLanguage } from "./resources";
+import english from "virtual:translations/en";
+import type { SupportedLanguage } from "./languages";
 import {
   getEnabledLanguages,
   isLanguageEnabled,
@@ -11,8 +12,60 @@ import {
   removeCustomLanguage,
   upsertCustomLanguage,
 } from "./customLanguages";
+
+type Translations = Record<string, unknown>;
+
+/**
+ * English is always there, because it fills any gap. The other built-in
+ * languages are separate files, fetched when someone uses them.
+ */
+const languageLoaders: Record<
+  string,
+  () => Promise<{ default: Translations }>
+> = {
+  es: () => import("virtual:translations/es"),
+  zh: () => import("virtual:translations/zh"),
+  nl: () => import("virtual:translations/nl"),
+  ta: () => import("virtual:translations/ta"),
+};
+
+/** A built-in language's own text, or undefined when it cannot be loaded. */
+export const loadBuiltInTranslations = async (
+  code: string,
+): Promise<Translations | undefined> => {
+  if (code === "en") return english;
+  try {
+    return (await languageLoaders[code]?.())?.default;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Lets i18next fetch a language itself, so every `changeLanguage` call waits
+ * for the text. If the file cannot be fetched, English shows instead.
+ */
+const languageFiles: BackendModule = {
+  type: "backend",
+  init: () => {},
+  read: (language, _namespace, callback) => {
+    const load = languageLoaders[language];
+    if (!load) {
+      callback(null, {});
+      return;
+    }
+    load().then(
+      (file) => callback(null, file.default),
+      (error) => {
+        console.error(`Could not load the language "${language}"`, error);
+        callback(error, false);
+      },
+    );
+  },
+};
+
 const getMergedResources = () => {
-  const merged = { ...resources };
+  const merged: Resource = { en: { translation: english } };
   for (const customLanguage of getCustomLanguages()) {
     merged[customLanguage.code] = {
       translation: customLanguage.translations,
@@ -37,16 +90,24 @@ const getInitialLanguage = () => {
   return enabledLanguages[0] ?? "en";
 };
 
-if (!i18n.isInitialized) {
-  i18n.use(initReactI18next).init({
+/**
+ * Settles once the chosen language can be shown (at once for English), also
+ * when it could not be loaded. Wait for it before the first render, or the
+ * page would flash English.
+ */
+export const languageReady: Promise<unknown> = i18n
+  .use(languageFiles)
+  .use(initReactI18next)
+  .init({
     resources: getMergedResources(),
+    partialBundledLanguages: true,
     lng: getInitialLanguage(),
     fallbackLng: "en",
     interpolation: {
       escapeValue: false,
     },
-  });
-}
+  })
+  .catch(() => undefined);
 
 // "languageChanged" does not fire for the initial language, so set it here.
 document.documentElement.lang = i18n.language;

@@ -75,6 +75,7 @@ import { phoneFilters } from "./phoneFilters";
 import { longLists } from "./longLists";
 import { tabletAndWide } from "./tabletAndWide";
 import { termsOfUse } from "./termsOfUse";
+import { loading } from "./loading";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
@@ -153,6 +154,7 @@ export const areaTranslations: AreaTranslations[] = [
   billScan,
   statementImport,
   aiErrors,
+  loading,
 ];
 
 /**

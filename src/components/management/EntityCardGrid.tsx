@@ -183,6 +183,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
       // across two columns, and pb-3 (not a margin) is the gap between them.
       <li
         key={item.id}
+        data-select-row=""
         data-reorder-id={onReorder ? item.id : undefined}
         className={
           groupBy ? "min-w-0 break-inside-avoid pb-3" : "h-full min-w-0"

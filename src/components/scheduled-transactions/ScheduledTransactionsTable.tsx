@@ -362,6 +362,7 @@ export function ScheduledTransactionsTable({
                 >
                   {({ menuButton }) => (
                     <div
+                      data-select-row=""
                       className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
                         selectedIds.has(transaction.id)
                           ? "app-row-selected"
@@ -545,6 +546,7 @@ export function ScheduledTransactionsTable({
                     <ContextMenu key={transaction.id || `sched-txn-${index}`}>
                       <ContextMenuTrigger asChild>
                         <TableRow
+                          data-select-row=""
                           className={`group cursor-pointer hover:bg-muted/50 ${selectedIds.has(transaction.id) ? "bg-muted" : ""} ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
                           tabIndex={0}
                           onClick={() => onEdit && onEdit(transaction)}
@@ -821,11 +823,7 @@ export function ScheduledTransactionsTable({
                       ? undefined
                       : () => paginate(currentPage - 1)
                   }
-                  className={
-                    currentPage === 1
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
+                  disabled={currentPage === 1}
                 />
               </PaginationItem>
               <PaginationItem>
@@ -844,11 +842,7 @@ export function ScheduledTransactionsTable({
                       ? undefined
                       : () => paginate(currentPage + 1)
                   }
-                  className={
-                    currentPage === totalPages
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
+                  disabled={currentPage === totalPages}
                 />
               </PaginationItem>
             </PaginationContent>

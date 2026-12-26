@@ -74,7 +74,8 @@ export const PhoneFilters = ({
           className={cn("h-11 shrink-0 gap-2 px-3 sm:hidden", className)}
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          <span>{label}</span>
+          {/* The space keeps the two words apart for tools that read the text. */}
+          <span>{label}</span>{" "}
           {count > 0 && (
             <span
               data-phone-filters-count=""

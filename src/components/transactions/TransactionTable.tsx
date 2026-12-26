@@ -400,6 +400,7 @@ const TransactionRow = React.memo(
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <TableRow
+            data-select-row=""
             {...dropProps}
             data-dropping={dropping || undefined}
             data-state={isSelected ? "selected" : undefined}
@@ -809,6 +810,7 @@ const TransactionMobileCard = React.memo(
         >
           {({ menuButton }) => (
             <div
+              data-select-row=""
               className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
                 isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
               } ${onCardClick ? "cursor-pointer" : ""}`}
@@ -937,7 +939,7 @@ const TransactionMobileCard = React.memo(
                         aria-label={t("transactionsTable.goToSchedule", {
                           defaultValue: "Go to scheduled transaction",
                         })}
-                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-[5px] dark:bg-blue-900/30"
                       >
                         <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
@@ -1648,7 +1650,12 @@ const TransactionTable = ({
                 setCurrentPage(1); // Reset to first page when changing size
               }}
             >
-              <SelectTrigger className="h-8 w-[70px]">
+              <SelectTrigger
+                className="h-8 w-[70px]"
+                aria-label={t("transactionsTable.rowsPerPage", {
+                  defaultValue: "Rows per page",
+                })}
+              >
                 <SelectValue placeholder={pageSize.toString()} />
               </SelectTrigger>
               <SelectContent side="top">

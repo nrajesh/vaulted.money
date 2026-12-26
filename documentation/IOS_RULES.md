@@ -268,3 +268,7 @@ These rules are **normative**. The AI agent that designs and implements the iOS 
     - App Review submissions.
 - The AI SHOULD:
   - Add inline comments for any non-obvious implementation where privacy, security, or performance trade-offs are made, to aid future review.
+
+## Shortcuts and Siri
+
+Home Screen quick actions are listed in `Info.plist` and handled in `SceneDelegate.swift`. The Siri and Shortcuts action is in `AppActions.swift`; its phrases are in each `*.lproj/AppShortcuts.strings`. Both hand a `vaultedmoney://` address to the web app (`src/utils/appActions.ts`). No URL scheme is registered, so other apps cannot send one. Nothing is saved without the person pressing Save.

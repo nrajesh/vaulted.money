@@ -15,7 +15,7 @@ import { saveEnabledLanguages } from "@/i18n/languagePreferences";
 import {
   builtInLanguageOptions,
   type SupportedLanguage,
-} from "@/i18n/resources";
+} from "@/i18n/languages";
 import { getCustomLanguages } from "@/i18n/customLanguages";
 import { sortLanguageOptionsByEnglishName } from "@/i18n/sortLanguages";
 import i18n, { unregisterCustomLanguage } from "@/i18n/config";

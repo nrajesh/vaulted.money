@@ -265,6 +265,10 @@ If a device says the file is encrypted or the passphrase is wrong, enter the pas
 
 The desktop app can run a local API so you can manage your data with scripts, Postman or your own interface instead of the GUI. It is off by default. Turn it on in Settings, copy the token, and see [API.md](API.md) and [API_COOKBOOK.md](API_COOKBOOK.md) for what you can do. It only accepts connections from your own computer and is not available in the web or mobile apps.
 
+## App Icon Shortcuts And Siri (Phones)
+
+Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also say "Add a transaction to Vaulted Money", or use the "Add transaction" action in Shortcuts. An automation that runs when you pay with a card can pass the amount and shop to it. The form opens filled in; nothing is saved until you press Save.
+
 ## Swipe And Long Press
 
 On a touch screen, the cards in these lists answer to a finger:
@@ -287,6 +291,8 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - Swiping works with a finger or a pen, not a mouse. It does not start inside a text field (so you can still select or edit text, such as an exchange rate), or right at the left edge of the screen (where iPhone's back swipe lives).
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
 - The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
+
+**Selecting several:** on a touch screen, drag down a list with two fingers to tick every row you pass.
 
 ## Help And Display Settings
 
