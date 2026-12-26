@@ -30,7 +30,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { computeRunningBalances } from "@/utils/runningBalance";
 import { transactionCopyToEdit } from "@/utils/duplicateTransaction";
 import { cn } from "@/lib/utils";
-import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
+import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -79,6 +79,7 @@ const Transactions = () => {
     transactions: allTransactions,
     scheduledTransactions,
     isLoadingTransactions,
+    isLoadingScheduledTransactions,
     deleteMultipleTransactions,
     invalidateAllData,
     addTransaction,
@@ -1198,7 +1199,9 @@ const Transactions = () => {
           <TransactionTable
             transactions={filteredTransactions}
             allData={combinedTransactions}
-            loading={isLoadingTransactions}
+            // Upcoming scheduled payments sort to the top of the list, so wait for
+            // them too: drawn first without them, every row jumped down.
+            loading={isLoadingTransactions || isLoadingScheduledTransactions}
             onRefresh={invalidateAllData}
             onDeleteTransactions={handleDeleteTransactionsWrapper}
             onAddTransaction={addTransaction}

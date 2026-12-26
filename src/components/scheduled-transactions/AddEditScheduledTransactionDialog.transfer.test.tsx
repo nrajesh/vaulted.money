@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { format, subDays } from "date-fns";
+// Fetched here, or a slow machine spends the first test's wait loading it.
+import "@/components/dialogs/AddEditTransactionDialog";
 import { AddEditScheduledTransactionDialog } from "./AddEditScheduledTransactionDialog";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
@@ -71,7 +73,7 @@ const schedule = (over: Partial<ScheduledTransaction> = {}) =>
     ...over,
   }) as ScheduledTransaction;
 
-const open = (
+const open = async (
   transaction: ScheduledTransaction | null,
   savedReceived?: number,
 ) => {
@@ -90,6 +92,8 @@ const open = (
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  // The form is loaded lazily, so it shows a moment later.
+  await screen.findByRole("dialog");
   return onSubmit;
 };
 
@@ -100,14 +104,14 @@ const save = () =>
   );
 
 describe("the scheduled window", () => {
-  it("opens a linked transfer on the Transfer tab, which cannot be left", () => {
-    open(schedule({ transfer_id: "t1", category: "Transfer" }));
+  it("opens a linked transfer on the Transfer tab, which cannot be left", async () => {
+    await open(schedule({ transfer_id: "t1", category: "Transfer" }));
     expect(tab("Transfer")).toHaveAttribute("aria-selected", "true");
     expect(tab("Expense")).toBeDisabled();
   });
 
   it("keeps a normal payment to an account-named payee, and its interval", async () => {
-    const onSubmit = open(schedule({ single_sided: true }));
+    const onSubmit = await open(schedule({ single_sided: true }));
     expect(tab("Expense")).toHaveAttribute("aria-selected", "true");
     expect(tab("Transfer")).toBeEnabled();
     save();
@@ -126,7 +130,7 @@ describe("the scheduled window", () => {
   });
 
   it("shows both amounts across currencies and keeps the saved one", async () => {
-    const onSubmit = open(
+    const onSubmit = await open(
       schedule({
         vendor: "Dollars",
         transfer_id: "t1",
@@ -145,7 +149,7 @@ describe("the scheduled window", () => {
   });
 
   it("refuses a new schedule that starts in the past", async () => {
-    const onSubmit = open(
+    const onSubmit = await open(
       schedule({ id: "", date: "2020-01-01T12:00:00", vendor: "Landlord" }),
     );
     save();
@@ -156,7 +160,7 @@ describe("the scheduled window", () => {
   });
 
   it("greys out past days, so they cannot be picked", async () => {
-    open(null);
+    await open(null);
     fireEvent.click(screen.getByRole("button", { name: /^Start date:/ }));
     const yesterday = subDays(new Date(), 1);
     const days = await screen.findAllByRole("button", {
@@ -167,8 +171,8 @@ describe("the scheduled window", () => {
 });
 
 describe("the date of a saved schedule", () => {
-  it("is called the next date, since earlier ones are already recorded", () => {
-    open(schedule());
+  it("is called the next date, since earlier ones are already recorded", async () => {
+    await open(schedule());
     expect(
       screen.getByRole("button", { name: /^Next date:/ }),
     ).toBeInTheDocument();

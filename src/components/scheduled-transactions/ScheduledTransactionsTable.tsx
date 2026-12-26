@@ -821,11 +821,7 @@ export function ScheduledTransactionsTable({
                       ? undefined
                       : () => paginate(currentPage - 1)
                   }
-                  className={
-                    currentPage === 1
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
+                  disabled={currentPage === 1}
                 />
               </PaginationItem>
               <PaginationItem>
@@ -844,11 +840,7 @@ export function ScheduledTransactionsTable({
                       ? undefined
                       : () => paginate(currentPage + 1)
                   }
-                  className={
-                    currentPage === totalPages
-                      ? "pointer-events-none opacity-50"
-                      : "cursor-pointer"
-                  }
+                  disabled={currentPage === totalPages}
                 />
               </PaginationItem>
             </PaginationContent>

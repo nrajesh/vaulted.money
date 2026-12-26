@@ -1,4 +1,4 @@
-import { supportedLanguages, type SupportedLanguage } from "./resources";
+import { supportedLanguages, type SupportedLanguage } from "./languages";
 import { getCustomLanguages } from "./customLanguages";
 
 const ENABLED_LANGUAGES_STORAGE_KEY = "app-enabled-languages";
