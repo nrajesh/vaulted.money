@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { format, subDays } from "date-fns";
+// Fetched here, or a slow machine spends the first test's wait loading it.
+import "@/components/dialogs/AddEditTransactionDialog";
 import { AddEditScheduledTransactionDialog } from "./AddEditScheduledTransactionDialog";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
@@ -90,7 +92,7 @@ const open = async (
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  // The form is a file of its own, so it shows a moment later.
+  // The form is loaded lazily, so it shows a moment later.
   await screen.findByRole("dialog");
   return onSubmit;
 };
