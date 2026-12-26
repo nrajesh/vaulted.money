@@ -613,7 +613,20 @@ const Transactions = () => {
   };
 
   /** `linked` holds the legs just paired as transfers: they need no category. */
-  const handleBulkCategorize = async (linked = new Set<string>()) => {
+  // Retry in a failure message must not start a second run beside one going.
+  const categorizing = React.useRef(false);
+  const handleBulkCategorize = async (linked?: Set<string>) => {
+    if (categorizing.current) return;
+    categorizing.current = true;
+    try {
+      await runBulkCategorize(linked);
+    } finally {
+      categorizing.current = false;
+    }
+  };
+
+  const runBulkCategorize = async (linked = new Set<string>()) => {
+    let recorded = false;
     // Set once there is something to categorize, so the run can be recorded.
     let attempt: {
       ledgerId: string;
@@ -802,17 +815,20 @@ const Transactions = () => {
         const { backedUp } = await withSafetyBackup(
           dataProvider,
           { reason: "ai_categorize" },
-          async () => {
+          async (safetyBackupId) => {
             const write = async () => {
               for (let i = 0; i < updates.length; i++) {
                 await updateTransaction(updates[i]);
               }
             };
             if (!attempt) return write();
+            // From here the run records its own failure.
+            recorded = true;
             ({ runId } = await recordChanges(
               dataProvider,
               {
                 ...attempt,
+                safetyBackupId,
                 sources,
                 unanswered,
                 kinds: ["changed"],
@@ -879,7 +895,7 @@ const Transactions = () => {
       }
     } catch (e) {
       console.error("Bulk categorization error:", e);
-      if (attempt) {
+      if (attempt && !recorded) {
         await recordOutcome(
           dataProvider,
           attempt,

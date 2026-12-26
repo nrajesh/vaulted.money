@@ -168,3 +168,25 @@ describe("generateDiverseDemoData", () => {
     expect(progress.filter((p) => p === 100)).toHaveLength(1);
   });
 });
+
+describe("demo change history", () => {
+  it("includes a run of suggested budgets", async () => {
+    const provider = createMockProvider();
+    vi.mocked(provider.getBudgetsWithSpending).mockResolvedValue([
+      {
+        id: "b1",
+        category_name: "Food",
+        start_date: "2029-03-01",
+        target_amount: 100,
+        currency: "USD",
+      },
+    ] as never);
+    await generateDiverseDemoData(provider, () => {}, {
+      now: new Date(2029, 2, 14, 18, 0),
+      seed: 3,
+    });
+    expect(provider.saveChangeRun).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "generate_budgets" }),
+    );
+  });
+});
