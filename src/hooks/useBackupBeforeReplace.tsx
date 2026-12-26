@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Capacitor } from "@capacitor/core";
 import {
   Dialog,
   DialogContent,
@@ -12,11 +11,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDataProvider } from "@/context/DataProviderContext";
 import {
+  canPickFolder,
   findBackupTarget,
   rememberBackupFolder,
   saveBackupFile,
 } from "@/utils/backupBeforeReplace";
-import { isElectron } from "@/utils/electron";
 import { selectSyncDirectory } from "@/utils/fs-adapter";
 import { showSuccess } from "@/utils/toast";
 
@@ -27,11 +26,6 @@ const isCancelled = (error: unknown) => {
   const { name, message } = (error ?? {}) as Partial<Error>;
   return name === "AbortError" || /cancell?ed/i.test(message ?? "");
 };
-
-const canPickFolder = () =>
-  Capacitor.isNativePlatform() ||
-  isElectron() ||
-  "showDirectoryPicker" in window;
 
 /**
  * `backUpFirst(action)` saves a full backup file, then runs the action. With
@@ -46,13 +40,8 @@ export const useBackupBeforeReplace = () => {
   const [failed, setFailed] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
-  const saved = (file: string) =>
-    showSuccess(
-      t("backupFirst.saved", {
-        file,
-        defaultValue: "Backup saved: {{file}}",
-      }),
-    );
+  const saved = () =>
+    showSuccess(t("backupFirst.saved", { defaultValue: "Backup saved." }));
 
   const backUpFirst = async (action: Action) => {
     // Nothing to lose in an empty app.
@@ -64,7 +53,8 @@ export const useBackupBeforeReplace = () => {
     try {
       const target = await findBackupTarget(dataProvider);
       if (target) {
-        saved(await saveBackupFile(dataProvider, target));
+        await saveBackupFile(dataProvider, target);
+        saved();
         await action();
         return;
       }
@@ -87,7 +77,8 @@ export const useBackupBeforeReplace = () => {
     try {
       const folder = await selectSyncDirectory();
       if (!folder) return;
-      saved(await saveBackupFile(dataProvider, { folder }));
+      await saveBackupFile(dataProvider, { folder });
+      saved();
       await rememberBackupFolder(folder).catch(() => undefined);
     } catch (error) {
       // Closing the folder window is not a failure: the question stays open.
@@ -116,31 +107,23 @@ export const useBackupBeforeReplace = () => {
             {canPickFolder()
               ? t("backupFirst.body", {
                   defaultValue:
-                    "Your current data is about to be replaced. Choose a folder for a full backup, attached bills included. The app uses the same folder next time.",
+                    "Choose a private folder: the file isn't encrypted. The app will use it next time too.",
                 })
               : t("backupFirst.noFolders", {
                   defaultValue:
-                    "Your current data is about to be replaced, and this browser cannot save to a folder. Cancel and use Export under Backup & data first if you want to keep it.",
+                    "This browser can't save to a folder. To keep your data, cancel and export it first.",
                 })}
           </DialogDescription>
         </DialogHeader>
-        {canPickFolder() && (
-          <p className="text-sm text-muted-foreground">
-            {t("backupFirst.plain", {
-              defaultValue:
-                "The file is not encrypted, so choose a folder only you can open.",
-            })}
-          </p>
-        )}
         {failed && (
           <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {t("backupFirst.failed", {
               defaultValue:
-                "The backup could not be saved there. Nothing was changed. Choose another folder.",
+                "Couldn't save there. Nothing was changed. Try another folder.",
             })}
           </p>
         )}
-        <DialogFooter className="gap-2 sm:flex-col sm:space-x-0">
+        <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
           {canPickFolder() && (
             <Button
               className="h-auto min-h-11 whitespace-normal"
@@ -148,7 +131,7 @@ export const useBackupBeforeReplace = () => {
               onClick={() => void chooseFolder()}
             >
               {t("backupFirst.choose", {
-                defaultValue: "Choose folder and continue",
+                defaultValue: "Choose folder",
               })}
             </Button>
           )}
@@ -159,11 +142,11 @@ export const useBackupBeforeReplace = () => {
             onClick={() => void goOn()}
           >
             {t("backupFirst.skip", {
-              defaultValue: "Continue without a backup file",
+              defaultValue: "Continue without backup",
             })}
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
             className="h-auto min-h-11 whitespace-normal"
             disabled={busy}
             onClick={() => setWaiting(null)}

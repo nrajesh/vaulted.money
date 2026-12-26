@@ -55,8 +55,7 @@ const start = async () => {
   await user.click(screen.getByText("go"));
   return user;
 };
-const choose = () =>
-  screen.findByRole("button", { name: "Choose folder and continue" });
+const choose = () => screen.findByRole("button", { name: "Choose folder" });
 
 beforeEach(async () => {
   vi.stubGlobal("__APP_VERSION__", "test");

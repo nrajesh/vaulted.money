@@ -243,7 +243,7 @@ The copies are listed under **Automatic safety copies** under **Backup & data â†
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
+- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. With the box unticked, a button lets you save a backup file by hand first. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
 - If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate demo data** replaces everything, so the app asks before going on without a copy.
 

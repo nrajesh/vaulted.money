@@ -3,6 +3,7 @@ import { get, set } from "idb-keyval";
 import type { DataProvider } from "@/types/dataProvider";
 import { zipToEncryptablePlaintext } from "@/utils/attachments/backupArchive";
 import { buildBackupFile } from "./backupUtils";
+import { isElectron } from "./electron";
 import { checkSyncPermission, writeSyncFile } from "./fs-adapter";
 
 /**
@@ -17,6 +18,12 @@ import { checkSyncPermission, writeSyncFile } from "./fs-adapter";
 
 /** The folder picked for these files. Not in the app's database: a reset deletes that. */
 const FOLDER_KEY = "vaultedmoney_backup_folder";
+
+/** Firefox and Safari cannot save to a folder; the apps and Chrome can. */
+export const canPickFolder = () =>
+  Capacitor.isNativePlatform() ||
+  isElectron() ||
+  "showDirectoryPicker" in window;
 
 export interface BackupTarget {
   folder: unknown;

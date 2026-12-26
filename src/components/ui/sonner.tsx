@@ -15,7 +15,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
       // pop-ups (ui/toast.tsx). Sonner switches to `mobileOffset` on narrow
       // screens, so both need it.
       offset="calc(4rem + env(safe-area-inset-top))"
-      mobileOffset="calc(4rem + env(safe-area-inset-top))"
+      // One value would count for all four sides and squeeze messages into a
+      // narrow column on phones.
+      mobileOffset={{
+        top: "calc(4rem + env(safe-area-inset-top))",
+        left: "calc(1rem + var(--safe-area-left, 0px))",
+        right: "calc(1rem + var(--safe-area-right, 0px))",
+      }}
       toastOptions={{
         classNames: {
           toast:
