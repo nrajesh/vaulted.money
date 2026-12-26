@@ -39,7 +39,7 @@ Before committing, ask: _"Can this be reproduced by running a command?"_ If yes,
 
 - **Framework**: React 19 + TypeScript + Vite
 - **Styling**: Tailwind CSS + shadcn/ui
-- **Icons**: lucide-react (lucide-react-motion on the homepage)
+- **Icons**: lucide-react
 - **State**: TanStack Query, React Context, Dexie (IndexedDB)
 - **Routing**: React Router — BrowserRouter for web, HashRouter for Electron/Capacitor
 - **Desktop**: Electron (source in `electron/`)

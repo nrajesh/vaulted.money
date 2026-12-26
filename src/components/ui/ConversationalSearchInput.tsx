@@ -613,6 +613,20 @@ export function ConversationalSearchInput({
     return renderRootSuggestions();
   };
 
+  /** The text on the closed box, and its name for screen readers. */
+  const closedLabel =
+    step === "ROOT"
+      ? (placeholder ??
+        t("filters.searchBar.placeholder", {
+          defaultValue: "Filter transactions...",
+        }))
+      : t("filters.conversational.filterBy", {
+          step: t(`filters.conversational.${step.toLowerCase()}`, {
+            defaultValue: step.toLowerCase(),
+          }).toLowerCase(),
+          defaultValue: `Filter by ${step.toLowerCase()}...`,
+        });
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -620,6 +634,8 @@ export function ConversationalSearchInput({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          // A combobox is not named by the text inside it.
+          aria-label={closedLabel}
           onKeyDown={(event) => {
             // The box is a button. A keyboard user who tabs to it and starts
             // typing used to lose the first letters (they went to the button)
@@ -644,19 +660,7 @@ export function ConversationalSearchInput({
             className,
           )}
         >
-          <span className="min-w-0 truncate">
-            {step === "ROOT"
-              ? (placeholder ??
-                t("filters.searchBar.placeholder", {
-                  defaultValue: "Filter transactions...",
-                }))
-              : t("filters.conversational.filterBy", {
-                  step: t(`filters.conversational.${step.toLowerCase()}`, {
-                    defaultValue: step.toLowerCase(),
-                  }).toLowerCase(),
-                  defaultValue: `Filter by ${step.toLowerCase()}...`,
-                })}
-          </span>
+          <span className="min-w-0 truncate">{closedLabel}</span>
           <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>

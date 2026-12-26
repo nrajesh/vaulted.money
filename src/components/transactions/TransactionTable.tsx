@@ -1648,7 +1648,12 @@ const TransactionTable = ({
                 setCurrentPage(1); // Reset to first page when changing size
               }}
             >
-              <SelectTrigger className="h-8 w-[70px]">
+              <SelectTrigger
+                className="h-8 w-[70px]"
+                aria-label={t("transactionsTable.rowsPerPage", {
+                  defaultValue: "Rows per page",
+                })}
+              >
                 <SelectValue placeholder={pageSize.toString()} />
               </SelectTrigger>
               <SelectContent side="top">

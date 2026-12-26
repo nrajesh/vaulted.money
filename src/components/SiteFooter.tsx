@@ -17,7 +17,7 @@ interface SiteFooterProps {
 }
 
 const footerLinkClassName =
-  "app-text-link font-medium text-sky-700 transition-colors hover:text-sky-800 dark:text-sky-300 dark:hover:text-sky-200";
+  "app-text-link inline-flex min-h-6 items-center font-medium text-sky-700 transition-colors hover:text-sky-800 dark:text-sky-300 dark:hover:text-sky-200";
 
 /**
  * The footer's badges and links, without the bar around them. The footer
@@ -29,6 +29,12 @@ export const SiteFooterContent = ({
   legalInDialog = false,
 }: SiteFooterProps) => {
   const { t } = useTranslation();
+  // The name starts with the word on screen, so "click freedom" works by voice.
+  const freedomLabel = `${t("layout.footer.freedom", {
+    defaultValue: "freedom",
+  })}: ${t("layout.footer.githubAria", {
+    defaultValue: "Open Vaulted Money on GitHub",
+  })}`;
 
   return (
     <div className="mx-auto flex max-w-3xl min-w-0 flex-col items-center gap-2 text-center">
@@ -97,9 +103,7 @@ export const SiteFooterContent = ({
             target="_blank"
             rel="noopener noreferrer"
             className={footerLinkClassName}
-            aria-label={t("layout.footer.githubAria", {
-              defaultValue: "Open Vaulted Money on GitHub",
-            })}
+            aria-label={freedomLabel}
           >
             {t("layout.footer.freedom", { defaultValue: "freedom" })}
           </a>
@@ -125,9 +129,7 @@ export const SiteFooterContent = ({
             target="_blank"
             rel="noopener noreferrer"
             className={footerLinkClassName}
-            aria-label={t("layout.footer.githubAria", {
-              defaultValue: "Open Vaulted Money on GitHub",
-            })}
+            aria-label={freedomLabel}
           >
             {t("layout.footer.freedom", { defaultValue: "freedom" })}
           </a>

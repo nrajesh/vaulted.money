@@ -84,8 +84,6 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.87.0",
-    "lucide-react-motion": "^0.5.1",
-    "motion": "^15.0.2",
     "papaparse": "^5.7.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
