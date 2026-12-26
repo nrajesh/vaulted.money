@@ -37,6 +37,106 @@ struct AddTransactionIntent: AppIntent {
     }
 }
 
+/// A card payment noted for the person to check later.
+struct WaitingPayment: Codable {
+    let id: String
+    let amount: String
+    let payee: String
+    let card: String
+    let date: String
+}
+
+/// Kept in a file inside the app's own storage until the person saves or
+/// discards each one. Not part of the ledger until then.
+enum PaymentQueue {
+    private static let lock = NSLock()
+    private static var file: URL {
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("waiting-payments.json")
+    }
+
+    static func all() throws -> [WaitingPayment] {
+        lock.lock()
+        defer { lock.unlock() }
+        return try read()
+    }
+
+    static func add(_ payment: WaitingPayment) throws {
+        try change { $0 + [payment] }
+    }
+
+    static func remove(_ id: String) throws {
+        try change { $0.filter { $0.id != id } }
+    }
+
+    private static func read() throws -> [WaitingPayment] {
+        guard FileManager.default.fileExists(atPath: file.path) else { return [] }
+        return try JSONDecoder().decode([WaitingPayment].self, from: Data(contentsOf: file))
+    }
+
+    // A file that cannot be read throws, so it is never overwritten.
+    private static func change(_ edit: ([WaitingPayment]) -> [WaitingPayment]) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        let data = try JSONEncoder().encode(edit(try read()))
+        try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+}
+
+/// For a "when I tap my card" automation: notes the payment without opening the
+/// app. The person checks it next time they do.
+struct RecordCardPaymentIntent: AppIntent {
+    static let title: LocalizedStringResource = "Record card payment"
+    static let openAppWhenRun = false
+
+    @Parameter(title: "Amount") var amount: String
+    @Parameter(title: "Payee") var payee: String?
+    @Parameter(title: "Card") var card: String?
+
+    func perform() async throws -> some IntentResult {
+        try PaymentQueue.add(WaitingPayment(
+            id: UUID().uuidString,
+            amount: amount,
+            payee: payee ?? "",
+            card: card ?? "",
+            date: ISO8601DateFormatter().string(from: Date())
+        ))
+        return .result()
+    }
+}
+
+/// JavaScript side: `src/lib/nativePayments.ts`.
+@objc(VaultedPaymentsPlugin)
+public class VaultedPaymentsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "VaultedPaymentsPlugin"
+    public let jsName = "VaultedPayments"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func list(_ call: CAPPluginCall) {
+        do {
+            let payments = try PaymentQueue.all().map {
+                ["id": $0.id, "amount": $0.amount, "payee": $0.payee, "card": $0.card, "date": $0.date]
+            }
+            call.resolve(["payments": payments])
+        } catch {
+            call.reject("Could not read the waiting payments", nil, error)
+        }
+    }
+
+    @objc func remove(_ call: CAPPluginCall) {
+        do {
+            try PaymentQueue.remove(call.getString("id") ?? "")
+            call.resolve()
+        } catch {
+            call.reject("Could not remove the payment", nil, error)
+        }
+    }
+}
+
 struct VaultedShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

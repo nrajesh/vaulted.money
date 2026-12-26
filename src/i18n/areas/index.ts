@@ -4,6 +4,7 @@ import {
   importProgressWords,
 } from "./lockedBills";
 import { feedbackEmailWords } from "./feedbackEmail";
+import { paymentInboxWords } from "./paymentInbox";
 import { menuGroupWords } from "./menuGroups";
 import { exportLocationWords } from "./exportLocation";
 import { housekeepingWords } from "./housekeeping";
@@ -91,6 +92,7 @@ export const areaTranslations: AreaTranslations[] = [
   exportLocationWords,
   menuGroupWords,
   feedbackEmailWords,
+  paymentInboxWords,
   lockedBillWords,
   unsavedWords,
   importProgressWords,

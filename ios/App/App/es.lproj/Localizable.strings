@@ -2,3 +2,5 @@
 "Amount" = "Importe";
 "Payee" = "Beneficiario";
 "Account" = "Cuenta";
+"Record card payment" = "Registrar pago con tarjeta";
+"Card" = "Tarjeta";

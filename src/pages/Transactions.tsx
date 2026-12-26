@@ -35,6 +35,14 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { PaymentInboxTray } from "@/components/transactions/PaymentInboxTray";
+import { usePaymentInbox } from "@/hooks/usePaymentInbox";
+import {
+  accountForCard,
+  draftFromPayment,
+  rememberCardAccount,
+  type WaitingPayment,
+} from "@/utils/paymentInbox";
 import { ReferenceChip } from "@/components/filters/ReferenceChip";
 import { SearchFilterBar } from "@/components/filters/SearchFilterBar";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
@@ -194,6 +202,26 @@ const Transactions = () => {
   const [unlinkTransferId, setUnlinkTransferId] = useState<string | null>(null);
 
   const [isBulkCategorizing, setIsBulkCategorizing] = useState(false);
+
+  // Card payments noted by the iPhone shortcut while the app was closed.
+  const paymentInbox = usePaymentInbox();
+  const reviewing = React.useRef<WaitingPayment | null>(null);
+  const reviewPayment = (payment: WaitingPayment) => {
+    reviewing.current = payment;
+    const account = accountForCard(
+      activeLedger?.id ?? "",
+      payment.card,
+      accounts,
+    );
+    setEditingTransaction(
+      draftFromPayment(
+        payment,
+        account,
+        allTransactions,
+      ) as unknown as Transaction,
+    );
+    setIsDialogOpen(true);
+  };
 
   // A shortcut on the app icon, or Siri (see appActions.ts).
   const appAction = (location.state as { appAction?: AppAction } | null)
@@ -1194,6 +1222,11 @@ const Transactions = () => {
 
         <div>
           <SearchFilterBar trailing={layoutToggle} />
+          <PaymentInboxTray
+            payments={paymentInbox.payments}
+            onReview={reviewPayment}
+            onDiscard={paymentInbox.remove}
+          />
           {targetId && <ReferenceChip onClear={clearTargetId} />}
         </div>
       </div>
@@ -1278,8 +1311,21 @@ const Transactions = () => {
       />
       <AddEditTransactionDialog
         isOpen={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) reviewing.current = null;
+        }}
         onSuccess={(accountName) => {
+          const payment = reviewing.current;
+          if (payment) {
+            reviewing.current = null;
+            rememberCardAccount(
+              activeLedger?.id ?? "",
+              payment.card,
+              accountName ?? "",
+            );
+            void paymentInbox.remove(payment.id);
+          }
           if (accountName && selectedAccounts.length > 0) {
             const slugifiedAccount = slugify(accountName);
             if (!selectedAccounts.includes(slugifiedAccount)) {
