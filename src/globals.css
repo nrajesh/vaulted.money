@@ -586,7 +586,7 @@ input[type="date"] {
  * Fields that follow each other share one card with dividers, as the
  * transaction window's rows do.
  */
-.phone-fields div[data-field-box][data-field-box] {
+.phone-fields div[data-field-box][data-field-box][data-field-box] {
   display: contents;
 }
 
