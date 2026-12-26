@@ -59,7 +59,7 @@ Agreed with the owner on 15 December 2026.
 
 ### Bug reports and feedback by email
 
-Built: the app opens an email to apps@imaginest.nl, with GitHub as the second way. Still open: the same address on the website, docs site and store listings; test the mail link on real devices and the desktop app. Spam filtering such as Turnstile needs a web form on the website; only add one if the address gets spam.
+Built: the app opens an email to apps@imaginest.nl, with GitHub as the second way. It is also on the website and in the support page. Still open: enter it in the store consoles; test the mail link on real devices and the desktop app. Spam filtering such as Turnstile needs a web form on the website; only add one if the address gets spam.
 
 ## 2.1
 
@@ -141,7 +141,6 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
 
 - **Two-finger drag to select:** on iPhone, a two-finger drag down a list selects several rows at once, as in Mail and Files. Consider it for the transaction and management lists. (Card swipe and long press shipped in 2.1.)
 - **Gesture follow-ups:** check card swipes, the long-press haptic tap and the iOS back swipe on a real iPhone and Android phone, which the 2.1 checks could only emulate.
-- **Search in other languages:** plain-English search only understands English phrases. Extend `src/utils/searchParser.ts` to the other app languages.
 - **EU trader address:** switch the App Store and Google Play trader address from the home address to the Zeist postbox, using the KvK extract as proof (a change goes back to review, so do it between releases).
 - **Light-mode control outlines below 3:1 (found 2026-12-12 in the attachments review):** outlined buttons and inputs measure about 1.2:1 against the page in light mode on every screen. Darken the light-mode `--input` (keep `--border` for cards) and recheck 3:1 everywhere.
 - Demo data has no sample run for suggested schedules or budgets in Change history.

@@ -97,7 +97,7 @@ Current page: ${context.pathname}
 App context: ${context.environment ? `${context.environment.channel}, v${context.environment.version}` : (context.appContext ?? "")}`;
 
 /** The address, joined when used so it is not one plain string in the page. */
-const feedbackAddress = () => ["apps", "imaginest.nl"].join("@");
+export const feedbackAddress = () => ["apps", "imaginest.nl"].join("@");
 
 /** A `mailto:` link with the report started; nothing is sent until the
  *  person presses Send in their own mail app. */
