@@ -3,13 +3,11 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { ScheduledTransaction } from "@/types/dataProvider";
-import { duplicateScheduledTransactionPayload } from "@/utils/duplicateTransaction";
 import ScheduledTransactionsPage from "@/pages/ScheduledTransactions";
 
 /*
- * Duplicate on the Upcoming bills screen adds a copy of a schedule through
- * the context's addScheduledTransaction: the same payee, amount, account,
- * category, interval and dates, under a new id.
+ * Duplicate on the Upcoming bills screen opens the add window with a copy of
+ * the schedule, under no id until it is saved.
  */
 
 const rent: ScheduledTransaction = {
@@ -81,6 +79,7 @@ vi.mock("@/contexts/CurrencyContext", () => ({
 }));
 
 const toastSuccess = vi.fn();
+const dialog = vi.fn();
 vi.mock("sonner", () => ({
   toast: {
     success: (...args: unknown[]) => toastSuccess(...args),
@@ -102,7 +101,12 @@ vi.mock("@/components/scheduled-transactions/ScheduledSearchFilterBar", () => ({
 }));
 vi.mock(
   "@/components/scheduled-transactions/AddEditScheduledTransactionDialog",
-  () => ({ AddEditScheduledTransactionDialog: () => null }),
+  () => ({
+    AddEditScheduledTransactionDialog: (props: unknown) => {
+      dialog(props);
+      return null;
+    },
+  }),
 );
 vi.mock("@/components/scheduled-transactions/SmartScheduleDialog", () => ({
   SmartScheduleDialog: () => null,
@@ -127,7 +131,7 @@ describe("Duplicating a scheduled transaction", () => {
     vi.clearAllMocks();
   });
 
-  it("creates a new schedule with the same fields under a new id", async () => {
+  it("opens the window filled in, and adds nothing until saved", async () => {
     const user = userEvent.setup();
     renderPage();
 
@@ -140,44 +144,16 @@ describe("Duplicating a scheduled transaction", () => {
       await screen.findByRole("menuitem", { name: "Duplicate" }),
     );
 
-    expect(addScheduledTransaction).toHaveBeenCalledTimes(1);
-    const payload = addScheduledTransaction.mock.calls[0][0];
-    expect(payload).not.toHaveProperty("id");
-    expect(payload).not.toHaveProperty("created_at");
-
-    expect(stored).toHaveLength(1);
-    const copy = stored[0];
-    expect(copy.id).not.toBe(rent.id);
-    expect(copy).toMatchObject({
-      user_id: rent.user_id,
-      vendor: rent.vendor,
-      account: rent.account,
-      category: rent.category,
-      sub_category: rent.sub_category,
-      amount: rent.amount,
-      currency: rent.currency,
-      frequency: rent.frequency,
-      date: rent.date,
-      end_date: rent.end_date,
-      remarks: rent.remarks,
-      ignored_dates: rent.ignored_dates,
-    });
-    expect(toastSuccess).toHaveBeenCalledWith(
-      "Scheduled transaction duplicated",
-    );
-  });
-
-  it("does not copy a transfer link: the context links the copy to a new pair", () => {
-    const payload = duplicateScheduledTransactionPayload(transfer);
-    expect(payload).not.toHaveProperty("id");
-    expect(payload).not.toHaveProperty("created_at");
-    expect(payload.transfer_id).toBeUndefined();
-    expect(payload).toMatchObject({
-      vendor: "Rainy Day Savings",
-      account: "Everyday Account",
-      amount: -100,
-      frequency: "1m",
-      date: transfer.date,
+    expect(addScheduledTransaction).not.toHaveBeenCalled();
+    expect(dialog.mock.lastCall?.[0]).toMatchObject({
+      isOpen: true,
+      transaction: {
+        id: "",
+        vendor: rent.vendor,
+        amount: rent.amount,
+        frequency: rent.frequency,
+        end_date: rent.end_date,
+      },
     });
   });
 });

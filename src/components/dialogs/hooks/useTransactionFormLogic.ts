@@ -1,3 +1,4 @@
+import { addDays } from "date-fns";
 import { repeatWord } from "@/utils/scheduleUtils";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -56,6 +57,8 @@ interface UseTransactionFormLogicProps {
     singleSided: boolean;
   }> | null;
   isOpen: boolean;
+  /** The values are a schedule's, or what a new schedule starts from. */
+  isSchedule?: boolean;
 }
 
 export type TransactionType = "expense" | "income" | "transfer";
@@ -63,6 +66,7 @@ export type TransactionType = "expense" | "income" | "transfer";
 export const useTransactionFormLogic = ({
   transactionToEdit,
   isOpen,
+  isSchedule,
 }: UseTransactionFormLogicProps) => {
   const {
     accountCurrencyMap,
@@ -124,10 +128,11 @@ export const useTransactionFormLogic = ({
   // A saved entry is a transfer when it is linked to another side. A new one
   // (a duplicate, say) is when its payee is one of the accounts, unless its
   // original was a normal payment to that name.
-  const isSaved = !!transactionToEdit?.id;
   const isLinked =
     !!transactionToEdit?.transfer_id &&
     !transactionToEdit.transfer_id.startsWith("split-");
+  // A schedule that is not a linked transfer may still become one.
+  const isSaved = !!transactionToEdit?.id && (!isSchedule || isLinked);
   const startingType = (): TransactionType => {
     if (!transactionToEdit) return "expense";
     const transfer = isSaved
@@ -213,13 +218,19 @@ export const useTransactionFormLogic = ({
           remarks: transactionToEdit.remarks || "",
           receivingAmount: transactionToEdit.receivingAmount || 0,
           recurrenceFrequency: repeatWord(schedule?.frequency),
-          recurrenceEndDate: endDate
-            ? formatDateToYYYYMMDD(new Date(endDate))
-            : "",
+          recurrenceEndDate:
+            isSchedule && transactionToEdit.recurrence_end_date
+              ? formatDateToYYYYMMDD(transactionToEdit.recurrence_end_date)
+              : endDate
+                ? formatDateToYYYYMMDD(new Date(endDate))
+                : "",
         });
       } else {
         reset({
-          date: formatDateToYYYYMMDD(new Date()),
+          // A schedule starts tomorrow unless another day is picked.
+          date: formatDateToYYYYMMDD(
+            isSchedule ? addDays(new Date(), 1) : new Date(),
+          ),
           account: "",
           vendor: "",
           category: "",
@@ -236,10 +247,16 @@ export const useTransactionFormLogic = ({
         setAccountCurrencySymbol(
           currencySymbols[selectedCurrency] || selectedCurrency,
         );
-        setDestinationAccountCurrency(null);
       });
     }
-  }, [isOpen, reset, transactionToEdit, currencySymbols, selectedCurrency]);
+  }, [
+    isOpen,
+    isSchedule,
+    reset,
+    transactionToEdit,
+    currencySymbols,
+    selectedCurrency,
+  ]);
 
   // Update Account Currency
   useEffect(() => {
@@ -317,7 +334,18 @@ export const useTransactionFormLogic = ({
 
   // Sync receivingAmount in form
   useEffect(() => {
-    if (autoCalculatedReceivingAmount > 0) {
+    const saved = transactionToEdit;
+    // A schedule's agreed figure stays while nothing it depends on changes.
+    if (
+      isSchedule &&
+      isTransfer &&
+      saved?.receivingAmount &&
+      Number(amountValue) === Math.abs(saved.amount ?? 0) &&
+      accountValue === saved.account &&
+      vendorValue === baselineVendor
+    ) {
+      setValue("receivingAmount", Math.abs(saved.receivingAmount));
+    } else if (autoCalculatedReceivingAmount > 0) {
       setValue(
         "receivingAmount",
         parseFloat(autoCalculatedReceivingAmount.toFixed(2)),
@@ -325,7 +353,17 @@ export const useTransactionFormLogic = ({
     } else if (isTransfer) {
       setValue("receivingAmount", 0);
     }
-  }, [autoCalculatedReceivingAmount, isTransfer, setValue]);
+  }, [
+    autoCalculatedReceivingAmount,
+    isTransfer,
+    setValue,
+    isSchedule,
+    transactionToEdit,
+    amountValue,
+    accountValue,
+    vendorValue,
+    baselineVendor,
+  ]);
 
   // Auto set Category to Transfer
   useEffect(() => {

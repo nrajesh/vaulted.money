@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { isScheduleActive } from "@/utils/runway";
 import * as React from "react";
 import { PageActionBar } from "@/components/layout/PageActionBar";
@@ -15,7 +16,6 @@ import { addMonths, addWeeks, addYears } from "date-fns";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
-import { duplicateScheduledTransactionPayload } from "@/utils/duplicateTransaction";
 import { useTranslation } from "react-i18next";
 
 const ScheduledTransactionsPage = () => {
@@ -27,10 +27,6 @@ const ScheduledTransactionsPage = () => {
     updateScheduledTransaction,
     deleteScheduledTransaction,
     accounts,
-    vendors,
-    categories,
-    subCategories,
-    transactions,
     addTransaction, // For processing 'make happen today'
     invalidateAllData,
     deleteMultipleScheduledTransactions,
@@ -180,26 +176,16 @@ const ScheduledTransactionsPage = () => {
     }
   };
 
-  // Adds a copy of the schedule (same payee, amount, account, category,
-  // interval and dates) through the usual add path, which gives it a new id.
-  const handleDuplicate = async (schedule: ScheduledTransaction) => {
-    try {
-      await addScheduledTransaction(
-        duplicateScheduledTransactionPayload(schedule),
-      );
-      toast.success(
-        t("scheduled.page.duplicated", {
-          defaultValue: "Scheduled transaction duplicated",
-        }),
-      );
-    } catch (error) {
-      console.error("Failed to duplicate scheduled transaction:", error);
-      toast.error(
-        t("scheduled.page.duplicateFailed", {
-          defaultValue: "Failed to duplicate scheduled transaction",
-        }),
-      );
-    }
+  // Duplicate opens the window filled in; saving adds it as a new schedule.
+  // The empty id marks it new, and a transfer link still says it is one.
+  const handleDuplicate = (schedule: ScheduledTransaction) => {
+    const today = format(new Date(), "yyyy-MM-dd");
+    setEditingTransaction({
+      ...schedule,
+      id: "",
+      date: schedule.date.slice(0, 10) < today ? today : schedule.date,
+    });
+    setIsDialogOpen(true);
   };
 
   const handleBulkDelete = async (ids: string[]) => {
@@ -320,7 +306,7 @@ const ScheduledTransactionsPage = () => {
         user_id: transactionData.user_id as string,
       } as Omit<ScheduledTransaction, "id" | "created_at">;
 
-      if (editingTransaction) {
+      if (editingTransaction?.id) {
         await updateScheduledTransaction({ ...editingTransaction, ...payload });
         toast.success(
           t("scheduled.page.updated", {
@@ -422,28 +408,12 @@ const ScheduledTransactionsPage = () => {
             (s) =>
               !!editingTransaction?.transfer_id &&
               s.transfer_id === editingTransaction.transfer_id &&
-              s.id !== editingTransaction.id,
+              // The other side, also for a copy that has no id yet.
+              s.account === editingTransaction.vendor,
           )?.amount
         }
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
-        accounts={accounts}
-        allPayees={[
-          ...vendors.map((v) => ({
-            value: v.name,
-            label: v.name,
-            isAccount: false,
-          })),
-          ...accounts.map((a) => ({
-            value: a.name,
-            label: a.name,
-            isAccount: true,
-          })),
-        ].sort((a, b) => a.label.localeCompare(b.label))}
-        categories={categories}
-        subCategories={subCategories}
-        transactions={transactions}
-        isLoading={false}
       />
 
       <SmartScheduleDialog

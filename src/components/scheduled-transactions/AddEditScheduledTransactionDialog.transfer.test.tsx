@@ -1,28 +1,58 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
 import { AddEditScheduledTransactionDialog } from "./AddEditScheduledTransactionDialog";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
-/* "Transfer between my accounts" for a payee named like an account. */
+/* Add scheduled is the Add transaction window with a schedule's extra rows. */
 
-const account = (id: string, name: string) => ({
-  id,
-  name,
-  is_account: true,
-  created_at: "2026-01-01T00:00:00.000Z",
-  account_id: id,
-  currency: "EUR",
-  starting_balance: 0,
-  remarks: null,
+// The hooks hand back the same objects every time, as the providers do: new
+// ones on each render would keep the dialog's effects running for ever.
+const stubs = vi.hoisted(() => {
+  const account = (name: string, currency: string) => ({ name, currency });
+  return {
+    transactions: {
+      accounts: [
+        account("Checking", "EUR"),
+        account("Broker", "EUR"),
+        account("Dollars", "USD"),
+      ],
+      vendors: [{ name: "Landlord" }],
+      categories: [{ id: "c1", name: "Investments" }],
+      subCategories: [],
+      transactions: [],
+      scheduledTransactions: [],
+      accountCurrencyMap: new Map([
+        ["Checking", "EUR"],
+        ["Broker", "EUR"],
+        ["Dollars", "USD"],
+      ]),
+    },
+    currency: {
+      currencySymbols: { EUR: "€", USD: "$" },
+      formatCurrency: String,
+      convertBetweenCurrencies: (value: number) => value * 2,
+      selectedCurrency: "EUR",
+    },
+    ledger: { activeLedger: { id: "home", currency: "EUR" } },
+    data: { getAccountCurrency: async () => "EUR" },
+    ai: { config: {} },
+  };
 });
-
-const accounts = [account("a1", "Checking"), account("a2", "Broker")];
-const allPayees = [
-  { value: "Checking", label: "Checking", isAccount: true },
-  { value: "Broker", label: "Broker", isAccount: true },
-  { value: "Landlord", label: "Landlord", isAccount: false },
-];
+vi.mock("@/contexts/TransactionsContext", () => ({
+  useTransactions: () => stubs.transactions,
+}));
+vi.mock("@/contexts/CurrencyContext", () => ({
+  useCurrency: () => stubs.currency,
+}));
+vi.mock("@/contexts/LedgerContext", () => ({
+  useLedger: () => stubs.ledger,
+}));
+vi.mock("@/context/DataProviderContext", () => ({
+  useDataProvider: () => stubs.data,
+}));
+vi.mock("@/hooks/useAIConfig", () => ({ useAIConfig: () => stubs.ai }));
 
 const schedule = (over: Partial<ScheduledTransaction> = {}) =>
   ({
@@ -31,78 +61,96 @@ const schedule = (over: Partial<ScheduledTransaction> = {}) =>
     account: "Checking",
     vendor: "Broker",
     category: "Investments",
-    sub_category: null,
     amount: -2000,
     currency: "EUR",
-    date: "2030-01-15T12:00:00.000Z",
-    frequency: "1m",
+    date: "2030-01-15T12:00:00",
+    frequency: "3m",
     end_date: null,
-    remarks: null,
     created_at: "2026-01-01T00:00:00.000Z",
     ...over,
   }) as ScheduledTransaction;
 
-const open = (transaction: ScheduledTransaction | null) => {
+const open = (
+  transaction: ScheduledTransaction | null,
+  savedReceived?: number,
+) => {
   const onSubmit = vi.fn();
   render(
-    <AddEditScheduledTransactionDialog
-      isOpen
-      onOpenChange={() => {}}
-      transaction={transaction}
-      onSubmit={onSubmit}
-      isSubmitting={false}
-      accounts={accounts as never}
-      allPayees={allPayees}
-      categories={[{ id: "c1", name: "Investments" }] as never}
-      subCategories={[]}
-      transactions={[]}
-      isLoading={false}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <AddEditScheduledTransactionDialog
+          isOpen
+          onOpenChange={() => {}}
+          transaction={transaction}
+          savedReceived={savedReceived}
+          onSubmit={onSubmit}
+          isSubmitting={false}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   return onSubmit;
 };
 
-const switchLabel = /Transfer between my accounts/;
+const tab = (name: string) => screen.getByRole("tab", { name });
+const save = () =>
+  fireEvent.click(
+    screen.getByRole("button", { name: /save|add transaction/i }),
+  );
 
-describe("Transfer between my accounts, on a schedule", () => {
-  beforeEach(() => {
-    // The switch measures itself; jsdom has no ResizeObserver.
-    globalThis.ResizeObserver ??= class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    };
-    Element.prototype.scrollIntoView ??= () => {};
-  });
-
-  it("is not offered for a schedule that is already a linked transfer", async () => {
+describe("the scheduled window", () => {
+  it("opens a linked transfer on the Transfer tab, which cannot be left", () => {
     open(schedule({ transfer_id: "t1", category: "Transfer" }));
-    await screen.findByText("Edit scheduled transaction");
-    expect(screen.queryByText(switchLabel)).not.toBeInTheDocument();
+    expect(tab("Transfer")).toHaveAttribute("aria-selected", "true");
+    expect(tab("Expense")).toBeDisabled();
   });
 
-  it("is on for a payee named like an account, until it is turned off", async () => {
-    open(schedule({ category: "Transfer" }));
-    const toggle = await screen.findByRole("switch", { name: switchLabel });
-    expect(toggle).toBeChecked();
-  });
-
-  it("starts off for a schedule saved as a normal payment, and keeps its category", async () => {
+  it("keeps a normal payment to an account-named payee, and its interval", async () => {
     const onSubmit = open(schedule({ single_sided: true }));
-    const toggle = await screen.findByRole("switch", { name: switchLabel });
-    expect(toggle).not.toBeChecked();
-    await userEvent.click(screen.getByRole("button", { name: /save|update/i }));
+    expect(tab("Expense")).toHaveAttribute("aria-selected", "true");
+    expect(tab("Transfer")).toBeEnabled();
+    save();
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      date: "2030-01-15",
       vendor: "Broker",
       category: "Investments",
+      amount: -2000,
+      frequency: "3m",
+      frequency_value: 3,
+      frequency_unit: "m",
       single_sided: true,
+      currency: "EUR",
     });
   });
 
-  it("is not offered for an ordinary payee", async () => {
-    open(schedule({ vendor: "Landlord" }));
-    await screen.findByText("Edit scheduled transaction");
-    expect(screen.queryByText(switchLabel)).not.toBeInTheDocument();
+  it("shows both amounts across currencies and keeps the saved one", async () => {
+    const onSubmit = open(
+      schedule({
+        vendor: "Dollars",
+        transfer_id: "t1",
+        category: "Transfer",
+      }),
+      2345,
+    );
+    const received = await screen.findByLabelText(/receiving|received/i);
+    await waitFor(() => expect(received).toHaveValue(2345));
+    save();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      receivingAmount: 2345,
+      single_sided: false,
+    });
+  });
+
+  it("refuses a new schedule that starts in the past", async () => {
+    const onSubmit = open(
+      schedule({ id: "", date: "2020-01-01T12:00:00", vendor: "Landlord" }),
+    );
+    save();
+    expect(
+      await screen.findByText("Choose today or a later date"),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
