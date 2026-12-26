@@ -95,6 +95,8 @@ const TEXT_SIZES: Array<{ value: TextSize; key: string; fallback: string }> = [
   { value: "default", key: "helpDrawer.textDefault", fallback: "Default" },
   { value: "large", key: "helpDrawer.textLarge", fallback: "Large" },
   { value: "larger", key: "helpDrawer.textLarger", fallback: "Larger" },
+  { value: "huge", key: "helpDrawer.textHuge", fallback: "Huge" },
+  { value: "largest", key: "helpDrawer.textLargest", fallback: "Largest" },
 ];
 
 const DisplaySettings = () => {
@@ -120,7 +122,7 @@ const DisplaySettings = () => {
         <div
           role="radiogroup"
           aria-labelledby={textSizeLabelId}
-          className="grid grid-cols-3 gap-2"
+          className="flex flex-wrap gap-2"
         >
           {TEXT_SIZES.map(({ value, key, fallback }, index) => {
             const selected = preferences.textSize === value;
@@ -131,14 +133,16 @@ const DisplaySettings = () => {
                 role="radio"
                 aria-checked={selected}
                 variant={selected ? "default" : "outline"}
-                className="h-11"
+                className="h-auto min-h-11 flex-1 whitespace-normal"
                 onClick={() => setDisplayPreferences({ textSize: value })}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
                     "mr-1 font-semibold",
-                    ["text-sm", "text-base", "text-lg"][index],
+                    ["text-sm", "text-base", "text-lg", "text-xl", "text-2xl"][
+                      index
+                    ],
                   )}
                 >
                   A
