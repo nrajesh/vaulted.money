@@ -467,3 +467,36 @@ describe("search parser: years", () => {
     expect(parseSearchQuery("over 2027", context).minAmount).toBe(2027);
   });
 });
+
+describe("search parser: a period either side of today", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 8, 10, 0, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const periods: [string, [string, string]][] = [
+    ["week:back", ["2026-11-01", "2026-11-08"]],
+    ["week:ahead", ["2026-11-08", "2026-11-15"]],
+    ["month:back", ["2026-10-01", "2026-10-31"]],
+    ["month:ahead", ["2026-12-01", "2026-12-31"]],
+    ["year:back", ["2025-01-01", "2025-12-31"]],
+    ["year:ahead", ["2027-01-01", "2027-12-31"]],
+    ["decade:back", ["2016-11-08", "2026-11-08"]],
+    ["decade:ahead", ["2026-11-08", "2036-11-08"]],
+  ];
+  const words = {
+    back: ["last", "past", "previous"],
+    ahead: ["next", "coming", "upcoming"],
+  };
+
+  it.each(
+    periods.flatMap(([key, dates]) => {
+      const [unit, side] = key.split(":") as [string, "back" | "ahead"];
+      return words[side].map((word) => [`${word} ${unit}`, dates] as const);
+    }),
+  )("reads %s", (query, dates) => {
+    expect(range(query)).toEqual(dates);
+    expect(parseSearchQuery(query, context).searchTerm ?? "").toBe("");
+  });
+});

@@ -781,6 +781,33 @@ export const parseSearchQuery = (
     result.dateRange = { from: today, to: addYears(today, 100) };
   }
 
+  // A week, month, year or decade either side of today, with any of the usual
+  // words for it. Weeks and decades count from today; months and years are
+  // whole calendar ones.
+  const periodMatch = lowerQuery.match(
+    /\b(last|past|previous|next|coming|upcoming)\s+(week|month|year|decade)\b/,
+  );
+  if (periodMatch) {
+    const [phrase, word, unit] = periodMatch;
+    const step = ["next", "coming", "upcoming"].includes(word) ? 1 : -1;
+    const fromToday = (other: Date) =>
+      step > 0 ? { from: today, to: other } : { from: other, to: today };
+    if (unit === "week") {
+      result.dateRange = fromToday(addWeeks(today, step));
+    } else if (unit === "month") {
+      const month = addMonths(today, step);
+      result.dateRange = { from: startOfMonth(month), to: endOfMonth(month) };
+    } else if (unit === "year") {
+      const year = addYears(today, step);
+      result.dateRange = { from: startOfYear(year), to: endOfYear(year) };
+    } else {
+      result.dateRange = fromToday(addYears(today, step * 10));
+    }
+    remainingQuery = remainingQuery
+      .replace(new RegExp(phrase, "gi"), "")
+      .trim();
+  }
+
   // --- 1.0 Explicit Date Parsing (Range: DD/MM/YYYY - DD/MM/YYYY) ---
   // Check for ranges first so single-date regex doesn't consume the start date
   // Supports: 01/01/2025-31/01/2025, 01/01/2025 - 31/01/2025, 01/01/2025 to 31/01/2025

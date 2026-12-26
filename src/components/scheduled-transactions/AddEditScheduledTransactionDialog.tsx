@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import type { SubCategory, Transaction } from "@/types/dataProvider";
 import {
   categoryPathKey,
@@ -27,7 +28,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,13 +67,20 @@ interface AddEditScheduledTransactionDialogProps {
   isLoading: boolean;
 }
 
-const buildFormSchema = (t: TFunction) =>
+// A new schedule starts today or later: earlier dates are never posted.
+const buildFormSchema = (t: TFunction, earliest: string) =>
   z.object({
     date: z
       .string()
       .min(
         1,
         t("scheduled.dialog.errors.date", { defaultValue: "Date is required" }),
+      )
+      .refine(
+        (date) => date >= earliest,
+        t("scheduled.dialog.errors.pastDate", {
+          defaultValue: "Choose today or a later date",
+        }),
       ),
     account: z.string().min(
       1,
@@ -134,7 +141,11 @@ export const AddEditScheduledTransactionDialog: React.FC<
   isLoading,
 }) => {
   const { t } = useTranslation();
-  const formSchema = React.useMemo(() => buildFormSchema(t), [t]);
+  const earliestStart = transaction ? "" : format(new Date(), "yyyy-MM-dd");
+  const formSchema = React.useMemo(
+    () => buildFormSchema(t, earliestStart),
+    [t, earliestStart],
+  );
   const form = useForm<ScheduledTransactionFormData>({
     resolver: zodResolver(formSchema) as Resolver<ScheduledTransactionFormData>,
     mode: "onChange",
@@ -362,14 +373,8 @@ export const AddEditScheduledTransactionDialog: React.FC<
                           })}
                         </FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" min={earliestStart} {...field} />
                         </FormControl>
-                        <FormDescription>
-                          {t("scheduled.dialog.startDateHint", {
-                            defaultValue:
-                              "Past dates are fine: the schedule carries on from the next date on or after today.",
-                          })}
-                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -392,11 +397,6 @@ export const AddEditScheduledTransactionDialog: React.FC<
                             value={field.value || ""}
                           />
                         </FormControl>
-                        <FormDescription>
-                          {t("scheduled.dialog.endDateHint", {
-                            defaultValue: "Must be after the start date.",
-                          })}
-                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
