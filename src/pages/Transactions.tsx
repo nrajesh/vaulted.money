@@ -1028,6 +1028,45 @@ const Transactions = () => {
     [addTransaction, combinedTransactions, toast, t],
   );
 
+  // Today's entry replaces that future date, so it is not recorded twice.
+  const handleMakeHappen = React.useCallback(
+    async (rows: Transaction[]) => {
+      for (const row of rows) {
+        const entry = {
+          ...transactionCopyToEdit(row, combinedTransactions),
+          recurrence_id: row.recurrence_id,
+          is_scheduled_origin: true,
+        };
+        await addTransaction(entry);
+      }
+      await deleteMultipleTransactions(
+        rows.map((row) => ({
+          ...row,
+          transfer_id: row.transfer_id ?? undefined,
+          recurrence_id: row.recurrence_id ?? undefined,
+        })),
+      );
+    },
+    [addTransaction, deleteMultipleTransactions, combinedTransactions],
+  );
+
+  const handleShowOnly = React.useCallback(
+    (field: "vendor" | "category" | "account", value: string) => {
+      if (field === "vendor") setSelectedVendors([value]);
+      else if (field === "account") setSelectedAccounts([value]);
+      else {
+        setSelectedCategories([value]);
+        setSelectedSubCategories([]);
+      }
+    },
+    [
+      setSelectedVendors,
+      setSelectedAccounts,
+      setSelectedCategories,
+      setSelectedSubCategories,
+    ],
+  );
+
   const handleDuplicate = React.useCallback(
     (transaction: Transaction) => {
       // No id: the window adds it as a new transaction.
@@ -1127,6 +1166,8 @@ const Transactions = () => {
             onDuplicate={handleDuplicate}
             onMove={handleMove}
             onCopyToToday={handleCopyToToday}
+            onMakeHappen={handleMakeHappen}
+            onShowOnly={handleShowOnly}
             onScheduleTransactions={handleScheduleTransactions}
             onUnlinkTransaction={handleUnlinkTransaction}
             onLinkTransactions={handleLinkTransactions}
