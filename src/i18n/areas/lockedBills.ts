@@ -84,3 +84,30 @@ export const unsavedWords: AreaTranslations = {
   nl: { unsaved: { discard: "Je wijzigingen weggooien?" } },
   ta: { unsaved: { discard: "நீங்கள் செய்த மாற்றங்களை நிராகரிக்கவா?" } },
 };
+
+const importWords = (running: string, orphaned: string) => ({
+  importOptions: { running, orphaned },
+});
+
+export const importProgressWords: AreaTranslations = {
+  en: importWords(
+    "Importing… please wait.",
+    "Records left out because their ledger is not in the file: {{count}}.",
+  ),
+  es: importWords(
+    "Importando… espera un momento.",
+    "Registros omitidos porque su libro no está en el archivo: {{count}}.",
+  ),
+  zh: importWords(
+    "正在导入…请稍候。",
+    "因文件中没有对应账本而略过的记录：{{count}}。",
+  ),
+  nl: importWords(
+    "Bezig met importeren… even geduld.",
+    "Overgeslagen omdat hun grootboek niet in het bestand staat: {{count}}.",
+  ),
+  ta: importWords(
+    "இறக்குமதி செய்யப்படுகிறது… காத்திருக்கவும்.",
+    "கோப்பில் அவற்றின் பேரேடு இல்லாததால் விடப்பட்ட பதிவுகள்: {{count}}.",
+  ),
+};

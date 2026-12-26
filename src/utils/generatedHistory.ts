@@ -15,7 +15,8 @@ export interface GeneratedMeta {
   created: string[];
 }
 
-const items = async (
+/** What exists now, as history rows; also used by the demo data. */
+export const generatedRows = async (
   dp: DataProvider,
   ledgerId: string,
   action: GeneratedAction,
@@ -75,7 +76,7 @@ export async function recordGenerated(
   run: () => Promise<void>,
 ): Promise<string | null> {
   const read = () =>
-    items(dp, meta.ledgerId, meta.action).catch((error) => {
+    generatedRows(dp, meta.ledgerId, meta.action).catch((error) => {
       console.error("Could not read items for the history", error);
       return null;
     });
@@ -126,7 +127,7 @@ export async function undoGenerated(
     (row) => !row.undone && (!ids || ids.includes(row.transaction_id)),
   );
   const current = new Map(
-    (await items(dp, run.ledger_id, action)).map((row) => [
+    (await generatedRows(dp, run.ledger_id, action)).map((row) => [
       row.transaction_id,
       row.snapshot,
     ]),

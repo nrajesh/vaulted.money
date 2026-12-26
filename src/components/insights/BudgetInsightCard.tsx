@@ -184,11 +184,11 @@ export function BudgetInsightCard({
       data-testid="insight-card"
     >
       <div className="space-y-1.5 p-3">
-        <div className="flex items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2">
           {/* The name and the status word share one flow: the word follows
               the name when there is room and wraps under it when there is
               not (Larger text, long names, Tamil), so neither is squeezed. */}
-          <div className="min-w-0 flex-1 pt-1.5">
+          <div className="min-w-[8rem] flex-1 pt-1.5">
             <h3 className="inline break-words text-base font-semibold leading-snug">
               {name}
             </h3>{" "}
@@ -202,7 +202,7 @@ export function BudgetInsightCard({
               <span>{statusWord}</span>
             </span>
           </div>
-          <div className="-mr-1 flex shrink-0 items-center gap-2">
+          <div className="-mr-1 ml-auto flex shrink-0 items-center gap-2">
             {editButton}
             <Button
               type="button"
@@ -236,9 +236,11 @@ export function BudgetInsightCard({
           </div>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-          <span className="whitespace-nowrap tabular-nums">
-            Spent: {formatCurrency(item.spent, budget.currency)}{" "}
-            <span className="text-muted-foreground">
+          <span className="tabular-nums">
+            <span className="whitespace-nowrap">
+              Spent: {formatCurrency(item.spent, budget.currency)}
+            </span>{" "}
+            <span className="whitespace-nowrap text-muted-foreground">
               of {formatCurrency(budget.target_amount, budget.currency)}
             </span>
           </span>

@@ -106,19 +106,10 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 
 `getAccountCurrency` searches an account's remarks for its name, so it nearly always answers `USD`. CSV import now resolves the currency through the payee record; fix the method and its other callers.
 
-## Import follow-ups (review of the import changes)
-
-- Report records skipped because their ledger is not in the file.
-- Show progress during a backup import and block a second run.
-
 ## Change history follow-ups (review of the change history)
 
-- A categorize write that fails partway also saves a second, empty "Failed" run.
 - Undo: write large runs in bulk.
-- Link "Open safety copies" to the copy made before the run (`safety_backup_id` is never filled in).
 - Record linked transfers under the pairs' ledger if the ledger changed while the review window was open.
-- Stop Retry from starting a second Categorize Missing while one runs.
-- Move the `SafetyCompareDialog` import in `SafetyBackups.tsx` up with the others.
 
 ## UX and accessibility review (2026-12-03)
 
@@ -129,7 +120,7 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
 5. **Repeated button names.** A screen reader hears the same name many times: "Delete Ledger" on every ledger, "Remove currency" ×9, "Edit/Delete budget" ×4, "Select card" ×10, "Open menu" ×10, "Go to Scheduled Transaction" ×20, "Unlink Transfer" ×8, "Show license text" ×86. Add the item name. One button on Spending insights has no name at all.
 6. **Small tap targets.** Many controls under 24px: Upcoming bills (47), Transactions (17), Accounts, Categories, Payees and Budgets (9 to 13 each). Raise to 24px at least, 44px on phones where the row allows.
 7. **Code rules.** 25 uses of `transition-all` (list the properties); 8 `outline-none` (check each has a focus replacement: popover, command, combobox, multi-select); no `touch-action: manipulation` outside the swipe cards; `toLocaleDateString()` without the app language in 4 places and `toFixed(2)` in `TransactionDetailPane.tsx` (use the shared date and money formatters); warning before leaving a form with unsaved changes: built.
-8. **Look and feel.** Check the gradient page titles for contrast in dark mode (they look faint on Transactions). The filter chips row clips at phone width ("Account:" is cut off): let it wrap. Three small clips at Larger text on 360px: a card on Spending insights, a link on Detailed reports, a label on Acknowledgments.
+8. **Look and feel.** Check the gradient page titles for contrast in dark mode (they look faint on Transactions). The filter chips row clips at phone width ("Account:" is cut off): let it wrap.
 9. **Clickable `div`.** The account name in `Accounts.tsx` (the name cell, around line 56) is a `<div onClick>`: keyboard and screen-reader users cannot open it. Make it a `<button>`, as the other table cells are (see Accessibility in `documentation/CLAUDE.md`).
 
 ## Later
@@ -138,7 +129,6 @@ A quick pass over all 23 in-app screens at desktop width and at 360px with Large
 - **Gesture follow-ups:** check card swipes, the long-press haptic tap and the iOS back swipe on a real iPhone and Android phone, which the 2.1 checks could only emulate.
 - **EU trader address:** switch the App Store and Google Play trader address from the home address to the Zeist postbox, using the KvK extract as proof (a change goes back to review, so do it between releases).
 - **Light-mode control outlines below 3:1 (found 2026-12-12 in the attachments review):** outlined buttons and inputs measure about 1.2:1 against the page in light mode on every screen. Darken the light-mode `--input` (keep `--border` for cards) and recheck 3:1 everywhere.
-- Demo data has no sample run for suggested schedules or budgets in Change history.
 - **Later (parts not built in 2.6.2): add a transaction when a card is tapped to pay (owner idea, 2026-12-21).** On iPhone, a Shortcuts personal automation with the "Transaction" trigger runs when a Wallet card pays and hands over the merchant, amount and card name. Goal: that run adds a transaction to Vaulted Money without opening the app by hand. Everything stays on the device.
   - **Linking a card to an account (agreed).** The shortcut only knows the card's name as Wallet shows it (for example "Visa ••1234"), not our account. Proposal: a "Wallet card" field in the account's settings, holding the card name the shortcut reports (the person picks it from the card names a first run has seen, or types it). The shortcut passes the card name along; the app looks up the account whose field matches. No match means the transaction goes to a small "Needs an account" tray, never to a guessed account. The link is agreed (owner, 2026-12-21) and stays editable: changing or removing it affects only transactions the shortcut adds afterwards, and never edits or moves ones it already added, so the next tap of that card lands in the account now linked. One card per account at first; several cards for one account later if people ask. Store the link through `DataProvider` and check how it behaves in backups, sync and the Local API (the full API checklist applies if the account type gains a field). Do not store card numbers, only the name text.
   - **The "Needs an account" tray (owner, 2026-12-21).** It is a real part of Transactions, not a hidden list: a separate set at the top of the page, with a visible badge and count and a distinct look (not just colour, so it passes contrast in both themes and works at Larger text on a 360px phone), so the person's attention is drawn to it until it is empty. Items are not ledger transactions yet: they stay out of balances, budgets, reports, search and the Local API until an account is chosen. Edge cases to cover, each with a test:
@@ -202,7 +192,6 @@ Found while building phase 1 on phones. None of it changes the data; the first t
 - **Real-phone check (blocking release).** Face ID, the passcode fallback, removing the passcode, re-enrolling Face ID (iOS) and fingerprint, screen-lock fallback, removing the screen lock, adding a fingerprint (Android), and one Android 8 to 10 phone if available. The Simulator and Gradle only prove it compiles.
 - **Open dialogs while locking: done with quick hide.** The cover now renders into `<body>`, hides and makes inert everything else on the page (dialogs, sheets, toasts) and stays clickable when a dialog has switched pointer events off. Checked on the website with a delete confirmation open. Still to see on a phone.
 - **Android verification window.** With the lock on, reading a secret back to prove a write needs a recent authentication (30 seconds). A migration run outside that window keeps the old copy and tries again at the next unlock. Fine for now; revisit if it shows up as stuck secrets.
-- **iOS session context.** `SecretStore.sessionContext` is touched from the main thread and the Keychain queue. Guard it with the queue.
 - **Cover look.** Check `PrivacyCover` (background colour plus the Splash image) in light and dark mode on a device; use a plain brand screen if the Splash image does not fit.
 
 ## After the 2.4.0 review (2026-12-07)

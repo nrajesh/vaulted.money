@@ -26,9 +26,9 @@ import {
   SafetyBackupFailedError,
 } from "@/utils/safetyBackup";
 import { showError, showSuccess } from "@/utils/toast";
+import { SafetyCompareDialog } from "@/components/history/SafetyCompareDialog";
 
 const SAFETY_BACKUPS_QUERY_KEY = ["safetyBackups"] as const;
-import { SafetyCompareDialog } from "@/components/history/SafetyCompareDialog";
 
 /** "Before CSV import: transactions", "Before sync", ... */
 const describeReason = (copy: SafetyBackupSummary, t: TFunction): string => {

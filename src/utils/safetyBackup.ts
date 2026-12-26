@@ -72,13 +72,14 @@ export async function makeSafetyBackup(
 export async function withSafetyBackup<T>(
   dp: DataProvider,
   options: SafetyBackupOptions,
-  run: () => Promise<T>,
+  /** Gets the copy's id, so a change-history run can point at it. */
+  run: (copyId?: string) => Promise<T>,
 ): Promise<{ result: T; backedUp: boolean }> {
   const copy = await makeSafetyBackup(dp, options);
   if (!copy && options.required && !options.continueWithoutCopy) {
     throw new SafetyBackupFailedError();
   }
-  return { result: await run(), backedUp: copy !== null };
+  return { result: await run(copy?.id), backedUp: copy !== null };
 }
 
 /**

@@ -1,3 +1,4 @@
+import { generatedRows } from "@/utils/generatedHistory";
 import type {
   Budget,
   DataProvider,
@@ -266,4 +267,19 @@ async function saveSampleHistory(dataProvider: DataProvider, ledgerId: string) {
     removed_count: 0,
     undoable: true,
   });
+
+  // And one run of suggested budgets, undoable like the real thing.
+  const budgets = (
+    await generatedRows(dataProvider, ledgerId, "generate_budgets")
+  ).slice(0, 2);
+  if (budgets.length) {
+    await dataProvider.saveChangeRun({
+      ledger_id: ledgerId,
+      action: "generate_budgets",
+      outcome: "changed",
+      rows: budgets,
+      removed_count: 0,
+      undoable: true,
+    });
+  }
 }

@@ -455,7 +455,7 @@ export function ScheduledTransactionsTable({
                             <span
                               className={cn(
                                 badgeVariants({ variant: "outline" }),
-                                "text-xs",
+                                "text-xs max-w-full [overflow-wrap:anywhere]",
                               )}
                             >
                               {categoryPathLabel(

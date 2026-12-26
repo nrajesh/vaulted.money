@@ -282,6 +282,16 @@ export const readBackup = async (
   }
 };
 
+/** Records whose ledger is missing from a file that lists ledgers. */
+export const countOrphans = (data: unknown): number => {
+  const { ledgers, ...tables } = (data ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(ledgers) || ledgers.length === 0) return 0;
+  const ids = new Set(ledgers.map((l: { id?: string }) => l.id));
+  return ["transactions", "scheduled_transactions", "budgets"]
+    .flatMap((name) => (tables[name] ?? []) as { user_id?: string }[])
+    .filter((row) => row.user_id && !ids.has(row.user_id)).length;
+};
+
 /**
  * Imports already-read backup data. By default its ledgers are added beside
  * the existing ones; `reset` replaces everything, as a restore, and needs a
@@ -307,6 +317,8 @@ export const importBackup = async (
   tidied: TidyUpResult[];
   /** False when "add" went ahead without a safety copy. */
   backedUp: boolean;
+  /** Records left out because the file does not hold their ledger. */
+  orphaned: number;
   /** The data was imported, but the tidy-up after it did not finish. */
   tidyFailed: boolean;
 }> => {
@@ -349,7 +361,14 @@ export const importBackup = async (
       tidyFailed = true;
     }
   }
-  return { added, attachments: report, tidied, backedUp, tidyFailed };
+  return {
+    added,
+    attachments: report,
+    tidied,
+    backedUp,
+    tidyFailed,
+    orphaned: options.reset ? 0 : countOrphans(data),
+  };
 };
 
 export const processImport = async (

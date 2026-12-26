@@ -55,10 +55,17 @@ export const useBackupImport = (
   const importFile = async (file: File) =>
     read(new Uint8Array(await file.arrayBuffer()));
 
+  // A large file takes a while: say so, and never run two at once.
+  const running = React.useRef(false);
   const run = (backup: Waiting, choices: BackupImportChoices) =>
     runRequired(async (options) => {
+      if (running.current) return;
+      running.current = true;
+      showSuccess(
+        t("importOptions.running", { defaultValue: "Importing… please wait." }),
+      );
       try {
-        const { tidied, backedUp, tidyFailed, attachments } =
+        const { tidied, backedUp, tidyFailed, attachments, orphaned } =
           await importBackup(
             backup.data,
             dataProvider,
@@ -75,6 +82,15 @@ export const useBackupImport = (
         ];
         if (choices.removeUnused && !tidyFailed) {
           notices.push(tidyUpMessage(t, tidied));
+        }
+        if (orphaned > 0) {
+          notices.push(
+            t("importOptions.orphaned", {
+              count: orphaned,
+              defaultValue:
+                "Records left out because their ledger is not in the file: {{count}}.",
+            }),
+          );
         }
         // Missing bills never stop a restore; say how many, quietly.
         if (attachments.not_found > 0) {
@@ -101,6 +117,8 @@ export const useBackupImport = (
         // Nothing changed yet: let the person decide about the missing copy.
         if (error instanceof SafetyBackupFailedError) throw error;
         fail(error instanceof Error ? error.message : String(error));
+      } finally {
+        running.current = false;
       }
     });
 
