@@ -38,5 +38,6 @@ describe("performance repro", () => {
     console.log(
       `Projection time for 1000 iterations: ${(end - start).toFixed(2)}ms`,
     );
-  });
+    // Slow build machines under coverage have passed the 5 second default.
+  }, 30_000);
 });
