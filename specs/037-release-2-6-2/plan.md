@@ -56,3 +56,12 @@ Every account and transaction row or card has the same height as its neighbours.
 ## Not decided here
 
 Task-by-task plans are written per batch after approval.
+
+## Owner decisions, 25 December 2026 (evening)
+
+- Work through the whole list without intermediate reviews; screens and accessibility first. `pre-prod` only, with a test list at the end.
+- Future repeats in Transactions: "Make happen today" instead of "Copy to today".
+- Click-to-filter ("Show only this payee / category / account", right-click and long press) instead of editing in tables, which is parked.
+- Command-line tool: wanted tonight if it behaves the same on Windows, macOS and Linux.
+- Grouping by date (one currency): handy, not now. Overview search box: keep. Two-finger selection: yes if it helps mass selection. Mac App Store: not now.
+- Screenshots and videos: only once the screen changes are in.
