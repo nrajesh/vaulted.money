@@ -53,6 +53,7 @@ const ChangeHistoryPage = () => {
   const [pendingUndo, setPendingUndo] = React.useState<string[] | "all" | null>(
     null,
   );
+  const [undoing, setUndoing] = React.useState(false);
   const [editing, setEditing] = React.useState<Transaction | null>(null);
 
   const actionName = (run: ChangeRun) =>
@@ -133,22 +134,36 @@ const ChangeHistoryPage = () => {
   };
 
   const undo = async () => {
-    if (!selected || !pendingUndo) return;
-    const { undone, skipped } = await undoRun(
-      dataProvider,
-      selected.id,
-      pendingUndo === "all" ? undefined : pendingUndo,
-    );
-    await queryClient.invalidateQueries({ queryKey });
-    await invalidateAllData();
-    if (undone > 0) triggerExport();
-    toast({
-      description: t("changeHistory.undoResult", {
-        undone,
-        skipped,
-        defaultValue: "Undone: {{undone}}. Skipped: {{skipped}}.",
-      }),
-    });
+    if (!selected || !pendingUndo || undoing) return;
+    setUndoing(true);
+    try {
+      const { undone, skipped } = await undoRun(
+        dataProvider,
+        selected.id,
+        pendingUndo === "all" ? undefined : pendingUndo,
+      );
+      if (undone > 0) triggerExport();
+      toast({
+        description: t("changeHistory.undoResult", {
+          undone,
+          skipped,
+          defaultValue: "Undone: {{undone}}. Skipped: {{skipped}}.",
+        }),
+      });
+    } catch (error) {
+      console.error("Undo failed", error);
+      toast({
+        variant: "destructive",
+        description: t("changeHistory.undoFailed", {
+          defaultValue: "Could not undo these changes. Please try again.",
+        }),
+      });
+    } finally {
+      // A failed undo may have got part of the way: show what is there now.
+      await queryClient.invalidateQueries({ queryKey });
+      await invalidateAllData();
+      setUndoing(false);
+    }
   };
 
   const openTransaction = async (id: string) => {
@@ -242,7 +257,11 @@ const ChangeHistoryPage = () => {
                 )}
             </div>
             {canUndo && (
-              <Button variant="outline" onClick={() => setPendingUndo("all")}>
+              <Button
+                variant="outline"
+                onClick={() => setPendingUndo("all")}
+                disabled={undoing}
+              >
                 {t("changeHistory.undoAll", { defaultValue: "Undo all" })}
               </Button>
             )}

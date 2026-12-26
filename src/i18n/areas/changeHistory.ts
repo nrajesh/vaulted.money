@@ -33,6 +33,7 @@ export const changeHistory: AreaTranslations = {
       unanswered: "No answer for: {{payees}}",
       useSafetyCopy:
         "This can't be undone here. Use the safety copy made before it.",
+      undoFailed: "Could not undo these changes. Please try again.",
       openSafetyCopies: "Open safety copies",
       generatedSchedules: "Suggested schedules",
       generatedBudgets: "Suggested budgets",
@@ -101,6 +102,7 @@ export const changeHistory: AreaTranslations = {
       unanswered: "Sin respuesta para: {{payees}}",
       useSafetyCopy:
         "No se puede deshacer aquí. Usa la copia de seguridad creada antes.",
+      undoFailed: "No se pudieron deshacer los cambios. Vuelve a intentarlo.",
       openSafetyCopies: "Abrir copias de seguridad",
       generatedSchedules: "Programaciones sugeridas",
       generatedBudgets: "Presupuestos sugeridos",
@@ -165,6 +167,7 @@ export const changeHistory: AreaTranslations = {
       removed: "已删除：{{count}}",
       unanswered: "未得到答复：{{payees}}",
       useSafetyCopy: "无法在此撤销。请使用操作前创建的安全副本。",
+      undoFailed: "无法撤销这些更改。请重试。",
       openSafetyCopies: "打开安全副本",
       generatedSchedules: "建议的定期交易",
       generatedBudgets: "建议的预算",
@@ -230,6 +233,7 @@ export const changeHistory: AreaTranslations = {
       unanswered: "Geen antwoord voor: {{payees}}",
       useSafetyCopy:
         "Dit kan hier niet ongedaan worden gemaakt. Gebruik de veiligheidskopie van ervoor.",
+      undoFailed: "Ongedaan maken is niet gelukt. Probeer het opnieuw.",
       openSafetyCopies: "Veiligheidskopieën openen",
       generatedSchedules: "Voorgestelde planningen",
       generatedBudgets: "Voorgestelde budgetten",
@@ -298,6 +302,7 @@ export const changeHistory: AreaTranslations = {
       unanswered: "பதில் இல்லாதவை: {{payees}}",
       useSafetyCopy:
         "இதை இங்கே செயல்தவிர்க்க முடியாது. அதற்கு முன் எடுத்த பாதுகாப்பு நகலைப் பயன்படுத்துங்கள்.",
+      undoFailed: "இந்த மாற்றங்களைச் செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயலவும்.",
       openSafetyCopies: "பாதுகாப்பு நகல்களைத் திற",
       generatedSchedules: "பரிந்துரைத்த அட்டவணைகள்",
       generatedBudgets: "பரிந்துரைத்த பட்ஜெட்டுகள்",
