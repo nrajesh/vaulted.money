@@ -161,6 +161,10 @@
         "to": "mcp/server.mjs"
       },
       {
+        "from": "cli/vaulted.mjs",
+        "to": "cli/vaulted.mjs"
+      },
+      {
         "from": "assets/tray",
         "to": "tray"
       }
