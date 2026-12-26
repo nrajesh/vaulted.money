@@ -27,6 +27,7 @@ import {
 import { isAppBuild } from "@/utils/appBuild";
 import { cn } from "@/lib/utils";
 import { useThemeChoices } from "./useThemeChoices";
+import { SyncNowItem } from "./SyncNowItem";
 
 /** The round look every header button shares. */
 export const headerButtonClassName =
@@ -171,6 +172,9 @@ export const HeaderMoreMenu = ({
               <HelpCircle className={iconClassName} aria-hidden="true" />
               {t("helpDrawer.open", { defaultValue: "Help" })}
             </DropdownMenuItem>
+          )}
+          {!isHomepageMobilePreview && (
+            <SyncNowItem className={itemClassName} />
           )}
           <DropdownMenuItem
             className={itemClassName}

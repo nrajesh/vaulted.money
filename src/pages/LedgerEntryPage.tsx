@@ -894,7 +894,7 @@ const LedgerEntryPage = () => {
                     <ThemedCard
                       className={cn(
                         "group/card h-full cursor-pointer rounded-2xl border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-white dark:border-emerald-900/50 dark:from-emerald-950/30 dark:via-slate-950 dark:to-slate-950",
-                        "shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:hover:bg-emerald-900/35",
+                        "shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:hover:bg-emerald-900/35",
                         isSelected &&
                           "border-emerald-500 bg-emerald-100/80 dark:bg-emerald-900/60",
                       )}

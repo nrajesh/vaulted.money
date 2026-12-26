@@ -378,7 +378,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
   };
 
   return (
-    <div className="space-y-6 p-3 sm:p-6 rounded-xl min-h-[calc(100vh-100px)] transition-all duration-500 bg-slate-50 dark:bg-gradient-to-br dark:from-gray-900 dark:via-slate-900 dark:to-black">
+    <div className="space-y-6 p-3 sm:p-6 rounded-xl min-h-[calc(100vh-100px)] transition duration-500 bg-slate-50 dark:bg-gradient-to-br dark:from-gray-900 dark:via-slate-900 dark:to-black">
       <div className="app-page-header app-page-header-row sm:items-center">
         <div>
           <h1 className="app-gradient-title app-page-title">{heading}</h1>

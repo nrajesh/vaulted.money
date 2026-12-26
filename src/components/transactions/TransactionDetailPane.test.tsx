@@ -44,6 +44,13 @@ const renderPane = (transaction: Transaction | null = selected) => {
   return handlers;
 };
 
+vi.mock("@/contexts/CurrencyContext", () => ({
+  useCurrency: () => ({
+    formatCurrency: (amount: number, currency: string) =>
+      amount.toLocaleString(undefined, { style: "currency", currency }),
+  }),
+}));
+
 describe("TransactionDetailPane", () => {
   it("asks the person to pick a transaction when none is selected", () => {
     renderPane(null);

@@ -126,7 +126,7 @@ export function BudgetInsightCard({
     return (
       <Card
         className={cn(
-          "shadow-sm transition-all hover:shadow-md cursor-pointer group relative overflow-hidden",
+          "shadow-sm transition hover:shadow-md cursor-pointer group relative overflow-hidden",
           CARD_TONE[status],
         )}
         onClick={() => onEdit(budget)}

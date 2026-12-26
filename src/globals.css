@@ -690,3 +690,16 @@ body[data-cover-shown] > *:not([data-lock-cover]) {
 body[data-cover-shown] {
   overflow: hidden;
 }
+
+/* No double-tap zoom delay on anything meant to be tapped. */
+@layer base {
+  a,
+  button,
+  input,
+  label,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}

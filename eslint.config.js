@@ -15,6 +15,7 @@ export default tseslint.config(
       "node_modules",
       "marketing",
       "docs-site",
+      ".cache",
     ],
   },
   {
@@ -47,8 +48,8 @@ export default tseslint.config(
         {
           argsIgnorePattern: "^_",
           varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_"
-        }
+          caughtErrorsIgnorePattern: "^_",
+        },
       ],
       "@typescript-eslint/no-explicit-any": "warn",
     },

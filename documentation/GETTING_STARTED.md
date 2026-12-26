@@ -50,7 +50,9 @@ npm install -g pnpm
 ## Run In A Browser
 
 ```bash
-git clone https://github.com/nrajesh/vaulted.money.git
+# Build the latest release, which matches the stores and the browser app.
+# Its tag is on https://github.com/nrajesh/vaulted.money/releases/latest
+git clone --branch vX.Y.Z https://github.com/nrajesh/vaulted.money.git
 cd vaulted.money
 pnpm install
 pnpm dev

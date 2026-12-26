@@ -43,7 +43,7 @@ export const RunwayCard = () => {
     : t("dashboard.runway.title", { defaultValue: "Financial runway" });
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition-all duration-300">
+    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition duration-300">
       {/* Background Gradient */}
       <div
         className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-500 bg-gradient-to-br ${isInfinite ? "from-emerald-500 to-teal-500" : runwayMonths < 3 ? "from-rose-500 to-orange-500" : "from-blue-500 to-indigo-500"}`}
