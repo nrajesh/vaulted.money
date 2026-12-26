@@ -683,9 +683,9 @@ describe("copy to today and move to a day", () => {
 });
 
 describe("a future repeat's menu", () => {
-  it("can be copied to today, but not moved", async () => {
+  it("can happen today, but not be copied or moved", async () => {
     const user = userEvent.setup();
-    const onCopyToToday = vi.fn();
+    const onMakeHappen = vi.fn();
     render(
       <BrowserRouter>
         <TransactionTable
@@ -709,7 +709,8 @@ describe("a future repeat's menu", () => {
           onDeleteTransactions={vi.fn()}
           onAddTransaction={vi.fn()}
           onMove={vi.fn()}
-          onCopyToToday={onCopyToToday}
+          onCopyToToday={vi.fn()}
+          onMakeHappen={onMakeHappen}
           view="cards"
         />
       </BrowserRouter>,
@@ -718,7 +719,52 @@ describe("a future repeat's menu", () => {
       screen.getByRole("button", { name: "More actions for Rent" }),
     );
     expect(screen.queryByRole("menuitem", { name: /^Move to/ })).toBeNull();
-    await user.click(screen.getByRole("menuitem", { name: "Copy to today" }));
-    expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
+    await user.click(
+      screen.getByRole("menuitem", { name: "Make happen today" }),
+    );
+    expect(onMakeHappen.mock.calls[0][0]).toHaveLength(1);
+  });
+});
+
+describe("show only this", () => {
+  it("filters by the payee, category or account of the row", async () => {
+    const user = userEvent.setup();
+    const onShowOnly = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "t1",
+              date: "2023-10-20T12:00:00",
+              amount: -5,
+              account: "Wallet",
+              vendor: "Bakery",
+              category: "Food",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onShowOnly={onShowOnly}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    for (const [name, field, value] of [
+      ["Show only this payee", "vendor", "Bakery"],
+      ["Show only this category", "category", "Food"],
+      ["Show only this account", "account", "Wallet"],
+    ]) {
+      await user.click(
+        screen.getByRole("button", { name: "More actions for Bakery" }),
+      );
+      await user.click(screen.getByRole("menuitem", { name }));
+      expect(onShowOnly).toHaveBeenLastCalledWith(field, value);
+    }
   });
 });
