@@ -267,7 +267,9 @@ The desktop app can run a local API so you can manage your data with scripts, Po
 
 ## App Icon Shortcuts And Siri (Phones)
 
-Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also say "Add a transaction to Vaulted Money", or use the "Add transaction" action in Shortcuts. An automation that runs when you pay with a card can pass the amount and shop to it. The form opens filled in; nothing is saved until you press Save.
+Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also say "Add a transaction to Vaulted Money", or use the "Add transaction" action in Shortcuts. The form opens filled in; nothing is saved until you press Save.
+
+**Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Card payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
 
 ## Swipe And Long Press
 
