@@ -1,6 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { PageActionBar } from "@/components/layout/PageActionBar";
 import { Input } from "@/components/ui/input";
 import { Budget } from "../types/budgets";
@@ -26,6 +33,9 @@ import { SmartBudgetDialog } from "../components/budgets/SmartBudgetDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { calculateBudgetSpent } from "@/utils/budgetUtils";
+
+// Longer lists than this are shown in pages.
+const PAGE_SIZE = 20;
 
 export default function BudgetsPage() {
   const { t } = useTranslation();
@@ -136,13 +146,23 @@ export default function BudgetsPage() {
     return filteredBudgets.filter((b) => !b.is_goal);
   }, [filteredBudgets]);
 
-  const activeBudgets = useMemo(() => {
-    return filteredBudgets.filter((b) => b.is_active !== false);
-  }, [filteredBudgets]);
-
-  const inactiveBudgets = useMemo(() => {
-    return filteredBudgets.filter((b) => b.is_active === false);
-  }, [filteredBudgets]);
+  // Active ones first, then inactive, cut into pages.
+  const orderedBudgets = useMemo(
+    () => [
+      ...filteredBudgets.filter((b) => b.is_active !== false),
+      ...filteredBudgets.filter((b) => b.is_active === false),
+    ],
+    [filteredBudgets],
+  );
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(orderedBudgets.length / PAGE_SIZE));
+  const page = Math.min(currentPage, totalPages);
+  const pageBudgets = useMemo(
+    () => orderedBudgets.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [orderedBudgets, page],
+  );
+  const activeBudgets = pageBudgets.filter((b) => b.is_active !== false);
+  const inactiveBudgets = pageBudgets.filter((b) => b.is_active === false);
 
   const handleOpenDialog = (budget: Budget | null = null) => {
     setSelectedBudget(budget);
@@ -232,21 +252,17 @@ export default function BudgetsPage() {
     setIsConfirmingMassDelete(false);
   };
 
-  const handleSelectAll = useCallback(() => {
-    if (
-      selectedBudgetIds.size === filteredBudgets.length &&
-      filteredBudgets.length > 0
-    ) {
-      setSelectedBudgetIds(new Set());
-    } else {
-      const allIds = new Set(filteredBudgets.map((b) => b.id));
-      setSelectedBudgetIds(allIds);
-    }
-  }, [selectedBudgetIds.size, filteredBudgets]);
-
+  // "Select all" takes what is on screen; the rest only when asked for.
   const allSelected =
-    selectedBudgetIds.size === filteredBudgets.length &&
-    filteredBudgets.length > 0;
+    pageBudgets.length > 0 &&
+    pageBudgets.every((b) => selectedBudgetIds.has(b.id));
+  const handleSelectAll = () =>
+    setSelectedBudgetIds(
+      new Set(allSelected ? [] : pageBudgets.map((b) => b.id)),
+    );
+  const offerWholeList =
+    allSelected && selectedBudgetIds.size < orderedBudgets.length;
+
   const selectAllLabel = allSelected
     ? t("budgets.page.deselectAll", { defaultValue: "Deselect all" })
     : t("budgets.page.selectAll", { defaultValue: "Select all" });
@@ -296,7 +312,10 @@ export default function BudgetsPage() {
                 defaultValue: "Search budgets by category name...",
               })}
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               className="min-w-[10rem] flex-1 sm:max-w-md sm:flex-none"
             />
             {/* An icon beside the search box on phones; named in words from
@@ -324,6 +343,20 @@ export default function BudgetsPage() {
                 })}
               </Button>
             )}
+            {offerWholeList && (
+              <Button
+                variant="link"
+                className="h-auto whitespace-normal px-1"
+                onClick={() =>
+                  setSelectedBudgetIds(new Set(orderedBudgets.map((b) => b.id)))
+                }
+              >
+                {t("budgets.page.selectWholeList", {
+                  count: orderedBudgets.length,
+                  defaultValue: "Select all {{count}} budgets",
+                })}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -332,19 +365,23 @@ export default function BudgetsPage() {
         </div>
 
         <div>
-          <h2 className="app-section-title mb-4">
-            {t("budgets.page.active", { defaultValue: "Active budgets" })}
-          </h2>
+          {(activeBudgets.length > 0 || inactiveBudgets.length === 0) && (
+            <>
+              <h2 className="app-section-title mb-4">
+                {t("budgets.page.active", { defaultValue: "Active budgets" })}
+              </h2>
 
-          <BudgetCardGrid
-            budgets={activeBudgets}
-            isLoading={isLoading}
-            onEdit={handleOpenDialog}
-            onDelete={handleDeleteClick}
-            transactions={transactions}
-            selectedBudgetIds={selectedBudgetIds}
-            onToggleSelection={toggleSelection}
-          />
+              <BudgetCardGrid
+                budgets={activeBudgets}
+                isLoading={isLoading}
+                onEdit={handleOpenDialog}
+                onDelete={handleDeleteClick}
+                transactions={transactions}
+                selectedBudgetIds={selectedBudgetIds}
+                onToggleSelection={toggleSelection}
+              />
+            </>
+          )}
 
           {inactiveBudgets.length > 0 && (
             <div className="mt-8">
@@ -365,6 +402,37 @@ export default function BudgetsPage() {
             </div>
           )}
         </div>
+
+        {totalPages > 1 && (
+          <div className="pager-dock flex items-center justify-between gap-2 pr-16 md:pr-0">
+            <div className="text-sm text-muted-foreground">
+              {t("management.status.showing", {
+                from: (page - 1) * PAGE_SIZE + 1,
+                to: Math.min(page * PAGE_SIZE, orderedBudgets.length),
+                total: orderedBudgets.length,
+                name: t("nav.items.budgets", { defaultValue: "Budgets" }),
+                defaultValue:
+                  "Showing {{from}} to {{to}} of {{total}} {{name}}",
+              })}
+            </div>
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => setCurrentPage(page - 1)}
+                    disabled={page === 1}
+                  />
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() => setCurrentPage(page + 1)}
+                    disabled={page === totalPages}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
+        )}
       </div>
 
       {ledgerId && (
