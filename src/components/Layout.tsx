@@ -63,6 +63,7 @@ import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
 import { GlobalProgressDialog } from "@/components/dialogs/GlobalProgressDialog";
 import { useTranslation } from "react-i18next";
 import SiteFooter from "@/components/SiteFooter";
+import { useTwoFingerSelect } from "@/hooks/useTwoFingerSelect";
 import { AppActionsListener } from "@/components/AppActionsListener";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AppSidebarNav } from "@/components/navigation/AppSidebarNav";
@@ -345,6 +346,7 @@ const Layout = () => {
   const { activeLedger, ledgers, switchLedger, logout, isLoading } =
     useLedger();
   const isMobile = useIsMobile();
+  useTwoFingerSelect();
   const location = useLocation();
   const navigate = useNavigate();
   const isHomepageMobilePreview =

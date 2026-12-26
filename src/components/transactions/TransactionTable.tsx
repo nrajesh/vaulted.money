@@ -400,6 +400,7 @@ const TransactionRow = React.memo(
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <TableRow
+            data-select-row=""
             {...dropProps}
             data-dropping={dropping || undefined}
             data-state={isSelected ? "selected" : undefined}
@@ -809,6 +810,7 @@ const TransactionMobileCard = React.memo(
         >
           {({ menuButton }) => (
             <div
+              data-select-row=""
               className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
                 isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
               } ${onCardClick ? "cursor-pointer" : ""}`}
