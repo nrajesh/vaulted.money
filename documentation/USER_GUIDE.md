@@ -50,7 +50,7 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
-**Smart schedule creation** (Scheduled screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
+**Smart schedule creation** (Scheduled transactions screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
 
 ## Attached Bills
 
@@ -74,7 +74,7 @@ How bills are stored:
 
 ## Searching And Filtering
 
-The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
+The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled transactions screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
 
 - `groceries over 50 last month`
 - `corner roast cofee expenses since 2020` (typos are fine)
