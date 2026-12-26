@@ -1,5 +1,5 @@
 import { gaps } from "./gaps";
-import { upcomingSkipWords } from "./upcomingSkip";
+import { upcomingSkipWords, budgetPageWords, clearWords } from "./upcomingSkip";
 import { dateShortcutWords } from "./dateShortcuts";
 import { accessibility } from "./accessibility";
 import { management } from "./management";
@@ -70,6 +70,8 @@ import type { AreaLanguage, AreaTranslations } from "./types";
 export const areaTranslations: AreaTranslations[] = [
   gaps,
   upcomingSkipWords,
+  budgetPageWords,
+  clearWords,
   dateShortcutWords,
   accessibility,
   management,

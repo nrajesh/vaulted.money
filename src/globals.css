@@ -582,6 +582,61 @@ input[type="date"] {
   @apply basis-full justify-start text-left;
 }
 
+/*
+ * Fields that follow each other share one card with dividers, as the
+ * transaction window's rows do.
+ */
+.phone-fields div[data-field-box][data-field-box][data-field-box] {
+  display: contents;
+}
+
+.phone-fields
+  :is(form, div):has(
+    > [data-form-item] + [data-form-item],
+    > [data-field-box]
+  ) {
+  @apply flex flex-col gap-0;
+}
+
+.phone-fields
+  :is(form, div):has(> [data-form-item] + [data-form-item], > [data-field-box])
+  > * {
+  @apply my-0;
+}
+
+.phone-fields
+  :is(form, div):has(> [data-form-item] + [data-form-item], > [data-field-box])
+  > *
+  + * {
+  @apply mt-4;
+}
+
+.phone-fields
+  :is(form, div)
+  > [data-form-item]:has(+ :is([data-form-item], [data-field-box])) {
+  @apply rounded-b-none border-b-0;
+}
+
+.phone-fields
+  :is(form, div)
+  :is([data-form-item], [data-field-box])
+  + [data-form-item],
+.phone-fields
+  [data-form-item]
+  + [data-field-box]
+  > [data-form-item]:first-child {
+  @apply mt-0 rounded-t-none;
+}
+
+/* Two dates stay on one line, as two halves of one card. */
+.phone-fields div[data-pair][data-pair] {
+  @apply grid gap-0 overflow-hidden rounded-lg border bg-card;
+}
+
+.phone-fields div[data-pair][data-pair] > [data-form-item][data-form-item] {
+  @apply m-0 content-start rounded-none border-0 border-l first:border-l-0;
+}
+
 /* While a lock or quick-hide cover is up, nothing else on the page may show:
    not the app, an open dialog or sheet, nor a toast. Plain CSS on purpose, so
    it beats the utility classes those use. */

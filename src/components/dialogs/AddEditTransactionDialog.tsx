@@ -77,6 +77,8 @@ import { useQuery } from "@tanstack/react-query";
 import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
 import { format } from "date-fns";
 import { DateShortcuts } from "./DateShortcuts";
+import { DayField } from "./DayField";
+import { dayAfter } from "@/utils/dayAfter";
 import { ScheduleRepeat } from "./ScheduleRepeat";
 import { readInterval } from "@/utils/scheduleInterval";
 
@@ -882,6 +884,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   React.useEffect(() => {
     isOpenRef.current = isOpen;
   }, [isOpen]);
+  const watchedStart = form.watch("date");
   const pickDate = (date: string) =>
     form.setValue("date", date, { shouldDirty: true, shouldValidate: true });
   const applyScan = React.useCallback(
@@ -1467,37 +1470,48 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
                                 return (
                                   <FormItem className="space-y-0">
-                                    <div className="relative">
-                                      <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
-                                        <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                          {dateLabel}
-                                        </FormLabel>
-                                        <span className="text-base text-muted-foreground">
-                                          {formatCompactDate(
-                                            dateFieldProps.value,
-                                          )}
-                                        </span>
-                                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                    {schedule ? (
+                                      <DayField
+                                        row
+                                        label={dateLabel}
+                                        value={field.value}
+                                        text={formatCompactDate(field.value)}
+                                        min={format(new Date(), "yyyy-MM-dd")}
+                                        onChange={pickDate}
+                                      />
+                                    ) : (
+                                      <div className="relative">
+                                        <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                          <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                            {dateLabel}
+                                          </FormLabel>
+                                          <span className="text-base text-muted-foreground">
+                                            {formatCompactDate(
+                                              dateFieldProps.value,
+                                            )}
+                                          </span>
+                                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                        </div>
+                                        <FormControl>
+                                          <Input
+                                            type="date"
+                                            {...dateFieldProps}
+                                            min={earliestStart}
+                                            ref={(element) => {
+                                              ref(element);
+                                              mobileDateInputRef.current =
+                                                element;
+                                            }}
+                                            onClick={() =>
+                                              openNativeDatePicker(
+                                                mobileDateInputRef,
+                                              )
+                                            }
+                                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                          />
+                                        </FormControl>
                                       </div>
-                                      <FormControl>
-                                        <Input
-                                          type="date"
-                                          {...dateFieldProps}
-                                          min={earliestStart}
-                                          ref={(element) => {
-                                            ref(element);
-                                            mobileDateInputRef.current =
-                                              element;
-                                          }}
-                                          onClick={() =>
-                                            openNativeDatePicker(
-                                              mobileDateInputRef,
-                                            )
-                                          }
-                                          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                        />
-                                      </FormControl>
-                                    </div>
+                                    )}
                                     {!isEditMode && (
                                       <DateShortcuts
                                         value={field.value}
@@ -1740,39 +1754,68 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
                                     return (
                                       <FormItem className="space-y-0">
-                                        <div className="relative">
-                                          <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
-                                            <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                              {t(
-                                                "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
-                                                { defaultValue: "Ends" },
-                                              )}
-                                            </FormLabel>
-                                            <span className="text-base text-muted-foreground">
-                                              {formatCompactDate(
-                                                endDateFieldProps.value,
-                                              )}
-                                            </span>
-                                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                        {schedule ? (
+                                          <DayField
+                                            row
+                                            label={t(
+                                              "scheduled.dialog.endDate",
+                                              {
+                                                defaultValue:
+                                                  "End date (optional)",
+                                              },
+                                            )}
+                                            value={field.value ?? ""}
+                                            text={formatCompactDate(
+                                              field.value,
+                                            )}
+                                            min={dayAfter(
+                                              watchedStart ||
+                                                format(
+                                                  new Date(),
+                                                  "yyyy-MM-dd",
+                                                ),
+                                            )}
+                                            onChange={field.onChange}
+                                            onClear={() => field.onChange("")}
+                                            clearLabel={t("common.clear", {
+                                              defaultValue: "Clear",
+                                            })}
+                                          />
+                                        ) : (
+                                          <div className="relative">
+                                            <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                              <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                                {t(
+                                                  "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
+                                                  { defaultValue: "Ends" },
+                                                )}
+                                              </FormLabel>
+                                              <span className="text-base text-muted-foreground">
+                                                {formatCompactDate(
+                                                  endDateFieldProps.value,
+                                                )}
+                                              </span>
+                                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                                            </div>
+                                            <FormControl>
+                                              <Input
+                                                type="date"
+                                                {...endDateFieldProps}
+                                                ref={(element) => {
+                                                  ref(element);
+                                                  mobileRecurrenceEndDateInputRef.current =
+                                                    element;
+                                                }}
+                                                onClick={() =>
+                                                  openNativeDatePicker(
+                                                    mobileRecurrenceEndDateInputRef,
+                                                  )
+                                                }
+                                                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                              />
+                                            </FormControl>
                                           </div>
-                                          <FormControl>
-                                            <Input
-                                              type="date"
-                                              {...endDateFieldProps}
-                                              ref={(element) => {
-                                                ref(element);
-                                                mobileRecurrenceEndDateInputRef.current =
-                                                  element;
-                                              }}
-                                              onClick={() =>
-                                                openNativeDatePicker(
-                                                  mobileRecurrenceEndDateInputRef,
-                                                )
-                                              }
-                                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                            />
-                                          </FormControl>
-                                        </div>
+                                        )}
                                         <FormMessage className="px-4 pb-2" />
                                       </FormItem>
                                     );
@@ -1929,15 +1972,27 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             name="date"
                             render={({ field }) => (
                               <FormItem className="min-w-0">
-                                <FormLabel>{dateLabel}</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="text-base md:text-sm"
-                                    min={earliestStart}
-                                    {...field}
+                                {schedule ? (
+                                  <DayField
+                                    label={dateLabel}
+                                    value={field.value}
+                                    text={formatCompactDate(field.value)}
+                                    min={format(new Date(), "yyyy-MM-dd")}
+                                    onChange={pickDate}
                                   />
-                                </FormControl>
+                                ) : (
+                                  <>
+                                    <FormLabel>{dateLabel}</FormLabel>
+                                    <FormControl>
+                                      <Input
+                                        type="date"
+                                        className="text-base md:text-sm"
+                                        min={earliestStart}
+                                        {...field}
+                                      />
+                                    </FormControl>
+                                  </>
+                                )}
                                 {!isEditMode && (
                                   <DateShortcuts
                                     value={field.value}
@@ -2181,17 +2236,38 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               name="recurrenceEndDate"
                               render={({ field }) => (
                                 <FormItem className="min-w-0">
-                                  <FormLabel>
-                                    {t(
-                                      "dialogs.addEditTransaction.fields.recurrenceEndDate",
-                                      {
-                                        defaultValue: "Recurrence end date",
-                                      },
-                                    )}
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Input type="date" {...field} />
-                                  </FormControl>
+                                  {schedule ? (
+                                    <DayField
+                                      label={t("scheduled.dialog.endDate", {
+                                        defaultValue: "End date (optional)",
+                                      })}
+                                      value={field.value ?? ""}
+                                      text={formatCompactDate(field.value)}
+                                      min={dayAfter(
+                                        watchedStart ||
+                                          format(new Date(), "yyyy-MM-dd"),
+                                      )}
+                                      onChange={field.onChange}
+                                      onClear={() => field.onChange("")}
+                                      clearLabel={t("common.clear", {
+                                        defaultValue: "Clear",
+                                      })}
+                                    />
+                                  ) : (
+                                    <>
+                                      <FormLabel>
+                                        {t(
+                                          "dialogs.addEditTransaction.fields.recurrenceEndDate",
+                                          {
+                                            defaultValue: "Recurrence end date",
+                                          },
+                                        )}
+                                      </FormLabel>
+                                      <FormControl>
+                                        <Input type="date" {...field} />
+                                      </FormControl>
+                                    </>
+                                  )}
                                   <FormMessage />
                                 </FormItem>
                               )}

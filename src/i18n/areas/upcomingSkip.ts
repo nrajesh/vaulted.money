@@ -65,3 +65,25 @@ export const upcomingSkipWords: AreaTranslations = {
     ],
   ),
 };
+
+const wholeList = (selectWholeList: string) => ({
+  budgets: { page: { selectWholeList } },
+});
+
+export const budgetPageWords: AreaTranslations = {
+  en: wholeList("Select all {{count}} budgets"),
+  es: wholeList("Seleccionar los {{count}} presupuestos"),
+  zh: wholeList("选择全部 {{count}} 个预算"),
+  nl: wholeList("Alle {{count}} budgetten selecteren"),
+  ta: wholeList("அனைத்து {{count}} பட்ஜெட்டுகளையும் தேர்ந்தெடு"),
+};
+
+const clear = (word: string) => ({ common: { clear: word } });
+
+export const clearWords: AreaTranslations = {
+  en: clear("Clear"),
+  es: clear("Borrar"),
+  zh: clear("清除"),
+  nl: clear("Wissen"),
+  ta: clear("அழி"),
+};

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { format, subDays } from "date-fns";
 import { AddEditScheduledTransactionDialog } from "./AddEditScheduledTransactionDialog";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
@@ -152,5 +153,15 @@ describe("the scheduled window", () => {
       await screen.findByText("Choose today or a later date"),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("greys out past days, so they cannot be picked", async () => {
+    open(null);
+    fireEvent.click(screen.getByRole("button", { name: /^Start date:/ }));
+    const yesterday = subDays(new Date(), 1);
+    const days = await screen.findAllByRole("button", {
+      name: new RegExp(format(yesterday, "MMMM do, yyyy")),
+    });
+    expect(days[0]).toBeDisabled();
   });
 });

@@ -251,7 +251,10 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
               />
             )}
             {isAccount && (
-              <div className="space-y-4 p-4 border rounded-md">
+              <div
+                data-field-box=""
+                className="space-y-4 p-4 border rounded-md"
+              >
                 <FormField
                   control={form.control}
                   name="currency"

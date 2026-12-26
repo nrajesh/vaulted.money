@@ -25,7 +25,7 @@ const makeBudget = (n: number): Budget => ({
   end_date: null,
   frequency: "Monthly",
 });
-const budgets = [1, 2, 3, 4, 5].map(makeBudget);
+let budgets = [1, 2, 3, 4, 5].map(makeBudget);
 
 const deleteBudget = vi.fn();
 const deleteBudgets = vi.fn();
@@ -117,5 +117,24 @@ describe("Budgets bulk delete", () => {
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
 
     expect(deleteBudgets).not.toHaveBeenCalled();
+  });
+
+  it("pages a long list, and Select all takes only what is shown", async () => {
+    budgets = Array.from({ length: 25 }, (_, n) => makeBudget(n + 1));
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Select all" }));
+    expect(screen.getByRole("button", { name: /Delete \(20\)/ })).toBeVisible();
+    expect(screen.queryByText("Budget 25")).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: "Select all 25 budgets" }),
+    );
+    expect(screen.getByRole("button", { name: /Delete \(25\)/ })).toBeVisible();
+
+    await user.click(screen.getByLabelText("Go to next page"));
+    expect(screen.getByText("Budget 25")).toBeInTheDocument();
+    budgets = [1, 2, 3, 4, 5].map(makeBudget);
   });
 });
