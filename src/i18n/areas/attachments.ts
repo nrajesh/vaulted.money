@@ -26,7 +26,6 @@ export const attachments: AreaTranslations = {
       notAvailable:
         "This file is not available. The transaction is not affected.",
       download: "Download",
-      savedToDocuments: "Saved to Documents: {{name}}",
       fieldLabel: "Bill",
       fieldInfoLabel: "About attaching a bill",
       fieldInfo:
@@ -92,7 +91,6 @@ export const attachments: AreaTranslations = {
       notAvailable:
         "Este archivo no está disponible. La transacción no se ve afectada.",
       download: "Descargar",
-      savedToDocuments: "Guardado en Documentos: {{name}}",
       fieldLabel: "Factura",
       fieldInfoLabel: "Sobre adjuntar una factura",
       fieldInfo:
@@ -159,7 +157,6 @@ export const attachments: AreaTranslations = {
       notAvailable:
         "Dit bestand is niet beschikbaar. De transactie blijft zoals ze is.",
       download: "Downloaden",
-      savedToDocuments: "Opgeslagen in Documenten: {{name}}",
       fieldLabel: "Bon",
       fieldInfoLabel: "Over een bon bijvoegen",
       fieldInfo:
@@ -224,7 +221,6 @@ export const attachments: AreaTranslations = {
       loading: "正在打开账单…",
       notAvailable: "此文件不可用。交易不受影响。",
       download: "下载",
-      savedToDocuments: "已保存到“文档”：{{name}}",
       fieldLabel: "账单",
       fieldInfoLabel: "关于附加账单",
       fieldInfo:
@@ -285,7 +281,6 @@ export const attachments: AreaTranslations = {
       loading: "பில்லைத் திறக்கிறது…",
       notAvailable: "இந்தக் கோப்பு கிடைக்கவில்லை. பரிவர்த்தனைக்கு எந்தப் பாதிப்பும் இல்லை.",
       download: "பதிவிறக்கு",
-      savedToDocuments: "ஆவணங்களில் சேமிக்கப்பட்டது: {{name}}",
       fieldLabel: "பில்",
       fieldInfoLabel: "பில்லை இணைப்பது பற்றி",
       fieldInfo:

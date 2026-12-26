@@ -1,3 +1,4 @@
+import { savedLocationMessage } from "@/utils/savedLocation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -70,10 +71,7 @@ export const AttachmentViewerDialog = ({
       attachment.file_name,
       attachment.data,
       attachment.mime_type,
-      t("attachments.savedToDocuments", {
-        name: attachment.file_name,
-        defaultValue: "Saved to Documents: {{name}}",
-      }),
+      savedLocationMessage(attachment.file_name),
     );
   };
 

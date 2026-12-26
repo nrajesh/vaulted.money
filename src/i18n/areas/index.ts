@@ -1,3 +1,4 @@
+import { exportLocationWords } from "./exportLocation";
 import { housekeepingWords } from "./housekeeping";
 import { accountOrderWords } from "./accountOrder";
 import { a11yNameWords } from "./a11yNames";
@@ -79,6 +80,7 @@ export const areaTranslations: AreaTranslations[] = [
   a11yNameWords,
   accountOrderWords,
   housekeepingWords,
+  exportLocationWords,
   accessibility,
   management,
   ledgerEntry,

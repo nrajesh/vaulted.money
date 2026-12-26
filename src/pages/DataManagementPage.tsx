@@ -1,3 +1,4 @@
+import { savedLocationMessage } from "@/utils/savedLocation";
 import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 import { backupFileAccept } from "@/utils/appBuild";
 import * as React from "react";
@@ -90,10 +91,7 @@ const DataManagementPage = () => {
             zip.byteOffset + zip.byteLength,
           ) as ArrayBuffer,
           "application/zip",
-          t("attachments.savedToDocuments", {
-            name: filename,
-            defaultValue: "Saved to Documents: {{name}}",
-          }),
+          savedLocationMessage(filename),
         );
         success = false;
       }
