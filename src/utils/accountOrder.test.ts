@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { compareAccounts, compareForPicking, movedOrder } from "./accountOrder";
+import {
+  compareAccounts,
+  compareForPicking,
+  draggedOrder,
+  movedOrder,
+} from "./accountOrder";
 
 const account = (
   id: string,
@@ -32,5 +37,24 @@ describe("account order", () => {
     const shown = (a: { hidden?: boolean }) => !a.hidden;
     expect(movedOrder(list, "c", -1, shown)).toEqual(["c", "a", "h"]);
     expect(movedOrder(list, "a", -1, shown)).toBeNull();
+  });
+});
+
+describe("draggedOrder", () => {
+  const accounts = [
+    { id: "a", name: "A" },
+    { id: "b", name: "B" },
+    { id: "c", name: "C" },
+    { id: "s", name: "S", type: "Savings" },
+  ];
+
+  it("drops an account where the other one was", () => {
+    expect(draggedOrder(accounts, "c", "a")).toEqual(["c", "a", "b"]);
+    expect(draggedOrder(accounts, "a", "c")).toEqual(["b", "c", "a"]);
+  });
+
+  it("never moves an account to another type, or onto itself", () => {
+    expect(draggedOrder(accounts, "a", "s")).toBeNull();
+    expect(draggedOrder(accounts, "a", "a")).toBeNull();
   });
 });

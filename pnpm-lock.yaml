@@ -75,6 +75,9 @@ importers:
       '@capacitor/haptics':
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.2.0)
+      '@capacitor/share':
+        specifier: ^9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       '@capawesome/capacitor-file-picker':
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.2.0)
@@ -502,6 +505,11 @@ packages:
     resolution: {integrity: sha512-sX3RhBCYgggdPcHUkj/hmR23u47spBHZBOCUWDVKtJiFtLMvFye4aOBqx9rraeRcobfzn35Sr98QobsHA1aHqw==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
+
+  '@capacitor/share@9.0.3':
+    resolution: {integrity: sha512-0vpyFfZob0f0dLu2ZnDkVwBb926eqMPg6hrHM2/fJ32XpVMO90PXJZt6QHOjtmU1c8RjM2hSjzLIMlHBi1n0EA==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
@@ -4893,6 +4901,10 @@ snapshots:
       '@capacitor/core': 9.2.0
 
   '@capacitor/ios@9.2.0(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
+  '@capacitor/share@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 

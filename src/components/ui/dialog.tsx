@@ -62,6 +62,9 @@ const DialogContent = React.forwardRef<
      * the footer give way to it.
      */
     phoneSheet?: PhoneSheet;
+    /** The form holds changes: ask before Escape, a tap outside, X or the
+     *  phone's Cancel throws them away. */
+    unsaved?: boolean;
   }
 >(
   (
@@ -70,6 +73,9 @@ const DialogContent = React.forwardRef<
       closeClassName,
       hideClose,
       phoneSheet,
+      unsaved,
+      onEscapeKeyDown,
+      onInteractOutside,
       children,
       onOpenAutoFocus,
       onCloseAutoFocus,
@@ -80,6 +86,30 @@ const DialogContent = React.forwardRef<
     const { t } = useTranslation();
     const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
     const isCompact = useIsCompactScreen();
+    // Stops the closing event when the person wants to keep what they typed.
+    const keep = (event: { preventDefault: () => void }) => {
+      if (
+        unsaved &&
+        !window.confirm(
+          t("unsaved.discard", {
+            defaultValue: "Discard the changes you made?",
+          }),
+        )
+      )
+        event.preventDefault();
+    };
+    const guard = {
+      onEscapeKeyDown: (event: KeyboardEvent) => {
+        onEscapeKeyDown?.(event);
+        keep(event);
+      },
+      onInteractOutside: (
+        event: Parameters<NonNullable<typeof onInteractOutside>>[0],
+      ) => {
+        onInteractOutside?.(event);
+        if (!event.defaultPrevented) keep(event);
+      },
+    };
     if (phoneSheet && isCompact) {
       return (
         <DialogPortal>
@@ -90,9 +120,13 @@ const DialogContent = React.forwardRef<
             aria-describedby={undefined}
             {...returnFocus}
             {...props}
+            {...guard}
           >
             <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b px-2 py-2">
-              <DialogPrimitive.Close className="h-11 rounded-md px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <DialogPrimitive.Close
+                onClick={keep}
+                className="h-11 rounded-md px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 {t("common.cancel", { defaultValue: "Cancel" })}
               </DialogPrimitive.Close>
               <DialogPrimitive.Title className="break-words text-center text-base font-semibold leading-snug">
@@ -139,11 +173,13 @@ const DialogContent = React.forwardRef<
           aria-describedby={undefined}
           {...returnFocus}
           {...props}
+          {...guard}
         >
           {children}
           {/* 44×44px target for every dialog (same size as the sheet's close button). The icon stays 16px. */}
           {!hideClose && (
             <DialogPrimitive.Close
+              onClick={keep}
               className={cn(
                 "absolute right-3 top-3 sm:right-4 sm:top-4 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground ring-offset-background transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent",
                 closeClassName,

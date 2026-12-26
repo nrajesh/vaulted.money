@@ -1,3 +1,5 @@
+import { savedLocationMessage } from "@/utils/savedLocation";
+import { offerToShare } from "@/utils/shareSaved";
 import * as React from "react";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -294,7 +296,8 @@ export const useTransactionCSV = () => {
         encoding: Encoding.UTF8,
       })
         .then((result) => {
-          showSuccess(`Exported to Documents folder: ${result.uri}`);
+          showSuccess(savedLocationMessage(fileName));
+          return offerToShare(result.uri);
         })
         .catch((err) => {
           showError(`Native export failed: ${err.message}`);

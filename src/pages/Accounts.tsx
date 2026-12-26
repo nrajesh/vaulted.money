@@ -26,7 +26,11 @@ import {
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
-import { compareAccounts, movedOrder } from "@/utils/accountOrder";
+import {
+  compareAccounts,
+  draggedOrder,
+  movedOrder,
+} from "@/utils/accountOrder";
 import type { AccountBulkChange } from "@/types/dataProvider";
 
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
@@ -107,8 +111,7 @@ const AccountsPage = () => {
     await dataProvider.updateManyAccountDetails(activeLedger.id, changes);
     await invalidateAllData();
   };
-  const move = (account: Payee, step: -1 | 1) => {
-    const ids = movedOrder(accounts, account.id, step, isShown);
+  const saveOrder = (ids: string[] | null) => {
     if (!ids) return;
     void save(
       ids.map((vendorId, index) => ({
@@ -117,6 +120,8 @@ const AccountsPage = () => {
       })),
     );
   };
+  const move = (account: Payee, step: -1 | 1) =>
+    saveOrder(movedOrder(accounts, account.id, step, isShown));
   // Undefined while closed; "" opens without an account chosen.
   const [statementAccount, setStatementAccount] = React.useState<string>();
   const statementLabel = t("statementImport.title", {
@@ -303,6 +308,9 @@ const AccountsPage = () => {
           </div>
         }
         uniformRows
+        onReorder={(id, targetId) =>
+          saveOrder(draggedOrder(accounts, id, targetId))
+        }
         isLoading={isLoadingAccounts}
         columns={columns}
         AddEditDialogComponent={(props) => (

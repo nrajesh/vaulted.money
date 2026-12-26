@@ -5458,6 +5458,41 @@
           ]
         },
         {
+          "name": "Search: interpret another language",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reads Dutch the way it reads English\", () => {",
+                  "    const f = pm.response.json().filters;",
+                  "    pm.expect(f.type).to.equal(\"expense\");",
+                  "    pm.expect(f.text).to.equal(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "\"=801\" in the search box: that amount and no other.",
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/search/interpret?q=uitgaven dit jaar",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "search", "interpret"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "uitgaven dit jaar"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Search: interpret without q -> 400",
           "event": [
             {

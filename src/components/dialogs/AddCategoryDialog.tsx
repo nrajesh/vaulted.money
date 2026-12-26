@@ -66,6 +66,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
+        unsaved={form.formState.isDirty}
         phoneSheet={{
           title: "Add category",
           save: { form: formId, disabled: isSubmitting },

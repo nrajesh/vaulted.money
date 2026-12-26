@@ -1,3 +1,4 @@
+import { lockedBillWords, unsavedWords } from "./lockedBills";
 import { feedbackEmailWords } from "./feedbackEmail";
 import { menuGroupWords } from "./menuGroups";
 import { exportLocationWords } from "./exportLocation";
@@ -85,6 +86,8 @@ export const areaTranslations: AreaTranslations[] = [
   exportLocationWords,
   menuGroupWords,
   feedbackEmailWords,
+  lockedBillWords,
+  unsavedWords,
   accessibility,
   management,
   ledgerEntry,
