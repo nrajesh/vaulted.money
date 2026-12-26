@@ -1,4 +1,5 @@
 import { gaps } from "./gaps";
+import { upcomingSkipWords } from "./upcomingSkip";
 import { dateShortcutWords } from "./dateShortcuts";
 import { accessibility } from "./accessibility";
 import { management } from "./management";
@@ -68,6 +69,7 @@ import type { AreaLanguage, AreaTranslations } from "./types";
 /** Every translation module that is merged into the bundled languages. */
 export const areaTranslations: AreaTranslations[] = [
   gaps,
+  upcomingSkipWords,
   dateShortcutWords,
   accessibility,
   management,

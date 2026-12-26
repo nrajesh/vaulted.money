@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -2038,7 +2039,8 @@ describe("analytics, insights and reports", () => {
       }),
       201,
     );
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     const rows = [
       { amount: 3000, vendor: "Employer", category: "Salary" },
       { amount: -120, vendor: "Grocer", category: "Food" },
@@ -2103,7 +2105,8 @@ describe("analytics, insights and reports", () => {
 
   it("leaves transfers out of every total, however the category is written", async () => {
     const ledger = await seed();
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     for (const category of ["Transfer", " transfer ", "TRANSFER"]) {
       await ok(
         call("POST", `/ledgers/${ledger.id}/transactions`, {
@@ -2135,7 +2138,8 @@ describe("analytics, insights and reports", () => {
 
   it("keeps transfers out of an account budget's spent_amount", async () => {
     const ledger = await seed();
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     await ok(
       call("POST", `/ledgers/${ledger.id}/transactions`, {
         date: today,

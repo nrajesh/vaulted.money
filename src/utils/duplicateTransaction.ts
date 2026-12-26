@@ -39,7 +39,11 @@ export function transactionCopyToEdit(
   return {
     ...duplicateTransactionPayload(transaction),
     date: `${format(now, "yyyy-MM-dd")}T12:00:00`,
-    remarks: transaction.remarks ?? "",
+    // "Projected" is the list's own filler on a future entry.
+    remarks:
+      transaction.is_projected && transaction.remarks === "Projected"
+        ? ""
+        : (transaction.remarks ?? ""),
     // A linked transfer may name its other side only through the link.
     vendor:
       transaction.vendor || transferCounterpartyAccount(transaction, all) || "",
