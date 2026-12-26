@@ -308,6 +308,9 @@ export default function BudgetsPage() {
         <div className="app-filter-panel">
           <div className="flex flex-wrap items-center gap-2">
             <Input
+              aria-label={t("budgets.page.search", {
+                defaultValue: "Search budgets by category name...",
+              })}
               placeholder={t("budgets.page.search", {
                 defaultValue: "Search budgets by category name...",
               })}

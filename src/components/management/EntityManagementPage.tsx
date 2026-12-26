@@ -327,6 +327,12 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       />
       <div className="app-filter-panel">
         <Input
+          aria-label={
+            searchPlaceholder ??
+            t("management.search.default", {
+              defaultValue: "Search by name...",
+            })
+          }
           placeholder={
             searchPlaceholder ??
             t("management.search.default", {

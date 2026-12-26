@@ -58,6 +58,12 @@ const swipeLayer = (code: string) =>
 const rateInput = (code: string) =>
   within(card(code)).getByRole("spinbutton") as HTMLInputElement;
 
+/** The button a swipe uncovers: outside the card's sliding layer. */
+const revealed = (row: HTMLElement, name: string) =>
+  within(row)
+    .queryAllByRole("button", { name })
+    .find((button) => !button.closest("[data-swipe-content]"))!;
+
 describe("CurrencyManagement row gestures", () => {
   beforeEach(() => {
     removeCurrency.mockClear();
@@ -70,14 +76,12 @@ describe("CurrencyManagement row gestures", () => {
 
     swipe(nameIn("GBP"), { x: 250, y: 100 }, { x: 120, y: 104 });
     expect(removeCurrency).not.toHaveBeenCalled();
-    await user.click(
-      within(card("GBP")).getByRole("button", { name: "Delete GBP" }),
-    );
+    await user.click(revealed(card("GBP"), "Delete GBP"));
     expect(removeCurrency).toHaveBeenCalledWith("GBP");
 
     // The Trash button stays and does the same.
     await user.click(
-      within(card("EUR")).getByRole("button", { name: "Remove currency" }),
+      within(card("EUR")).getByRole("button", { name: "Delete EUR" }),
     );
     expect(removeCurrency).toHaveBeenLastCalledWith("EUR");
   });

@@ -23,7 +23,7 @@
   "src/components/management/AddEditAIProviderDialog.tsx": 5,
   "src/components/management/CategoryDeduplicationDialog.tsx": 8,
   "src/components/management/CleanupEntitiesDialog.tsx": 5,
-  "src/components/management/CurrencyManagement.tsx": 21,
+  "src/components/management/CurrencyManagement.tsx": 20,
   "src/components/management/VendorDeduplicationDialog.tsx": 8,
   "src/components/profile/AccountActions.tsx": 2,
   "src/components/reports/AlertsAndInsights.tsx": 13,

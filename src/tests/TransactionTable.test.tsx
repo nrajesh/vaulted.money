@@ -199,7 +199,7 @@ describe("TransactionTable", () => {
       </BrowserRouter>,
     );
 
-    const unlinkButtons = screen.getAllByLabelText("Unlink transfer");
+    const unlinkButtons = screen.getAllByLabelText(/^Unlink transfer: /);
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });

@@ -360,8 +360,9 @@ export function BudgetCard({
                   size="icon"
                   className="h-9 w-9"
                   onClick={() => onEdit(budget)}
-                  aria-label={t("budgets.card.edit", {
-                    defaultValue: "Edit budget",
+                  aria-label={t("management.actions.editNamed", {
+                    name: displayName,
+                    defaultValue: "Edit {{name}}",
                   })}
                 >
                   <Edit className="h-4 w-4" />
@@ -378,8 +379,9 @@ export function BudgetCard({
                   size="icon"
                   className="h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
                   onClick={() => onDelete(budget.id)}
-                  aria-label={t("budgets.card.delete", {
-                    defaultValue: "Delete budget",
+                  aria-label={t("management.actions.deleteNamed", {
+                    name: displayName,
+                    defaultValue: "Delete {{name}}",
                   })}
                 >
                   <Trash2 className="h-4 w-4" />
