@@ -56,7 +56,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
+import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useHelpDrawer } from "@/contexts/HelpDrawerContext";
 import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";

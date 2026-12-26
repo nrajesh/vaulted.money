@@ -1,6 +1,5 @@
 import { DocumentTitle } from "@/components/DocumentTitle";
-import { useEffect } from "react";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   BrowserRouter,
   HashRouter,
@@ -9,7 +8,6 @@ import {
   Route,
 } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
-import AppShell from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { showKeptNotices } from "@/utils/reloadNotice";
 import { Toaster as ShadcnToaster } from "@/components/ui/toaster";
@@ -25,7 +23,9 @@ import { CurrencyProvider } from "./contexts/CurrencyContext";
 
 const queryClient = new QueryClient();
 
-// Lazy load page components
+// Lazy load page components. The frame around the in-app pages is one of them:
+// the website's homepage does not use it.
+const AppShell = lazy(() => import("@/components/AppShell"));
 const Index = lazy(() => import("@/pages/Index"));
 // The marketing homepage (and its demo videos) only exists on the website.
 // The iOS, Android and desktop apps are built with `--mode app`, where this
@@ -56,20 +56,42 @@ import { LedgerProvider } from "./contexts/LedgerContext";
 const DataManagementPage = lazy(() => import("@/pages/DataManagementPage"));
 const CurrenciesPage = lazy(() => import("@/pages/CurrenciesPage"));
 const AiHubPage = lazy(() => import("@/pages/AiHubPage"));
-import BackupManager from "@/components/backup/BackupManager";
-import ApiBridge from "@/api/ApiBridge";
 const DonationPage = lazy(() => import("@/pages/DonationPage"));
 const AcknowledgmentsPage = lazy(() => import("@/pages/AcknowledgmentsPage"));
 import { ContinuitySyncManager } from "@/components/ContinuitySyncManager";
-import { HelpDrawerProvider } from "./contexts/HelpDrawerContext";
-import { HelpDrawer } from "./components/help/HelpDrawer";
+import {
+  HelpDrawerProvider,
+  useHelpDrawer,
+} from "./contexts/HelpDrawerContext";
 import { AiConsentDialog } from "./components/dialogs/AiConsentDialog";
 import { DisplayPreferencesApplier } from "./hooks/useDisplayPreferences";
 import { isElectron } from "@/utils/electron";
+import { lazyPart } from "@/utils/lazyPart";
 import { LockGate } from "@/components/security/LockGate";
 import { QuickHideGate } from "@/components/security/QuickHideGate";
 
-// ... existing imports
+// Parts without a page of their own, fetched after the first screen.
+const BackupManager = lazyPart(
+  () => import("@/components/backup/BackupManager"),
+);
+const ApiBridge = lazyPart(() => import("@/api/ApiBridge"));
+const HelpDrawer = lazyPart<object>(() =>
+  import("./components/help/HelpDrawer").then((m) => ({
+    default: m.HelpDrawer,
+  })),
+);
+
+/** Fetches the help drawer the first time it is opened, then keeps it. */
+const HelpDrawerWhenOpened = () => {
+  const { isOpen } = useHelpDrawer();
+  const [wasOpened, setWasOpened] = useState(false);
+  if (isOpen && !wasOpened) setWasOpened(true);
+  return wasOpened ? (
+    <Suspense fallback={null}>
+      <HelpDrawer />
+    </Suspense>
+  ) : null;
+};
 
 function App() {
   // Runs after the Toaster below has mounted.
@@ -89,13 +111,16 @@ function App() {
                   <FilterProvider>
                     <UserProvider>
                       <TransactionsProvider>
-                        <BackupManager />
-                        <ApiBridge />
+                        <Suspense fallback={null}>
+                          <BackupManager />
+                          {/* The Local API only exists in the desktop app. */}
+                          {isElectron() && <ApiBridge />}
+                        </Suspense>
                         <Router>
                           <HelpDrawerProvider>
                             <DocumentTitle />
                             <DisplayPreferencesApplier />
-                            <HelpDrawer />
+                            <HelpDrawerWhenOpened />
                             <AiConsentDialog />
                             <Suspense fallback={<LoadingSpinner />}>
                               <Routes>

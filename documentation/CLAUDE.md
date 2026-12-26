@@ -101,9 +101,24 @@ Do not iterate from a transaction's start date to project into a future window. 
 **Hoist property accessors outside sort comparators**
 Parsing nested key paths (e.g. `"category.name"`) inside a sort comparison runs O(N log N) string splits. Compute the accessor strategy — simple key or path getter — once before the sort, then reuse it inside the comparator.
 
+**The first script holds only what every page needs**
+`src/main.tsx` and `src/App.tsx` load before anything shows, so do not import a page, a dialog, zod or an API route there statically. Pages use `lazy`; other late parts use `lazyPart` (`src/utils/lazyPart.ts`), which keeps the app running when a file cannot be fetched. Open the transaction form through `LazyAddEditTransactionDialog`; one direct import puts it back in the page's first download. Do not import `src/i18n/resources.ts` in the app: it holds all five languages (see `documentation/I18N.md`). After a change here, compare the size of `dist/assets/index-*.js` (about 300 kB gzipped in December 2026, 635 kB before).
+
+**Check icon and animation packages for their real size**
+`lucide-react-motion` added 200 kB gzipped to the homepage for 11 icons because its icons could not be split apart. Use `lucide-react`.
+
+**Wait for every source a list is sorted from**
+Transactions once drew its rows before the scheduled payments arrived, and those sort to the top, so every row jumped. Show the placeholder until all of them have loaded.
+
+**The homepage film starts after the page has loaded**
+It is several megabytes. Keep `preload="none"` and no `autoPlay`; `HomePage` starts it after `load`. Its poster and each landing page's files are requested early by `scripts/routePreloads.mjs` (listed in `vite.config.ts`); renaming one of those pages fails the build until the list is updated. Posters are WebP, about 800px wide.
+
 ---
 
 ## Accessibility — lessons learned
+
+**Page arrows are buttons, comboboxes need a name**
+`PaginationLink` is a `<button>`; as an `<a>` without `href` it could not be reached with the keyboard. `role="combobox"` (the search box, a `SelectTrigger`) is not named by the text inside it: give it an `aria-label`.
 
 **Interactive table cells must be `<button>` elements**
 `div[onClick]` breaks keyboard navigation and screen readers. Reset button styles with `bg-transparent border-0 p-0 text-left` to preserve visual appearance. Add `aria-label` for context.

@@ -937,7 +937,7 @@ const TransactionMobileCard = React.memo(
                         aria-label={t("transactionsTable.goToSchedule", {
                           defaultValue: "Go to scheduled transaction",
                         })}
-                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-[5px] dark:bg-blue-900/30"
                       >
                         <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       </button>

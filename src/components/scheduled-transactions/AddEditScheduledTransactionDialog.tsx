@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
+import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
 interface AddEditScheduledTransactionDialogProps {

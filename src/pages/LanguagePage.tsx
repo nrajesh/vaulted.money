@@ -16,10 +16,10 @@ import {
 } from "@/i18n/languagePreferences";
 import {
   builtInLanguageOptions,
-  resources,
   type SupportedLanguage,
-} from "@/i18n/resources";
+} from "@/i18n/languages";
 import i18n, {
+  loadBuiltInTranslations,
   registerCustomLanguage,
   unregisterCustomLanguage,
 } from "@/i18n/config";
@@ -38,30 +38,6 @@ const getLanguageOptions = (): { value: SupportedLanguage; label: string }[] =>
       label: item.name,
     })),
   ]);
-
-const builtinTranslationJson = (code: string): string => {
-  if (!builtInLanguageOptions.some((item) => item.code === code)) {
-    return "{}";
-  }
-  const pack = resources[code as keyof typeof resources];
-  if (
-    pack &&
-    typeof pack === "object" &&
-    pack !== null &&
-    "translation" in pack
-  ) {
-    try {
-      return JSON.stringify(
-        (pack as { translation: unknown }).translation,
-        null,
-        2,
-      );
-    } catch {
-      return "{}";
-    }
-  }
-  return "{}";
-};
 
 const LanguagePage = () => {
   const { t } = useTranslation();
@@ -99,7 +75,11 @@ const LanguagePage = () => {
     };
   }, []);
 
-  const populateCustomFormForCode = (code: SupportedLanguage) => {
+  // The language picked last, so a slower earlier one cannot fill the form.
+  const lastPickedCode = React.useRef<SupportedLanguage>("");
+
+  const populateCustomFormForCode = async (code: SupportedLanguage) => {
+    lastPickedCode.current = code;
     const custom = getCustomLanguages().find((item) => item.code === code);
     if (custom) {
       setCustomLanguageCode(custom.code);
@@ -109,9 +89,11 @@ const LanguagePage = () => {
     }
     const meta = builtInLanguageOptions.find((item) => item.code === code);
     if (meta) {
+      const translations = await loadBuiltInTranslations(meta.code);
+      if (!translations || lastPickedCode.current !== code) return;
       setCustomLanguageCode(meta.code);
       setCustomLanguageName(meta.name);
-      setCustomLanguageJson(builtinTranslationJson(meta.code));
+      setCustomLanguageJson(JSON.stringify(translations, null, 2));
     }
   };
 
@@ -119,7 +101,7 @@ const LanguagePage = () => {
     value: SupportedLanguage;
     label: string;
   }) => {
-    populateCustomFormForCode(option.value);
+    void populateCustomFormForCode(option.value);
     if (customCodes.has(option.value)) setShowCustomForm(true);
     if (!enabledLanguages.includes(option.value)) {
       const normalized = saveEnabledLanguages([option.value]);

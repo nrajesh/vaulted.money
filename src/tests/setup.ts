@@ -3,7 +3,8 @@ import "fake-indexeddb/auto";
 import { beforeEach } from "vitest";
 // Real translations in every test: without them `t` returns the raw default
 // text and never fills in {{placeholders}}, which hides interpolation bugs.
-import "@/i18n/config";
+import i18n from "@/i18n/config";
+import { resources } from "@/i18n/resources";
 
 /*
  * Reset jsdom's focus state before every test.
@@ -38,6 +39,11 @@ const resetDocumentFocus = () => {
   focusSink.blur();
   focusSink.remove();
 };
+
+// The app fetches a language when it is used; tests have them all at hand.
+for (const [language, bundle] of Object.entries(resources)) {
+  i18n.addResourceBundle(language, "translation", bundle.translation);
+}
 
 beforeEach(() => {
   resetDocumentFocus();
