@@ -117,6 +117,7 @@ export function Combobox({
         {/* 16px text on touch screens (iPhones in landscape too): iPhones zoom in on a field with
             smaller text and stay zoomed after the keyboard closes. */}
         <div
+          data-combobox-box=""
           className={cn(
             "group rounded-md border border-input px-3 py-2 text-base md:pointer-fine:text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
             disabled && "opacity-50 cursor-not-allowed",

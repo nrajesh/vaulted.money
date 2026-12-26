@@ -899,7 +899,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
             </div>
             <div className="space-y-5">
               {/* ── When ── */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
                 <FormField
                   control={form.control}
                   name="start_date"
