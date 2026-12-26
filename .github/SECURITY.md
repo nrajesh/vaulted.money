@@ -32,7 +32,7 @@ Vaulted Money keeps your data on your device. Nothing is sent anywhere unless yo
 What is stored on the device, and how:
 
 - Your books are stored **unencrypted** in the app's storage (IndexedDB). They are protected by your device's own security (your account password, disk encryption), not by the app. Other software running as you, such as a browser extension with access to the site, can read them.
-- AI provider keys, the sync passphrase and the scheduled-backup password are also stored on the device, unencrypted.
+- AI provider keys, the sync passphrase and the scheduled-backup password are also stored on the device: in the Keychain on iPhone and protected by the Keystore on Android, and unencrypted in the web and desktop apps.
 - Backups, exports, sync files and Local API responses **never contain** AI keys, the sync passphrase or the scheduled-backup password. Restoring a file never brings one in: a restored AI provider whose address changed loses its stored key, and an encrypted backup schedule restored on another device pauses until you set its password again.
 - A backup is plain JSON unless you choose to encrypt it.
 

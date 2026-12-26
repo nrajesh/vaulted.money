@@ -111,9 +111,12 @@ const reasonsFor = (row: Row): CheckReason[] => {
 export const StatementImportDialog = ({
   open,
   onOpenChange,
+  initialAccount,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The account to start on, when opened from that account. */
+  initialAccount?: string;
 }) => {
   const { t } = useTranslation();
   const dataProvider = useDataProvider();
@@ -176,6 +179,10 @@ export const StatementImportDialog = ({
     const first = accounts?.[0]?.name;
     if (!account && first) setAccount(first);
   }, [account, accounts]);
+
+  useEffect(() => {
+    if (open && initialAccount) setAccount(initialAccount);
+  }, [open, initialAccount]);
 
   // Which accounts are credit cards: there the balance is money owed, so a
   // rising balance is spending.

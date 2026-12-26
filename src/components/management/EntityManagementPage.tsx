@@ -1,7 +1,10 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { PageActionBar } from "@/components/layout/PageActionBar";
+import {
+  PageActionBar,
+  type PageAction,
+} from "@/components/layout/PageActionBar";
 import { Input } from "@/components/ui/input";
 import {
   Pagination,
@@ -78,6 +81,8 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   selectionActions?: React.ReactNode;
   /** Shown between the search box and the list. */
   aboveList?: React.ReactNode;
+  /** More entries for the page's Actions menu. */
+  pageActions?: PageAction[];
   cardActions?: React.ComponentProps<typeof EntityCardGrid<T>>["extraActions"];
   badge?: React.ComponentProps<typeof EntityCardGrid<T>>["badge"];
   /** Optional ⓘ tip shown beside the page title. */
@@ -142,6 +147,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   selectionActions,
   aboveList,
   cardActions,
+  pageActions = [],
   badge,
   titleHint,
   customFilter,
@@ -273,6 +279,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   },
                 ]
               : []),
+            ...pageActions,
             {
               id: "import-csv",
               icon: Upload,
