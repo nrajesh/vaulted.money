@@ -4,7 +4,6 @@ Work agreed for later releases. Move an item into a spec under `specs/` when it 
 
 ## For 2.6.2 (added 25 December 2026)
 
-
 Plan: `specs/037-release-2-6-2/plan.md`.
 
 ## After 2.6.0
@@ -92,7 +91,7 @@ The app ignores the iPhone's text-size setting, and its own "Larger" setting sto
 
 ### Android: remove unused resources
 
-Code shrinking is on. `shrinkResources` is still not set in `android/app/build.gradle`; turn it on and test the release build on a real device.
+`shrinkResources` is on; check a release build on a real Android phone (icons, splash, notifications).
 
 ### Mac App Store
 
