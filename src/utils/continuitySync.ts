@@ -36,6 +36,11 @@ import { makeSafetyBackup } from "./safetyBackup";
  *                                   other copy is saved next to it as
  *                                   `ledger-conflict-<time>.json`.
  *
+ * Importing a backup with "Reset current data" is the one exception: the person
+ * has just said these books replace the others, so they win over the folder's
+ * without a question. The folder's copy is still kept aside as above
+ * (`booksReplaced`).
+ *
  * This replaces the old behaviour of loading the file on every start, which
  * silently threw away any change this device had not yet written out.
  *
@@ -152,7 +157,13 @@ export type DecodedSyncFile =
   | { kind: "wrong-passphrase" }
   | { kind: "newer-version"; schemaVersion: number }
   | { kind: "unreadable"; message: string }
-  | { kind: "ok"; data: unknown; usedPassphrase: string | null };
+  | {
+      kind: "ok";
+      data: unknown;
+      usedPassphrase: string | null;
+      /** When the file was written, if it says so. */
+      savedAt?: string;
+    };
 
 const isEncryptedPackage = (parsed: unknown) => {
   const candidate = parsed as Record<string, unknown> | null;
@@ -202,6 +213,7 @@ export const decodeSyncFile = async (
   const envelope = parsed as {
     appVersion?: unknown;
     schemaVersion?: unknown;
+    exportTimestamp?: unknown;
     data?: unknown;
   };
   if (envelope && envelope.appVersion && envelope.data) {
@@ -211,7 +223,14 @@ export const decodeSyncFile = async (
     if (Number.isFinite(schemaVersion) && schemaVersion > SYNC_SCHEMA_VERSION) {
       return { kind: "newer-version", schemaVersion };
     }
-    return { kind: "ok", data: envelope.data, usedPassphrase };
+    return {
+      kind: "ok",
+      data: envelope.data,
+      usedPassphrase,
+      ...(typeof envelope.exportTimestamp === "string" && {
+        savedAt: envelope.exportTimestamp,
+      }),
+    };
   }
   const bare = parsed as { transactions?: unknown } | null;
   if (bare && Array.isArray(bare.transactions)) {
@@ -325,6 +344,22 @@ const hasNoBooks = (data: unknown) => {
   return !books.ledgers?.length && !books.transactions?.length;
 };
 
+/** What a copy holds, so the person can tell two copies apart. */
+export interface CopySummary {
+  ledgers: number;
+  transactions: number;
+  savedAt?: string;
+}
+
+const summarise = (data: unknown, savedAt?: string): CopySummary => {
+  const books = data as { ledgers?: unknown[]; transactions?: unknown[] };
+  return {
+    ledgers: books.ledgers?.length ?? 0,
+    transactions: books.transactions?.length ?? 0,
+    savedAt,
+  };
+};
+
 // --- The engine -----------------------------------------------------------
 
 export type SyncStatus =
@@ -335,7 +370,14 @@ export type SyncStatus =
   | { state: "wrong-passphrase" }
   | { state: "unprotected-file" }
   | { state: "newer-version" }
-  | { state: "conflict"; conflictFile: string }
+  | {
+      state: "conflict";
+      conflictFile: string;
+      /** This device never synced with this folder, so nothing "changed since". */
+      firstSync: boolean;
+      device: CopySummary;
+      folder: CopySummary;
+    }
   | { state: "error"; message: string };
 
 export type ConflictChoice = "this-device" | "sync-folder";
@@ -360,6 +402,8 @@ export interface SyncSettings {
   passphrase: string | null;
   /** Called after the books were replaced from the sync file. */
   onLoaded: () => Promise<void> | void;
+  /** Called when another device's books have just replaced this device's. */
+  onReplaced?: () => void;
   /** Called when no safety copy could be made before loading the sync file. */
   onSafetyCopyFailed?: () => void;
 }
@@ -367,12 +411,16 @@ export interface SyncSettings {
 export interface SyncMemory {
   getLastHash: () => string | null;
   setLastHash: (hash: string | null) => void;
+  /** Set from an import that replaced all books until they are in the folder. */
+  getBooksReplaced?: () => boolean;
+  setBooksReplaced?: (replaced: boolean) => void;
   /** Ids of bills whose file this device knows is in the folder. */
   getBillsInFolder?: () => string[];
   setBillsInFolder?: (ids: string[]) => void;
 }
 
 const LAST_HASH_KEY = "vm.sync.lastHash";
+const REPLACED_KEY = "vm.sync.booksReplaced";
 const BILLS_KEY = "vm.sync.billsInFolder";
 
 /** Per-device memory of the last synced fingerprint (localStorage, guarded). */
@@ -390,6 +438,22 @@ export const localSyncMemory: SyncMemory = {
       else localStorage.removeItem(LAST_HASH_KEY);
     } catch {
       // Not remembered; the next sync compares without it and may ask.
+    }
+  },
+  // Stored, because the app reloads right after such an import.
+  getBooksReplaced: () => {
+    try {
+      return localStorage.getItem(REPLACED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  },
+  setBooksReplaced: (replaced) => {
+    try {
+      if (replaced) localStorage.setItem(REPLACED_KEY, "1");
+      else localStorage.removeItem(REPLACED_KEY);
+    } catch {
+      // Not remembered; the next sync asks which copy to keep.
     }
   },
   getBillsInFolder: () => {
@@ -601,6 +665,7 @@ export const createContinuitySync = ({
 
   const markSynced = (hash: string) => {
     memory.setLastHash(hash);
+    memory.setBooksReplaced?.(false);
     lastSyncedAt = now().getTime();
     setStatus({ state: "idle", lastSyncedAt });
   };
@@ -609,6 +674,8 @@ export const createContinuitySync = ({
     data: unknown,
     hash: string,
     isStale: () => boolean = () => false,
+    /** The books the choice to load was based on; any newer edit stops it. */
+    expectedLocalHash?: string,
   ) => {
     if (!settings || isStale()) return;
     setStatus({ state: "syncing", loading: true });
@@ -621,6 +688,11 @@ export const createContinuitySync = ({
      * require one); the person is warned through `onSafetyCopyFailed`.
      */
     const localHash = await fingerprintBooks((await localBooks()).data);
+    if (expectedLocalHash && localHash !== expectedLocalHash) {
+      // An edit or import landed meanwhile: loading now would lose it.
+      setStatus({ state: "idle", lastSyncedAt });
+      return scheduleSync();
+    }
     if (localHash !== hash) {
       const copy = await makeSafetyBackup(settings.dataProvider, {
         reason: "sync",
@@ -634,7 +706,17 @@ export const createContinuitySync = ({
     if (bills) await settings.dataProvider.syncAttachmentRows(bills);
     markSynced(hash);
     await settings.onLoaded();
+    if (localHash !== hash) settings?.onReplaced?.();
     await fetchMissingBills(isStale);
+  };
+
+  const scheduleSync = () => {
+    if (!settings) return;
+    if (changeTimer) clearTimeout(changeTimer);
+    changeTimer = setTimeout(() => {
+      changeTimer = null;
+      void enqueue(runOnce);
+    }, changeDelayMs);
   };
 
   const readFileText = async (): Promise<string | null> => {
@@ -680,10 +762,25 @@ export const createContinuitySync = ({
     const lastHash = memory.getLastHash();
     // A device that never synced and has no ledger or transaction has nothing
     // to lose: load the folder's copy instead of asking which to keep.
-    const decision =
+    let decision =
       fileHash !== null && lastHash === null && hasNoBooks(localEnvelope.data)
         ? "pull"
         : decideSync({ localHash, fileHash, lastHash });
+    if (
+      decoded.kind === "ok" &&
+      (decision === "conflict" || decision === "pull") &&
+      memory.getBooksReplaced?.() &&
+      !hasNoBooks(localEnvelope.data)
+    ) {
+      // The person just replaced everything here: that is the answer. The
+      // folder's copy is kept aside first, so nothing is lost.
+      await writeFile(conflictFileName(now()), {
+        ...localEnvelope,
+        data: decoded.data,
+      });
+      if (isStale()) return;
+      decision = "push";
+    }
 
     if (decision === "in-sync") {
       // Write the file again when the passphrase was set, changed or removed.
@@ -731,14 +828,20 @@ export const createContinuitySync = ({
       return setStatus({ state: "unprotected-file" });
     }
     if (decision === "pull" && decoded.kind === "ok") {
-      return load(decoded.data, fileHash as string, isStale);
+      return load(decoded.data, fileHash as string, isStale, localHash);
     }
     if (decoded.kind === "ok") {
       conflict = {
         fileData: decoded.data,
         fileHash: fileHash as string,
       };
-      setStatus({ state: "conflict", conflictFile: conflictFileName(now()) });
+      setStatus({
+        state: "conflict",
+        conflictFile: conflictFileName(now()),
+        firstSync: lastHash === null,
+        device: summarise(localEnvelope.data),
+        folder: summarise(decoded.data, decoded.savedAt),
+      });
     }
   };
 
@@ -783,12 +886,22 @@ export const createContinuitySync = ({
 
     /** Something changed here; sync shortly, once a burst of edits settles. */
     notifyChange() {
+      scheduleSync();
+    },
+
+    /**
+     * A backup import has just replaced all books here. They win over the
+     * folder's copy, which is kept aside, instead of raising a conflict.
+     * Only while syncing: with sync off, connecting later still asks.
+     */
+    booksReplaced() {
       if (!settings) return;
-      if (changeTimer) clearTimeout(changeTimer);
-      changeTimer = setTimeout(() => {
-        changeTimer = null;
-        void enqueue(runOnce);
-      }, changeDelayMs);
+      memory.setBooksReplaced?.(true);
+      if (conflict) {
+        conflict = null;
+        setStatus({ state: "idle", lastSyncedAt });
+      }
+      scheduleSync();
     },
 
     /**
@@ -823,6 +936,7 @@ export const createContinuitySync = ({
     forget() {
       generation++;
       memory.setLastHash(null);
+      memory.setBooksReplaced?.(false);
       rememberBills(new Set());
       conflict = null;
       if (status.state !== "off") setStatus({ state: "idle", lastSyncedAt });

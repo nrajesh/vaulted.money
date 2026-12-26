@@ -243,6 +243,12 @@ export const readBackup = async (
     } else {
       content =
         typeof file === "string" ? file : new TextDecoder().decode(file);
+      // A backup with bills saved to a folder, which takes text only.
+      const zip = zipFromDecryptedPlaintext(content);
+      if (zip) {
+        archive = await readBackupArchive(zip);
+        content = archive.backupText;
+      }
     }
     let parsed = JSON.parse(content);
     if (parsed?.ciphertext && parsed.iv && parsed.salt) {

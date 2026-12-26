@@ -33,12 +33,14 @@ import { ManageLedgerDialog } from "@/components/dialogs/ManageLedgerDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { csvTransactions, writeCsvImport } from "@/utils/csvImport";
 import { useDuplicateImportCheck } from "@/hooks/useDuplicateImportCheck";
+import { continuitySync } from "@/utils/continuitySync";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { recordChanges } from "@/utils/changeHistory";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
+import { useBackupBeforeReplace } from "@/hooks/useBackupBeforeReplace";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { showSuccess, showError } from "@/utils/toast";
 import { useBackupImport } from "@/hooks/useBackupImport";
@@ -107,6 +109,7 @@ const LedgerEntryPage = () => {
   const warnSafetyCopy = useSafetyBackupWarning();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
+  const { backUpFirst, backupFirstDialog } = useBackupBeforeReplace();
 
   // Filter & Select State
   const [searchTerm, setSearchTerm] = useState("");
@@ -306,7 +309,9 @@ const LedgerEntryPage = () => {
           defaultValue: 'Imported {{count}} transactions into "{{name}}".',
         }),
       );
-      if (result.tidied) showSuccess(tidyUpMessage(t, [result.tidied]));
+      const tidied = result.tidied && tidyUpMessage(t, [result.tidied]);
+      if (tidied) showSuccess(tidied);
+      continuitySync.notifyChange();
       if (result.tidyFailed) {
         showError(
           t("importOptions.tidyFailed", {
@@ -451,7 +456,9 @@ const LedgerEntryPage = () => {
 
   const handleGenerateDemoData = async () => {
     try {
-      await runRequired((options) => generateDiverseDemoData(options));
+      await backUpFirst(() =>
+        runRequired((options) => generateDiverseDemoData(options)),
+      );
     } catch {
       // Ignore error
     } finally {
@@ -1250,6 +1257,7 @@ const LedgerEntryPage = () => {
       </AlertDialog>
 
       {continueWithoutCopyDialog}
+      {backupFirstDialog}
       <EraseAllDataDialog
         ledgerCount={ledgers.length}
         isOpen={isGenerateConfirmOpen}
@@ -1258,9 +1266,9 @@ const LedgerEntryPage = () => {
         title={t("ledgerEntry.demoDialog.title", {
           defaultValue: "Generate new demo data?",
         })}
-        description={t("ledgerEntry.demoDialog.description", {
+        description={t("backupFirst.demoWarning", {
           defaultValue:
-            "Replaces all your data (ledgers, transactions, budgets) with demo data. This can't be undone.",
+            "Replaces all your data (ledgers, transactions, budgets) with demo data. A backup is saved first.",
         })}
         confirmText={t("ledgerEntry.demoDialog.confirm", {
           defaultValue: "Generate data",

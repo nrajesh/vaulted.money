@@ -41,6 +41,7 @@ import {
   SafetyBackupFailedError,
   withSafetyBackup,
 } from "@/utils/safetyBackup";
+import { useBackupBeforeReplace } from "@/hooks/useBackupBeforeReplace";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { AttachmentStorageNote } from "@/components/attachments/AttachmentStorageNote";
 
@@ -60,6 +61,8 @@ const DataManagementPage = () => {
   const { refreshLedgers } = useLedger();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
+  // And a full backup file in the person's own folder before that.
+  const { backUpFirst, backupFirstDialog } = useBackupBeforeReplace();
 
   // Data Management State
   const [isExportPasswordOpen, setIsExportPasswordOpen] = React.useState(false);
@@ -231,13 +234,20 @@ const DataManagementPage = () => {
     }
   };
 
-  const handleResetData = (keepSafetyCopy: boolean) =>
-    runRequired((options) => resetData(keepSafetyCopy, options));
+  const handleResetData = (keepSafetyCopy: boolean) => {
+    const reset = () =>
+      runRequired((options) => resetData(keepSafetyCopy, options));
+    // Unticking the copy means "erase everything": leave no file behind. The
+    // window has a button to save one by hand.
+    return keepSafetyCopy ? backUpFirst(reset) : reset();
+  };
 
   const handleGenerateDemoData = async () => {
     try {
-      handleClearAllFilters();
-      await runRequired((options) => generateDiverseDemoData(options));
+      await backUpFirst(() => {
+        handleClearAllFilters();
+        return runRequired((options) => generateDiverseDemoData(options));
+      });
     } catch {
       // Ignore error during demo data generation
     } finally {
@@ -447,15 +457,16 @@ const DataManagementPage = () => {
         title={t("dataManagement.demo.confirmTitle", {
           defaultValue: "Generate new demo data?",
         })}
-        description={t("dataManagement.demo.confirmDescription", {
+        description={t("backupFirst.demoWarning", {
           defaultValue:
-            "Replaces all your transactions with demo data. This can't be undone.",
+            "Replaces all your data (ledgers, transactions, budgets) with demo data. A backup is saved first.",
         })}
         confirmText={t("dataManagement.demo.confirmButton", {
           defaultValue: "Generate",
         })}
       />
       {continueWithoutCopyDialog}
+      {backupFirstDialog}
       <PasswordDialog
         isOpen={isExportPasswordOpen}
         onOpenChange={setIsExportPasswordOpen}

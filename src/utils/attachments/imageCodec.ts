@@ -6,6 +6,50 @@ import { UnreadableAttachmentError } from "./errors";
  * tests (jsdom has no canvas) can replace it.
  */
 
+/** A picture ready to draw, whichever way it was opened. */
+export interface DecodedImage {
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+}
+
+/** Decodes an image file for `handle`, and lets go of its memory afterwards. */
+export const withDecodedImage = async <T>(
+  file: Blob,
+  handle: (image: DecodedImage) => T,
+): Promise<T> => {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  let bitmap: ImageBitmap | undefined;
+  try {
+    image.decoding = "async";
+    image.src = url;
+    try {
+      await image.decode();
+    } catch (error) {
+      // Android refuses to decode() very large photos (a 37 megapixel one),
+      // yet opens the same file this way. A damaged file fails both.
+      if (typeof createImageBitmap !== "function") throw error;
+      bitmap = await createImageBitmap(file);
+    }
+    return handle(
+      bitmap
+        ? { source: bitmap, width: bitmap.width, height: bitmap.height }
+        : {
+            source: image,
+            width: image.naturalWidth,
+            height: image.naturalHeight,
+          },
+    );
+  } catch (error) {
+    throw new UnreadableAttachmentError(error);
+  } finally {
+    bitmap?.close();
+    image.src = "";
+    URL.revokeObjectURL(url);
+  }
+};
+
 /**
  * Decodes an image through an <img> element, which reads HEIC on iPhone and
  * lets the browser decode without us creating a full-size canvas (iOS limits
@@ -13,14 +57,9 @@ import { UnreadableAttachmentError } from "./errors";
  */
 export const drawImageFileScaled = async (
   file: Blob,
-): Promise<HTMLCanvasElement> => {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = url;
-    await image.decode();
-    const size = fitWithin(image.naturalWidth, image.naturalHeight);
+): Promise<HTMLCanvasElement> =>
+  withDecodedImage(file, (image) => {
+    const size = fitWithin(image.width, image.height);
     const canvas = document.createElement("canvas");
     canvas.width = size.width;
     canvas.height = size.height;
@@ -30,15 +69,9 @@ export const drawImageFileScaled = async (
     // White behind transparent PNGs so they don't turn black as JPEG.
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, size.width, size.height);
-    context.drawImage(image, 0, 0, size.width, size.height);
-    image.src = "";
+    context.drawImage(image.source, 0, 0, size.width, size.height);
     return canvas;
-  } catch (error) {
-    throw new UnreadableAttachmentError(error);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-};
+  });
 
 const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));

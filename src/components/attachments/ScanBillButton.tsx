@@ -74,10 +74,7 @@ export const ScanBillButton = ({
       forgetPdfPasswords();
       const [file, text] = await Promise.all([
         convertAttachment(picked, password),
-        readBillText(picked, {
-          appLanguage: i18n.language,
-          password,
-        }).catch(() => ""),
+        readBillText(picked, { password }).catch(() => ""),
       ]);
       const fields = extractBillFields(text, {
         dateOrder: dateOrder(),

@@ -8,9 +8,11 @@ import {
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import { CURRENCIES_CHANGED_EVENT } from "@/api/currencySettings";
+import { useBackupBeforeReplace } from "@/hooks/useBackupBeforeReplace";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { importBackup, readBackup } from "@/utils/backupUtils";
 import { SafetyBackupFailedError } from "@/utils/safetyBackup";
+import { continuitySync } from "@/utils/continuitySync";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -18,6 +20,19 @@ type Waiting = Extract<
   Awaited<ReturnType<typeof readBackup>>,
   { type: "ready" }
 >;
+
+/** Transactions the import takes: those whose ledger is in the file too. */
+const transactionsIn = (data: unknown) => {
+  const { ledgers, transactions } = data as {
+    ledgers?: { id?: string }[];
+    transactions?: { ledger_id?: string; user_id?: string }[];
+  };
+  if (!Array.isArray(transactions)) return 0;
+  if (!Array.isArray(ledgers)) return transactions.length;
+  const ids = new Set(ledgers.map((ledger) => ledger.id));
+  return transactions.filter((each) => ids.has(each.ledger_id || each.user_id))
+    .length;
+};
 
 /**
  * Importing a backup file, shared by the ledgers screen and the Data page:
@@ -31,6 +46,7 @@ export const useBackupImport = (
   const dataProvider = useDataProvider();
   const warnSafetyCopy = useSafetyBackupWarning();
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
+  const { backUpFirst, backupFirstDialog } = useBackupBeforeReplace();
   const [encrypted, setEncrypted] = React.useState<string | Uint8Array | null>(
     null,
   );
@@ -75,13 +91,21 @@ export const useBackupImport = (
               notFound: backup.attachmentsNotFound,
             },
           );
+        // Tell sync at once. Left to find out by itself, it met the imported
+        // books later and asked about "changes on two devices".
+        if (choices.reset) continuitySync.booksReplaced();
+        else continuitySync.notifyChange();
         const notices = [
-          t("importOptions.done", {
-            defaultValue: "Data imported successfully!",
+          t("importOptions.doneCounts", {
+            ledgers: backup.ledgerCount,
+            transactions: transactionsIn(backup.data),
+            defaultValue:
+              "Import complete. Ledgers: {{ledgers}}. Transactions: {{transactions}}.",
           }),
         ];
         if (choices.removeUnused && !tidyFailed) {
-          notices.push(tidyUpMessage(t, tidied));
+          const message = tidyUpMessage(t, tidied);
+          if (message) notices.push(message);
         }
         if (orphaned > 0) {
           notices.push(
@@ -132,7 +156,9 @@ export const useBackupImport = (
           onCancel={() => setWaiting(null)}
           onImport={(choices) => {
             setWaiting(null);
-            void run(waiting, choices);
+            const start = () => run(waiting, choices);
+            // Adding ledgers replaces nothing, so it needs no file.
+            void (choices.reset ? backUpFirst(start) : start());
           }}
         />
       )}
@@ -155,6 +181,7 @@ export const useBackupImport = (
         })}
       />
       {continueWithoutCopyDialog}
+      {backupFirstDialog}
     </>
   );
 

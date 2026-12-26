@@ -20,6 +20,27 @@ const warnSafetyCopy = vi.fn();
 vi.mock("@/hooks/useSafetyBackupWarning", () => ({
   useSafetyBackupWarning: () => warnSafetyCopy,
 }));
+const { off, syncing, getStatus, booksReplaced, notifyChange } = vi.hoisted(
+  () => {
+    const off = { state: "off" };
+    return {
+      off,
+      syncing: { state: "idle", lastSyncedAt: null },
+      getStatus: vi.fn((): object => off),
+      booksReplaced: vi.fn(),
+      notifyChange: vi.fn(),
+    };
+  },
+);
+vi.mock("@/utils/continuitySync", async (original) => ({
+  ...(await original<object>()),
+  continuitySync: {
+    getStatus,
+    subscribe: () => () => {},
+    booksReplaced,
+    notifyChange,
+  },
+}));
 vi.mock("@/utils/toast", () => ({
   showSuccess: vi.fn(),
   showError: vi.fn(),
@@ -93,10 +114,39 @@ describe("backup import", () => {
     expect(screen.getByText("Replaces all current data.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Import" }));
 
+    // No backup folder yet: nothing is replaced until the person answers.
+    const skip = await screen.findByRole("button", {
+      name: "Continue without a backup file",
+    });
+    expect(await ledgerNames()).toEqual(["Family", "Mine"]);
+    await user.click(skip);
+
     await waitFor(() =>
       expect(onImported).toHaveBeenCalledWith(true, expect.any(Array)),
     );
     expect(await ledgerNames()).toEqual(["Family"]);
+    expect(booksReplaced).toHaveBeenCalledOnce();
+  });
+
+  it("tells sync about added ledgers, without claiming they replace the rest", async () => {
+    const user = await open();
+    await user.click(await screen.findByRole("button", { name: "Import" }));
+
+    await waitFor(() => expect(onImported).toHaveBeenCalled());
+    expect(notifyChange).toHaveBeenCalledOnce();
+    expect(booksReplaced).not.toHaveBeenCalled();
+  });
+
+  it("says a reset reaches the other devices while syncing", async () => {
+    getStatus.mockReturnValue(syncing);
+    const user = await open();
+    await user.click(
+      await screen.findByRole("checkbox", { name: "Reset current data" }),
+    );
+    expect(
+      screen.getByText(/here and on the devices you sync with/),
+    ).toBeInTheDocument();
+    getStatus.mockReturnValue(off);
   });
 
   const importWithTidyUp = async () => {
@@ -117,7 +167,9 @@ describe("backup import", () => {
 
     await importWithTidyUp();
 
-    expect(showSuccess).toHaveBeenCalledWith("Data imported successfully!");
+    expect(showSuccess).toHaveBeenCalledWith(
+      "Import complete. Ledgers: 1. Transactions: 0.",
+    );
     expect(showError).toHaveBeenCalledWith("Imported, but the tidy-up failed.");
     expect(await ledgerNames()).toHaveLength(3);
     failure.mockRestore();
@@ -142,8 +194,7 @@ describe("backup import", () => {
     await importWithTidyUp();
 
     expect(onImported).toHaveBeenCalledWith(false, [
-      "Data imported successfully!",
-      "Removed: 0 unused items, 0 budgets. Schedules ended: 0.",
+      "Import complete. Ledgers: 1. Transactions: 0.",
     ]);
     expect(announced).toHaveBeenCalled();
     window.removeEventListener(CURRENCIES_CHANGED_EVENT, announced);

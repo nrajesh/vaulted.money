@@ -1,76 +1,34 @@
-import { drawImageFileScaled } from "@/utils/attachments/imageCodec";
 import { MAX_PDF_PAGES } from "@/utils/attachments/limits";
 import { openPdf } from "@/utils/attachments/pdfjs";
 import { renderPdfPagesForOcr } from "@/utils/attachments/pdfPages";
+import { drawPhotoForReading, pixelsForReading } from "./drawPhotoForReading";
+import type { PhotoRequest } from "./photoWorker";
+import { rowsFromPhoto, type PhotoPiece } from "./photoRows";
+import { textRows, type PlacedText } from "./textRows";
+
+export { textRows, type PlacedText };
 
 /**
- * The text of a bill, read on the device (spec 036). A PDF with a text layer
- * is read directly with pdf.js; photos and scanned PDFs go through
- * tesseract.js, whose engine and language data ship with the app under
- * `ocr/` (scripts/ocrAssets.mjs) and are only loaded when a scan starts.
+ * The text of a bill, read on the device (spec 036), the same way on every
+ * platform. A PDF with a text layer is read directly with pdf.js; photos and
+ * scanned PDFs go through two PP-OCRv6 models (`photoReader.ts`), made for
+ * photos of all kinds, in a worker. The models ship with the app under `ocr/`
+ * (scripts/ocrAssets.mjs) and are only loaded when a scan starts. One model
+ * covers English, Dutch, Spanish, German, Chinese and more.
  * Nothing is sent anywhere.
  */
 
 /** Below this many characters a PDF is treated as a scan and read by OCR. */
 const MIN_PDF_TEXT = 20;
 
-/** Tesseract languages to read with, by app language. English always. */
-const OCR_LANGUAGES: Record<string, string[]> = {
-  nl: ["nld"],
-  es: ["spa"],
-  de: ["deu"],
-  zh: ["chi_sim", "chi_tra"],
-};
-
-export const ocrLanguagesFor = (appLanguage: string) => [
-  "eng",
-  ...(OCR_LANGUAGES[appLanguage.split("-")[0]] ?? []),
-];
-
 // The OCR files sit beside the built assets: `<app>/ocr/`. Resolved from
 // this module's own URL so it works under file:// (Electron), the app's
 // local server (Capacitor) and any page path on the web.
 // The path is kept in a variable: Vite's dev server rewrites a literal
 // `new URL("…", import.meta.url)` and drops the trailing slash, which made
-// every file name run into the folder name (`ocrworker.min.js`).
+// every file name run into the folder name (`ocrread.onnx`).
 const OCR_FOLDER = "../ocr/";
 const ocrBase = () => new URL(OCR_FOLDER, import.meta.url).href;
-
-/** A piece of text on a PDF page and where it starts. */
-export interface PlacedText {
-  text: string;
-  x: number;
-  y: number;
-  height: number;
-}
-
-/**
- * Puts a page's text back into the rows a person sees (spec 036). pdf.js
- * returns text in drawing order, which for a table is often every label
- * first and every value after, so "Transaction Amount" and "148000.0" would
- * land far apart. Grouping by height on the page and sorting by x puts each
- * label beside its value again: "Transaction Amount  148000.0". Cells are
- * joined with two spaces so a later step can still tell them apart.
- */
-export const textRows = (items: PlacedText[]): string[] => {
-  const pieces = items
-    .filter((item) => item.text.trim())
-    .sort((a, b) => b.y - a.y || a.x - b.x);
-  const rows: PlacedText[][] = [];
-  for (const piece of pieces) {
-    const row = rows[rows.length - 1];
-    // Same row when the baselines are within half a line of each other.
-    const tolerance = Math.max(2, (piece.height || 10) / 2);
-    if (row && Math.abs(row[0].y - piece.y) <= tolerance) row.push(piece);
-    else rows.push([piece]);
-  }
-  return rows.map((row) =>
-    row
-      .sort((a, b) => a.x - b.x)
-      .map((piece) => piece.text.trim())
-      .join("  "),
-  );
-};
 
 const pdfText = async (data: ArrayBuffer, password?: string) => {
   const pdf = await openPdf(data, password);
@@ -96,40 +54,44 @@ const pdfText = async (data: ArrayBuffer, password?: string) => {
   }
 };
 
-type OcrWorker = Awaited<
-  ReturnType<(typeof import("tesseract.js"))["createWorker"]>
->;
+const cancelled = () => new DOMException("Cancelled", "AbortError");
 
 /**
- * Reads bills one after another with a single OCR engine, started on the
- * first photo and kept for the rest: starting it costs seconds and tens of
+ * Reads bills one after another with a single worker, started on the first
+ * photo and kept for the rest: loading the models costs seconds and tens of
  * megabytes, which old phones cannot spend once per bill. `close()` stops it;
  * a cancelled batch calls it at once, ending any read in progress.
  */
-export const createBillReader = (appLanguage = "en") => {
-  const languages = ocrLanguagesFor(appLanguage);
-  let worker: Promise<OcrWorker> | undefined;
+export const createBillReader = () => {
+  let worker: Worker | undefined;
   let closed = false;
+  let stopReading: ((reason: Error) => void) | undefined;
 
-  const startWorker = async () => {
-    const { createWorker, OEM } = await import("tesseract.js");
-    const base = ocrBase();
-    return createWorker(languages, OEM.LSTM_ONLY, {
-      workerPath: `${base}worker.min.js`,
-      corePath: `${base}core/`,
-      langPath: `${base}lang`,
-      gzip: true,
-      workerBlobURL: false,
-      // The data ships with the app; a second copy in storage helps nobody.
-      cacheMethod: "none",
+  const readPixels = async (
+    pixels: Omit<PhotoRequest, "base">,
+  ): Promise<string> => {
+    if (closed) throw cancelled();
+    worker ??= new Worker(new URL("./photoWorker.ts", import.meta.url), {
+      type: "module",
     });
-  };
-
-  const ocr = async (image: HTMLCanvasElement) => {
-    if (closed) throw new DOMException("Cancelled", "AbortError");
-    worker ??= startWorker();
-    const { data } = await (await worker).recognize(image);
-    return data.text;
+    const running = worker;
+    try {
+      const pieces = await new Promise<PhotoPiece[]>((resolve, reject) => {
+        stopReading = reject;
+        running.onmessage = ({ data }) =>
+          data.pieces ? resolve(data.pieces) : reject(new Error(data.error));
+        running.onerror = (event) =>
+          reject(new Error(event.message || "The reader did not start"));
+        const request: PhotoRequest = { ...pixels, base: ocrBase() };
+        running.postMessage(request, [
+          request.small.data.buffer,
+          request.photo.data.buffer,
+        ]);
+      });
+      return rowsFromPhoto(pieces).join("\n");
+    } finally {
+      stopReading = undefined;
+    }
   };
 
   return {
@@ -141,17 +103,25 @@ export const createBillReader = (appLanguage = "en") => {
         // A scan or a photo saved as PDF: read each page on its own, large.
         const texts: string[] = [];
         for await (const page of renderPdfPagesForOcr(data, password)) {
-          texts.push(await ocr(page));
+          texts.push(
+            await readPixels(
+              pixelsForReading({
+                source: page,
+                width: page.width,
+                height: page.height,
+              }),
+            ),
+          );
         }
         return texts.join("\n");
       }
-      return ocr(await drawImageFileScaled(file));
+      return readPixels(await drawPhotoForReading(file));
     },
     async close() {
       closed = true;
-      const running = worker;
+      worker?.terminate();
       worker = undefined;
-      if (running) await (await running).terminate().catch(() => undefined);
+      stopReading?.(cancelled());
     },
   };
 };
@@ -160,12 +130,11 @@ export const createBillReader = (appLanguage = "en") => {
 export const readBillText = async (
   file: File,
   options: {
-    appLanguage?: string;
     signal?: AbortSignal;
     password?: string;
   } = {},
 ): Promise<string> => {
-  const reader = createBillReader(options.appLanguage);
+  const reader = createBillReader();
   const stop = () => void reader.close();
   options.signal?.addEventListener("abort", stop, { once: true });
   try {

@@ -148,7 +148,7 @@ curl -o bill.pdf "$VM/ledgers/$LEDGER/transactions/$TX/attachment" -H "Authoriza
 
 Body: `{file_name, content_base64, content_type?, date_order?, language?, use_ai?, include_text?}`.
 
-- The bill is read on this computer: a PDF's text directly, a photo or scanned PDF with the built-in text reader (`language`: `en`, `nl`, `es`, `de` or `zh`; English is always included). `date_order` (`DMY` default, or `MDY`) settles dates like 03/04/2026.
+- The bill is read on this computer: a PDF's text directly, a photo or scanned PDF with the built-in text reader, which handles Latin-script languages and Chinese at once (`language` is still accepted but no longer changes anything). `date_order` (`DMY` default, or `MDY`) settles dates like 03/04/2026.
 - The answer: `date` (`YYYY-MM-DD`), `payee`, `payee_is_new`, `amount`, `confidence` for each (`high` or `low`), `needs_check` (as a row marked Check in the app), `source` (`device` or `ai`) and `currency` (only from AI). Missing values are `null`.
 - `use_ai: true` sends the bill's text (not the file) to the default AI provider, and only when the device reading is unsure. Its text includes amounts, dates and any account numbers. It needs a configured provider (`400 ai_not_configured`) that is allowed in the app (`409 ai_permission_needed`).
 - `include_text: true` also returns the text read, for your own parsing.

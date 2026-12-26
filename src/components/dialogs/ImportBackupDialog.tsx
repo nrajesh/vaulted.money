@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useContinuitySyncStatus } from "@/hooks/useContinuitySync";
 
 export interface BackupImportChoices {
   reset: boolean;
@@ -38,6 +39,7 @@ export function ImportBackupDialog({
   onImport,
 }: ImportBackupDialogProps) {
   const { t } = useTranslation();
+  const syncing = useContinuitySyncStatus().state !== "off";
   const [reset, setReset] = React.useState(false);
   const [removeUnused, setRemoveUnused] = React.useState(false);
 
@@ -64,9 +66,14 @@ export function ImportBackupDialog({
           </DialogTitle>
           <DialogDescription>
             {reset
-              ? t("importOptions.replacesAll", {
-                  defaultValue: "Replaces all current data.",
-                })
+              ? syncing
+                ? t("importOptions.replacesEverywhere", {
+                    defaultValue:
+                      "Replaces all current data, here and on the devices you sync with. A copy is kept in your sync folder.",
+                  })
+                : t("importOptions.replacesAll", {
+                    defaultValue: "Replaces all current data.",
+                  })
               : t("importOptions.adds", {
                   count: ledgerCount,
                   defaultValue: "Adds {{count}} ledgers. Yours stay.",
