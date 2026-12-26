@@ -14,12 +14,20 @@ import AccountBalanceReconciliationDialog from "@/components/management/AccountB
 import AccountCsvMappingDialog from "@/components/management/AccountCsvMappingDialog";
 import AccountBulkEditDialog from "@/components/management/AccountBulkEditDialog";
 import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  FileText,
+  Pencil,
+} from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { compareAccounts, movedOrder } from "@/utils/accountOrder";
 import type { AccountBulkChange } from "@/types/dataProvider";
 
+import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import { filterAccounts } from "@/utils/searchFilters";
 
 const AccountsPage = () => {
@@ -107,7 +115,18 @@ const AccountsPage = () => {
       })),
     );
   };
+  // Undefined while closed; "" opens without an account chosen.
+  const [statementAccount, setStatementAccount] = React.useState<string>();
+  const statementLabel = t("statementImport.title", {
+    defaultValue: "Import bank statement",
+  });
   const cardActions = (account: Payee) => [
+    {
+      id: "import-statement",
+      label: statementLabel,
+      icon: FileText,
+      onSelect: () => setStatementAccount(account.name),
+    },
     ...([-1, 1] as const)
       .filter((step) => movedOrder(accounts, account.id, step, isShown))
       .map((step) => ({
@@ -213,6 +232,17 @@ const AccountsPage = () => {
         })}
         data={sortedAccounts}
         cardActions={cardActions}
+        pageActions={[
+          {
+            id: "import-statement",
+            icon: FileText,
+            label: statementLabel,
+            description: t("statementImport.menuAbout", {
+              defaultValue: "Add the transactions in a statement PDF",
+            }),
+            onSelect: () => setStatementAccount(""),
+          },
+        ]}
         badge={(account) =>
           account.hidden && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -292,6 +322,11 @@ const AccountsPage = () => {
         groupBy="type"
         groupLabel={typeLabel}
         disablePagination={true}
+      />
+      <StatementImportDialog
+        open={statementAccount !== undefined}
+        onOpenChange={(open) => !open && setStatementAccount(undefined)}
+        initialAccount={statementAccount}
       />
       <AccountBulkEditDialog
         isOpen={isBulkEditOpen}

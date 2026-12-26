@@ -68,6 +68,10 @@ vi.mock("@/components/management/EntityManagementPage", () => ({
     </div>
   ),
 }));
+vi.mock("@/components/transactions/StatementImportDialog", () => ({
+  StatementImportDialog: (props: { open: boolean; initialAccount?: string }) =>
+    props.open ? <p>Statement for {props.initialAccount}</p> : null,
+}));
 vi.mock("@/components/management/AccountBulkEditDialog", () => ({
   default: () => null,
 }));
@@ -111,6 +115,14 @@ describe("hiding and ordering accounts", () => {
         { vendorId: "B", changes: { hidden: true } },
       ]),
     );
+  });
+
+  it("imports a statement into the chosen account", () => {
+    show();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Import bank statement B" }),
+    );
+    expect(screen.getByText("Statement for B")).toBeTruthy();
   });
 
   it("moves an account up", async () => {
