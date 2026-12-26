@@ -288,6 +288,8 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
 - The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
 
+**Selecting several:** on a touch screen, drag down a list with two fingers to tick every row you pass.
+
 ## Help And Display Settings
 
 The **?** button at the top of every screen opens the help drawer.
