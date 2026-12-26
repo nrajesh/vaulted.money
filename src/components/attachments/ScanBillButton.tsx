@@ -1,3 +1,8 @@
+import {
+  LockedPdfError,
+  forgetPdfPasswords,
+  passwordFor,
+} from "@/utils/attachments/pdfPassword";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, ScanLine } from "lucide-react";
@@ -49,6 +54,7 @@ export const ScanBillButton = ({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState("");
   // A scan still reading when the dialog closes is dropped, so it can never
   // fill in (or attach its bill to) the next transaction.
   const alive = useRef(true);
@@ -62,10 +68,16 @@ export const ScanBillButton = ({
   const scan = async (picked: File) => {
     setBusy(true);
     setError(null);
+    setDone("");
     try {
+      const password = await passwordFor(picked);
+      forgetPdfPasswords();
       const [file, text] = await Promise.all([
-        convertAttachment(picked),
-        readBillText(picked, { appLanguage: i18n.language }).catch(() => ""),
+        convertAttachment(picked, password),
+        readBillText(picked, {
+          appLanguage: i18n.language,
+          password,
+        }).catch(() => ""),
       ]);
       const fields = extractBillFields(text, {
         dateOrder: dateOrder(),
@@ -88,9 +100,28 @@ export const ScanBillButton = ({
           };
         }
       }
-      if (alive.current) onScanned({ fields, file, alreadyAttachedTo });
-    } catch (caught) {
       if (!alive.current) return;
+      onScanned({ fields, file, alreadyAttachedTo });
+      const filled = (["date", "amount", "payee"] as const).filter(
+        (name) => fields[name],
+      );
+      setDone(
+        filled.length
+          ? t("billScan.complete", {
+              fields: filled
+                .map((name) =>
+                  t(`billScan.field.${name}`, { defaultValue: name }),
+                )
+                .join(", "),
+              defaultValue: "Scan complete. Filled in: {{fields}}.",
+            })
+          : t("billScan.completeNothing", {
+              defaultValue:
+                "Scan complete. The bill is attached, but nothing could be read from it.",
+            }),
+      );
+    } catch (caught) {
+      if (!alive.current || caught instanceof LockedPdfError) return;
       setError(
         caught instanceof AttachmentTooLargeError
           ? t("attachments.errors.tooLarge", {
@@ -134,6 +165,10 @@ export const ScanBillButton = ({
           })}
         />
       </div>
+      {/* Always present, so screen readers announce the text when it lands. */}
+      <p role="status" className="text-sm text-muted-foreground empty:hidden">
+        {done}
+      </p>
       {error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}

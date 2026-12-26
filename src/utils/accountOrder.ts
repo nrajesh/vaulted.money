@@ -44,3 +44,22 @@ export function movedOrder<T extends OrderedAccount & { id: string }>(
   [ids[from], ids[to]] = [ids[to], ids[from]];
   return ids;
 }
+
+/** The type group's ids after dragging one account onto another of its type. */
+export function draggedOrder<T extends OrderedAccount & { id: string }>(
+  accounts: T[],
+  id: string,
+  targetId: string,
+): string[] | null {
+  const moving = accounts.find((account) => account.id === id);
+  if (!moving || id === targetId) return null;
+  const ids = accounts
+    .filter((account) => (account.type || "Other") === (moving.type || "Other"))
+    .sort(compareAccounts)
+    .map((account) => account.id);
+  const to = ids.indexOf(targetId);
+  if (to < 0) return null;
+  ids.splice(ids.indexOf(id), 1);
+  ids.splice(to, 0, id);
+  return ids;
+}

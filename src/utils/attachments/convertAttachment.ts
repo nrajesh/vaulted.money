@@ -51,6 +51,8 @@ const looksLikeImage = (file: File) =>
  */
 export const convertAttachment = async (
   file: File,
+  /** For a locked PDF: the copy kept is a picture, so it opens without one. */
+  password?: string,
 ): Promise<ConvertedAttachment> => {
   if (file.size > MAX_ATTACHMENT_BYTES) {
     throw new AttachmentTooLargeError(file.size);
@@ -63,7 +65,7 @@ export const convertAttachment = async (
 
   if (isPdf(file)) {
     if (!startsWithPdfHeader(original)) throw new UnreadableAttachmentError();
-    if (file.size <= KEEP_PDF_MAX_BYTES) {
+    if (!password && file.size <= KEEP_PDF_MAX_BYTES) {
       return {
         file_name: storedFileName(file.name, "application/pdf"),
         mime_type: "application/pdf",
@@ -73,7 +75,11 @@ export const convertAttachment = async (
         data: original,
       };
     }
-    return fromCanvas(await renderPdfToCanvas(original), file, sha256);
+    return fromCanvas(
+      await renderPdfToCanvas(original, password),
+      file,
+      sha256,
+    );
   }
   return fromCanvas(await drawImageFileScaled(file), file, sha256);
 };

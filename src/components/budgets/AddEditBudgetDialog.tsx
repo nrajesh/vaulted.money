@@ -591,6 +591,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
+        unsaved={form.formState.isDirty}
         className="max-h-[90vh] overflow-y-auto sm:max-w-lg lg:max-w-3xl"
         // No field is focused (a phone keyboard would pop up), but focus still
         // moves into the window, so keyboard and screen reader users are in it.

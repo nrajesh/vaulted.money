@@ -1,3 +1,4 @@
+import { PdfPasswordHost } from "@/components/attachments/PdfPasswordHost";
 import { DocumentTitle } from "@/components/DocumentTitle";
 import { useEffect } from "react";
 import { Suspense, lazy } from "react";
@@ -234,6 +235,7 @@ function App() {
         </ThemeProvider>
       </DataProviderProvider>
       <Toaster />
+      <PdfPasswordHost />
     </QueryClientProvider>
   );
 }

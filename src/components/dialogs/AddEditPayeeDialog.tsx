@@ -186,6 +186,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
+        unsaved={form.formState.isDirty}
         phoneSheet={{
           title: `${payee ? "Edit" : "Add"} ${isAccountOnly ? "Account" : "Payee"}`,
           save: { form: formId },
