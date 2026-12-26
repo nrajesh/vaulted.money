@@ -1,3 +1,4 @@
+import { savedLocationMessage } from "@/utils/savedLocation";
 import { DataProvider, type TidyUpResult } from "@/types/dataProvider";
 import { decryptData, encryptData } from "./crypto";
 import {
@@ -32,7 +33,7 @@ export const saveFile = async (
         directory: Directory.Documents,
         encoding: Encoding.UTF8,
       });
-      showSuccess(`Saved to Documents: ${filename}`);
+      showSuccess(savedLocationMessage(filename));
       return true;
     }
 

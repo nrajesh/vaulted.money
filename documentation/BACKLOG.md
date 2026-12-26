@@ -81,7 +81,7 @@ The app ignores the iPhone's text-size setting, and its own "Larger" setting sto
 
 ### Exports on iPhone and Android: say where the file went
 
-`saveFile` (`src/utils/backupUtils.ts`) writes exports to the app's own Documents folder and says "Saved to Documents", which people read as iCloud Drive › Documents. On iPhone the file is in Files › On My iPhone › Vaulted Money. Open the share sheet after saving (Capacitor Share) so people can choose iCloud, Mail and so on, and translate the message (it is hard-coded English).
+The message now says where the file is. Still open: open the share sheet after saving (Capacitor Share, a new native plugin) so people can choose iCloud, Mail and so on.
 
 ### Android: remove unused resources
 
