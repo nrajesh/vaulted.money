@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { Transaction } from "@/types/dataProvider";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { firePointer, swipe } from "@/tests/pointerEvents";
+import { addDays, format } from "date-fns";
 
 const attachments = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock("@/components/attachments/useDropAttachment", () => ({
@@ -597,5 +598,86 @@ describe("TransactionTable dates", () => {
     expect(
       screen.queryByText(new Date(date).toLocaleDateString(), { exact: false }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("copy to today and move to a day", () => {
+  const row = (id: string, over: Partial<Transaction> = {}): Transaction => ({
+    id,
+    date: "2023-10-20T12:00:00",
+    amount: -10,
+    account: "Everyday Account",
+    vendor: id,
+    category: "Food",
+    currency: "USD",
+    user_id: "user1",
+    created_at: "2023-01-01T00:00:00.000Z",
+    ...over,
+  });
+  const show = (transactions: Transaction[]) => {
+    const onMove = vi.fn();
+    const onCopyToToday = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={transactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onMove={onMove}
+          onCopyToToday={onCopyToToday}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    return { onMove, onCopyToToday };
+  };
+  const day = (offset: number) =>
+    format(addDays(new Date(), offset), "yyyy-MM-dd");
+  const more = (name: string) =>
+    screen.getByRole("button", { name: `More actions for ${name}` });
+  const tick = (name: string) =>
+    screen.getAllByRole("checkbox", { name: `Select transaction: ${name}` })[0];
+
+  it("moves only the row whose menu was used", async () => {
+    const user = userEvent.setup();
+    const { onMove } = show([row("Bakery"), row("Cinema")]);
+    await user.click(more("Bakery"));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Move to yesterday" }),
+    );
+    expect(onMove).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: "Bakery" })],
+      day(-1),
+    );
+  });
+
+  it("moves every ticked row from a ticked row's menu", async () => {
+    const user = userEvent.setup();
+    const { onMove } = show([row("Bakery"), row("Cinema"), row("Diner")]);
+    await user.click(tick("Bakery"));
+    await user.click(tick("Cinema"));
+    await user.click(more("Cinema"));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Move to tomorrow" }),
+    );
+    expect(onMove.mock.calls[0][0].map((t: Transaction) => t.id)).toEqual([
+      "Bakery",
+      "Cinema",
+    ]);
+    expect(onMove.mock.calls[0][1]).toBe(day(1));
+  });
+
+  it("takes a transfer once, and copies it to today", async () => {
+    const user = userEvent.setup();
+    const { onCopyToToday } = show([
+      row("Out", { transfer_id: "t1", account: "A" }),
+      row("In", { transfer_id: "t1", account: "B", amount: 10 }),
+    ]);
+    await user.click(tick("Out"));
+    await user.click(more("Out"));
+    await user.click(screen.getByRole("menuitem", { name: "Copy to today" }));
+    expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
   });
 });

@@ -20,6 +20,10 @@ export const DateShortcuts = ({
   const { t, i18n } = useTranslation();
   const weekday = new Intl.DateTimeFormat(i18n.language, {
     weekday: "short",
+  });
+  const spoken = new Intl.DateTimeFormat(i18n.language, {
+    weekday: "long",
+    month: "long",
     day: "numeric",
   });
   const names = {
@@ -29,13 +33,21 @@ export const DateShortcuts = ({
     today: t("dialogs.dateShortcuts.today", { defaultValue: "Today" }),
     tomorrow: t("dialogs.dateShortcuts.tomorrow", { defaultValue: "Tomorrow" }),
   };
+  // Short enough for all five to share one row of a phone.
+  const short = {
+    yesterday: t("dialogs.dateShortcuts.yesterdayShort", {
+      defaultValue: "Yest",
+    }),
+    today: names.today,
+    tomorrow: t("dialogs.dateShortcuts.tomorrowShort", { defaultValue: "Tom" }),
+  };
   return (
     <div
       role="group"
       aria-label={t("dialogs.dateShortcuts.label", {
         defaultValue: "Quick dates",
       })}
-      className={cn("flex flex-wrap gap-1.5", className)}
+      className={cn("flex flex-nowrap gap-1", className)}
     >
       {dateShortcuts(new Date())
         .filter(({ date }) => date >= earliest)
@@ -45,12 +57,17 @@ export const DateShortcuts = ({
             type="button"
             variant={value === date ? "default" : "outline"}
             aria-pressed={value === date}
-            className="h-9 rounded-full px-3"
+            className="h-9 min-w-0 flex-1 rounded-full px-1"
+            aria-label={
+              kind === "lastFriday" || kind === "nextMonday"
+                ? spoken.format(parseISO(date))
+                : names[kind]
+            }
             onClick={() => onPick(date)}
           >
             {kind === "lastFriday" || kind === "nextMonday"
               ? weekday.format(parseISO(date))
-              : names[kind]}
+              : short[kind]}
           </Button>
         ))}
     </div>

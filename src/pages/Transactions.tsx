@@ -1,5 +1,6 @@
 "use client";
 
+import { ToastAction } from "@/components/ui/toast";
 import { findBrokenTransfers } from "@/utils/brokenTransfers";
 import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
 import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
@@ -993,6 +994,40 @@ const Transactions = () => {
   );
 
   // Duplicate opens the add window filled in, dated today.
+  const handleMove = React.useCallback(
+    async (rows: Transaction[], day: string) => {
+      for (const row of rows) await updateTransaction({ ...row, date: day });
+      toast({
+        title: t("transactionsTable.moved", { defaultValue: "Date changed" }),
+        action: (
+          <ToastAction
+            altText={t("transactionsTable.undoMove", { defaultValue: "Undo" })}
+            onClick={async () => {
+              for (const row of rows) await updateTransaction(row);
+            }}
+          >
+            {t("transactionsTable.undoMove", { defaultValue: "Undo" })}
+          </ToastAction>
+        ),
+      });
+    },
+    [updateTransaction, toast, t],
+  );
+
+  const handleCopyToToday = React.useCallback(
+    async (rows: Transaction[]) => {
+      for (const row of rows) {
+        await addTransaction(transactionCopyToEdit(row, combinedTransactions));
+      }
+      toast({
+        title: t("transactionsTable.copied", {
+          defaultValue: "Copied to today",
+        }),
+      });
+    },
+    [addTransaction, combinedTransactions, toast, t],
+  );
+
   const handleDuplicate = React.useCallback(
     (transaction: Transaction) => {
       // No id: the window adds it as a new transaction.
@@ -1090,6 +1125,8 @@ const Transactions = () => {
             onDeleteTransactions={handleDeleteTransactionsWrapper}
             onAddTransaction={addTransaction}
             onDuplicate={handleDuplicate}
+            onMove={handleMove}
+            onCopyToToday={handleCopyToToday}
             onScheduleTransactions={handleScheduleTransactions}
             onUnlinkTransaction={handleUnlinkTransaction}
             onLinkTransactions={handleLinkTransactions}
