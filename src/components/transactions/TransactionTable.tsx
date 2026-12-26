@@ -437,7 +437,11 @@ const TransactionRow = React.memo(
             onClick={() => onDeleteTransactions([{ id: transaction.id }])}
           >
             <Trash className="h-4 w-4 mr-2" />{" "}
-            {t("management.actions.delete", { defaultValue: "Delete" })}
+            {transaction.is_projected
+              ? t("transactionsTable.skipDate", {
+                  defaultValue: "Skip this date",
+                })
+              : t("management.actions.delete", { defaultValue: "Delete" })}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -555,7 +559,9 @@ const TransactionMobileCard = React.memo(
     };
     const deleteAction: CardAction = {
       id: "delete",
-      label: t("management.actions.delete", { defaultValue: "Delete" }),
+      label: transaction.is_projected
+        ? t("transactionsTable.skipDate", { defaultValue: "Skip this date" })
+        : t("management.actions.delete", { defaultValue: "Delete" }),
       ariaLabel: t("management.actions.deleteNamed", {
         name: payeeName,
         defaultValue: "Delete {{name}}",
@@ -990,7 +996,15 @@ const TransactionTable = ({
       // Always toggle pair if it exists (even if hidden)
       if (txn?.transfer_id && !txn.transfer_id.startsWith("split-")) {
         (allData || sortedData).forEach((t) => {
-          if (t.transfer_id === txn.transfer_id && t.id !== id) {
+          // Future entries of a repeating transfer share the link: only the
+          // other side on the same date belongs to this one.
+          if (
+            t.transfer_id === txn.transfer_id &&
+            t.id !== id &&
+            (txn.is_projected
+              ? t.is_projected && t.date === txn.date
+              : !t.is_projected)
+          ) {
             idsToToggle.push(t.id);
           }
         });
@@ -1006,12 +1020,6 @@ const TransactionTable = ({
           } else {
             newSelected.add(targetId);
           }
-        });
-
-        console.log("Toggle Select Debug:", {
-          clickedId: id,
-          txnTransferId: txn?.transfer_id,
-          linkedIdsFound: idsToToggle,
         });
 
         return newSelected;

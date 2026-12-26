@@ -1,4 +1,5 @@
 import { toStoredDate } from "@/lib/utils";
+import { isSkipped } from "@/utils/scheduleUtils";
 import { ScheduledTransaction, Transaction } from "@/types/dataProvider";
 import {
   addDays,
@@ -118,8 +119,9 @@ export function projectScheduledTransactions(
 
       // If within window, add to list
       if (
-        isAfter(currentDate, windowStart) ||
-        currentDate.getTime() === windowStart.getTime()
+        (isAfter(currentDate, windowStart) ||
+          currentDate.getTime() === windowStart.getTime()) &&
+        !isSkipped(st.ignored_dates, currentDate)
       ) {
         projected.push({
           id: `proj_${st.id}_${currentDate.toISOString()}`, // Virtual ID

@@ -1,5 +1,5 @@
 import { toStoredDate } from "@/lib/utils";
-import { parseStoredDate } from "@/lib/utils";
+import { formatDateToYYYYMMDD, parseStoredDate } from "@/lib/utils";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 
 /**
@@ -16,6 +16,17 @@ export function hasScheduleEnded(
   if (Number.isNaN(end.getTime())) return false;
   end.setHours(23, 59, 59, 999);
   return occurrence.getTime() > end.getTime();
+}
+
+/** True when this day of a schedule was skipped (deleted on its own). */
+export function isSkipped(
+  ignored: string[] | undefined,
+  occurrence: Date,
+): boolean {
+  const day = formatDateToYYYYMMDD(occurrence);
+  return !!ignored?.some(
+    (date) => formatDateToYYYYMMDD(parseStoredDate(date)) === day,
+  );
 }
 
 /**

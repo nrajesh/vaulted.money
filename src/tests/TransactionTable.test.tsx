@@ -473,7 +473,7 @@ describe("TransactionTable phone card gestures", () => {
     );
   });
 
-  it("projected transactions have no Edit action (Delete skips the occurrence, as the menu did)", async () => {
+  it("projected transactions have no Edit action (they can only skip that date)", async () => {
     const user = userEvent.setup();
     const { onDeleteTransactions } = renderTable();
 
@@ -487,9 +487,9 @@ describe("TransactionTable phone card gestures", () => {
       "Select",
       "Edit schedule",
       "Duplicate",
-      "Delete",
+      "Skip this date",
     ]);
-    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(screen.getByRole("menuitem", { name: "Skip this date" }));
     expect(onDeleteTransactions).toHaveBeenCalledWith([{ id: "proj_rent" }]);
   });
 

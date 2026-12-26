@@ -397,8 +397,16 @@ const Transactions = () => {
       });
 
       await deleteMultipleTransactions(extendedItems);
+      if (extendedItems.some((i) => "is_projected" in i && i.is_projected)) {
+        toast({
+          title: t("transactions.skippedUpcoming", {
+            defaultValue:
+              "Skipped. To remove the whole series, delete it under Upcoming bills.",
+          }),
+        });
+      }
     },
-    [filteredTransactions, deleteMultipleTransactions],
+    [t, toast, filteredTransactions, deleteMultipleTransactions],
   );
   // Removed handleConfirmDelete and related dialogs.
 

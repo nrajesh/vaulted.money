@@ -2,7 +2,11 @@ import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
 import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
-import { hasScheduleEnded, nextScheduleDate } from "@/utils/scheduleUtils";
+import {
+  hasScheduleEnded,
+  nextScheduleDate,
+  isSkipped,
+} from "@/utils/scheduleUtils";
 import {
   findDuplicateRecurringInstances,
   findTransferPairs,
@@ -863,6 +867,25 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
         for (const item of projectedItems) {
           if (item.recurrence_id && item.date) {
+            const link = scheduledTransactions.find(
+              (s) => s.id === item.recurrence_id,
+            )?.transfer_id;
+            // A transfer is two schedules: the date goes from both.
+            const other = scheduledTransactions.find(
+              (s) =>
+                !!link && s.transfer_id === link && s.id !== item.recurrence_id,
+            );
+            if (
+              other &&
+              !projectedItems.some(
+                (p) => p.recurrence_id === other.id && p.date === item.date,
+              )
+            ) {
+              skipMap.set(other.id, [
+                ...(skipMap.get(other.id) || []),
+                item.date,
+              ]);
+            }
             const dates = skipMap.get(item.recurrence_id) || [];
             // Normalize date to YYYY-MM-DD or keep ISO depending on comparison logic.
             // Usually projected items have full ISO. Let's store full ISO but comparison usually is by day.
@@ -1597,7 +1620,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // Check if this specific date (ISO string match) is in ignored_dates
           // Note: st.date is the "next scheduled date". If we skipped it, it should be in ignored_dates.
           // We need to compare st.date with ignored_dates.
-          const isIgnored = st.ignored_dates?.includes(st.date);
+          const isIgnored = isSkipped(st.ignored_dates, nextDate);
 
           if (isIgnored) {
             // Log removed
