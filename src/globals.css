@@ -260,6 +260,50 @@ html[data-text-size="larger"] {
   font-size: 125%;
 }
 
+html[data-text-size="huge"] {
+  font-size: 150%;
+}
+
+html[data-text-size="largest"] {
+  font-size: 200%;
+}
+
+/*
+ * Text at 150% and more on a phone: rows that sit side by side go under one
+ * another, long labels wrap, and titles stop growing before a word is cut.
+ */
+@media (max-width: 767px) {
+  html[data-huge-text] .app-page-title {
+    font-size: min(1.875rem, 10vw);
+    overflow-wrap: anywhere;
+  }
+  html[data-huge-text] .app-page-header-row > *,
+  html[data-huge-text] [data-search-row] > :first-child {
+    flex-basis: 100%;
+  }
+  html[data-huge-text] [data-search-row],
+  html[data-huge-text] nav ul {
+    flex-wrap: wrap;
+  }
+  html[data-huge-text] main button:not([role="checkbox"], [role="switch"]) {
+    white-space: normal;
+  }
+  html[data-huge-text] main input {
+    min-width: 0;
+  }
+  html[data-huge-text] [data-swipe-card] .flex {
+    flex-wrap: wrap;
+  }
+  html[data-huge-text] [data-day-number] {
+    font-size: min(1rem, 4vw);
+    width: auto;
+  }
+  html[data-huge-text] [data-floating-add] {
+    height: 56px;
+    width: 56px;
+  }
+}
+
 /* High contrast: stronger secondary text, borders and control outlines. */
 html[data-contrast="high"] {
   --muted-foreground: 215 30% 22%;

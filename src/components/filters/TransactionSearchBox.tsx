@@ -170,7 +170,7 @@ export const TransactionSearchBox = ({
 
   return (
     <div ref={containerRef} className={toolbar ? "w-full space-y-2" : "w-full"}>
-      <div className="flex items-center gap-2">
+      <div data-search-row="" className="flex items-center gap-2">
         <div className="min-w-0 flex-1">{searchInput}</div>
         {/* Without a toolbar row the chips sit here, after the box, and take
             at most 45% of the row so the box keeps its room. */}
