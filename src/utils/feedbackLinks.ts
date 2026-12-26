@@ -96,6 +96,23 @@ A clear and concise description of any alternative solutions or features you've 
 Current page: ${context.pathname}
 App context: ${context.environment ? `${context.environment.channel}, v${context.environment.version}` : (context.appContext ?? "")}`;
 
+/** The address, joined when used so it is not one plain string in the page. */
+const feedbackAddress = () => ["apps", "imaginest.nl"].join("@");
+
+/** A `mailto:` link with the report started; nothing is sent until the
+ *  person presses Send in their own mail app. */
+export const buildFeedbackEmail = (
+  feedbackKind: FeedbackKind,
+  context: FeedbackContext,
+) => {
+  const version = context.environment?.version;
+  const subject = `[Vaulted Money${version ? ` ${version}` : ""}] ${
+    feedbackKind === FEEDBACK_KIND.BUG ? "Bug report" : "Feedback"
+  }`;
+  const body = `\n\n\n---\nScreen: ${context.pathname}\n${environmentSummary(context)}`;
+  return `mailto:${feedbackAddress()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
+
 export const buildGitHubFeedbackUrl = (
   feedbackKind: FeedbackKind,
   context: FeedbackContext,

@@ -245,9 +245,15 @@ const AccountsPage = () => {
         ]}
         badge={(account) =>
           account.hidden && (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <EyeOff className="h-3 w-3" aria-hidden="true" />
-              {t("accounts.hidden", { defaultValue: "Hidden" })}
+            // Beside the name, so every account's card is the same height.
+            <span
+              className="relative z-10 shrink-0 text-muted-foreground"
+              title={t("accounts.hidden", { defaultValue: "Hidden" })}
+            >
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">
+                {t("accounts.hidden", { defaultValue: "Hidden" })}
+              </span>
             </span>
           )
         }

@@ -19,6 +19,10 @@ const mocks = vi.hoisted(() => ({
   dataProvider: {} as Record<string, unknown>,
   link: vi.fn(),
   shown: [] as { id: string }[],
+  showOnly: (() => {}) as (field: string, value: string) => void,
+  setVendors: vi.fn(),
+  setAccounts: vi.fn(),
+  setCategories: vi.fn(),
 }));
 
 vi.mock("@/components/attachments/BatchScanDialog", () => ({
@@ -66,6 +70,10 @@ vi.mock("@/hooks/transactions/useTransactionFilters", () => ({
     selectedCategories: [],
     selectedSubCategories: [],
     selectedVendors: [],
+    setSelectedVendors: mocks.setVendors,
+    setSelectedAccounts: mocks.setAccounts,
+    setSelectedCategories: mocks.setCategories,
+    setSelectedSubCategories: vi.fn(),
   }),
 }));
 vi.mock("@/hooks/transactions/useTransactionPageActions", () => ({
@@ -85,8 +93,12 @@ vi.mock("@/utils/safetyBackup", () => ({
   ) => ({ result: await run(), backedUp: true }),
 }));
 vi.mock("@/components/transactions/TransactionTable", () => ({
-  default: (props: { transactions: { id: string }[] }) => {
+  default: (props: {
+    transactions: { id: string }[];
+    onShowOnly: typeof mocks.showOnly;
+  }) => {
     mocks.shown = props.transactions;
+    mocks.showOnly = props.onShowOnly;
     return null;
   },
 }));
@@ -148,5 +160,18 @@ describe("Show on the added toast", () => {
   it("shows both sides of a transfer", () => {
     show("/transactions?id=c");
     expect(shownIds()).toEqual(["c", "d"]);
+  });
+});
+
+describe("Show only this", () => {
+  // Filters hold the slug of a name; a plain name matches nothing.
+  it("filters by the form of the name that the list compares", () => {
+    show("/transactions");
+    mocks.showOnly("vendor", "Corner Bakery");
+    mocks.showOnly("account", "Joint Checking");
+    mocks.showOnly("category", "Dining Out");
+    expect(mocks.setVendors).toHaveBeenCalledWith(["corner-bakery"]);
+    expect(mocks.setAccounts).toHaveBeenCalledWith(["joint-checking"]);
+    expect(mocks.setCategories).toHaveBeenCalledWith(["dining-out"]);
   });
 });

@@ -26,6 +26,9 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -110,6 +113,16 @@ interface TransactionTableProps {
 type DateChoice = "copy" | "happen" | -1 | 0 | 1;
 type ShowOnlyField = "vendor" | "category" | "account";
 
+/** Several entries of one kind fold into one, opened on demand. */
+const grouped = (
+  id: string,
+  label: string,
+  children: CardAction[],
+): CardAction[] =>
+  children.length > 1
+    ? [{ id, label, children, onSelect: () => {} }]
+    : children;
+
 /** The menu's date entries. A projected row is not a real entry yet, so it
  * can only be made to happen today. */
 function useDateMenu(
@@ -118,7 +131,11 @@ function useDateMenu(
 ) {
   const { t } = useTranslation();
   if (!onDateChoice) return [];
-  const entry = (id: string, choice: DateChoice, label: string) => ({
+  const entry = (
+    id: string,
+    choice: DateChoice,
+    label: string,
+  ): CardAction => ({
     id,
     label,
     onSelect: () => onDateChoice(transaction, choice),
@@ -139,28 +156,32 @@ function useDateMenu(
       ),
     ];
   }
-  return [
-    copy,
-    entry(
-      "move-yesterday",
-      -1,
-      t("transactionsTable.moveToYesterday", {
-        defaultValue: "Move to yesterday",
-      }),
-    ),
-    entry(
-      "move-today",
-      0,
-      t("transactionsTable.moveToToday", { defaultValue: "Move to today" }),
-    ),
-    entry(
-      "move-tomorrow",
-      1,
-      t("transactionsTable.moveToTomorrow", {
-        defaultValue: "Move to tomorrow",
-      }),
-    ),
-  ];
+  return grouped(
+    "change-date",
+    t("transactionsTable.changeDate", { defaultValue: "Change date" }),
+    [
+      copy,
+      entry(
+        "move-yesterday",
+        -1,
+        t("transactionsTable.moveToYesterday", {
+          defaultValue: "Move to yesterday",
+        }),
+      ),
+      entry(
+        "move-today",
+        0,
+        t("transactionsTable.moveToToday", { defaultValue: "Move to today" }),
+      ),
+      entry(
+        "move-tomorrow",
+        1,
+        t("transactionsTable.moveToTomorrow", {
+          defaultValue: "Move to tomorrow",
+        }),
+      ),
+    ],
+  );
 }
 
 /** "Show only this …" entries: quicker than typing the name in the search. */
@@ -194,16 +215,20 @@ function useShowOnlyMenu(
       }),
     ],
   ];
-  return entries.flatMap(([field, value, label]) =>
-    value
-      ? [
-          {
-            id: `only-${field}`,
-            label,
-            onSelect: () => onShowOnly(field, value),
-          },
-        ]
-      : [],
+  return grouped(
+    "show-only",
+    t("transactionsTable.showOnly", { defaultValue: "Show only" }),
+    entries.flatMap(([field, value, label]) =>
+      value
+        ? [
+            {
+              id: `only-${field}`,
+              label,
+              onSelect: () => onShowOnly(field, value),
+            },
+          ]
+        : [],
+    ),
   );
 }
 
@@ -218,7 +243,10 @@ function useOpenScheduledTransaction(
   const { t } = useTranslation();
   return React.useCallback(() => {
     if (transaction.recurrence_id) {
-      navigate(`/scheduled?id=${transaction.recurrence_id}`);
+      // So that clearing the reference goes back where the person was.
+      navigate(`/scheduled?id=${transaction.recurrence_id}`, {
+        state: { fromTransactions: true },
+      });
       return;
     }
     toast({
@@ -549,11 +577,26 @@ const TransactionRow = React.memo(
             <Copy className="h-4 w-4 mr-2" />{" "}
             {t("transactionsTable.duplicate", { defaultValue: "Duplicate" })}
           </ContextMenuItem>
-          {[...dateMenu, ...showOnlyMenu].map((item) => (
-            <ContextMenuItem key={item.id} inset onClick={item.onSelect}>
-              {item.label}
-            </ContextMenuItem>
-          ))}
+          {[...dateMenu, ...showOnlyMenu].map((item) =>
+            item.children ? (
+              <ContextMenuSub key={item.id}>
+                <ContextMenuSubTrigger inset>
+                  {item.label}
+                </ContextMenuSubTrigger>
+                <ContextMenuSubContent>
+                  {item.children.map((child) => (
+                    <ContextMenuItem key={child.id} onClick={child.onSelect}>
+                      {child.label}
+                    </ContextMenuItem>
+                  ))}
+                </ContextMenuSubContent>
+              </ContextMenuSub>
+            ) : (
+              <ContextMenuItem key={item.id} inset onClick={item.onSelect}>
+                {item.label}
+              </ContextMenuItem>
+            ),
+          )}
           <ContextMenuItem
             inset
             className="text-red-600"

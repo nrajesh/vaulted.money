@@ -1,3 +1,5 @@
+import { feedbackEmailWords } from "./feedbackEmail";
+import { menuGroupWords } from "./menuGroups";
 import { exportLocationWords } from "./exportLocation";
 import { housekeepingWords } from "./housekeeping";
 import { accountOrderWords } from "./accountOrder";
@@ -81,6 +83,8 @@ export const areaTranslations: AreaTranslations[] = [
   accountOrderWords,
   housekeepingWords,
   exportLocationWords,
+  menuGroupWords,
+  feedbackEmailWords,
   accessibility,
   management,
   ledgerEntry,

@@ -487,7 +487,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             (await dataProvider.getAccountCurrency(v.name, ledgerId));
           const type = accountDetails?.type;
           const creditLimit = accountDetails?.credit_limit;
-          const { hidden, sort_order } = accountDetails ?? {};
+          // Notes live on the account too: without them the edit window
+          // opens empty and saving would wipe them.
+          const { hidden, sort_order, remarks } = accountDetails ?? {};
 
           const vNameNormalized = v.name.trim().toLowerCase();
 
@@ -508,6 +510,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             credit_limit: creditLimit,
             hidden,
             sort_order,
+            remarks,
           };
         }),
       );

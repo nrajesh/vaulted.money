@@ -233,13 +233,15 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
               <div data-card-name="" className="min-w-0 flex-1">
                 {uniformRows ? (
                   <>
-                    <div
-                      data-card-title=""
-                      className="relative z-10 w-fit max-w-full truncate text-base font-semibold [&>button]:block [&>button]:max-w-full [&>button]:truncate"
-                    >
-                      {nameColumn ? rendered(nameColumn, item) : item.name}
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <div
+                        data-card-title=""
+                        className="relative z-10 w-fit min-w-0 max-w-full truncate text-base font-semibold [&>button]:block [&>button]:max-w-full [&>button]:truncate"
+                      >
+                        {nameColumn ? rendered(nameColumn, item) : item.name}
+                      </div>
+                      {badge?.(item)}
                     </div>
-                    {badge?.(item)}
                     <p className="mt-0.5 flex min-w-0 items-baseline gap-x-2 text-sm text-muted-foreground">
                       {primary && (
                         <span className="shrink-0 text-base font-semibold tabular-nums text-foreground">

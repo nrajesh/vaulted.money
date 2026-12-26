@@ -13,7 +13,7 @@ import { useLocalTransactionFilters } from "@/hooks/transactions/useLocalTransac
 import { ScheduledSearchFilterBar } from "@/components/scheduled-transactions/ScheduledSearchFilterBar";
 import { SmartScheduleDialog } from "@/components/scheduled-transactions/SmartScheduleDialog";
 import { addMonths, addWeeks, addYears } from "date-fns";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
 import { useTranslation } from "react-i18next";
@@ -61,6 +61,7 @@ const ScheduledTransactionsPage = () => {
 
   // --- Filtering Logic ---
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const targetId = searchParams.get("id");
 
   const filteredTransactions = React.useMemo(() => {
@@ -385,8 +386,10 @@ const ScheduledTransactionsPage = () => {
           filterState={filterState}
           targetId={targetId}
           onClearId={() => {
-            // Use navigate to replace URL without the ID
-            navigate("/scheduled", { replace: true });
+            // Came from a transaction: back to Transactions, whose filters
+            // are still as they were.
+            if (location.state?.fromTransactions) navigate(-1);
+            else navigate("/scheduled", { replace: true });
           }}
         />
       </div>

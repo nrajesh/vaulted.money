@@ -17,6 +17,7 @@ import {
   FEEDBACK_KIND,
   type FeedbackKind,
   buildFeedbackDiagnostics,
+  buildFeedbackEmail,
   buildGitHubFeedbackUrl,
 } from "@/utils/feedbackLinks";
 import {
@@ -39,7 +40,7 @@ const OPTIONS: Array<{
     kind: FEEDBACK_KIND.BUG,
     id: "bug",
     title: "Report an issue",
-    description: "Open a bug report with the required details pre-filled.",
+    description: "Something is not working as it should.",
     icon: Bug,
   },
   {
@@ -145,16 +146,28 @@ export const FeedbackLauncher = ({
     }
   }, [location.pathname, selectedKind, t]);
 
-  const handleContinue = React.useCallback(() => {
-    const feedbackUrl = buildGitHubFeedbackUrl(selectedKind, {
+  const context = React.useCallback(
+    () => ({
       pathname: location.pathname,
       environment: environment ?? getEnvironmentInfo(),
       build,
-    });
-
-    window.open(feedbackUrl, "_blank", "noopener,noreferrer");
+    }),
+    [build, environment, location.pathname],
+  );
+  const openGitHub = React.useCallback(() => {
+    window.open(
+      buildGitHubFeedbackUrl(selectedKind, context()),
+      "_blank",
+      "noopener,noreferrer",
+    );
     setOpen(false);
-  }, [build, environment, location.pathname, selectedKind, setOpen]);
+  }, [context, selectedKind, setOpen]);
+  // Security reports keep their own route; everything else is an email.
+  const handleContinue = React.useCallback(() => {
+    if (selectedKind === FEEDBACK_KIND.VULNERABILITY) return openGitHub();
+    window.location.href = buildFeedbackEmail(selectedKind, context());
+    setOpen(false);
+  }, [context, openGitHub, selectedKind, setOpen]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -187,9 +200,9 @@ export const FeedbackLauncher = ({
             {t("feedback.dialogTitle", { defaultValue: "Share feedback" })}
           </DialogTitle>
           <DialogDescription>
-            {t("feedback.dialogDescription", {
+            {t("feedbackEmail.about", {
               defaultValue:
-                "Choose what you want to report. We will open the matching GitHub page in a new tab.",
+                "Opens an email in your mail app. Nothing is sent until you press Send.",
             })}
           </DialogDescription>
         </DialogHeader>
@@ -232,12 +245,17 @@ export const FeedbackLauncher = ({
           })}
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          {t("feedback.noGithub", {
-            defaultValue:
-              "No GitHub account? Use Copy diagnostics and share details with the maintainer.",
-          })}
-        </p>
+        {selectedKind !== FEEDBACK_KIND.VULNERABILITY && (
+          <Button
+            variant="link"
+            className="h-auto justify-start whitespace-normal p-0 text-left text-xs"
+            onClick={openGitHub}
+          >
+            {t("feedbackEmail.github", {
+              defaultValue: "Or report it on GitHub",
+            })}
+          </Button>
+        )}
 
         <DialogFooter className="gap-2">
           <Button variant="secondary" onClick={copyDiagnostics}>
@@ -251,7 +269,7 @@ export const FeedbackLauncher = ({
               ? t("feedback.openSecurity", {
                   defaultValue: "Open security policy",
                 })
-              : t("feedback.openIssue", { defaultValue: "Open GitHub issue" })}
+              : t("feedbackEmail.send", { defaultValue: "Write an email" })}
           </Button>
         </DialogFooter>
       </DialogContent>
