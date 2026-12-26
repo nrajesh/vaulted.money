@@ -26,6 +26,33 @@
     <string>Vaulted Money uses Face ID to unlock the app and your saved AI keys and passwords.</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>UIApplicationShortcutItems</key>
+    <array>
+      <dict>
+        <key>UIApplicationShortcutItemType</key>
+        <string>add-transaction</string>
+        <key>UIApplicationShortcutItemTitle</key>
+        <string>shortcut_add_transaction</string>
+        <key>UIApplicationShortcutItemIconType</key>
+        <string>UIApplicationShortcutIconTypeAdd</string>
+      </dict>
+      <dict>
+        <key>UIApplicationShortcutItemType</key>
+        <string>add-account</string>
+        <key>UIApplicationShortcutItemTitle</key>
+        <string>shortcut_add_account</string>
+        <key>UIApplicationShortcutItemIconType</key>
+        <string>UIApplicationShortcutIconTypeContact</string>
+      </dict>
+      <dict>
+        <key>UIApplicationShortcutItemType</key>
+        <string>search</string>
+        <key>UIApplicationShortcutItemTitle</key>
+        <string>shortcut_search</string>
+        <key>UIApplicationShortcutItemIconType</key>
+        <string>UIApplicationShortcutIconTypeSearch</string>
+      </dict>
+    </array>
     <key>UIApplicationSceneManifest</key>
     <dict>
       <key>UIApplicationSupportsMultipleScenes</key>

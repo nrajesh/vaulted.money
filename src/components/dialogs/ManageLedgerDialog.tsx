@@ -171,6 +171,7 @@ export function ManageLedgerDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
+        unsaved={form.formState.isDirty}
         className="w-[calc(100%-1rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0"
         phoneSheet={{
           title: isEditing ? "Edit Ledger" : "Create New Ledger",

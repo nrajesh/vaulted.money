@@ -1215,6 +1215,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     <>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent
+          unsaved={form.formState.isDirty}
           // Phones: a full-screen sheet whose Cancel and Save stay in reach.
           className={
             isMobile

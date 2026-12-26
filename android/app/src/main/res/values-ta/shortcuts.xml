@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shortcut_add_transaction">பரிவர்த்தனை சேர்</string>
+    <string name="shortcut_add_account">கணக்கு சேர்</string>
+    <string name="shortcut_search">பரிவர்த்தனைகளைத் தேடு</string>
+</resources>

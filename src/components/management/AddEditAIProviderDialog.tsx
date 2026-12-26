@@ -490,6 +490,7 @@ const AddEditAIProviderDialog: React.FC<AddEditAIProviderDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       {/* Header and footer stay put; only the fields scroll on short screens. */}
       <DialogContent
+        unsaved={form.formState.isDirty}
         className="flex max-h-[92dvh] w-[calc(100vw-1.5rem)] flex-col gap-0 p-0 sm:max-w-[540px]"
         phoneSheet={{
           title: provider

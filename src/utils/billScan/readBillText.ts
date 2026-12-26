@@ -72,8 +72,8 @@ export const textRows = (items: PlacedText[]): string[] => {
   );
 };
 
-const pdfText = async (data: ArrayBuffer) => {
-  const pdf = await openPdf(data);
+const pdfText = async (data: ArrayBuffer, password?: string) => {
+  const pdf = await openPdf(data, password);
   try {
     const pages: string[] = [];
     for (let n = 1; n <= Math.min(pdf.numPages, MAX_PDF_PAGES); n++) {
@@ -133,14 +133,14 @@ export const createBillReader = (appLanguage = "en") => {
   };
 
   return {
-    async read(file: File): Promise<string> {
+    async read(file: File, password?: string): Promise<string> {
       if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
         const data = await file.arrayBuffer();
-        const text = await pdfText(data);
+        const text = await pdfText(data, password);
         if (text.replace(/\s/g, "").length >= MIN_PDF_TEXT) return text;
         // A scan or a photo saved as PDF: read each page on its own, large.
         const texts: string[] = [];
-        for await (const page of renderPdfPagesForOcr(data)) {
+        for await (const page of renderPdfPagesForOcr(data, password)) {
           texts.push(await ocr(page));
         }
         return texts.join("\n");
@@ -159,13 +159,17 @@ export const createBillReader = (appLanguage = "en") => {
 /** One bill, with an engine of its own that is stopped afterwards. */
 export const readBillText = async (
   file: File,
-  options: { appLanguage?: string; signal?: AbortSignal } = {},
+  options: {
+    appLanguage?: string;
+    signal?: AbortSignal;
+    password?: string;
+  } = {},
 ): Promise<string> => {
   const reader = createBillReader(options.appLanguage);
   const stop = () => void reader.close();
   options.signal?.addEventListener("abort", stop, { once: true });
   try {
-    return await reader.read(file);
+    return await reader.read(file, options.password);
   } finally {
     options.signal?.removeEventListener("abort", stop);
     await reader.close();

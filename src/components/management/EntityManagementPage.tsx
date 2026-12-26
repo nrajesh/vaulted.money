@@ -85,6 +85,7 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   pageActions?: PageAction[];
   cardActions?: React.ComponentProps<typeof EntityCardGrid<T>>["extraActions"];
   badge?: React.ComponentProps<typeof EntityCardGrid<T>>["badge"];
+  onReorder?: (id: string, targetId: string) => void;
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
@@ -147,6 +148,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   selectionActions,
   aboveList,
   cardActions,
+  onReorder,
   pageActions = [],
   badge,
   titleHint,
@@ -424,6 +426,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           <TableComponent
             data={currentData}
             extraActions={cardActions}
+            onReorder={onReorder}
             badge={badge}
             columns={columns}
             isLoading={isLoading}

@@ -13,6 +13,7 @@ import { sha256Hex } from "./attachments/hash";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { showSuccess } from "./toast";
+import { offerToShare } from "./shareSaved";
 import { SafetyBackupFailedError, withSafetyBackup } from "./safetyBackup";
 
 /**
@@ -27,13 +28,14 @@ export const saveFile = async (
   try {
     // Native Mobile Save Route (Bypasses Blob URLs)
     if (Capacitor.isNativePlatform()) {
-      await Filesystem.writeFile({
+      const written = await Filesystem.writeFile({
         path: filename,
         data: content,
         directory: Directory.Documents,
         encoding: Encoding.UTF8,
       });
       showSuccess(savedLocationMessage(filename));
+      await offerToShare(written?.uri);
       return true;
     }
 

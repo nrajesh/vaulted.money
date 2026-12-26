@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Edit, Loader2, Trash2 } from "lucide-react";
+import { GripVertical, Edit, Loader2, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -58,6 +58,9 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   uniformRows?: boolean;
   /** More entries for a card's "…" and long-press menu. */
   extraActions?: (item: T) => CardAction[];
+  /** Adds a handle to drag a card onto another; the menu's Move up and Move
+   *  down stay as the keyboard route. */
+  onReorder?: (id: string, targetId: string) => void;
   /** A small mark after the name. */
   badge?: (item: T) => React.ReactNode;
 }
@@ -99,6 +102,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   uniformRows = false,
   extraActions,
   badge,
+  onReorder,
 }: EntityListProps<T>) => {
   const { t } = useTranslation();
   const [detailsId, setDetailsId] = React.useState<string | null>(null);
@@ -180,6 +184,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
       <li
         key={item.id}
         data-select-row=""
+        data-reorder-id={onReorder ? item.id : undefined}
         className={
           groupBy ? "min-w-0 break-inside-avoid pb-3" : "h-full min-w-0"
         }
@@ -231,6 +236,28 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                 every text size (they used to wrap onto a row of their own at
                 Larger text on a phone, about 45px per card); the name and
                 amount wrap in the room that is left. */}
+              {onReorder && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  data-drag-handle=""
+                  className="touch-target relative z-10 -mx-1 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
+                  onPointerDown={(event) =>
+                    event.currentTarget.setPointerCapture?.(event.pointerId)
+                  }
+                  onPointerUp={(event) => {
+                    const target = document
+                      .elementFromPoint(event.clientX, event.clientY)
+                      ?.closest<HTMLElement>("[data-reorder-id]")
+                      ?.dataset.reorderId;
+                    if (target && target !== item.id)
+                      onReorder(item.id, target);
+                  }}
+                >
+                  <GripVertical className="h-4 w-4" />
+                </button>
+              )}
               <div data-card-name="" className="min-w-0 flex-1">
                 {uniformRows ? (
                   <>

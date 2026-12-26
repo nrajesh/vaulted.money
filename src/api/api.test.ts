@@ -1113,6 +1113,19 @@ describe("search interpretation", () => {
     expect(exact.filters.text).toBe("starbuks");
   });
 
+  it("reads phrases in the other app languages", async () => {
+    const { ledger } = await setup();
+    const res = await call(
+      "GET",
+      `/ledgers/${ledger.id}/search/interpret`,
+      undefined,
+      { q: "gastos el mes pasado", today: "2026-06-17" },
+    );
+    expect(res.body).toMatchObject({
+      filters: { type: "expense", text: "" },
+    });
+  });
+
   it("changes nothing and rejects bad input", async () => {
     const { ledger } = await setup();
     const path = `/ledgers/${ledger.id}/search/interpret`;

@@ -19,6 +19,7 @@ import {
   setDay,
 } from "date-fns";
 import { DateRange } from "react-day-picker";
+import { englishPhrases } from "@/utils/searchPhrases";
 import { editDistance, findFuzzyPhrase } from "@/utils/fuzzyMatch";
 
 const MONTH_PREFIXES = [
@@ -216,6 +217,15 @@ export const parseSearchQuery = (
   context: SearchContext,
   options: ParseOptions = {},
 ): ParsedFilterState => {
+  query = englishPhrases(
+    query,
+    [
+      ...context.accounts,
+      ...context.categories,
+      ...context.subCategories,
+      ...context.vendors,
+    ].map((entity) => entity.name),
+  );
   const result: ParsedFilterState = {
     searchTerm: query,
     selectedAccounts: undefined,
