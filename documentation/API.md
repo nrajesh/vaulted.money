@@ -172,9 +172,9 @@ Body: `{file_name, content_base64, account, password?, category?, sub_category?,
 
 Under `/ledgers/{ledgerId}/search`. This is the code behind the search box in the app, so a script and the app read a phrase the same way.
 
-|                        |                                                                                                                                                                                                                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). Prefix a name with `payee:` or `account:` (e.g. `payee:zerodha`) to say which kind it is when one name is both. |
+|                        |                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /interpret?q=...` | Reads a phrase such as `starbuks over 20 last month` and changes nothing. Optional: `today=YYYY-MM-DD` (what "today" means, for repeatable results), `typos=false` (match names exactly). Prefix a name with `payee:` or `account:` (e.g. `payee:zerodha`) to say which kind it is when one name is both. Common phrases in Spanish, Dutch, Chinese and Tamil (periods, months, expenses, income, over, under) are read too. |
 
 The response has three parts:
 

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LegalLink } from "@/components/LegalDialog";
-import { GITHUB_REPO_URL } from "@/utils/feedbackLinks";
+import { GITHUB_REPO_URL, feedbackAddress } from "@/utils/feedbackLinks";
 
 interface FooterLink {
   label: string;
@@ -73,6 +73,22 @@ export const SiteFooterContent = ({
             {t("layout.footer.termsOfUse", { defaultValue: "Terms of use" })}
           </Link>
         )}
+        <span
+          className="hidden text-muted-foreground/30 sm:inline"
+          aria-hidden="true"
+        >
+          |
+        </span>
+        {/* A button, so the address is not sitting in the page for bots. */}
+        <button
+          type="button"
+          className={`${footerLinkClassName} border-0 bg-transparent p-0`}
+          onClick={() => {
+            window.location.href = `mailto:${feedbackAddress()}`;
+          }}
+        >
+          {t("feedbackEmail.contact", { defaultValue: "Email us" })}
+        </button>
         <span
           className="hidden text-muted-foreground/30 sm:inline"
           aria-hidden="true"

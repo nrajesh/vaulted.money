@@ -111,6 +111,7 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 | ------------------ | ----------------------------------------------- |
 | Support URL        | https://github.com/nrajesh/vaulted.money/issues |
 | Marketing URL      | https://vaulted.money                           |
+| Support email      | apps@imaginest.nl                               |
 | Privacy Policy URL | https://vaulted.money/privacy                   |
 | Terms of use URL   | https://vaulted.money/terms                     |
 
