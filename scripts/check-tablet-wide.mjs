@@ -8,8 +8,8 @@
  *  - F12 Transactions at 768px: two cards per row, one column on a phone;
  *  - F14 Transaction cards on a phone: the "..." menu shares the amount's
  *    line and the tags use the card's full width;
- *  - F15 Upcoming bills cards on a phone: one short fixed layout;
- *  - F19 Upcoming bills table at 768 and 1024px: the date stays on one line;
+ *  - F15 Scheduled transactions cards on a phone: one short fixed layout;
+ *  - F19 Scheduled transactions table at 768 and 1024px: the date stays on one line;
  *  - F25 Create budget on desktop: two columns, no scrolling inside the box;
  *  - F27 Homepage: no empty slot in the video grid, the film sits higher on a
  *    phone;
@@ -164,13 +164,13 @@ for (const [width, size] of [
   await noSidewaysScroll(page, where);
 }
 
-// F15 Upcoming bills cards on a phone ----------------------------------------
+// F15 Scheduled transactions cards on a phone ----------------------------------------
 for (const [width, size] of [
   [360, "default"],
   [390, "default"],
   [360, "larger"],
 ]) {
-  const where = `upcoming bills cards ${width}px ${size}`;
+  const where = `scheduled transactions cards ${width}px ${size}`;
   const page = await open(width, size, "/scheduled");
   const cards = page.locator("[data-swipe-card]");
   const count = Math.min(await cards.count(), 10);
@@ -203,9 +203,9 @@ for (const [width, size] of [
   await noSidewaysScroll(page, where);
 }
 
-// F19 Upcoming bills table: the date stays on one line ----------------------
+// F19 Scheduled transactions table: the date stays on one line ----------------------
 for (const width of [768, 1024]) {
-  const where = `upcoming bills table ${width}px`;
+  const where = `scheduled transactions table ${width}px`;
   const page = await open(width, "default", "/scheduled");
   const rows = page.locator("table tbody tr");
   const count = Math.min(await rows.count(), 10);

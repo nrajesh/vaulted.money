@@ -118,7 +118,9 @@ const ledgerCardTops = (page) =>
   const page = await open(360, "default", "/scheduled");
   const heading = (await page.locator("h1").first().innerText()).trim();
   report(
-    LANG === "en" ? heading === "Upcoming bills" : heading !== "Upcoming bills",
+    LANG === "en"
+      ? heading === "Scheduled transactions"
+      : heading !== "Scheduled transactions",
     `language ${LANG} is applied`,
     heading,
   );

@@ -681,3 +681,44 @@ describe("copy to today and move to a day", () => {
     expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
   });
 });
+
+describe("a future repeat's menu", () => {
+  it("can be copied to today, but not moved", async () => {
+    const user = userEvent.setup();
+    const onCopyToToday = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "proj_rent",
+              date: "2099-01-01T12:00:00",
+              amount: -900,
+              account: "Everyday Account",
+              vendor: "Rent",
+              category: "Housing",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+              is_projected: true,
+              recurrence_id: "r1",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onMove={vi.fn()}
+          onCopyToToday={onCopyToToday}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "More actions for Rent" }),
+    );
+    expect(screen.queryByRole("menuitem", { name: /^Move to/ })).toBeNull();
+    await user.click(screen.getByRole("menuitem", { name: "Copy to today" }));
+    expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
+  });
+});

@@ -103,24 +103,27 @@ interface TransactionTableProps {
 
 type DateChoice = "copy" | -1 | 0 | 1;
 
-/** The menu's date entries; a projected row is not a real entry yet. */
+/** The menu's date entries. A projected row can be copied, not moved: it is
+ * not a real entry yet. */
 function useDateMenu(
   transaction: Transaction,
   onDateChoice?: (transaction: Transaction, choice: DateChoice) => void,
 ) {
   const { t } = useTranslation();
-  if (!onDateChoice || transaction.is_projected) return [];
+  if (!onDateChoice) return [];
   const entry = (id: string, choice: DateChoice, label: string) => ({
     id,
     label,
     onSelect: () => onDateChoice(transaction, choice),
   });
+  const copy = entry(
+    "copy-today",
+    "copy",
+    t("transactionsTable.copyToToday", { defaultValue: "Copy to today" }),
+  );
+  if (transaction.is_projected) return [copy];
   return [
-    entry(
-      "copy-today",
-      "copy",
-      t("transactionsTable.copyToToday", { defaultValue: "Copy to today" }),
-    ),
+    copy,
     entry(
       "move-yesterday",
       -1,
@@ -1096,7 +1099,10 @@ const TransactionTable = ({
   >(() => {});
   dateChoiceRef.current = (transaction, choice) => {
     const picked = selectedIds.has(transaction.id)
-      ? sortedData.filter((t) => selectedIds.has(t.id) && !t.is_projected)
+      ? sortedData.filter(
+          (t) =>
+            selectedIds.has(t.id) && (choice === "copy" || !t.is_projected),
+        )
       : [transaction];
     // A transfer moves or copies as one: the other side follows.
     const seen = new Set<string>();

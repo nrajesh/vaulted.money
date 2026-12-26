@@ -6,17 +6,17 @@
  * running. Checks, with the demo ledger:
  *  - a page whose header has one button (Reports: Export) puts it beside the
  *    title at 390px, and under the title at Larger text and 360px;
- *  - a page with two buttons (Accounts, Budgets, Upcoming bills) keeps them on
+ *  - a page with two buttons (Accounts, Budgets, Scheduled transactions) keeps them on
  *    their own row at 360px;
  *  - Transactions puts its lone Actions button beside the title at 390px, and
  *    under it at Larger text and 360px;
  *  - on every screen with a filter block (Transactions, Overview, Charts,
- *    Reports, Upcoming bills) a phone shows one Filters button beside the
+ *    Reports, Scheduled transactions) a phone shows one Filters button beside the
  *    search box instead of the chips, switch and Reset rows; its count reads
  *    the saved filters on load; the sheet shows the chips, the switch (not on
- *    Upcoming bills) and Reset; from 640px the chips row is back;
+ *    Scheduled transactions) and Reset; from 640px the chips row is back;
  *  - from 640px the applied filters share the switch row (the search row on
- *    Upcoming bills) instead of having a row above the search box;
+ *    Scheduled transactions) instead of having a row above the search box;
  *  - Budgets' select-all is an icon in the search row;
  *  - Calendar's month, year, Today and arrows are one row at 360px;
  *  - nothing overflows sideways, and tap targets are at least 44px.
@@ -109,7 +109,9 @@ const insideScreen = async (page, locator, label) => {
   const page = await open(360, "default", "/scheduled");
   const heading = (await page.locator("h1").first().innerText()).trim();
   report(
-    LANG === "en" ? heading === "Upcoming bills" : heading !== "Upcoming bills",
+    LANG === "en"
+      ? heading === "Scheduled transactions"
+      : heading !== "Scheduled transactions",
     `language ${LANG} is applied`,
     heading,
   );
@@ -417,7 +419,7 @@ for (const [name, route] of filterScreens.map(([n, r]) => [n, r])) {
 // filter block minus the top of the search box (two chips may wrap inside the
 // middle zone at 640 to 1024px, so up to 108px there): old layout 132px (chips 32 +
 // 16 gap + search 44 + 8 gap + switch row 32) on switch screens, 92px on
-// Upcoming bills; new 84px and 44px.
+// Scheduled transactions; new 84px and 44px.
 const blockHeights = [];
 for (const [width, size] of [
   [640, "default"],

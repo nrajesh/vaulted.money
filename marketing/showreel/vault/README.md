@@ -10,7 +10,7 @@ money tracker."
 | ---- | ---------- | ------------------------------------ | ------------------------------------------------------------------------------ |
 | 0:00 |            | Money on your mind?                  | Loose amounts and reminders, which land in the phone                           |
 | 0:04 | iPhone     | Ask it like you'd say it.            | Search typed key by key, what it understood, the filtered list                 |
-| 0:11 | Android    | Every subscription, before it bills. | Upcoming bills, narrowed to subscriptions and utilities                        |
+| 0:11 | Android    | Every subscription, before it bills. | Scheduled transactions, narrowed to subscriptions and utilities                |
 | 0:16 | iPad       | Your month, at a glance.             | Spending insights: budgets, then where spending rose                           |
 | 0:20 | iPhone Duo | Open it up. Follow the flow.         | The money-flow chart on the folded cover screen, then opened out               |
 | 0:27 | Laptop     | One month, three ways.               | Charts: the month as a line, as bars and as a ring                             |
@@ -48,7 +48,7 @@ in `../final/` are committed.
   clock and random numbers pinned to the values the store screenshots use, so
   figures agree between devices. The search is typed one key at a time and
   photographed after each key; the film plays those photographs back.
-- **Set up off camera:** the Upcoming bills list is narrowed to the
+- **Set up off camera:** the Scheduled transactions list is narrowed to the
   Entertainment and Utilities categories, and the reports are set to this
   year, both through the app's own search box. The chips on screen say so.
 - **The devices are screen sizes, not the store builds.** Each is the web
