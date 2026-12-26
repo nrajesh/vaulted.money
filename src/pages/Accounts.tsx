@@ -14,14 +14,21 @@ import AccountBalanceReconciliationDialog from "@/components/management/AccountB
 import AccountCsvMappingDialog from "@/components/management/AccountCsvMappingDialog";
 import AccountBulkEditDialog from "@/components/management/AccountBulkEditDialog";
 import { Button } from "@/components/ui/button";
-import { Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil } from "lucide-react";
+import { useDataProvider } from "@/context/DataProviderContext";
+import { useLedger } from "@/contexts/LedgerContext";
+import { compareAccounts, movedOrder } from "@/utils/accountOrder";
+import type { AccountBulkChange } from "@/types/dataProvider";
 
 import { filterAccounts } from "@/utils/searchFilters";
 
 const AccountsPage = () => {
   const { t } = useTranslation();
   const { accounts, isLoadingAccounts, invalidateAllData } = useTransactions();
-  const { formatCurrency } = useCurrency();
+  const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
+    useCurrency();
+  const dataProvider = useDataProvider();
+  const { activeLedger } = useLedger();
   const {
     pendingAccountCsv,
     cancelAccountCsv,
@@ -55,16 +62,75 @@ const AccountsPage = () => {
       : type;
   };
 
-  // Sort accounts by type for grouping
-  const sortedAccounts = React.useMemo(() => {
-    return [...accounts].sort((a, b) => {
-      const typeA = a.type || "Other";
-      const typeB = b.type || "Other";
-      if (typeA < typeB) return -1;
-      if (typeA > typeB) return 1;
-      return a.name.localeCompare(b.name);
+  const [showHidden, setShowHidden] = React.useState(
+    () => localStorage.getItem("accounts_show_hidden") === "1",
+  );
+  const toggleShowHidden = () =>
+    setShowHidden((shown) => {
+      localStorage.setItem("accounts_show_hidden", shown ? "0" : "1");
+      return !shown;
     });
-  }, [accounts]);
+  const hiddenCount = accounts.filter((account) => account.hidden).length;
+  const isShown = React.useCallback(
+    (account: Payee) => showHidden || !account.hidden,
+    [showHidden],
+  );
+  // By type, then the person's own order.
+  const sortedAccounts = React.useMemo(
+    () => accounts.filter(isShown).sort(compareAccounts),
+    [accounts, isShown],
+  );
+  const listedBalance = sortedAccounts.reduce(
+    (sum, account) =>
+      sum +
+      convertBetweenCurrencies(
+        account.running_balance || 0,
+        account.currency || selectedCurrency,
+        selectedCurrency,
+      ),
+    0,
+  );
+
+  // Changes go to the vendor id, as the page's other actions do.
+  const save = async (changes: AccountBulkChange[]) => {
+    if (!activeLedger) return;
+    await dataProvider.updateManyAccountDetails(activeLedger.id, changes);
+    await invalidateAllData();
+  };
+  const move = (account: Payee, step: -1 | 1) => {
+    const ids = movedOrder(accounts, account.id, step, isShown);
+    if (!ids) return;
+    void save(
+      ids.map((vendorId, index) => ({
+        vendorId,
+        changes: { sort_order: index },
+      })),
+    );
+  };
+  const cardActions = (account: Payee) => [
+    ...([-1, 1] as const)
+      .filter((step) => movedOrder(accounts, account.id, step, isShown))
+      .map((step) => ({
+        id: step < 0 ? "move-up" : "move-down",
+        label:
+          step < 0
+            ? t("accounts.moveUp", { defaultValue: "Move up" })
+            : t("accounts.moveDown", { defaultValue: "Move down" }),
+        icon: step < 0 ? ArrowUp : ArrowDown,
+        onSelect: () => move(account, step),
+      })),
+    {
+      id: "hide",
+      label: account.hidden
+        ? t("accounts.show", { defaultValue: "Show account" })
+        : t("accounts.hide", { defaultValue: "Hide account" }),
+      icon: account.hidden ? Eye : EyeOff,
+      onSelect: () =>
+        void save([
+          { vendorId: account.id, changes: { hidden: !account.hidden } },
+        ]),
+    },
+  ];
 
   const columns: ColumnDefinition<Payee>[] = [
     {
@@ -146,6 +212,45 @@ const AccountsPage = () => {
           defaultValue: "accounts",
         })}
         data={sortedAccounts}
+        cardActions={cardActions}
+        badge={(account) =>
+          account.hidden && (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <EyeOff className="h-3 w-3" aria-hidden="true" />
+              {t("accounts.hidden", { defaultValue: "Hidden" })}
+            </span>
+          )
+        }
+        aboveList={
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-sm text-muted-foreground">
+              {hiddenCount > 0 && !showHidden
+                ? t("accounts.visibleBalance", {
+                    defaultValue: "Visible balance",
+                  })
+                : t("accounts.totalBalance", {
+                    defaultValue: "Total balance",
+                  })}{" "}
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatCurrency(listedBalance, selectedCurrency)}
+              </span>
+              {hiddenCount > 0 &&
+                ` · ${t("accounts.hiddenCount", {
+                  count: hiddenCount,
+                  defaultValue: "{{count}} hidden",
+                })}`}
+            </p>
+            {hiddenCount > 0 && (
+              <Button variant="outline" size="sm" onClick={toggleShowHidden}>
+                {showHidden
+                  ? t("accounts.hideHidden", {
+                      defaultValue: "Leave hidden out",
+                    })
+                  : t("accounts.showHidden", { defaultValue: "Show hidden" })}
+              </Button>
+            )}
+          </div>
+        }
         uniformRows
         isLoading={isLoadingAccounts}
         columns={columns}

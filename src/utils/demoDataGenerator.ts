@@ -118,6 +118,7 @@ async function saveLedger(
       type: account.type,
       creditLimit: account.creditLimit,
       remarks: account.remarks,
+      hidden: account.hidden,
     });
     step(`${name}: account ${account.name}`);
   }

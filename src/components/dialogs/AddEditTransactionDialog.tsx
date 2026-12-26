@@ -794,8 +794,23 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
   const allVendors = React.useMemo(() => vendors.map((p) => p.name), [vendors]);
   const baseAccountOptions = React.useMemo(
-    () => allAccounts.map((acc) => ({ value: acc, label: acc })),
-    [allAccounts],
+    () =>
+      // Already in the person's own order, hidden accounts last.
+      allAccounts.map((acc) => {
+        const account = accounts.find((a) => a.name === acc);
+        return {
+          value: acc,
+          label: acc,
+          detail:
+            account?.running_balance == null
+              ? undefined
+              : formatCurrency(
+                  account.running_balance,
+                  account.currency || undefined,
+                ),
+        };
+      }),
+    [allAccounts, accounts, formatCurrency],
   );
   const baseVendorOptions = React.useMemo(
     () => allVendors.map((v) => ({ value: v, label: v })),

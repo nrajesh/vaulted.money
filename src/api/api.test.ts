@@ -273,6 +273,32 @@ describe("ledgers, accounts, vendors, categories", () => {
     expect(txs.data[0].account).toBe("Main");
   });
 
+  it("hides and orders accounts", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}/accounts`;
+    const account = await ok<Entity>(
+      call("POST", base, { name: "Old", currency: "USD", hidden: true }),
+      201,
+    );
+    expect(account.hidden).toBe(true);
+
+    const patched = await ok<Entity>(
+      call("PATCH", `${base}/${account.id}`, { hidden: false, sort_order: 3 }),
+    );
+    expect(patched).toMatchObject({ hidden: false, sort_order: 3 });
+
+    await ok(
+      call("PATCH", base, { updates: [{ id: account.id, hidden: true }] }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/${account.id}`)),
+    ).toMatchObject({ hidden: true, sort_order: 3 });
+
+    expect(
+      (await call("PATCH", `${base}/${account.id}`, { sort_order: -1 })).status,
+    ).toBe(400);
+  });
+
   it("keeps vendors and accounts apart", async () => {
     const ledger = await createLedger();
     await ok(

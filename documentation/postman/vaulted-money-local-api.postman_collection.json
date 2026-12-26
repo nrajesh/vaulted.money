@@ -1449,6 +1449,10 @@
                   "pm.test(\"Remarks were updated\", () => {",
                   "    const json = pm.response.json();",
                   "    pm.expect(json.remarks).to.equal(\"Updated from Postman\");",
+                  "});",
+                  "pm.test(\"keeps hidden and order\", () => {",
+                  "  pm.expect(pm.response.json().hidden).to.eql(false);",
+                  "  pm.expect(pm.response.json().sort_order).to.eql(1);",
                   "});"
                 ]
               }
@@ -1464,7 +1468,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\"\n}",
+              "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\",\n  \"hidden\": false,\n  \"sort_order\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -127,6 +127,7 @@ describe("demo data in the real app", () => {
       [
         "Checking",
         "Checking",
+        "Checking", // the hidden, dormant account
         "Credit Card",
         "Investment",
         "Other",

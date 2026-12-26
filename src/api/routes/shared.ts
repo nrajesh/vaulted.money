@@ -37,6 +37,8 @@ export interface AccountResource {
   credit_limit?: number;
   remarks: string;
   created_at: string;
+  hidden: boolean;
+  sort_order?: number;
 }
 
 export async function loadAccountResources(
@@ -62,6 +64,8 @@ export async function loadAccountResources(
       credit_limit: account.credit_limit,
       remarks: account.remarks,
       created_at: account.created_at,
+      hidden: !!account.hidden,
+      sort_order: account.sort_order,
     });
   }
   return resources.sort((a, b) => a.name.localeCompare(b.name));

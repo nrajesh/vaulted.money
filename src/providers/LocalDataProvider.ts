@@ -803,6 +803,7 @@ export class LocalDataProvider implements DataProvider {
       remarks?: string;
       type?: Account["type"];
       creditLimit?: number;
+      hidden?: boolean;
     },
   ): Promise<string | null> {
     if (!name) return null;
@@ -830,6 +831,7 @@ export class LocalDataProvider implements DataProvider {
             created_at: new Date().toISOString(),
             type: options?.type || "Checking",
             credit_limit: options?.creditLimit,
+            ...(options?.hidden && { hidden: true }),
           });
           await db.vendors.update(vendor.id, {
             is_account: true,
@@ -853,6 +855,7 @@ export class LocalDataProvider implements DataProvider {
           created_at: new Date().toISOString(),
           type: options?.type || "Checking",
           credit_limit: options?.creditLimit,
+          ...(options?.hidden && { hidden: true }),
         });
       }
 
