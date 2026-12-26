@@ -81,7 +81,6 @@ const Transactions = () => {
     invalidateAllData,
     addTransaction,
     accounts,
-    vendors,
     categories,
     subCategories,
     unlinkTransaction,
@@ -1237,23 +1236,6 @@ const Transactions = () => {
           }
         }}
         isSubmitting={false}
-        isLoading={false}
-        accounts={accounts || []}
-        categories={categories || []}
-        subCategories={subCategories || []}
-        transactions={allTransactions}
-        allPayees={[
-          ...(accounts || []).map((a) => ({
-            value: a.name,
-            label: a.name,
-            isAccount: true,
-          })),
-          ...(vendors || []).map((v) => ({
-            value: v.name,
-            label: v.name,
-            isAccount: false,
-          })),
-        ]}
       />
 
       {mappingDialogState.isOpen && (

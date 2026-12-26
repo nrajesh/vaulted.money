@@ -75,13 +75,26 @@ import {
 } from "@/hooks/useAttachments";
 import { useQuery } from "@tanstack/react-query";
 import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
+import { format } from "date-fns";
 import { DateShortcuts } from "./DateShortcuts";
+import { ScheduleRepeat } from "./ScheduleRepeat";
+import { readInterval } from "@/utils/scheduleInterval";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onSuccess?: (accountName?: string) => void;
   transactionToEdit?: Record<string, unknown> | null;
+  /**
+   * Set by Upcoming bills: the window then saves a schedule. `transactionToEdit`
+   * is the schedule (or the values a new one starts from).
+   */
+  schedule?: ScheduleSave;
+}
+
+export interface ScheduleSave {
+  onSubmit: (values: Record<string, unknown>) => void;
+  isSubmitting?: boolean;
 }
 
 type MobilePickerKind = "account" | "vendor" | "category";
@@ -283,6 +296,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   onOpenChange,
   onSuccess,
   transactionToEdit,
+  schedule,
 }) => {
   const {
     accounts,
@@ -330,7 +344,21 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     autoCalculatedReceivingAmount,
     allAccounts,
     baselineVendor,
-  } = useTransactionFormLogic({ transactionToEdit, isOpen });
+  } = useTransactionFormLogic({
+    transactionToEdit,
+    isOpen,
+    isSchedule: !!schedule,
+  });
+
+  // "Every 3 months": a schedule takes any interval, not only the named ones.
+  const [every, setEvery] = React.useState({ value: "1", unit: "m" });
+  React.useEffect(() => {
+    if (isOpen) {
+      setEvery(
+        readInterval(transactionToEdit?.frequency as string | undefined),
+      );
+    }
+  }, [isOpen, transactionToEdit]);
 
   // The schema lets a payee share the account's name only outside a transfer.
   React.useEffect(() => {
@@ -369,7 +397,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       const { data, ...info } = found;
       return info;
     },
-    enabled: Boolean(isOpen && editedId),
+    enabled: Boolean(isOpen && editedId && !schedule),
   });
 
   // Runs after the transaction itself is saved. If the bill cannot be
@@ -665,6 +693,82 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     (s) => s.id === transactionToEdit?.recurrence_id,
   );
 
+  // A new schedule starts today or later: earlier dates are never posted.
+  const earliestStart =
+    schedule && !transactionToEdit?.id
+      ? format(new Date(), "yyyy-MM-dd")
+      : undefined;
+
+  const saveSchedule = (values: AddEditTransactionFormValues) => {
+    const count = parseInt(every.value, 10);
+    const errors: [keyof AddEditTransactionFormValues, string | false][] = [
+      [
+        "date",
+        !!earliestStart &&
+          values.date < earliestStart &&
+          t("scheduled.dialog.errors.pastDate", {
+            defaultValue: "Choose today or a later date",
+          }),
+      ],
+      [
+        "category",
+        !values.category &&
+          t("scheduled.dialog.errors.category", {
+            defaultValue: "Category is required",
+          }),
+      ],
+      [
+        "recurrenceFrequency",
+        !(count >= 1) &&
+          t("scheduled.dialog.errors.frequency", {
+            defaultValue: "Enter how often it repeats",
+          }),
+      ],
+      [
+        "recurrenceEndDate",
+        !!values.recurrenceEndDate &&
+          values.recurrenceEndDate <= values.date &&
+          t("scheduled.dialog.errors.endDate", {
+            defaultValue: "Must be after the start date",
+          }),
+      ],
+      [
+        "receivingAmount",
+        !!showReceivingValueField &&
+          !(Number(values.receivingAmount) > 0) &&
+          t("scheduled.dialog.receivedAmountRequired", {
+            defaultValue: "Enter the amount that arrives",
+          }),
+      ],
+    ];
+    const failed = errors.filter(([, message]) => message);
+    failed.forEach(([field, message]) =>
+      form.setError(field, { message: message as string }),
+    );
+    if (failed.length) return;
+
+    const incoming =
+      transactionType === "income" || (isTransfer && isIncomingLeg);
+    schedule?.onSubmit({
+      date: values.date,
+      account: values.account,
+      vendor: values.vendor,
+      category: values.category,
+      sub_category: values.sub_category,
+      amount: incoming ? Math.abs(values.amount) : -Math.abs(values.amount),
+      remarks: values.remarks,
+      frequency: `${count}${every.unit}`,
+      frequency_value: count,
+      frequency_unit: every.unit,
+      recurrence_end_date: values.recurrenceEndDate,
+      currency: activeAccountCurrencyCode,
+      single_sided: !isTransfer && allAccounts.includes(values.vendor),
+      ...(showReceivingValueField && {
+        receivingAmount: Math.abs(Number(values.receivingAmount)),
+      }),
+    });
+  };
+
   const onSubmit = async (values: AddEditTransactionFormValues) => {
     if (isTransfer && !allAccounts.includes(values.vendor)) {
       form.setError("vendor", {
@@ -672,6 +776,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
           defaultValue: "Choose one of your accounts.",
         }),
       });
+      return;
+    }
+    if (schedule) {
+      saveSchedule(values);
       return;
     }
     if (isRecurring) {
@@ -1020,29 +1128,42 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   };
 
   const formId = React.useId();
-  const sheetTitle = isEditMode
-    ? {
-        expense: t("dialogs.addEditTransaction.title.editExpense", {
-          defaultValue: "Edit expense",
-        }),
-        income: t("dialogs.addEditTransaction.title.editIncome", {
-          defaultValue: "Edit income",
-        }),
-        transfer: t("dialogs.addEditTransaction.title.editTransfer", {
-          defaultValue: "Edit transfer",
-        }),
-      }[transactionType]
-    : {
-        expense: t("dialogs.addEditTransaction.title.addExpense", {
-          defaultValue: "Add expense",
-        }),
-        income: t("dialogs.addEditTransaction.title.addIncome", {
-          defaultValue: "Add income",
-        }),
-        transfer: t("dialogs.addEditTransaction.title.addTransfer", {
-          defaultValue: "Add transfer",
-        }),
-      }[transactionType];
+  const dateLabel = schedule
+    ? t("scheduled.dialog.startDate", { defaultValue: "Start date" })
+    : t("dialogs.addEditTransaction.fields.date", { defaultValue: "Date" });
+  const scheduleTitle = isEditMode
+    ? t("scheduled.dialog.editTitle", {
+        defaultValue: "Edit scheduled transaction",
+      })
+    : t("scheduled.dialog.addTitle", {
+        defaultValue: "Add scheduled transaction",
+      });
+  const saving = form.formState.isSubmitting || !!schedule?.isSubmitting;
+  const sheetTitle = schedule
+    ? scheduleTitle
+    : isEditMode
+      ? {
+          expense: t("dialogs.addEditTransaction.title.editExpense", {
+            defaultValue: "Edit expense",
+          }),
+          income: t("dialogs.addEditTransaction.title.editIncome", {
+            defaultValue: "Edit income",
+          }),
+          transfer: t("dialogs.addEditTransaction.title.editTransfer", {
+            defaultValue: "Edit transfer",
+          }),
+        }[transactionType]
+      : {
+          expense: t("dialogs.addEditTransaction.title.addExpense", {
+            defaultValue: "Add expense",
+          }),
+          income: t("dialogs.addEditTransaction.title.addIncome", {
+            defaultValue: "Add income",
+          }),
+          transfer: t("dialogs.addEditTransaction.title.addTransfer", {
+            defaultValue: "Add transfer",
+          }),
+        }[transactionType];
 
   const openNativeDatePicker = React.useCallback(
     (inputRef: React.RefObject<HTMLInputElement | null>) => {
@@ -1114,7 +1235,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                     type="submit"
                     form={formId}
                     className="h-11 px-3 text-base"
-                    disabled={isFormLoading || form.formState.isSubmitting}
+                    disabled={isFormLoading || saving}
                   >
                     {form.formState.isSubmitting && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1127,24 +1248,31 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
               ) : (
                 <DialogHeader className="pr-12 text-left sm:pr-12">
                   <DialogTitle>
-                    {isEditMode
-                      ? t("dialogs.addEditTransaction.title.edit", {
-                          defaultValue: "Edit transaction",
-                        })
-                      : t("dialogs.addEditTransaction.title.add", {
-                          defaultValue: "Add new transaction",
-                        })}
+                    {schedule
+                      ? scheduleTitle
+                      : isEditMode
+                        ? t("dialogs.addEditTransaction.title.edit", {
+                            defaultValue: "Edit transaction",
+                          })
+                        : t("dialogs.addEditTransaction.title.add", {
+                            defaultValue: "Add new transaction",
+                          })}
                   </DialogTitle>
                   <DialogDescription>
-                    {isEditMode
-                      ? t("dialogs.addEditTransaction.description.edit", {
+                    {schedule
+                      ? t("scheduled.dialog.description", {
                           defaultValue:
-                            "Modify the details of this transaction.",
+                            "Occurrences up to today are added to your transactions automatically.",
                         })
-                      : t("dialogs.addEditTransaction.description.add", {
-                          defaultValue:
-                            "Quickly add a new transaction to your records.",
-                        })}
+                      : isEditMode
+                        ? t("dialogs.addEditTransaction.description.edit", {
+                            defaultValue:
+                              "Modify the details of this transaction.",
+                          })
+                        : t("dialogs.addEditTransaction.description.add", {
+                            defaultValue:
+                              "Quickly add a new transaction to your records.",
+                          })}
                   </DialogDescription>
                 </DialogHeader>
               )}
@@ -1163,6 +1291,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                   <Form {...form}>
                     <form
                       id={formId}
+                      noValidate
                       onSubmit={form.handleSubmit(onSubmit, (errors) =>
                         console.error("Form Validation Errors:", errors),
                       )}
@@ -1180,7 +1309,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             : "col-span-2 flex items-center gap-4"
                         }
                       >
-                        {!isEditMode && (
+                        {!isEditMode && !schedule && (
                           <ScanBillButton
                             payees={allVendors}
                             onScanned={applyScan}
@@ -1341,12 +1470,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     <div className="relative">
                                       <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
                                         <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                          {t(
-                                            "dialogs.addEditTransaction.fields.date",
-                                            {
-                                              defaultValue: "Date",
-                                            },
-                                          )}
+                                          {dateLabel}
                                         </FormLabel>
                                         <span className="text-base text-muted-foreground">
                                           {formatCompactDate(
@@ -1359,6 +1483,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         <Input
                                           type="date"
                                           {...dateFieldProps}
+                                          min={earliestStart}
                                           ref={(element) => {
                                             ref(element);
                                             mobileDateInputRef.current =
@@ -1377,6 +1502,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       <DateShortcuts
                                         value={field.value}
                                         onPick={pickDate}
+                                        earliest={earliestStart}
                                         className="px-4 pb-3"
                                       />
                                     )}
@@ -1521,124 +1647,139 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               )}
                             />
                             <div className="border-t" />
-                            <FormField
-                              control={form.control}
-                              name="recurrenceFrequency"
-                              render={({ field }) => (
-                                <FormItem className="space-y-0">
-                                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                    <FormLabel className="min-w-0 flex-1 text-base font-medium">
-                                      {t(
-                                        "dialogs.addEditTransaction.fields.mobileRepeat",
-                                        { defaultValue: "Repeats" },
-                                      )}
-                                    </FormLabel>
-                                    <Select
-                                      onValueChange={field.onChange}
-                                      defaultValue={field.value}
-                                    >
-                                      <FormControl>
-                                        <SelectTrigger className="h-10 w-auto min-w-28 justify-end gap-2 border-0 bg-transparent px-0 text-base shadow-none focus:ring-0">
-                                          <SelectValue />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="None">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.none",
-                                            { defaultValue: "None" },
-                                          )}
-                                        </SelectItem>
-                                        <SelectItem value="Daily">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.daily",
-                                            { defaultValue: "Daily" },
-                                          )}
-                                        </SelectItem>
-                                        <SelectItem value="Weekly">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.weekly",
-                                            { defaultValue: "Weekly" },
-                                          )}
-                                        </SelectItem>
-                                        <SelectItem value="Monthly">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.monthly",
-                                            { defaultValue: "Monthly" },
-                                          )}
-                                        </SelectItem>
-                                        <SelectItem value="Quarterly">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.quarterly",
-                                            { defaultValue: "Quarterly" },
-                                          )}
-                                        </SelectItem>
-                                        <SelectItem value="Yearly">
-                                          {t(
-                                            "dialogs.addEditTransaction.recurrenceOptions.yearly",
-                                            { defaultValue: "Yearly" },
-                                          )}
-                                        </SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                  </div>
-                                  <FormMessage className="px-4 pb-2" />
-                                </FormItem>
-                              )}
-                            />
-                            {recurrenceFrequency &&
-                              recurrenceFrequency !== "None" && (
-                                <>
-                                  <div className="border-t" />
-                                  <FormField
-                                    control={form.control}
-                                    name="recurrenceEndDate"
-                                    render={({ field }) => {
-                                      const { ref, ...endDateFieldProps } =
-                                        field;
+                            {schedule ? (
+                              <ScheduleRepeat
+                                row
+                                every={every}
+                                onChange={(next) => {
+                                  setEvery(next);
+                                  form.clearErrors("recurrenceFrequency");
+                                }}
+                                error={
+                                  form.formState.errors.recurrenceFrequency
+                                    ?.message
+                                }
+                              />
+                            ) : (
+                              <FormField
+                                control={form.control}
+                                name="recurrenceFrequency"
+                                render={({ field }) => (
+                                  <FormItem className="space-y-0">
+                                    <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                                      <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                        {t(
+                                          "dialogs.addEditTransaction.fields.mobileRepeat",
+                                          { defaultValue: "Repeats" },
+                                        )}
+                                      </FormLabel>
+                                      <Select
+                                        onValueChange={field.onChange}
+                                        defaultValue={field.value}
+                                      >
+                                        <FormControl>
+                                          <SelectTrigger className="h-10 w-auto min-w-28 justify-end gap-2 border-0 bg-transparent px-0 text-base shadow-none focus:ring-0">
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="None">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.none",
+                                              { defaultValue: "None" },
+                                            )}
+                                          </SelectItem>
+                                          <SelectItem value="Daily">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.daily",
+                                              { defaultValue: "Daily" },
+                                            )}
+                                          </SelectItem>
+                                          <SelectItem value="Weekly">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.weekly",
+                                              { defaultValue: "Weekly" },
+                                            )}
+                                          </SelectItem>
+                                          <SelectItem value="Monthly">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.monthly",
+                                              { defaultValue: "Monthly" },
+                                            )}
+                                          </SelectItem>
+                                          <SelectItem value="Quarterly">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.quarterly",
+                                              { defaultValue: "Quarterly" },
+                                            )}
+                                          </SelectItem>
+                                          <SelectItem value="Yearly">
+                                            {t(
+                                              "dialogs.addEditTransaction.recurrenceOptions.yearly",
+                                              { defaultValue: "Yearly" },
+                                            )}
+                                          </SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
+                                    <FormMessage className="px-4 pb-2" />
+                                  </FormItem>
+                                )}
+                              />
+                            )}
+                            {(schedule ||
+                              (recurrenceFrequency &&
+                                recurrenceFrequency !== "None")) && (
+                              <>
+                                <div className="border-t" />
+                                <FormField
+                                  control={form.control}
+                                  name="recurrenceEndDate"
+                                  render={({ field }) => {
+                                    const { ref, ...endDateFieldProps } = field;
 
-                                      return (
-                                        <FormItem className="space-y-0">
-                                          <div className="relative">
-                                            <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
-                                              <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
-                                                {t(
-                                                  "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
-                                                  { defaultValue: "Ends" },
-                                                )}
-                                              </FormLabel>
-                                              <span className="text-base text-muted-foreground">
-                                                {formatCompactDate(
-                                                  endDateFieldProps.value,
-                                                )}
-                                              </span>
-                                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                                            </div>
-                                            <FormControl>
-                                              <Input
-                                                type="date"
-                                                {...endDateFieldProps}
-                                                ref={(element) => {
-                                                  ref(element);
-                                                  mobileRecurrenceEndDateInputRef.current =
-                                                    element;
-                                                }}
-                                                onClick={() =>
-                                                  openNativeDatePicker(
-                                                    mobileRecurrenceEndDateInputRef,
-                                                  )
-                                                }
-                                                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                              />
-                                            </FormControl>
+                                    return (
+                                      <FormItem className="space-y-0">
+                                        <div className="relative">
+                                          <div className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left focus-within:ring-2">
+                                            <FormLabel className="min-w-0 flex-1 cursor-pointer text-base font-medium">
+                                              {t(
+                                                "dialogs.addEditTransaction.fields.mobileRecurrenceEnds",
+                                                { defaultValue: "Ends" },
+                                              )}
+                                            </FormLabel>
+                                            <span className="text-base text-muted-foreground">
+                                              {formatCompactDate(
+                                                endDateFieldProps.value,
+                                              )}
+                                            </span>
+                                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
                                           </div>
-                                          <FormMessage className="px-4 pb-2" />
-                                        </FormItem>
-                                      );
-                                    }}
-                                  />
-                                </>
-                              )}
+                                          <FormControl>
+                                            <Input
+                                              type="date"
+                                              {...endDateFieldProps}
+                                              ref={(element) => {
+                                                ref(element);
+                                                mobileRecurrenceEndDateInputRef.current =
+                                                  element;
+                                              }}
+                                              onClick={() =>
+                                                openNativeDatePicker(
+                                                  mobileRecurrenceEndDateInputRef,
+                                                )
+                                              }
+                                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                            />
+                                          </FormControl>
+                                        </div>
+                                        <FormMessage className="px-4 pb-2" />
+                                      </FormItem>
+                                    );
+                                  }}
+                                />
+                              </>
+                            )}
                           </div>
                         </>
                       ) : (
@@ -1788,15 +1929,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             name="date"
                             render={({ field }) => (
                               <FormItem className="min-w-0">
-                                <FormLabel>
-                                  {t("dialogs.addEditTransaction.fields.date", {
-                                    defaultValue: "Date",
-                                  })}
-                                </FormLabel>
+                                <FormLabel>{dateLabel}</FormLabel>
                                 <FormControl>
                                   <Input
                                     type="date"
                                     className="text-base md:text-sm"
+                                    min={earliestStart}
                                     {...field}
                                   />
                                 </FormControl>
@@ -1804,6 +1942,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   <DateShortcuts
                                     value={field.value}
                                     onPick={pickDate}
+                                    earliest={earliestStart}
                                   />
                                 )}
                                 <FieldNote warning>{dateCheck}</FieldNote>
@@ -1929,144 +2068,153 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           />
 
                           {/* Recurrence Fields */}
-                          <FormField
-                            control={form.control}
-                            name="recurrenceFrequency"
-                            render={({ field }) => (
-                              <FormItem className="min-w-0">
-                                <FormLabel>
-                                  {t(
-                                    "dialogs.addEditTransaction.fields.recurrenceFrequency",
-                                    {
-                                      defaultValue: "Repeats",
-                                    },
-                                  )}
-                                </FormLabel>
-                                <Select
-                                  onValueChange={field.onChange}
-                                  defaultValue={field.value}
-                                >
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue
-                                        placeholder={t(
-                                          "dialogs.addEditTransaction.placeholders.recurrence",
+                          {schedule ? (
+                            <ScheduleRepeat
+                              every={every}
+                              onChange={(next) => {
+                                setEvery(next);
+                                form.clearErrors("recurrenceFrequency");
+                              }}
+                              error={
+                                form.formState.errors.recurrenceFrequency
+                                  ?.message
+                              }
+                            />
+                          ) : (
+                            <FormField
+                              control={form.control}
+                              name="recurrenceFrequency"
+                              render={({ field }) => (
+                                <FormItem className="min-w-0">
+                                  <FormLabel>
+                                    {t(
+                                      "dialogs.addEditTransaction.fields.recurrenceFrequency",
+                                      {
+                                        defaultValue: "Repeats",
+                                      },
+                                    )}
+                                  </FormLabel>
+                                  <Select
+                                    onValueChange={field.onChange}
+                                    defaultValue={field.value}
+                                  >
+                                    <FormControl>
+                                      <SelectTrigger>
+                                        <SelectValue
+                                          placeholder={t(
+                                            "dialogs.addEditTransaction.placeholders.recurrence",
+                                            {
+                                              defaultValue:
+                                                "Choose how often it repeats",
+                                            },
+                                          )}
+                                        />
+                                      </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                      <SelectItem value="None">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.none",
                                           {
-                                            defaultValue:
-                                              "Choose how often it repeats",
+                                            defaultValue: "None",
                                           },
                                         )}
-                                      />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="None">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.none",
-                                        {
-                                          defaultValue: "None",
-                                        },
-                                      )}
-                                    </SelectItem>
-                                    <SelectItem value="Daily">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.daily",
-                                        {
-                                          defaultValue: "Daily",
-                                        },
-                                      )}
-                                    </SelectItem>
-                                    <SelectItem value="Weekly">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.weekly",
-                                        {
-                                          defaultValue: "Weekly",
-                                        },
-                                      )}
-                                    </SelectItem>
-                                    <SelectItem value="Monthly">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.monthly",
-                                        { defaultValue: "Monthly" },
-                                      )}
-                                    </SelectItem>
-                                    <SelectItem value="Quarterly">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.quarterly",
-                                        { defaultValue: "Quarterly" },
-                                      )}
-                                    </SelectItem>
-                                    <SelectItem value="Yearly">
-                                      {t(
-                                        "dialogs.addEditTransaction.recurrenceOptions.yearly",
-                                        {
-                                          defaultValue: "Yearly",
-                                        },
-                                      )}
-                                    </SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormDescription>
-                                  {t(
-                                    "dialogs.addEditTransaction.helper.recurrenceFrequency",
-                                    {
-                                      defaultValue:
-                                        "Set how often this transaction should repeat.",
-                                    },
-                                  )}
-                                </FormDescription>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                                      </SelectItem>
+                                      <SelectItem value="Daily">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.daily",
+                                          {
+                                            defaultValue: "Daily",
+                                          },
+                                        )}
+                                      </SelectItem>
+                                      <SelectItem value="Weekly">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.weekly",
+                                          {
+                                            defaultValue: "Weekly",
+                                          },
+                                        )}
+                                      </SelectItem>
+                                      <SelectItem value="Monthly">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.monthly",
+                                          { defaultValue: "Monthly" },
+                                        )}
+                                      </SelectItem>
+                                      <SelectItem value="Quarterly">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.quarterly",
+                                          { defaultValue: "Quarterly" },
+                                        )}
+                                      </SelectItem>
+                                      <SelectItem value="Yearly">
+                                        {t(
+                                          "dialogs.addEditTransaction.recurrenceOptions.yearly",
+                                          {
+                                            defaultValue: "Yearly",
+                                          },
+                                        )}
+                                      </SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormDescription>
+                                    {t(
+                                      "dialogs.addEditTransaction.helper.recurrenceFrequency",
+                                      {
+                                        defaultValue:
+                                          "Set how often this transaction should repeat.",
+                                      },
+                                    )}
+                                  </FormDescription>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          )}
 
-                          {recurrenceFrequency &&
-                            recurrenceFrequency !== "None" && (
-                              <FormField
-                                control={form.control}
-                                name="recurrenceEndDate"
-                                render={({ field }) => (
-                                  <FormItem className="min-w-0">
-                                    <FormLabel>
-                                      {t(
-                                        "dialogs.addEditTransaction.fields.recurrenceEndDate",
-                                        {
-                                          defaultValue: "Recurrence end date",
-                                        },
-                                      )}
-                                    </FormLabel>
-                                    <FormControl>
-                                      <Input type="date" {...field} />
-                                    </FormControl>
-                                    <FormDescription>
-                                      {t(
-                                        "dialogs.addEditTransaction.helper.recurrenceEndDate",
-                                        {
-                                          defaultValue:
-                                            "The date after which this transaction will no longer recur.",
-                                        },
-                                      )}
-                                    </FormDescription>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            )}
+                          {(schedule ||
+                            (recurrenceFrequency &&
+                              recurrenceFrequency !== "None")) && (
+                            <FormField
+                              control={form.control}
+                              name="recurrenceEndDate"
+                              render={({ field }) => (
+                                <FormItem className="min-w-0">
+                                  <FormLabel>
+                                    {t(
+                                      "dialogs.addEditTransaction.fields.recurrenceEndDate",
+                                      {
+                                        defaultValue: "Recurrence end date",
+                                      },
+                                    )}
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input type="date" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          )}
                         </>
                       )}
 
-                      <FieldNote
-                        warning
-                        className={isMobile ? "" : "col-span-2"}
-                      >
-                        {attachedNote}
-                      </FieldNote>
-                      <AttachmentField
-                        existing={existingAttachment}
-                        change={attachmentChange}
-                        onChange={setAttachmentChange}
-                      />
-
+                      {!schedule && (
+                        <>
+                          <FieldNote
+                            warning
+                            className={isMobile ? "" : "col-span-2"}
+                          >
+                            {attachedNote}
+                          </FieldNote>
+                          <AttachmentField
+                            existing={existingAttachment}
+                            change={attachmentChange}
+                            onChange={setAttachmentChange}
+                          />
+                        </>
+                      )}
                       {!isMobile && (
                         <DialogFooter className="col-span-2 gap-2 sm:gap-0">
                           <Button
@@ -2076,20 +2224,19 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           >
                             {t("common.cancel", { defaultValue: "Cancel" })}
                           </Button>
-                          <Button
-                            type="submit"
-                            disabled={form.formState.isSubmitting}
-                          >
+                          <Button type="submit" disabled={saving}>
                             {form.formState.isSubmitting && (
                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
-                            {isEditMode
-                              ? t("dialogs.addEditTransaction.actions.save", {
-                                  defaultValue: "Save changes",
-                                })
-                              : t("dialogs.addEditTransaction.actions.add", {
-                                  defaultValue: "Add transaction",
-                                })}
+                            {schedule
+                              ? t("common.save", { defaultValue: "Save" })
+                              : isEditMode
+                                ? t("dialogs.addEditTransaction.actions.save", {
+                                    defaultValue: "Save changes",
+                                  })
+                                : t("dialogs.addEditTransaction.actions.add", {
+                                    defaultValue: "Add transaction",
+                                  })}
                           </Button>
                         </DialogFooter>
                       )}

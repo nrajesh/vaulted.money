@@ -27,10 +27,6 @@ const ScheduledTransactionsPage = () => {
     updateScheduledTransaction,
     deleteScheduledTransaction,
     accounts,
-    vendors,
-    categories,
-    subCategories,
-    transactions,
     addTransaction, // For processing 'make happen today'
     invalidateAllData,
     deleteMultipleScheduledTransactions,
@@ -427,23 +423,6 @@ const ScheduledTransactionsPage = () => {
         }
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
-        accounts={accounts}
-        allPayees={[
-          ...vendors.map((v) => ({
-            value: v.name,
-            label: v.name,
-            isAccount: false,
-          })),
-          ...accounts.map((a) => ({
-            value: a.name,
-            label: a.name,
-            isAccount: true,
-          })),
-        ].sort((a, b) => a.label.localeCompare(b.label))}
-        categories={categories}
-        subCategories={subCategories}
-        transactions={transactions}
-        isLoading={false}
       />
 
       <SmartScheduleDialog
