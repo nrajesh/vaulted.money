@@ -7,82 +7,99 @@ import type { AreaTranslations } from "./types";
 export const backupFirst: AreaTranslations = {
   en: {
     backupFirst: {
+      resetNote:
+        "A backup file is saved first. You can also restore from the ledgers screen.",
+      keepSafePhone:
+        "Deleting the app deletes your records. Export backups regularly.",
+      keepSafeDesktop:
+        "Your records are only on this computer. Export backups regularly.",
       title: "Save a backup first",
-      body: "Your current data is about to be replaced. Choose a folder for a full backup, attached bills included. The app uses the same folder next time.",
+      body: "Choose a private folder: the file isn't encrypted. The app will use it next time too.",
       noFolders:
-        "Your current data is about to be replaced, and this browser cannot save to a folder. Cancel and use Export under Backup & data first if you want to keep it.",
-      plain: "The file is not encrypted, so choose a folder only you can open.",
-      failed:
-        "The backup could not be saved there. Nothing was changed. Choose another folder.",
-      choose: "Choose folder and continue",
-      skip: "Continue without a backup file",
-      saved: "Backup saved: {{file}}",
+        "This browser can't save to a folder. To keep your data, cancel and export it first.",
+      failed: "Couldn't save there. Nothing was changed. Try another folder.",
+      choose: "Choose folder",
+      skip: "Continue without backup",
+      saved: "Backup saved.",
       demoWarning:
         "Replaces all your data (ledgers, transactions, budgets) with demo data. A backup is saved first.",
     },
   },
   es: {
     backupFirst: {
+      resetNote:
+        "Antes se guarda un archivo de copia. También puedes restaurar desde la pantalla de libros.",
+      keepSafePhone:
+        "Si eliminas la app, se borran tus registros. Exporta copias con regularidad.",
+      keepSafeDesktop:
+        "Tus registros solo están en este ordenador. Exporta copias con regularidad.",
       title: "Guarda primero una copia",
-      body: "Tus datos actuales se van a reemplazar. Elige una carpeta para una copia completa, con las facturas adjuntas. La app usará la misma carpeta la próxima vez.",
+      body: "Elige una carpeta privada: el archivo no está cifrado. La app la usará también la próxima vez.",
       noFolders:
-        "Tus datos actuales se van a reemplazar y este navegador no puede guardar en una carpeta. Si quieres conservarlos, cancela y usa antes Exportar en Copias y datos.",
-      plain:
-        "El archivo no está cifrado, así que elige una carpeta que solo tú puedas abrir.",
+        "Este navegador no puede guardar en una carpeta. Para conservar tus datos, cancela y expórtalos antes.",
       failed:
-        "No se pudo guardar la copia ahí. No se ha cambiado nada. Elige otra carpeta.",
-      choose: "Elegir carpeta y continuar",
-      skip: "Continuar sin archivo de copia",
-      saved: "Copia guardada: {{file}}",
+        "No se pudo guardar ahí. No se ha cambiado nada. Prueba otra carpeta.",
+      choose: "Elegir carpeta",
+      skip: "Continuar sin copia",
+      saved: "Copia guardada.",
       demoWarning:
         "Reemplaza todos tus datos (libros, transacciones, presupuestos) por datos de demostración. Antes se guarda una copia.",
     },
   },
   zh: {
     backupFirst: {
+      resetNote: "会先保存备份文件。也可以在账本界面恢复。",
+      keepSafePhone: "删除应用会删除您的记录。请定期导出备份。",
+      keepSafeDesktop: "您的记录仅保存在这台电脑上。请定期导出备份。",
       title: "请先保存备份",
-      body: "当前数据即将被替换。请选择一个文件夹来保存完整备份（包括附加的账单）。应用下次会使用同一文件夹。",
-      noFolders:
-        "当前数据即将被替换，而此浏览器无法保存到文件夹。如需保留数据，请先取消，并在备份与数据中使用导出功能。",
-      plain: "该文件未加密，请选择只有你能打开的文件夹。",
-      failed: "无法将备份保存到该位置。未做任何更改。请选择其他文件夹。",
-      choose: "选择文件夹并继续",
-      skip: "不保存备份文件，继续",
-      saved: "备份已保存：{{file}}",
+      body: "请选择一个私人文件夹：文件未加密。应用下次也会使用它。",
+      noFolders: "此浏览器无法保存到文件夹。如需保留数据，请取消并先导出。",
+      failed: "无法保存到该位置。未做任何更改。请换一个文件夹。",
+      choose: "选择文件夹",
+      skip: "不备份，继续",
+      saved: "备份已保存。",
       demoWarning:
         "用演示数据替换你的所有数据（账本、交易、预算）。会先保存一份备份。",
     },
   },
   nl: {
     backupFirst: {
+      resetNote:
+        "Eerst wordt een back-upbestand opgeslagen. Terugzetten kan ook vanuit het grootboekenscherm.",
+      keepSafePhone:
+        "Als je de app verwijdert, ben je je administratie kwijt. Exporteer regelmatig een back-up.",
+      keepSafeDesktop:
+        "Je administratie staat alleen op deze computer. Exporteer regelmatig een back-up.",
       title: "Bewaar eerst een back-up",
-      body: "Je huidige gegevens worden zo vervangen. Kies een map voor een volledige back-up, inclusief bijgevoegde bonnen. De app gebruikt de volgende keer dezelfde map.",
+      body: "Kies een privémap: het bestand is niet versleuteld. De app gebruikt die map ook de volgende keer.",
       noFolders:
-        "Je huidige gegevens worden zo vervangen en deze browser kan niet in een map opslaan. Wil je ze bewaren, annuleer dan en gebruik eerst Exporteren bij Back-up en gegevens.",
-      plain:
-        "Het bestand is niet versleuteld, dus kies een map die alleen jij kunt openen.",
+        "Deze browser kan niet in een map opslaan. Wil je je gegevens bewaren, annuleer dan en exporteer ze eerst.",
       failed:
-        "De back-up kon daar niet worden opgeslagen. Er is niets gewijzigd. Kies een andere map.",
-      choose: "Map kiezen en doorgaan",
-      skip: "Doorgaan zonder back-upbestand",
-      saved: "Back-up opgeslagen: {{file}}",
+        "Opslaan is daar niet gelukt. Er is niets gewijzigd. Probeer een andere map.",
+      choose: "Map kiezen",
+      skip: "Doorgaan zonder back-up",
+      saved: "Back-up opgeslagen.",
       demoWarning:
         "Vervangt al je gegevens (grootboeken, transacties, budgetten) door demogegevens. Eerst wordt een back-up opgeslagen.",
     },
   },
   ta: {
     backupFirst: {
+      resetNote:
+        "முதலில் காப்புக் கோப்பு சேமிக்கப்படும். பேரேடுகள் திரையிலிருந்தும் மீட்டெடுக்கலாம்.",
+      keepSafePhone:
+        "செயலியை நீக்கினால் உங்கள் பதிவுகள் நீங்கிவிடும். தவறாமல் காப்புப்பிரதிகளை ஏற்றுமதி செய்யவும்.",
+      keepSafeDesktop:
+        "உங்கள் பதிவுகள் இந்தக் கணினியில் மட்டுமே உள்ளன. தவறாமல் காப்புப்பிரதிகளை ஏற்றுமதி செய்யவும்.",
       title: "முதலில் காப்புப்பிரதியைச் சேமிக்கவும்",
-      body: "உங்கள் தற்போதைய தரவு மாற்றப்பட உள்ளது. இணைத்த பில்கள் உட்பட முழுக் காப்புப்பிரதிக்கான கோப்புறையைத் தேர்வுசெய்யவும். அடுத்த முறையும் அதே கோப்புறை பயன்படுத்தப்படும்.",
+      body: "தனிப்பட்ட கோப்புறையைத் தேர்வுசெய்யவும்: கோப்பு குறியாக்கம் செய்யப்படவில்லை. அடுத்த முறையும் இதுவே பயன்படுத்தப்படும்.",
       noFolders:
-        "உங்கள் தற்போதைய தரவு மாற்றப்பட உள்ளது; இந்த உலாவியால் கோப்புறையில் சேமிக்க முடியாது. தரவை வைத்திருக்க விரும்பினால், ரத்துசெய்து முதலில் ஏற்றுமதி செய்யவும்.",
-      plain:
-        "கோப்பு குறியாக்கம் செய்யப்படவில்லை, எனவே நீங்கள் மட்டும் திறக்கக்கூடிய கோப்புறையைத் தேர்வுசெய்யவும்.",
+        "இந்த உலாவியால் கோப்புறையில் சேமிக்க முடியாது. தரவை வைத்திருக்க, ரத்துசெய்து முதலில் ஏற்றுமதி செய்யவும்.",
       failed:
-        "காப்புப்பிரதியை அங்கே சேமிக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. வேறு கோப்புறையைத் தேர்வுசெய்யவும்.",
-      choose: "கோப்புறையைத் தேர்ந்து தொடரவும்",
-      skip: "காப்புக் கோப்பு இல்லாமல் தொடரவும்",
-      saved: "காப்புப்பிரதி சேமிக்கப்பட்டது: {{file}}",
+        "அங்கே சேமிக்க முடியவில்லை. எதுவும் மாற்றப்படவில்லை. வேறு கோப்புறையை முயலவும்.",
+      choose: "கோப்புறையைத் தேர்வுசெய்",
+      skip: "காப்புப்பிரதி இல்லாமல் தொடரவும்",
+      saved: "காப்புப்பிரதி சேமிக்கப்பட்டது.",
       demoWarning:
         "உங்கள் எல்லாத் தரவும் (கணக்கேடுகள், பரிவர்த்தனைகள், பட்ஜெட்கள்) மாதிரித் தரவால் மாற்றப்படும். முதலில் காப்புப்பிரதி சேமிக்கப்படும்.",
     },

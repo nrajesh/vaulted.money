@@ -116,7 +116,7 @@ describe("backup import", () => {
 
     // No backup folder yet: nothing is replaced until the person answers.
     const skip = await screen.findByRole("button", {
-      name: "Continue without a backup file",
+      name: "Continue without backup",
     });
     expect(await ledgerNames()).toEqual(["Family", "Mine"]);
     await user.click(skip);

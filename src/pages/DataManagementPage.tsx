@@ -10,6 +10,7 @@ import {
   ThemedCardHeader,
   ThemedCardTitle,
 } from "@/components/ThemedCard";
+import { Capacitor } from "@capacitor/core";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -21,6 +22,7 @@ import {
   DatabaseZap,
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { isElectron } from "@/utils/electron";
 import { showSuccess, showError } from "@/utils/toast";
 import { saveFile, buildBackupFile } from "@/utils/backupUtils";
 import { saveAttachmentFile } from "@/utils/attachments/saveAttachmentFile";
@@ -319,10 +321,20 @@ const DataManagementPage = () => {
                   })}
                 </AlertTitle>
                 <AlertDescription>
-                  {t("dataManagement.manual.importantBody", {
-                    defaultValue:
-                      "Clearing your browser data deletes your records. Export backups regularly.",
-                  })}
+                  {Capacitor.isNativePlatform()
+                    ? t("backupFirst.keepSafePhone", {
+                        defaultValue:
+                          "Deleting the app deletes your records. Export backups regularly.",
+                      })
+                    : isElectron()
+                      ? t("backupFirst.keepSafeDesktop", {
+                          defaultValue:
+                            "Your records are only on this computer. Export backups regularly.",
+                        })
+                      : t("dataManagement.manual.importantBody", {
+                          defaultValue:
+                            "Clearing your browser data deletes your records. Export backups regularly.",
+                        })}
                 </AlertDescription>
               </Alert>
 
