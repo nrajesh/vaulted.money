@@ -35,7 +35,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { showError, showSuccess } from "@/utils/toast";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, toStoredDate, budgetDay } from "@/lib/utils";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -366,18 +366,18 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
           sub_category_id: budget.sub_category_id,
           target_amount: budget.target_amount,
           currency: budget.currency,
-          start_date: formatDateToYYYYMMDD(budget.start_date),
+          start_date: formatDateToYYYYMMDD(budgetDay(budget.start_date)),
           frequency_value: frequencyVal,
           frequency_unit: frequencyUnit,
           end_date: budget.end_date
-            ? formatDateToYYYYMMDD(budget.end_date)
+            ? formatDateToYYYYMMDD(budgetDay(budget.end_date))
             : "",
           is_active: budget.is_active,
           account_scope: budget.account_scope || "ALL",
           account_scope_values: budget.account_scope_values || [],
           is_goal: budget.is_goal || false,
           target_date: budget.target_date
-            ? formatDateToYYYYMMDD(budget.target_date)
+            ? formatDateToYYYYMMDD(budgetDay(budget.target_date))
             : "",
         });
       } else {
@@ -434,7 +434,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     let resolvedTargetDate: string | null = null;
     if (values.is_goal) {
       if (values.target_date) {
-        resolvedTargetDate = new Date(values.target_date).toISOString();
+        resolvedTargetDate = toStoredDate(values.target_date);
       } else {
         resolvedTargetDate = endOfMonth(new Date()).toISOString();
       }
@@ -461,12 +461,12 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
       sub_category_name: values.budget_scope === "category" ? subCatName : null,
       target_amount: values.target_amount,
       currency: values.currency,
-      start_date: new Date(values.start_date).toISOString(),
+      start_date: toStoredDate(values.start_date),
       frequency: frequency,
       end_date: values.is_goal
         ? resolvedTargetDate
         : values.end_date
-          ? new Date(values.end_date).toISOString()
+          ? toStoredDate(values.end_date)
           : null,
       is_active: values.is_active,
 

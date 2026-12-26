@@ -1,8 +1,9 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { Transaction } from "@/data/finance-data";
 
 export const calculateAccountStats = (transactions: Transaction[]) => {
   const now = new Date();
-  const todayStr = now.toISOString().substring(0, 10);
+  const todayStr = formatDateToYYYYMMDD(now);
 
   const balances = new Map<string, number>();
   const sourceCounts = new Map<string, number>(); // Key: Normalized Account Name

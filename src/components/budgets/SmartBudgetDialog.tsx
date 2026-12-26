@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -199,7 +200,7 @@ export function SmartBudgetDialog({
               sub_category_name: item.subCategory,
               target_amount: item.proposedAmount,
               currency: activeLedger?.currency || "USD",
-              start_date: new Date().toISOString().substring(0, 10),
+              start_date: formatDateToYYYYMMDD(new Date()),
               end_date: null,
               frequency: "Monthly",
             };

@@ -99,7 +99,6 @@ Reuse `src/components/EditButton.tsx` (the ledger card pencil) on transaction an
 
 ## Imported dates
 
-- CSV import stores a date at local midnight, so the Local API can report it a day earlier east of UTC. Store noon, as other writes do.
 - Dates imported on the Transactions screen before this fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.
 
 ## Account currency lookup
