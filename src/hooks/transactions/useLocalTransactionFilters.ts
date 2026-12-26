@@ -56,7 +56,7 @@ const loadPageFilters = (storageKey?: string): SavedPageFilters => {
 };
 
 /**
- * A screen's own filter set, apart from the shared one (Upcoming bills filters
+ * A screen's own filter set, apart from the shared one (Scheduled transactions filters
  * future transactions, not past ones). Pass `savedAs` to keep it when the user
  * leaves the screen and comes back: it is saved in localStorage and cleared,
  * like the shared filters, when another ledger opens (see FilterProvider).

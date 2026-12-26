@@ -177,7 +177,7 @@ export const TransactionSearchBox = ({
         {!toolbar && (
           <div className="hidden min-w-0 sm:block sm:max-w-[45%]">{chips}</div>
         )}
-        {/* Wide screens keep the page's own control (Upcoming bills' Reset);
+        {/* Wide screens keep the page's own control (Scheduled transactions' Reset);
             phones have Reset in the Filters sheet. */}
         {trailing && <div className="hidden sm:block">{trailing}</div>}
         <PhoneFilters

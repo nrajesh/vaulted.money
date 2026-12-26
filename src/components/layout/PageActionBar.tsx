@@ -44,6 +44,8 @@ export interface PageActionBarProps {
   menuLabel?: string;
   /** Occasional utilities, tucked into the "Actions" menu. */
   secondary?: PageAction[];
+  /** Keep even a lone extra action inside the menu. */
+  alwaysMenu?: boolean;
   /** Extra class for the bar. */
   className?: string;
   /** Hidden inputs (file pickers) that belong to the actions. */
@@ -107,6 +109,7 @@ export const PageActionBar = ({
   besideTitleOnPhone,
   menuLabel,
   secondary = [],
+  alwaysMenu,
   className,
   children,
 }: PageActionBarProps) => {
@@ -120,6 +123,7 @@ export const PageActionBar = ({
   // and so its own row.
   // The primary one floats on phones, so it takes no room in the bar.
   const phoneButtonCount = secondary.length > 0 ? 1 : 0;
+  const asButton = secondary.length === 1 && !alwaysMenu;
   const sharesTitleRow = Boolean(besideTitleOnPhone) && phoneButtonCount === 1;
 
   return (
@@ -132,10 +136,8 @@ export const PageActionBar = ({
       )}
     >
       {children}
-      {secondary.length === 1 && (
-        <ActionButton action={secondary[0]} variant="outline" />
-      )}
-      {secondary.length > 1 && (
+      {asButton && <ActionButton action={secondary[0]} variant="outline" />}
+      {!asButton && secondary.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="h-11 gap-1.5 px-4">

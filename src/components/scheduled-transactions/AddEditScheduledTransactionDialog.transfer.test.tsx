@@ -165,3 +165,12 @@ describe("the scheduled window", () => {
     expect(days[0]).toBeDisabled();
   });
 });
+
+describe("the date of a saved schedule", () => {
+  it("is called the next date, since earlier ones are already recorded", () => {
+    open(schedule());
+    expect(
+      screen.getByRole("button", { name: /^Next date:/ }),
+    ).toBeInTheDocument();
+  });
+});

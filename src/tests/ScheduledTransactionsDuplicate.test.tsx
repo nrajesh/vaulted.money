@@ -6,7 +6,7 @@ import type { ScheduledTransaction } from "@/types/dataProvider";
 import ScheduledTransactionsPage from "@/pages/ScheduledTransactions";
 
 /*
- * Duplicate on the Upcoming bills screen opens the add window with a copy of
+ * Duplicate on the Scheduled transactions screen opens the add window with a copy of
  * the schedule, under no id until it is saved.
  */
 

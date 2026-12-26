@@ -217,7 +217,7 @@ const Transactions = () => {
 
   // Every account's balance after each of its transactions. Built from the
   // whole ledger, never the filtered list, so a filter cannot change it.
-  // Upcoming bills get a projected balance.
+  // Scheduled transactions get a projected balance.
   const runningBalances = React.useMemo(
     () =>
       computeRunningBalances(
@@ -400,7 +400,7 @@ const Transactions = () => {
         toast({
           title: t("transactions.skippedUpcoming", {
             defaultValue:
-              "Skipped. To remove the whole series, delete it under Upcoming bills.",
+              "Skipped. To remove the whole series, delete it under Scheduled transactions.",
           }),
         });
       }
