@@ -1,0 +1,46 @@
+/** What decides where an account sits in lists and pickers. */
+export interface OrderedAccount {
+  name: string;
+  type?: string | null;
+  sort_order?: number;
+  hidden?: boolean;
+}
+
+/**
+ * By type, then the order the person chose (accounts never moved come after
+ * the moved ones, by name).
+ */
+export const compareAccounts = (a: OrderedAccount, b: OrderedAccount) =>
+  (a.type || "Other").localeCompare(b.type || "Other") ||
+  (a.sort_order ?? Number.MAX_SAFE_INTEGER) -
+    (b.sort_order ?? Number.MAX_SAFE_INTEGER) ||
+  a.name.localeCompare(b.name);
+
+/** Pickers follow the same order, with hidden accounts last. */
+export const compareForPicking = (a: OrderedAccount, b: OrderedAccount) =>
+  Number(!!a.hidden) - Number(!!b.hidden) || compareAccounts(a, b);
+
+/**
+ * The type group's ids after moving one account a place up or down among the
+ * ones on screen; null when it is already at that end.
+ */
+export function movedOrder<T extends OrderedAccount & { id: string }>(
+  accounts: T[],
+  id: string,
+  step: -1 | 1,
+  isShown: (account: T) => boolean,
+): string[] | null {
+  const moving = accounts.find((account) => account.id === id);
+  if (!moving) return null;
+  const group = accounts
+    .filter((account) => (account.type || "Other") === (moving.type || "Other"))
+    .sort(compareAccounts);
+  const shown = group.filter(isShown);
+  const neighbour = shown[shown.findIndex((a) => a.id === id) + step];
+  if (!neighbour) return null;
+  const ids = group.map((account) => account.id);
+  const from = ids.indexOf(id);
+  const to = ids.indexOf(neighbour.id);
+  [ids[from], ids[to]] = [ids[to], ids[from]];
+  return ids;
+}

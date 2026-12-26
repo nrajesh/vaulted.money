@@ -103,3 +103,16 @@ describe("readAccountCsvRows", () => {
     expect(() => readAccountCsvRows([], ["Currency"])).toThrow(/account name/);
   });
 });
+
+describe("the Hidden column", () => {
+  it("brings an exported hidden account back hidden", () => {
+    const { accounts } = readAccountCsvRows(
+      [
+        { "Account Name": "Old", Hidden: "yes" },
+        { "Account Name": "Main", Hidden: "" },
+      ],
+      ["Account Name", "Hidden"],
+    );
+    expect(accounts.map((a) => !!a.hidden)).toEqual([true, false]);
+  });
+});

@@ -1,3 +1,4 @@
+import { accountOrderWords } from "./accountOrder";
 import { a11yNameWords } from "./a11yNames";
 import { gaps } from "./gaps";
 import { upcomingSkipWords, budgetPageWords, clearWords } from "./upcomingSkip";
@@ -75,6 +76,7 @@ export const areaTranslations: AreaTranslations[] = [
   clearWords,
   dateShortcutWords,
   a11yNameWords,
+  accountOrderWords,
   accessibility,
   management,
   ledgerEntry,

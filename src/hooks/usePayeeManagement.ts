@@ -33,6 +33,7 @@ interface PayeeImportRow {
   starting_balance?: number;
   remarks?: string;
   type?: AccountType;
+  hidden?: boolean;
 }
 
 export const usePayeeManagement = (isAccount: boolean) => {
@@ -84,6 +85,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
               startingBalance: row.starting_balance,
               remarks: row.remarks,
               type: row.type,
+              hidden: row.hidden,
             });
           }
         },
@@ -150,6 +152,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
         starting_balance: account.startingBalance,
         remarks: account.remarks,
         type: account.type,
+        hidden: account.hidden,
       })),
     );
   };
@@ -227,6 +230,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
         "Currency",
         "Starting Balance",
         "Remarks",
+        "Hidden",
       ];
       csvContent = [
         headers.join(","),
@@ -236,6 +240,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
             p.currency || "USD",
             p.starting_balance || 0,
             `"${(p.remarks || "").replace(/"/g, '""')}"`,
+            p.hidden ? "yes" : "",
           ].join(","),
         ),
       ].join("\n");

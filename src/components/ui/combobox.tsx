@@ -14,7 +14,13 @@ import { cn } from "@/lib/utils";
 import { useRegisterFormControlId } from "@/components/ui/form";
 
 interface ComboboxProps {
-  options: { value: string; label: string; disabled?: boolean }[];
+  options: {
+    value: string;
+    label: string;
+    disabled?: boolean;
+    /** Shown beside the name in the list, not in the box. */
+    detail?: string;
+  }[];
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -237,8 +243,19 @@ export function Combobox({
                         option.disabled && "opacity-50 cursor-not-allowed",
                       )}
                     >
-                      <span>{option.label}</span>
-                      {value === option.value && <Check className="h-4 w-4" />}
+                      <span className="min-w-0 break-words">
+                        {option.label}
+                      </span>
+                      <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+                        {option.detail && (
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {option.detail}
+                          </span>
+                        )}
+                        {value === option.value && (
+                          <Check className="h-4 w-4" />
+                        )}
+                      </span>
                     </CommandItem>
                   ))}
 

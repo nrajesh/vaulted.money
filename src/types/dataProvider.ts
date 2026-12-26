@@ -106,6 +106,10 @@ export interface Account {
   created_at: string;
   type: AccountType;
   credit_limit?: number;
+  /** Left off the Accounts page unless asked for; counted everywhere else. */
+  hidden?: boolean;
+  /** Place within its type, as the person arranged it. */
+  sort_order?: number;
 }
 
 export interface Category {
@@ -226,6 +230,8 @@ export interface AccountDetailsChanges {
   type?: AccountType;
   remarks?: string;
   credit_limit?: number;
+  hidden?: boolean;
+  sort_order?: number;
 }
 
 /** One account's changes in `updateManyAccountDetails`: no renames. */
@@ -381,6 +387,7 @@ export interface DataProvider {
       remarks?: string;
       type?: Account["type"];
       creditLimit?: number;
+      hidden?: boolean;
     },
   ): Promise<string | null>;
   checkIfPayeeIsAccount(name: string, ledgerId: string): Promise<boolean>;

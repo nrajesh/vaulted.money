@@ -595,6 +595,22 @@ describe("DataProvider contract", () => {
       expect(await snapshotLedger(provider, OTHER_LEDGER)).toEqual(otherBefore);
     });
 
+    it("keeps whether an account is hidden and where it sits", async () => {
+      const home = await seedLedger(provider, LEDGER);
+
+      await provider.updateManyAccountDetails(LEDGER, [
+        { vendorId: home.account.id, changes: { hidden: true, sort_order: 2 } },
+      ]);
+
+      const stored = () =>
+        provider
+          .getAllAccounts(LEDGER)
+          .then((all) => all.find((a) => a.id === home.account.account_id));
+      expect(await stored()).toMatchObject({ hidden: true, sort_order: 2 });
+      await provider.updateAccountDetails(home.account.id, { hidden: false });
+      expect(await stored()).toMatchObject({ hidden: false, sort_order: 2 });
+    });
+
     it("changes nothing when one id is not an account of the ledger", async () => {
       const home = await seedLedger(provider, LEDGER);
       const other = await seedLedger(provider, OTHER_LEDGER);

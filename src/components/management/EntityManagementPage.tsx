@@ -24,7 +24,11 @@ import {
 } from "lucide-react";
 import LoadingOverlay from "@/components/feedback/LoadingOverlay";
 import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
-import { EntityCardGrid, ColumnDefinition } from "./EntityCardGrid";
+import {
+  EntityCardGrid,
+  ColumnDefinition,
+  type EntityListProps,
+} from "./EntityCardGrid";
 
 interface EntityManagementPageProps<T extends { id: string; name: string }> {
   title: string;
@@ -72,6 +76,10 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   extraActions?: React.ReactNode;
   /** More buttons for the selection bar, shown before Delete. */
   selectionActions?: React.ReactNode;
+  /** Shown between the search box and the list. */
+  aboveList?: React.ReactNode;
+  cardActions?: React.ComponentProps<typeof EntityCardGrid<T>>["extraActions"];
+  badge?: React.ComponentProps<typeof EntityCardGrid<T>>["badge"];
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
@@ -132,6 +140,9 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   refetch,
   extraActions,
   selectionActions,
+  aboveList,
+  cardActions,
+  badge,
   titleHint,
   customFilter,
   searchPlaceholder,
@@ -146,21 +157,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
 }: EntityManagementPageProps<T> & {
   disablePagination?: boolean;
   uniformRows?: boolean;
-  TableComponent?: React.ComponentType<{
-    data: T[];
-    columns: ColumnDefinition<T>[];
-    isLoading: boolean;
-    selectedRows: string[];
-    handleRowSelect: (id: string, checked: boolean) => void;
-    handleEditClick: (item: T) => void;
-    handleDeleteClick: (item: T) => void;
-    isDeletable: (item: T) => boolean;
-    isEditing: (id: string) => boolean;
-    isUpdating: boolean;
-    groupBy?: keyof T;
-    groupLabel?: (value: string) => string;
-    uniformRows?: boolean;
-  }>;
+  TableComponent?: React.ComponentType<EntityListProps<T>>;
 }) => {
   const { t } = useTranslation();
   const [isDeduplicateOpen, setIsDeduplicateOpen] = React.useState(false);
@@ -416,8 +413,11 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
               </div>
             </div>
           </div>
+          {aboveList}
           <TableComponent
             data={currentData}
+            extraActions={cardActions}
+            badge={badge}
             columns={columns}
             isLoading={isLoading}
             selectedRows={selectedRows}

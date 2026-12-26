@@ -71,12 +71,14 @@ Under `/ledgers/{ledgerId}/accounts`. Accounts include a `balance` (starting bal
 
 |                                 |                                                                                                                                                                                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET` · `POST`                  | list · create `{name, currency, starting_balance?, type?, credit_limit?, remarks?}`                                                                                                                                                                    |
+| `GET` · `POST`                  | list · create `{name, currency, starting_balance?, type?, credit_limit?, remarks?, hidden?, sort_order?}`                                                                                                                                              |
 | `GET/PATCH/DELETE /{accountId}` | A new name propagates to the account's transactions, recurring transactions and budgets; a new currency to its transactions and recurring transactions. Deleting keeps past transactions but removes the account's recurring transactions and budgets. |
 
 `type` is one of `Checking`, `Savings`, `Credit Card`, `Investment`, `Other`.
 
-**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
+`hidden` leaves an account off the Accounts page until **Show hidden**; its transactions still count everywhere. `sort_order` (0 or more) is its place among accounts of the same type, as **Move up** and **Move down** set it.
+
+**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750, "hidden": false}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
 
 - an id that is not an account of this ledger: `404`;
 - an id listed twice, or an empty `updates` list: `400`;

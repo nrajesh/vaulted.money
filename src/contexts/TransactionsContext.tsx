@@ -1,3 +1,4 @@
+import { compareForPicking } from "@/utils/accountOrder";
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
 import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
@@ -205,8 +206,12 @@ const transformPayeeData = (data: any[]): Payee[] => {
       totalTransactions: item.total_transactions || 0,
       type: item.type,
       credit_limit: item.credit_limit,
+      hidden: item.hidden,
+      sort_order: item.sort_order,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) =>
+      a.is_account ? compareForPicking(a, b) : a.name.localeCompare(b.name),
+    );
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -482,6 +487,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             (await dataProvider.getAccountCurrency(v.name, ledgerId));
           const type = accountDetails?.type;
           const creditLimit = accountDetails?.credit_limit;
+          const { hidden, sort_order } = accountDetails ?? {};
 
           const vNameNormalized = v.name.trim().toLowerCase();
 
@@ -500,6 +506,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             running_balance: runningBalance,
             type: type,
             credit_limit: creditLimit,
+            hidden,
+            sort_order,
           };
         }),
       );

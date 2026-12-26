@@ -51,6 +51,8 @@ export type Payee = {
   totalTransactions?: number;
   type?: "Checking" | "Savings" | "Credit Card" | "Investment" | "Other";
   credit_limit?: number;
+  hidden?: boolean;
+  sort_order?: number;
 };
 
 const formSchema = z.object({

@@ -27,6 +27,7 @@ export interface DemoAccount {
   startingBalance: number;
   creditLimit?: number;
   remarks: string;
+  hidden?: boolean;
 }
 
 export type DemoTransaction = Omit<
@@ -492,6 +493,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   const CASH = "Cash Wallet";
   const BROKER = "Brokerage (USD)";
   const UK = "UK Account (GBP)";
+  const OLD = "Old Student Account";
 
   const accounts: DemoAccount[] = [
     {
@@ -536,6 +538,14 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       type: "Checking",
       startingBalance: 600,
       remarks: "Old UK pension and UK trips",
+    },
+    {
+      name: OLD,
+      currency: "EUR",
+      type: "Checking",
+      startingBalance: 35,
+      remarks: "Dormant, kept for old statements",
+      hidden: true,
     },
   ];
   const sim = new Sim("home", now, start, rng, accounts, clock);
