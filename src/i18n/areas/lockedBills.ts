@@ -76,3 +76,11 @@ export const lockedBillWords: AreaTranslations = {
     ],
   ),
 };
+
+export const unsavedWords: AreaTranslations = {
+  en: { unsaved: { discard: "Discard the changes you made?" } },
+  es: { unsaved: { discard: "¿Descartar los cambios que hiciste?" } },
+  zh: { unsaved: { discard: "放弃你所做的更改？" } },
+  nl: { unsaved: { discard: "Je wijzigingen weggooien?" } },
+  ta: { unsaved: { discard: "நீங்கள் செய்த மாற்றங்களை நிராகரிக்கவா?" } },
+};
