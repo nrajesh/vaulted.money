@@ -28,14 +28,14 @@ interface Props {
   filters: PhoneFilterState;
   /** What the page's own Reset does (each screen resets its own set). */
   onReset: () => void;
-  /** Upcoming bills has no "Exclude transfers" switch. */
+  /** Scheduled transactions has no "Exclude transfers" switch. */
   showExcludeTransfers?: boolean;
   className?: string;
 }
 
 /**
  * The one phone filter control, the same on every screen with a filter block
- * (Transactions, Overview, Charts, Reports, Upcoming bills): a "Filters"
+ * (Transactions, Overview, Charts, Reports, Scheduled transactions): a "Filters"
  * button with a count of what is applied, which opens a bottom sheet with the
  * applied chips, the "Exclude transfers" switch and Reset. It sits beside the
  * search box. Phones only: from 640px the page shows the chips and switch

@@ -57,7 +57,7 @@ BILLS AND STATEMENTS, READ ON YOUR DEVICE
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
 • Smart create suggests budgets from your own history
-• Upcoming bills and a calendar for repeating payments
+• Scheduled transactions and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 
 SEARCH THE WAY YOU TALK
@@ -308,7 +308,7 @@ BILLS AND STATEMENTS, READ ON YOUR PHONE
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
 • Smart create suggests budgets from your own history
-• Upcoming bills and a calendar for repeating payments
+• Scheduled transactions and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 
 SEARCH THE WAY YOU TALK

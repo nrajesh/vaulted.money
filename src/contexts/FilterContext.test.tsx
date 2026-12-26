@@ -181,7 +181,7 @@ describe("FilterProvider: search and filters per ledger", () => {
   });
 });
 
-describe("useLocalTransactionFilters: Upcoming bills' own search", () => {
+describe("useLocalTransactionFilters: Scheduled transactions' own search", () => {
   beforeEach(() => {
     localStorage.clear();
     ledgerState.activeLedger = { id: "home" };

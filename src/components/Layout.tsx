@@ -75,6 +75,7 @@ import { showsAddButton } from "@/components/navigation/navConfig";
 import { isAppBuild } from "@/utils/appBuild";
 import { isSettingsTabPath } from "@/constants/ledgerFreeRoutes";
 import BrandLockup from "@/components/BrandLockup";
+import { HeaderTitle } from "@/components/navigation/HeaderTitle";
 import { isMobileViewport, useIsMobile } from "@/hooks/use-mobile";
 
 const PinTrigger = () => {
@@ -487,9 +488,11 @@ const Layout = () => {
               />
             </SidebarTrigger>
             <div className="min-w-0 md:hidden">
-              <p className="app-gradient-title block truncate text-[min(1.25rem,4.6vw)] font-black leading-none tracking-normal">
-                Vaulted Money
-              </p>
+              <HeaderTitle pathname={location.pathname}>
+                <p className="app-gradient-title block truncate text-[min(1.25rem,4.6vw)] font-black leading-none tracking-normal">
+                  Vaulted Money
+                </p>
+              </HeaderTitle>
               <p className="truncate text-xs text-muted-foreground">
                 {displayName}
               </p>

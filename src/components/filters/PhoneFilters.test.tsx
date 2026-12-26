@@ -192,7 +192,7 @@ describe("PhoneFilters", () => {
     expect(within(sheet).getByRole("button", { name: "Done" })).toHaveFocus();
   });
 
-  it("leaves out the switch where the page has none (Upcoming bills)", async () => {
+  it("leaves out the switch where the page has none (Scheduled transactions)", async () => {
     const Scheduled = () => {
       const filters = useLocalTransactionFilters("scheduled");
       return (

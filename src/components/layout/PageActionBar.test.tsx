@@ -155,3 +155,18 @@ describe("the add action on phones", () => {
     expect(container.firstElementChild).toHaveAttribute("data-lone-button");
   });
 });
+
+describe("PageActionBar with alwaysMenu", () => {
+  it("keeps a lone extra action inside Actions", () => {
+    render(
+      <PageActionBar
+        alwaysMenu
+        secondary={[{ id: "auto", label: "Auto-Schedule", onSelect: vi.fn() }]}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: /actions/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Auto-Schedule")).not.toBeInTheDocument();
+  });
+});

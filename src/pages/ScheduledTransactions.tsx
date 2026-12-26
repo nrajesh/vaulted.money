@@ -338,10 +338,13 @@ const ScheduledTransactionsPage = () => {
     <div className="page-container">
       <div className="app-page-header flex flex-col gap-6">
         <div className="app-page-header-row">
-          <div>
+          {/* The long name wraps, so Actions stays beside it on a phone. */}
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
               <h1 className="app-gradient-title app-page-title">
-                {t("nav.items.scheduled", { defaultValue: "Upcoming bills" })}
+                {t("nav.items.scheduled", {
+                  defaultValue: "Scheduled transactions",
+                })}
               </h1>
               <FeatureHint id="scheduled" />
             </div>
@@ -353,6 +356,7 @@ const ScheduledTransactionsPage = () => {
           </div>
           <PageActionBar
             besideTitleOnPhone
+            alwaysMenu
             primary={{
               id: "add-scheduled",
               icon: Plus,

@@ -88,7 +88,7 @@ interface AddEditTransactionDialogProps {
   onSuccess?: (accountName?: string) => void;
   transactionToEdit?: Record<string, unknown> | null;
   /**
-   * Set by Upcoming bills: the window then saves a schedule. `transactionToEdit`
+   * Set by Scheduled transactions: the window then saves a schedule. `transactionToEdit`
    * is the schedule (or the values a new one starts from).
    */
   schedule?: ScheduleSave;
@@ -1131,8 +1131,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   };
 
   const formId = React.useId();
+  // A saved schedule holds its next date; earlier ones are already recorded.
+  const scheduleDateLabel = isEditMode
+    ? t("scheduled.table.headers.nextDate", { defaultValue: "Next date" })
+    : t("scheduled.dialog.startDate", { defaultValue: "Start date" });
   const dateLabel = schedule
-    ? t("scheduled.dialog.startDate", { defaultValue: "Start date" })
+    ? scheduleDateLabel
     : t("dialogs.addEditTransaction.fields.date", { defaultValue: "Date" });
   const scheduleTitle = isEditMode
     ? t("scheduled.dialog.editTitle", {

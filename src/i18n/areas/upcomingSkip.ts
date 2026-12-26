@@ -20,7 +20,7 @@ const words = (
 export const upcomingSkipWords: AreaTranslations = {
   en: words(
     "Skip this date",
-    "Skipped. To remove the whole series, delete it under Upcoming bills.",
+    "Skipped. To remove the whole series, delete it under Scheduled transactions.",
     "Choose today or a later date",
     [
       "Enter how often it repeats",
@@ -30,7 +30,7 @@ export const upcomingSkipWords: AreaTranslations = {
   ),
   es: words(
     "Omitir esta fecha",
-    "Omitida. Para quitar toda la serie, elimínala en Próximos pagos.",
+    "Omitida. Para quitar toda la serie, elimínala en Transacciones programadas.",
     "Elige hoy o una fecha posterior",
     [
       "Indica cada cuánto se repite",
@@ -40,13 +40,13 @@ export const upcomingSkipWords: AreaTranslations = {
   ),
   zh: words(
     "跳过此日期",
-    "已跳过。要删除整个系列，请在即将到期账单中删除。",
+    "已跳过。要删除整个系列，请在计划交易中删除。",
     "请选择今天或之后的日期",
     ["请输入重复频率", "必须晚于开始日期", "请输入到账金额"],
   ),
   nl: words(
     "Deze datum overslaan",
-    "Overgeslagen. Verwijder de hele reeks onder Komende rekeningen.",
+    "Overgeslagen. Verwijder de hele reeks onder Geplande transacties.",
     "Kies vandaag of een latere datum",
     [
       "Vul in hoe vaak het terugkomt",
@@ -56,7 +56,7 @@ export const upcomingSkipWords: AreaTranslations = {
   ),
   ta: words(
     "இந்தத் தேதியைத் தவிர்",
-    "தவிர்க்கப்பட்டது. முழுத் தொடரையும் நீக்க, வரவிருக்கும் கட்டணங்களில் நீக்கவும்.",
+    "தவிர்க்கப்பட்டது. முழுத் தொடரையும் நீக்க, திட்டமிட்ட பரிவர்த்தனைகளில் நீக்கவும்.",
     "இன்று அல்லது பிந்தைய தேதியைத் தேர்வுசெய்யவும்",
     [
       "எவ்வளவு இடைவெளியில் மீண்டும் வரும் என்பதை உள்ளிடவும்",
