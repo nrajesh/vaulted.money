@@ -264,6 +264,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 )}
 
                 <div
+                  data-day-number=""
                   className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-full text-base font-semibold sm:h-9 sm:w-9",
                     isSelected
@@ -281,14 +282,24 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 </div>
 
                 {count > 0 && (
-                  <div className="w-full">
+                  <div className="flex w-full items-center justify-center gap-0.5">
+                    {/* A sign as well as the colour: more in, or more out. */}
+                    {data.netAmount !== 0 && (
+                      <span
+                        data-testid="calendar-day-sign"
+                        aria-hidden="true"
+                        className="text-xs font-bold leading-none text-foreground"
+                      >
+                        {data.netAmount > 0 ? "+" : "\u2212"}
+                      </span>
+                    )}
                     {/* The bare number at every width: the legend says what it
                         counts, the button's name says it in words, and a word
                         after it spilled out of narrow days (iPad with the
                         details beside the calendar). */}
                     <div
                       data-testid="calendar-day-count"
-                      className="mx-auto w-fit rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary sm:px-2 sm:text-xs"
+                      className="w-fit rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary sm:px-2 sm:text-xs"
                     >
                       {count}
                     </div>
@@ -309,8 +320,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-3 w-3 rounded-sm border bg-green-50 dark:bg-green-900/30"
-            />
+              className="flex h-4 w-4 items-center justify-center rounded-sm border bg-green-50 text-xs font-bold leading-none text-foreground dark:bg-green-900/30"
+            >
+              +
+            </span>
             {t("a11y.calendar.legendIncome", {
               defaultValue: "Green: more came in than went out",
             })}
@@ -318,8 +331,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-3 w-3 rounded-sm border bg-red-50 dark:bg-red-900/30"
-            />
+              className="flex h-4 w-4 items-center justify-center rounded-sm border bg-red-50 text-xs font-bold leading-none text-foreground dark:bg-red-900/30"
+            >
+              −
+            </span>
             {t("a11y.calendar.legendSpending", {
               defaultValue: "Red: more went out than came in",
             })}

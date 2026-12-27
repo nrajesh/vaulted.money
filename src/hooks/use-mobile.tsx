@@ -36,3 +36,30 @@ export function useIsMobile() {
 
   return isMobile;
 }
+
+/**
+ * True when a form window should fill the screen: a phone held either way.
+ * Width alone misses a phone turned sideways, where the window is wide but
+ * too short for buttons at the end of the form.
+ */
+const COMPACT_QUERY = `${MOBILE_QUERY}, (max-height: 500px)`;
+
+export function useIsCompactScreen() {
+  const read = () =>
+    typeof window.matchMedia === "function"
+      ? window.matchMedia(COMPACT_QUERY).matches
+      : isMobileViewport();
+  const [isCompact, setIsCompact] = React.useState<boolean>(read);
+
+  React.useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia(COMPACT_QUERY);
+    setIsCompact(mql.matches);
+    const onChange = (event: MediaQueryListEvent) =>
+      setIsCompact(event.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  return isCompact;
+}

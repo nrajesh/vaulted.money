@@ -125,6 +125,16 @@ describe("PhoneFilters", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("offers no Reset when there is nothing to reset", async () => {
+    localStorage.setItem("filter_dateRange", JSON.stringify({}));
+    renderShared();
+    await userEvent.click(filtersButton());
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    expect(
+      within(sheet).getByRole("button", { name: "Reset filters" }),
+    ).toBeDisabled();
+  });
+
   it("starts on the sheet, not on a chip, so a keypress removes nothing", async () => {
     localStorage.setItem(
       "filter_selectedCategories",
@@ -182,7 +192,7 @@ describe("PhoneFilters", () => {
     expect(within(sheet).getByRole("button", { name: "Done" })).toHaveFocus();
   });
 
-  it("leaves out the switch where the page has none (Upcoming bills)", async () => {
+  it("leaves out the switch where the page has none (Scheduled transactions)", async () => {
     const Scheduled = () => {
       const filters = useLocalTransactionFilters("scheduled");
       return (

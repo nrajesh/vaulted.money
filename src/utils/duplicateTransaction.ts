@@ -1,4 +1,6 @@
-import type { ScheduledTransaction, Transaction } from "@/types/dataProvider";
+import { format } from "date-fns";
+import type { Transaction } from "@/types/dataProvider";
+import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 
 /**
  * The record "Duplicate" adds: the same transaction without its id, its
@@ -26,20 +28,24 @@ export function duplicateTransactionPayload(
 }
 
 /**
- * The schedule "Duplicate" adds on the Upcoming bills screen: the same payee,
- * amount, account, category, interval, dates and notes, without its id. The
- * transfer link is dropped because a link joins exactly two schedules; when
- * the payee is an account, addScheduledTransaction links the copy to a new
- * pair of its own.
+ * What Duplicate opens the add window with: a new transaction dated today,
+ * changed and saved by the user, so it needs no "(Copy)" note.
  */
-export function duplicateScheduledTransactionPayload(
-  schedule: ScheduledTransaction,
-): Omit<ScheduledTransaction, "id" | "created_at"> {
-  const {
-    id: _id,
-    created_at: _createdAt,
-    transfer_id: _transferId,
-    ...rest
-  } = schedule;
-  return rest;
+export function transactionCopyToEdit(
+  transaction: Transaction,
+  all: Transaction[],
+  now = new Date(),
+) {
+  return {
+    ...duplicateTransactionPayload(transaction),
+    date: `${format(now, "yyyy-MM-dd")}T12:00:00`,
+    // "Projected" is the list's own filler on a future entry.
+    remarks:
+      transaction.is_projected && transaction.remarks === "Projected"
+        ? ""
+        : (transaction.remarks ?? ""),
+    // A linked transfer may name its other side only through the link.
+    vendor:
+      transaction.vendor || transferCounterpartyAccount(transaction, all) || "",
+  };
 }

@@ -31,7 +31,7 @@ vi.mock("@/contexts/TransactionsContext", () => ({
     transactions: [
       {
         account: "Current",
-        date: "2026-03-05T12:00:00.000Z",
+        date: "2026-03-05T12:00:00",
         amount: -42.5,
       },
       // Older, in another account: the grocer's category is copied from it.
@@ -40,7 +40,7 @@ vi.mock("@/contexts/TransactionsContext", () => ({
         account: "Savings",
         vendor: "Green Grocer",
         category: "Groceries",
-        date: "2026-01-10T12:00:00.000Z",
+        date: "2026-01-10T12:00:00",
         amount: -10,
       },
     ],

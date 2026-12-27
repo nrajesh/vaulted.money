@@ -56,13 +56,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
+import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useHelpDrawer } from "@/contexts/HelpDrawerContext";
 import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
 import { GlobalProgressDialog } from "@/components/dialogs/GlobalProgressDialog";
 import { useTranslation } from "react-i18next";
 import SiteFooter from "@/components/SiteFooter";
+import { useTwoFingerSelect } from "@/hooks/useTwoFingerSelect";
+import { AppActionsListener } from "@/components/AppActionsListener";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { AppSidebarNav } from "@/components/navigation/AppSidebarNav";
 import { AppSettingsTabs } from "@/components/navigation/AppSettingsTabs";
@@ -75,6 +77,7 @@ import { showsAddButton } from "@/components/navigation/navConfig";
 import { isAppBuild } from "@/utils/appBuild";
 import { isSettingsTabPath } from "@/constants/ledgerFreeRoutes";
 import BrandLockup from "@/components/BrandLockup";
+import { HeaderTitle } from "@/components/navigation/HeaderTitle";
 import { isMobileViewport, useIsMobile } from "@/hooks/use-mobile";
 
 const PinTrigger = () => {
@@ -343,6 +346,7 @@ const Layout = () => {
   const { activeLedger, ledgers, switchLedger, logout, isLoading } =
     useLedger();
   const isMobile = useIsMobile();
+  useTwoFingerSelect();
   const location = useLocation();
   const navigate = useNavigate();
   const isHomepageMobilePreview =
@@ -487,9 +491,11 @@ const Layout = () => {
               />
             </SidebarTrigger>
             <div className="min-w-0 md:hidden">
-              <p className="app-gradient-title block truncate text-[min(1.25rem,4.6vw)] font-black leading-none tracking-normal">
-                Vaulted Money
-              </p>
+              <HeaderTitle pathname={location.pathname}>
+                <p className="app-gradient-title block truncate text-[min(1.25rem,4.6vw)] font-black leading-none tracking-normal">
+                  Vaulted Money
+                </p>
+              </HeaderTitle>
               <p className="truncate text-xs text-muted-foreground">
                 {displayName}
               </p>
@@ -588,13 +594,13 @@ const Layout = () => {
           id="main-content"
           tabIndex={-1}
           className={cn(
-            "flex-1 min-w-0 overflow-y-auto focus:outline-none overflow-x-hidden bg-background pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0",
+            "flex-1 min-w-0 focus:outline-none overflow-x-clip bg-background pt-[calc(4rem+env(safe-area-inset-top))] md:pt-0",
             // Room under the content equal to the add button's height plus
             // its gap, so the button never covers the last card or column.
             addButtonShown
               ? "pb-16 sm:pb-[4.5rem] md:pb-20"
               : cn("pb-6", footerShown && "md:pb-0"),
-            isHomepageMobilePreview && "h-full overscroll-none",
+            isHomepageMobilePreview && "h-full overflow-y-auto overscroll-none",
           )}
         >
           {isSettingsTabPath(location.pathname) && (
@@ -603,6 +609,7 @@ const Layout = () => {
             </div>
           )}
           <Outlet />
+          <AppActionsListener />
         </main>
         {/* The website keeps its footer at desktop width. Phones and the apps
             have none: its badges and links are in Settings, under About. */}

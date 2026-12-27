@@ -1,7 +1,7 @@
 {
   "name": "vaulted-money",
   "private": true,
-  "version": "2.6.1",
+  "version": "2.7.0",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -45,8 +45,11 @@
     "@capacitor/device": "^9.0.2",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
     "@capawesome/capacitor-file-picker": "^9.0.0",
     "@hookform/resolvers": "^7.0.10",
+    "@img-text-selection/model-ppocrv6-small": "1.1.0",
+    "@img-text-selection/model-ppocrv6-tiny": "1.1.0",
     "@radix-ui/react-alert-dialog": "^1.2.1",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-collapsible": "^1.2.1",
@@ -66,12 +69,6 @@
     "@radix-ui/react-toggle": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tanstack/react-query": "^5.108.4",
-    "@tesseract.js-data/chi_sim": "^1.0.0",
-    "@tesseract.js-data/chi_tra": "^1.0.0",
-    "@tesseract.js-data/deu": "^1.0.0",
-    "@tesseract.js-data/eng": "^1.0.0",
-    "@tesseract.js-data/nld": "^1.0.0",
-    "@tesseract.js-data/spa": "^1.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -84,8 +81,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.87.0",
-    "lucide-react-motion": "^0.5.1",
-    "motion": "^15.0.2",
+    "onnxruntime-web": "1.31.1",
     "papaparse": "^5.7.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
@@ -98,7 +94,6 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
-    "tesseract.js": "7.0.0",
     "uuid": "^14.0.3",
     "zod": "^4.6.7"
   },
@@ -159,6 +154,10 @@
       {
         "from": "mcp/server.mjs",
         "to": "mcp/server.mjs"
+      },
+      {
+        "from": "cli/vaulted.mjs",
+        "to": "cli/vaulted.mjs"
       },
       {
         "from": "assets/tray",

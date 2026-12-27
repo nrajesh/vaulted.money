@@ -1,3 +1,6 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { savedLocationMessage } from "@/utils/savedLocation";
+import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 import { backupFileAccept } from "@/utils/appBuild";
 import * as React from "react";
 import {
@@ -7,6 +10,7 @@ import {
   ThemedCardHeader,
   ThemedCardTitle,
 } from "@/components/ThemedCard";
+import { Capacitor } from "@capacitor/core";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -18,6 +22,7 @@ import {
   DatabaseZap,
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { isElectron } from "@/utils/electron";
 import { showSuccess, showError } from "@/utils/toast";
 import { saveFile, buildBackupFile } from "@/utils/backupUtils";
 import { saveAttachmentFile } from "@/utils/attachments/saveAttachmentFile";
@@ -38,6 +43,7 @@ import {
   SafetyBackupFailedError,
   withSafetyBackup,
 } from "@/utils/safetyBackup";
+import { useBackupBeforeReplace } from "@/hooks/useBackupBeforeReplace";
 import { useContinueWithoutCopy } from "@/hooks/useContinueWithoutCopy";
 import { AttachmentStorageNote } from "@/components/attachments/AttachmentStorageNote";
 
@@ -57,6 +63,8 @@ const DataManagementPage = () => {
   const { refreshLedgers } = useLedger();
   // Restores and demo data need a safety copy; ask before going on without one.
   const { runRequired, continueWithoutCopyDialog } = useContinueWithoutCopy();
+  // And a full backup file in the person's own folder before that.
+  const { backUpFirst, backupFirstDialog } = useBackupBeforeReplace();
 
   // Data Management State
   const [isExportPasswordOpen, setIsExportPasswordOpen] = React.useState(false);
@@ -76,7 +84,7 @@ const DataManagementPage = () => {
 
       // JSON, or a zip when there are attached bills (spec 036).
       const file = await buildBackupFile(dataProvider, { pretty: true });
-      const filename = `budget_backup_${new Date().toISOString().split("T")[0]}.${file.extension}`;
+      const filename = `budget_backup_${formatDateToYYYYMMDD(new Date())}.${file.extension}`;
       let success: boolean;
       if (typeof file.content === "string") {
         success = await saveFile(filename, file.content, description);
@@ -89,10 +97,7 @@ const DataManagementPage = () => {
             zip.byteOffset + zip.byteLength,
           ) as ArrayBuffer,
           "application/zip",
-          t("attachments.savedToDocuments", {
-            name: filename,
-            defaultValue: "Saved to Documents: {{name}}",
-          }),
+          savedLocationMessage(filename),
         );
         success = false;
       }
@@ -128,7 +133,7 @@ const DataManagementPage = () => {
       // The usual encrypted text file; with bills, the zip travels inside.
       const { content } = await buildBackupFile(dataProvider, { password });
       const encrypted = content as string;
-      const filename = `budget_backup_enc_${new Date().toISOString().split("T")[0]}.lock`;
+      const filename = `budget_backup_enc_${formatDateToYYYYMMDD(new Date())}.lock`;
 
       const success = await saveFile(
         filename,
@@ -208,7 +213,9 @@ const DataManagementPage = () => {
       // Clear non-filter persistent state if desired
       localStorage.removeItem("activeLedgerId");
       localStorage.removeItem("userLoggedOut");
-      // filter_selectedAccounts is handled by handleClearAllFilters
+      // filter_selectedAccounts is handled by handleClearAllFilters; new data
+      // gets the smart account picks again.
+      localStorage.removeItem(ACCOUNTS_CLEARED_KEY);
 
       showSuccess(
         t("dataManagement.reset.done", {
@@ -229,13 +236,20 @@ const DataManagementPage = () => {
     }
   };
 
-  const handleResetData = (keepSafetyCopy: boolean) =>
-    runRequired((options) => resetData(keepSafetyCopy, options));
+  const handleResetData = (keepSafetyCopy: boolean) => {
+    const reset = () =>
+      runRequired((options) => resetData(keepSafetyCopy, options));
+    // Unticking the copy means "erase everything": leave no file behind. The
+    // window has a button to save one by hand.
+    return keepSafetyCopy ? backUpFirst(reset) : reset();
+  };
 
   const handleGenerateDemoData = async () => {
     try {
-      handleClearAllFilters();
-      await runRequired((options) => generateDiverseDemoData(options));
+      await backUpFirst(() => {
+        handleClearAllFilters();
+        return runRequired((options) => generateDiverseDemoData(options));
+      });
     } catch {
       // Ignore error during demo data generation
     } finally {
@@ -307,10 +321,20 @@ const DataManagementPage = () => {
                   })}
                 </AlertTitle>
                 <AlertDescription>
-                  {t("dataManagement.manual.importantBody", {
-                    defaultValue:
-                      "Clearing your browser data deletes your records. Export backups regularly.",
-                  })}
+                  {Capacitor.isNativePlatform()
+                    ? t("backupFirst.keepSafePhone", {
+                        defaultValue:
+                          "Deleting the app deletes your records. Export backups regularly.",
+                      })
+                    : isElectron()
+                      ? t("backupFirst.keepSafeDesktop", {
+                          defaultValue:
+                            "Your records are only on this computer. Export backups regularly.",
+                        })
+                      : t("dataManagement.manual.importantBody", {
+                          defaultValue:
+                            "Clearing your browser data deletes your records. Export backups regularly.",
+                        })}
                 </AlertDescription>
               </Alert>
 
@@ -445,15 +469,16 @@ const DataManagementPage = () => {
         title={t("dataManagement.demo.confirmTitle", {
           defaultValue: "Generate new demo data?",
         })}
-        description={t("dataManagement.demo.confirmDescription", {
+        description={t("backupFirst.demoWarning", {
           defaultValue:
-            "Replaces all your transactions with demo data. This can't be undone.",
+            "Replaces all your data (ledgers, transactions, budgets) with demo data. A backup is saved first.",
         })}
         confirmText={t("dataManagement.demo.confirmButton", {
           defaultValue: "Generate",
         })}
       />
       {continueWithoutCopyDialog}
+      {backupFirstDialog}
       <PasswordDialog
         isOpen={isExportPasswordOpen}
         onOpenChange={setIsExportPasswordOpen}

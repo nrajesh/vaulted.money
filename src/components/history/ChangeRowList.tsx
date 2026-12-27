@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import type { ChangeRow, ChangeValues } from "@/types/changeHistory";
 const PAGE_SIZE = 100;
 
 const label = (values?: ChangeValues) =>
-  [values?.category, values?.sub_category].filter(Boolean).join(" / ") || "-";
+  categoryPathLabel(values?.category || "", values?.sub_category || "") || "-";
 
 /** The transactions of one run, with what changed on each. */
 export const ChangeRowList = ({

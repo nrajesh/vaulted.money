@@ -2,7 +2,7 @@ import type { AreaTranslations } from "./types";
 
 /**
  * The phone Filters button and its sheet (space audit F2): one button next to
- * the search box on Transactions, Overview, Charts, Reports and Upcoming bills.
+ * the search box on Transactions, Overview, Charts, Reports and Scheduled transactions.
  * Machine-written for es, zh, nl and ta: ask a native speaker to review.
  */
 export const phoneFilters: AreaTranslations = {

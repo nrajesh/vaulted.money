@@ -46,6 +46,7 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "This bill is already attached to {{vendor}} on {{date}}.",
       check: "Please check: {{fields}}.",
+      noDate: "No date found on the bill, so this one was kept.",
       ai: {
         ask: "Ask AI to read it",
         filled: "Filled in by AI. Check it before adding.",
@@ -101,6 +102,7 @@ export const billScan: AreaTranslations = {
       failed: "No se pudo leer este archivo.",
       alreadyAttached: "Esta factura ya está adjunta a {{vendor}} el {{date}}.",
       check: "Revisa: {{fields}}.",
+      noDate: "No se encontró fecha en la factura, así que se mantuvo esta.",
       ai: {
         ask: "Pedir a la IA que la lea",
         filled: "Rellenado por la IA. Revísalo antes de añadir.",
@@ -156,6 +158,7 @@ export const billScan: AreaTranslations = {
       failed: "Dit bestand kon niet worden gelezen.",
       alreadyAttached: "Deze bon is al toegevoegd aan {{vendor}} op {{date}}.",
       check: "Controleer: {{fields}}.",
+      noDate: "Geen datum gevonden op de bon, dus deze is behouden.",
       ai: {
         ask: "Laat AI het lezen",
         filled: "Ingevuld door AI. Controleer het voor je toevoegt.",
@@ -204,6 +207,7 @@ export const billScan: AreaTranslations = {
       failed: "无法读取此文件。",
       alreadyAttached: "此账单已附加到 {{date}} 的 {{vendor}}。",
       check: "请检查：{{fields}}。",
+      noDate: "账单上没有找到日期，因此保留了此日期。",
       ai: {
         ask: "让 AI 读取",
         filled: "由 AI 填写。添加前请检查。",
@@ -261,6 +265,7 @@ export const billScan: AreaTranslations = {
       alreadyAttached:
         "இந்த பில் ஏற்கனவே {{date}} அன்று {{vendor}} உடன் இணைக்கப்பட்டுள்ளது.",
       check: "சரிபார்க்கவும்: {{fields}}.",
+      noDate: "பில்லில் தேதி இல்லை, எனவே இந்தத் தேதி வைக்கப்பட்டது.",
       ai: {
         ask: "AI-யிடம் படிக்கச் சொல்",
         filled: "AI நிரப்பியது. சேர்க்கும் முன் சரிபார்க்கவும்.",

@@ -16,6 +16,7 @@ import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import type { AccountType } from "@/types/dataProvider";
 import {
   readAccountCsvRows,
+  accountsCsv,
   type AccountCsvField,
 } from "@/utils/accountCsvImport";
 
@@ -33,6 +34,7 @@ interface PayeeImportRow {
   starting_balance?: number;
   remarks?: string;
   type?: AccountType;
+  hidden?: boolean;
 }
 
 export const usePayeeManagement = (isAccount: boolean) => {
@@ -84,6 +86,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
               startingBalance: row.starting_balance,
               remarks: row.remarks,
               type: row.type,
+              hidden: row.hidden,
             });
           }
         },
@@ -150,6 +153,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
         starting_balance: account.startingBalance,
         remarks: account.remarks,
         type: account.type,
+        hidden: account.hidden,
       })),
     );
   };
@@ -222,23 +226,7 @@ export const usePayeeManagement = (isAccount: boolean) => {
 
     let csvContent: string;
     if (isAccount) {
-      const headers = [
-        "Account Name",
-        "Currency",
-        "Starting Balance",
-        "Remarks",
-      ];
-      csvContent = [
-        headers.join(","),
-        ...payees.map((p) =>
-          [
-            `"${p.name.replace(/"/g, '""')}"`,
-            p.currency || "USD",
-            p.starting_balance || 0,
-            `"${(p.remarks || "").replace(/"/g, '""')}"`,
-          ].join(","),
-        ),
-      ].join("\n");
+      csvContent = accountsCsv(payees);
     } else {
       const headers = ["Vendor Name"];
       csvContent = [

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { builtInLanguageOptions } from "@/i18n/resources";
+import { builtInLanguageOptions } from "@/i18n/languages";
 import { getCustomLanguages } from "@/i18n/customLanguages";
 import {
   getEnabledLanguages,

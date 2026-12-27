@@ -63,7 +63,7 @@ describe("ScheduledTransactionsTable", () => {
     );
     expect(screen.getAllByText("Test Vendor")[0]).toBeInTheDocument();
     expect(screen.getAllByText("Test Account")[0]).toBeInTheDocument();
-    expect(screen.getAllByText("Utilities")[0]).toBeInTheDocument();
+    expect(screen.getAllByText("Utilities:Electric")[0]).toBeInTheDocument();
   });
 
   it("renders interactive elements as buttons", () => {
@@ -90,7 +90,7 @@ describe("ScheduledTransactionsTable", () => {
     expect(accountButton).toHaveAttribute("type", "button");
 
     // Category should be a element
-    const categoryButton = screen.getAllByText("Utilities")[0];
+    const categoryButton = screen.getAllByText("Utilities:Electric")[0];
     expect(categoryButton).toBeInTheDocument();
     // Badge variants apply classes, so we check if it is a button
   });

@@ -1,3 +1,4 @@
+import { savedLocationMessage } from "@/utils/savedLocation";
 import { DataProvider, type TidyUpResult } from "@/types/dataProvider";
 import { decryptData, encryptData } from "./crypto";
 import {
@@ -12,6 +13,7 @@ import { sha256Hex } from "./attachments/hash";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { showSuccess } from "./toast";
+import { offerToShare } from "./shareSaved";
 import { SafetyBackupFailedError, withSafetyBackup } from "./safetyBackup";
 
 /**
@@ -26,13 +28,14 @@ export const saveFile = async (
   try {
     // Native Mobile Save Route (Bypasses Blob URLs)
     if (Capacitor.isNativePlatform()) {
-      await Filesystem.writeFile({
+      const written = await Filesystem.writeFile({
         path: filename,
         data: content,
         directory: Directory.Documents,
         encoding: Encoding.UTF8,
       });
-      showSuccess(`Saved to Documents: ${filename}`);
+      showSuccess(savedLocationMessage(filename));
+      await offerToShare(written?.uri);
       return true;
     }
 
@@ -240,6 +243,12 @@ export const readBackup = async (
     } else {
       content =
         typeof file === "string" ? file : new TextDecoder().decode(file);
+      // A backup with bills saved to a folder, which takes text only.
+      const zip = zipFromDecryptedPlaintext(content);
+      if (zip) {
+        archive = await readBackupArchive(zip);
+        content = archive.backupText;
+      }
     }
     let parsed = JSON.parse(content);
     if (parsed?.ciphertext && parsed.iv && parsed.salt) {
@@ -279,6 +288,16 @@ export const readBackup = async (
   }
 };
 
+/** Records whose ledger is missing from a file that lists ledgers. */
+export const countOrphans = (data: unknown): number => {
+  const { ledgers, ...tables } = (data ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(ledgers) || ledgers.length === 0) return 0;
+  const ids = new Set(ledgers.map((l: { id?: string }) => l.id));
+  return ["transactions", "scheduled_transactions", "budgets"]
+    .flatMap((name) => (tables[name] ?? []) as { user_id?: string }[])
+    .filter((row) => row.user_id && !ids.has(row.user_id)).length;
+};
+
 /**
  * Imports already-read backup data. By default its ledgers are added beside
  * the existing ones; `reset` replaces everything, as a restore, and needs a
@@ -304,6 +323,8 @@ export const importBackup = async (
   tidied: TidyUpResult[];
   /** False when "add" went ahead without a safety copy. */
   backedUp: boolean;
+  /** Records left out because the file does not hold their ledger. */
+  orphaned: number;
   /** The data was imported, but the tidy-up after it did not finish. */
   tidyFailed: boolean;
 }> => {
@@ -346,7 +367,14 @@ export const importBackup = async (
       tidyFailed = true;
     }
   }
-  return { added, attachments: report, tidied, backedUp, tidyFailed };
+  return {
+    added,
+    attachments: report,
+    tidied,
+    backedUp,
+    tidyFailed,
+    orphaned: options.reset ? 0 : countOrphans(data),
+  };
 };
 
 export const processImport = async (

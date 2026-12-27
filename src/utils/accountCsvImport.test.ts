@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   guessAccountType,
+  accountsCsv,
   readAccountCsvRows,
   resolveAccountCsvColumns,
   resolveAmountDecimalSeparator,
@@ -101,5 +102,37 @@ describe("readAccountCsvRows", () => {
   });
   it("throws without a name column", () => {
     expect(() => readAccountCsvRows([], ["Currency"])).toThrow(/account name/);
+  });
+});
+
+describe("the Hidden column", () => {
+  it("brings an exported hidden account back hidden", () => {
+    const { accounts } = readAccountCsvRows(
+      [
+        { "Account Name": "Old", Hidden: "yes" },
+        { "Account Name": "Main", Hidden: "" },
+      ],
+      ["Account Name", "Hidden"],
+    );
+    expect(accounts.map((a) => !!a.hidden)).toEqual([true, false]);
+  });
+});
+
+describe("exporting accounts", () => {
+  it("writes a file that reads back with type, notes and hidden", () => {
+    const [header, row] = accountsCsv([
+      {
+        name: 'My "old" pot',
+        currency: "EUR",
+        starting_balance: 5,
+        type: "Savings",
+        remarks: "Holiday",
+        hidden: true,
+      },
+    ]).split("\n");
+    expect(header).toBe(
+      "Account Name,Currency,Starting Balance,Remarks,Hidden,Type",
+    );
+    expect(row).toBe('"My ""old"" pot",EUR,5,"Holiday",yes,Savings');
   });
 });

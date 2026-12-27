@@ -14,6 +14,8 @@ export interface AccountCsvRow {
   startingBalance: number;
   remarks?: string;
   type: AccountType;
+  /** Set from the "Hidden" column that Export writes. */
+  hidden?: boolean;
 }
 
 /**
@@ -199,6 +201,9 @@ export function readAccountCsvRows(
       continue;
     }
     const header = columns.remarks;
+    const hiddenHeader = headers.find((h) => normaliseHeader(h) === "hidden");
+    const hidden =
+      !!hiddenHeader && /^(yes|true|1)$/i.test(row[hiddenHeader]?.trim() ?? "");
     accounts.push({
       name,
       currency: cell(row, "currency")?.toUpperCase(),
@@ -211,6 +216,7 @@ export function readAccountCsvRows(
       type:
         accountTypeFromText(cell(row, "type")) ??
         guessAccountType(name, cell(row, "group")),
+      ...(hidden && { hidden }),
     });
   }
   return { accounts, skipped, columns, decimalSeparator: separator };
@@ -224,4 +230,32 @@ export class MissingAccountNameColumnError extends Error {
     );
     this.name = "MissingAccountNameColumnError";
   }
+}
+
+const quoted = (text: string) => `"${text.replace(/"/g, '""')}"`;
+
+/** The accounts file Export writes; `readAccountCsvRows` reads it back. */
+export function accountsCsv(
+  accounts: {
+    name: string;
+    currency?: string | null;
+    starting_balance?: number | null;
+    remarks?: string | null;
+    type?: string | null;
+    hidden?: boolean;
+  }[],
+): string {
+  return [
+    "Account Name,Currency,Starting Balance,Remarks,Hidden,Type",
+    ...accounts.map((a) =>
+      [
+        quoted(a.name),
+        a.currency || "USD",
+        a.starting_balance || 0,
+        quoted(a.remarks || ""),
+        a.hidden ? "yes" : "",
+        a.type || "Checking",
+      ].join(","),
+    ),
+  ].join("\n");
 }

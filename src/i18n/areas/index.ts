@@ -1,10 +1,31 @@
+import {
+  lockedBillWords,
+  unsavedWords,
+  importProgressWords,
+} from "./lockedBills";
+import { feedbackEmailWords } from "./feedbackEmail";
+import { paymentInboxWords } from "./paymentInbox";
+import { menuGroupWords } from "./menuGroups";
+import { exportLocationWords } from "./exportLocation";
+import { housekeepingWords } from "./housekeeping";
+import { accountOrderWords } from "./accountOrder";
+import { a11yNameWords } from "./a11yNames";
 import { gaps } from "./gaps";
+import {
+  upcomingSkipWords,
+  deleteSeriesWords,
+  budgetPageWords,
+  clearWords,
+} from "./upcomingSkip";
+import { dateShortcutWords } from "./dateShortcuts";
 import { accessibility } from "./accessibility";
 import { management } from "./management";
 import { ledgerEntry } from "./ledgerEntry";
 import { shell } from "./shell";
 import { feedback } from "./feedback";
 import { transactionsTable } from "./transactionsTable";
+import { transferRepair } from "./transferRepair";
+import { transferEntry } from "./transferEntry";
 import { budgets } from "./budgets";
 import { scheduledScreens } from "./scheduledScreens";
 import { settingsScreen } from "./settingsScreen";
@@ -35,6 +56,7 @@ import { browserSupport } from "./browserSupport";
 import { pullToSync } from "./pullToSync";
 import { quickHide } from "./quickHide";
 import { attachments } from "./attachments";
+import { backupFirst } from "./backupFirst";
 import { billScan } from "./billScan";
 import { statementImport } from "./statementImport";
 import { aiErrors } from "./aiErrors";
@@ -60,17 +82,35 @@ import { phoneFilters } from "./phoneFilters";
 import { longLists } from "./longLists";
 import { tabletAndWide } from "./tabletAndWide";
 import { termsOfUse } from "./termsOfUse";
+import { loading } from "./loading";
 import type { AreaLanguage, AreaTranslations } from "./types";
 
 /** Every translation module that is merged into the bundled languages. */
 export const areaTranslations: AreaTranslations[] = [
   gaps,
+  upcomingSkipWords,
+  deleteSeriesWords,
+  budgetPageWords,
+  clearWords,
+  dateShortcutWords,
+  a11yNameWords,
+  accountOrderWords,
+  housekeepingWords,
+  exportLocationWords,
+  menuGroupWords,
+  feedbackEmailWords,
+  paymentInboxWords,
+  lockedBillWords,
+  unsavedWords,
+  importProgressWords,
   accessibility,
   management,
   ledgerEntry,
   shell,
   feedback,
   transactionsTable,
+  transferRepair,
+  transferEntry,
   budgets,
   scheduledScreens,
   settingsScreen,
@@ -121,8 +161,10 @@ export const areaTranslations: AreaTranslations[] = [
   tabletAndWide,
   attachments,
   billScan,
+  backupFirst,
   statementImport,
   aiErrors,
+  loading,
 ];
 
 /**

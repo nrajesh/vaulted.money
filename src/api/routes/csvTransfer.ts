@@ -473,6 +473,7 @@ export const csvRoutes: RouteDef[] = [
                 startingBalance: account.startingBalance,
                 remarks: account.remarks,
                 type: account.type,
+                hidden: account.hidden,
               },
             );
           }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { Check, X } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +39,7 @@ export const AiConsentDialog = () => {
       }}
     >
       <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
-        <AlertDialogHeader>
+        <AlertDialogHeader className="text-left">
           <AlertDialogTitle>
             {t("aiPermission.title", {
               destination,
@@ -71,7 +72,8 @@ export const AiConsentDialog = () => {
               ) : (
                 <>
                   <div>
-                    <p className="font-medium text-foreground">
+                    <p className="flex items-center gap-1.5 font-medium text-foreground">
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                       {t("aiPermission.whatHeading", { defaultValue: "Sent:" })}
                     </p>
                     <ul className="list-disc space-y-1 pl-5">
@@ -97,7 +99,8 @@ export const AiConsentDialog = () => {
                       })}
                     </p>
                   ) : null}
-                  <p className="font-medium text-foreground">
+                  <p className="flex items-start gap-1.5 font-medium text-foreground">
+                    <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {t("aiPermission.never", {
                       defaultValue:
                         "Never sent: amounts, dates, accounts, notes.",

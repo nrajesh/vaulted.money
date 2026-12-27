@@ -27,22 +27,22 @@ describe("toStoredDate", () => {
     expect(formatDateToYYYYMMDD(stored)).toBe("2026-12-21");
   });
 
-  it("keeps the day when the clock is moved up to 12 hours afterwards", () => {
+  it("keeps the day however far the clock is moved afterwards", () => {
     process.env.TZ = "Europe/Paris";
     const stored = toStoredDate("2026-12-21");
-    process.env.TZ = "America/Denver"; // 8 hours behind Paris in winter
+    process.env.TZ = "Pacific/Kiritimati"; // 13 hours ahead of Paris
     expect(formatDateToYYYYMMDD(stored)).toBe("2026-12-21");
   });
 
-  it("stores local noon, not midnight UTC", () => {
+  it("saves the day as text with no time zone", () => {
     process.env.TZ = "America/Denver";
-    expect(toStoredDate("2026-12-21")).toBe("2026-12-21T19:00:00.000Z");
+    expect(toStoredDate("2026-12-21")).toBe("2026-12-21T12:00:00");
   });
 
-  it("leaves a full timestamp on its own instant", () => {
+  it("counts a moment as the day it is here", () => {
     process.env.TZ = "America/Denver";
     expect(toStoredDate("2026-12-21T03:30:00.000Z")).toBe(
-      "2026-12-21T03:30:00.000Z",
+      "2026-12-20T12:00:00",
     );
   });
 });

@@ -1,2 +1,5 @@
 "NSFaceIDUsageDescription" = "Vaulted Money uses Face ID to unlock the app and your saved AI keys and passwords.";
 "NSCameraUsageDescription" = "Vaulted Money uses the camera only when you take a photo of a bill to attach to a transaction. The photo stays on this device.";
+"shortcut_add_transaction" = "Add transaction";
+"shortcut_add_account" = "Add account";
+"shortcut_search" = "Search transactions";

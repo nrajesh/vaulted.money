@@ -1,3 +1,6 @@
+import { addDays, format } from "date-fns";
+import { categoryPathLabel } from "@/utils/categoryPath";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
@@ -23,6 +26,9 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -67,6 +73,17 @@ interface TransactionTableProps {
       singleSided?: boolean;
     },
   ) => void;
+  /** Gives these rows the day "yyyy-MM-dd". */
+  onMove?: (transactions: Transaction[], day: string) => void;
+  onCopyToToday?: (transactions: Transaction[]) => void;
+  /** Records future repeats today instead of on their own date. */
+  onMakeHappen?: (transactions: Transaction[]) => void;
+  onShowOnly?: (
+    field: "vendor" | "category" | "account",
+    value: string,
+  ) => void;
+  /** Opens the add window with a copy of the row. */
+  onDuplicate?: (transaction: Transaction) => void;
   /** Opens the edit dialog. The phone card's menu has no mouse event. */
   onRowDoubleClick?: (
     transaction: Transaction,
@@ -93,6 +110,128 @@ interface TransactionTableProps {
   onCardClick?: (transaction: Transaction) => void;
 }
 
+type DateChoice = "copy" | "happen" | -1 | 0 | 1;
+type ShowOnlyField = "vendor" | "category" | "account";
+
+/** Several entries of one kind fold into one, opened on demand. */
+const grouped = (
+  id: string,
+  label: string,
+  children: CardAction[],
+): CardAction[] =>
+  children.length > 1
+    ? [{ id, label, children, onSelect: () => {} }]
+    : children;
+
+/** The menu's date entries. A projected row is not a real entry yet, so it
+ * can only be made to happen today. */
+function useDateMenu(
+  transaction: Transaction,
+  onDateChoice?: (transaction: Transaction, choice: DateChoice) => void,
+) {
+  const { t } = useTranslation();
+  if (!onDateChoice) return [];
+  const entry = (
+    id: string,
+    choice: DateChoice,
+    label: string,
+  ): CardAction => ({
+    id,
+    label,
+    onSelect: () => onDateChoice(transaction, choice),
+  });
+  const copy = entry(
+    "copy-today",
+    "copy",
+    t("transactionsTable.copyToToday", { defaultValue: "Copy to today" }),
+  );
+  if (transaction.is_projected) {
+    return [
+      entry(
+        "make-happen",
+        "happen",
+        t("scheduled.table.makeHappenToday", {
+          defaultValue: "Make happen today",
+        }),
+      ),
+    ];
+  }
+  return grouped(
+    "change-date",
+    t("transactionsTable.changeDate", { defaultValue: "Change date" }),
+    [
+      copy,
+      entry(
+        "move-yesterday",
+        -1,
+        t("transactionsTable.moveToYesterday", {
+          defaultValue: "Move to yesterday",
+        }),
+      ),
+      entry(
+        "move-today",
+        0,
+        t("transactionsTable.moveToToday", { defaultValue: "Move to today" }),
+      ),
+      entry(
+        "move-tomorrow",
+        1,
+        t("transactionsTable.moveToTomorrow", {
+          defaultValue: "Move to tomorrow",
+        }),
+      ),
+    ],
+  );
+}
+
+/** "Show only this …" entries: quicker than typing the name in the search. */
+function useShowOnlyMenu(
+  transaction: Transaction,
+  onShowOnly?: (field: ShowOnlyField, value: string) => void,
+) {
+  const { t } = useTranslation();
+  if (!onShowOnly) return [];
+  const entries: [ShowOnlyField, string | undefined, string][] = [
+    [
+      "vendor",
+      // A transfer's payee is the other account, which the filter would miss.
+      transaction.transfer_id ? undefined : transaction.vendor,
+      t("transactionsTable.showOnlyPayee", {
+        defaultValue: "Show only this payee",
+      }),
+    ],
+    [
+      "category",
+      transaction.category,
+      t("transactionsTable.showOnlyCategory", {
+        defaultValue: "Show only this category",
+      }),
+    ],
+    [
+      "account",
+      transaction.account,
+      t("transactionsTable.showOnlyAccount", {
+        defaultValue: "Show only this account",
+      }),
+    ],
+  ];
+  return grouped(
+    "show-only",
+    t("transactionsTable.showOnly", { defaultValue: "Show only" }),
+    entries.flatMap(([field, value, label]) =>
+      value
+        ? [
+            {
+              id: `only-${field}`,
+              label,
+              onSelect: () => onShowOnly(field, value),
+            },
+          ]
+        : [],
+    ),
+  );
+}
+
 // Opens the schedule a transaction came from. A projected row is not a real
 // transaction yet, so there is nothing to edit: clicking it goes to its
 // schedule, the same as the small calendar button on the row.
@@ -104,7 +243,10 @@ function useOpenScheduledTransaction(
   const { t } = useTranslation();
   return React.useCallback(() => {
     if (transaction.recurrence_id) {
-      navigate(`/scheduled?id=${transaction.recurrence_id}`);
+      // So that clearing the reference goes back where the person was.
+      navigate(`/scheduled?id=${transaction.recurrence_id}`, {
+        state: { fromTransactions: true },
+      });
       return;
     }
     toast({
@@ -127,7 +269,9 @@ const TransactionRow = React.memo(
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
-    onAddTransaction,
+    onShowOnly,
+    onDateChoice,
+    onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
     accountCurrencyMap,
@@ -144,7 +288,7 @@ const TransactionRow = React.memo(
     balance,
   }: {
     transaction: Transaction;
-    /** Show the balance column; `balance` is empty for forecast rows. */
+    /** Show the balance; a forecast row carries a projected one. */
     showBalance?: boolean;
     balance?: number;
     hasAttachment?: boolean;
@@ -157,9 +301,9 @@ const TransactionRow = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
-    onAddTransaction: (
-      transaction: Omit<Transaction, "id" | "created_at">,
-    ) => void;
+    onShowOnly?: (field: ShowOnlyField, value: string) => void;
+    onDateChoice?: (transaction: Transaction, choice: DateChoice) => void;
+    onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
       clearSelection: () => void,
@@ -212,7 +356,7 @@ const TransactionRow = React.memo(
 
       return (
         <span
-          className={`cursor-pointer flex items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
+          className={`cursor-pointer flex min-w-0 items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
         >
           {field === "amount"
             ? (value as number).toLocaleString(undefined, {
@@ -224,7 +368,17 @@ const TransactionRow = React.memo(
               })
             : field === "date"
               ? formatDisplayDate(value as string, i18n.language)
-              : (value as React.ReactNode) || "-"}
+              : // One line per row: long text is cut, and the row opens to
+                // show all of it.
+                ((
+                  <span
+                    data-cell-text=""
+                    className="block max-w-[14rem] truncate"
+                    title={(value as string) || undefined}
+                  >
+                    {(value as React.ReactNode) || "-"}
+                  </span>
+                ) as React.ReactNode)}
           {isFormerAccount && (
             <span
               className="text-[10px] bg-slate-100 dark:bg-slate-800 px-1 rounded font-normal not-italic"
@@ -239,10 +393,14 @@ const TransactionRow = React.memo(
       );
     };
 
+    const dateMenu = useDateMenu(transaction, onDateChoice);
+    const showOnlyMenu = useShowOnlyMenu(transaction, onShowOnly);
+
     return (
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <TableRow
+            data-select-row=""
             {...dropProps}
             data-dropping={dropping || undefined}
             data-state={isSelected ? "selected" : undefined}
@@ -292,8 +450,9 @@ const TransactionRow = React.memo(
                     title={t("transactionsTable.unlink", {
                       defaultValue: "Unlink transfer",
                     })}
-                    aria-label={t("transactionsTable.unlink", {
-                      defaultValue: "Unlink transfer",
+                    aria-label={t("transactionsTable.unlinkNamed", {
+                      name: payeeLabel,
+                      defaultValue: "Unlink transfer: {{name}}",
                     })}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -315,7 +474,8 @@ const TransactionRow = React.memo(
                     onOpen={() => onOpenAttachment(transaction)}
                   />
                 )}
-                {transaction.is_scheduled_origin && (
+                {(transaction.is_scheduled_origin ||
+                  transaction.recurrence_id) && (
                   <button
                     type="button"
                     title={t("transactionsTable.goToSchedule", {
@@ -336,15 +496,18 @@ const TransactionRow = React.memo(
               </div>
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300 font-medium">
-              {renderCell("category", transaction.category)}
-            </TableCell>
-            <TableCell className="text-slate-700 dark:text-slate-300">
-              {renderCell("sub_category", transaction.sub_category)}
+              {renderCell(
+                "category",
+                categoryPathLabel(
+                  transaction.category,
+                  transaction.sub_category || "",
+                ),
+              )}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
               {renderCell(
                 "vendor",
-                transaction.vendor || (isValidTransfer ? payeeLabel : ""),
+                isValidTransfer ? payeeLabel : transaction.vendor,
               )}
             </TableCell>
             <TableCell className="text-slate-700 dark:text-slate-300">
@@ -362,7 +525,7 @@ const TransactionRow = React.memo(
               {renderCell("amount", transaction.amount)}
             </TableCell>
             {showBalance && (
-              <TableCell className="whitespace-nowrap text-right tabular-nums text-slate-700 dark:text-slate-300">
+              <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-sky-800 dark:text-sky-300">
                 {balance === undefined
                   ? ""
                   : balance.toLocaleString(undefined, {
@@ -411,22 +574,41 @@ const TransactionRow = React.memo(
                 })
               : t("transactionsTable.schedule", { defaultValue: "Schedule" })}
           </ContextMenuItem>
-          <ContextMenuItem
-            inset
-            onClick={() =>
-              onAddTransaction(duplicateTransactionPayload(transaction))
-            }
-          >
+          <ContextMenuItem inset onClick={() => onDuplicate(transaction)}>
             <Copy className="h-4 w-4 mr-2" />{" "}
             {t("transactionsTable.duplicate", { defaultValue: "Duplicate" })}
           </ContextMenuItem>
+          {[...dateMenu, ...showOnlyMenu].map((item) =>
+            item.children ? (
+              <ContextMenuSub key={item.id}>
+                <ContextMenuSubTrigger inset>
+                  {item.label}
+                </ContextMenuSubTrigger>
+                <ContextMenuSubContent>
+                  {item.children.map((child) => (
+                    <ContextMenuItem key={child.id} onClick={child.onSelect}>
+                      {child.label}
+                    </ContextMenuItem>
+                  ))}
+                </ContextMenuSubContent>
+              </ContextMenuSub>
+            ) : (
+              <ContextMenuItem key={item.id} inset onClick={item.onSelect}>
+                {item.label}
+              </ContextMenuItem>
+            ),
+          )}
           <ContextMenuItem
             inset
             className="text-red-600"
             onClick={() => onDeleteTransactions([{ id: transaction.id }])}
           >
             <Trash className="h-4 w-4 mr-2" />{" "}
-            {t("management.actions.delete", { defaultValue: "Delete" })}
+            {transaction.is_projected
+              ? t("transactionsTable.skipDate", {
+                  defaultValue: "Skip this date",
+                })
+              : t("management.actions.delete", { defaultValue: "Delete" })}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -440,13 +622,17 @@ TransactionRow.displayName = "TransactionRow";
 const TransactionMobileCard = React.memo(
   ({
     transaction,
+    showBalance,
+    balance,
     isSelected,
     isActive,
     onCardClick,
     onToggleSelect,
     onRowDoubleClick,
     onUnlinkTransaction,
-    onAddTransaction,
+    onShowOnly,
+    onDateChoice,
+    onDuplicate,
     onScheduleTransactions,
     onDeleteTransactions,
     accountCurrencyMap,
@@ -465,6 +651,8 @@ const TransactionMobileCard = React.memo(
     hasAttachment?: boolean;
     onOpenAttachment?: (transaction: Transaction) => void;
     onDropFile?: (transaction: Transaction, file: File) => void;
+    showBalance?: boolean;
+    balance?: number;
     isSelected: boolean;
     isActive?: boolean;
     onCardClick?: (transaction: Transaction) => void;
@@ -474,9 +662,9 @@ const TransactionMobileCard = React.memo(
       event?: React.MouseEvent,
     ) => void;
     onUnlinkTransaction?: (transferId: string) => void;
-    onAddTransaction: (
-      transaction: Omit<Transaction, "id" | "created_at">,
-    ) => void;
+    onShowOnly?: (field: ShowOnlyField, value: string) => void;
+    onDateChoice?: (transaction: Transaction, choice: DateChoice) => void;
+    onDuplicate: (transaction: Transaction) => void;
     onScheduleTransactions?: (
       transactions: Transaction[],
       clearSelection: () => void,
@@ -538,12 +726,13 @@ const TransactionMobileCard = React.memo(
         defaultValue: "Duplicate {{name}}",
       }),
       icon: Copy,
-      onSelect: () =>
-        onAddTransaction(duplicateTransactionPayload(transaction)),
+      onSelect: () => onDuplicate(transaction),
     };
     const deleteAction: CardAction = {
       id: "delete",
-      label: t("management.actions.delete", { defaultValue: "Delete" }),
+      label: transaction.is_projected
+        ? t("transactionsTable.skipDate", { defaultValue: "Skip this date" })
+        : t("management.actions.delete", { defaultValue: "Delete" }),
       ariaLabel: t("management.actions.deleteNamed", {
         name: payeeName,
         defaultValue: "Delete {{name}}",
@@ -552,6 +741,8 @@ const TransactionMobileCard = React.memo(
       destructive: true,
       onSelect: () => onDeleteTransactions([{ id: transaction.id }]),
     };
+    const dateMenu = useDateMenu(transaction, onDateChoice);
+    const showOnlyMenu = useShowOnlyMenu(transaction, onShowOnly);
     const menuActions: CardAction[] = [
       {
         id: "select",
@@ -581,6 +772,8 @@ const TransactionMobileCard = React.memo(
         onSelect: () => onScheduleTransactions?.([transaction], () => {}),
       },
       duplicateAction,
+      ...dateMenu,
+      ...showOnlyMenu,
       deleteAction,
     ];
 
@@ -617,6 +810,7 @@ const TransactionMobileCard = React.memo(
         >
           {({ menuButton }) => (
             <div
+              data-select-row=""
               className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
                 isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
               } ${onCardClick ? "cursor-pointer" : ""}`}
@@ -648,7 +842,10 @@ const TransactionMobileCard = React.memo(
                     and keeps the room that is left at Larger text. */}
                   <div className="flex min-w-0 items-start gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <div className="min-w-0 break-words text-base font-bold leading-snug">
+                      <div
+                        data-row-payee=""
+                        className="min-w-0 truncate text-base font-bold leading-snug"
+                      >
                         {payeeLabel}
                       </div>
                       {transaction.transfer_id && isValidTransfer && (
@@ -657,8 +854,9 @@ const TransactionMobileCard = React.memo(
                           title={t("transactionsTable.unlink", {
                             defaultValue: "Unlink transfer",
                           })}
-                          aria-label={t("transactionsTable.unlink", {
-                            defaultValue: "Unlink transfer",
+                          aria-label={t("transactionsTable.unlinkNamed", {
+                            name: payeeLabel,
+                            defaultValue: "Unlink transfer: {{name}}",
                           })}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -686,8 +884,8 @@ const TransactionMobileCard = React.memo(
                       {menuButton}
                     </div>
                   </div>
-                  <div className="mb-2 mt-1 flex min-w-0 flex-wrap items-center gap-x-1 break-words text-sm text-slate-500 dark:text-slate-400">
-                    <span>
+                  <div className="mb-2 mt-1 flex h-6 min-w-0 items-center gap-x-1 text-sm text-slate-500 dark:text-slate-400">
+                    <span className="min-w-0 truncate">
                       {formatDisplayDate(transaction.date, i18n.language)}{" "}
                       {" \u00b7 "}
                       <span
@@ -700,14 +898,35 @@ const TransactionMobileCard = React.memo(
                         {transaction.account}
                       </span>
                     </span>
+                    {showBalance && balance !== undefined && (
+                      <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-sky-800 dark:text-sky-300">
+                        <span className="sr-only">
+                          {t("transactionsTable.headers.balance", {
+                            defaultValue: "Balance",
+                          })}{" "}
+                        </span>
+                        (
+                        <span>
+                          {balance.toLocaleString(undefined, {
+                            style: "currency",
+                            currency:
+                              accountCurrencyMap?.get(transaction.account) ||
+                              transaction.currency ||
+                              selectedCurrency,
+                          })}
+                        </span>
+                        )
+                      </span>
+                    )}
                     {!accountCurrencyMap?.has(transaction.account) && (
-                      <span className="text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
+                      <span className="shrink-0 text-[9px] bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase font-medium">
                         {t("transactionsTable.former", {
                           defaultValue: "Former",
                         })}
                       </span>
                     )}
-                    {transaction.is_scheduled_origin && (
+                    {(transaction.is_scheduled_origin ||
+                      transaction.recurrence_id) && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -720,7 +939,7 @@ const TransactionMobileCard = React.memo(
                         aria-label={t("transactionsTable.goToSchedule", {
                           defaultValue: "Go to scheduled transaction",
                         })}
-                        className="touch-target ml-1 rounded-full bg-blue-100 p-1 dark:bg-blue-900/30"
+                        className="touch-target ml-1 shrink-0 rounded-full bg-blue-100 p-[5px] dark:bg-blue-900/30"
                       >
                         <CalendarClock className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
@@ -729,27 +948,27 @@ const TransactionMobileCard = React.memo(
                       <AttachmentButton
                         payee={transaction.vendor}
                         onOpen={() => onOpenAttachment(transaction)}
-                        className="ml-1"
+                        className="ml-1 shrink-0"
                       />
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                      {transaction.category}
+                  <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+                    <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                      {categoryPathLabel(
+                        transaction.category,
+                        transaction.sub_category || "",
+                      )}
                     </span>
-                    {transaction.sub_category && (
-                      <span className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
-                        {transaction.sub_category}
-                      </span>
-                    )}
                   </div>
 
-                  {transaction.remarks && (
-                    <div className="mt-2 line-clamp-2 break-words text-sm text-slate-600 dark:text-slate-400">
-                      {transaction.remarks}
-                    </div>
-                  )}
+                  {/* Kept when empty, so every card is as tall as the next. */}
+                  <div
+                    data-row-notes=""
+                    className="mt-2 truncate text-sm text-slate-600 dark:text-slate-400"
+                  >
+                    {transaction.remarks || "\u00a0"}
+                  </div>
                 </div>
               </div>
             </div>
@@ -767,6 +986,11 @@ const TransactionTable = ({
   loading,
   onDeleteTransactions,
   onAddTransaction,
+  onDuplicate,
+  onMove,
+  onCopyToToday,
+  onMakeHappen,
+  onShowOnly,
   onScheduleTransactions,
   onRowDoubleClick,
   onUnlinkTransaction,
@@ -778,6 +1002,14 @@ const TransactionTable = ({
   onCardClick,
 }: TransactionTableProps) => {
   const cardsOnly = view === "cards";
+  // Without a window to open, Duplicate adds the copy straight away.
+  const duplicate = React.useCallback(
+    (transaction: Transaction) =>
+      onDuplicate
+        ? onDuplicate(transaction)
+        : onAddTransaction(duplicateTransactionPayload(transaction)),
+    [onDuplicate, onAddTransaction],
+  );
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { toast } = useToast();
@@ -811,29 +1043,37 @@ const TransactionTable = ({
   const { t: translate } = useTranslation();
   const payeeLabelFor = useCallback(
     (transaction: Transaction) => {
-      if (transaction.vendor) return transaction.vendor;
       const other = transaction.transfer_id
         ? transferCounterparts
             .get(transaction.transfer_id)
-            ?.find((row) => row.id !== transaction.id)?.account
+            ?.find(
+              (row) =>
+                row.id !== transaction.id &&
+                row.account !== transaction.account,
+            )?.account
         : undefined;
-      if (other) {
+      // Say which way the money went: an account name on its own, beside a
+      // minus sign, reads as if that account had paid.
+      if (other && (!transaction.vendor || transaction.vendor === other)) {
         return transaction.amount < 0
-          ? translate("transactionsTable.transferTo", {
+          ? translate("transactionsTable.toAccount", {
               account: other,
-              defaultValue: "Transfer to {{account}}",
+              defaultValue: "To {{account}}",
             })
-          : translate("transactionsTable.transferFrom", {
+          : translate("transactionsTable.fromAccount", {
               account: other,
-              defaultValue: "Transfer from {{account}}",
+              defaultValue: "From {{account}}",
             });
       }
+      if (transaction.vendor) return transaction.vendor;
       return translate("transactionsTable.noPayee", {
         defaultValue: "No payee",
       });
     },
     [transferCounterparts, translate],
   );
+
+  const isPhone = useIsMobile();
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -937,7 +1177,15 @@ const TransactionTable = ({
       // Always toggle pair if it exists (even if hidden)
       if (txn?.transfer_id && !txn.transfer_id.startsWith("split-")) {
         (allData || sortedData).forEach((t) => {
-          if (t.transfer_id === txn.transfer_id && t.id !== id) {
+          // Future entries of a repeating transfer share the link: only the
+          // other side on the same date belongs to this one.
+          if (
+            t.transfer_id === txn.transfer_id &&
+            t.id !== id &&
+            (txn.is_projected
+              ? t.is_projected && t.date === txn.date
+              : !t.is_projected)
+          ) {
             idsToToggle.push(t.id);
           }
         });
@@ -955,16 +1203,41 @@ const TransactionTable = ({
           }
         });
 
-        console.log("Toggle Select Debug:", {
-          clickedId: id,
-          txnTransferId: txn?.transfer_id,
-          linkedIdsFound: idsToToggle,
-        });
-
         return newSelected;
       });
     },
     [sortedData, allData],
+  );
+
+  // From a ticked row's menu the choice covers every ticked row. Kept in a
+  // ref so the memoised rows do not redraw each time the ticks change.
+  const dateChoiceRef = React.useRef<
+    (transaction: Transaction, choice: DateChoice) => void
+  >(() => {});
+  dateChoiceRef.current = (transaction, choice) => {
+    const picked = selectedIds.has(transaction.id)
+      ? sortedData.filter(
+          (t) =>
+            selectedIds.has(t.id) && (choice === "copy" || !t.is_projected),
+        )
+      : [transaction];
+    // A transfer moves or copies as one: the other side follows.
+    const seen = new Set<string>();
+    const rows = picked.filter((t) => {
+      if (!t.transfer_id) return true;
+      if (seen.has(t.transfer_id)) return false;
+      seen.add(t.transfer_id);
+      return true;
+    });
+    if (choice === "copy") onCopyToToday?.(rows);
+    else if (choice === "happen") onMakeHappen?.(rows);
+    else onMove?.(rows, format(addDays(new Date(), choice), "yyyy-MM-dd"));
+    setSelectedIds(new Set());
+  };
+  const chooseDate = useCallback(
+    (transaction: Transaction, choice: DateChoice) =>
+      dateChoiceRef.current(transaction, choice),
+    [],
   );
 
   // Bulk Actions
@@ -1027,6 +1300,12 @@ const TransactionTable = ({
   const allCurrentPageSelected =
     paginatedData.length > 0 &&
     paginatedData.every((t) => selectedIds.has(t.id));
+
+  const pageStatus = translate("management.status.page", {
+    page: currentPage,
+    total: totalPages,
+    defaultValue: "Page {{page}} of {{total}}",
+  });
 
   return (
     <div className="space-y-4">
@@ -1166,171 +1445,36 @@ const TransactionTable = ({
         </div>
       </div>
 
-      {/* Mobile View */}
-      {/* The cards sit in one column, and in two from 576px of list width
+      <div>
+        {/* Mobile View */}
+        {/* The cards sit in one column, and in two from 576px of list width
           (a container query, so the list inside the split's narrow pane stays
           one column while a 768px tablet gets two cards per row). */}
-      <div
-        className={cn("@container", cardsOnly ? "" : "block md:hidden")}
-        data-testid="transaction-card-list"
-      >
-        <div className="grid items-start gap-3 @xl:grid-cols-2 [&>*]:min-w-0">
-          {sortedData.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground border rounded-md @xl:col-span-2">
-              <EmptyState kind="transactions" />
-            </div>
-          ) : (
-            paginatedData.map((transaction) => (
-              <TransactionMobileCard
-                key={transaction.id}
-                transaction={transaction}
-                isSelected={selectedIds.has(transaction.id)}
-                isActive={activeTransactionId === transaction.id}
-                onCardClick={onCardClick}
-                onToggleSelect={toggleSelect}
-                onRowDoubleClick={onRowDoubleClick}
-                onUnlinkTransaction={onUnlinkTransaction}
-                onAddTransaction={onAddTransaction}
-                onScheduleTransactions={onScheduleTransactions}
-                onDeleteTransactions={onDeleteTransactions}
-                accountCurrencyMap={accountCurrencyMap}
-                selectedCurrency={selectedCurrency}
-                today={today}
-                navigate={navigate}
-                toast={toast}
-                isValidTransfer={
-                  !!(
-                    transaction.transfer_id &&
-                    !transaction.transfer_id.startsWith("split-")
-                  )
-                }
-                selectionActive={numSelected > 0}
-                payeeLabel={payeeLabelFor(transaction)}
-                hasAttachment={attachmentIds.has(transaction.id)}
-                onOpenAttachment={openAttachment}
-                onDropFile={dropFile}
-              />
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* Desktop View */}
-      <div
-        className={cardsOnly ? "hidden" : "hidden md:block rounded-md border"}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[40px]">
-                <Checkbox
-                  checked={allCurrentPageSelected}
-                  onCheckedChange={toggleSelectAll}
-                  aria-label={t("transactionsTable.selectAllPage", {
-                    defaultValue: "Select all transactions on this page",
-                  })}
-                />
-              </TableHead>
-              <SortableHeader
-                label={t("transactionsTable.headers.date", {
-                  defaultValue: "Date",
-                })}
-                sortKey="date"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.category", {
-                  defaultValue: "Category",
-                })}
-                sortKey="category"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.subCategory", {
-                  defaultValue: "Sub-category",
-                })}
-                sortKey="sub_category"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.payee", {
-                  defaultValue: "Payee",
-                })}
-                sortKey="vendor"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.account", {
-                  defaultValue: "Account",
-                })}
-                sortKey="account"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.notes", {
-                  defaultValue: "Notes",
-                })}
-                sortKey="remarks"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              <SortableHeader
-                label={t("transactionsTable.headers.amount", {
-                  defaultValue: "Amount",
-                })}
-                sortKey="amount"
-                sortConfig={sortConfig}
-                onSort={handleHeaderClick}
-                onSortReset={handleHeaderRightClick}
-                className="text-right text-slate-800 dark:text-slate-200 font-semibold"
-              />
-              {balanceColumn && (
-                <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
-                  {t("transactionsTable.headers.balance", {
-                    defaultValue: "Balance",
-                  })}
-                </TableHead>
-              )}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <div
+          className={cn("@container", cardsOnly ? "" : "block md:hidden")}
+          data-testid="transaction-card-list"
+        >
+          <div className="grid items-start gap-3 @xl:grid-cols-2 [&>*]:min-w-0">
             {sortedData.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={balanceColumn ? 9 : 8}
-                  className="text-center py-10 text-muted-foreground"
-                >
-                  <EmptyState kind="transactions" />
-                </TableCell>
-              </TableRow>
+              <div className="text-center py-10 text-muted-foreground border rounded-md @xl:col-span-2">
+                <EmptyState kind="transactions" />
+              </div>
             ) : (
               paginatedData.map((transaction) => (
-                <TransactionRow
-                  key={transaction.id}
-                  transaction={transaction}
+                <TransactionMobileCard
                   showBalance={balanceColumn}
                   balance={balances?.get(transaction.id)}
+                  key={transaction.id}
+                  transaction={transaction}
                   isSelected={selectedIds.has(transaction.id)}
+                  isActive={activeTransactionId === transaction.id}
+                  onCardClick={onCardClick}
                   onToggleSelect={toggleSelect}
                   onRowDoubleClick={onRowDoubleClick}
                   onUnlinkTransaction={onUnlinkTransaction}
-                  onAddTransaction={onAddTransaction}
+                  onShowOnly={onShowOnly}
+                  onDateChoice={onMove || onMakeHappen ? chooseDate : undefined}
+                  onDuplicate={duplicate}
                   onScheduleTransactions={onScheduleTransactions}
                   onDeleteTransactions={onDeleteTransactions}
                   accountCurrencyMap={accountCurrencyMap}
@@ -1344,6 +1488,7 @@ const TransactionTable = ({
                       !transaction.transfer_id.startsWith("split-")
                     )
                   }
+                  selectionActive={numSelected > 0}
                   payeeLabel={payeeLabelFor(transaction)}
                   hasAttachment={attachmentIds.has(transaction.id)}
                   onOpenAttachment={openAttachment}
@@ -1351,14 +1496,148 @@ const TransactionTable = ({
                 />
               ))
             )}
-          </TableBody>
-        </Table>
+          </div>
+        </div>
+
+        {/* Desktop View */}
+        <div
+          className={cardsOnly ? "hidden" : "hidden md:block rounded-md border"}
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[40px]">
+                  <Checkbox
+                    checked={allCurrentPageSelected}
+                    onCheckedChange={toggleSelectAll}
+                    aria-label={t("transactionsTable.selectAllPage", {
+                      defaultValue: "Select all transactions on this page",
+                    })}
+                  />
+                </TableHead>
+                <SortableHeader
+                  label={t("transactionsTable.headers.date", {
+                    defaultValue: "Date",
+                  })}
+                  sortKey="date"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.category", {
+                    defaultValue: "Category",
+                  })}
+                  sortKey="category"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.payee", {
+                    defaultValue: "Payee",
+                  })}
+                  sortKey="vendor"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.account", {
+                    defaultValue: "Account",
+                  })}
+                  sortKey="account"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.notes", {
+                    defaultValue: "Notes",
+                  })}
+                  sortKey="remarks"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                <SortableHeader
+                  label={t("transactionsTable.headers.amount", {
+                    defaultValue: "Amount",
+                  })}
+                  sortKey="amount"
+                  sortConfig={sortConfig}
+                  onSort={handleHeaderClick}
+                  onSortReset={handleHeaderRightClick}
+                  className="text-right text-slate-800 dark:text-slate-200 font-semibold"
+                />
+                {balanceColumn && (
+                  <TableHead className="text-right text-slate-800 dark:text-slate-200 font-semibold">
+                    {t("transactionsTable.headers.balance", {
+                      defaultValue: "Balance",
+                    })}
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortedData.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={balanceColumn ? 8 : 7}
+                    className="text-center py-10 text-muted-foreground"
+                  >
+                    <EmptyState kind="transactions" />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                paginatedData.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.id}
+                    transaction={transaction}
+                    showBalance={balanceColumn}
+                    balance={balances?.get(transaction.id)}
+                    isSelected={selectedIds.has(transaction.id)}
+                    onToggleSelect={toggleSelect}
+                    onRowDoubleClick={onRowDoubleClick}
+                    onUnlinkTransaction={onUnlinkTransaction}
+                    onShowOnly={onShowOnly}
+                    onDateChoice={
+                      onMove || onMakeHappen ? chooseDate : undefined
+                    }
+                    onDuplicate={duplicate}
+                    onScheduleTransactions={onScheduleTransactions}
+                    onDeleteTransactions={onDeleteTransactions}
+                    accountCurrencyMap={accountCurrencyMap}
+                    selectedCurrency={selectedCurrency}
+                    today={today}
+                    navigate={navigate}
+                    toast={toast}
+                    isValidTransfer={
+                      !!(
+                        transaction.transfer_id &&
+                        !transaction.transfer_id.startsWith("split-")
+                      )
+                    }
+                    payeeLabel={payeeLabelFor(transaction)}
+                    hasAttachment={attachmentIds.has(transaction.id)}
+                    onOpenAttachment={openAttachment}
+                    onDropFile={dropFile}
+                  />
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       {/* Pagination Footer */}
       {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground order-2 sm:order-1">
+        <div className="contents pager-dock-wide md:flex md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground md:order-1">
             <span>
               {t("transactionsTable.rowsPerPage", {
                 defaultValue: "Rows per page",
@@ -1371,7 +1650,12 @@ const TransactionTable = ({
                 setCurrentPage(1); // Reset to first page when changing size
               }}
             >
-              <SelectTrigger className="h-8 w-[70px]">
+              <SelectTrigger
+                className="h-8 w-[70px]"
+                aria-label={t("transactionsTable.rowsPerPage", {
+                  defaultValue: "Rows per page",
+                })}
+              >
                 <SelectValue placeholder={pageSize.toString()} />
               </SelectTrigger>
               <SelectContent side="top">
@@ -1387,26 +1671,27 @@ const TransactionTable = ({
                 type="button"
                 variant={showBalance ? "secondary" : "outline"}
                 size="sm"
-                className="hidden md:inline-flex"
                 aria-pressed={showBalance}
                 onClick={toggleBalance}
               >
-                {t("transactionsTable.showBalance", {
-                  defaultValue: "Show balance",
-                })}
+                {showBalance
+                  ? t("transactionsTable.hideBalance", {
+                      defaultValue: "Hide balance",
+                    })
+                  : t("transactionsTable.showBalance", {
+                      defaultValue: "Show balance",
+                    })}
               </Button>
             )}
-            <div className="h-4 w-px bg-border mx-2" />
-            <span>
-              {t("management.status.page", {
-                page: currentPage,
-                total: totalPages,
-                defaultValue: "Page {{page}} of {{total}}",
-              })}
-            </span>
+            {!isPhone && (
+              <>
+                <div className="h-4 w-px bg-border mx-2" />
+                <span>{pageStatus}</span>
+              </>
+            )}
           </div>
 
-          <Pagination className="w-full justify-center order-1 sm:w-auto sm:justify-end sm:order-2">
+          <Pagination className="pager-dock-phone w-full justify-center pr-16 md:order-2 md:ml-auto md:w-auto md:justify-end md:pr-0">
             <PaginationContent className="w-full justify-between sm:w-auto sm:justify-start">
               <PaginationItem>
                 <PaginationFirst
@@ -1425,6 +1710,11 @@ const TransactionTable = ({
 
               {/* Simple Page Indicator / Jumper could go here, but focusing on Nav controls for now */}
 
+              {isPhone && (
+                <PaginationItem className="text-sm text-muted-foreground">
+                  {pageStatus}
+                </PaginationItem>
+              )}
               <PaginationItem>
                 <PaginationNext
                   onClick={() =>

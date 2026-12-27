@@ -1,6 +1,7 @@
+import { ReferenceChip } from "@/components/filters/ReferenceChip";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, X } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { TransactionSearchBox } from "@/components/filters/TransactionSearchBox";
 import { LocalFilterState } from "@/hooks/transactions/useLocalTransactionFilters";
 import { hasAnyFilter } from "./hasAnyFilter";
@@ -63,28 +64,7 @@ export const ScheduledSearchFilterBar: React.FC<Props> = ({
         }
       />
 
-      {targetId && (
-        <div className="flex flex-wrap items-center justify-end gap-2 px-1">
-          <div className="flex items-center gap-1 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2.5 py-1 rounded-full text-xs font-medium animate-in fade-in zoom-in-95">
-            <span>
-              {t("filters.scheduled.filteredByReference", {
-                defaultValue: "Filtered by reference",
-              })}
-            </span>
-            <button
-              onClick={onClearId}
-              className="ml-1 hover:bg-blue-200 dark:hover:bg-blue-800 rounded-full p-0.5 transition-colors"
-            >
-              <X className="h-3 w-3" />
-              <span className="sr-only">
-                {t("filters.scheduled.clearReferenceFilter", {
-                  defaultValue: "Clear reference filter",
-                })}
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
+      {targetId && <ReferenceChip onClear={() => onClearId?.()} />}
     </div>
   );
 };

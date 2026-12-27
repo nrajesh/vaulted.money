@@ -79,6 +79,7 @@ export const scheduledScreens: AreaTranslations = {
         description:
           "Occurrences up to today are added to your transactions automatically.",
         startDate: "Start date",
+        receivedAmount: "Amount received ({{currency}})",
         startDateHint:
           "Past dates are fine: the schedule carries on from the next date on or after today.",
         endDate: "End date (optional)",
@@ -234,6 +235,7 @@ export const scheduledScreens: AreaTranslations = {
         description:
           "Las repeticiones hasta hoy se añaden automáticamente a tus transacciones.",
         startDate: "Fecha de inicio",
+        receivedAmount: "Importe recibido ({{currency}})",
         startDateHint:
           "Se permiten fechas pasadas: continúa desde la primera fecha a partir de hoy.",
         endDate: "Fecha de fin (opcional)",
@@ -383,6 +385,7 @@ export const scheduledScreens: AreaTranslations = {
         editTitle: "编辑计划交易",
         description: "截至今天的各次记录会自动添加到您的交易中。",
         startDate: "开始日期",
+        receivedAmount: "到账金额（{{currency}}）",
         startDateHint: "可以选择过去的日期：计划会从今天起的下一个日期继续。",
         endDate: "结束日期（可选）",
         endDateHint: "必须晚于开始日期。",
@@ -536,6 +539,7 @@ export const scheduledScreens: AreaTranslations = {
         description:
           "Herhalingen tot en met vandaag worden automatisch aan je transacties toegevoegd.",
         startDate: "Startdatum",
+        receivedAmount: "Ontvangen bedrag ({{currency}})",
         startDateHint:
           "Datums in het verleden mogen: het schema gaat door vanaf de eerstvolgende datum vanaf vandaag.",
         endDate: "Einddatum (optioneel)",
@@ -690,6 +694,7 @@ export const scheduledScreens: AreaTranslations = {
         description:
           "இன்று வரையிலான நிகழ்வுகள் உங்கள் பரிவர்த்தனைகளில் தானாகச் சேர்க்கப்படும்.",
         startDate: "தொடக்க தேதி",
+        receivedAmount: "பெறப்படும் தொகை ({{currency}})",
         startDateHint:
           "கடந்த தேதிகளும் சரி: இன்று அல்லது அதன் பின் வரும் அடுத்த தேதியிலிருந்து தொடரும்.",
         endDate: "முடிவு தேதி (விருப்பம்)",

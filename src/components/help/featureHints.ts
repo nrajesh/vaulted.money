@@ -17,7 +17,7 @@ export const FEATURE_HINTS = {
     body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect transfers, pairs them so your totals stay right.",
   },
   scheduled: {
-    title: "How upcoming bills work",
+    title: "How scheduled transactions work",
     body: "Add a bill, payday or transfer once and say how often it repeats. It then shows on the Calendar and in forecasts. Auto-Schedule can find repeats for you.",
   },
   connectApps: {

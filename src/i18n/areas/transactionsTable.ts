@@ -5,12 +5,19 @@ import type { AreaTranslations } from "./types";
  */
 export const transactionsTable: AreaTranslations = {
   en: {
+    transactions: {
+      toasts: {
+        filtersCleared: "Filters cleared so you can see the new transaction.",
+      },
+    },
     transactionsTable: {
       added: {
         title: "Transaction added",
         description: "{{vendor}}: {{amount}}",
         show: "Show",
+        scheduled: "Next one scheduled for {{date}}",
       },
+      hideBalance: "Hide balance",
       former: "Former",
       formerTitle: "This account has been deleted",
       unlink: "Unlink transfer",
@@ -20,6 +27,8 @@ export const transactionsTable: AreaTranslations = {
         description: "Could not find the original scheduled transaction.",
       },
       noPayee: "No payee",
+      toAccount: "To {{account}}",
+      fromAccount: "From {{account}}",
       transferTo: "Transfer to {{account}}",
       transferFrom: "Transfer from {{account}}",
       details: {
@@ -72,12 +81,20 @@ export const transactionsTable: AreaTranslations = {
     },
   },
   es: {
+    transactions: {
+      toasts: {
+        filtersCleared:
+          "Se han quitado los filtros para que veas la nueva transacción.",
+      },
+    },
     transactionsTable: {
       added: {
         title: "Transacción añadida",
         description: "{{vendor}}: {{amount}}",
         show: "Ver",
+        scheduled: "La siguiente está programada para el {{date}}",
       },
+      hideBalance: "Ocultar saldo",
       former: "Eliminada",
       formerTitle: "Esta cuenta se ha eliminado",
       unlink: "Desvincular transferencia",
@@ -87,6 +104,8 @@ export const transactionsTable: AreaTranslations = {
         description: "No se encontró la transacción programada original.",
       },
       noPayee: "Sin beneficiario",
+      toAccount: "A {{account}}",
+      fromAccount: "Desde {{account}}",
       transferTo: "Transferencia a {{account}}",
       transferFrom: "Transferencia desde {{account}}",
       details: {
@@ -139,12 +158,19 @@ export const transactionsTable: AreaTranslations = {
     },
   },
   zh: {
+    transactions: {
+      toasts: {
+        filtersCleared: "已清除筛选，以便查看新交易。",
+      },
+    },
     transactionsTable: {
       added: {
         title: "已添加交易",
         description: "{{vendor}}：{{amount}}",
         show: "查看",
+        scheduled: "下一笔已安排在 {{date}}",
       },
+      hideBalance: "隐藏余额",
       former: "已删除",
       formerTitle: "此账户已被删除",
       unlink: "取消关联转账",
@@ -154,6 +180,8 @@ export const transactionsTable: AreaTranslations = {
         description: "找不到原始的计划交易。",
       },
       noPayee: "无收款方",
+      toAccount: "转入 {{account}}",
+      fromAccount: "转自 {{account}}",
       transferTo: "转入 {{account}}",
       transferFrom: "转自 {{account}}",
       details: {
@@ -205,12 +233,19 @@ export const transactionsTable: AreaTranslations = {
     },
   },
   nl: {
+    transactions: {
+      toasts: {
+        filtersCleared: "Filters gewist zodat je de nieuwe transactie ziet.",
+      },
+    },
     transactionsTable: {
       added: {
         title: "Transactie toegevoegd",
         description: "{{vendor}}: {{amount}}",
         show: "Tonen",
+        scheduled: "Volgende ingepland op {{date}}",
       },
+      hideBalance: "Saldo verbergen",
       former: "Voormalig",
       formerTitle: "Deze rekening is verwijderd",
       unlink: "Overschrijving ontkoppelen",
@@ -220,6 +255,8 @@ export const transactionsTable: AreaTranslations = {
         description: "De oorspronkelijke geplande transactie is niet gevonden.",
       },
       noPayee: "Geen begunstigde",
+      toAccount: "Naar {{account}}",
+      fromAccount: "Van {{account}}",
       transferTo: "Overboeking naar {{account}}",
       transferFrom: "Overboeking van {{account}}",
       details: {
@@ -272,12 +309,19 @@ export const transactionsTable: AreaTranslations = {
     },
   },
   ta: {
+    transactions: {
+      toasts: {
+        filtersCleared: "புதிய பரிவர்த்தனையைக் காண வடிகட்டிகள் அழிக்கப்பட்டன.",
+      },
+    },
     transactionsTable: {
       added: {
         title: "பரிவர்த்தனை சேர்க்கப்பட்டது",
         description: "{{vendor}}: {{amount}}",
         show: "காட்டு",
+        scheduled: "அடுத்தது {{date}} அன்று திட்டமிடப்பட்டுள்ளது",
       },
+      hideBalance: "இருப்பை மறை",
       former: "முன்னாள்",
       formerTitle: "இந்தக் கணக்கு நீக்கப்பட்டது",
       unlink: "பரிமாற்ற இணைப்பை நீக்கு",
@@ -287,6 +331,8 @@ export const transactionsTable: AreaTranslations = {
         description: "அசல் திட்டமிட்ட பரிவர்த்தனை கிடைக்கவில்லை.",
       },
       noPayee: "பெறுநர் இல்லை",
+      toAccount: "{{account}} கணக்கிற்கு",
+      fromAccount: "{{account}} கணக்கிலிருந்து",
       transferTo: "{{account}} கணக்கிற்கு மாற்றம்",
       transferFrom: "{{account}} கணக்கிலிருந்து மாற்றம்",
       details: {

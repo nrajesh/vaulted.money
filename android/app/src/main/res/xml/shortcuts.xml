@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add-transaction"
+        android:icon="@android:drawable/ic_menu_add"
+        android:shortcutShortLabel="@string/shortcut_add_transaction">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.vaultedmoney.app"
+            android:targetClass="com.vaultedmoney.app.MainActivity"
+            android:data="vaultedmoney://add-transaction" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="add-account"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        android:shortcutShortLabel="@string/shortcut_add_account">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.vaultedmoney.app"
+            android:targetClass="com.vaultedmoney.app.MainActivity"
+            android:data="vaultedmoney://add-account" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:icon="@android:drawable/ic_menu_search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.vaultedmoney.app"
+            android:targetClass="com.vaultedmoney.app.MainActivity"
+            android:data="vaultedmoney://search" />
+    </shortcut>
+</shortcuts>

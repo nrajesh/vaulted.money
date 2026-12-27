@@ -105,7 +105,7 @@ describe("expandable goal cards (Budgets)", () => {
     expect(screen.queryByText("Pace 0%")).not.toBeInTheDocument();
     expect(screen.queryByText(/Context:/)).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Edit budget" }).length,
+      screen.getAllByRole("button", { name: /^Edit / }).length,
     ).toBeGreaterThan(0);
   });
 

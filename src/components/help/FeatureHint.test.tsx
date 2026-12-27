@@ -45,10 +45,12 @@ describe("FeatureHint", () => {
     setWidth(390);
     render(<FeatureHint id="scheduled" />);
     await userEvent.click(
-      screen.getByRole("button", { name: /How upcoming bills work/ }),
+      screen.getByRole("button", { name: /How scheduled transactions work/ }),
     );
     expect(
-      await screen.findByRole("dialog", { name: "How upcoming bills work" }),
+      await screen.findByRole("dialog", {
+        name: "How scheduled transactions work",
+      }),
     ).toBeInTheDocument();
   });
 

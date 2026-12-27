@@ -1,0 +1,8 @@
+"Add transaction" = "Añadir movimiento";
+"Amount" = "Importe";
+"Payee" = "Beneficiario";
+"Account" = "Cuenta";
+"Record card payment" = "Registrar pago con tarjeta";
+"Card" = "Tarjeta";
+"Opens the form for a new transaction. Nothing is saved until you press Save." = "Abre el formulario de un movimiento nuevo. No se guarda nada hasta que pulses Guardar.";
+"Notes a card payment without opening the app. You check and save it later." = "Anota un pago con tarjeta sin abrir la app. Lo revisas y guardas después.";

@@ -94,7 +94,7 @@ export const plainLanguage: AreaTranslations = {
         body: "Moving money between your own accounts is a transfer, not spending. Actions, then Detect transfers, pairs them so your totals stay right.",
       },
       scheduled: {
-        title: "How upcoming bills work",
+        title: "How scheduled transactions work",
         body: "Add a bill, payday or transfer once and say how often it repeats. It then shows on the Calendar and in forecasts. Auto-Schedule can find repeats for you.",
       },
       connectApps: {
@@ -117,7 +117,7 @@ export const plainLanguage: AreaTranslations = {
         hint: "Use the Add button above, or clear your search.",
       },
       scheduled: {
-        title: "No upcoming bills yet",
+        title: "No scheduled transactions yet",
         hint: "Add one with Add scheduled, or let Auto-Schedule find bills that repeat.",
       },
     },
@@ -225,7 +225,7 @@ export const plainLanguage: AreaTranslations = {
         body: "Mover dinero entre tus propias cuentas es una transferencia, no un gasto. Acciones y luego Detectar transferencias las empareja para que tus totales sean correctos.",
       },
       scheduled: {
-        title: "Cómo funcionan los próximos pagos",
+        title: "Cómo funcionan las transacciones programadas",
         body: "Añade una factura, nómina o transferencia una vez e indica cada cuánto se repite. Aparecerá en el Calendario y en las previsiones. Auto-programar puede encontrar repeticiones por ti.",
       },
       connectApps: {
@@ -248,7 +248,7 @@ export const plainLanguage: AreaTranslations = {
         hint: "Usa el botón Añadir de arriba o borra la búsqueda.",
       },
       scheduled: {
-        title: "Aún no hay próximos pagos",
+        title: "Aún no hay transacciones programadas",
         hint: "Añade uno con Agregar programada o deja que Auto-programar encuentre facturas que se repiten.",
       },
     },
@@ -354,7 +354,7 @@ export const plainLanguage: AreaTranslations = {
         body: "在自己账户之间转钱是转账，不是支出。“操作”中的“检测转账”会将它们配对，让总额保持正确。",
       },
       scheduled: {
-        title: "即将到期的账单如何运作",
+        title: "计划交易如何运作",
         body: "只需添加一次账单、发薪日或转账，并设置重复频率。之后它会显示在日历和预测中。“自动安排”可以帮你找出重复项。",
       },
       connectApps: {
@@ -377,7 +377,7 @@ export const plainLanguage: AreaTranslations = {
         hint: "使用上方的添加按钮，或清除搜索。",
       },
       scheduled: {
-        title: "还没有即将到期的账单",
+        title: "还没有计划交易",
         hint: "用“添加定期交易”添加一项，或让“自动安排”查找重复的账单。",
       },
     },
@@ -484,7 +484,7 @@ export const plainLanguage: AreaTranslations = {
         body: "Geld tussen je eigen rekeningen is een overboeking, geen uitgave. Acties, dan Overschrijvingen detecteren, koppelt ze zodat je totalen kloppen.",
       },
       scheduled: {
-        title: "Zo werken komende rekeningen",
+        title: "Zo werken geplande transacties",
         body: "Voeg een rekening, salaris of overboeking één keer toe en geef aan hoe vaak die terugkomt. Die verschijnt dan in de Kalender en prognoses. Automatisch plannen kan herhalingen voor je vinden.",
       },
       connectApps: {
@@ -507,7 +507,7 @@ export const plainLanguage: AreaTranslations = {
         hint: "Gebruik de knop Toevoegen hierboven of wis je zoekopdracht.",
       },
       scheduled: {
-        title: "Nog geen komende rekeningen",
+        title: "Nog geen geplande transacties",
         hint: "Voeg er een toe met Gepland toevoegen, of laat Automatisch plannen terugkerende rekeningen vinden.",
       },
     },
@@ -614,7 +614,7 @@ export const plainLanguage: AreaTranslations = {
         body: "உங்கள் கணக்குகளுக்கு இடையே பணம் மாற்றுவது செலவு அல்ல, பரிமாற்றம். செயல்கள், பின் பரிமாற்றங்களை கண்டறி, அவற்றை இணைத்து மொத்தத்தைச் சரியாக வைக்கும்.",
       },
       scheduled: {
-        title: "வரவிருக்கும் கட்டணங்கள் எப்படி வேலை செய்கின்றன",
+        title: "திட்டமிட்ட பரிவர்த்தனைகள் எப்படி வேலை செய்கின்றன",
         body: "ஒரு கட்டணம், சம்பளம் அல்லது பரிமாற்றத்தை ஒருமுறை சேர்த்து எத்தனை முறை மீண்டும் வரும் என்று கூறவும். அது நாள்காட்டியிலும் முன்கணிப்பிலும் தெரியும். தானாக திட்டமிடு மீண்டும் வருபவற்றைக் கண்டறியும்.",
       },
       connectApps: {
@@ -637,7 +637,7 @@ export const plainLanguage: AreaTranslations = {
         hint: "மேலே உள்ள சேர் பொத்தானைப் பயன்படுத்தவும், அல்லது தேடலை அழிக்கவும்.",
       },
       scheduled: {
-        title: "வரவிருக்கும் கட்டணங்கள் இன்னும் இல்லை",
+        title: "திட்டமிட்ட பரிவர்த்தனைகள் இன்னும் இல்லை",
         hint: "அட்டவணை சேர்க்கவும் மூலம் சேர்க்கவும், அல்லது தானாக திட்டமிடு மீண்டும் வரும் கட்டணங்களைக் கண்டறியட்டும்.",
       },
     },

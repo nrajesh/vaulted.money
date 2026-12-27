@@ -1,3 +1,5 @@
+import type { AppAction } from "@/utils/appActions";
+import { useLocation, useNavigate } from "react-router-dom";
 import * as React from "react";
 import { FeatureHint } from "@/components/help/FeatureHint";
 import { useTranslation } from "react-i18next";
@@ -14,14 +16,33 @@ import AccountBalanceReconciliationDialog from "@/components/management/AccountB
 import AccountCsvMappingDialog from "@/components/management/AccountCsvMappingDialog";
 import AccountBulkEditDialog from "@/components/management/AccountBulkEditDialog";
 import { Button } from "@/components/ui/button";
-import { Pencil } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  FileText,
+  Pencil,
+} from "lucide-react";
+import { useDataProvider } from "@/context/DataProviderContext";
+import { useLedger } from "@/contexts/LedgerContext";
+import {
+  compareAccounts,
+  draggedOrder,
+  movedOrder,
+} from "@/utils/accountOrder";
+import type { AccountBulkChange } from "@/types/dataProvider";
 
+import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import { filterAccounts } from "@/utils/searchFilters";
 
 const AccountsPage = () => {
   const { t } = useTranslation();
   const { accounts, isLoadingAccounts, invalidateAllData } = useTransactions();
-  const { formatCurrency } = useCurrency();
+  const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
+    useCurrency();
+  const dataProvider = useDataProvider();
+  const { activeLedger } = useLedger();
   const {
     pendingAccountCsv,
     cancelAccountCsv,
@@ -55,16 +76,100 @@ const AccountsPage = () => {
       : type;
   };
 
-  // Sort accounts by type for grouping
-  const sortedAccounts = React.useMemo(() => {
-    return [...accounts].sort((a, b) => {
-      const typeA = a.type || "Other";
-      const typeB = b.type || "Other";
-      if (typeA < typeB) return -1;
-      if (typeA > typeB) return 1;
-      return a.name.localeCompare(b.name);
+  const [showHidden, setShowHidden] = React.useState(
+    () => localStorage.getItem("accounts_show_hidden") === "1",
+  );
+  const toggleShowHidden = () =>
+    setShowHidden((shown) => {
+      localStorage.setItem("accounts_show_hidden", shown ? "0" : "1");
+      return !shown;
     });
-  }, [accounts]);
+  const hiddenCount = accounts.filter((account) => account.hidden).length;
+  const isShown = React.useCallback(
+    (account: Payee) => showHidden || !account.hidden,
+    [showHidden],
+  );
+  // By type, then the person's own order.
+  const sortedAccounts = React.useMemo(
+    () => accounts.filter(isShown).sort(compareAccounts),
+    [accounts, isShown],
+  );
+  const listedBalance = sortedAccounts.reduce(
+    (sum, account) =>
+      sum +
+      convertBetweenCurrencies(
+        account.running_balance || 0,
+        account.currency || selectedCurrency,
+        selectedCurrency,
+      ),
+    0,
+  );
+
+  // Changes go to the vendor id, as the page's other actions do.
+  const save = async (changes: AccountBulkChange[]) => {
+    if (!activeLedger) return;
+    await dataProvider.updateManyAccountDetails(activeLedger.id, changes);
+    await invalidateAllData();
+  };
+  const saveOrder = (ids: string[] | null) => {
+    if (!ids) return;
+    void save(
+      ids.map((vendorId, index) => ({
+        vendorId,
+        changes: { sort_order: index },
+      })),
+    );
+  };
+  const move = (account: Payee, step: -1 | 1) =>
+    saveOrder(movedOrder(accounts, account.id, step, isShown));
+  // Undefined while closed; "" opens without an account chosen.
+  const [statementAccount, setStatementAccount] = React.useState<string>();
+  const statementLabel = t("statementImport.title", {
+    defaultValue: "Import bank statement",
+  });
+  const cardActions = (account: Payee) => [
+    {
+      id: "import-statement",
+      label: statementLabel,
+      icon: FileText,
+      onSelect: () => setStatementAccount(account.name),
+    },
+    ...([-1, 1] as const)
+      .filter((step) => movedOrder(accounts, account.id, step, isShown))
+      .map((step) => ({
+        id: step < 0 ? "move-up" : "move-down",
+        label:
+          step < 0
+            ? t("accounts.moveUp", { defaultValue: "Move up" })
+            : t("accounts.moveDown", { defaultValue: "Move down" }),
+        icon: step < 0 ? ArrowUp : ArrowDown,
+        onSelect: () => move(account, step),
+      })),
+    {
+      id: "hide",
+      label: account.hidden
+        ? t("accounts.show", { defaultValue: "Show account" })
+        : t("accounts.hide", { defaultValue: "Hide account" }),
+      icon: account.hidden ? Eye : EyeOff,
+      onSelect: () =>
+        void save([
+          { vendorId: account.id, changes: { hidden: !account.hidden } },
+        ]),
+    },
+  ];
+
+  // "Add account" from the app icon's shortcuts (see appActions.ts).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const wantsNewAccount =
+    (location.state as { appAction?: AppAction } | null)?.appAction?.type ===
+    "add-account";
+  const { handleAddClick } = managementProps;
+  React.useEffect(() => {
+    if (!wantsNewAccount) return;
+    handleAddClick();
+    navigate(location.pathname, { replace: true, state: null });
+  }, [wantsNewAccount, handleAddClick, navigate, location.pathname]);
 
   const columns: ColumnDefinition<Payee>[] = [
     {
@@ -73,12 +178,13 @@ const AccountsPage = () => {
       }),
       accessor: "name",
       cellRenderer: (item) => (
-        <div
+        <button
+          type="button"
           onClick={() => managementProps.handlePayeeNameClick(item.name)}
-          className="cursor-pointer font-medium hover:text-primary hover:underline text-slate-700 dark:text-slate-200"
+          className="border-0 bg-transparent p-0 text-left cursor-pointer font-medium hover:text-primary hover:underline text-slate-700 dark:text-slate-200"
         >
           {item.name}
-        </div>
+        </button>
       ),
     },
     {
@@ -117,12 +223,13 @@ const AccountsPage = () => {
       card: "meta",
       unit: true,
       cellRenderer: (item) => (
-        <span
-          className="text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:text-primary hover:underline"
+        <button
+          type="button"
+          className="border-0 bg-transparent p-0 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer hover:text-primary hover:underline"
           onClick={() => managementProps.handlePayeeNameClick(item.name)}
         >
           {item.totalTransactions || 0}
-        </span>
+        </button>
       ),
     },
   ];
@@ -144,6 +251,66 @@ const AccountsPage = () => {
           defaultValue: "accounts",
         })}
         data={sortedAccounts}
+        cardActions={cardActions}
+        pageActions={[
+          {
+            id: "import-statement",
+            icon: FileText,
+            label: statementLabel,
+            description: t("statementImport.menuAbout", {
+              defaultValue: "Add the transactions in a statement PDF",
+            }),
+            onSelect: () => setStatementAccount(""),
+          },
+        ]}
+        badge={(account) =>
+          account.hidden && (
+            // Beside the name, so every account's card is the same height.
+            <span
+              className="relative z-10 shrink-0 text-muted-foreground"
+              title={t("accounts.hidden", { defaultValue: "Hidden" })}
+            >
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">
+                {t("accounts.hidden", { defaultValue: "Hidden" })}
+              </span>
+            </span>
+          )
+        }
+        aboveList={
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-sm text-muted-foreground">
+              {hiddenCount > 0 && !showHidden
+                ? t("accounts.visibleBalance", {
+                    defaultValue: "Visible balance",
+                  })
+                : t("accounts.totalBalance", {
+                    defaultValue: "Total balance",
+                  })}{" "}
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatCurrency(listedBalance, selectedCurrency)}
+              </span>
+              {hiddenCount > 0 &&
+                ` · ${t("accounts.hiddenCount", {
+                  count: hiddenCount,
+                  defaultValue: "{{count}} hidden",
+                })}`}
+            </p>
+            {hiddenCount > 0 && (
+              <Button variant="outline" size="sm" onClick={toggleShowHidden}>
+                {showHidden
+                  ? t("accounts.hideHidden", {
+                      defaultValue: "Leave hidden out",
+                    })
+                  : t("accounts.showHidden", { defaultValue: "Show hidden" })}
+              </Button>
+            )}
+          </div>
+        }
+        uniformRows
+        onReorder={(id, targetId) =>
+          saveOrder(draggedOrder(accounts, id, targetId))
+        }
         isLoading={isLoadingAccounts}
         columns={columns}
         AddEditDialogComponent={(props) => (
@@ -184,6 +351,11 @@ const AccountsPage = () => {
         groupBy="type"
         groupLabel={typeLabel}
         disablePagination={true}
+      />
+      <StatementImportDialog
+        open={statementAccount !== undefined}
+        onOpenChange={(open) => !open && setStatementAccount(undefined)}
+        initialAccount={statementAccount}
       />
       <AccountBulkEditDialog
         isOpen={isBulkEditOpen}

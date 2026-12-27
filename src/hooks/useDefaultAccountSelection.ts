@@ -2,6 +2,7 @@ import React from "react";
 import { useFilter } from "@/contexts/FilterContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { slugify } from "@/lib/utils";
+import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 
 export const useDefaultAccountSelection = (
   options: { autoRun?: boolean } = {},
@@ -109,7 +110,10 @@ export const useDefaultAccountSelection = (
     // We check prevTxLength to detect changes (imports).
     // We checks hasData to ensure we don't run on empty state needlessly (though alphabetical strategy might want to run if accounts exist but no transactions? Yes.)
 
-    if (isDataReady && noSelection && hasData) {
+    const clearedOnPurpose =
+      localStorage.getItem(ACCOUNTS_CLEARED_KEY) === "true";
+
+    if (isDataReady && noSelection && hasData && !clearedOnPurpose) {
       // Log removed
       // If data changed, OR if we haven't selected anything yet (maybe first load), try selecting.
       // Using dataChanged helps avoid overriding manual clear, BUT:

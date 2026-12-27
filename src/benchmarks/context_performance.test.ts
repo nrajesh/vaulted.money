@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Transaction } from "@/data/finance-data";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 import { calculateAccountStats } from "@/utils/accountUtils";
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 
 // Mock data structures
 interface AccountDetails {
@@ -46,7 +47,7 @@ const generateData = (transactionCount: number, accountCount: number) => {
     const accIndex = i % accountCount;
     transactions.push({
       id: `tx-${i}`,
-      date: today.toISOString(),
+      date: formatDateToYYYYMMDD(today),
       account: `Account ${accIndex}`,
       currency: "USD",
       vendor: `Vendor ${i % 100}`,
@@ -87,8 +88,9 @@ describe("Context Performance Benchmark", () => {
         const creditLimit = accountDetails?.credit_limit;
 
         const vNameNormalized = v.name.trim().toLowerCase();
-        const now = new Date();
-        const todayStr = now.toISOString().substring(0, 10);
+        // The local date, as calculateAccountStats uses: the UTC date differs
+        // from it for part of the day in most time zones.
+        const todayStr = formatDateToYYYYMMDD(new Date());
 
         // Simple balance calculation
         const accountTransactions = transactions.filter(

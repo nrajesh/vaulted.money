@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import Papa from "papaparse";
 import { useTranslation } from "react-i18next";
 import { writeCsvImport } from "@/utils/csvImport";
+import { continuitySync } from "@/utils/continuitySync";
 import { tidyUpMessage } from "@/utils/tidyUpMessage";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
@@ -13,7 +14,7 @@ import {
 } from "@/utils/importUtils";
 import { showError } from "@/utils/toast";
 import { useToast } from "@/components/ui/use-toast";
-import { slugify } from "@/lib/utils";
+import { slugify, formatDateToYYYYMMDD } from "@/lib/utils";
 import { Transaction, AccountType, Ledger } from "@/types/dataProvider";
 import { saveFile } from "@/utils/backupUtils";
 import { sanitizeCSVField } from "@/utils/csvUtils";
@@ -158,7 +159,7 @@ export const useTransactionPageActions = (
 
     // Template Generation if empty
     if (filteredTransactions.length === 0) {
-      const today = new Date().toISOString().split("T")[0];
+      const today = formatDateToYYYYMMDD(new Date());
       const transferId1 =
         "TRF-SAME-" + Math.random().toString(36).substr(2, 4).toUpperCase();
       const transferId2 =
@@ -696,7 +697,9 @@ export const useTransactionPageActions = (
           }
 
           desc += " Use Detect transfers to review possible transfer pairs.";
-          if (tidied) desc += ` ${tidyUpMessage(t, [tidied])}`;
+          const tidiedText = tidied && tidyUpMessage(t, [tidied]);
+          if (tidiedText) desc += ` ${tidiedText}`;
+          continuitySync.notifyChange();
           if (tidyFailed) {
             desc += ` ${t("importOptions.tidyFailed", {
               defaultValue: "Imported, but the tidy-up failed.",

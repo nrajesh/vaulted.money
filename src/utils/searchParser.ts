@@ -19,6 +19,7 @@ import {
   setDay,
 } from "date-fns";
 import { DateRange } from "react-day-picker";
+import { englishPhrases } from "@/utils/searchPhrases";
 import { editDistance, findFuzzyPhrase } from "@/utils/fuzzyMatch";
 
 const MONTH_PREFIXES = [
@@ -216,6 +217,15 @@ export const parseSearchQuery = (
   context: SearchContext,
   options: ParseOptions = {},
 ): ParsedFilterState => {
+  query = englishPhrases(
+    query,
+    [
+      ...context.accounts,
+      ...context.categories,
+      ...context.subCategories,
+      ...context.vendors,
+    ].map((entity) => entity.name),
+  );
   const result: ParsedFilterState = {
     searchTerm: query,
     selectedAccounts: undefined,
@@ -518,6 +528,10 @@ export const parseSearchQuery = (
       from: startOfYear(subWeeks(today, 52)),
       to: endOfYear(subWeeks(today, 52)),
     };
+  } else if (/\b(next|coming|upcoming) year\b/.test(lowerQuery)) {
+    replaceMatch("(next|coming|upcoming) year");
+    const next = addMonths(today, 12);
+    result.dateRange = { from: startOfYear(next), to: endOfYear(next) };
   }
 
   // --- Quarter Parsing ---
@@ -777,6 +791,33 @@ export const parseSearchQuery = (
     result.dateRange = { from: today, to: addYears(today, 100) };
   }
 
+  // A week, month, year or decade either side of today, with any of the usual
+  // words for it. Weeks and decades count from today; months and years are
+  // whole calendar ones.
+  const periodMatch = lowerQuery.match(
+    /\b(last|past|previous|next|coming|upcoming)\s+(week|month|year|decade)\b/,
+  );
+  if (periodMatch) {
+    const [phrase, word, unit] = periodMatch;
+    const step = ["next", "coming", "upcoming"].includes(word) ? 1 : -1;
+    const fromToday = (other: Date) =>
+      step > 0 ? { from: today, to: other } : { from: other, to: today };
+    if (unit === "week") {
+      result.dateRange = fromToday(addWeeks(today, step));
+    } else if (unit === "month") {
+      const month = addMonths(today, step);
+      result.dateRange = { from: startOfMonth(month), to: endOfMonth(month) };
+    } else if (unit === "year") {
+      const year = addYears(today, step);
+      result.dateRange = { from: startOfYear(year), to: endOfYear(year) };
+    } else {
+      result.dateRange = fromToday(addYears(today, step * 10));
+    }
+    remainingQuery = remainingQuery
+      .replace(new RegExp(phrase, "gi"), "")
+      .trim();
+  }
+
   // --- 1.0 Explicit Date Parsing (Range: DD/MM/YYYY - DD/MM/YYYY) ---
   // Check for ranges first so single-date regex doesn't consume the start date
   // Supports: 01/01/2025-31/01/2025, 01/01/2025 - 31/01/2025, 01/01/2025 to 31/01/2025
@@ -897,6 +938,22 @@ export const parseSearchQuery = (
       result.dateRange = { from: startDate, to: endDate };
       remainingQuery = remainingQuery.replace(monthYearMatch[0], "").trim();
     }
+  }
+
+  // A year on its own ("2027", "rent in 2027") means that whole year, unless
+  // the words or symbol before it make it an amount or a count.
+  const bareYear = result.dateRange
+    ? null
+    : remainingQuery.match(
+        /(?<!\b(?:over|under|above|below|than|of|amount|exactly|equals?|top|to|and|between|last|past|next|coming)\s)(?<![$€£₹.,\-/\d])\b(?:(?:in|for|during)\s+)?((?:19|20)\d{2})\b(?![.,\-/]?\d)(?!\s*(?:days?|weeks?|months?|years?|euros?|dollars?)\b)/i,
+      );
+  if (bareYear) {
+    const year = parseInt(bareYear[1], 10);
+    result.dateRange = {
+      from: new Date(year, 0, 1, 12),
+      to: new Date(year, 11, 31, 12),
+    };
+    remainingQuery = remainingQuery.replace(bareYear[0], "").trim();
   }
 
   // --- 1.1 Generic Relative Date Parsing ("last 3 months", "past 30 days", "last one year", "one year data") ---

@@ -19,7 +19,8 @@ import {
 } from "@/hooks/useContinuitySync";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
-import { continuitySync } from "@/utils/continuitySync";
+import { continuitySync, type CopySummary } from "@/utils/continuitySync";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import {
   PULL_THRESHOLD,
@@ -36,7 +37,7 @@ import LoadingSpinner from "./feedback/LoadingSpinner";
  * report changes through `useContinuitySync().triggerExport`.
  */
 export const ContinuitySyncManager = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { config, isReady, needsPermission, folderSyncSupported } =
     useSyncConfig();
   const passphrase = useSyncPassphrase();
@@ -50,14 +51,20 @@ export const ContinuitySyncManager = () => {
   const activeLedgerId = useRef<string | undefined>(activeLedger?.id);
   const switchLedgerRef = useRef(switchLedger);
   const warnSafetyCopyRef = useRef(warnSafetyCopy);
+  const updated = t("sync.updated", {
+    defaultValue: "Updated with the changes from your sync folder.",
+  });
+  const updatedText = useRef(updated);
   useEffect(() => {
     activeLedgerId.current = activeLedger?.id;
     switchLedgerRef.current = switchLedger;
     warnSafetyCopyRef.current = warnSafetyCopy;
+    updatedText.current = updated;
   });
 
   // Set when a sync replaced this device's books with another device's.
   const loadedFromFolder = useRef(false);
+  const pulling = useRef(false);
   // True only while a sync started by pulling runs, so background syncs (app
   // opened, back to the front) never flash the indicator.
   const [pullSyncing, setPullSyncing] = useState(false);
@@ -87,6 +94,10 @@ export const ContinuitySyncManager = () => {
           ledgers[0];
         if (target) await switchLedgerRef.current(target.id, target);
       },
+      onReplaced: () => {
+        // A pull says so itself; otherwise the books would change in silence.
+        if (!pulling.current) showInfo(updatedText.current);
+      },
       onSafetyCopyFailed: () => warnSafetyCopyRef.current(false),
     });
     void continuitySync.syncNow();
@@ -107,10 +118,12 @@ export const ContinuitySyncManager = () => {
   // device's changes come in. Backups are separate and keep their own schedule.
   const pullSync = useCallback(async () => {
     loadedFromFolder.current = false;
+    pulling.current = true;
     setPullSyncing(true);
     try {
       await continuitySync.syncNow();
     } finally {
+      pulling.current = false;
       setPullSyncing(false);
     }
     const after = continuitySync.getStatus();
@@ -155,6 +168,24 @@ export const ContinuitySyncManager = () => {
   });
   const showPull = enabled && (pullDistance > 0 || pullSyncing);
 
+  const describeCopy = ({ ledgers, transactions, savedAt }: CopySummary) => {
+    const counts = t("sync.conflict.counts", {
+      ledgers,
+      transactions,
+      defaultValue: "Ledgers: {{ledgers}}. Transactions: {{transactions}}.",
+    });
+    const saved = savedAt ? new Date(savedAt) : undefined;
+    if (!saved || Number.isNaN(saved.getTime())) return counts;
+    return `${counts} ${t("sync.conflict.saved", {
+      date: formatDisplayDate(saved, i18n.language),
+      time: saved.toLocaleTimeString(i18n.language, {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      defaultValue: "Saved {{date}}, {{time}}.",
+    })}`;
+  };
+
   if (status.state === "syncing" && status.loading) {
     return (
       <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-center justify-center">
@@ -192,23 +223,48 @@ export const ContinuitySyncManager = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {t("sync.conflict.title", {
-                defaultValue: "Changes on two devices",
+                defaultValue: "Which copy do you want to keep?",
               })}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2">
                 <p>
-                  {t("sync.conflict.body", {
-                    defaultValue:
-                      "This device and another device both changed your books since they last synced. Choose which copy to keep.",
-                  })}
+                  {status.state === "conflict" && status.firstSync
+                    ? t("sync.conflict.firstSync", {
+                        defaultValue:
+                          "This device has not synced with this folder before, and the two hold different books.",
+                      })
+                    : t("sync.conflict.body", {
+                        defaultValue:
+                          "Your books changed on this device and on another one since they last synced, so the two copies differ.",
+                      })}
                 </p>
+                {status.state === "conflict" && (
+                  <dl className="grid gap-2 rounded-md border p-3 text-foreground">
+                    <div>
+                      <dt className="font-medium">
+                        {t("sync.conflict.thisDevice", {
+                          defaultValue: "This device",
+                        })}
+                      </dt>
+                      <dd>{describeCopy(status.device)}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-medium">
+                        {t("sync.conflict.otherDevice", {
+                          defaultValue: "Other device (sync folder)",
+                        })}
+                      </dt>
+                      <dd>{describeCopy(status.folder)}</dd>
+                    </div>
+                  </dl>
+                )}
                 <p>
                   {t("sync.conflict.keptAside", {
                     file:
                       status.state === "conflict" ? status.conflictFile : "",
                     defaultValue:
-                      "The other copy is saved in your sync folder as {{file}}, so nothing is lost. You can import it later if you need it.",
+                      "The copy you do not choose is saved in your sync folder as {{file}}, so nothing is lost.",
                   })}
                 </p>
               </div>

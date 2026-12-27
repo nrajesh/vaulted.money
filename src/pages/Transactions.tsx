@@ -1,12 +1,16 @@
 "use client";
 
+import type { AppAction } from "@/utils/appActions";
+import { ToastAction } from "@/components/ui/toast";
+import { findBrokenTransfers } from "@/utils/brokenTransfers";
+import { RepairTransfersDialog } from "@/components/transactions/RepairTransfersDialog";
 import { describeAiError, findAiProviderError } from "@/utils/aiProviderError";
 
 import { BatchScanDialog } from "@/components/attachments/BatchScanDialog";
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import React, { useState } from "react";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { recordChanges, recordOutcome } from "@/utils/changeHistory";
 import { findTransferPairs } from "@/utils/transactionMaintenance";
 import { viewChangesAction } from "@/components/ViewChangesAction";
@@ -24,13 +28,22 @@ import {
 import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { computeRunningBalances } from "@/utils/runningBalance";
-import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
+import { transactionCopyToEdit } from "@/utils/duplicateTransaction";
 import { cn } from "@/lib/utils";
-import AddEditTransactionDialog from "@/components/dialogs/AddEditTransactionDialog";
+import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { PaymentInboxTray } from "@/components/transactions/PaymentInboxTray";
+import { usePaymentInbox } from "@/hooks/usePaymentInbox";
+import {
+  accountForCard,
+  draftFromPayment,
+  rememberCardAccount,
+  type WaitingPayment,
+} from "@/utils/paymentInbox";
+import { ReferenceChip } from "@/components/filters/ReferenceChip";
 import { SearchFilterBar } from "@/components/filters/SearchFilterBar";
 import { useTransactionFilters } from "@/hooks/transactions/useTransactionFilters";
 // import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
@@ -43,7 +56,7 @@ import {
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
 import { projectScheduledTransactions } from "@/utils/forecasting";
-import { addMonths } from "date-fns";
+import { addMonths, format } from "date-fns";
 import { Transaction } from "@/data/finance-data";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { TransactionPageHeader } from "@/components/transactions/TransactionPageHeader";
@@ -59,6 +72,8 @@ import { useAIConfig } from "@/hooks/useAIConfig";
 import { Link } from "react-router-dom";
 import { isAiReady } from "@/utils/aiModels";
 import { Button } from "@/components/ui/button";
+import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useTranslation } from "react-i18next";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
@@ -66,18 +81,29 @@ import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 const isUncategorized = (t: { category?: string | null }) =>
   !t.category?.trim() || t.category.toLowerCase() === "uncategorized";
 
+/** What a delete needs to know about an entry; projected ones are dates to come. */
+interface DeletableEntry {
+  id: string;
+  transfer_id?: string;
+  is_projected?: boolean;
+  recurrence_id?: string;
+  date?: string;
+}
+
 const Transactions = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { toast } = useToast();
   //   const session = useSession();
   const {
     transactions: allTransactions,
     scheduledTransactions,
     isLoadingTransactions,
+    isLoadingScheduledTransactions,
     deleteMultipleTransactions,
+    deleteMultipleScheduledTransactions,
     invalidateAllData,
     addTransaction,
     accounts,
-    vendors,
     categories,
     subCategories,
     unlinkTransaction,
@@ -117,13 +143,14 @@ const Transactions = () => {
     setMaxAmount,
     setLimit,
     setTransactionType,
+    handleResetFilters,
   } = useTransactionFilters();
 
   const location = useLocation();
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (location.state) {
+    if (location.state && !("appAction" in (location.state as object))) {
       // A tapped budget opens its transactions (see budgetNavigation.ts).
       applyBudgetNavigation(location.state as BudgetNavigationState, {
         setSearchTerm,
@@ -154,12 +181,23 @@ const Transactions = () => {
     setSelectedSubCategories,
     setSelectedVendors,
     setDateRange,
+    handleResetFilters,
+    location.pathname,
+    navigate,
+    t,
+    toast,
   ]);
 
   const dataProvider = useDataProvider();
   const warnSafetyCopy = useSafetyBackupWarning();
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isRepairOpen, setIsRepairOpen] = useState(false);
+  // A repair for transfers older versions saved wrongly; most people have none.
+  const hasBrokenTransfers = React.useMemo(
+    () => findBrokenTransfers(allTransactions, accounts).length > 0,
+    [allTransactions, accounts],
+  );
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
 
@@ -177,7 +215,61 @@ const Transactions = () => {
 
   const [isBulkCategorizing, setIsBulkCategorizing] = useState(false);
 
-  const { toast } = useToast();
+  // Card payments noted by the iPhone shortcut while the app was closed.
+  const paymentInbox = usePaymentInbox();
+  const reviewing = React.useRef<WaitingPayment | null>(null);
+  const reviewPayment = (payment: WaitingPayment) => {
+    reviewing.current = payment;
+    const account = accountForCard(
+      activeLedger?.id ?? "",
+      payment.card,
+      accounts,
+    );
+    setEditingTransaction(
+      draftFromPayment(
+        payment,
+        account,
+        allTransactions,
+      ) as unknown as Transaction,
+    );
+    setIsDialogOpen(true);
+  };
+
+  // A shortcut on the app icon, or Siri (see appActions.ts).
+  const appAction = (location.state as { appAction?: AppAction } | null)
+    ?.appAction;
+  React.useEffect(() => {
+    if (!appAction) return;
+    if (appAction.type === "add-transaction") {
+      const { amount, payee, account } = appAction.draft;
+      const known = accounts.find(
+        (a) => a.name.toLowerCase() === account?.toLowerCase(),
+      );
+      setEditingTransaction(
+        (amount || payee || known
+          ? {
+              date: `${format(new Date(), "yyyy-MM-dd")}T12:00:00`,
+              account: known?.name ?? "",
+              vendor: payee ?? "",
+              category: "",
+              remarks: "",
+              amount: -(amount ?? 0),
+              singleSided: true,
+            }
+          : null) as Transaction | null,
+      );
+      setIsDialogOpen(true);
+    } else if (appAction.type === "search") {
+      handleResetFilters();
+      // The box mounts with the page; open it on the next frame.
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLButtonElement>("[data-search-trigger]")
+          ?.click(),
+      );
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [appAction, accounts, handleResetFilters, navigate, location.pathname]);
 
   const projectedTransactions = React.useMemo(() => {
     if (scheduledTransactions.length > 0) {
@@ -197,12 +289,18 @@ const Transactions = () => {
     return [];
   }, [scheduledTransactions, dateRange?.to]);
 
+  const combinedTransactions = React.useMemo(
+    () => [...allTransactions, ...projectedTransactions],
+    [allTransactions, projectedTransactions],
+  );
+
   // Every account's balance after each of its transactions. Built from the
   // whole ledger, never the filtered list, so a filter cannot change it.
+  // Scheduled transactions get a projected balance.
   const runningBalances = React.useMemo(
     () =>
       computeRunningBalances(
-        allTransactions,
+        combinedTransactions,
         new Map(
           (accounts || []).map((account) => [
             account.name.trim().toLowerCase(),
@@ -210,15 +308,48 @@ const Transactions = () => {
           ]),
         ),
       ),
-    [allTransactions, accounts],
+    [combinedTransactions, accounts],
   );
 
-  const combinedTransactions = React.useMemo(
-    () => [...allTransactions, ...projectedTransactions],
-    [allTransactions, projectedTransactions],
+  // "Show" on the added toast links to one entry (?id=), as a schedule's
+  // calendar button does. It shows whatever the filters say.
+  const [searchParams] = useSearchParams();
+  const targetId = searchParams.get("id");
+  const clearTargetId = React.useCallback(
+    () => navigate("/transactions", { replace: true }),
+    [navigate],
   );
+  // Searching or filtering leaves the single entry. Accounts are left out:
+  // the default account is selected by itself once accounts load.
+  const filterSignature = JSON.stringify([
+    searchTerm,
+    selectedCategories,
+    selectedSubCategories,
+    selectedVendors,
+    dateRange,
+    excludeTransfers,
+    minAmount,
+    maxAmount,
+    limit,
+    transactionType,
+  ]);
+  const signatureRef = React.useRef(filterSignature);
+  React.useEffect(() => {
+    if (signatureRef.current === filterSignature) return;
+    signatureRef.current = filterSignature;
+    if (targetId) clearTargetId();
+  }, [filterSignature, targetId, clearTargetId]);
 
   const filteredTransactions = React.useMemo(() => {
+    if (targetId) {
+      const target = combinedTransactions.find((row) => row.id === targetId);
+      // A transfer is one entry to the user: show both of its sides.
+      return combinedTransactions.filter(
+        (row) =>
+          row.id === targetId ||
+          (!!target?.transfer_id && row.transfer_id === target.transfer_id),
+      );
+    }
     let result = combinedTransactions.filter((t) => {
       if (dateRange?.from) {
         const tDate = new Date(t.date);
@@ -313,40 +444,68 @@ const Transactions = () => {
     limit,
     sortOrder,
     transactionType,
+    targetId,
   ]);
+
+  /** Entries waiting for "only this, or the whole series?". */
+  const [seriesChoice, setSeriesChoice] = React.useState<DeletableEntry[]>([]);
+
+  const deleteEntries = React.useCallback(
+    async (entries: DeletableEntry[]) => {
+      // Real transactions are deleted. Projected transactions are 'skipped'.
+      await deleteMultipleTransactions(entries);
+      if (entries.some((entry) => entry.is_projected)) {
+        toast({
+          title: t("transactions.skippedUpcoming", {
+            defaultValue:
+              "Skipped. To remove the whole series, delete it under Scheduled transactions.",
+          }),
+        });
+      }
+    },
+    [t, toast, deleteMultipleTransactions],
+  );
 
   // Memoized handlers to prevent unnecessary re-renders of TransactionTable/TransactionRow
   const handleDeleteTransactionsWrapper = React.useCallback(
-    async (
-      items: {
-        id: string;
-        transfer_id?: string;
-        is_projected?: boolean;
-        recurrence_id?: string;
-        date?: string;
-      }[],
-    ) => {
-      // Simplified Logic: Directly delete without prompting.
-      // Real transactions are deleted. Projected transactions are 'skipped'.
-      const extendedItems = items.map((i) => {
-        // Find full object to carry extra metadata if needed (like recurrence_id for projected items)
-        // Actually, filteredTransactions should have it.
-        const full = filteredTransactions.find((t) => t.id === i.id);
+    async (items: DeletableEntry[]) => {
+      const entries = items.map((item) => {
+        // The list only passes ids; what decides is on the full entry.
+        const full = filteredTransactions.find((t) => t.id === item.id);
         return full
           ? {
-              ...i,
+              ...item,
               ...full,
               transfer_id: full.transfer_id || undefined,
               recurrence_id: full.recurrence_id || undefined,
             }
-          : i;
+          : item;
       });
-
-      await deleteMultipleTransactions(extendedItems);
+      // Part of a running series: ask whether the series goes too.
+      const repeats = entries.some((entry) =>
+        scheduledTransactions.some(
+          (schedule) =>
+            schedule.id === entry.recurrence_id &&
+            schedule.frequency !== "One-time",
+        ),
+      );
+      if (repeats) setSeriesChoice(entries);
+      else await deleteEntries(entries);
     },
-    [filteredTransactions, deleteMultipleTransactions],
+    [filteredTransactions, scheduledTransactions, deleteEntries],
   );
-  // Removed handleConfirmDelete and related dialogs.
+
+  const deleteWithSeries = async (entries: DeletableEntry[]) => {
+    const series = entries
+      .map((entry) => entry.recurrence_id)
+      .filter((id) => scheduledTransactions.some((s) => s.id === id));
+    // A date still to come goes with its series; there is nothing to skip.
+    const posted = entries.filter((entry) => !entry.is_projected);
+    await deleteMultipleScheduledTransactions(
+      [...new Set(series)] as string[],
+      posted.map((entry) => entry.id),
+    );
+  };
 
   const handleScheduleTransactions = (
     selectedTransactions: Transaction[],
@@ -551,7 +710,20 @@ const Transactions = () => {
   };
 
   /** `linked` holds the legs just paired as transfers: they need no category. */
-  const handleBulkCategorize = async (linked = new Set<string>()) => {
+  // Retry in a failure message must not start a second run beside one going.
+  const categorizing = React.useRef(false);
+  const handleBulkCategorize = async (linked?: Set<string>) => {
+    if (categorizing.current) return;
+    categorizing.current = true;
+    try {
+      await runBulkCategorize(linked);
+    } finally {
+      categorizing.current = false;
+    }
+  };
+
+  const runBulkCategorize = async (linked = new Set<string>()) => {
+    let recorded = false;
     // Set once there is something to categorize, so the run can be recorded.
     let attempt: {
       ledgerId: string;
@@ -740,17 +912,20 @@ const Transactions = () => {
         const { backedUp } = await withSafetyBackup(
           dataProvider,
           { reason: "ai_categorize" },
-          async () => {
+          async (safetyBackupId) => {
             const write = async () => {
               for (let i = 0; i < updates.length; i++) {
                 await updateTransaction(updates[i]);
               }
             };
             if (!attempt) return write();
+            // From here the run records its own failure.
+            recorded = true;
             ({ runId } = await recordChanges(
               dataProvider,
               {
                 ...attempt,
+                safetyBackupId,
                 sources,
                 unanswered,
                 kinds: ["changed"],
@@ -817,7 +992,7 @@ const Transactions = () => {
       }
     } catch (e) {
       console.error("Bulk categorization error:", e);
-      if (attempt) {
+      if (attempt && !recorded) {
         await recordOutcome(
           dataProvider,
           attempt,
@@ -931,6 +1106,93 @@ const Transactions = () => {
     [setEditingTransaction, setIsDialogOpen],
   );
 
+  // Duplicate opens the add window filled in, dated today.
+  const handleMove = React.useCallback(
+    async (rows: Transaction[], day: string) => {
+      for (const row of rows) await updateTransaction({ ...row, date: day });
+      toast({
+        title: t("transactionsTable.moved", { defaultValue: "Date changed" }),
+        action: (
+          <ToastAction
+            altText={t("transactionsTable.undoMove", { defaultValue: "Undo" })}
+            onClick={async () => {
+              for (const row of rows) await updateTransaction(row);
+            }}
+          >
+            {t("transactionsTable.undoMove", { defaultValue: "Undo" })}
+          </ToastAction>
+        ),
+      });
+    },
+    [updateTransaction, toast, t],
+  );
+
+  const handleCopyToToday = React.useCallback(
+    async (rows: Transaction[]) => {
+      for (const row of rows) {
+        await addTransaction(transactionCopyToEdit(row, combinedTransactions));
+      }
+      toast({
+        title: t("transactionsTable.copied", {
+          defaultValue: "Copied to today",
+        }),
+      });
+    },
+    [addTransaction, combinedTransactions, toast, t],
+  );
+
+  // Today's entry replaces that future date, so it is not recorded twice.
+  const handleMakeHappen = React.useCallback(
+    async (rows: Transaction[]) => {
+      for (const row of rows) {
+        const entry = {
+          ...transactionCopyToEdit(row, combinedTransactions),
+          recurrence_id: row.recurrence_id,
+          is_scheduled_origin: true,
+        };
+        await addTransaction(entry);
+      }
+      await deleteMultipleTransactions(
+        rows.map((row) => ({
+          ...row,
+          transfer_id: row.transfer_id ?? undefined,
+          recurrence_id: row.recurrence_id ?? undefined,
+        })),
+      );
+    },
+    [addTransaction, deleteMultipleTransactions, combinedTransactions],
+  );
+
+  const handleShowOnly = React.useCallback(
+    (field: "vendor" | "category" | "account", name: string) => {
+      // The filters hold slugs, as the filter pickers do.
+      const value = slugify(name);
+      if (field === "vendor") setSelectedVendors([value]);
+      else if (field === "account") setSelectedAccounts([value]);
+      else {
+        setSelectedCategories([value]);
+        setSelectedSubCategories([]);
+      }
+    },
+    [
+      setSelectedVendors,
+      setSelectedAccounts,
+      setSelectedCategories,
+      setSelectedSubCategories,
+    ],
+  );
+
+  const handleDuplicate = React.useCallback(
+    (transaction: Transaction) => {
+      // No id: the window adds it as a new transaction.
+      setEditingTransaction(
+        transactionCopyToEdit(transaction, allTransactions) as Transaction,
+      );
+      setIsDialogOpen(true);
+    },
+    [allTransactions, setEditingTransaction, setIsDialogOpen],
+  );
+
   // The List and details / Table switch shares the filter row with Reset
   // (it used to sit alone on a row of its own, 52px tall). It shows only when
   // the page is wide enough for the split, as before.
@@ -973,6 +1235,9 @@ const Transactions = () => {
             onImportStatement={() => setIsStatementOpen(true)}
             onExportClick={handleExport}
             onDetectTransfers={handleDetectTransfers}
+            onCheckTransfers={
+              hasBrokenTransfers ? () => setIsRepairOpen(true) : undefined
+            }
             onAddTransaction={() => {
               setEditingTransaction(null);
               setIsDialogOpen(true);
@@ -988,6 +1253,12 @@ const Transactions = () => {
 
         <div>
           <SearchFilterBar trailing={layoutToggle} />
+          <PaymentInboxTray
+            payments={paymentInbox.payments}
+            onReview={reviewPayment}
+            onDiscard={paymentInbox.remove}
+          />
+          {targetId && <ReferenceChip onClear={clearTargetId} />}
         </div>
       </div>
 
@@ -1008,10 +1279,17 @@ const Transactions = () => {
           <TransactionTable
             transactions={filteredTransactions}
             allData={combinedTransactions}
-            loading={isLoadingTransactions}
+            // Upcoming scheduled payments sort to the top of the list, so wait for
+            // them too: drawn first without them, every row jumped down.
+            loading={isLoadingTransactions || isLoadingScheduledTransactions}
             onRefresh={invalidateAllData}
             onDeleteTransactions={handleDeleteTransactionsWrapper}
             onAddTransaction={addTransaction}
+            onDuplicate={handleDuplicate}
+            onMove={handleMove}
+            onCopyToToday={handleCopyToToday}
+            onMakeHappen={handleMakeHappen}
+            onShowOnly={handleShowOnly}
             onScheduleTransactions={handleScheduleTransactions}
             onUnlinkTransaction={handleUnlinkTransaction}
             onLinkTransactions={handleLinkTransactions}
@@ -1034,9 +1312,7 @@ const Transactions = () => {
                 setEditingTransaction(transaction);
                 setIsDialogOpen(true);
               }}
-              onDuplicate={(transaction) =>
-                addTransaction(duplicateTransactionPayload(transaction))
-              }
+              onDuplicate={handleDuplicate}
               onDelete={(transaction) => {
                 setDetailId(null);
                 handleDeleteTransactionsWrapper([
@@ -1051,6 +1327,11 @@ const Transactions = () => {
         </div>
       </div>
 
+      <RepairTransfersDialog
+        isOpen={isRepairOpen}
+        onOpenChange={setIsRepairOpen}
+      />
+
       <StatementImportDialog
         open={isStatementOpen}
         onOpenChange={setIsStatementOpen}
@@ -1061,8 +1342,21 @@ const Transactions = () => {
       />
       <AddEditTransactionDialog
         isOpen={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) reviewing.current = null;
+        }}
         onSuccess={(accountName) => {
+          const payment = reviewing.current;
+          if (payment) {
+            reviewing.current = null;
+            rememberCardAccount(
+              activeLedger?.id ?? "",
+              payment.card,
+              accountName ?? "",
+            );
+            void paymentInbox.remove(payment.id);
+          }
           if (accountName && selectedAccounts.length > 0) {
             const slugifiedAccount = slugify(accountName);
             if (!selectedAccounts.includes(slugifiedAccount)) {
@@ -1089,6 +1383,19 @@ const Transactions = () => {
           invalidateAllData();
         }}
         transactionToEdit={editingTransaction}
+      />
+
+      <DeleteSeriesDialog
+        isOpen={seriesChoice.length > 0}
+        onClose={() => setSeriesChoice([])}
+        upcoming={seriesChoice.every((entry) => entry.is_projected)}
+        count={seriesChoice.length}
+        date={formatDisplayDate(
+          seriesChoice[0]?.date ?? new Date(),
+          i18n.language,
+        )}
+        onOnlyThis={() => void deleteEntries(seriesChoice)}
+        onSeries={() => void deleteWithSeries(seriesChoice)}
       />
 
       <AddEditScheduledTransactionDialog
@@ -1155,22 +1462,6 @@ const Transactions = () => {
           }
         }}
         isSubmitting={false}
-        isLoading={false}
-        accounts={accounts || []}
-        categories={categories || []}
-        allSubCategories={subCategories?.map((s) => s.name) || []}
-        allPayees={[
-          ...(accounts || []).map((a) => ({
-            value: a.name,
-            label: a.name,
-            isAccount: true,
-          })),
-          ...(vendors || []).map((v) => ({
-            value: v.name,
-            label: v.name,
-            isAccount: false,
-          })),
-        ]}
       />
 
       {mappingDialogState.isOpen && (

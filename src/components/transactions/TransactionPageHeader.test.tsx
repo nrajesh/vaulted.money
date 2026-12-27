@@ -12,6 +12,7 @@ const renderHeader = (over: Partial<Record<string, () => void>> = {}) => {
     onImportClick: vi.fn(),
     onExportClick: vi.fn(),
     onDetectTransfers: vi.fn(),
+    onCheckTransfers: vi.fn(),
     onAddTransaction: vi.fn(),
     onCleanUpDuplicates: vi.fn(),
     onShowHistory: vi.fn(),
@@ -46,5 +47,16 @@ describe("TransactionPageHeader", () => {
       await screen.findByRole("menuitem", { name: "Export CSV" }),
     );
     expect(props.onExportClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers the transfer repair only when there is something to repair", async () => {
+    const first = renderHeader();
+    await userEvent.click(screen.getByRole("button", { name: /actions/i }));
+    expect(screen.getByText("Check older transfers")).toBeInTheDocument();
+    first.unmount();
+
+    renderHeader({ onCheckTransfers: undefined });
+    await userEvent.click(screen.getByRole("button", { name: /actions/i }));
+    expect(screen.queryByText("Check older transfers")).not.toBeInTheDocument();
   });
 });

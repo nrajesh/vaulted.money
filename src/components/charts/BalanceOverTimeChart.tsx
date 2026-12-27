@@ -31,7 +31,11 @@ import { type Transaction } from "@/data/finance-data";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useTheme as useNextTheme } from "@/components/theme-provider";
-import { formatDateToDDMMYYYY, slugify } from "@/lib/utils";
+import {
+  formatDateToDDMMYYYY,
+  slugify,
+  formatDateToYYYYMMDD,
+} from "@/lib/utils";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import {
   DropdownMenu,
@@ -187,7 +191,7 @@ export function BalanceOverTimeChart({
 
     const transactionMap: { [date: string]: Transaction[] } = {};
     sortedTransactions.forEach((t) => {
-      const d = new Date(t.date).toISOString().split("T")[0];
+      const d = formatDateToYYYYMMDD(t.date);
       if (!transactionMap[d]) transactionMap[d] = [];
       transactionMap[d].push(t);
     });
@@ -264,7 +268,7 @@ export function BalanceOverTimeChart({
     dailyBalances["start_projection"] = startingBalances;
 
     sortedProjectedTransactions.forEach((transaction) => {
-      const date = new Date(transaction.date).toISOString().split("T")[0];
+      const date = formatDateToYYYYMMDD(transaction.date);
       if (!dailyBalances[date]) {
         const previousDates = Object.keys(dailyBalances).sort();
         const lastDate = previousDates[previousDates.length - 1];

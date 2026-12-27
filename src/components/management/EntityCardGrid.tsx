@@ -1,6 +1,7 @@
+import { cn } from "@/lib/utils";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Edit, Loader2, Trash2 } from "lucide-react";
+import { GripVertical, Edit, Loader2, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -50,6 +51,18 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   groupBy?: keyof T;
   /** Display text for a group heading; defaults to the raw value. */
   groupLabel?: (value: string) => string;
+  /**
+   * Every card the same height: the name on one line (cut with "…"; the
+   * details show all of it), then the figure and the quiet line.
+   */
+  uniformRows?: boolean;
+  /** More entries for a card's "…" and long-press menu. */
+  extraActions?: (item: T) => CardAction[];
+  /** Adds a handle to drag a card onto another; the menu's Move up and Move
+   *  down stay as the keyboard route. */
+  onReorder?: (id: string, targetId: string) => void;
+  /** A small mark after the name. */
+  badge?: (item: T) => React.ReactNode;
 }
 
 const plain = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
@@ -86,6 +99,10 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   isDeletable = () => true,
   groupBy,
   groupLabel,
+  uniformRows = false,
+  extraActions,
+  badge,
+  onReorder,
 }: EntityListProps<T>) => {
   const { t } = useTranslation();
   const [detailsId, setDetailsId] = React.useState<string | null>(null);
@@ -129,6 +146,13 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     const metaValues = meta
       .map((col) => ({ col, value: plain(col, item) }))
       .filter(({ value }) => !isBlank(value));
+    const metaLine = metaValues.map(({ col, value }, index) => (
+      <React.Fragment key={col.header}>
+        {index > 0 && " · "}
+        {value}
+        {col.unit && ` ${col.header.toLowerCase()}`}
+      </React.Fragment>
+    ));
     // One list for the swipe buttons and the long-press menu; the same
     // handlers as the inline Edit and Delete buttons.
     const editAction: CardAction = {
@@ -159,6 +183,8 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
       // across two columns, and pb-3 (not a margin) is the gap between them.
       <li
         key={item.id}
+        data-select-row=""
+        data-reorder-id={onReorder ? item.id : undefined}
         className={
           groupBy ? "min-w-0 break-inside-avoid pb-3" : "h-full min-w-0"
         }
@@ -172,130 +198,187 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
           // it offers nothing to swipe to or long press for.
           leftAction={deletable ? deleteAction : undefined}
           rightAction={deletable ? editAction : undefined}
-          menuActions={deletable ? [editAction, deleteAction] : []}
+          menuActions={
+            deletable
+              ? [editAction, ...(extraActions?.(item) ?? []), deleteAction]
+              : []
+          }
+          menuButtonLabel={
+            extraActions &&
+            t("cardGestures.moreActionsFor", {
+              name: item.name,
+              defaultValue: "More actions for {{name}}",
+            })
+          }
           disabled={!deletable || selectionActive || editing}
         >
-          <div
-            className={`app-mobile-row relative flex items-center gap-3 ${groupBy ? "" : "h-full"} ${
-              selected ? "app-row-selected" : ""
-            }`}
-          >
-            <Checkbox
-              checked={selected}
-              onCheckedChange={(checked) =>
-                handleRowSelect(item.id, Boolean(checked))
-              }
-              // Named after the item, so a screen reader can tell the
-              // checkboxes of a selection apart.
-              aria-label={t("management.actions.selectItem", {
-                name: item.name,
-                defaultValue: "Select {{name}}",
-              })}
-              disabled={!deletable}
-              className="touch-target relative z-10 shrink-0"
-            />
-            {/* The Edit and Delete buttons stay in the top right corner at
+          {({ menuButton }) => (
+            <div
+              className={`app-mobile-row relative flex items-center gap-3 ${groupBy ? "" : "h-full"} ${
+                selected ? "app-row-selected" : ""
+              }`}
+            >
+              <Checkbox
+                checked={selected}
+                onCheckedChange={(checked) =>
+                  handleRowSelect(item.id, Boolean(checked))
+                }
+                // Named after the item, so a screen reader can tell the
+                // checkboxes of a selection apart.
+                aria-label={t("management.actions.selectItem", {
+                  name: item.name,
+                  defaultValue: "Select {{name}}",
+                })}
+                disabled={!deletable}
+                className="touch-target relative z-10 shrink-0"
+              />
+              {/* The Edit and Delete buttons stay in the top right corner at
                 every text size (they used to wrap onto a row of their own at
                 Larger text on a phone, about 45px per card); the name and
                 amount wrap in the room that is left. */}
-            <div data-card-name="" className="min-w-0 flex-1">
-              {/* Wraps: when the name and the amount don't fit side by side
+              {onReorder && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  data-drag-handle=""
+                  className="touch-target relative z-10 -mx-1 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
+                  onPointerDown={(event) =>
+                    event.currentTarget.setPointerCapture?.(event.pointerId)
+                  }
+                  onPointerUp={(event) => {
+                    const target = document
+                      .elementFromPoint(event.clientX, event.clientY)
+                      ?.closest<HTMLElement>("[data-reorder-id]")
+                      ?.dataset.reorderId;
+                    if (target && target !== item.id)
+                      onReorder(item.id, target);
+                  }}
+                >
+                  <GripVertical className="h-4 w-4" />
+                </button>
+              )}
+              <div data-card-name="" className="min-w-0 flex-1">
+                {uniformRows ? (
+                  <>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <div
+                        data-card-title=""
+                        className="relative z-10 w-fit min-w-0 max-w-full truncate text-base font-semibold [&>button]:block [&>button]:max-w-full [&>button]:truncate"
+                      >
+                        {nameColumn ? rendered(nameColumn, item) : item.name}
+                      </div>
+                      {badge?.(item)}
+                    </div>
+                    <p className="mt-0.5 flex min-w-0 items-baseline gap-x-2 text-sm text-muted-foreground">
+                      {primary && (
+                        <span className="shrink-0 text-base font-semibold tabular-nums text-foreground">
+                          {plain(primary, item)}
+                        </span>
+                      )}
+                      <span className="min-w-0 truncate">{metaLine}</span>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    {/* Wraps: when the name and the amount don't fit side by side
                   (Larger text, 360px), the amount moves below the name
                   rather than squeezing it to a letter per line. */}
-              <div
-                data-card-heading=""
-                className="flex flex-wrap items-baseline justify-between gap-x-3"
-              >
-                <div className="relative z-10 min-w-0 break-words text-base font-semibold">
-                  {nameColumn ? rendered(nameColumn, item) : item.name}
-                </div>
-                {primary && (
-                  <div className="shrink-0 text-base font-semibold tabular-nums">
-                    {plain(primary, item)}
-                  </div>
+                    <div
+                      data-card-heading=""
+                      className="flex flex-wrap items-baseline justify-between gap-x-3"
+                    >
+                      <div className="relative z-10 min-w-0 break-words text-base font-semibold">
+                        {nameColumn ? rendered(nameColumn, item) : item.name}
+                      </div>
+                      {primary && (
+                        <div className="shrink-0 text-base font-semibold tabular-nums">
+                          {plain(primary, item)}
+                        </div>
+                      )}
+                    </div>
+                    {metaValues.length > 0 && (
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        {metaLine}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
-              {metaValues.length > 0 && (
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  {metaValues.map(({ col, value }, index) => (
-                    <React.Fragment key={col.header}>
-                      {index > 0 && " · "}
-                      {value}
-                      {col.unit && ` ${col.header.toLowerCase()}`}
-                    </React.Fragment>
-                  ))}
-                </p>
+              {isUpdating && editing ? (
+                <Loader2 className="m-2 h-4 w-4 shrink-0 animate-spin" />
+              ) : (
+                <div className="relative z-10 ml-auto flex shrink-0 gap-1 self-start">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={cn("h-9 w-9", extraActions && "max-sm:hidden")}
+                    onClick={() => handleEditClick(item)}
+                    disabled={!deletable}
+                    aria-label={t("management.actions.editNamed", {
+                      name: item.name,
+                      defaultValue: "Edit {{name}}",
+                    })}
+                  >
+                    <Edit className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={cn(
+                      "h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text",
+                      extraActions && "max-sm:hidden",
+                    )}
+                    onClick={() => handleDeleteClick(item)}
+                    disabled={!deletable}
+                    aria-label={t("management.actions.deleteNamed", {
+                      name: item.name,
+                      defaultValue: "Delete {{name}}",
+                    })}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  {menuButton}
+                </div>
               )}
-            </div>
-            {isUpdating && editing ? (
-              <Loader2 className="m-2 h-4 w-4 shrink-0 animate-spin" />
-            ) : (
-              <div className="relative z-10 ml-auto flex shrink-0 gap-1 self-start">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9"
-                  onClick={() => handleEditClick(item)}
-                  disabled={!deletable}
-                  aria-label={t("management.actions.editNamed", {
-                    name: item.name,
-                    defaultValue: "Edit {{name}}",
-                  })}
-                >
-                  <Edit className="h-4 w-4" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
-                  onClick={() => handleDeleteClick(item)}
-                  disabled={!deletable}
-                  aria-label={t("management.actions.deleteNamed", {
-                    name: item.name,
-                    defaultValue: "Delete {{name}}",
-                  })}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </div>
-            )}
-            {/* The rest of the card opens the details. It sits under the name,
+              {/* The rest of the card opens the details. It sits under the name,
             checkbox and buttons, which keep their own clicks. It covers the
             card, so it is marked as a surface a swipe may start on. */}
-            {!editing && (
-              // Hovering (or focusing) a card previews what the details hold.
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    data-swipe-surface=""
-                    className="absolute inset-0 rounded-[inherit] border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                    onClick={() => setDetailsId(item.id)}
-                    aria-label={t("management.actions.detailsNamed", {
-                      name: item.name,
-                      defaultValue: "Details: {{name}}",
-                    })}
-                  />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  <dl className="space-y-0.5 text-xs">
-                    {detailColumns.map((col) => {
-                      const value = plain(col, item);
-                      if (isBlank(value)) return null;
-                      return (
-                        <div key={col.header} className="flex gap-3">
-                          <dt className="opacity-80">{col.header}</dt>
-                          <dd className="ml-auto font-medium tabular-nums">
-                            {value}
-                          </dd>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                </TooltipContent>
-              </Tooltip>
-            )}
-          </div>
+              {!editing && (
+                // Hovering (or focusing) a card previews what the details hold.
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      data-swipe-surface=""
+                      className="absolute inset-0 rounded-[inherit] border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                      onClick={() => setDetailsId(item.id)}
+                      aria-label={t("management.actions.detailsNamed", {
+                        name: item.name,
+                        defaultValue: "Details: {{name}}",
+                      })}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <dl className="space-y-0.5 text-xs">
+                      {detailColumns.map((col) => {
+                        const value = plain(col, item);
+                        if (isBlank(value)) return null;
+                        return (
+                          <div key={col.header} className="flex gap-3">
+                            <dt className="opacity-80">{col.header}</dt>
+                            <dd className="ml-auto font-medium tabular-nums">
+                              {value}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+          )}
         </SwipeableCard>
       </li>
     );

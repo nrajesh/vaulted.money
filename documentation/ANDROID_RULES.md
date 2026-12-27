@@ -243,3 +243,7 @@ These rules are **normative**. The AI agent that designs and implements the Andr
     - Each data store (what it holds and why).
     - Each third-party SDK (purpose, data collected).
   - Keep comments and README sections up to date with actual behavior so that privacy and security reviews are straightforward.
+
+## App icon shortcuts
+
+`res/xml/shortcuts.xml` opens `MainActivity` with a `vaultedmoney://` address, which `src/utils/appActions.ts` reads. Keep it in step with the iPhone quick actions.

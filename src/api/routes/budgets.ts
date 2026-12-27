@@ -1,3 +1,4 @@
+import { budgetDay } from "@/lib/utils";
 import { z } from "zod";
 import type { Budget } from "@/types/dataProvider";
 import {
@@ -9,7 +10,7 @@ import {
   notFound,
   parse,
 } from "../http";
-import { format, parseISO, subMonths } from "date-fns";
+import { format, subMonths } from "date-fns";
 import { calculateBudgetSpent, getBudgetPeriod } from "@/utils/budgetUtils";
 import {
   buildBudgetSuggestions,
@@ -353,8 +354,8 @@ export const budgetRoutes: RouteDef[] = [
           const asOf = subMonths(now, i * step);
           const { startDate, endDate } = getBudgetPeriod(budget, asOf);
           // Nothing earlier than the budget itself can count as missed.
-          if (endDate < parseISO(budget.start_date)) break;
-          if (budget.end_date && startDate > parseISO(budget.end_date))
+          if (endDate < budgetDay(budget.start_date)) break;
+          if (budget.end_date && startDate > budgetDay(budget.end_date))
             continue;
           const spent = roundCents(
             calculateBudgetSpent(

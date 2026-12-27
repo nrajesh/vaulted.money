@@ -8,11 +8,18 @@ import type { AreaTranslations } from "./types";
 export const syncAndPlatforms: AreaTranslations = {
   en: {
     sync: {
+      updated: "Updated with the changes from your sync folder.",
       conflict: {
-        title: "Changes on two devices",
-        body: "This device and another device both changed your books since they last synced. Choose which copy to keep.",
+        title: "Which copy do you want to keep?",
+        body: "Your books changed on this device and on another one since they last synced, so the two copies differ.",
+        firstSync:
+          "This device has not synced with this folder before, and the two hold different books.",
+        thisDevice: "This device",
+        otherDevice: "Other device (sync folder)",
+        counts: "Ledgers: {{ledgers}}. Transactions: {{transactions}}.",
+        saved: "Saved {{date}}, {{time}}.",
         keptAside:
-          "The other copy is saved in your sync folder as {{file}}, so nothing is lost. You can import it later if you need it.",
+          "The copy you do not choose is saved in your sync folder as {{file}}, so nothing is lost.",
         useFolder: "Use the other device's copy",
         useDevice: "Keep this device's copy",
       },
@@ -100,11 +107,18 @@ export const syncAndPlatforms: AreaTranslations = {
   },
   es: {
     sync: {
+      updated: "Actualizado con los cambios de tu carpeta de sincronización.",
       conflict: {
-        title: "Cambios en dos dispositivos",
-        body: "Este dispositivo y otro cambiaron tus libros desde la última sincronización. Elige qué copia conservar.",
+        title: "¿Qué copia quieres conservar?",
+        body: "Tus libros cambiaron en este dispositivo y en otro desde la última sincronización, así que las dos copias son distintas.",
+        firstSync:
+          "Este dispositivo no se había sincronizado antes con esta carpeta, y los libros de cada uno son distintos.",
+        thisDevice: "Este dispositivo",
+        otherDevice: "Otro dispositivo (carpeta de sincronización)",
+        counts: "Libros: {{ledgers}}. Transacciones: {{transactions}}.",
+        saved: "Guardado el {{date}}, {{time}}.",
         keptAside:
-          "La otra copia se guarda en tu carpeta de sincronización como {{file}}, así que no se pierde nada. Puedes importarla más tarde si la necesitas.",
+          "La copia que no elijas se guarda en tu carpeta de sincronización como {{file}}, así que no se pierde nada.",
         useFolder: "Usar la copia del otro dispositivo",
         useDevice: "Conservar la copia de este dispositivo",
       },
@@ -192,11 +206,17 @@ export const syncAndPlatforms: AreaTranslations = {
   },
   zh: {
     sync: {
+      updated: "已更新为同步文件夹中的更改。",
       conflict: {
-        title: "两台设备都有更改",
-        body: "自上次同步以来，这台设备和另一台设备都更改了你的账本。请选择保留哪一份。",
+        title: "你想保留哪一份？",
+        body: "自上次同步以来，你的账本在这台设备和另一台设备上都有更改，因此两份内容不同。",
+        firstSync: "这台设备之前没有与此文件夹同步过，两者的账本不同。",
+        thisDevice: "这台设备",
+        otherDevice: "另一台设备（同步文件夹）",
+        counts: "账本：{{ledgers}}。交易：{{transactions}}。",
+        saved: "保存于 {{date}} {{time}}。",
         keptAside:
-          "另一份已保存在同步文件夹中，名为 {{file}}，不会丢失任何内容。需要时可以稍后导入。",
+          "未选择的那一份会以 {{file}} 保存在同步文件夹中，不会丢失任何内容。",
         useFolder: "使用另一台设备的副本",
         useDevice: "保留这台设备的副本",
       },
@@ -283,11 +303,18 @@ export const syncAndPlatforms: AreaTranslations = {
   },
   nl: {
     sync: {
+      updated: "Bijgewerkt met de wijzigingen uit je synchronisatiemap.",
       conflict: {
-        title: "Wijzigingen op twee apparaten",
-        body: "Dit apparaat en een ander apparaat hebben allebei je boeken gewijzigd sinds de laatste synchronisatie. Kies welke kopie je bewaart.",
+        title: "Welke kopie wil je bewaren?",
+        body: "Je boeken zijn op dit apparaat en op een ander apparaat gewijzigd sinds de laatste synchronisatie, dus de twee kopieën verschillen.",
+        firstSync:
+          "Dit apparaat is nog niet eerder met deze map gesynchroniseerd, en de boeken verschillen.",
+        thisDevice: "Dit apparaat",
+        otherDevice: "Ander apparaat (synchronisatiemap)",
+        counts: "Grootboeken: {{ledgers}}. Transacties: {{transactions}}.",
+        saved: "Opgeslagen op {{date}}, {{time}}.",
         keptAside:
-          "De andere kopie wordt in je synchronisatiemap bewaard als {{file}}, dus er gaat niets verloren. Je kunt hem later importeren als je hem nodig hebt.",
+          "De kopie die je niet kiest, wordt in je synchronisatiemap bewaard als {{file}}, dus er gaat niets verloren.",
         useFolder: "Kopie van het andere apparaat gebruiken",
         useDevice: "Kopie van dit apparaat bewaren",
       },
@@ -375,11 +402,18 @@ export const syncAndPlatforms: AreaTranslations = {
   },
   ta: {
     sync: {
+      updated: "உங்கள் ஒத்திசைவுக் கோப்புறையின் மாற்றங்களுடன் புதுப்பிக்கப்பட்டது.",
       conflict: {
-        title: "இரண்டு சாதனங்களில் மாற்றங்கள்",
-        body: "கடைசியாக ஒத்திசைத்த பிறகு இந்தச் சாதனமும் மற்றொரு சாதனமும் உங்கள் கணக்குகளை மாற்றியுள்ளன. எந்த நகலை வைத்திருக்க வேண்டும் என்பதைத் தேர்வுசெய்யவும்.",
+        title: "எந்த நகலை வைத்திருக்க விரும்புகிறீர்கள்?",
+        body: "கடைசியாக ஒத்திசைத்த பிறகு இந்தச் சாதனத்திலும் மற்றொன்றிலும் உங்கள் கணக்குகள் மாறியுள்ளன, எனவே இரண்டு நகல்களும் வேறுபடுகின்றன.",
+        firstSync:
+          "இந்தச் சாதனம் இதற்கு முன் இந்தக் கோப்புறையுடன் ஒத்திசைக்கப்படவில்லை; இரண்டிலும் வெவ்வேறு கணக்குகள் உள்ளன.",
+        thisDevice: "இந்தச் சாதனம்",
+        otherDevice: "மற்ற சாதனம் (ஒத்திசைவுக் கோப்புறை)",
+        counts: "கணக்கேடுகள்: {{ledgers}}. பரிவர்த்தனைகள்: {{transactions}}.",
+        saved: "சேமித்தது: {{date}}, {{time}}.",
         keptAside:
-          "மற்ற நகல் உங்கள் ஒத்திசைவுக் கோப்புறையில் {{file}} எனச் சேமிக்கப்படுகிறது, எனவே எதுவும் இழக்கப்படாது. தேவைப்பட்டால் பின்னர் அதை இறக்குமதி செய்யலாம்.",
+          "நீங்கள் தேர்வு செய்யாத நகல் உங்கள் ஒத்திசைவுக் கோப்புறையில் {{file}} எனச் சேமிக்கப்படும், எனவே எதுவும் இழக்கப்படாது.",
         useFolder: "மற்ற சாதனத்தின் நகலைப் பயன்படுத்து",
         useDevice: "இந்தச் சாதனத்தின் நகலை வைத்திரு",
       },

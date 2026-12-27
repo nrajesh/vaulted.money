@@ -283,7 +283,7 @@ describe("DataProvider contract", () => {
       });
 
       expect(await provider.getTransactionById(created.id)).toMatchObject({
-        date: "2026-03-05",
+        date: "2026-03-05T12:00:00",
         remarks: "Edited note",
       });
     });
@@ -593,6 +593,22 @@ describe("DataProvider contract", () => {
         ]),
       );
       expect(await snapshotLedger(provider, OTHER_LEDGER)).toEqual(otherBefore);
+    });
+
+    it("keeps whether an account is hidden and where it sits", async () => {
+      const home = await seedLedger(provider, LEDGER);
+
+      await provider.updateManyAccountDetails(LEDGER, [
+        { vendorId: home.account.id, changes: { hidden: true, sort_order: 2 } },
+      ]);
+
+      const stored = () =>
+        provider
+          .getAllAccounts(LEDGER)
+          .then((all) => all.find((a) => a.id === home.account.account_id));
+      expect(await stored()).toMatchObject({ hidden: true, sort_order: 2 });
+      await provider.updateAccountDetails(home.account.id, { hidden: false });
+      expect(await stored()).toMatchObject({ hidden: false, sort_order: 2 });
     });
 
     it("changes nothing when one id is not an account of the ledger", async () => {
@@ -1534,7 +1550,7 @@ describe("removeUnusedEntities", () => {
 
   it("ends an overdue schedule before it was due, so nothing is generated", async () => {
     await seed();
-    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00.000Z" });
+    await schedule({ vendor: "Gym", date: "2026-09-01T12:00:00" });
 
     await provider.removeUnusedEntities(LEDGER, { now: NOW });
 
@@ -2111,5 +2127,215 @@ describe("DataProvider contract: attachments", () => {
 
     expect(await provider.getAttachment(kept.id)).toBeDefined();
     expect(await provider.getAttachment(dropped.id)).toBeUndefined();
+  });
+});
+
+describe("currency of accounts created on the fly", () => {
+  let provider: DataProvider;
+
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+  });
+
+  const rupeeLedger = () =>
+    provider.addLedger({ name: "Home", currency: "INR" });
+
+  it("gives a new account the ledger's currency when none is stated", async () => {
+    const ledger = await rupeeLedger();
+
+    const saved = await provider.addTransaction(
+      newTransaction({
+        user_id: ledger.id,
+        account: "New Wallet",
+        currency: undefined as unknown as string,
+      }),
+    );
+
+    expect(saved.currency).toBe("INR");
+    expect(await provider.getAccountCurrency("New Wallet", ledger.id)).toBe(
+      "INR",
+    );
+  });
+
+  it("reads an account's currency by its name", async () => {
+    const ledger = await rupeeLedger();
+    await provider.ensurePayeeExists("Travel", true, ledger.id, {
+      currency: "CHF",
+    });
+
+    expect(await provider.getAccountCurrency("Travel", ledger.id)).toBe("CHF");
+  });
+
+  it("uses an existing account's currency for a transaction without one", async () => {
+    const ledger = await rupeeLedger();
+    await provider.ensurePayeeExists("Travel", true, ledger.id, {
+      currency: "CHF",
+    });
+
+    const saved = await provider.addTransaction(
+      newTransaction({
+        user_id: ledger.id,
+        account: "Travel",
+        currency: undefined as unknown as string,
+      }),
+    );
+
+    expect(saved.currency).toBe("CHF");
+  });
+});
+
+describe("repeating transactions", () => {
+  let provider: DataProvider;
+  const now = new Date(2026, 11, 25, 9);
+  const repeating = (overrides = {}) =>
+    newTransaction({
+      date: "2026-12-25",
+      recurrence_frequency: "Monthly",
+      ...overrides,
+    });
+
+  beforeEach(async () => {
+    await resetStorage();
+    provider = createProvider();
+  });
+
+  it("saves the entry and its schedule, linked to each other", async () => {
+    const [saved] = await provider.addRepeatingTransactions([repeating()], now);
+    const [schedule, ...others] =
+      await provider.getScheduledTransactions(LEDGER);
+
+    expect(others).toEqual([]);
+    expect(saved.recurrence_id).toBe(schedule.id);
+    expect(schedule.frequency).toBe("1m");
+    expect(schedule.amount).toBe(saved.amount);
+    expect(new Date(schedule.date).getMonth()).toBe(0);
+  });
+
+  it("links both sides of a repeating transfer, each in its own money", async () => {
+    const legs = await provider.addRepeatingTransactions(
+      [
+        repeating({ amount: -100, currency: "EUR", transfer_id: "t1" }),
+        repeating({
+          amount: 108,
+          currency: "USD",
+          account: "Savings",
+          transfer_id: "t1",
+        }),
+      ],
+      now,
+    );
+    const schedules = await provider.getScheduledTransactions(LEDGER);
+
+    expect(schedules.map((s) => [s.amount, s.currency]).sort()).toEqual([
+      [-100, "EUR"],
+      [108, "USD"],
+    ]);
+    expect(new Set(schedules.map((s) => s.transfer_id)).size).toBe(1);
+    expect(new Set(legs.map((l) => l.recurrence_id)).size).toBe(2);
+  });
+
+  it("saves only the entry when the end date has passed", async () => {
+    const [saved] = await provider.addRepeatingTransactions(
+      [repeating({ date: "2026-01-01", recurrence_end_date: "2026-03-01" })],
+      now,
+    );
+
+    expect(saved.recurrence_id).toBeFalsy();
+    expect(await provider.getScheduledTransactions(LEDGER)).toEqual([]);
+  });
+});
+
+describe("repeating an entry saved earlier", () => {
+  beforeEach(resetStorage);
+
+  it("creates its schedule once", async () => {
+    const provider = createProvider();
+    const saved = await provider.addTransaction(
+      newTransaction({ date: "2026-09-10" }),
+    );
+    await provider.updateTransaction({
+      ...saved,
+      recurrence_frequency: "Monthly",
+    });
+    const now = new Date(2026, 11, 25, 9);
+
+    await provider.startRepeating([saved.id], now);
+    await provider.startRepeating([saved.id], now);
+
+    const schedules = await provider.getScheduledTransactions(LEDGER);
+    expect(schedules).toHaveLength(1);
+    expect((await provider.getTransactions(LEDGER))[0].recurrence_id).toBe(
+      schedules[0].id,
+    );
+  });
+});
+
+describe("deleting a schedule", () => {
+  beforeEach(resetStorage);
+
+  const monthly = () =>
+    newTransaction({
+      date: new Date(2026, 0, 15, 12).toISOString(),
+      recurrence_frequency: "Monthly",
+    });
+  const now = new Date(2026, 0, 20, 12);
+
+  it("leaves its transactions as ordinary entries", async () => {
+    const provider = createProvider();
+    const [first] = await provider.addRepeatingTransactions([monthly()], now);
+    const [other] = await provider.addRepeatingTransactions([monthly()], now);
+
+    await provider.deleteScheduledTransaction(first.recurrence_id!);
+
+    const unlinked = await provider.getTransactionById(first.id);
+    expect(unlinked?.recurrence_id).toBeFalsy();
+    expect(unlinked?.recurrence_frequency).toBeFalsy();
+    expect(unlinked?.is_scheduled_origin).toBeFalsy();
+    expect((await provider.getTransactionById(other.id))?.recurrence_id).toBe(
+      other.recurrence_id,
+    );
+
+    await provider.deleteMultipleScheduledTransactions([other.recurrence_id!]);
+    expect(
+      (await provider.getTransactionById(other.id))?.recurrence_id,
+    ).toBeFalsy();
+  });
+
+  it("drops the note the app once added for a repeat, never a real one", async () => {
+    const provider = createProvider();
+    const [auto] = await provider.addRepeatingTransactions(
+      [{ ...monthly(), remarks: "Recurring" }],
+      now,
+    );
+    const [mine] = await provider.addRepeatingTransactions(
+      [{ ...monthly(), remarks: "Rent for the studio" }],
+      now,
+    );
+
+    await provider.deleteMultipleScheduledTransactions([
+      auto.recurrence_id!,
+      mine.recurrence_id!,
+    ]);
+
+    expect((await provider.getTransactionById(auto.id))?.remarks).toBeFalsy();
+    expect((await provider.getTransactionById(mine.id))?.remarks).toBe(
+      "Rent for the studio",
+    );
+  });
+
+  it("lets an entry with a link to a missing schedule repeat again", async () => {
+    const provider = createProvider();
+    const saved = await provider.addTransaction({
+      ...monthly(),
+      recurrence_id: "deleted-long-ago",
+    });
+
+    await provider.startRepeating([saved.id], now);
+
+    const [schedule] = await provider.getScheduledTransactions(LEDGER);
+    expect((await provider.getTransactionById(saved.id))?.recurrence_id).toBe(
+      schedule.id,
+    );
   });
 });

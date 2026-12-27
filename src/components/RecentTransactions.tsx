@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import * as React from "react";
 import {
   ThemedCard,
@@ -192,7 +193,6 @@ export function RecentTransactions({
                 <TableHead>Date</TableHead>
                 <TableHead>Vendor / Account</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Sub-category</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="text-right">Balance</TableHead>
               </TableRow>
@@ -201,7 +201,7 @@ export function RecentTransactions({
               {currentTransactions.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={5}
                     className="text-center py-4 text-muted-foreground"
                   >
                     No transactions found for the selected filters.
@@ -251,15 +251,11 @@ export function RecentTransactions({
                             )}
                             aria-label={`Filter by category ${transaction.category}`}
                           >
-                            {transaction.category}
+                            {categoryPathLabel(
+                              transaction.category,
+                              transaction.sub_category || "",
+                            )}
                           </button>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {transaction.sub_category && (
-                          <Badge variant="secondary" className="text-xs">
-                            {transaction.sub_category}
-                          </Badge>
                         )}
                       </TableCell>
                       <TableCell

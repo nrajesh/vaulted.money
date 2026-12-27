@@ -25,6 +25,10 @@ The header, footer and phone menu mirror the homepage's (`src/pages/HomePage.tsx
 
 Every diagram and picture has an "Open" button: it opens full screen, where you can zoom (scroll, pinch, + and −), drag to move, and step to the next one with the arrow keys (`src/scripts/viewer.ts`). Hovering or tabbing to a link to another docs page shows a short preview of that page (`src/scripts/preview.ts`). Both are adapted from the Jai Hind Grocery docs site.
 
+## The practice terminal
+
+The "Command line" page opens with a terminal to practise in (`src/components/CliPractice.astro`). It runs the real `cli/vaulted.mjs`: `src/plugins/vaulted-cli.mjs` swaps what the tool imports from Node for browser stand-ins, and `src/data/practiceBooks.mjs` answers its requests with the app's own Local API code on made-up books, in a database that exists only in the page's memory (`src/scripts/cli/memory.mjs`): nothing is saved or sent. That code loads after the page, as a separate file. Every `bash` example in `cli/README.md` that holds only plain `vaulted` commands gets a "Try it" button; mark examples that need pipes, files or variables as `sh`. `scripts/cli-practice.test.mjs` runs those examples. The form's tasks are in `src/scripts/cli/commands.mjs`; grouped by what they are about and in one order (list, find the ID, show one, create, change, delete, then the rest); a new part of the app gets one there, and the test fails while a part of the API has none.
+
 ## Add or move a page
 
 Add a row to `scripts/routes.mjs`: the file, its address, its menu group and, if its first heading is long, a shorter `title` or `label`. Don't move or rename the Markdown file itself: the apps link to these files on GitHub.
@@ -47,7 +51,7 @@ The site is a separate Cloudflare Pages project, `vaulted-money-docs` (live at [
 | Output directory   | `docs-site/dist`                                                         |
 | Root directory     | `/` (the build reads the whole repository)                               |
 | Environment        | `NODE_VERSION=24`, `ELECTRON_SKIP_BINARY_DOWNLOAD=1` (the site never needs Electron itself) |
-| Build watch paths  | `README.md`, `*.md`, `documentation/**`, `mcp/README.md`, `plugins/**/README.md`, `.github/SECURITY.md`, `src/api/**`, `scripts/write-openapi.mjs`, `docs-site/**` |
+| Build watch paths  | `README.md`, `*.md`, `documentation/**`, `mcp/README.md`, `cli/**`, `plugins/**/README.md`, `.github/SECURITY.md`, `src/api/**`, `scripts/write-openapi.mjs`, `docs-site/**` |
 | Custom domain      | `docs.vaulted.money`                                                     |
 
 Generated folders (`node_modules/`, `dist/`, `.astro/`, `src/content/docs/`, `src/generated/`, `public/`) are gitignored.

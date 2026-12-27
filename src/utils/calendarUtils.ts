@@ -8,6 +8,7 @@ import {
   startOfDay,
 } from "date-fns";
 import { ScheduledTransaction } from "@/types/dataProvider";
+import { isSkipped } from "@/utils/scheduleUtils";
 
 export interface ScheduledOccurrence {
   original: ScheduledTransaction;
@@ -38,7 +39,7 @@ export const generateScheduledOccurrences = (
     // Safety break
     let limit = 0;
     while (isBefore(current, end) && limit < 1000) {
-      if (!isBefore(current, start)) {
+      if (!isBefore(current, start) && !isSkipped(t.ignored_dates, current)) {
         occurrences.push({
           original: t,
           date: current,

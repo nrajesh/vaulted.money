@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/utils";
 import * as React from "react";
 import {
   ConversationalSearchInput,
@@ -126,12 +127,30 @@ export const TransactionSearchBox = ({
     [accounts, categories, subCategories, vendors, transactions],
   );
 
+  // Suggestions name the pair, one for each category that has the name.
+  const categoryPairs = React.useMemo(
+    () =>
+      (subCategories ?? []).flatMap((s) => {
+        const parent = categories.find((c) => c.id === s.category_id);
+        return [
+          {
+            name: s.name,
+            slug: slugify(s.name),
+            ...(parent && {
+              parent: { name: parent.name, slug: slugify(parent.name) },
+            }),
+          },
+        ];
+      }),
+    [categories, subCategories],
+  );
+
   const searchInput = (
     <ConversationalSearchInput
       onUpdate={handleUpdate}
       placeholder={placeholder}
       categories={entities.categories}
-      subCategories={entities.subCategories}
+      subCategories={categoryPairs}
       accounts={entities.accounts}
       vendors={entities.vendors}
     />
@@ -151,14 +170,14 @@ export const TransactionSearchBox = ({
 
   return (
     <div ref={containerRef} className={toolbar ? "w-full space-y-2" : "w-full"}>
-      <div className="flex items-center gap-2">
+      <div data-search-row="" className="flex items-center gap-2">
         <div className="min-w-0 flex-1">{searchInput}</div>
         {/* Without a toolbar row the chips sit here, after the box, and take
             at most 45% of the row so the box keeps its room. */}
         {!toolbar && (
           <div className="hidden min-w-0 sm:block sm:max-w-[45%]">{chips}</div>
         )}
-        {/* Wide screens keep the page's own control (Upcoming bills' Reset);
+        {/* Wide screens keep the page's own control (Scheduled transactions' Reset);
             phones have Reset in the Filters sheet. */}
         {trailing && <div className="hidden sm:block">{trailing}</div>}
         <PhoneFilters

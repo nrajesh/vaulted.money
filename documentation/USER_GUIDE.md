@@ -48,16 +48,18 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
-A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Upcoming bills list.
+A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
-**Smart schedule creation** (Scheduled screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
+**Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
+
+**Smart schedule creation** (Scheduled transactions screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
 
 ## Attached Bills
 
 You can keep a photo or PDF of a bill with a transaction.
 
 - Open the transaction (or add a new one) and choose **Attach file**. Pick a photo or a PDF, up to 25 MB.
-- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. If the exact same file is already attached to another transaction, a note tells you which one.
+- Or, when adding a transaction, choose **Scan bill** to pick a photo or PDF and read the date, total and payee on this device. The bill is attached and the fields are filled in for you to check; nothing is saved until you press Save. Photos are read the same way on every device; Tamil print is not supported. If the bill shows no date, the date already filled in is kept and a note says so. If the exact same file is already attached to another transaction, a note tells you which one.
 - To add several at once, open **Transactions → Actions → Scan bills** and pick the photos or PDFs (on a computer you can pick a folder). They are read one by one on this device; you can stop at any time and review what was read so far. On the review screen, rows marked **Check** need you first (an unclear or missing date, total or payee). A payee you have not used before gets a note and is added to your payees when you save. The same file picked twice, or one already attached to a transaction, starts unticked. A bill with the same date, payee and amount as an existing purchase is only a note and stays ticked, because repeat purchases happen. Choose the account and category once at the top, then **Add**. The whole batch appears in **Change history**, where one Undo removes it.
 - Or drop a file on a transaction in the list (desktop app, website, and iPhone or iPad when you drag a file in from another app). If it already has a bill, you are asked before it is replaced.
 - A bill's amount never has to match the transaction: a shared lunch or a part payment is fine.
@@ -74,7 +76,7 @@ How bills are stored:
 
 ## Searching And Filtering
 
-The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
+The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled transactions screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
 
 - `groceries over 50 last month`
 - `corner roast cofee expenses since 2020` (typos are fine)
@@ -238,10 +240,12 @@ The copies are listed under **Automatic safety copies** under **Backup & data �
 - **Save as file** keeps a copy as a backup file you can store wherever you like.
 - **Delete** (in the **⋯** menu) removes one copy. To remove several, tap **Select**, tick the ones you want and delete them together.
 
+**A backup file in your own folder.** Before **Generate demo data**, **Reset all data** or an import that replaces everything, the app also saves a full backup file, attached bills included, in a folder you choose. It asks for the folder the first time and uses the same one after that, or the folder of a scheduled backup if you have one (that file is encrypted with the schedule's password). A file in a folder you picked yourself is not encrypted. You can go on without a file, or cancel. Some browsers can't save to a folder; there, export a backup first. Unticking **Keep a safety copy on this device** in the reset window also skips this file.
+
 Things to know:
 
 - Copies stay on this device. They are never sent anywhere, and they are deleted along with the app. To keep something safe for longer, use **Save as file** or export a backup.
-- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. You can also save a backup file before resetting. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
+- **Reset all data** keeps a safety copy unless you untick **Keep a safety copy on this device**, which erases the copies too. With the box unticked, a button lets you save a backup file by hand first. Afterwards, the empty ledgers screen offers **Restore what you had** (scheduled backups need setting up again). **Generate demo data** keeps the copies too.
 - Copies never include your AI API keys. Restoring a copy keeps the AI providers and keys already set up on this device, and this device's backup settings too: your scheduled backups, their folders and your backup password stay as they are now.
 - If a copy can't be made (for example, because the device is full), an import, AI change or sync still goes ahead and the app warns you. A restore or **Generate demo data** replaces everything, so the app asks before going on without a copy.
 
@@ -255,7 +259,11 @@ Things to know:
 
 **Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-Device Continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
 
-If both devices changed since they last synced, the app asks which copy to keep. The other copy is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup & data → Manual** if you need it.
+When a sync brings in changes from another device, a short message says so.
+
+If both devices changed since they last synced, the app asks which copy to keep, and shows how many ledgers and transactions each one holds and when the other was saved. The copy you do not choose is saved in the same folder as `ledger-conflict-<date-time>.json`, so nothing is lost; you can import it from **Backup & data → Manual** if you need it.
+
+**Importing a backup while syncing.** With **Reset current data** ticked, the imported books replace the ones in the sync folder too, and so on your other devices, without a question; the folder's previous copy is kept as a `ledger-conflict-` file. Another device with changes of its own still asks before it takes them. Without that tick, the imported ledgers are added and synced like any other change.
 
 **Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once into a `bills` folder inside your sync folder, so `ledger.json` stays easy to find. Bill files that an earlier version left next to `ledger.json` are still read. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there (in `bills`, or beside `ledger.json` for older ones) when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 
@@ -263,7 +271,31 @@ If a device says the file is encrypted or the passphrase is wrong, enter the pas
 
 ## Local API (Desktop App)
 
-The desktop app can run a local API so you can manage your data with scripts, Postman or your own interface instead of the GUI. It is off by default. Turn it on in Settings, copy the token, and see [API.md](API.md) and [API_COOKBOOK.md](API_COOKBOOK.md) for what you can do. It only accepts connections from your own computer and is not available in the web or mobile apps.
+The desktop app can run a local API so you can manage your data with scripts, Postman or your own interface instead of the GUI. It is off by default. Turn it on in Settings, copy the token, and see [API.md](API.md) and [API_COOKBOOK.md](API_COOKBOOK.md) for what you can do. For quick look-ups and changes from a terminal there is also a ready-made [command line tool](../cli/README.md), which needs no token. The API only accepts connections from your own computer and is not available in the web or mobile apps.
+
+## App Icon Shortcuts And Siri (Phones)
+
+Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also ask Siri, or use the "Add transaction" action in Shortcuts. The form opens; nothing is saved until you press Save.
+
+**Using Siri (iPhone).**
+
+1. Open Vaulted Money once after installing or updating it, and give the phone a minute.
+2. Ask Siri with one of the phrases below, including the app's name.
+3. The first time, your iPhone asks **Turn on "Vaulted Money" shortcuts with Siri?** Tap **Turn On**.
+4. The form opens. Fill in the amount and details, then press **Save**.
+
+Siri only knows these exact wordings. Other wordings get a reply that Vaulted Money has not added support for that. Use the phrases for your phone's language.
+
+| Language | Say one of these                                                                                                                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English  | "Add a transaction to Vaulted Money", "Add a transaction in Vaulted Money", "Record a transaction in Vaulted Money", "Add a payment to Vaulted Money", "Add a payment in Vaulted Money", "Record a payment in Vaulted Money"                         |
+| Spanish  | "Añadir un movimiento en Vaulted Money", "Añadir un movimiento a Vaulted Money", "Anotar un movimiento en Vaulted Money", "Añadir un pago a Vaulted Money", "Añadir un pago en Vaulted Money", "Anotar un pago en Vaulted Money"                     |
+| Dutch    | "Voeg een transactie toe aan Vaulted Money", "Zet een transactie in Vaulted Money", "Noteer een transactie in Vaulted Money", "Voeg een betaling toe aan Vaulted Money", "Zet een betaling in Vaulted Money", "Noteer een betaling in Vaulted Money" |
+| Chinese  | "添加交易到 Vaulted Money", "在 Vaulted Money 中添加交易", "记录交易到 Vaulted Money", "添加付款到 Vaulted Money", "在 Vaulted Money 中添加付款", "记录付款到 Vaulted Money"                                                                         |
+
+**Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record card payment** and run it after paying. It asks for the amount, keeps the app closed, and the payment waits under **Card payments to check** (described below).
+
+**Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Card payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
 
 ## Swipe And Long Press
 
@@ -287,6 +319,8 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 - Swiping works with a finger or a pen, not a mouse. It does not start inside a text field (so you can still select or edit text, such as an exchange rate), or right at the left edge of the screen (where iPhone's back swipe lives).
 - Cards don't swipe while you are selecting several items or editing one. The built-in "Others" payee and category can't be deleted, so they don't swipe at all.
 - The Budgets page shows every budget in one list, so there are no pages to turn. **Select All** picks every budget on the page, and Delete asks you to confirm with the count first.
+
+**Selecting several:** on a touch screen, drag down a list with two fingers to tick every row you pass.
 
 ## Help And Display Settings
 

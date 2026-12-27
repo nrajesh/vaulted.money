@@ -1,3 +1,7 @@
+import {
+  forgetPdfPasswords,
+  passwordFor,
+} from "@/utils/attachments/pdfPassword";
 import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -147,16 +151,21 @@ export const BatchScanDialog = ({
     if (!files.length || !activeLedger) return;
     const controller = new AbortController();
     abort.current = controller;
-    const reader = createBillReader(i18n.language);
+    const reader = createBillReader();
     controller.signal.addEventListener("abort", () => void reader.close());
     setPhase("reading");
     setAiFilled(new Set());
     try {
+      const passwords = new Map<File, string | undefined>();
       const scanned = await scanBillBatch(
         files,
         {
-          convert: convertAttachment,
-          readText: (file) => reader.read(file),
+          convert: async (file) => {
+            const password = await passwordFor(file);
+            passwords.set(file, password);
+            return convertAttachment(file, password);
+          },
+          readText: (file) => reader.read(file, passwords.get(file)),
           isTooLarge: (e) => e instanceof AttachmentTooLargeError,
           findSameFile: async (sha) => {
             const [same] = await dataProvider.findAttachmentsByHash(
@@ -206,6 +215,7 @@ export const BatchScanDialog = ({
       setPhase("review");
     } finally {
       await reader.close();
+      forgetPdfPasswords();
     }
   };
 

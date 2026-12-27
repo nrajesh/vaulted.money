@@ -77,8 +77,12 @@ describe("demo attached bills", () => {
 // First: later tests change the demo data and restore backups.
 describe("demo change history", () => {
   it("has a categorize run that points at real demo transactions", async () => {
-    const [run, ...others] = await dataProvider.listChangeRuns(home);
-    expect(others).toEqual([]);
+    const runs = await dataProvider.listChangeRuns(home);
+    expect(runs.map((r) => r.action).sort()).toEqual([
+      "categorize",
+      "generate_budgets",
+    ]);
+    const run = runs.find((r) => r.action === "categorize")!;
     expect(run).toMatchObject({ action: "categorize", outcome: "changed" });
     expect(run.rows.length).toBeGreaterThanOrEqual(3);
     for (const row of run.rows) {
@@ -127,6 +131,7 @@ describe("demo data in the real app", () => {
       [
         "Checking",
         "Checking",
+        "Checking", // the hidden, dormant account
         "Credit Card",
         "Investment",
         "Other",

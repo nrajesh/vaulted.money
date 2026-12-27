@@ -7,6 +7,7 @@
 		"DevicePlugin",
 		"FilesystemPlugin",
 		"HapticsPlugin",
+		"SharePlugin",
 		"FilePickerPlugin"
 	]
 }

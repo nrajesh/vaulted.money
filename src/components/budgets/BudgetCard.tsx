@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useId, useState } from "react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
@@ -28,8 +29,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { cn, formatCurrency } from "@/lib/utils";
-import { startOfMonth, endOfMonth, endOfDay, parseISO } from "date-fns";
+import { cn, formatCurrency, budgetDay } from "@/lib/utils";
+import { startOfMonth, endOfMonth, endOfDay } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useGoalProgress } from "@/hooks/useGoalProgress";
@@ -118,8 +119,8 @@ export function BudgetCard({
       startDate = new Date(now.getFullYear(), startMonth, 1);
       endDate = new Date(now.getFullYear(), startMonth + 3, 0);
     } else {
-      startDate = parseISO(budget.start_date);
-      endDate = budget.end_date ? parseISO(budget.end_date) : endOfDay(now);
+      startDate = budgetDay(budget.start_date);
+      endDate = endOfDay(budget.end_date ? budgetDay(budget.end_date) : now);
     }
 
     // 2. Determine Account Scope
@@ -275,12 +276,9 @@ export function BudgetCard({
           {budgetScope === "category" && !budget.sub_category_name && (
             <Tag className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
           )}
-          {displayName}
-          {budgetScope === "category" && budget.sub_category_name && (
-            <span className="text-base font-normal text-slate-500 dark:text-slate-400">
-              {">"} {budget.sub_category_name}
-            </span>
-          )}
+          {budgetScope === "category" && budget.sub_category_name
+            ? categoryPathLabel(displayName, budget.sub_category_name)
+            : displayName}
         </CardTitle>
         <CardDescription className="text-slate-600 dark:text-slate-400">
           <button
@@ -316,10 +314,15 @@ export function BudgetCard({
       <CardContent className="space-y-2 p-4 pt-0">
         <div className="flex flex-wrap justify-between gap-x-3 text-sm font-medium text-slate-700 dark:text-slate-300">
           <span>
-            {t("budgets.card.spent", {
-              amount: formatCurrency(budget.spent_amount, budget.currency),
-              defaultValue: "Spent: {{amount}}",
-            })}
+            {budget.spent_amount < 0
+              ? t("budgets.card.received", {
+                  amount: formatCurrency(-budget.spent_amount, budget.currency),
+                  defaultValue: "{{amount}} more received than spent",
+                })
+              : t("budgets.card.spent", {
+                  amount: formatCurrency(budget.spent_amount, budget.currency),
+                  defaultValue: "Spent: {{amount}}",
+                })}
           </span>
           <span>
             {t("budgets.card.target", {
@@ -357,8 +360,9 @@ export function BudgetCard({
                   size="icon"
                   className="h-9 w-9"
                   onClick={() => onEdit(budget)}
-                  aria-label={t("budgets.card.edit", {
-                    defaultValue: "Edit budget",
+                  aria-label={t("management.actions.editNamed", {
+                    name: displayName,
+                    defaultValue: "Edit {{name}}",
                   })}
                 >
                   <Edit className="h-4 w-4" />
@@ -375,8 +379,9 @@ export function BudgetCard({
                   size="icon"
                   className="h-9 w-9 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
                   onClick={() => onDelete(budget.id)}
-                  aria-label={t("budgets.card.delete", {
-                    defaultValue: "Delete budget",
+                  aria-label={t("management.actions.deleteNamed", {
+                    name: displayName,
+                    defaultValue: "Delete {{name}}",
                   })}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -469,13 +474,10 @@ function GoalCard({
             {(budget.budget_scope || "category") !== "category" &&
             budget.budget_scope_name
               ? budget.budget_scope_name
-              : budget.category_name}
-            {(budget.budget_scope || "category") === "category" &&
-              budget.sub_category_name && (
-                <span className="text-lg font-normal text-emerald-700 dark:text-emerald-400">
-                  {">"} {budget.sub_category_name}
-                </span>
-              )}
+              : categoryPathLabel(
+                  budget.category_name,
+                  budget.sub_category_name || "",
+                )}
           </CardTitle>
           {/* On-track / Off-track badge */}
           <div
@@ -537,7 +539,7 @@ function GoalCard({
           {expanded && (
             // Pacing marker: a vertical line showing expected progress.
             <div
-              className="absolute top-0 h-full w-0.5 transition-all duration-500"
+              className="absolute top-0 h-full w-0.5 transition-[left] duration-500"
               style={{ left: `${Math.min(expectedProgress, 100)}%` }}
               title={t("budgets.card.paceTitle", {
                 percent: expectedProgress.toFixed(0),

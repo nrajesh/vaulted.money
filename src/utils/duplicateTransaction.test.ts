@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { duplicateTransactionPayload } from "./duplicateTransaction";
+import {
+  duplicateTransactionPayload,
+  transactionCopyToEdit,
+} from "./duplicateTransaction";
 import type { Transaction } from "@/types/dataProvider";
 
 const base: Transaction = {
@@ -43,5 +46,34 @@ describe("duplicating a row whose payee is also an account", () => {
     expect(
       duplicateTransactionPayload({ ...base, transfer_id: "t1" }).singleSided,
     ).toBe(false);
+  });
+});
+
+describe("copy opened in the add window", () => {
+  const original = {
+    id: "1",
+    created_at: "x",
+    date: "2026-01-05T12:00:00",
+    account: "Checking",
+    vendor: "",
+    amount: -20,
+    remarks: "Lunch",
+    transfer_id: "t",
+    recurrence_id: "r",
+  } as unknown as Transaction;
+
+  it("is new, dated today, with the notes as they were", () => {
+    const rows = [
+      original,
+      { ...original, id: "2", account: "Savings", amount: 20 },
+    ];
+    const copy = transactionCopyToEdit(original, rows, new Date(2026, 10, 8));
+    expect(copy).not.toHaveProperty("id");
+    expect(copy).toMatchObject({
+      date: "2026-11-08T12:00:00",
+      remarks: "Lunch",
+      vendor: "Savings",
+      recurrence_id: undefined,
+    });
   });
 });

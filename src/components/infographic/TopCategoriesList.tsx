@@ -39,7 +39,7 @@ export const TopCategoriesList = ({
             <div className="relative w-full h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/5">
               <div
                 className={cn(
-                  "h-full rounded-full transition-all duration-1000 ease-out",
+                  "h-full rounded-full transition-[width] duration-1000 ease-out",
                   cat.color,
                 )}
                 style={{ width: `${cat.percentage}%` }}

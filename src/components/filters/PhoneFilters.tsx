@@ -28,14 +28,14 @@ interface Props {
   filters: PhoneFilterState;
   /** What the page's own Reset does (each screen resets its own set). */
   onReset: () => void;
-  /** Upcoming bills has no "Exclude transfers" switch. */
+  /** Scheduled transactions has no "Exclude transfers" switch. */
   showExcludeTransfers?: boolean;
   className?: string;
 }
 
 /**
  * The one phone filter control, the same on every screen with a filter block
- * (Transactions, Overview, Charts, Reports, Upcoming bills): a "Filters"
+ * (Transactions, Overview, Charts, Reports, Scheduled transactions): a "Filters"
  * button with a count of what is applied, which opens a bottom sheet with the
  * applied chips, the "Exclude transfers" switch and Reset. It sits beside the
  * search box. Phones only: from 640px the page shows the chips and switch
@@ -74,7 +74,8 @@ export const PhoneFilters = ({
           className={cn("h-11 shrink-0 gap-2 px-3 sm:hidden", className)}
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          <span>{label}</span>
+          {/* The space keeps the two words apart for tools that read the text. */}
+          <span>{label}</span>{" "}
           {count > 0 && (
             <span
               data-phone-filters-count=""
@@ -132,6 +133,7 @@ export const PhoneFilters = ({
           type="button"
           variant="outline"
           onClick={onReset}
+          disabled={count === 0}
           className="h-auto min-h-11 w-full gap-2 whitespace-normal"
         >
           <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />

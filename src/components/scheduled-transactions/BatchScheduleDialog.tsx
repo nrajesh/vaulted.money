@@ -57,7 +57,15 @@ export function BatchScheduleDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        phoneSheet={{
+          title: t("scheduled.batch.title", {
+            count,
+            defaultValue: "Schedule {{count}} transactions",
+          }),
+          save: { onClick: handleConfirm },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {t("scheduled.batch.title", {
@@ -74,7 +82,10 @@ export function BatchScheduleDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
+          <div
+            data-form-item=""
+            className="grid grid-cols-4 items-center gap-4"
+          >
             <Label htmlFor="date" className="text-right">
               {t("scheduled.batch.startDate", { defaultValue: "Start date" })}
             </Label>
@@ -86,7 +97,10 @@ export function BatchScheduleDialog({
               className="col-span-3"
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
+          <div
+            data-form-item=""
+            className="grid grid-cols-4 items-center gap-4"
+          >
             <Label className="text-right">
               {t("scheduled.batch.frequency", { defaultValue: "Repeats" })}
             </Label>
@@ -122,10 +136,14 @@ export function BatchScheduleDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            data-sheet-action=""
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             {t("scheduled.dialog.cancel", { defaultValue: "Cancel" })}
           </Button>
-          <Button onClick={handleConfirm}>
+          <Button data-sheet-action="" onClick={handleConfirm}>
             {t("scheduled.batch.scheduleAll", { defaultValue: "Schedule all" })}
           </Button>
         </DialogFooter>

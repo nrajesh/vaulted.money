@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "../lib/utils";
 import { toCsv, type CsvValue } from "./csv";
 import { badRequest, fileResponse, flag, json, type ApiResponse } from "./http";
 
@@ -18,7 +19,7 @@ export function negotiate(
   if (format !== "json" && format !== "csv") {
     throw badRequest('Query parameter "format" must be "json" or "csv"');
   }
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = formatDateToYYYYMMDD(new Date());
   if (format === "csv") {
     return fileResponse(
       toCsv(csvRows),

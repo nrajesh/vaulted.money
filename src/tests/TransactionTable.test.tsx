@@ -7,6 +7,7 @@ import { BrowserRouter } from "react-router-dom";
 import { Transaction } from "@/types/dataProvider";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { firePointer, swipe } from "@/tests/pointerEvents";
+import { addDays, format } from "date-fns";
 
 const attachments = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock("@/components/attachments/useDropAttachment", () => ({
@@ -80,6 +81,33 @@ describe("TransactionTable", () => {
     },
   ];
 
+  it("keeps every card and row the same height", () => {
+    const { container } = render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={mockTransactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+        />
+      </BrowserRouter>,
+    );
+    const cards = container.querySelectorAll(".app-mobile-row");
+    expect(cards).toHaveLength(2);
+    cards.forEach((card) => {
+      // One line each, with a line kept for notes even when there are none.
+      expect(card.querySelector("[data-row-payee]")).toHaveClass("truncate");
+      expect(card.querySelector("[data-row-notes]")).toHaveClass("truncate");
+    });
+    container
+      .querySelectorAll("[data-cell-text]")
+      .forEach((text) => expect(text).toHaveClass("truncate"));
+    expect(
+      container.querySelectorAll("[data-cell-text]").length,
+    ).toBeGreaterThan(0);
+  });
+
   it("shows the clip only on rows with a bill, and it opens the viewer", async () => {
     attachments.ids = new Set(["2"]);
     const onRowDoubleClick = vi.fn();
@@ -131,7 +159,8 @@ describe("TransactionTable", () => {
     expect(
       screen.getByRole("columnheader", { name: "Balance" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("$1,234.50")).toBeInTheDocument();
+    // The table cell and the phone card (CSS shows one of them).
+    expect(screen.getAllByText("$1,234.50")).toHaveLength(2);
     expect(localStorage.getItem("transactions_show_balance")).toBe("1");
     localStorage.removeItem("transactions_show_balance");
   });
@@ -170,7 +199,7 @@ describe("TransactionTable", () => {
       </BrowserRouter>,
     );
 
-    const unlinkButtons = screen.getAllByLabelText("Unlink transfer");
+    const unlinkButtons = screen.getAllByLabelText(/^Unlink transfer: /);
     expect(unlinkButtons.length).toBeGreaterThan(0);
     expect(unlinkButtons[0].tagName).toBe("BUTTON");
   });
@@ -445,7 +474,7 @@ describe("TransactionTable phone card gestures", () => {
     );
   });
 
-  it("projected transactions have no Edit action (Delete skips the occurrence, as the menu did)", async () => {
+  it("projected transactions have no Edit action (they can only skip that date)", async () => {
     const user = userEvent.setup();
     const { onDeleteTransactions } = renderTable();
 
@@ -459,9 +488,9 @@ describe("TransactionTable phone card gestures", () => {
       "Select",
       "Edit schedule",
       "Duplicate",
-      "Delete",
+      "Skip this date",
     ]);
-    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await user.click(screen.getByRole("menuitem", { name: "Skip this date" }));
     expect(onDeleteTransactions).toHaveBeenCalledWith([{ id: "proj_rent" }]);
   });
 
@@ -569,5 +598,177 @@ describe("TransactionTable dates", () => {
     expect(
       screen.queryByText(new Date(date).toLocaleDateString(), { exact: false }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("copy to today and move to a day", () => {
+  const row = (id: string, over: Partial<Transaction> = {}): Transaction => ({
+    id,
+    date: "2023-10-20T12:00:00",
+    amount: -10,
+    account: "Everyday Account",
+    vendor: id,
+    category: "Food",
+    currency: "USD",
+    user_id: "user1",
+    created_at: "2023-01-01T00:00:00.000Z",
+    ...over,
+  });
+  const show = (transactions: Transaction[]) => {
+    const onMove = vi.fn();
+    const onCopyToToday = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={transactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onMove={onMove}
+          onCopyToToday={onCopyToToday}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    return { onMove, onCopyToToday };
+  };
+  const day = (offset: number) =>
+    format(addDays(new Date(), offset), "yyyy-MM-dd");
+  const more = (name: string) =>
+    screen.getByRole("button", { name: `More actions for ${name}` });
+  const tick = (name: string) =>
+    screen.getAllByRole("checkbox", { name: `Select transaction: ${name}` })[0];
+
+  it("moves only the row whose menu was used", async () => {
+    const user = userEvent.setup();
+    const { onMove } = show([row("Bakery"), row("Cinema")]);
+    await user.click(more("Bakery"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Move to yesterday" }),
+    );
+    expect(onMove).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: "Bakery" })],
+      day(-1),
+    );
+  });
+
+  it("moves every ticked row from a ticked row's menu", async () => {
+    const user = userEvent.setup();
+    const { onMove } = show([row("Bakery"), row("Cinema"), row("Diner")]);
+    await user.click(tick("Bakery"));
+    await user.click(tick("Cinema"));
+    await user.click(more("Cinema"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Move to tomorrow" }),
+    );
+    expect(onMove.mock.calls[0][0].map((t: Transaction) => t.id)).toEqual([
+      "Bakery",
+      "Cinema",
+    ]);
+    expect(onMove.mock.calls[0][1]).toBe(day(1));
+  });
+
+  it("takes a transfer once, and copies it to today", async () => {
+    const user = userEvent.setup();
+    const { onCopyToToday } = show([
+      row("Out", { transfer_id: "t1", account: "A" }),
+      row("In", { transfer_id: "t1", account: "B", amount: 10 }),
+    ]);
+    await user.click(tick("Out"));
+    await user.click(more("Out"));
+    await user.click(screen.getByRole("menuitem", { name: "Change date" }));
+    await user.click(screen.getByRole("menuitem", { name: "Copy to today" }));
+    expect(onCopyToToday.mock.calls[0][0]).toHaveLength(1);
+  });
+});
+
+describe("a future repeat's menu", () => {
+  it("can happen today, but not be copied or moved", async () => {
+    const user = userEvent.setup();
+    const onMakeHappen = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "proj_rent",
+              date: "2099-01-01T12:00:00",
+              amount: -900,
+              account: "Everyday Account",
+              vendor: "Rent",
+              category: "Housing",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+              is_projected: true,
+              recurrence_id: "r1",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onMove={vi.fn()}
+          onCopyToToday={vi.fn()}
+          onMakeHappen={onMakeHappen}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "More actions for Rent" }),
+    );
+    expect(screen.queryByRole("menuitem", { name: /^Move to/ })).toBeNull();
+    await user.click(
+      screen.getByRole("menuitem", { name: "Make happen today" }),
+    );
+    expect(onMakeHappen.mock.calls[0][0]).toHaveLength(1);
+  });
+});
+
+describe("show only this", () => {
+  it("filters by the payee, category or account of the row", async () => {
+    const user = userEvent.setup();
+    const onShowOnly = vi.fn();
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={[
+            {
+              id: "t1",
+              date: "2023-10-20T12:00:00",
+              amount: -5,
+              account: "Wallet",
+              vendor: "Bakery",
+              category: "Food",
+              currency: "USD",
+              user_id: "user1",
+              created_at: "2023-01-01T00:00:00.000Z",
+            },
+          ]}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          onShowOnly={onShowOnly}
+          view="cards"
+        />
+      </BrowserRouter>,
+    );
+    for (const [name, field, value] of [
+      ["Show only this payee", "vendor", "Bakery"],
+      ["Show only this category", "category", "Food"],
+      ["Show only this account", "account", "Wallet"],
+    ]) {
+      await user.click(
+        screen.getByRole("button", { name: "More actions for Bakery" }),
+      );
+      await user.click(screen.getByRole("menuitem", { name: "Show only" }));
+      await user.click(screen.getByRole("menuitem", { name }));
+      expect(onShowOnly).toHaveBeenLastCalledWith(field, value);
+    }
   });
 });

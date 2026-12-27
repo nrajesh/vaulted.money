@@ -1,3 +1,4 @@
+import { format, parseISO } from "date-fns";
 import { isScheduleActive } from "@/utils/runway";
 import * as React from "react";
 import { PageActionBar } from "@/components/layout/PageActionBar";
@@ -12,14 +13,16 @@ import { useLocalTransactionFilters } from "@/hooks/transactions/useLocalTransac
 import { ScheduledSearchFilterBar } from "@/components/scheduled-transactions/ScheduledSearchFilterBar";
 import { SmartScheduleDialog } from "@/components/scheduled-transactions/SmartScheduleDialog";
 import { addMonths, addWeeks, addYears } from "date-fns";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
-import { duplicateScheduledTransactionPayload } from "@/utils/duplicateTransaction";
+import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
+import { formatDisplayDate } from "@/utils/dateFormat";
+import { dueDate, nextOccurrence } from "@/utils/forecasting";
 import { useTranslation } from "react-i18next";
 
 const ScheduledTransactionsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const {
     scheduledTransactions,
@@ -27,12 +30,10 @@ const ScheduledTransactionsPage = () => {
     updateScheduledTransaction,
     deleteScheduledTransaction,
     accounts,
-    vendors,
-    categories,
-    allSubCategories,
     addTransaction, // For processing 'make happen today'
     invalidateAllData,
     deleteMultipleScheduledTransactions,
+    deleteMultipleTransactions,
     unlinkScheduledTransaction,
   } = useTransactions();
 
@@ -64,6 +65,7 @@ const ScheduledTransactionsPage = () => {
 
   // --- Filtering Logic ---
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const targetId = searchParams.get("id");
 
   const filteredTransactions = React.useMemo(() => {
@@ -78,7 +80,7 @@ const ScheduledTransactionsPage = () => {
 
       // Date Range (Future looking)
       if (dateRange && dateRange.from) {
-        const tDate = new Date(t.date);
+        const tDate = parseISO(dueDate(t) ?? t.date);
         // Start of 'from' day
         const fromDate = new Date(dateRange.from);
         fromDate.setHours(0, 0, 0, 0);
@@ -132,11 +134,14 @@ const ScheduledTransactionsPage = () => {
     // What is still coming first, soonest at the top; schedules that have
     // ended go to the bottom instead of leading the list with old dates.
     const today = new Date();
+    const time = new Map(
+      result.map((t) => [t.id, parseISO(dueDate(t) ?? t.date).getTime()]),
+    );
     result.sort((a, b) => {
       const ended =
         Number(!isScheduleActive(a.end_date, today)) -
         Number(!isScheduleActive(b.end_date, today));
-      return ended || new Date(a.date).getTime() - new Date(b.date).getTime();
+      return ended || time.get(a.id)! - time.get(b.id)!;
     });
 
     return result;
@@ -166,7 +171,36 @@ const ScheduledTransactionsPage = () => {
     setIsDialogOpen(true);
   };
 
+  /** The schedule waiting for "skip its next date, or delete the series?". */
+  const [seriesChoice, setSeriesChoice] = React.useState<{
+    id: string;
+    date: string;
+  } | null>(null);
+
   const handleDelete = async (id: string) => {
+    const schedule = scheduledTransactions.find((s) => s.id === id);
+    const date =
+      schedule && schedule.frequency !== "One-time"
+        ? nextOccurrence(schedule)
+        : null;
+    // Nothing left to skip: only the series itself can go.
+    if (date) setSeriesChoice({ id, date });
+    else await deleteSeries(id);
+  };
+
+  const skipNextDate = async ({ id, date }: { id: string; date: string }) => {
+    await deleteMultipleTransactions([
+      { id: `proj_${id}`, is_projected: true, recurrence_id: id, date },
+    ]);
+    toast.success(
+      t("scheduled.page.skipped", {
+        date: formatDisplayDate(parseISO(date), i18n.language),
+        defaultValue: "Skipped {{date}}",
+      }),
+    );
+  };
+
+  const deleteSeries = async (id: string) => {
     try {
       await deleteScheduledTransaction(id);
     } catch (error) {
@@ -179,26 +213,16 @@ const ScheduledTransactionsPage = () => {
     }
   };
 
-  // Adds a copy of the schedule (same payee, amount, account, category,
-  // interval and dates) through the usual add path, which gives it a new id.
-  const handleDuplicate = async (schedule: ScheduledTransaction) => {
-    try {
-      await addScheduledTransaction(
-        duplicateScheduledTransactionPayload(schedule),
-      );
-      toast.success(
-        t("scheduled.page.duplicated", {
-          defaultValue: "Scheduled transaction duplicated",
-        }),
-      );
-    } catch (error) {
-      console.error("Failed to duplicate scheduled transaction:", error);
-      toast.error(
-        t("scheduled.page.duplicateFailed", {
-          defaultValue: "Failed to duplicate scheduled transaction",
-        }),
-      );
-    }
+  // Duplicate opens the window filled in; saving adds it as a new schedule.
+  // The empty id marks it new, and a transfer link still says it is one.
+  const handleDuplicate = (schedule: ScheduledTransaction) => {
+    const today = format(new Date(), "yyyy-MM-dd");
+    setEditingTransaction({
+      ...schedule,
+      id: "",
+      date: schedule.date.slice(0, 10) < today ? today : schedule.date,
+    });
+    setIsDialogOpen(true);
   };
 
   const handleBulkDelete = async (ids: string[]) => {
@@ -247,10 +271,20 @@ const ScheduledTransactionsPage = () => {
           }),
         is_scheduled_origin: true,
         user_id: st.user_id,
-        // recurrence_id: st.id
+        recurrence_id: st.id,
       };
+      const pair = scheduledTransactions.find(
+        (s) =>
+          !!st.transfer_id &&
+          s.transfer_id === st.transfer_id &&
+          s.id !== st.id,
+      );
 
-      await addTransaction(transactionPayload);
+      await addTransaction(
+        pair && pair.currency !== st.currency
+          ? { ...transactionPayload, receivingAmount: Math.abs(pair.amount) }
+          : transactionPayload,
+      );
 
       const currentNextDate = new Date(st.date);
       const nextDate = calculateNextDate(currentNextDate, st.frequency);
@@ -309,7 +343,7 @@ const ScheduledTransactionsPage = () => {
         user_id: transactionData.user_id as string,
       } as Omit<ScheduledTransaction, "id" | "created_at">;
 
-      if (editingTransaction) {
+      if (editingTransaction?.id) {
         await updateScheduledTransaction({ ...editingTransaction, ...payload });
         toast.success(
           t("scheduled.page.updated", {
@@ -341,10 +375,13 @@ const ScheduledTransactionsPage = () => {
     <div className="page-container">
       <div className="app-page-header flex flex-col gap-6">
         <div className="app-page-header-row">
-          <div>
+          {/* The long name wraps, so Actions stays beside it on a phone. */}
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
               <h1 className="app-gradient-title app-page-title">
-                {t("nav.items.scheduled", { defaultValue: "Upcoming bills" })}
+                {t("nav.items.scheduled", {
+                  defaultValue: "Scheduled transactions",
+                })}
               </h1>
               <FeatureHint id="scheduled" />
             </div>
@@ -355,6 +392,8 @@ const ScheduledTransactionsPage = () => {
             </p>
           </div>
           <PageActionBar
+            besideTitleOnPhone
+            alwaysMenu
             primary={{
               id: "add-scheduled",
               icon: Plus,
@@ -383,8 +422,10 @@ const ScheduledTransactionsPage = () => {
           filterState={filterState}
           targetId={targetId}
           onClearId={() => {
-            // Use navigate to replace URL without the ID
-            navigate("/scheduled", { replace: true });
+            // Came from a transaction: back to Transactions, whose filters
+            // are still as they were.
+            if (location.state?.fromTransactions) navigate(-1);
+            else navigate("/scheduled", { replace: true });
           }}
         />
       </div>
@@ -401,28 +442,34 @@ const ScheduledTransactionsPage = () => {
         />
       </div>
 
+      <DeleteSeriesDialog
+        isOpen={seriesChoice !== null}
+        onClose={() => setSeriesChoice(null)}
+        upcoming
+        date={
+          seriesChoice
+            ? formatDisplayDate(parseISO(seriesChoice.date), i18n.language)
+            : undefined
+        }
+        onOnlyThis={() => seriesChoice && void skipNextDate(seriesChoice)}
+        onSeries={() => seriesChoice && void deleteSeries(seriesChoice.id)}
+      />
+
       <AddEditScheduledTransactionDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         transaction={editingTransaction}
+        savedReceived={
+          scheduledTransactions.find(
+            (s) =>
+              !!editingTransaction?.transfer_id &&
+              s.transfer_id === editingTransaction.transfer_id &&
+              // The other side, also for a copy that has no id yet.
+              s.account === editingTransaction.vendor,
+          )?.amount
+        }
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
-        accounts={accounts}
-        allPayees={[
-          ...vendors.map((v) => ({
-            value: v.name,
-            label: v.name,
-            isAccount: false,
-          })),
-          ...accounts.map((a) => ({
-            value: a.name,
-            label: a.name,
-            isAccount: true,
-          })),
-        ].sort((a, b) => a.label.localeCompare(b.label))}
-        categories={categories}
-        allSubCategories={allSubCategories}
-        isLoading={false}
       />
 
       <SmartScheduleDialog

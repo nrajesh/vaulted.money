@@ -2,39 +2,11 @@ import type { Resource } from "i18next";
 import { homeTranslations } from "./homeTranslations";
 import { applyAreaTranslations } from "./areas";
 
-export const builtInLanguageOptions = [
-  {
-    code: "zh",
-    name: "Chinese (Mandarin)",
-    nativeName: "中文",
-    translationKey: "language.chinese",
-  },
-  {
-    code: "en",
-    name: "English",
-    nativeName: "English",
-    translationKey: "language.english",
-  },
-  {
-    code: "es",
-    name: "Spanish",
-    nativeName: "Español",
-    translationKey: "language.spanish",
-  },
-  {
-    code: "nl",
-    name: "Dutch",
-    nativeName: "Nederlands",
-    translationKey: "language.dutch",
-  },
-  {
-    code: "ta",
-    name: "Tamil",
-    nativeName: "தமிழ்",
-    translationKey: "language.tamil",
-  },
-] as const;
-
+/**
+ * Every built-in language, merged. The app must not import this file: it would
+ * ship all languages to everyone. `scripts/translationBundles.mjs` reads it at
+ * build time and serves one module per language (see `config.ts`).
+ */
 export const resources: Resource = {
   en: {
     translation: {
@@ -2153,6 +2125,3 @@ for (const [lang, homeKeys] of Object.entries(homeTranslations)) {
 }
 
 applyAreaTranslations(resources);
-
-export const supportedLanguages = ["en", "es", "zh", "nl", "ta"] as const;
-export type SupportedLanguage = string;

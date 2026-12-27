@@ -1,3 +1,8 @@
+import {
+  LockedPdfError,
+  forgetPdfPasswords,
+  passwordFor,
+} from "@/utils/attachments/pdfPassword";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, Paperclip, X } from "lucide-react";
@@ -60,8 +65,14 @@ export const AttachmentField = ({
     setError(null);
     setConverting(true);
     try {
-      onChange({ kind: "set", file: await convertAttachment(file) });
+      const password = await passwordFor(file);
+      forgetPdfPasswords();
+      onChange({
+        kind: "set",
+        file: await convertAttachment(file, password),
+      });
     } catch (problem) {
+      if (problem instanceof LockedPdfError) return;
       setError(
         problem instanceof AttachmentTooLargeError
           ? t("attachments.errors.tooLarge", {

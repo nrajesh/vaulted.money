@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import "@/i18n/config";
+import { languageReady } from "@/i18n/config";
 import { Capacitor } from "@capacitor/core";
 import { isElectron } from "@/utils/electron";
 import { startSecureSecrets } from "@/lib/secureSecretsStartup";
@@ -43,6 +43,7 @@ void startSecureSecrets()
   .catch((error) => console.error("Secure secrets did not start", error))
   .then(() => startQuickHide())
   .catch((error) => console.error("Quick hide did not start", error))
+  .then(() => languageReady)
   .then(() => {
     createRoot(document.getElementById("root")!).render(
       <React.StrictMode>

@@ -1,3 +1,5 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
+import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,7 +35,7 @@ import { Switch } from "@/components/ui/switch";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { showError, showSuccess } from "@/utils/toast";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, toStoredDate, budgetDay } from "@/lib/utils";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -275,8 +277,6 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
   const targetAmount = form.watch("target_amount");
   const targetDateStr = form.watch("target_date");
 
-  const selectedCategoryId = form.watch("category_id");
-
   // Monthly contribution for goals
   const computedMonthlyContribution = React.useMemo(() => {
     if (!isGoal || !targetAmount || targetAmount <= 0) return null;
@@ -310,12 +310,24 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
 
   // Options for goal context dropdown
 
-  const filteredSubCategories = React.useMemo(() => {
-    if (!selectedCategoryId) return [];
-    return subCategories.filter(
-      (sub) => sub.category_id === selectedCategoryId,
-    );
-  }, [selectedCategoryId, subCategories]);
+  const selectedSubCategoryId = form.watch("sub_category_id");
+  // One "Category:Sub-category" list; the two ids travel together.
+  const categoryPathChoices = React.useMemo(
+    () =>
+      categories
+        .filter((c) => c.name !== "Transfer")
+        .flatMap((c) => [
+          { value: `${c.id}|`, label: c.name },
+          ...subCategories
+            .filter((s) => s.category_id === c.id)
+            .map((s) => ({
+              value: `${c.id}|${s.id}`,
+              label: categoryPathLabel(c.name, s.name),
+            })),
+        ])
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [categories, subCategories],
+  );
 
   // Reset on open/close
   React.useEffect(() => {
@@ -354,18 +366,18 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
           sub_category_id: budget.sub_category_id,
           target_amount: budget.target_amount,
           currency: budget.currency,
-          start_date: formatDateToYYYYMMDD(budget.start_date),
+          start_date: formatDateToYYYYMMDD(budgetDay(budget.start_date)),
           frequency_value: frequencyVal,
           frequency_unit: frequencyUnit,
           end_date: budget.end_date
-            ? formatDateToYYYYMMDD(budget.end_date)
+            ? formatDateToYYYYMMDD(budgetDay(budget.end_date))
             : "",
           is_active: budget.is_active,
           account_scope: budget.account_scope || "ALL",
           account_scope_values: budget.account_scope_values || [],
           is_goal: budget.is_goal || false,
           target_date: budget.target_date
-            ? formatDateToYYYYMMDD(budget.target_date)
+            ? formatDateToYYYYMMDD(budgetDay(budget.target_date))
             : "",
         });
       } else {
@@ -399,6 +411,9 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     vendors,
   ]);
 
+  const formId = React.useId();
+  const isCompact = useIsCompactScreen();
+
   const onSubmit = async (values: BudgetFormData) => {
     if (!activeLedger) return;
     const ledgerId = activeLedger.id;
@@ -419,7 +434,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
     let resolvedTargetDate: string | null = null;
     if (values.is_goal) {
       if (values.target_date) {
-        resolvedTargetDate = new Date(values.target_date).toISOString();
+        resolvedTargetDate = toStoredDate(values.target_date);
       } else {
         resolvedTargetDate = endOfMonth(new Date()).toISOString();
       }
@@ -446,12 +461,12 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
       sub_category_name: values.budget_scope === "category" ? subCatName : null,
       target_amount: values.target_amount,
       currency: values.currency,
-      start_date: new Date(values.start_date).toISOString(),
+      start_date: toStoredDate(values.start_date),
       frequency: frequency,
       end_date: values.is_goal
         ? resolvedTargetDate
         : values.end_date
-          ? new Date(values.end_date).toISOString()
+          ? toStoredDate(values.end_date)
           : null,
       is_active: values.is_active,
 
@@ -555,7 +570,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
         key={value}
         type="button"
         onClick={onClick}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${colorMap[activeColor]}`}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition ${colorMap[activeColor]}`}
       >
         <Icon className="h-3 w-3" />
         {label}
@@ -576,9 +591,28 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
+        unsaved={form.formState.isDirty}
         className="max-h-[90vh] overflow-y-auto sm:max-w-lg lg:max-w-3xl"
         // No field is focused (a phone keyboard would pop up), but focus still
         // moves into the window, so keyboard and screen reader users are in it.
+        phoneSheet={{
+          title: budget
+            ? isGoal
+              ? t("budgets.dialog.title.editGoal", {
+                  defaultValue: "Edit goal",
+                })
+              : t("budgets.dialog.title.editBudget", {
+                  defaultValue: "Edit budget",
+                })
+            : isGoal
+              ? t("budgets.dialog.title.createGoal", {
+                  defaultValue: "Create goal",
+                })
+              : t("budgets.dialog.title.createBudget", {
+                  defaultValue: "Create budget",
+                }),
+          save: { form: formId, disabled: isSubmitting },
+        }}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.focus();
@@ -621,6 +655,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
         </DialogHeader>
         <Form {...form}>
           <form
+            id={formId}
             onSubmit={form.handleSubmit(onSubmit)}
             // One column up to 1024px; from there two columns (what to track
             // and how much on the left, when and who on the right), so the
@@ -732,17 +767,16 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                       render={({ field }) => (
                         <FormItem>
                           <Combobox
-                            options={categories
-                              .filter((c) => c.name !== "Transfer")
-                              .map((cat) => ({
-                                value: cat.id,
-                                label: cat.name,
-                              }))
-                              .sort((a, b) => a.label.localeCompare(b.label))}
-                            value={field.value || ""}
-                            onChange={(val) => {
-                              field.onChange(val);
-                              form.setValue("sub_category_id", null);
+                            options={categoryPathChoices}
+                            value={
+                              field.value
+                                ? `${field.value}|${selectedSubCategoryId || ""}`
+                                : ""
+                            }
+                            onChange={(choice) => {
+                              const [category, sub] = choice.split("|");
+                              field.onChange(category || "");
+                              form.setValue("sub_category_id", sub || null);
                             }}
                             placeholder={t("budgets.dialog.selectCategory", {
                               defaultValue: "Select a category...",
@@ -755,50 +789,16 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                               defaultValue: "No category found.",
                             })}
                           />
+                          <FormDescription className="text-xs">
+                            {t("budgets.dialog.narrowToSub", {
+                              defaultValue:
+                                "Optionally narrow to a sub-category.",
+                            })}
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    {filteredSubCategories.length > 0 && (
-                      <FormField
-                        control={form.control}
-                        name="sub_category_id"
-                        render={({ field }) => (
-                          <FormItem>
-                            <Combobox
-                              options={filteredSubCategories
-                                .map((sub) => ({
-                                  value: sub.id,
-                                  label: sub.name,
-                                }))
-                                .sort((a, b) => a.label.localeCompare(b.label))}
-                              value={field.value || ""}
-                              onChange={(val) => field.onChange(val || null)}
-                              placeholder={t(
-                                "budgets.dialog.allSubCategories",
-                                {
-                                  defaultValue: "All sub-categories",
-                                },
-                              )}
-                              searchPlaceholder={t("budgets.dialog.search", {
-                                defaultValue: "Search...",
-                              })}
-                              emptyPlaceholder={t(
-                                "budgets.dialog.noSubCategories",
-                                { defaultValue: "No sub-categories" },
-                              )}
-                            />
-                            <FormDescription className="text-xs">
-                              {t("budgets.dialog.narrowToSub", {
-                                defaultValue:
-                                  "Optionally narrow to a sub-category.",
-                              })}
-                            </FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    )}
                   </>
                 ) : (
                   <FormField
@@ -900,7 +900,10 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
             </div>
             <div className="space-y-5">
               {/* ── When ── */}
-              <div className="grid grid-cols-2 gap-3">
+              <div
+                data-pair=""
+                className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
+              >
                 <FormField
                   control={form.control}
                   name="start_date"
@@ -1239,26 +1242,28 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isSubmitting} size="sm">
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                {budget
-                  ? isGoal
-                    ? t("budgets.dialog.submit.updateGoal", {
-                        defaultValue: "Update goal",
-                      })
-                    : t("budgets.dialog.submit.updateBudget", {
-                        defaultValue: "Update budget",
-                      })
-                  : isGoal
-                    ? t("budgets.dialog.submit.createGoal", {
-                        defaultValue: "Create goal",
-                      })
-                    : t("budgets.dialog.submit.createBudget", {
-                        defaultValue: "Create budget",
-                      })}
-              </Button>
+              {!isCompact && (
+                <Button type="submit" disabled={isSubmitting} size="sm">
+                  {isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {budget
+                    ? isGoal
+                      ? t("budgets.dialog.submit.updateGoal", {
+                          defaultValue: "Update goal",
+                        })
+                      : t("budgets.dialog.submit.updateBudget", {
+                          defaultValue: "Update budget",
+                        })
+                    : isGoal
+                      ? t("budgets.dialog.submit.createGoal", {
+                          defaultValue: "Create goal",
+                        })
+                      : t("budgets.dialog.submit.createBudget", {
+                          defaultValue: "Create budget",
+                        })}
+                </Button>
+              )}
             </div>
           </form>
         </Form>

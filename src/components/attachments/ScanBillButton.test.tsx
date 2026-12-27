@@ -47,6 +47,9 @@ describe("ScanBillButton", () => {
     expect(result.fields.payee).toMatchObject({ value: "Corner Kiosk" });
     expect(result.file.sha256).toBe("same-hash");
     expect(result.alreadyAttachedTo).toBeUndefined();
+    expect(screen.getByRole("status").textContent).toMatch(
+      /scan complete.*amount/i,
+    );
   });
 
   it("says where the same file is already attached (by hash only)", async () => {

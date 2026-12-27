@@ -31,7 +31,13 @@ final class SecretStore {
 
     /// Authenticated for this session (set by the plugin after Face ID or the
     /// passcode succeeds, dropped when the app locks).
-    var sessionContext: LAContext?
+    /// Read and written from the main thread and the Keychain queue.
+    var sessionContext: LAContext? {
+        get { contextLock.withLock { storedContext } }
+        set { contextLock.withLock { storedContext = newValue } }
+    }
+    private let contextLock = NSLock()
+    private var storedContext: LAContext?
 
     var lockRequired: Bool { defaults.bool(forKey: requiredKey) }
 

@@ -189,7 +189,7 @@ export const aiSection = {
   protectionPoints: [
     "Only the data listed above is sent, only with your permission.",
     "It goes straight from your device to the provider’s address, over HTTPS for the providers listed. No Vaulted Money server is in between.",
-    "Your API key stays on your device and is left out of exports.",
+    "Your API key stays on your device and is left out of exports. iPhone keeps it in the Keychain and Android protects it with the Keystore; the web and desktop apps keep it unencrypted in the app’s storage.",
     "We expect each provider to give this data the same or equal protection as this policy: keep it confidential, use it only to answer your request, and not sell it. We cannot verify or control this.",
   ],
   afterHeading: "After it is sent",

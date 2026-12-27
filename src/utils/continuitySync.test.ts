@@ -26,6 +26,7 @@ type Books = { transactions: { id: string; amount: number }[] } & Record<
 const makeDevice = (initial: Books) => {
   let books: Books = structuredClone(initial);
   let lastHash: string | null = null;
+  let booksReplaced = false;
   // Attached bills: details and bytes, kept apart as the app keeps them.
   let bills: AttachmentInfo[] = [];
   const billFiles = new Map<string, ArrayBuffer>();
@@ -62,6 +63,10 @@ const makeDevice = (initial: Books) => {
     getLastHash: () => lastHash,
     setLastHash: (hash) => {
       lastHash = hash;
+    },
+    getBooksReplaced: () => booksReplaced,
+    setBooksReplaced: (replaced) => {
+      booksReplaced = replaced;
     },
   };
   return {
@@ -207,6 +212,7 @@ describe("sync file format", { timeout: 30_000 }, () => {
     const decoded = await decodeSyncFile(text, ["correct horse"]);
     expect(decoded).toEqual({
       kind: "ok",
+      savedAt: envelope.exportTimestamp,
       data: envelope.data,
       usedPassphrase: "correct horse",
     });
@@ -373,9 +379,12 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     await desktopSync.engine.syncNow();
 
     const status = desktopSync.engine.getStatus();
-    expect(status).toEqual({
+    expect(status).toMatchObject({
       state: "conflict",
       conflictFile: "ledger-conflict-2026-11-21-153005.json",
+      firstSync: false,
+      device: { transactions: 2 },
+      folder: { transactions: 2, savedAt: expect.any(String) },
     });
     // Further changes wait for the answer instead of deciding it.
     await desktopSync.engine.syncNow();
@@ -394,6 +403,68 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     expect(desktopSync.engine.getStatus().state).toBe("idle");
   });
 
+  it("an import that replaced everything wins, with the folder's copy kept aside", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const desktop = makeDevice({ transactions: [coffee] });
+    const phoneSync = startSync(phone, folder);
+    const desktopSync = startSync(desktop, folder);
+    await phoneSync.engine.syncNow();
+    await desktopSync.engine.syncNow();
+    desktop.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+    await desktopSync.engine.syncNow();
+
+    phone.edit((books) => ({ ...books, transactions: [rent] }));
+    phoneSync.engine.booksReplaced();
+    // The app reloads after such an import: a fresh engine, the same memory.
+    const reopened = startSync(phone, folder);
+    await reopened.engine.syncNow();
+
+    expect(reopened.engine.getStatus().state).toBe("idle");
+    expect(phone.books.transactions).toEqual([rent]);
+    const read = async (name: string) =>
+      decodeSyncFile(folder.files.get(name)!, [null]);
+    expect(await read(SYNC_FILE_NAME)).toMatchObject({
+      data: { transactions: [rent] },
+    });
+    expect(await read("ledger-conflict-2026-11-21-153005.json")).toMatchObject({
+      data: { transactions: [coffee, salary] },
+    });
+
+    // It counts once: the next clash is asked about again.
+    phone.edit((books) => ({ ...books, transactions: [rent, coffee] }));
+    await desktopSync.engine.syncNow();
+    desktop.edit((books) => ({ ...books, transactions: [rent, salary] }));
+    await desktopSync.engine.syncNow();
+    await reopened.engine.syncNow();
+    expect(reopened.engine.getStatus().state).toBe("conflict");
+  });
+
+  it("does not load the folder over an edit made while it was reading", async () => {
+    const folder = makeFolder();
+    const phone = makeDevice({ transactions: [coffee] });
+    const desktop = makeDevice({ transactions: [coffee] });
+    const phoneSync = startSync(phone, folder);
+    await phoneSync.engine.syncNow();
+    const desktopSync = startSync(desktop, folder);
+    await desktopSync.engine.syncNow();
+    desktop.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+    await desktopSync.engine.syncNow();
+
+    // The edit lands after the books were compared, before they are replaced.
+    const stop = phoneSync.engine.subscribe(() => {
+      const status = phoneSync.engine.getStatus();
+      if (status.state !== "syncing" || !status.loading) return;
+      stop();
+      phone.edit((books) => ({ ...books, transactions: [coffee, rent] }));
+    });
+    await phoneSync.engine.syncNow();
+
+    expect(phone.books.transactions).toEqual([coffee, rent]);
+    expect(phone.dataProvider.importData).not.toHaveBeenCalled();
+    phoneSync.engine.configure(null);
+  });
+
   it("can take the other device's copy and keep this one aside", async () => {
     const folder = makeFolder();
     const phone = makeDevice({ transactions: [coffee] });
@@ -401,7 +472,10 @@ describe("continuity sync between two devices", { timeout: 30_000 }, () => {
     await startSync(phone, folder).engine.syncNow();
     const desktopSync = startSync(desktop, folder);
     await desktopSync.engine.syncNow();
-    expect(desktopSync.engine.getStatus().state).toBe("conflict");
+    expect(desktopSync.engine.getStatus()).toMatchObject({
+      state: "conflict",
+      firstSync: true,
+    });
 
     await desktopSync.engine.resolveConflict("sync-folder");
     expect(desktop.books.transactions).toEqual([coffee]);

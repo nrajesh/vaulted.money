@@ -25,6 +25,8 @@ const createSchema = z.object({
   type: z.enum(ACCOUNT_TYPES).default("Checking"),
   credit_limit: z.number().finite().nonnegative().optional(),
   remarks: z.string().optional(),
+  hidden: z.boolean().optional(),
+  sort_order: z.number().int().nonnegative().optional(),
 });
 const patchSchema = createSchema
   .partial()
@@ -38,6 +40,8 @@ const bulkChangeSchema = z
     currency: currencyCodeSchema.optional(),
     starting_balance: z.number().finite().optional(),
     credit_limit: z.number().finite().nonnegative().nullish(),
+    hidden: z.boolean().optional(),
+    sort_order: z.number().int().nonnegative().optional(),
   })
   .strict();
 const bulkPatchSchema = z.object({
@@ -86,6 +90,13 @@ async function updateManyAccounts(ctx: RouteContext) {
         const limit = update.credit_limit ?? undefined;
         if (limit !== account.credit_limit) change.credit_limit = limit;
       }
+      if (update.hidden !== undefined && update.hidden !== account.hidden)
+        change.hidden = update.hidden;
+      if (
+        update.sort_order !== undefined &&
+        update.sort_order !== account.sort_order
+      )
+        change.sort_order = update.sort_order;
       return { account, change };
     })
     .filter(({ change }) => Object.keys(change).length > 0);
@@ -180,8 +191,14 @@ export const accountRoutes: RouteDef[] = [
           remarks: input.remarks,
           type: input.type,
           creditLimit: input.credit_limit,
+          hidden: input.hidden,
         },
       );
+      if (input.sort_order !== undefined && vendorId) {
+        await services.dataProvider.updateAccountDetails(vendorId, {
+          sort_order: input.sort_order,
+        });
+      }
       const created = (
         await loadAccountResources(services, params.ledgerId)
       ).find((a) => a.vendor_id === vendorId);
@@ -192,7 +209,7 @@ export const accountRoutes: RouteDef[] = [
     method: "PATCH",
     path: "/ledgers/:ledgerId/accounts",
     summary:
-      "Bulk edit accounts: change the type, currency, starting balance or credit limit of many accounts at once, same as Edit selected on the Accounts page (a new currency propagates to their transactions). Body: {updates: [{id, type?, currency?, starting_balance?, credit_limit?}], dry_run?}",
+      "Bulk edit accounts: change the type, currency, starting balance, credit limit, hidden flag or order of many accounts at once, same as Edit selected on the Accounts page (a new currency propagates to their transactions). Body: {updates: [{id, type?, currency?, starting_balance?, credit_limit?, hidden?, sort_order?}], dry_run?}",
     body: bulkPatchSchema,
     handler: updateManyAccounts,
   },
@@ -224,6 +241,10 @@ export const accountRoutes: RouteDef[] = [
         ...(patch.remarks !== undefined && { remarks: patch.remarks }),
         ...(patch.credit_limit !== undefined && {
           credit_limit: patch.credit_limit ?? undefined,
+        }),
+        ...(patch.hidden !== undefined && { hidden: patch.hidden }),
+        ...(patch.sort_order !== undefined && {
+          sort_order: patch.sort_order,
         }),
       });
       return json(await withBalance(ctx, await findAccount(ctx)));

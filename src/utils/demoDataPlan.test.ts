@@ -138,6 +138,10 @@ describe("demo plan: scenarios", () => {
     );
   });
 
+  it("has a dormant account that is hidden", () => {
+    expect(all((p) => p.accounts).some((a) => a.hidden)).toBe(true);
+  });
+
   it("uses every account type", () => {
     const types = new Set(all((p) => p.accounts).map((a) => a.type));
     expect([...types].sort()).toEqual(

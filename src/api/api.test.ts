@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -270,6 +271,32 @@ describe("ledgers, accounts, vendors, categories", () => {
       call("GET", `/ledgers/${ledger.id}/transactions`),
     );
     expect(txs.data[0].account).toBe("Main");
+  });
+
+  it("hides and orders accounts", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}/accounts`;
+    const account = await ok<Entity>(
+      call("POST", base, { name: "Old", currency: "USD", hidden: true }),
+      201,
+    );
+    expect(account.hidden).toBe(true);
+
+    const patched = await ok<Entity>(
+      call("PATCH", `${base}/${account.id}`, { hidden: false, sort_order: 3 }),
+    );
+    expect(patched).toMatchObject({ hidden: false, sort_order: 3 });
+
+    await ok(
+      call("PATCH", base, { updates: [{ id: account.id, hidden: true }] }),
+    );
+    expect(
+      await ok<Entity>(call("GET", `${base}/${account.id}`)),
+    ).toMatchObject({ hidden: true, sort_order: 3 });
+
+    expect(
+      (await call("PATCH", `${base}/${account.id}`, { sort_order: -1 })).status,
+    ).toBe(400);
   });
 
   it("keeps vendors and accounts apart", async () => {
@@ -1086,6 +1113,19 @@ describe("search interpretation", () => {
     expect(exact.filters.text).toBe("starbuks");
   });
 
+  it("reads phrases in the other app languages", async () => {
+    const { ledger } = await setup();
+    const res = await call(
+      "GET",
+      `/ledgers/${ledger.id}/search/interpret`,
+      undefined,
+      { q: "gastos el mes pasado", today: "2026-06-17" },
+    );
+    expect(res.body).toMatchObject({
+      filters: { type: "expense", text: "" },
+    });
+  });
+
   it("changes nothing and rejects bad input", async () => {
     const { ledger } = await setup();
     const path = `/ledgers/${ledger.id}/search/interpret`;
@@ -1152,6 +1192,98 @@ describe("scheduled transactions", () => {
     ).toBe(404);
     expect((await call("DELETE", `${base}/${created.id}`)).status).toBe(204);
     expect((await ok<{ data: unknown[] }>(call("GET", base))).data).toEqual([]);
+  });
+
+  const schedule = (base: string, extra: Record<string, unknown> = {}) =>
+    ok<Entity & { next_date: string | null }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2090-01-31",
+        amount: -950,
+        account: "Bank",
+        vendor: "Landlord",
+        category: "Rent",
+        frequency: "Monthly",
+        ...extra,
+      }),
+      201,
+    );
+
+  it("skips the next date when none is given, and only real dates", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const made = await schedule(base);
+    expect(made.next_date).toBe("2090-01-31");
+    const skip = `${base}/scheduled-transactions/${made.id}/skip`;
+
+    const skipped = await ok<{ next_date: string; ignored_dates: string[] }>(
+      call("POST", skip),
+    );
+    expect(skipped.ignored_dates).toEqual(["2090-01-31"]);
+    expect(skipped.next_date).toBe("2090-02-28");
+
+    const wrong = await call("POST", skip, { date: "2090-02-27" });
+    expect(wrong.status).toBe(400);
+    expect(JSON.stringify(wrong.body)).toContain("2090-02-28");
+
+    const once = await schedule(base, { frequency: "One-time" });
+    expect(
+      (await call("POST", `${base}/scheduled-transactions/${once.id}/skip`))
+        .status,
+    ).toBe(400);
+  });
+
+  it("skips and deletes both sides of a transfer kept as two schedules", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const out = await schedule(base);
+    const back = await schedule(base, { amount: 950 });
+    await db.scheduled_transactions.bulkUpdate(
+      [out, back].map(({ id }) => ({ key: id, changes: { transfer_id: "t" } })),
+    );
+    await ok(call("POST", `${base}/scheduled-transactions/${out.id}/skip`));
+    expect(
+      (await db.scheduled_transactions.get(back.id))?.ignored_dates,
+    ).toEqual(["2090-01-31"]);
+    await call("DELETE", `${base}/scheduled-transactions/${out.id}`);
+    expect(await db.scheduled_transactions.count()).toBe(0);
+  });
+
+  it("deletes a transaction with its series only when asked", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const add = (extra = {}) =>
+      ok<Entity>(
+        call("POST", `${base}/transactions`, {
+          date: "2026-01-05",
+          amount: -20,
+          account: "Bank",
+          vendor: "Gym",
+          category: "Fun",
+          ...extra,
+        }),
+        201,
+      );
+    const plain = await add();
+    expect(
+      (
+        await call("DELETE", `${base}/transactions/${plain.id}`, undefined, {
+          series: "true",
+        })
+      ).status,
+    ).toBe(400);
+    expect(await db.transactions.get(plain.id)).toBeTruthy();
+
+    const first = await add({ recurrence_frequency: "Monthly" });
+    const second = await add({ recurrence_frequency: "Monthly" });
+    await call("DELETE", `${base}/transactions/${first.id}`);
+    expect(await db.scheduled_transactions.count()).toBe(2);
+    const gone = await call(
+      "DELETE",
+      `${base}/transactions/${second.id}`,
+      undefined,
+      { series: "true" },
+    );
+    expect(gone.status).toBe(204);
+    expect(await db.scheduled_transactions.count()).toBe(1);
+    expect(await db.transactions.count()).toBe(1);
   });
 });
 
@@ -2038,7 +2170,8 @@ describe("analytics, insights and reports", () => {
       }),
       201,
     );
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     const rows = [
       { amount: 3000, vendor: "Employer", category: "Salary" },
       { amount: -120, vendor: "Grocer", category: "Food" },
@@ -2103,7 +2236,8 @@ describe("analytics, insights and reports", () => {
 
   it("leaves transfers out of every total, however the category is written", async () => {
     const ledger = await seed();
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     for (const category of ["Transfer", " transfer ", "TRANSFER"]) {
       await ok(
         call("POST", `/ledgers/${ledger.id}/transactions`, {
@@ -2135,7 +2269,8 @@ describe("analytics, insights and reports", () => {
 
   it("keeps transfers out of an account budget's spent_amount", async () => {
     const ledger = await seed();
-    const today = new Date().toISOString().slice(0, 10);
+    // The local day: what the analytics default range ends on.
+    const today = format(new Date(), "yyyy-MM-dd");
     await ok(
       call("POST", `/ledgers/${ledger.id}/transactions`, {
         date: today,
@@ -3379,7 +3514,7 @@ describe("transfer legs", () => {
     );
     expect(other).toMatchObject({
       amount: 75,
-      date: "2026-03-05",
+      date: "2026-03-05T12:00:00",
       remarks: "rent top-up",
       account: "Savings",
       vendor: "Checking",
@@ -4403,5 +4538,46 @@ describe("importing bank statements", () => {
         })
       ).status,
     ).toBe(404);
+  });
+});
+
+describe("repeating transactions", () => {
+  beforeEach(clearAll);
+
+  const body = {
+    date: new Date().toISOString().slice(0, 10),
+    amount: -15,
+    account: "Bank",
+    vendor: "Gym",
+    category: "Health",
+    recurrence_frequency: "Monthly",
+  };
+
+  it("creates the linked schedule", async () => {
+    const ledger = await createLedger();
+    const created = await ok<Entity>(
+      call("POST", `/ledgers/${ledger.id}/transactions`, body),
+      201,
+    );
+    const schedules = await ok<Entity[]>(
+      call("GET", `/ledgers/${ledger.id}/scheduled-transactions`),
+    );
+
+    expect(JSON.stringify(schedules)).toContain(String(created.recurrence_id));
+  });
+
+  it("rejects an unknown frequency and an end before the date", async () => {
+    const ledger = await createLedger();
+    for (const patch of [
+      { recurrence_frequency: "Fortnightly" },
+      { recurrence_end_date: "2000-01-01" },
+    ]) {
+      const response = await call(
+        "POST",
+        `/ledgers/${ledger.id}/transactions`,
+        { ...body, ...patch },
+      );
+      expect(response.status).toBe(400);
+    }
   });
 });

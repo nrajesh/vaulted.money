@@ -1,7 +1,10 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { PageActionBar } from "@/components/layout/PageActionBar";
+import {
+  PageActionBar,
+  type PageAction,
+} from "@/components/layout/PageActionBar";
 import { Input } from "@/components/ui/input";
 import {
   Pagination,
@@ -11,7 +14,6 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import {
-  PlusCircle,
   Scale,
   Eraser,
   CopyMinus,
@@ -21,10 +23,15 @@ import {
   Download,
   Trash2,
   X,
+  Plus,
 } from "lucide-react";
 import LoadingOverlay from "@/components/feedback/LoadingOverlay";
 import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
-import { EntityCardGrid, ColumnDefinition } from "./EntityCardGrid";
+import {
+  EntityCardGrid,
+  ColumnDefinition,
+  type EntityListProps,
+} from "./EntityCardGrid";
 
 interface EntityManagementPageProps<T extends { id: string; name: string }> {
   title: string;
@@ -72,6 +79,13 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   extraActions?: React.ReactNode;
   /** More buttons for the selection bar, shown before Delete. */
   selectionActions?: React.ReactNode;
+  /** Shown between the search box and the list. */
+  aboveList?: React.ReactNode;
+  /** More entries for the page's Actions menu. */
+  pageActions?: PageAction[];
+  cardActions?: React.ComponentProps<typeof EntityCardGrid<T>>["extraActions"];
+  badge?: React.ComponentProps<typeof EntityCardGrid<T>>["badge"];
+  onReorder?: (id: string, targetId: string) => void;
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
   customFilter?: (data: T[], searchTerm: string) => T[];
@@ -132,6 +146,11 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   refetch,
   extraActions,
   selectionActions,
+  aboveList,
+  cardActions,
+  onReorder,
+  pageActions = [],
+  badge,
   titleHint,
   customFilter,
   searchPlaceholder,
@@ -140,24 +159,13 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   BalanceReconciliationDialogComponent,
   groupBy,
   groupLabel,
+  uniformRows,
   disablePagination = false,
   TableComponent = EntityCardGrid,
 }: EntityManagementPageProps<T> & {
   disablePagination?: boolean;
-  TableComponent?: React.ComponentType<{
-    data: T[];
-    columns: ColumnDefinition<T>[];
-    isLoading: boolean;
-    selectedRows: string[];
-    handleRowSelect: (id: string, checked: boolean) => void;
-    handleEditClick: (item: T) => void;
-    handleDeleteClick: (item: T) => void;
-    isDeletable: (item: T) => boolean;
-    isEditing: (id: string) => boolean;
-    isUpdating: boolean;
-    groupBy?: keyof T;
-    groupLabel?: (value: string) => string;
-  }>;
+  uniformRows?: boolean;
+  TableComponent?: React.ComponentType<EntityListProps<T>>;
 }) => {
   const { t } = useTranslation();
   const [isDeduplicateOpen, setIsDeduplicateOpen] = React.useState(false);
@@ -217,9 +225,10 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           {subtitle && <div className="app-page-about">{subtitle}</div>}
         </div>
         <PageActionBar
+          besideTitleOnPhone
           primary={{
             id: "add",
-            icon: PlusCircle,
+            icon: Plus,
             label: t("management.actions.add", {
               name: entityName,
               defaultValue: "Add {{name}}",
@@ -272,6 +281,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
                   },
                 ]
               : []),
+            ...pageActions,
             {
               id: "import-csv",
               icon: Upload,
@@ -323,6 +333,12 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
       />
       <div className="app-filter-panel">
         <Input
+          aria-label={
+            searchPlaceholder ??
+            t("management.search.default", {
+              defaultValue: "Search by name...",
+            })
+          }
           placeholder={
             searchPlaceholder ??
             t("management.search.default", {
@@ -406,8 +422,12 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
               </div>
             </div>
           </div>
+          {aboveList}
           <TableComponent
             data={currentData}
+            extraActions={cardActions}
+            onReorder={onReorder}
+            badge={badge}
             columns={columns}
             isLoading={isLoading}
             selectedRows={selectedRows}
@@ -425,10 +445,11 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
             isUpdating={isUpdating}
             groupBy={groupBy}
             groupLabel={groupLabel}
+            uniformRows={uniformRows}
           />
         </div>
         {!disablePagination && (
-          <div className="flex items-center justify-between">
+          <div className="pager-dock flex items-center justify-between gap-2 pr-16 md:pr-0">
             <div className="text-sm text-muted-foreground">
               {numSelected > 0
                 ? t("management.status.rowsSelected", {

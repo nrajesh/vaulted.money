@@ -9,6 +9,7 @@ import {
   notFound,
   parse,
 } from "../http";
+import { isOccurrence, nextOccurrence } from "@/utils/forecasting";
 import { detectRecurringPatterns } from "@/utils/smartScheduler";
 import type { RouteContext, RouteDef } from "../router";
 import { loadAccountResources, requireLedger } from "./shared";
@@ -63,6 +64,26 @@ async function find(ctx: RouteContext): Promise<ScheduledTransaction> {
   return item;
 }
 
+/** Adds `next_date`: the next day it will post, null when none is left. */
+const withNextDate = (schedule: ScheduledTransaction) => ({
+  ...schedule,
+  next_date: nextOccurrence(schedule),
+});
+
+/** The schedule and, for a transfer kept as two schedules, its other side. */
+async function bothSides(ctx: RouteContext, schedule: ScheduledTransaction) {
+  if (!schedule.transfer_id) return [schedule];
+  const all = await ctx.services.dataProvider.getScheduledTransactions(
+    ctx.params.ledgerId,
+  );
+  return all.filter((s) => s.transfer_id === schedule.transfer_id);
+}
+
+const skipSchema = z.object({
+  /** Which occurrence. Left out: the next one. */
+  date: isoDateSchema.optional(),
+});
+
 /** Makes sure the account and vendor exist, as the UI does when saving. */
 async function ensurePayees(
   ctx: RouteContext,
@@ -79,13 +100,14 @@ export const scheduledTransactionRoutes: RouteDef[] = [
   {
     method: "GET",
     path: "/ledgers/:ledgerId/scheduled-transactions",
-    summary: "List recurring (scheduled) transactions",
+    summary:
+      "List recurring (scheduled) transactions, each with next_date, the next day it will post",
     handler: async ({ params, services }) => {
       await requireLedger(services, params.ledgerId);
       return json({
-        data: await services.dataProvider.getScheduledTransactions(
-          params.ledgerId,
-        ),
+        data: (
+          await services.dataProvider.getScheduledTransactions(params.ledgerId)
+        ).map(withNextDate),
       });
     },
   },
@@ -149,14 +171,14 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         ignored_dates: input.ignored_dates ?? [],
         ...(input.single_sided ? { single_sided: true } : {}),
       });
-      return json(created, 201);
+      return json(withNextDate(created), 201);
     },
   },
   {
     method: "GET",
     path: "/ledgers/:ledgerId/scheduled-transactions/:scheduledId",
     summary: "Get a recurring transaction",
-    handler: async (ctx) => json(await find(ctx)),
+    handler: async (ctx) => json(withNextDate(await find(ctx))),
   },
   {
     method: "PATCH",
@@ -180,33 +202,50 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         updated.currency,
       );
       await ctx.services.dataProvider.updateScheduledTransaction(updated);
-      return json(updated);
+      return json(withNextDate(updated));
     },
   },
   {
     method: "POST",
     path: "/ledgers/:ledgerId/scheduled-transactions/:scheduledId/skip",
-    summary: "Skip one occurrence by date (adds it to ignored_dates)",
+    summary:
+      'Skip one date of a recurring transaction ("Skip date" in the app): the given date, or the next one; a transfer skips on both sides',
+    body: skipSchema,
     handler: async (ctx) => {
       const existing = await find(ctx);
-      const { date } = parse(z.object({ date: isoDateSchema }), ctx.body);
+      const input = parse(skipSchema, ctx.body ?? {});
       if (existing.frequency === "One-time") {
         throw badRequest("A one-time schedule has nothing to skip; delete it");
       }
-      const ignored = new Set(existing.ignored_dates ?? []);
-      ignored.add(date);
-      const updated = { ...existing, ignored_dates: [...ignored] };
-      await ctx.services.dataProvider.updateScheduledTransaction(updated);
-      return json(updated);
+      const next = nextOccurrence(existing);
+      const date = input.date ?? next;
+      if (!date) throw badRequest("This schedule has no dates left to skip");
+      if (!isOccurrence(existing, date)) {
+        throw badRequest(
+          `${date.slice(0, 10)} is not one of its dates${next ? `; the next one is ${next}` : ""}`,
+        );
+      }
+      let updated = existing;
+      for (const side of await bothSides(ctx, existing)) {
+        const ignored = new Set(side.ignored_dates ?? []);
+        ignored.add(date);
+        const saved = { ...side, ignored_dates: [...ignored] };
+        await ctx.services.dataProvider.updateScheduledTransaction(saved);
+        if (saved.id === existing.id) updated = saved;
+      }
+      return json(withNextDate(updated));
     },
   },
   {
     method: "DELETE",
     path: "/ledgers/:ledgerId/scheduled-transactions/:scheduledId",
-    summary: "Delete a recurring transaction (created transactions are kept)",
+    summary:
+      'Delete a recurring transaction ("Delete series" in the app; created transactions are kept, a transfer goes on both sides)',
     handler: async (ctx) => {
-      const existing = await find(ctx);
-      await ctx.services.dataProvider.deleteScheduledTransaction(existing.id);
+      const sides = await bothSides(ctx, await find(ctx));
+      await ctx.services.dataProvider.deleteMultipleScheduledTransactions(
+        sides.map((side) => side.id),
+      );
       return noContent();
     },
   },

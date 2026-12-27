@@ -92,7 +92,7 @@ describe("Transactions card list (F12, F14)", () => {
     // The tags sit in the card's content column, not in a column left of the
     // amount.
     const tag = screen
-      .getAllByText("Food")
+      .getAllByText("Food:Groceries")
       .find((el) => card.contains(el)) as HTMLElement;
     expect(amount.parentElement!.contains(tag)).toBe(false);
   });

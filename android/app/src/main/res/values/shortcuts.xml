@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shortcut_add_transaction">Add transaction</string>
+    <string name="shortcut_add_account">Add account</string>
+    <string name="shortcut_search">Search transactions</string>
+</resources>

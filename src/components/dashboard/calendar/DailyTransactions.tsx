@@ -1,10 +1,14 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import React, { useMemo } from "react";
 import { format } from "date-fns";
-import { Transaction, Budget } from "@/types/dataProvider";
+import { Account, Transaction, Budget } from "@/types/dataProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { CalendarClock } from "lucide-react";
+import { useTransactions } from "@/contexts/TransactionsContext";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { getBudgetImpact } from "@/utils/budgetImpact";
 
 interface DailyTransactionsProps {
   date: Date | null;
@@ -17,6 +21,9 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
   transactions,
   budgets,
 }) => {
+  const { accounts, vendors } = useTransactions();
+  const { convertBetweenCurrencies } = useCurrency();
+
   const dailyTransactions = useMemo(() => {
     // Sort: Scheduled (Projected) first, then Actual
     return [...transactions].sort((a, b) => {
@@ -25,26 +32,6 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
       return 0;
     });
   }, [transactions]);
-
-  // Budget matching logic
-  const getBudgetImpact = (transaction: Transaction) => {
-    const matchingBudgets = budgets.filter((b) => {
-      return b.category_name === transaction.category;
-    });
-
-    if (matchingBudgets.length === 0) return null;
-    const budget = matchingBudgets[0];
-
-    const amount = Math.abs(transaction.amount);
-    const percent =
-      budget.target_amount > 0 ? (amount / budget.target_amount) * 100 : 0;
-
-    return {
-      name: budget.category_name,
-      percent,
-      isExpense: transaction.amount < 0,
-    };
-  };
 
   if (!date) {
     return (
@@ -77,7 +64,15 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
               </div>
             ) : (
               dailyTransactions.map((t) => {
-                const impact = getBudgetImpact(t);
+                const found = getBudgetImpact(
+                  t,
+                  budgets,
+                  // Only the id and type are read, which payees carry.
+                  accounts as unknown as Account[],
+                  vendors,
+                  convertBetweenCurrencies,
+                );
+                const impact = found && { ...found, isExpense: t.amount < 0 };
                 const isTransfer = t.category === "Transfer";
                 const isExpense = t.amount < 0;
                 const isProjected = t.is_projected;
@@ -114,8 +109,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                               {" \u2022 "}
                             </>
                           )}
-                          {t.category}
-                          {t.sub_category && ` / ${t.sub_category}`}
+                          {categoryPathLabel(t.category, t.sub_category || "")}
                         </span>
                       </div>
                       <div

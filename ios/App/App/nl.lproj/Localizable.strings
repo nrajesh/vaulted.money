@@ -1,0 +1,8 @@
+"Add transaction" = "Transactie toevoegen";
+"Amount" = "Bedrag";
+"Payee" = "Begunstigde";
+"Account" = "Rekening";
+"Record card payment" = "Kaartbetaling noteren";
+"Card" = "Kaart";
+"Opens the form for a new transaction. Nothing is saved until you press Save." = "Opent het formulier voor een nieuwe transactie. Er wordt niets opgeslagen tot je op Opslaan tikt.";
+"Notes a card payment without opening the app. You check and save it later." = "Noteert een kaartbetaling zonder de app te openen. Je controleert en bewaart die later.";

@@ -39,7 +39,7 @@ describe("computeRunningBalances", () => {
     expect(balances.get("second")).toBe(15);
   });
 
-  it("skips forecast rows and avoids decimal drift", () => {
+  it("keeps forecasts out of real balances and avoids decimal drift", () => {
     const balances = computeRunningBalances(
       [
         tx("a", "Main", 0.1, "2026-01-01"),
@@ -49,7 +49,27 @@ describe("computeRunningBalances", () => {
       new Map(),
     );
     expect(balances.get("b")).toBe(0.3);
-    expect(balances.has("p")).toBe(false);
+    expect(balances.get("p")).toBe(-49.7);
+  });
+
+  it("projects a balance for each upcoming bill from what is due by then", () => {
+    const forecast = (id: string, date: string) => ({
+      ...tx(id, "Main", -10, date),
+      is_projected: true,
+    });
+    const balances = computeRunningBalances(
+      [
+        forecast("p2", "2027-02-25"),
+        forecast("p1", "2027-01-25"),
+        tx("later", "Main", 500, "2027-02-01"),
+        tx("now", "Main", 100, "2026-12-01"),
+      ],
+      new Map(),
+    );
+    expect(balances.get("p1")).toBe(90);
+    // The real entry between the two counts, and never includes forecasts.
+    expect(balances.get("later")).toBe(600);
+    expect(balances.get("p2")).toBe(580);
   });
 
   it("matches account names ignoring case and spaces", () => {

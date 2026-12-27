@@ -44,6 +44,8 @@ export interface PageActionBarProps {
   menuLabel?: string;
   /** Occasional utilities, tucked into the "Actions" menu. */
   secondary?: PageAction[];
+  /** Keep even a lone extra action inside the menu. */
+  alwaysMenu?: boolean;
   /** Extra class for the bar. */
   className?: string;
   /** Hidden inputs (file pickers) that belong to the actions. */
@@ -54,10 +56,13 @@ const ActionButton = ({
   action,
   variant,
   className,
+  floating,
 }: {
   action: PageAction;
   variant?: "outline";
   className?: string;
+  /** A round + button in the bottom corner on phones. */
+  floating?: boolean;
 }) => {
   const Icon = action.busy ? Loader2 : action.icon;
   const descriptionId = useId();
@@ -68,7 +73,14 @@ const ActionButton = ({
       aria-describedby={action.description ? descriptionId : undefined}
       onClick={action.onSelect}
       disabled={action.disabled || action.busy}
-      className={cn("h-11 gap-2 px-4", className, action.className)}
+      data-floating-add={floating ? "" : undefined}
+      className={cn(
+        "h-11 gap-2 px-4",
+        floating &&
+          "max-md:fixed max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-md:right-[calc(1rem+var(--safe-area-right))] max-md:z-40 max-md:h-12 max-md:w-12 max-md:rounded-full max-md:bg-indigo-600 max-md:px-0 max-md:text-white max-md:shadow-lg max-md:hover:bg-indigo-700",
+        className,
+        action.className,
+      )}
     >
       {Icon && (
         <Icon
@@ -76,7 +88,7 @@ const ActionButton = ({
           aria-hidden="true"
         />
       )}
-      {action.label}
+      <span className={cn(floating && "max-md:sr-only")}>{action.label}</span>
       {action.description && (
         <span id={descriptionId} className="sr-only">
           {action.description}
@@ -97,6 +109,7 @@ export const PageActionBar = ({
   besideTitleOnPhone,
   menuLabel,
   secondary = [],
+  alwaysMenu,
   className,
   children,
 }: PageActionBarProps) => {
@@ -108,8 +121,9 @@ export const PageActionBar = ({
   // opted in and shows one button is as wide as the button, so the page
   // header can put it beside the title; any other bar takes the full width
   // and so its own row.
-  const phoneButtonCount =
-    (primary && !hidePrimaryOnPhone ? 1 : 0) + (secondary.length > 0 ? 1 : 0);
+  // The primary one floats on phones, so it takes no room in the bar.
+  const phoneButtonCount = secondary.length > 0 ? 1 : 0;
+  const asButton = secondary.length === 1 && !alwaysMenu;
   const sharesTitleRow = Boolean(besideTitleOnPhone) && phoneButtonCount === 1;
 
   return (
@@ -122,10 +136,8 @@ export const PageActionBar = ({
       )}
     >
       {children}
-      {secondary.length === 1 && (
-        <ActionButton action={secondary[0]} variant="outline" />
-      )}
-      {secondary.length > 1 && (
+      {asButton && <ActionButton action={secondary[0]} variant="outline" />}
+      {!asButton && secondary.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="h-11 gap-1.5 px-4">
@@ -190,6 +202,7 @@ export const PageActionBar = ({
       {primary && (
         <ActionButton
           action={primary}
+          floating={!hidePrimaryOnPhone}
           className={cn(hidePrimaryOnPhone && "hidden md:inline-flex")}
         />
       )}

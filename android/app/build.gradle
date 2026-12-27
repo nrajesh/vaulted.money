@@ -21,8 +21,8 @@ android {
     defaultConfig {
         applicationId "com.vaultedmoney.android"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 20601
-        versionName "2.6.1"
+        versionCode 20700
+        versionName "2.7.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -50,6 +50,7 @@ android {
                 applicationIdSuffix ".github"
             }
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

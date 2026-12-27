@@ -32,7 +32,7 @@ const readSchema = z
     content_type: z.string().trim().optional(),
     /** How to read 03/04/2026. Default DMY. */
     date_order: z.enum(["DMY", "MDY"]).default("DMY"),
-    /** Language of the bill for photo reading: en, nl, es, de or zh. */
+    /** No longer needed: every language is read at once. Kept for older scripts. */
     language: z.string().trim().default("en"),
     /** Ask the AI provider when the device reading is unsure. Sends the text. */
     use_ai: z.boolean().default(false),
@@ -91,7 +91,7 @@ export const billRoutes: RouteDef[] = [
       const payees = (await dp.getAllVendors(params.ledgerId)).map(
         (v) => v.name,
       );
-      const reader = createBillReader(request.language);
+      const reader = createBillReader();
       let text: string;
       try {
         text = await reader.read(file);

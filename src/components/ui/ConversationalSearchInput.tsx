@@ -1,3 +1,4 @@
+import { categoryPathLabel } from "@/utils/categoryPath";
 import * as React from "react";
 import {
   Search,
@@ -43,7 +44,11 @@ interface ConversationalSearchInputProps {
     options?: SearchUpdateOptions,
   ) => void;
   categories: { name: string; slug: string }[];
-  subCategories?: { name: string; slug: string }[];
+  subCategories?: {
+    name: string;
+    slug: string;
+    parent?: { name: string; slug: string };
+  }[];
   accounts: { name: string; slug: string; type?: string }[];
   vendors: { name: string; slug: string }[];
   currentFilters?: ParsedFilterState;
@@ -445,18 +450,26 @@ export function ConversationalSearchInput({
               {c.name}
             </CommandItem>
           ))}
-          {subCategories.map((s) => (
-            <CommandItem
-              key={"sub-" + s.slug}
-              value={s.name}
-              onSelect={() => onUpdate({ selectedSubCategories: [s.slug] })}
-            >
-              <Tag className="mr-2 h-4 w-4 opacity-50" />
-              {`${s.name} ${t("filters.conversational.subCategorySuffix", {
-                defaultValue: "(Sub)",
-              })}`}
-            </CommandItem>
-          ))}
+          {subCategories.map((s) => {
+            const label = s.parent
+              ? categoryPathLabel(s.parent.name, s.name)
+              : s.name;
+            return (
+              <CommandItem
+                key={`sub-${s.parent?.slug}-${s.slug}`}
+                value={label}
+                onSelect={() =>
+                  onUpdate({
+                    ...(s.parent && { selectedCategories: [s.parent.slug] }),
+                    selectedSubCategories: [s.slug],
+                  })
+                }
+              >
+                <Tag className="mr-2 h-4 w-4 opacity-50" />
+                {label}
+              </CommandItem>
+            );
+          })}
         </CommandGroup>
 
         <CommandGroup
@@ -600,6 +613,20 @@ export function ConversationalSearchInput({
     return renderRootSuggestions();
   };
 
+  /** The text on the closed box, and its name for screen readers. */
+  const closedLabel =
+    step === "ROOT"
+      ? (placeholder ??
+        t("filters.searchBar.placeholder", {
+          defaultValue: "Filter transactions...",
+        }))
+      : t("filters.conversational.filterBy", {
+          step: t(`filters.conversational.${step.toLowerCase()}`, {
+            defaultValue: step.toLowerCase(),
+          }).toLowerCase(),
+          defaultValue: `Filter by ${step.toLowerCase()}...`,
+        });
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -607,6 +634,8 @@ export function ConversationalSearchInput({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          // A combobox is not named by the text inside it.
+          aria-label={closedLabel}
           onKeyDown={(event) => {
             // The box is a button. A keyboard user who tabs to it and starts
             // typing used to lose the first letters (they went to the button)
@@ -626,24 +655,13 @@ export function ConversationalSearchInput({
             setInput((previous) => previous + event.key);
             setOpen(true);
           }}
+          data-search-trigger=""
           className={cn(
             "w-full min-w-0 justify-between h-11 text-base text-muted-foreground bg-white/80 dark:bg-background/50 backdrop-blur-md font-normal",
             className,
           )}
         >
-          <span className="min-w-0 truncate">
-            {step === "ROOT"
-              ? (placeholder ??
-                t("filters.searchBar.placeholder", {
-                  defaultValue: "Filter transactions...",
-                }))
-              : t("filters.conversational.filterBy", {
-                  step: t(`filters.conversational.${step.toLowerCase()}`, {
-                    defaultValue: step.toLowerCase(),
-                  }).toLowerCase(),
-                  defaultValue: `Filter by ${step.toLowerCase()}...`,
-                })}
-          </span>
+          <span className="min-w-0 truncate">{closedLabel}</span>
           <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>

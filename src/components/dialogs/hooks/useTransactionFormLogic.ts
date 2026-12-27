@@ -1,3 +1,5 @@
+import { addDays } from "date-fns";
+import { repeatWord } from "@/utils/scheduleUtils";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -48,35 +50,37 @@ interface UseTransactionFormLogicProps {
     amount: number;
     remarks: string;
     receivingAmount: number;
+    recurrence_id?: string | null;
     recurrence_frequency: string;
     recurrence_end_date: string;
     /** Set by Duplicate when the original was not a linked transfer. */
     singleSided: boolean;
   }> | null;
   isOpen: boolean;
+  /** The values are a schedule's, or what a new schedule starts from. */
+  isSchedule?: boolean;
 }
+
+export type TransactionType = "expense" | "income" | "transfer";
 
 export const useTransactionFormLogic = ({
   transactionToEdit,
   isOpen,
+  isSchedule,
 }: UseTransactionFormLogicProps) => {
   const {
     accountCurrencyMap,
     accounts,
     transactions: allTransactions = [],
+    scheduledTransactions = [],
   } = useTransactions();
   const { currencySymbols, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const { activeLedger } = useLedger();
   const dataProvider = useDataProvider();
 
-  const [transactionType, setTransactionType] = useState<"expense" | "income">(
-    transactionToEdit
-      ? (transactionToEdit.amount ?? 0) >= 0
-        ? "income"
-        : "expense"
-      : "expense",
-  );
+  const [transactionType, setTransactionType] =
+    useState<TransactionType>("expense");
   const [accountCurrencySymbol, setAccountCurrencySymbol] = useState<string>(
     currencySymbols[selectedCurrency] || selectedCurrency,
   );
@@ -120,10 +124,35 @@ export const useTransactionFormLogic = ({
   });
 
   const allAccounts = useMemo(() => accounts.map((p) => p.name), [accounts]);
-  const nameMatchesAccount = useMemo(
-    () => allAccounts.includes(vendorValue),
-    [allAccounts, vendorValue],
-  );
+
+  // A saved entry is a transfer when it is linked to another side. A new one
+  // (a duplicate, say) is when its payee is one of the accounts, unless its
+  // original was a normal payment to that name.
+  const isLinked =
+    !!transactionToEdit?.transfer_id &&
+    !transactionToEdit.transfer_id.startsWith("split-");
+  // A schedule that is not a linked transfer may still become one.
+  const isSaved = !!transactionToEdit?.id && (!isSchedule || isLinked);
+  const startingType = (): TransactionType => {
+    if (!transactionToEdit) return "expense";
+    const transfer = isSaved
+      ? isLinked
+      : transactionToEdit.singleSided !== true &&
+        allAccounts.includes(transactionToEdit.vendor ?? "");
+    if (transfer) return "transfer";
+    // The sign of the amount: + is money in, - is money out.
+    return (transactionToEdit.amount ?? 0) >= 0 ? "income" : "expense";
+  };
+  const startingTypeRef = useRef(startingType);
+  startingTypeRef.current = startingType;
+
+  // The other side of a saved transfer was made with it, so a saved entry
+  // neither becomes a transfer nor stops being one.
+  const lockedType = !isSaved ? null : isLinked ? "transfer" : "not-transfer";
+  /** The receiving side of a saved transfer: its account is where it went. */
+  const isIncomingLeg = isLinked && (transactionToEdit?.amount ?? 0) > 0;
+
+  const isTransfer = transactionType === "transfer";
 
   // The payee the form opens with: the saved one, or for a linked transfer
   // without payee text the account on the other side. Every "did the payee
@@ -138,23 +167,6 @@ export const useTransactionFormLogic = ({
         : "",
     [transactionToEdit, allTransactions],
   );
-
-  // A payee named like one of the accounts (a broker that is also an account)
-  // can be a transfer or a normal payment. On a new entry the person says
-  // which; a saved transaction keeps what it is, and so does a duplicate of
-  // one that was not a linked transfer.
-  const isNewEntry = !transactionToEdit?.id;
-  const canChooseTransfer = nameMatchesAccount && isNewEntry;
-  const [transferChoice, setTransferChoice] = useState(true);
-  const singleSidedVendor =
-    transactionToEdit?.singleSided === true
-      ? (transactionToEdit.vendor ?? null)
-      : null;
-  useEffect(() => {
-    setTransferChoice(!vendorValue || vendorValue !== singleSidedVendor);
-  }, [vendorValue, singleSidedVendor, isOpen]);
-
-  const isTransfer = nameMatchesAccount && (!isNewEntry || transferChoice);
 
   // A saved transfer keeps the category it already has (see "Keep my
   // categories"). Only a newly chosen destination account forces "Transfer".
@@ -172,16 +184,20 @@ export const useTransactionFormLogic = ({
   const allTransactionsRef = useRef(allTransactions);
   allTransactionsRef.current = allTransactions;
 
+  const schedulesRef = useRef(scheduledTransactions);
+  schedulesRef.current = scheduledTransactions;
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
-      // Pick the tab from the sign of the amount: + is credit, - is debit.
-      setTransactionType(
-        transactionToEdit && (transactionToEdit.amount ?? 0) >= 0
-          ? "income"
-          : "expense",
-      );
+      setTransactionType(startingTypeRef.current());
       if (transactionToEdit) {
+        // Repeats comes from the schedule the row belongs to. A row linked to
+        // none does not repeat, whatever was once typed on it.
+        const schedule = schedulesRef.current.find(
+          (s) => s.id === transactionToEdit.recurrence_id,
+        );
+        const endDate = schedule?.end_date;
         reset({
           date: transactionToEdit.date
             ? formatDateToYYYYMMDD(new Date(transactionToEdit.date))
@@ -201,16 +217,20 @@ export const useTransactionFormLogic = ({
           amount: Math.abs(transactionToEdit.amount || 0),
           remarks: transactionToEdit.remarks || "",
           receivingAmount: transactionToEdit.receivingAmount || 0,
-          recurrenceFrequency: transactionToEdit.recurrence_frequency || "None",
-          recurrenceEndDate: transactionToEdit.recurrence_end_date
-            ? formatDateToYYYYMMDD(
-                new Date(transactionToEdit.recurrence_end_date),
-              )
-            : "",
+          recurrenceFrequency: repeatWord(schedule?.frequency),
+          recurrenceEndDate:
+            isSchedule && transactionToEdit.recurrence_end_date
+              ? formatDateToYYYYMMDD(transactionToEdit.recurrence_end_date)
+              : endDate
+                ? formatDateToYYYYMMDD(new Date(endDate))
+                : "",
         });
       } else {
         reset({
-          date: formatDateToYYYYMMDD(new Date()),
+          // A schedule starts tomorrow unless another day is picked.
+          date: formatDateToYYYYMMDD(
+            isSchedule ? addDays(new Date(), 1) : new Date(),
+          ),
           account: "",
           vendor: "",
           category: "",
@@ -227,10 +247,16 @@ export const useTransactionFormLogic = ({
         setAccountCurrencySymbol(
           currencySymbols[selectedCurrency] || selectedCurrency,
         );
-        setDestinationAccountCurrency(null);
       });
     }
-  }, [isOpen, reset, transactionToEdit, currencySymbols, selectedCurrency]);
+  }, [
+    isOpen,
+    isSchedule,
+    reset,
+    transactionToEdit,
+    currencySymbols,
+    selectedCurrency,
+  ]);
 
   // Update Account Currency
   useEffect(() => {
@@ -308,7 +334,18 @@ export const useTransactionFormLogic = ({
 
   // Sync receivingAmount in form
   useEffect(() => {
-    if (autoCalculatedReceivingAmount > 0) {
+    const saved = transactionToEdit;
+    // A schedule's agreed figure stays while nothing it depends on changes.
+    if (
+      isSchedule &&
+      isTransfer &&
+      saved?.receivingAmount &&
+      Number(amountValue) === Math.abs(saved.amount ?? 0) &&
+      accountValue === saved.account &&
+      vendorValue === baselineVendor
+    ) {
+      setValue("receivingAmount", Math.abs(saved.receivingAmount));
+    } else if (autoCalculatedReceivingAmount > 0) {
       setValue(
         "receivingAmount",
         parseFloat(autoCalculatedReceivingAmount.toFixed(2)),
@@ -316,7 +353,17 @@ export const useTransactionFormLogic = ({
     } else if (isTransfer) {
       setValue("receivingAmount", 0);
     }
-  }, [autoCalculatedReceivingAmount, isTransfer, setValue]);
+  }, [
+    autoCalculatedReceivingAmount,
+    isTransfer,
+    setValue,
+    isSchedule,
+    transactionToEdit,
+    amountValue,
+    accountValue,
+    vendorValue,
+    baselineVendor,
+  ]);
 
   // Auto set Category to Transfer
   useEffect(() => {
@@ -392,9 +439,8 @@ export const useTransactionFormLogic = ({
     transactionType,
     setTransactionType,
     isTransfer,
-    canChooseTransfer,
-    transferChoice,
-    setTransferChoice,
+    lockedType,
+    isIncomingLeg,
     isCategoryLocked,
     accountCurrencySymbol,
     activeAccountCurrencyCode,

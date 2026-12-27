@@ -1,3 +1,8 @@
+import {
+  LockedPdfError,
+  forgetPdfPasswords,
+  passwordFor,
+} from "@/utils/attachments/pdfPassword";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -37,7 +42,9 @@ export const useDropAttachment = (attachedIds: Set<string>) => {
   const attach = useCallback(
     async (transaction: Transaction, file: File) => {
       try {
-        const converted = await convertAttachment(file);
+        const password = await passwordFor(file);
+        forgetPdfPasswords();
+        const converted = await convertAttachment(file, password);
         await dataProvider.saveAttachment({
           ...converted,
           transaction_id: transaction.id,
@@ -51,6 +58,7 @@ export const useDropAttachment = (attachedIds: Set<string>) => {
           }),
         );
       } catch (problem) {
+        if (problem instanceof LockedPdfError) return;
         showError(
           problem instanceof AttachmentTooLargeError
             ? t("attachments.errors.tooLarge", {

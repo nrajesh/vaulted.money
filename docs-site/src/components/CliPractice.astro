@@ -1,0 +1,361 @@
+---
+/**
+ * The interactive part of the "Command line" page: a practice terminal running
+ * the real tool on made-up books, a form that writes commands, and a "Try it"
+ * button under every simple `vaulted` example in the text. Nothing is sent or
+ * saved. Without JavaScript the page is still the complete guide.
+ */
+import { GROUPS } from "../scripts/cli/commands.mjs";
+
+const EXAMPLES = [
+  { label: "Balances", command: "vaulted accounts" },
+  { label: "Find a payee", command: "vaulted transactions --search bakery" },
+  { label: "Add an expense", command: 'vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50' },
+  { label: "Budgets", command: "vaulted budgets" },
+  { label: "Change a budget", command: "vaulted edit budget Food --amount 450" },
+  { label: "Skip a date or delete a series", command: 'vaulted skip "Riverside Gym"' },
+  { label: "Net worth", command: "vaulted api GET /ledgers/:ledger/reports/net-worth" },
+  { label: "All options", command: "vaulted --help" },
+];
+---
+
+<section class="cli not-content" aria-labelledby="cli-title" data-cli data-pagefind-ignore>
+  <h2 id="cli-title">Try it here first</h2>
+  <p class="intro">
+    This is the real tool, running on made-up books inside this page. Nothing to install, and nothing you type is sent
+    or saved.
+  </p>
+  <noscript><p class="intro">The practice terminal needs JavaScript. The guide below works without it.</p></noscript>
+
+  <div class="chips" role="group" aria-label="Examples to run">
+    {EXAMPLES.map((example) => <button type="button" data-run={example.command}>{example.label}</button>)}
+  </div>
+
+  <div class="terminal">
+    <div class="bar">
+      <span>Practice books: Home Budget</span>
+      <button type="button" data-reset>Start over</button>
+    </div>
+    <div class="screen" data-screen role="log" aria-label="Terminal output" tabindex="0"></div>
+    <form data-prompt>
+      <label for="cli-input"><span aria-hidden="true">$</span><span class="sr-only">Command</span></label>
+      <input id="cli-input" type="text" value="vaulted accounts" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+      <button type="submit">Run</button>
+    </form>
+  </div>
+
+  <p class="note">
+    <strong>Good to know:</strong> you can try nearly everything here, but some commands can behave or respond differently in the real tool.
+    Your own books and version of the app decide the answers, changes there are real, and here files are made up, nothing
+    goes online and only one command runs at a time.
+  </p>
+
+  <details class="builder">
+    <summary>Build a command by filling in a form</summary>
+    <form data-builder>
+      <div class="fields">
+        <label>This is about
+          <select data-about>
+            {GROUPS.map(({ name }) => <option value={name}>{name}</option>)}
+          </select>
+        </label>
+        {GROUPS.map(({ name, tasks, more }, index) => (
+          <label hidden={index > 0}>What to do
+            <select data-task={name}>
+              {tasks.map((task) => <option value={task.command}>{task.label}</option>)}
+              {/* A line, not a titled group: systems draw group titles small and faint, and a page can't change that. */}
+              {more.length > 0 && <hr />}
+              {more.map((task) => <option value={task.command}>{task.label}</option>)}
+            </select>
+          </label>
+        ))}
+        <label>My terminal
+          <select data-shell>
+            <option value="posix">macOS or Linux</option>
+            <option value="powershell">Windows PowerShell</option>
+          </select>
+        </label>
+      </div>
+      {GROUPS.flatMap(({ name, tasks, more }) => [...tasks, ...more].map((task) => ({ ...task, legend: `${name}: ${task.label}` }))).map((task, index) => (
+        <fieldset data-fields={task.command} data-api={task.method} data-real-only={task.realOnly} hidden={index > 0} disabled={index > 0}>
+          <legend class="sr-only">{task.legend}</legend>
+          <div class="fields">
+            {task.fields.filter((field) => !field.tick).map((field) => (
+              <label>{field.label}
+                {field.choices ? (
+                  <select name={field.name}>
+                    {field.choices.map(([value, label]) => <option value={value} selected={value === (field.value ?? "")}>{label}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    name={field.name}
+                    type={field.type === "date" ? "date" : "text"}
+                    inputmode={field.type === "number" ? "numeric" : undefined}
+                    value={field.value}
+                    placeholder={field.example && `e.g. ${field.example}`}
+                    required={field.required}
+                    pattern={field.pattern ?? (field.number ? "-?[0-9]+([.][0-9]+)?" : undefined)}
+                    title={field.number ? "A number with a dot, such as -12.50" : field.pattern && `Such as ${field.example}`}
+                    autocomplete="off"
+                  />
+                )}
+              </label>
+            ))}
+            {task.command !== "ledgers" && !task.fields.some(({ name }) => name === "ledger") && (!task.method || task.path.includes(":ledger")) && (
+              <label>Ledger (if you have several)<input name="ledger" type="text" autocomplete="off" /></label>
+            )}
+          </div>
+          {task.fields.filter((field) => field.tick).map((field) => (
+            <label class="check"><input type="checkbox" name={field.name} checked={field.value} /> {field.label}</label>
+          ))}
+          {(task.method === "DELETE" || task.warning) && (
+            <p class="hint"><strong>{task.warning ?? "This deletes at once, without asking."}</strong></p>
+          )}
+          {task.note && <p class="hint">{task.note}</p>}
+          {task.find && (
+            <p class="hint">The ID filled in is from the practice books. <code>{`vaulted api GET ${task.find}`}</code> shows yours.</p>
+          )}
+          {task.save && <p class="hint">It saves a new file in the folder you are in.</p>}
+          {task.realOnly && <p class="hint">The practice terminal can't do this one, so copy the command and run it in your own terminal.</p>}
+        </fieldset>
+      ))}
+      <label class="check" data-json-choice><input type="checkbox" data-json /> Raw JSON, for a script</label>
+      <output data-built></output>
+      <div class="chips">
+        <button type="button" data-copy>Copy</button>
+        <button type="submit" data-run-built>Run it above</button>
+      </div>
+    </form>
+  </details>
+  <p class="sr-only" role="status" data-status></p>
+</section>
+
+<style>
+  .cli {
+    margin-block: 1rem 2.5rem;
+    --term-bg: #0d1520;
+    --term-edge: #64748b;
+    --term-text: #e2e8f0;
+    --term-dim: #a8b5c7;
+    --term-accent: #5eead4;
+  }
+  .cli h2 {
+    font-size: var(--sl-text-h3);
+    color: var(--sl-color-white);
+    margin: 0 0 0.5rem;
+  }
+  .intro {
+    margin: 0 0 1rem;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  button,
+  :global(.cli-try button) {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-3);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+  button:hover,
+  :global(.cli-try button:hover) {
+    border-color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+  }
+  :is(button, input, select, summary, .screen):focus-visible,
+  :global(.cli-try button:focus-visible) {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: 2px;
+  }
+  .terminal {
+    margin-top: 0.75rem;
+    border: 1px solid var(--term-edge);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--term-bg);
+    color: var(--term-text);
+  }
+  .terminal :focus-visible {
+    outline-color: var(--term-accent);
+    outline-offset: -3px;
+  }
+  .terminal button {
+    background: transparent;
+    border-color: var(--term-edge);
+    color: var(--term-text);
+  }
+  .terminal button:hover {
+    border-color: var(--term-accent);
+    color: var(--term-accent);
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.4rem 0.5rem 0.4rem 1rem;
+    border-bottom: 1px solid #334155;
+    font-size: var(--sl-text-xs);
+    color: var(--term-dim);
+  }
+  .screen {
+    height: 19rem;
+    overflow: auto;
+    padding: 0.75rem 1rem;
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-code);
+    line-height: 1.55;
+  }
+  .screen :global(p) {
+    margin: 0;
+    color: var(--term-accent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .screen :global(pre) {
+    margin: 0 0 0.9rem;
+    font: inherit;
+    white-space: pre;
+  }
+  .screen :global(pre.failed) {
+    color: #fca5a5;
+    white-space: pre-wrap;
+  }
+  .terminal form {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-top: 1px solid #334155;
+    font-family: var(--__sl-font-mono);
+  }
+  .terminal label {
+    color: var(--term-accent);
+  }
+  .terminal input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--term-text);
+    font: inherit;
+    /* 16px or more, or iPhones zoom in on focus. */
+    font-size: max(16px, var(--sl-text-code));
+  }
+  .builder {
+    margin-top: 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+  }
+  .builder summary {
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    border-radius: 0.75rem;
+  }
+  .builder form {
+    display: grid;
+    gap: 1rem;
+    padding: 0.25rem 1rem 1rem;
+  }
+  .builder fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .hint {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .cli :is(label, button)[hidden] {
+    display: none;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+  }
+  .fields label {
+    display: grid;
+    gap: 0.25rem;
+    align-content: end;
+    font-size: var(--sl-text-sm);
+  }
+  .fields :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-3);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .fields input::placeholder {
+    color: var(--sl-color-gray-3);
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--sl-text-sm);
+  }
+  output {
+    display: block;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--term-bg);
+    color: var(--term-text);
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-code);
+    overflow-wrap: anywhere;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* "Try it" under the examples in the text. */
+  :global(.cli-try) {
+    margin-top: 0.5rem;
+  }
+  :global(.cli-try pre) {
+    margin: 0.5rem 0 0;
+    padding: 0.8rem 1rem;
+    max-height: 22rem;
+    overflow: auto;
+    border: 1px solid #64748b;
+    border-radius: 0.5rem;
+    background: #0d1520;
+    color: #e2e8f0;
+    font-size: var(--sl-text-code);
+    line-height: 1.55;
+  }
+</style>
+
+<script>
+  // Loaded only where the practice terminal is: this script ships with every page.
+  if (document.querySelector("[data-cli]")) void import("../scripts/cli/terminal.ts");
+</script>

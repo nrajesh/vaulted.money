@@ -184,3 +184,23 @@ describe("Combobox empty message", () => {
     expect(onCreate).toHaveBeenCalledWith("zzz");
   });
 });
+
+describe("Combobox after a pick", () => {
+  it.each(["Savings", 'Create "Acme"'])(
+    "offers suggestions again on typing after %s was picked",
+    async (pick) => {
+      const user = userEvent.setup();
+      render(<Harness onCreate={vi.fn()} />);
+      const input = screen.getByPlaceholderText("Search accounts...");
+      await user.type(input, pick === "Savings" ? "Sav" : "Acme");
+      await user.click(screen.getByText(pick));
+      await user.clear(input);
+      await user.type(input, "Cas");
+      // Still there once the delayed tidy-up after leaving would have run.
+      await new Promise((done) => setTimeout(done, 250));
+      expect(input).toHaveValue("Cas");
+      expect(screen.getByText("Cash Wallet")).toBeInTheDocument();
+      expect(screen.getByText('Create "Cas"')).toBeInTheDocument();
+    },
+  );
+});

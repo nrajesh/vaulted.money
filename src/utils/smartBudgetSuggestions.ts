@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 export interface SuggestionTransaction {
   amount: number;
   date: string;
@@ -61,7 +62,7 @@ export function hasActiveMonthlyBudget(
   subCategory?: string,
   now: Date = new Date(),
 ): boolean {
-  const today = now.toISOString().slice(0, 10);
+  const today = formatDateToYYYYMMDD(now);
   return budgets.some(
     (budget) =>
       budget.category_name === category &&

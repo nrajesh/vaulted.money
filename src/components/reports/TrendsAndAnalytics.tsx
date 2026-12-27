@@ -1,3 +1,4 @@
+import { budgetDay } from "@/lib/utils";
 import { ChartFigure } from "@/components/charts/ChartFigure";
 import { useTranslation } from "react-i18next";
 import React from "react";
@@ -74,8 +75,8 @@ const TrendsAndAnalytics: React.FC<TrendsAndAnalyticsProps> = ({
         const monthDate = monthStartFor(month);
         const totalBudgetForMonth = budgets
           .filter((b) => {
-            const startDate = new Date(b.start_date);
-            const endDate = b.end_date ? new Date(b.end_date) : null;
+            const startDate = budgetDay(b.start_date);
+            const endDate = b.end_date ? budgetDay(b.end_date) : null;
             return (
               b.is_active &&
               b.frequency === "1m" &&

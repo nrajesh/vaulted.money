@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
+import { offerToShare } from "@/utils/shareSaved";
 import { showSuccess } from "@/utils/toast";
 
 const toBase64 = (data: ArrayBuffer) => {
@@ -23,12 +24,13 @@ export const saveAttachmentFile = async (
   savedMessage: string,
 ): Promise<void> => {
   if (Capacitor.isNativePlatform()) {
-    await Filesystem.writeFile({
+    const written = await Filesystem.writeFile({
       path: fileName,
       data: toBase64(data),
       directory: Directory.Documents,
     });
     showSuccess(savedMessage);
+    await offerToShare(written?.uri);
     return;
   }
   const url = URL.createObjectURL(new Blob([data], { type: mimeType }));

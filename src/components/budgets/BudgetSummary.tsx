@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Budget } from "../../types/budgets";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, budgetDay } from "@/lib/utils";
 import { differenceInDays, differenceInMonths } from "date-fns";
 
 interface BudgetSummaryProps {
@@ -31,7 +31,7 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
   const normalizedValues = budgets.map((budget) => {
     let normalizedTarget = 0;
     let normalizedSpent = 0;
-    const startDate = new Date(budget.start_date);
+    const startDate = budgetDay(budget.start_date);
 
     // Normalize Target Amount to a monthly value
     switch (budget.frequency) {
@@ -45,7 +45,7 @@ export function BudgetSummary({ budgets, isLoading }: BudgetSummaryProps) {
         normalizedTarget = budget.target_amount / 12;
         break;
       case "One-time": {
-        const endDate = budget.end_date ? new Date(budget.end_date) : now;
+        const endDate = budget.end_date ? budgetDay(budget.end_date) : now;
         const durationInDays = differenceInDays(endDate, startDate) + 1;
         const durationInMonths = Math.max(1, durationInDays / 30.44); // Avg days in a month
         normalizedTarget = budget.target_amount / durationInMonths;

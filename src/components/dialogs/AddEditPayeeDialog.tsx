@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -50,6 +51,8 @@ export type Payee = {
   totalTransactions?: number;
   type?: "Checking" | "Savings" | "Credit Card" | "Investment" | "Other";
   credit_limit?: number;
+  hidden?: boolean;
+  sort_order?: number;
 };
 
 const formSchema = z.object({
@@ -130,6 +133,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
     }
   }, [payee, form, isOpen, isAccountOnly]);
 
+  const formId = React.useId();
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       if (payee) {
@@ -180,7 +185,13 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        unsaved={form.formState.isDirty}
+        phoneSheet={{
+          title: `${payee ? "Edit" : "Add"} ${isAccountOnly ? "Account" : "Payee"}`,
+          save: { form: formId },
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {payee ? "Edit" : "Add"} {isAccountOnly ? "Account" : "Payee"}
@@ -192,7 +203,11 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            id={formId}
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4"
+          >
             <FormField
               control={form.control}
               name="name"
@@ -239,7 +254,10 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
               />
             )}
             {isAccount && (
-              <div className="space-y-4 p-4 border rounded-md">
+              <div
+                data-field-box=""
+                className="space-y-4 p-4 border rounded-md"
+              >
                 <FormField
                   control={form.control}
                   name="currency"
@@ -348,7 +366,14 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
               </div>
             )}
             <DialogFooter>
-              <Button type="submit">Save</Button>
+              <DialogClose asChild>
+                <Button type="button" variant="outline" data-sheet-action="">
+                  {t("common.cancel", { defaultValue: "Cancel" })}
+                </Button>
+              </DialogClose>
+              <Button type="submit" data-sheet-action="">
+                Save
+              </Button>
             </DialogFooter>
           </form>
         </Form>

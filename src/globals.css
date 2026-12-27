@@ -29,7 +29,7 @@
     --destructive-text: 0 72% 40%;
 
     --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --input: 215 16% 55%;
     --table-rule: 215 16% 58%;
     --ring: 222.2 84% 4.9%;
 
@@ -260,6 +260,50 @@ html[data-text-size="larger"] {
   font-size: 125%;
 }
 
+html[data-text-size="huge"] {
+  font-size: 150%;
+}
+
+html[data-text-size="largest"] {
+  font-size: 200%;
+}
+
+/*
+ * Text at 150% and more on a phone: rows that sit side by side go under one
+ * another, long labels wrap, and titles stop growing before a word is cut.
+ */
+@media (max-width: 767px) {
+  html[data-huge-text] .app-page-title {
+    font-size: min(1.875rem, 10vw);
+    overflow-wrap: anywhere;
+  }
+  html[data-huge-text] .app-page-header-row > *,
+  html[data-huge-text] [data-search-row] > :first-child {
+    flex-basis: 100%;
+  }
+  html[data-huge-text] [data-search-row],
+  html[data-huge-text] nav ul {
+    flex-wrap: wrap;
+  }
+  html[data-huge-text] main button:not([role="checkbox"], [role="switch"]) {
+    white-space: normal;
+  }
+  html[data-huge-text] main input {
+    min-width: 0;
+  }
+  html[data-huge-text] [data-swipe-card] .flex {
+    flex-wrap: wrap;
+  }
+  html[data-huge-text] [data-day-number] {
+    font-size: min(1rem, 4vw);
+    width: auto;
+  }
+  html[data-huge-text] [data-floating-add] {
+    height: 56px;
+    width: 56px;
+  }
+}
+
 /* High contrast: stronger secondary text, borders and control outlines. */
 html[data-contrast="high"] {
   --muted-foreground: 215 30% 22%;
@@ -406,7 +450,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .app-table-shell {
-    @apply overflow-hidden rounded-xl bg-transparent;
+    @apply overflow-clip rounded-xl bg-transparent;
   }
 
   .app-table-toolbar {
@@ -478,8 +522,163 @@ html[data-reduce-motion="true"] *::after {
 
   /* Centralized container dimensions based on Analytics base */
   .page-container {
-    @apply w-full max-w-full min-w-0 space-y-6 p-3 sm:p-6 min-h-[calc(100vh-[env(safe-area-inset-top)])] transition-all duration-500 bg-background overflow-x-hidden;
+    @apply w-full max-w-full min-w-0 space-y-6 p-3 sm:p-6 min-h-[calc(100vh-[env(safe-area-inset-top)])] transition-all duration-500 bg-background overflow-x-clip;
   }
+
+  /* The page buttons of a long list stay at the bottom of the screen, above
+     the phone tab bar, while the list scrolls with the page. Ancestors clip
+     rather than hide overflow, or this would not stick. The -phone and -wide
+     forms dock only below or from 768px. */
+  .pager-dock,
+  .pager-dock-wide {
+    @apply z-20 border-t bg-background py-2;
+  }
+
+  .pager-dock {
+    @apply sticky;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 767px) {
+    .pager-dock-phone {
+      @apply sticky z-20 border-t bg-background py-2;
+      bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .pager-dock,
+    .pager-dock-wide {
+      @apply sticky;
+      bottom: 0;
+    }
+  }
+}
+
+/* Safari gives a date box a width of its own, wider than its column. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Room to scroll the last row clear of a page's floating + button. */
+@media (width < 48rem) {
+  .page-container:has([data-floating-add]) {
+    padding-bottom: 5rem;
+  }
+}
+
+/*
+ * Phone add and edit sheets: each field is a filled row like the transaction
+ * window's, the label on the left and a short value on the right. A row too
+ * narrow for both puts the value below. Unlayered so it beats the control's
+ * own utilities.
+ */
+.phone-fields [data-form-item] {
+  @apply flex flex-wrap items-center gap-x-3 rounded-lg border bg-card px-3 py-1.5;
+}
+
+.phone-fields [data-form-item] > * {
+  @apply m-0 min-w-0 basis-full;
+}
+
+.phone-fields [data-form-item] > label {
+  @apply flex min-h-10 basis-auto items-center;
+}
+
+.phone-fields
+  [data-form-item]
+  :is(
+    input:not([type="checkbox"], [type="radio"]),
+    textarea,
+    button[role="combobox"]
+  ) {
+  @apply border-0 bg-transparent px-0 shadow-none;
+}
+
+.phone-fields
+  [data-form-item]
+  > :is(input:not([type="checkbox"], [type="radio"]), button[role="combobox"]) {
+  @apply w-auto flex-1 basis-28 justify-end gap-2 text-right;
+}
+
+/* The type-ahead box draws its own outline; the row is enough. */
+.phone-fields [data-form-item] [data-combobox-box] {
+  @apply border-0 bg-transparent px-0 ring-offset-0;
+}
+
+/* Tick boxes and switches keep their own size and colours. */
+.phone-fields [data-form-item] > :is([role="checkbox"], [role="switch"]) {
+  @apply m-0 flex-none basis-auto;
+}
+
+.phone-fields
+  [data-form-item]
+  > :is([role="checkbox"], [role="switch"])
+  ~ :not(input) {
+  @apply flex-1 basis-0;
+}
+
+/* A date needs its whole row, or it is cut off in half a column. */
+.phone-fields [data-form-item] > input[type="date"] {
+  @apply basis-full justify-start text-left;
+}
+
+/*
+ * Fields that follow each other share one card with dividers, as the
+ * transaction window's rows do.
+ */
+.phone-fields div[data-field-box][data-field-box][data-field-box] {
+  display: contents;
+}
+
+.phone-fields
+  :is(form, div):has(
+    > [data-form-item] + [data-form-item],
+    > [data-field-box]
+  ) {
+  @apply flex flex-col gap-0;
+}
+
+.phone-fields
+  :is(form, div):has(> [data-form-item] + [data-form-item], > [data-field-box])
+  > * {
+  @apply my-0;
+}
+
+.phone-fields
+  :is(form, div):has(> [data-form-item] + [data-form-item], > [data-field-box])
+  > *
+  + * {
+  @apply mt-4;
+}
+
+.phone-fields
+  :is(form, div)
+  > [data-form-item]:has(+ :is([data-form-item], [data-field-box])) {
+  @apply rounded-b-none border-b-0;
+}
+
+.phone-fields
+  :is(form, div)
+  :is([data-form-item], [data-field-box])
+  + [data-form-item],
+.phone-fields
+  [data-form-item]
+  + [data-field-box]
+  > [data-form-item]:first-child {
+  @apply mt-0 rounded-t-none;
+}
+
+/* Two dates stay on one line, as two halves of one card. */
+.phone-fields div[data-pair][data-pair] {
+  @apply grid gap-0 overflow-hidden rounded-lg border bg-card;
+}
+
+.phone-fields div[data-pair][data-pair] > [data-form-item][data-form-item] {
+  @apply m-0 content-start rounded-none border-0 border-l first:border-l-0;
 }
 
 /* While a lock or quick-hide cover is up, nothing else on the page may show:
@@ -490,4 +689,17 @@ body[data-cover-shown] > *:not([data-lock-cover]) {
 }
 body[data-cover-shown] {
   overflow: hidden;
+}
+
+/* No double-tap zoom delay on anything meant to be tapped. */
+@layer base {
+  a,
+  button,
+  input,
+  label,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
 }

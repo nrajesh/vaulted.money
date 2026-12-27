@@ -1,3 +1,4 @@
+import { budgetDay } from "@/lib/utils";
 import { useMemo } from "react";
 import { Budget } from "@/types/dataProvider";
 import { Transaction } from "@/data/finance-data";
@@ -5,7 +6,6 @@ import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 import {
   differenceInCalendarDays,
   startOfMonth,
-  parseISO,
   isValid,
   parse,
   getDaysInMonth,
@@ -41,7 +41,7 @@ export function calculateGoalProgress(
     };
   }
 
-  const startDate = parseISO(budget.start_date);
+  const startDate = budgetDay(budget.start_date);
   // Base currency for conversion (if needed, but for now we assume same currency or handle conversion outside)
   // Actually, calculateBudgetSpent handles conversion. Here we might need it too.
   // For now, let's assume raw amounts if no converter is passed.
@@ -138,7 +138,7 @@ export function calculateGoalProgress(
   let expectedProgress = 0;
 
   if (budget.target_date) {
-    const targetDate = parseISO(budget.target_date);
+    const targetDate = budgetDay(budget.target_date);
     if (isValid(targetDate)) {
       const totalDays = differenceInCalendarDays(targetDate, startDate);
       const daysElapsed = differenceInCalendarDays(now, startDate);
@@ -161,7 +161,7 @@ export function calculateGoalProgress(
   // Calculate monthly contribution (remaining amount / remaining months)
   let monthlyContribution: number | null = null;
   if (budget.target_date) {
-    const targetDate = parseISO(budget.target_date);
+    const targetDate = budgetDay(budget.target_date);
     if (isValid(targetDate)) {
       const remainingAmount = Math.max(0, targetAmount - accumulatedAmount);
       const remainingDays = differenceInCalendarDays(targetDate, now);

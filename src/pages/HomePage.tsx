@@ -4,30 +4,28 @@ import { Link } from "react-router-dom";
 import { useTheme } from "@/components/theme-provider";
 import { useTranslation } from "react-i18next";
 import {
+  Archive,
   ArrowRight,
+  BookOpen,
   Check,
   Clapperboard,
-  ExternalLink,
-  Maximize,
-  Menu,
-  Moon,
-  Search,
-  Sparkles,
-  Sun,
-} from "lucide-react";
-import {
-  Archive,
-  BookOpen,
   Coins,
+  ExternalLink,
   GitFork,
   HardDrive,
   Lock,
+  Maximize,
+  Menu,
+  Moon,
   Receipt,
+  Search,
   Shield,
+  Sparkles,
+  Sun,
   Upload,
   Users,
   Wallet,
-} from "lucide-react-motion";
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -41,7 +39,7 @@ import BrandLockup from "@/components/BrandLockup";
 import HomeDemoCards from "@/components/homepage/HomeDemoCards";
 import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 import productFilm from "../../marketing/showreel/final/vaulted-money-film.mp4";
-import productFilmPoster from "@/assets/product-film-poster.jpg";
+import productFilmPoster from "@/assets/product-film-poster.webp";
 
 const HomePage = () => {
   const { t, i18n } = useTranslation();
@@ -65,17 +63,28 @@ const HomePage = () => {
     );
     const updateMotionPreference = () => {
       setPrefersReducedMotion(motionPreference.matches);
-      if (motionPreference.matches) {
-        demoVideoRef.current?.pause();
-      } else {
-        void demoVideoRef.current?.play().catch(() => undefined);
-      }
+      if (motionPreference.matches) demoVideoRef.current?.pause();
     };
 
     motionPreference.addEventListener("change", updateMotionPreference);
     return () =>
       motionPreference.removeEventListener("change", updateMotionPreference);
   }, []);
+
+  // The film is several megabytes. Start it only once the page itself has
+  // loaded, so on a phone it does not compete with the text and pictures; until
+  // then the poster stands in for it.
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const startFilm = () =>
+      void demoVideoRef.current?.play().catch(() => undefined);
+    if (document.readyState === "complete") {
+      startFilm();
+      return;
+    }
+    window.addEventListener("load", startFilm, { once: true });
+    return () => window.removeEventListener("load", startFilm);
+  }, [prefersReducedMotion]);
 
   const openDemoFullscreen = async () => {
     const video = demoVideoRef.current;
@@ -589,12 +598,11 @@ const HomePage = () => {
                 aria-label={t("home.hero.videoLabel", {
                   defaultValue: "Vaulted Money product film",
                 })}
-                autoPlay={!prefersReducedMotion}
                 loop={!prefersReducedMotion}
                 muted
                 playsInline
                 controls
-                preload={prefersReducedMotion ? "none" : "metadata"}
+                preload="none"
               />
               <Button
                 type="button"
@@ -918,7 +926,7 @@ const HomePage = () => {
             })}
           </p>
           <Tabs defaultValue="web" className="mt-6">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-slate-900 p-1 sm:grid-cols-4">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 border-slate-600 bg-slate-900 p-1 text-slate-300 sm:grid-cols-4">
               <TabsTrigger value="web">
                 {t("home.build.tabs.web", { defaultValue: "Web app" })}
               </TabsTrigger>

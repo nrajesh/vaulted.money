@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { isWithinInterval, subDays } from "date-fns";
 import { calculateBudgetSpent } from "@/utils/budgetUtils";
 import type {
@@ -185,12 +186,12 @@ export function computeTrendInsights(input: InsightsInput) {
 
   return {
     currentPeriod: {
-      from: currentStart.toISOString().slice(0, 10),
-      to: anchor.toISOString().slice(0, 10),
+      from: formatDateToYYYYMMDD(currentStart),
+      to: formatDateToYYYYMMDD(anchor),
     },
     previousPeriod: {
-      from: previousStart.toISOString().slice(0, 10),
-      to: previousEnd.toISOString().slice(0, 10),
+      from: formatDateToYYYYMMDD(previousStart),
+      to: formatDateToYYYYMMDD(previousEnd),
     },
     hasInsufficientData: previous.length === 0,
     accounts: accountTrends.sort(rank).slice(0, 5),

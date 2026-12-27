@@ -1,8 +1,13 @@
+import { compareForPicking } from "@/utils/accountOrder";
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
 import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
-import { hasScheduleEnded } from "@/utils/scheduleUtils";
+import {
+  hasScheduleEnded,
+  nextScheduleDate,
+  isSkipped,
+} from "@/utils/scheduleUtils";
 import {
   findDuplicateRecurringInstances,
   findTransferPairs,
@@ -31,6 +36,10 @@ import { SafetyBackupFailedError } from "@/utils/safetyBackup";
 interface TransactionToDelete {
   id: string;
   transfer_id?: string;
+  /** A date still to come: it is skipped on its schedule instead. */
+  is_projected?: boolean;
+  recurrence_id?: string;
+  date?: string;
 }
 
 interface OperationProgress {
@@ -76,7 +85,12 @@ interface TransactionsContextType {
     },
   ) => Promise<Transaction>;
   /** Updates an existing transaction */
-  updateTransaction: (transaction: Transaction) => void;
+  updateTransaction: (
+    transaction: Transaction & {
+      receivingAmount?: number;
+      startRepeating?: boolean;
+    },
+  ) => void;
   /** Deletes a transaction by ID, or by transfer_id if provided */
   deleteTransaction: (transactionId: string, transfer_id?: string) => void;
   /** Bulk deletes multiple transactions */
@@ -133,14 +147,23 @@ interface TransactionsContextType {
   >;
 
   addScheduledTransaction: (
-    transaction: Omit<ScheduledTransaction, "id" | "created_at">,
+    transaction: Omit<ScheduledTransaction, "id" | "created_at"> & {
+      receivingAmount?: number;
+    },
   ) => Promise<void>;
   updateScheduledTransaction: (
-    transaction: ScheduledTransaction,
+    transaction: ScheduledTransaction & { receivingAmount?: number },
   ) => Promise<void>;
   unlinkScheduledTransaction: (transferId: string) => Promise<void>;
   deleteScheduledTransaction: (id: string) => Promise<void>;
-  deleteMultipleScheduledTransactions: (ids: string[]) => Promise<void>;
+  /**
+   * Deletes schedules, and with them any transactions given, as one step with
+   * one Undo ("Delete series" on a transaction that already happened).
+   */
+  deleteMultipleScheduledTransactions: (
+    ids: string[],
+    transactionIds?: string[],
+  ) => Promise<void>;
 
   /**
    * Finds pairs that look like the two legs of a transfer. Nothing is changed:
@@ -194,8 +217,12 @@ const transformPayeeData = (data: any[]): Payee[] => {
       totalTransactions: item.total_transactions || 0,
       type: item.type,
       credit_limit: item.credit_limit,
+      hidden: item.hidden,
+      sort_order: item.sort_order,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) =>
+      a.is_account ? compareForPicking(a, b) : a.name.localeCompare(b.name),
+    );
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -212,54 +239,23 @@ const transformCategoryData = (data: any[]): Category[] => {
     .sort((a, b) => a.name.localeCompare(b.name));
 };
 
-const calculateNextDate = (currentDate: Date, frequency: string): Date => {
-  const newDate = new Date(currentDate);
-  let intervalValue = 1;
-  let intervalUnit = "m";
-
-  if (["Daily", "Weekly", "Monthly", "Yearly"].includes(frequency)) {
-    switch (frequency) {
-      case "Daily":
-        intervalUnit = "d";
-        break;
-      case "Weekly":
-        intervalUnit = "w";
-        break;
-      case "Monthly":
-        intervalUnit = "m";
-        break;
-      case "Yearly":
-        intervalUnit = "y";
-        break;
-    }
-  } else {
-    const match = frequency.match(/^(\d+)([dwmy])$/);
-    if (match) {
-      // A zero interval would return the same date forever, and the caller
-      // loops until the date reaches today, which would hang the app on launch.
-      intervalValue = Math.max(1, parseInt(match[1], 10));
-      intervalUnit = match[2];
-    }
-  }
-
-  switch (intervalUnit) {
-    case "d":
-      newDate.setDate(newDate.getDate() + intervalValue);
-      break;
-    case "w":
-      newDate.setDate(newDate.getDate() + intervalValue * 7);
-      break;
-    case "m":
-      newDate.setMonth(newDate.getMonth() + intervalValue);
-      break;
-    case "y":
-      newDate.setFullYear(newDate.getFullYear() + intervalValue);
-      break;
-    default:
-      newDate.setMonth(newDate.getMonth() + 1);
-      break;
-  }
-  return newDate;
+/**
+ * The figure of a transfer's other side: the opposite sign, and in the other
+ * account's own currency when the two differ.
+ */
+const arrivingSide = (
+  leaving: { amount: number; currency: string; vendor: string },
+  receivingAmount: number | undefined,
+  accounts: { name: string; currency?: string | null }[],
+) => {
+  const currency =
+    accounts.find((a) => a.name === leaving.vendor)?.currency ||
+    leaving.currency;
+  const size =
+    currency !== leaving.currency && receivingAmount
+      ? Math.abs(receivingAmount)
+      : Math.abs(leaving.amount);
+  return { amount: leaving.amount < 0 ? size : -size, currency };
 };
 
 export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -342,6 +338,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         ids: string[];
         transferIds?: string[];
         entityType?: string; // For generic entities
+        /** Transactions that went with a deleted schedule. */
+        transactionIds?: string[];
       };
       timeoutId: NodeJS.Timeout;
     }[]
@@ -382,6 +380,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       setHiddenScheduledIds((prev) => {
         const next = new Set(prev);
         lastAction.payload.ids.forEach((id) => next.delete(id));
+        return next;
+      });
+      setHiddenTransactionIds((prev) => {
+        const next = new Set(prev);
+        lastAction.payload.transactionIds?.forEach((id) => next.delete(id));
         return next;
       });
     } else if (lastAction.type === "DELETE_BUDGET") {
@@ -502,6 +505,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             (await dataProvider.getAccountCurrency(v.name, ledgerId));
           const type = accountDetails?.type;
           const creditLimit = accountDetails?.credit_limit;
+          // Notes live on the account too: without them the edit window
+          // opens empty and saving would wipe them.
+          const { hidden, sort_order, remarks } = accountDetails ?? {};
 
           const vNameNormalized = v.name.trim().toLowerCase();
 
@@ -520,6 +526,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             running_balance: runningBalance,
             type: type,
             credit_limit: creditLimit,
+            hidden,
+            sort_order,
+            remarks,
           };
         }),
       );
@@ -634,6 +643,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       const { singleSided, ...transaction } = input;
       const isTransfer =
         !singleSided && accounts.some((acc) => acc.name === transaction.vendor);
+      // A row that already belongs to a schedule must not start another one.
+      const { recurrence_frequency, recurrence_id, is_scheduled_origin } =
+        transaction as Partial<Transaction>;
+      const repeats =
+        !recurrence_id &&
+        !is_scheduled_origin &&
+        !!recurrence_frequency &&
+        recurrence_frequency !== "None";
 
       if (isTransfer) {
         const transferId = uuidv4();
@@ -650,12 +667,6 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         // but the dialog sends it.
         const { receivingAmount: _receivingAmount, ...cleanSource } =
           sourceTransaction;
-
-        const source = await dataProvider.addTransaction(
-          cleanSource as unknown as Parameters<
-            typeof dataProvider.addTransaction
-          >[0],
-        );
 
         // Destination transaction
         const destTransaction = {
@@ -682,24 +693,29 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const { receivingAmount: _receivingAmount2, ...cleanDest } =
           destTransaction;
 
-        await dataProvider.addTransaction(
-          cleanDest as unknown as Parameters<
-            typeof dataProvider.addTransaction
-          >[0],
-        );
+        const legs = [cleanSource, cleanDest] as unknown as Parameters<
+          typeof dataProvider.addRepeatingTransactions
+        >[0];
+        let source;
+        if (repeats) {
+          [source] = await dataProvider.addRepeatingTransactions(legs);
+        } else {
+          source = await dataProvider.addTransaction(legs[0]);
+          await dataProvider.addTransaction(legs[1]);
+        }
         await dataProvider.ensureCategoryExists("Transfer", ledgerId);
         await invalidateAllData();
         triggerExport();
         return source;
       } else {
-        const added = await dataProvider.addTransaction({
+        const row = {
           ...transaction,
           user_id: ledgerId,
           date: toStoredDate(transaction.date),
-          currency:
-            ((transaction as Record<string, unknown>).currency as string) ||
-            "USD", // Ensure currency is present
-        } as unknown as Parameters<typeof dataProvider.addTransaction>[0]);
+        } as unknown as Parameters<typeof dataProvider.addTransaction>[0];
+        const added = repeats
+          ? (await dataProvider.addRepeatingTransactions([row]))[0]
+          : await dataProvider.addTransaction(row);
         await invalidateAllData();
         triggerExport();
         return added;
@@ -709,10 +725,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
   const updateTransaction = React.useCallback(
     async (
-      transaction: Transaction & {
+      input: Transaction & {
         receivingAmount?: number;
+        /** A repeat was chosen for a row that has no schedule yet. */
+        startRepeating?: boolean;
       },
     ) => {
+      const { startRepeating, ...edited } = input;
+      let transaction = edited;
       // The form hands over a plain "yyyy-MM-dd"; store it as local noon.
       transaction = { ...transaction, date: toStoredDate(transaction.date) };
 
@@ -745,6 +765,19 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             recurrence_end_date: transaction.recurrence_end_date,
           });
         }
+      }
+
+      if (startRepeating) {
+        const legs = transaction.transfer_id
+          ? await dataProvider.getTransactionsByTransferId(
+              transaction.transfer_id,
+            )
+          : [transaction];
+        await dataProvider.startRepeating(
+          legs
+            .filter((t) => t.user_id === transaction.user_id)
+            .map((t) => t.id),
+        );
       }
 
       await invalidateAllData();
@@ -863,6 +896,25 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
         for (const item of projectedItems) {
           if (item.recurrence_id && item.date) {
+            const link = scheduledTransactions.find(
+              (s) => s.id === item.recurrence_id,
+            )?.transfer_id;
+            // A transfer is two schedules: the date goes from both.
+            const other = scheduledTransactions.find(
+              (s) =>
+                !!link && s.transfer_id === link && s.id !== item.recurrence_id,
+            );
+            if (
+              other &&
+              !projectedItems.some(
+                (p) => p.recurrence_id === other.id && p.date === item.date,
+              )
+            ) {
+              skipMap.set(other.id, [
+                ...(skipMap.get(other.id) || []),
+                item.date,
+              ]);
+            }
             const dates = skipMap.get(item.recurrence_id) || [];
             // Normalize date to YYYY-MM-DD or keep ISO depending on comparison logic.
             // Usually projected items have full ISO. Let's store full ISO but comparison usually is by day.
@@ -954,8 +1006,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const addScheduledTransaction = React.useCallback(
-    async (transaction: Omit<ScheduledTransaction, "id" | "created_at">) => {
+    async (
+      input: Omit<ScheduledTransaction, "id" | "created_at"> & {
+        /** What arrives, when the two accounts differ in currency. */
+        receivingAmount?: number;
+      },
+    ) => {
       const userId = ledgerId;
+      const { receivingAmount, ...transaction } = input;
 
       // A payee named like an account is a transfer, unless the schedule was
       // saved as a normal payment ("Transfer between my accounts" off).
@@ -982,7 +1040,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           ...transaction,
           account: transaction.vendor,
           vendor: transaction.account,
-          amount: -transaction.amount, // Negate amount
+          ...arrivingSide(transaction, receivingAmount, accounts),
           transfer_id: transferId,
           user_id: userId,
           category: "Transfer",
@@ -1029,7 +1087,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const updateScheduledTransaction = React.useCallback(
-    async (transaction: ScheduledTransaction) => {
+    async (input: ScheduledTransaction & { receivingAmount?: number }) => {
+      const { receivingAmount, ...transaction } = input;
       // Ensure we preserve user_id or set it if missing
       const userId = transaction.user_id || ledgerId;
 
@@ -1078,7 +1137,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           ...transaction,
           account: transaction.vendor,
           vendor: transaction.account,
-          amount: -transaction.amount,
+          ...arrivingSide(transaction, receivingAmount, accounts),
           transfer_id: transferId,
           user_id: userId,
           category: "Transfer",
@@ -1117,6 +1176,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
             // If user changed the "Vendor" (which is the target account), we need to update the pair's "Account".
             account: transaction.vendor,
+            // The other side only changes its figure when one was typed.
+            ...(receivingAmount
+              ? arrivingSide(transaction, receivingAmount, accounts)
+              : {}),
 
             // If user changed the "Account" (source), we need to update the pair's "Vendor".
             vendor: transaction.account,
@@ -1151,7 +1214,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const deleteMultipleScheduledTransactions = React.useCallback(
-    async (ids: string[]) => {
+    async (ids: string[], transactionIds: string[] = []) => {
       if (ids.length === 0) return;
 
       // Resolve all paired IDs
@@ -1159,10 +1222,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       ids.forEach((id) => {
         const tx = scheduledTransactions.find((t) => t.id === id);
         if (tx && tx.transfer_id) {
-          const pair = scheduledTransactions.find(
-            (t) => t.transfer_id === tx.transfer_id,
-          );
-          if (pair) allIds.add(pair.id);
+          scheduledTransactions
+            .filter((t) => t.transfer_id === tx.transfer_id)
+            .forEach((t) => allIds.add(t.id));
         }
       });
 
@@ -1174,10 +1236,27 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         finalIds.forEach((id) => next.add(id));
         return next;
       });
+      // Both sides of a transfer go, as when deleting it on its own.
+      const links = new Set(
+        transactions
+          .filter((t) => t.transfer_id && transactionIds.includes(t.id))
+          .map((t) => t.transfer_id),
+      );
+      const finalTransactionIds = transactions
+        .filter(
+          (t) => transactionIds.includes(t.id) || links.has(t.transfer_id),
+        )
+        .map((t) => t.id);
+      setHiddenTransactionIds(
+        (prev) => new Set([...prev, ...finalTransactionIds]),
+      );
 
       // 2. Schedule Permanent Delete
       const timeoutId = setTimeout(async () => {
         await dataProvider.deleteMultipleScheduledTransactions(finalIds);
+        if (finalTransactionIds.length > 0) {
+          await dataProvider.deleteMultipleTransactions(finalTransactionIds);
+        }
 
         undoStackRef.current = undoStackRef.current.filter(
           (a) => a.timeoutId !== timeoutId,
@@ -1189,6 +1268,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           finalIds.forEach((id) => next.delete(id));
           return next;
         });
+        setHiddenTransactionIds((prev) => {
+          const next = new Set(prev);
+          finalTransactionIds.forEach((id) => next.delete(id));
+          return next;
+        });
         triggerExport();
       }, 7000);
 
@@ -1196,7 +1280,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       undoStackRef.current.push({
         id: uuidv4(),
         type: "DELETE_SCHEDULE",
-        payload: { ids: finalIds },
+        payload: { ids: finalIds, transactionIds: finalTransactionIds },
         timeoutId,
       });
 
@@ -1204,6 +1288,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       showUndoToast(finalIds.length, "scheduled transaction");
     },
     [
+      transactions,
       scheduledTransactions,
       dataProvider,
       invalidateAllData,
@@ -1556,7 +1641,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
           let advancedDate = new Date(nextDate);
           while (advancedDate < today) {
-            advancedDate = calculateNextDate(advancedDate, st.frequency);
+            advancedDate = nextScheduleDate(advancedDate, st.frequency);
           }
 
           // Update the schedule with the new date
@@ -1586,12 +1671,12 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // Check if this specific date (ISO string match) is in ignored_dates
           // Note: st.date is the "next scheduled date". If we skipped it, it should be in ignored_dates.
           // We need to compare st.date with ignored_dates.
-          const isIgnored = st.ignored_dates?.includes(st.date);
+          const isIgnored = isSkipped(st.ignored_dates, nextDate);
 
           if (isIgnored) {
             // Log removed
             // Advance without creating
-            const newNextDate = calculateNextDate(nextDate, st.frequency);
+            const newNextDate = nextScheduleDate(nextDate, st.frequency);
 
             await dataProvider.updateScheduledTransaction({
               ...st,
@@ -1605,7 +1690,15 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // console.log(`Processing due transaction: ${st.vendor} due on ${st.date}`);
 
           // 1. Create Real Transaction
+          const pair =
+            st.transfer_id &&
+            freshSchedules.find(
+              (s) => s.transfer_id === st.transfer_id && s.id !== st.id,
+            );
           const transactionPayload = {
+            ...(pair && pair.currency !== st.currency
+              ? { receivingAmount: Math.abs(pair.amount) }
+              : {}),
             // If for some reason it's still past today (shouldn't be due to fast-forward), clamp to today?
             // But fast-forward handles < today. So here it must be === today.
             date: nextDate < today ? startOfDay(today).toISOString() : st.date,
@@ -1615,7 +1708,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             sub_category: st.sub_category,
             amount: st.amount,
             currency: st.currency,
-            remarks: st.remarks || "Recurring",
+            remarks: st.remarks || "",
             is_scheduled_origin: true,
             user_id: st.user_id,
             recurrence_id: st.id,
@@ -1630,7 +1723,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           if (!alreadyPosted) await addTransaction(transactionPayload);
 
           // 2. Advance Schedule
-          const newNextDate = calculateNextDate(nextDate, st.frequency);
+          const newNextDate = nextScheduleDate(nextDate, st.frequency);
 
           await dataProvider.updateScheduledTransaction({
             ...st,

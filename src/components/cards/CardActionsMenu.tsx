@@ -1,4 +1,5 @@
-import { MoreHorizontal } from "lucide-react";
+import * as React from "react";
+import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,31 @@ export function CardActionsMenu({
   triggerLabel,
 }: CardActionsMenuProps) {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = React.useState<string | null>(null);
+  // Each opening starts with the groups closed.
+  React.useEffect(() => {
+    if (!open) setExpanded(null);
+  }, [open]);
+
+  const item = (action: CardAction, className?: string) => {
+    const Icon = action.icon;
+    return (
+      <DropdownMenuItem
+        key={action.id}
+        disabled={action.disabled}
+        onSelect={() => action.onSelect()}
+        className={cn(
+          "min-h-11 gap-2",
+          action.destructive &&
+            "text-destructive-text focus:text-destructive-text",
+          className,
+        )}
+      >
+        {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+        <span className="break-words">{action.label}</span>
+      </DropdownMenuItem>
+    );
+  };
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
@@ -68,21 +94,29 @@ export function CardActionsMenu({
         }
       >
         {actions.map((action) => {
-          const Icon = action.icon;
+          if (!action.children) return item(action);
+          const open = expanded === action.id;
+          const Chevron = open ? ChevronDown : ChevronRight;
           return (
-            <DropdownMenuItem
-              key={action.id}
-              disabled={action.disabled}
-              onSelect={() => action.onSelect()}
-              className={cn(
-                "min-h-11 gap-2",
-                action.destructive &&
-                  "text-destructive-text focus:text-destructive-text",
-              )}
-            >
-              {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
-              <span className="break-words">{action.label}</span>
-            </DropdownMenuItem>
+            <React.Fragment key={action.id}>
+              {/* Opens in place: a menu flying out sideways has no room on a
+                  phone. */}
+              <DropdownMenuItem
+                aria-expanded={open}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setExpanded(open ? null : action.id);
+                }}
+                className="min-h-11 gap-2"
+              >
+                <span className="break-words">{action.label}</span>
+                <Chevron
+                  className="ml-auto h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+              </DropdownMenuItem>
+              {open && action.children.map((child) => item(child, "pl-6"))}
+            </React.Fragment>
           );
         })}
       </DropdownMenuContent>

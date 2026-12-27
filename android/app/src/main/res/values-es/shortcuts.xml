@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shortcut_add_transaction">Añadir movimiento</string>
+    <string name="shortcut_add_account">Añadir cuenta</string>
+    <string name="shortcut_search">Buscar movimientos</string>
+</resources>

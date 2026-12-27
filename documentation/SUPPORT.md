@@ -6,6 +6,7 @@ This project uses GitHub issues to track bugs and feature requests. Please searc
 
 For help or questions about using this project, please:
 
+- Email apps@imaginest.nl (no GitHub account needed).
 - Open a [GitHub issue](https://github.com/nrajesh/vaulted.money/issues/new) for bug reports, feature requests, or questions.
 - Review the [Developer Guide](./DEVELOPER_GUIDE.md) for project structure and contribution details.
 - Review the [README](../README.md) for getting started instructions and troubleshooting tips.

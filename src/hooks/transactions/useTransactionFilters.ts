@@ -1,7 +1,6 @@
 import React from "react";
 import { useFilter } from "@/contexts/FilterContext";
-import { endOfMonth, startOfMonth } from "date-fns";
-import { useDefaultAccountSelection } from "@/hooks/useDefaultAccountSelection";
+import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 
 export const useTransactionFilters = () => {
   const {
@@ -33,63 +32,17 @@ export const useTransactionFilters = () => {
     setTransactionType,
   } = useFilter();
 
-  const { selectDefaultAccounts } = useDefaultAccountSelection({
-    autoRun: false,
-  });
-
-  const handleResetFilters = React.useCallback(() => {
-    setSearchTerm("");
-    setRawSearchQuery(""); // Clear persisted raw query
-    // We don't just clear accounts, we reset to "smart defaults"
-    setSelectedAccounts([]);
-
-    // Explicitly call the default selection logic
-    selectDefaultAccounts();
-
-    setSelectedCategories([]);
-    setSelectedSubCategories([]);
-    setSelectedVendors([]);
-    setDateRange({
-      from: startOfMonth(new Date()),
-      to: endOfMonth(new Date()),
-    });
-    setExcludeTransfers(false);
-    setMinAmount(undefined);
-    setMaxAmount(undefined);
-    setLimit(undefined);
-    setSortOrder(undefined);
-    setTransactionType(undefined);
-  }, [
-    setSearchTerm,
-    setRawSearchQuery,
-    setSelectedAccounts,
-    selectDefaultAccounts,
-    setSelectedCategories,
-    setSelectedSubCategories,
-    setSelectedVendors,
-    setDateRange,
-    setExcludeTransfers,
-    setMinAmount,
-    setMaxAmount,
-    setLimit,
-    setSortOrder,
-    setTransactionType,
-  ]);
-
   const handleClearAllFilters = React.useCallback(() => {
     setSearchTerm("");
     setRawSearchQuery("");
-    // Strict clear: no smart defaults
+    // Reset means no filter at all: every account, all time.
     setSelectedAccounts([]);
-    // Do NOT call selectDefaultAccounts()
+    localStorage.setItem(ACCOUNTS_CLEARED_KEY, "true");
 
     setSelectedCategories([]);
     setSelectedSubCategories([]);
     setSelectedVendors([]);
-    setDateRange({
-      from: startOfMonth(new Date()),
-      to: endOfMonth(new Date()),
-    });
+    setDateRange(undefined);
     setExcludeTransfers(false);
     setMinAmount(undefined);
     setMaxAmount(undefined);
@@ -111,6 +64,8 @@ export const useTransactionFilters = () => {
     setSortOrder,
     setTransactionType,
   ]);
+
+  const handleResetFilters = handleClearAllFilters;
 
   return {
     searchTerm,

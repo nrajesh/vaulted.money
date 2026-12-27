@@ -11,11 +11,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { canPickFolder } from "@/utils/backupBeforeReplace";
 import { Label } from "@/components/ui/label";
 
 /**
  * Confirmation for "Reset All Data". A safety copy is kept unless the person
- * chooses to erase everything, and a backup file can be saved first.
+ * chooses to erase everything. Keeping it also saves a backup file first
+ * (useBackupBeforeReplace), so the button for one shows only when that step
+ * does not happen: when erasing everything, or without folder access.
  */
 const ResetDataDialog = ({
   isOpen,
@@ -30,6 +33,7 @@ const ResetDataDialog = ({
 }) => {
   const { t } = useTranslation();
   const [keep, setKeep] = React.useState(true);
+  const savesFile = keep && canPickFolder();
 
   React.useEffect(() => {
     if (!isOpen) setKeep(true);
@@ -64,24 +68,31 @@ const ResetDataDialog = ({
           </Label>
         </div>
         <p className="text-sm text-muted-foreground">
-          {keep
-            ? t("resetSafety.kept", {
-                defaultValue: "You can restore it from the ledgers screen.",
-              })
-            : t("resetSafety.erased", {
+          {savesFile
+            ? t("backupFirst.resetNote", {
                 defaultValue:
-                  "This removes the safety copies too. It can't be undone without a backup file.",
-              })}
+                  "A backup file is saved first. You can also restore from the ledgers screen.",
+              })
+            : keep
+              ? t("resetSafety.kept", {
+                  defaultValue: "You can restore it from the ledgers screen.",
+                })
+              : t("resetSafety.erased", {
+                  defaultValue:
+                    "This removes the safety copies too. It can't be undone without a backup file.",
+                })}
         </p>
-        <Button
-          variant="outline"
-          className="h-auto whitespace-normal"
-          onClick={onSaveBackup}
-        >
-          {t("resetSafety.saveFile", {
-            defaultValue: "Save a backup file first",
-          })}
-        </Button>
+        {!savesFile && (
+          <Button
+            variant="outline"
+            className="h-auto whitespace-normal"
+            onClick={onSaveBackup}
+          >
+            {t("resetSafety.saveFile", {
+              defaultValue: "Save a backup file first",
+            })}
+          </Button>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel>
             {t("dialogs.common.cancel", { defaultValue: "Cancel" })}

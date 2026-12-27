@@ -148,7 +148,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/scheduled",
         icon: Clock,
         labelKey: "nav.items.scheduled",
-        defaultLabel: "Upcoming bills",
+        defaultLabel: "Scheduled transactions",
       },
       {
         id: "reports",

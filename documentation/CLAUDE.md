@@ -39,7 +39,7 @@ Before committing, ask: _"Can this be reproduced by running a command?"_ If yes,
 
 - **Framework**: React 19 + TypeScript + Vite
 - **Styling**: Tailwind CSS + shadcn/ui
-- **Icons**: lucide-react (lucide-react-motion on the homepage)
+- **Icons**: lucide-react
 - **State**: TanStack Query, React Context, Dexie (IndexedDB)
 - **Routing**: React Router — BrowserRouter for web, HashRouter for Electron/Capacitor
 - **Desktop**: Electron (source in `electron/`)
@@ -101,9 +101,24 @@ Do not iterate from a transaction's start date to project into a future window. 
 **Hoist property accessors outside sort comparators**
 Parsing nested key paths (e.g. `"category.name"`) inside a sort comparison runs O(N log N) string splits. Compute the accessor strategy — simple key or path getter — once before the sort, then reuse it inside the comparator.
 
+**The first script holds only what every page needs**
+`src/main.tsx` and `src/App.tsx` load before anything shows, so do not import a page, a dialog, zod or an API route there statically. Pages use `lazy`; other late parts use `lazyPart` (`src/utils/lazyPart.ts`), which keeps the app running when a file cannot be fetched. Open the transaction form through `LazyAddEditTransactionDialog`; one direct import puts it back in the page's first download. Do not import `src/i18n/resources.ts` in the app: it holds all five languages (see `documentation/I18N.md`). After a change here, compare the size of `dist/assets/index-*.js` (about 300 kB gzipped in December 2026, 635 kB before).
+
+**Check icon and animation packages for their real size**
+`lucide-react-motion` added 200 kB gzipped to the homepage for 11 icons because its icons could not be split apart. Use `lucide-react`.
+
+**Wait for every source a list is sorted from**
+Transactions once drew its rows before the scheduled payments arrived, and those sort to the top, so every row jumped. Show the placeholder until all of them have loaded.
+
+**The homepage film starts after the page has loaded**
+It is several megabytes. Keep `preload="none"` and no `autoPlay`; `HomePage` starts it after `load`. Its poster and each landing page's files are requested early by `scripts/routePreloads.mjs` (listed in `vite.config.ts`); renaming one of those pages fails the build until the list is updated. Posters are WebP, about 800px wide.
+
 ---
 
 ## Accessibility — lessons learned
+
+**Page arrows are buttons, comboboxes need a name**
+`PaginationLink` is a `<button>`; as an `<a>` without `href` it could not be reached with the keyboard. `role="combobox"` (the search box, a `SelectTrigger`) is not named by the text inside it: give it an `aria-label`.
 
 **Interactive table cells must be `<button>` elements**
 `div[onClick]` breaks keyboard navigation and screen readers. Reset button styles with `bg-transparent border-0 p-0 text-left` to preserve visual appearance. Add `aria-label` for context.
@@ -127,7 +142,10 @@ The sidebar and the phone bottom bar render from `src/components/navigation/navC
 `SheetContent` has no placeholder title. Give it a visible `SheetTitle`, or `srTitle` when it has none (the phone menus), so screen readers never announce a generic name.
 
 **Check Larger text on a 360px phone**
-The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate, keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
+The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate (except account and transaction rows, below), keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
+
+**Account and transaction rows are all the same height**
+Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap.
 
 **Close buttons and phone pickers are 44px**
 The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.
@@ -183,9 +201,19 @@ These came from reworking natural-language search.
 
 **Stemming can hurt typos.** Compare a typed word both as written and singularised ("grocies" stems to "grocy", which is further from "groceries").
 
-**Filters belong to a ledger, not to a screen or a backup.** `FilterProvider` holds one copy for every screen with the search box and saves it with the ledger's id (`filter_ledgerId`); it clears them when another ledger opens (the apps switch without a reload, so compare with the saved id, not the previous render). A screen with its own set (Upcoming bills) uses `useLocalTransactionFilters("name")`. Never put filters in backups or exports: a restored filter would hide transactions without saying so.
+**Filters belong to a ledger, not to a screen or a backup.** `FilterProvider` holds one copy for every screen with the search box and saves it with the ledger's id (`filter_ledgerId`); it clears them when another ledger opens (the apps switch without a reload, so compare with the saved id, not the previous render). A screen with its own set (Scheduled transactions) uses `useLocalTransactionFilters("name")`. Never put filters in backups or exports: a restored filter would hide transactions without saying so.
 
 **Dates written with `new Date(y, m, d, 12)`; today comes from `options.now`.** Order matters in the parser: "2 weeks from today" must be read before the bare word "today" is removed.
+
+## Bill scan and sync — lessons learned
+
+These came from the owner's test of build 20 (26 December 2026): a receipt on a granite worktop was read as 247.80.
+
+**Test scanning on a photo, not on text.** The text rules were fine; the reader never got the text. Every platform uses the same reader (PP-OCRv6 through `onnxruntime-web`, `src/utils/billScan/photoReader.ts`), so a fix reaches all of them. Measure a change on a set of public receipt photos (CORD v2), with part of the set kept aside, never on one bill. Try a very large photo (30 megapixels or more) on Android as well: its web view refuses `image.decode()` on those, so open pictures through `withDecodedImage` only. Never commit a real receipt: keep the text it gave, with names and numbers changed.
+
+**An import must tell sync.** After any import call `continuitySync.notifyChange()`, or `booksReplaced()` when it replaced everything. Left to find out later, sync asks about "changes on two devices" the person never made.
+
+---
 
 ## Security — lessons learned
 
@@ -247,6 +275,9 @@ Transactions, recurring transactions and budgets store vendor, account, category
 
 **Scope every name match to the ledger**
 The same name can exist in several ledgers and mean different things. A query like `where("vendor").equals(name)` without a `user_id` check changes every ledger. The deletes used to wipe other ledgers' recurring transactions this way. `src/providers/DataProviderContract.test.ts` seeds two ledgers with identical names to catch it.
+
+**A transaction date is a day, saved as text with no time zone**
+Transaction and schedule dates are saved as `yyyy-MM-ddT12:00:00` (`toStoredDate`; a Dexie hook in `src/lib/storedDay.ts` applies it to every write). Never turn one into UTC text to read its day (`toISOString().slice`): use `formatDateToYYYYMMDD`. Tests must pass with `TZ=Pacific/Auckland`.
 
 **Sub-category budgets match by name in any category**
 Rename or delete a `sub_category` budget only when no other sub-category in the ledger still has that name.

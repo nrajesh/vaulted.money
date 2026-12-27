@@ -9,10 +9,11 @@ import { openPdf } from "./pdfjs";
  */
 export const renderPdfToCanvas = async (
   data: ArrayBuffer,
+  password?: string,
 ): Promise<HTMLCanvasElement> => {
   let pdf: Awaited<ReturnType<typeof openPdf>> | undefined;
   try {
-    pdf = await openPdf(data);
+    pdf = await openPdf(data, password);
     const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
     const pages = [];
     for (let n = 1; n <= pageCount; n++) pages.push(await pdf.getPage(n));
@@ -60,10 +61,11 @@ export const OCR_PAGE_LONG_SIDE = 2400;
  */
 export async function* renderPdfPagesForOcr(
   data: ArrayBuffer,
+  password?: string,
 ): AsyncGenerator<HTMLCanvasElement> {
   let pdf: Awaited<ReturnType<typeof openPdf>> | undefined;
   try {
-    pdf = await openPdf(data);
+    pdf = await openPdf(data, password);
     const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
     for (let n = 1; n <= pageCount; n++) {
       const page = await pdf.getPage(n);

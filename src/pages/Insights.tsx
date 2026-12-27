@@ -447,7 +447,7 @@ export default function Insights() {
     <div
       key={trend.entity}
       onClick={() => handleTrendClick(trend)}
-      className="flex items-center justify-between p-3 rounded-lg border bg-card/60 hover:bg-card hover:shadow-md cursor-pointer transition-all text-card-foreground group"
+      className="flex items-center justify-between p-3 rounded-lg border bg-card/60 hover:bg-card hover:shadow-md cursor-pointer transition text-card-foreground group"
     >
       <div className="flex items-center gap-3">
         <div

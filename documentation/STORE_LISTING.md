@@ -57,7 +57,7 @@ BILLS AND STATEMENTS, READ ON YOUR DEVICE
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
 • Smart create suggests budgets from your own history
-• Upcoming bills and a calendar for repeating payments
+• Scheduled transactions and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 
 SEARCH THE WAY YOU TALK
@@ -111,6 +111,7 @@ budget,expense,personal finance,spending,ledger,bills,savings,cash flow,privacy,
 | ------------------ | ----------------------------------------------- |
 | Support URL        | https://github.com/nrajesh/vaulted.money/issues |
 | Marketing URL      | https://vaulted.money                           |
+| Support email      | apps@imaginest.nl                               |
 | Privacy Policy URL | https://vaulted.money/privacy                   |
 | Terms of use URL   | https://vaulted.money/terms                     |
 
@@ -308,7 +309,7 @@ BILLS AND STATEMENTS, READ ON YOUR PHONE
 STAY AHEAD OF YOUR SPENDING
 • Budgets that warn you before you overspend
 • Smart create suggests budgets from your own history
-• Upcoming bills and a calendar for repeating payments
+• Scheduled transactions and a calendar for repeating payments
 • Charts and simple reports that show where your money really goes
 
 SEARCH THE WAY YOU TALK
@@ -343,6 +344,35 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
+### Release notes for 2.7.0 [500]
+
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 25 (TestFlight builds used up to 24).
+
+**The bill photo reader is new** since 2.6.1 (the app is about 13 MB bigger and Tamil print is not read). Try a bill scan on a real Android phone, Windows and Linux before release.
+
+```
+Less typing, fewer "where did that go?" moments.
+
+Adding
+• One window for now and later
+• Duplicate, tweak, save
+
+Bills
+• Photo scan finds totals far better
+• Locked PDFs open with their password
+• Scheduled bills, with balances ahead
+• Skip one date, or end the whole series
+
+Safer
+• A backup is offered before demo data or reset
+• Dates stay put across time zones
+
+Comfier
+• Bigger text, clearer contrast
+• Hide and reorder accounts
+• Plus security and usability updates under the hood
+```
+
 ### Release notes for 2.6.1 [500]
 
 Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.6.0 was submitted to all three stores on 17 December 2026.
@@ -369,9 +399,9 @@ Clearer
 • Plus security and usability updates under the hood
 ```
 
-**Status of 2.6.1 (25 December 2026):** the GitHub release `v2.6.1` is published (on `main` commit `c4e19b0f`) and Polar has the Mac and Linux files. The pictures, name, subtitle and keywords are unchanged: the iPhone and iPad slots keep the 2.6.0 pictures.
+**Status of 2.6.1 (26 December 2026):** done in the App Store and Google Play; the Microsoft Store packages wait for the Windows PC. the GitHub release `v2.6.1` is published (on `main` commit `c4e19b0f`) and Polar has the Mac and Linux files. The pictures, name, subtitle and keywords are unchanged: the iPhone and iPad slots keep the 2.6.0 pictures.
 
-- **App Store:** submitted 25 December 2026, waiting for review (Apple says up to 48 hours; review had not started by the evening of 25 December): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
+- **App Store:** submitted 25 December 2026 and approved by Apple on 26 December 2026 (App Store Connect notification: "The status of version 2.6.1 has changed to Ready for Distribution"; the live page shows iOS 2.6.1 (17) with the new What's New): version 2.6.1 with build 17 and the What's New above. Version 2.6.0 was released, so 2.6.1 was created first with the + next to iOS App.
 - **Google Play:** submitted 25 December 2026 (submission 6, Production 20601): bundle `app-release.aab` built in Android Studio with the upload key, release notes as above between the `<en-US>` tags. Approved by Google and published the same day (Submission activity shows "Published"; managed publishing, so the owner pressed Publish). The store listing was not changed.
 - **Microsoft Store:** 2.6.0 passed certification on 25 December 2026 and the owner published it (Partner Center showed submission 3 "In publishing"). Not built for 2.6.1: the Windows PC is away for about one to two weeks, so the 2.6.1 packages wait until then.
 

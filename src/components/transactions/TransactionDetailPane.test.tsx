@@ -44,6 +44,13 @@ const renderPane = (transaction: Transaction | null = selected) => {
   return handlers;
 };
 
+vi.mock("@/contexts/CurrencyContext", () => ({
+  useCurrency: () => ({
+    formatCurrency: (amount: number, currency: string) =>
+      amount.toLocaleString(undefined, { style: "currency", currency }),
+  }),
+}));
+
 describe("TransactionDetailPane", () => {
   it("asks the person to pick a transaction when none is selected", () => {
     renderPane(null);
@@ -59,7 +66,7 @@ describe("TransactionDetailPane", () => {
       within(pane).getByRole("heading", { name: "Albert Heijn" }),
     ).toBeInTheDocument();
     expect(within(pane).getByText(/54\.20/)).toBeInTheDocument();
-    for (const value of ["Checking", "Food", "Groceries", "Weekly shop"]) {
+    for (const value of ["Checking", "Food:Groceries", "Weekly shop"]) {
       expect(within(pane).getByText(value)).toBeInTheDocument();
     }
   });

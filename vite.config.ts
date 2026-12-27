@@ -7,6 +7,10 @@ import { buildContentSecurityPolicy } from "./scripts/contentSecurityPolicy.mjs"
 // @ts-expect-error -- plain .mjs script without type declarations
 import { buildJourney } from "./scripts/build-journey.mjs";
 // @ts-expect-error -- plain .mjs script without type declarations
+import { routePreloadsPlugin } from "./scripts/routePreloads.mjs";
+// @ts-expect-error -- plain .mjs script without type declarations
+import { translationBundlesPlugin } from "./scripts/translationBundles.mjs";
+// @ts-expect-error -- plain .mjs script without type declarations
 import { ocrAssetsPlugin } from "./scripts/ocrAssets.mjs";
 
 /**
@@ -54,6 +58,20 @@ export default defineConfig(() => ({
   base: "./",
   plugins: [
     react(),
+    translationBundlesPlugin(),
+    // The pages people land on most; every other page still loads normally.
+    routePreloadsPlugin({
+      routes: {
+        "/": ["src/pages/HomePage.tsx"],
+        "/ledgers": ["src/pages/LedgerEntryPage.tsx"],
+        "/dashboard": ["src/components/AppShell.tsx", "src/pages/Index.tsx"],
+        "/transactions": [
+          "src/components/AppShell.tsx",
+          "src/pages/Transactions.tsx",
+        ],
+      },
+      images: { "/": "src/assets/product-film-poster.webp" },
+    }),
     // Bill scanning's offline OCR engine and language data (spec 036).
     ocrAssetsPlugin(),
     {

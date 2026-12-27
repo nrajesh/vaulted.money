@@ -1,3 +1,4 @@
+import { countOrphans } from "@/utils/backupUtils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -253,5 +254,18 @@ describe("safetyBackup", () => {
     expect(stored!.payload).not.toContain('"k"');
     expect(stored!.payload).not.toContain("api_key");
     expect(stored!.payload).toContain("First");
+  });
+});
+
+describe("countOrphans", () => {
+  it("counts records whose ledger the file does not hold", () => {
+    expect(
+      countOrphans({
+        ledgers: [{ id: "a" }],
+        transactions: [{ user_id: "a" }, { user_id: "gone" }],
+        budgets: [{ user_id: "gone" }],
+      }),
+    ).toBe(2);
+    expect(countOrphans({ transactions: [{ user_id: "x" }] })).toBe(0);
   });
 });

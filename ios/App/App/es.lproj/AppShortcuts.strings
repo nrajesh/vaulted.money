@@ -1,0 +1,6 @@
+"Add a transaction to ${applicationName}" = "Añadir un movimiento en ${applicationName}";
+"Record a payment in ${applicationName}" = "Anotar un pago en ${applicationName}";
+"Add a transaction in ${applicationName}" = "Añadir un movimiento a ${applicationName}";
+"Record a transaction in ${applicationName}" = "Anotar un movimiento en ${applicationName}";
+"Add a payment to ${applicationName}" = "Añadir un pago a ${applicationName}";
+"Add a payment in ${applicationName}" = "Añadir un pago en ${applicationName}";

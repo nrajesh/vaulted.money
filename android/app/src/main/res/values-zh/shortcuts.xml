@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shortcut_add_transaction">添加交易</string>
+    <string name="shortcut_add_account">添加账户</string>
+    <string name="shortcut_search">搜索交易</string>
+</resources>

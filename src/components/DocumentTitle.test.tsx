@@ -25,7 +25,7 @@ describe("DocumentTitle", () => {
   it.each([
     ["/dashboard", "Overview · Vaulted Money"],
     ["/transactions", "Transactions · Vaulted Money"],
-    ["/scheduled", "Upcoming bills · Vaulted Money"],
+    ["/scheduled", "Scheduled transactions · Vaulted Money"],
     ["/vendors", "Payees · Vaulted Money"],
     ["/connect-agent", "AI & agents · Vaulted Money"],
     ["/reports/essential", "Reports: Simple · Vaulted Money"],
