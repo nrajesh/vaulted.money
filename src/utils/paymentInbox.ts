@@ -1,6 +1,6 @@
 import { parseRobustAmount } from "@/utils/importUtils";
 
-/** A card payment waiting for the person to check and save it. */
+/** A payment waiting for the person to check and save it. */
 export interface WaitingPayment {
   id: string;
   /** As the shortcut handed it over, possibly with a currency sign. */
@@ -8,6 +8,8 @@ export interface WaitingPayment {
   payee: string;
   card: string;
   date: string;
+  /** Money received; otherwise it was spent. */
+  income?: boolean;
 }
 
 interface PastEntry {
@@ -80,7 +82,7 @@ export const draftFromPayment = (
     category: last?.category ?? "",
     sub_category: last?.sub_category ?? undefined,
     remarks: "",
-    amount: -paymentAmount(payment),
+    amount: (payment.income ? 1 : -1) * paymentAmount(payment),
     singleSided: true,
   };
 };

@@ -293,9 +293,13 @@ Siri only knows these exact wordings. Other wordings get a reply that Vaulted Mo
 | Dutch    | "Voeg een transactie toe aan Vaulted Money", "Zet een transactie in Vaulted Money", "Noteer een transactie in Vaulted Money", "Voeg een betaling toe aan Vaulted Money", "Zet een betaling in Vaulted Money", "Noteer een betaling in Vaulted Money" |
 | Chinese  | "添加交易到 Vaulted Money", "在 Vaulted Money 中添加交易", "记录交易到 Vaulted Money", "添加付款到 Vaulted Money", "在 Vaulted Money 中添加付款", "记录付款到 Vaulted Money"                                                                         |
 
-**Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record card payment** and run it after paying. It asks for the amount, keeps the app closed, and the payment waits under **Card payments to check** (described below).
+**Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record card payment** and run it after paying. It asks for the amount, keeps the app closed, and the payment waits under **Payments to check** (described below).
 
-**Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Card payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
+For money received, use the action **Record income** the same way. **Discard all** clears every waiting note at once.
+
+**Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
+
+**Quick note (Android).** Press and hold the app icon and choose **Quick note**, or drag it from that menu to your home screen. Choose **Expense** or **Income**, type the amount, and the payee if you like, then press **Save**. The app stays closed. Next time you open Transactions the note waits under **Payments to check**: press **Review**, choose the account, check the form and save, or **Discard** it (**Discard all** clears them at once). Waiting notes stay on this phone only: they are not in backups or sync. Android does not tell apps about tap to pay purchases the way the iPhone does, so note those by hand.
 
 ## Swipe And Long Press
 

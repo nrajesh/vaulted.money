@@ -4,12 +4,12 @@ import { App } from "@capacitor/app";
 import { VaultedPayments } from "@/lib/nativePayments";
 import type { WaitingPayment } from "@/utils/paymentInbox";
 
-/** Card payments waiting to be checked. Only the iPhone app collects them. */
+/** Card payments waiting to be checked. Only the phone apps collect them. */
 export const usePaymentInbox = () => {
   const [payments, setPayments] = useState<WaitingPayment[]>([]);
 
   useEffect(() => {
-    if (Capacitor.getPlatform() !== "ios") return;
+    if (!["ios", "android"].includes(Capacitor.getPlatform())) return;
     const load = () => {
       VaultedPayments.list()
         .then((result) => setPayments(result.payments))

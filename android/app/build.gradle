@@ -40,6 +40,11 @@ android {
             }
         }
     }
+    // Shortcuts name the installed app outright, so the GitHub copy (its own
+    // app ID, below) needs its own list.
+    if (githubReleaseKeystore) {
+        sourceSets { release { res.srcDir "src/githubRelease/res" } }
+    }
     buildTypes {
         release {
             if (githubReleaseKeystore) {
