@@ -4,3 +4,5 @@
 "Account" = "Account";
 "Record card payment" = "Record card payment";
 "Card" = "Card";
+"Opens the form for a new transaction. Nothing is saved until you press Save." = "Opens the form for a new transaction. Nothing is saved until you press Save.";
+"Notes a card payment without opening the app. You check and save it later." = "Notes a card payment without opening the app. You check and save it later.";

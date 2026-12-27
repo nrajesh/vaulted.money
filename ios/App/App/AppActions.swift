@@ -20,6 +20,7 @@ enum AppAction {
 /// fills in the form: the person checks it and saves.
 struct AddTransactionIntent: AppIntent {
     static let title: LocalizedStringResource = "Add transaction"
+    static let description = IntentDescription("Opens the form for a new transaction. Nothing is saved until you press Save.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Amount") var amount: Double?
@@ -88,6 +89,7 @@ enum PaymentQueue {
 /// app. The person checks it next time they do.
 struct RecordCardPaymentIntent: AppIntent {
     static let title: LocalizedStringResource = "Record card payment"
+    static let description = IntentDescription("Notes a card payment without opening the app. You check and save it later.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Amount") var amount: String

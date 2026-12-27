@@ -4,3 +4,5 @@
 "Account" = "账户";
 "Record card payment" = "记录刷卡付款";
 "Card" = "卡片";
+"Opens the form for a new transaction. Nothing is saved until you press Save." = "打开新交易表单。按下保存前不会保存任何内容。";
+"Notes a card payment without opening the app. You check and save it later." = "无需打开应用即可记录刷卡付款，稍后核对并保存。";
