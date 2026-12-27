@@ -63,11 +63,9 @@ const EXAMPLES = [
           <label hidden={index > 0}>What to do
             <select data-task={name}>
               {tasks.map((task) => <option value={task.command}>{task.label}</option>)}
-              {more.length > 0 && (
-                <optgroup label="More">
-                  {more.map((task) => <option value={task.command}>{task.label}</option>)}
-                </optgroup>
-              )}
+              {/* A line, not a titled group: systems draw group titles small and faint, and a page can't change that. */}
+              {more.length > 0 && <hr />}
+              {more.map((task) => <option value={task.command}>{task.label}</option>)}
             </select>
           </label>
         ))}
