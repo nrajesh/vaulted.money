@@ -5,7 +5,7 @@
  * button under every simple `vaulted` example in the text. Nothing is sent or
  * saved. Without JavaScript the page is still the complete guide.
  */
-import { ALL_TASKS, GROUPS } from "../scripts/cli/commands.mjs";
+import { GROUPS } from "../scripts/cli/commands.mjs";
 
 const EXAMPLES = [
   { label: "Balances", command: "vaulted accounts" },
@@ -54,15 +54,23 @@ const EXAMPLES = [
     <summary>Build a command by filling in a form</summary>
     <form data-builder>
       <div class="fields">
-        <label>I want to
-          <select data-task>
-            {GROUPS.map(([label, tasks]) => (
-              <optgroup label={label}>
-                {tasks.map((task) => <option value={task.command}>{task.label}</option>)}
-              </optgroup>
-            ))}
+        <label>This is about
+          <select data-about>
+            {GROUPS.map(({ name }) => <option value={name}>{name}</option>)}
           </select>
         </label>
+        {GROUPS.map(({ name, tasks, more }, index) => (
+          <label hidden={index > 0}>What to do
+            <select data-task={name}>
+              {tasks.map((task) => <option value={task.command}>{task.label}</option>)}
+              {more.length > 0 && (
+                <optgroup label="More">
+                  {more.map((task) => <option value={task.command}>{task.label}</option>)}
+                </optgroup>
+              )}
+            </select>
+          </label>
+        ))}
         <label>My terminal
           <select data-shell>
             <option value="posix">macOS or Linux</option>
@@ -70,9 +78,9 @@ const EXAMPLES = [
           </select>
         </label>
       </div>
-      {ALL_TASKS.map((task, index) => (
+      {GROUPS.flatMap(({ name, tasks, more }) => [...tasks, ...more].map((task) => ({ ...task, legend: `${name}: ${task.label}` }))).map((task, index) => (
         <fieldset data-fields={task.command} data-api={task.method} data-real-only={task.realOnly} hidden={index > 0} disabled={index > 0}>
-          <legend class="sr-only">{task.label}</legend>
+          <legend class="sr-only">{task.legend}</legend>
           <div class="fields">
             {task.fields.filter((field) => !field.tick).map((field) => (
               <label>{field.label}
@@ -95,7 +103,7 @@ const EXAMPLES = [
                 )}
               </label>
             ))}
-            {task.command !== "ledgers" && (!task.method || task.path.includes(":ledger")) && (
+            {task.command !== "ledgers" && !task.fields.some(({ name }) => name === "ledger") && (!task.method || task.path.includes(":ledger")) && (
               <label>Ledger (if you have several)<input name="ledger" type="text" autocomplete="off" /></label>
             )}
           </div>
@@ -276,7 +284,7 @@ const EXAMPLES = [
     font-size: var(--sl-text-sm);
     overflow-wrap: anywhere;
   }
-  :is(.check, button)[hidden] {
+  .cli :is(label, button)[hidden] {
     display: none;
   }
   .fields {

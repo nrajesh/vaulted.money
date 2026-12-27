@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 import { parseArgs as nodeParseArgs } from "node:util";
 import { describe, expect, it } from "vitest";
 import { routes } from "@/api/routes";
-import { ALL_TASKS, buildCommand, practiceCommands, splitWords } from "../src/scripts/cli/commands.mjs";
+import { ALL_TASKS, buildCommand, GROUPS, practiceCommands, splitWords } from "../src/scripts/cli/commands.mjs";
 import { parseArgs } from "../src/scripts/cli/node-stand-ins.mjs";
 import { createPractice } from "../src/scripts/cli/practice.mjs";
 import vaultedCli from "../src/plugins/vaulted-cli.mjs";
@@ -143,7 +143,7 @@ describe("command builder", () => {
   it("only offers options the tool has", async () => {
     const help = (await createPractice().run("vaulted --help")).text;
     for (const task of OWN) {
-      expect(help).toContain(`  ${task.command} `);
+      expect(help).toContain(`  ${task.run ?? task.command} `);
       for (const field of task.fields) if (!field.argument) expect(help).toMatch(new RegExp(`--${field.name}\\b`));
     }
   });
@@ -168,6 +168,20 @@ describe("command builder", () => {
     const elsewhere = ["openapi.json", "transactions/bulk", "transactions/clear", "vendors/unused", "categories/unused", "currencies/base", "languages/current", "languages/custom", "ai-providers/api-key"];
     const missing = [...new Set(routes.map((route) => part(route.path)))].filter((name) => !covered.has(name) && !elsewhere.includes(name));
     expect(missing, "add a task for these to GROUPS in src/scripts/cli/commands.mjs").toEqual([]);
+  });
+
+  it("offers the same actions in the same order for each thing", () => {
+    const order = [/^(List|Show the settings)/, /^Find the ID/, /^Show one/, /^Create/, /^(Rename|Change)/, /^Delete/];
+    const things = GROUPS.slice(0, 8);
+    for (const { name, tasks } of things) {
+      const places = tasks.map(({ label }) => order.findIndex((pattern) => pattern.test(label))).filter((place) => place >= 0);
+      expect(places, name).toEqual([...places].sort());
+      for (const needed of [0, 3, 4, 5]) expect(places, `${name}: ${order[needed]}`).toContain(needed);
+    }
+    for (const { name, tasks, more } of GROUPS) {
+      const labels = [...tasks, ...more].map(({ label }) => label);
+      expect(new Set(labels).size, name).toBe(labels.length);
+    }
   });
 
   it("only leaves the trial run when asked to", () => {
