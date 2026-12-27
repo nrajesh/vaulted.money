@@ -87,8 +87,8 @@ enum PaymentQueue {
     }
 }
 
-/// The amount as typed or as the card automation hands it over ("€ 12,50",
-/// "EUR 8.00"), or nil when it is not an amount.
+/// The number in an amount as typed or as the card automation hands it over
+/// ("€ 12,50", "EUR 8.00"), or nil when it is not an amount.
 enum NotedAmount {
     static func checked(_ text: String) -> String? {
         let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -102,7 +102,8 @@ enum NotedAmount {
         guard figure.range(of: pattern, options: .regularExpression) != nil,
               figure.range(of: "[1-9]", options: .regularExpression) != nil
         else { return nil }
-        return typed
+        // Only the number is kept: the account decides the currency.
+        return figure.filter { !$0.isWhitespace }
     }
 }
 
