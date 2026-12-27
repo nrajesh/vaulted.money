@@ -14,11 +14,38 @@ let place = 0;
 
 /** One command at a time, in the order they were asked for. */
 let queue: Promise<unknown> = Promise.resolve();
+/** Set while a command waits for "are you sure?". */
+let answerQuestion: ((yes: boolean) => void) | null = null;
 const inTurn = <T>(job: () => Promise<T>) => {
+  // Starting anything else is a "no", or the question would hold up the queue.
+  answerQuestion?.(false);
   const result = queue.then(job);
   queue = result.catch(() => undefined);
   return result;
 };
+
+const print = (text: string, failed = false) => {
+  const answer = document.createElement("pre");
+  answer.textContent = text;
+  answer.classList.toggle("failed", failed);
+  screen.append(answer);
+};
+
+/** Shows the question in the terminal; the next line typed is the answer. */
+const ask = (question: string, shown: string) =>
+  new Promise<boolean>((resolve) => {
+    if (shown) print(shown);
+    const line = document.createElement("p");
+    line.textContent = question;
+    screen.append(line);
+    screen.scrollTop = screen.scrollHeight;
+    input.focus({ preventScroll: true });
+    answerQuestion = (yes) => {
+      answerQuestion = null;
+      line.textContent = `${question} ${yes ? "y" : "n"}`;
+      resolve(yes);
+    };
+  });
 
 const runInTerminal = (line: string) =>
   inTurn(async () => {
@@ -30,13 +57,11 @@ const runInTerminal = (line: string) =>
     }
     if (history.at(-1) !== command) history.push(command);
     place = history.length;
-    const result = await practice.run(command);
     const echo = document.createElement("p");
     echo.textContent = `$ ${command}`;
-    const answer = document.createElement("pre");
-    answer.textContent = result.text;
-    answer.classList.toggle("failed", !result.ok);
-    screen.append(echo, answer);
+    screen.append(echo);
+    const result = await practice.run(command, { ask });
+    print(result.text, !result.ok);
     // A long answer starts at its command, a short one ends at the bottom.
     screen.scrollTop = echo.offsetTop - screen.offsetTop;
   });
@@ -45,7 +70,8 @@ find("[data-prompt]").addEventListener("submit", (event) => {
   event.preventDefault();
   const line = input.value;
   input.value = "";
-  void runInTerminal(line);
+  if (answerQuestion) answerQuestion(/^y(es)?$/i.test(line.trim()));
+  else void runInTerminal(line);
 });
 
 input.addEventListener("keydown", (event) => {

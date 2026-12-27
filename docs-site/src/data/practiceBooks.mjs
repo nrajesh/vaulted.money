@@ -51,6 +51,12 @@ export const practiceTransactions = (now) =>
     currency: "EUR",
   }));
 
+/** IDs that look like the app's but are the same every time, so the guide can use them. */
+export const practiceId = (letter, n) => {
+  const start = ((n * 0x9e3779b1) >>> 4).toString(16).padStart(7, "0").slice(-7);
+  return `${letter}${start}-0000-4000-8000-${String(n).padStart(12, "0")}`;
+};
+
 const isDay = (value) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -58,12 +64,15 @@ const isDay = (value) => {
   return dayString(date) === value;
 };
 
+const DATE_PROBLEM = "date: must be an ISO 8601 date (YYYY-MM-DD or full timestamp)";
+
 /** A stand-in for `fetch` that knows the practice books. */
 export function practiceApi({ now = () => new Date() } = {}) {
   const accounts = ACCOUNTS.map((account, i) => ({ id: `account-${i + 1}`, ...account }));
   let nextId = 1;
-  const store = (row) => ({ id: `transaction-${nextId++}`, ...row, date: `${row.date.slice(0, 10)}T12:00:00` });
+  const store = (row) => ({ id: practiceId("a", nextId++), ...row, date: `${row.date.slice(0, 10)}T12:00:00` });
   const transactions = practiceTransactions(now()).map(store);
+  const budgets = BUDGETS.map((budget, i) => ({ id: practiceId("b", i + 1), frequency: "Monthly", ...budget }));
 
   const balance = (name) => {
     const today = dayString(now());
@@ -79,6 +88,29 @@ export function practiceApi({ now = () => new Date() } = {}) {
     return cents(-transactions.filter((tx) => tx.category === category && tx.date.startsWith(month)).reduce((sum, tx) => sum + tx.amount, 0)) || 0;
   };
 
+  const withSpent = (budget) => ({ ...budget, spent_amount: spent(budget.category_name) });
+  // Like the app, an account nobody has seen before is created.
+  const ensureAccount = (name) => {
+    if (accounts.some((a) => a.name === name)) return;
+    accounts.push({ id: `account-${accounts.length + 1}`, name, type: "Checking", currency: "EUR", starting_balance: 0 });
+  };
+  /** Changing or removing one transaction or budget. */
+  const change = (method, list, id, body) => {
+    const place = list.findIndex((row) => row.id === id);
+    if (place === -1) return problem(404, `"${id}" not found`);
+    if (method === "DELETE") {
+      list.splice(place, 1);
+      return [204, null];
+    }
+    if (body.date !== undefined) {
+      if (!isDay(body.date)) return problem(400, DATE_PROBLEM);
+      body = { ...body, date: `${body.date}T12:00:00` };
+    }
+    if (body.account) ensureAccount(body.account);
+    list[place] = { ...list[place], ...body };
+    return [200, list === budgets ? withSpent(list[place]) : list[place]];
+  };
+
   const problem = (status, message) => [status, { error: { code: status === 404 ? "not_found" : "bad_request", message } }];
 
   const answer = (method, path, query, body) => {
@@ -87,7 +119,7 @@ export function practiceApi({ now = () => new Date() } = {}) {
       return [200, { data: accounts.map((a) => ({ ...a, balance: balance(a.name) })).sort((a, b) => a.name.localeCompare(b.name)) }];
     }
     if (method === "GET" && path === "/ledgers/practice/budgets") {
-      return [200, { data: BUDGETS.map((b, i) => ({ id: `budget-${i + 1}`, frequency: "Monthly", ...b, spent_amount: spent(b.category_name) })) }];
+      return [200, { data: budgets.map(withSpent) }];
     }
     if (path === "/ledgers/practice/transactions" && method === "GET") {
       for (const name of ["from", "to"]) {
@@ -106,18 +138,18 @@ export function practiceApi({ now = () => new Date() } = {}) {
         })
         .sort((a, b) => b.date.localeCompare(a.date));
       const size = Math.min(Math.max(limit, 1), 1000);
-      return [200, { data: found.slice(0, size), total: found.length, limit: size, offset: 0 }];
+      const offset = Number(query.offset || 0);
+      return [200, { data: found.slice(offset, offset + size), total: found.length, limit: size, offset }];
     }
     if (path === "/ledgers/practice/transactions" && method === "POST") {
-      if (!isDay(body.date)) return problem(400, "date: must be an ISO 8601 date (YYYY-MM-DD or full timestamp)");
-      // Like the app, an account nobody has seen before is created.
-      if (!accounts.some((a) => a.name === body.account)) {
-        accounts.push({ id: `account-${accounts.length + 1}`, name: body.account, type: "Checking", currency: "EUR", starting_balance: 0 });
-      }
+      if (!isDay(body.date)) return problem(400, DATE_PROBLEM);
+      ensureAccount(body.account);
       const saved = store({ remarks: null, ...body, currency: "EUR" });
       transactions.push(saved);
       return [201, saved];
     }
+    const [, kind, id] = /^\/ledgers\/practice\/(transactions|budgets)\/([^/]+)$/.exec(path) ?? [];
+    if (id && (method === "PATCH" || method === "DELETE")) return change(method, kind === "budgets" ? budgets : transactions, id, body);
     return problem(404, "The practice books cannot answer that request. The real app can: see the API reference.");
   };
 

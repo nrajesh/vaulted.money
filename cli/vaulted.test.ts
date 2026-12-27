@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -31,6 +33,10 @@ const fetchImpl = async (url: URL, init: { method: string; body?: string }) => {
   };
 };
 
+/** What the person answers to "are you sure?", and what they were asked. */
+let answer = false;
+let questions: string[] = [];
+
 const vaulted = async (...argv: string[]) => {
   const out: string[] = [];
   const err: string[] = [];
@@ -40,12 +46,18 @@ const vaulted = async (...argv: string[]) => {
     now: new Date(2026, 11, 25, 12),
     out: (line: string) => out.push(line),
     err: (line: string) => err.push(line),
+    ask: async (question: string) => {
+      questions.push(question);
+      return answer;
+    },
   });
   return { code, out: out.join("\n"), err: err.join("\n") };
 };
 
 describe("vaulted command line", () => {
   beforeEach(async () => {
+    answer = false;
+    questions = [];
     await db.open();
     await Promise.all(db.tables.map((t) => t.clear()));
     await dataProvider.addLedger({
@@ -108,5 +120,204 @@ describe("vaulted command line", () => {
   it("reaches any other endpoint", async () => {
     const reply = await vaulted("api", "GET", "/ledgers");
     expect(JSON.parse(reply.out).data).toHaveLength(1);
+  });
+
+  const ledgerId = async () =>
+    JSON.parse((await vaulted("ledgers", "--json")).out).data[0].id as string;
+  const add = async (payee: string, amount: string, ...more: string[]) =>
+    JSON.parse(
+      (
+        await vaulted(
+          "add",
+          ...["--account", "Bank", "--payee", payee, "--category", "Food"],
+          ...["--amount", amount, "--json", ...more],
+        )
+      ).out,
+    );
+  const addBudget = async (category: string) => {
+    const path = `/ledgers/${await ledgerId()}/categories`;
+    await vaulted("api", "POST", path, JSON.stringify({ name: category }));
+    return JSON.parse(
+      (
+        await vaulted(
+          "api",
+          "POST",
+          `/ledgers/${await ledgerId()}/budgets`,
+          JSON.stringify({ category, target_amount: 400 }),
+        )
+      ).out,
+    );
+  };
+
+  it("changes only what was asked and shows before and after", async () => {
+    const tx = await add("Corner Bakery", "-4.5", "--note", "Bread");
+    const shown = (await vaulted("transactions")).out;
+    const id = tx.id.slice(0, 8);
+    expect(shown).toContain(id);
+
+    const edited = await vaulted("edit", "transaction", id, "--amount", "-5.2");
+    expect(edited).toMatchObject({ code: 0, err: "" });
+    expect(edited.out).toMatch(/Was .*-4\.50/);
+    expect(edited.out).toMatch(/Now .*-5\.20/);
+    expect(await dataProvider.getTransactionById(tx.id)).toMatchObject({
+      amount: -5.2,
+      vendor: "Corner Bakery",
+      remarks: "Bread",
+      date: tx.date,
+    });
+  });
+
+  it("takes on the currency of the account a transaction moves to", async () => {
+    const tx = await add("Corner Bakery", "-4.5");
+    await vaulted(
+      "api",
+      "POST",
+      `/ledgers/${await ledgerId()}/accounts`,
+      '{"name":"Dollars","currency":"USD"}',
+    );
+    await vaulted("edit", "transaction", tx.id, "--account", "Dollars");
+    expect(await dataProvider.getTransactionById(tx.id)).toMatchObject({
+      account: "Dollars",
+      currency: "USD",
+    });
+  });
+
+  it("refuses an edit that makes no sense and leaves the books alone", async () => {
+    const tx = await add("Corner Bakery", "-4.5");
+    await addBudget("Food");
+    for (const [words, message] of [
+      [["edit", "transaction", tx.id], "Say what to change"],
+      [["edit", "transaction", tx.id, "--amount", ""], "must be a number"],
+      [["edit", "transaction", "zzzzzzzz", "--amount", "1"], "No transaction"],
+      [["edit", "transaction", tx.id.slice(0, 3), "--amount", "1"], "No tr"],
+      [["edit", "transaction"], "Use: edit transaction ID"],
+      [["edit", "account", "Bank", "--amount", "1"], "Use: edit"],
+      [["edit", "budget", "Food", "--payee", "X"], "--payee"],
+      [["edit", "budget", "Food", "--amount", "-3"], "more than zero"],
+      [["edit", "budget", "Eating", "out", "--amount", "3"], '"Eating out"'],
+    ] as [string[], string][]) {
+      const reply = await vaulted(...words);
+      expect(reply.code, words.join(" ")).toBe(1);
+      expect(reply.err, words.join(" ")).toContain(message);
+    }
+    expect((await dataProvider.getTransactionById(tx.id))?.amount).toBe(-4.5);
+  });
+
+  it("changes a budget's target by name", async () => {
+    await addBudget("Food");
+    const edited = await vaulted("edit", "budget", "food", "--amount", "450");
+    expect(edited.out).toMatch(/Was .*400\.00/);
+    expect(edited.out).toMatch(/Now .*450\.00/);
+    expect((await vaulted("budgets")).out).toContain("450.00");
+  });
+
+  it("deletes only after a yes, or with --yes", async () => {
+    const tx = await add("Corner Bakery", "-4.5");
+    const no = await vaulted("delete", "transaction", tx.id);
+    expect(no.code).toBe(1);
+    expect(no.out).toContain("Corner Bakery");
+    expect(no.out).toContain("Nothing was deleted.");
+    expect(await dataProvider.getTransactionById(tx.id)).toBeTruthy();
+
+    answer = true;
+    expect((await vaulted("delete", "transaction", tx.id)).out).toContain(
+      "Deleted.",
+    );
+    expect(await dataProvider.getTransactionById(tx.id)).toBeFalsy();
+    expect(questions).toHaveLength(2);
+
+    await addBudget("Food");
+    const json = await vaulted("delete", "budget", "Food", "--yes", "--json");
+    expect(JSON.parse(json.out).category_name).toBe("Food");
+    expect(questions).toHaveLength(2);
+    expect((await vaulted("budgets")).out).toBe("Nothing to show.");
+  });
+
+  it("says that both sides of a transfer go", async () => {
+    for (const name of ["Bank", "Savings"]) {
+      const path = `/ledgers/${await ledgerId()}/accounts`;
+      await vaulted(
+        "api",
+        "POST",
+        path,
+        JSON.stringify({ name, currency: "EUR" }),
+      );
+    }
+    const { outgoing } = JSON.parse(
+      (
+        await vaulted(
+          "api",
+          "POST",
+          `/ledgers/${await ledgerId()}/transactions/transfer`,
+          '{"from_account":"Bank","to_account":"Savings","amount":20,"date":"2026-12-01"}',
+        )
+      ).out,
+    );
+    const reply = await vaulted("delete", "transaction", outgoing.id, "-y");
+    expect(reply.out).toContain("The other side goes too.");
+    expect(await dataProvider.getTransactions(await ledgerId())).toEqual([]);
+  });
+
+  it("never guesses between two that fit", async () => {
+    const tx = await add("Corner Bakery", "-4.5");
+    for (const id of ["abcdef12-1", "abcdef12-2"]) {
+      await db.transactions.add({ ...tx, id });
+      await db.budgets.add({
+        ...(await addBudget(id)),
+        id: `b-${id}`,
+        category_name: "Twin",
+      });
+    }
+    answer = true;
+    const transaction = await vaulted("delete", "transaction", "abcdef12");
+    expect(transaction.code).toBe(1);
+    expect(transaction.err).toContain("fits 2 transactions");
+    expect(transaction.err).toContain("abcdef12-2");
+    const budget = await vaulted("delete", "budget", "twin");
+    expect(budget.err).toContain("fits 2 budgets");
+    expect(await dataProvider.getTransactions(await ledgerId())).toHaveLength(
+      3,
+    );
+    expect(questions).toEqual([]);
+  });
+
+  it("does what the guide's edit and delete table says", async () => {
+    const guide = readFileSync(resolve(__dirname, "README.md"), "utf8");
+    const section = guide
+      .split("### Edit or delete anything else")[1]
+      .split("## Recipes")[0];
+    const rows = [
+      ...section.matchAll(
+        /`vaulted api (\w+) "\/ledgers\/\$LEDGER\/([\w-]+)(\/ID)?"(?: '(.+?)')?`/g,
+      ),
+    ];
+    expect(rows).toHaveLength(10);
+    const base = `/ledgers/${await ledgerId()}`;
+    const api = async (method: string, path: string, body?: string) => {
+      const words = ["api", method, base + path, ...(body ? [body] : [])];
+      const reply = await vaulted(...words);
+      expect(reply, words.join(" ")).toMatchObject({ code: 0, err: "" });
+      return JSON.parse(reply.out);
+    };
+    for (const [, method, kind, one, body] of rows) {
+      await api("POST", "/accounts", '{"name":"Old Bank","currency":"EUR"}');
+      await add("Old Bakery", "-4.5");
+      await addBudget("Food");
+      await api(
+        "POST",
+        "/scheduled-transactions",
+        '{"date":"2027-01-01","amount":-40,"account":"Bank","vendor":"Rent","category":"Home","frequency":"1m"}',
+      );
+      const id = one && `/${(await api("GET", `/${kind}`)).data.at(-1).id}`;
+      const result = await api(method, `/${kind}${id ?? ""}`, body);
+      if (body)
+        expect(result).toMatchObject(
+          JSON.parse(body.replace('"category"', '"category_name"')),
+        );
+      else expect(result).toBeNull();
+      for (const table of db.tables) {
+        if (table.name !== "ledgers") await table.clear();
+      }
+    }
   });
 });

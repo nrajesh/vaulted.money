@@ -54,7 +54,7 @@ export function practiceCommands(block) {
   return lines;
 }
 
-/** What the builder can put together. `field: null` tasks take no options. */
+/** What the builder can put together. An `argument` field goes right after the command, without an option name. */
 export const TASKS = [
   {
     command: "transactions",
@@ -79,6 +79,37 @@ export const TASKS = [
       { name: "note", label: "Note", example: "Two croissants" },
     ],
   },
+  {
+    command: "edit transaction",
+    label: "Change a transaction",
+    fields: [
+      { name: "id", label: "ID (from the transactions list)", argument: true, required: true, value: "a78dde6c" },
+      { name: "amount", label: "New amount (minus is money out)", example: "-5.20" },
+      { name: "account", label: "New account" },
+      { name: "payee", label: "New payee" },
+      { name: "category", label: "New category" },
+      { name: "date", label: "New date", type: "date" },
+      { name: "note", label: "New note" },
+    ],
+  },
+  {
+    command: "edit budget",
+    label: "Change a budget",
+    fields: [
+      { name: "id", label: "Budget (name or ID)", argument: true, required: true, value: "Food" },
+      { name: "amount", label: "New target", required: true, value: "450" },
+    ],
+  },
+  {
+    command: "delete transaction",
+    label: "Delete a transaction",
+    fields: [{ name: "id", label: "ID (from the transactions list)", argument: true, required: true, value: "adaa66d1" }],
+  },
+  {
+    command: "delete budget",
+    label: "Delete a budget",
+    fields: [{ name: "id", label: "Budget (name or ID)", argument: true, required: true, value: "Fun" }],
+  },
   { command: "accounts", label: "See account balances", fields: [] },
   { command: "budgets", label: "Check budgets", fields: [] },
   { command: "ledgers", label: "List ledgers", fields: [] },
@@ -94,9 +125,14 @@ export function quoteFor(value, shell) {
 /** Turns the builder's choices into a command line. Empty values are left out. */
 export function buildCommand(command, values, { shell = "posix", json = false } = {}) {
   const parts = ["vaulted", command];
+  const isArgument = (name) => TASKS.find((task) => task.command === command)?.fields.find((field) => field.name === name)?.argument;
   for (const [name, raw] of Object.entries(values)) {
     const value = String(raw ?? "").trim();
     if (!value) continue;
+    if (isArgument(name)) {
+      parts.push(quoteFor(value, shell));
+      continue;
+    }
     // A value that starts with a dash would be read as an option unless "=" ties it to its own.
     const tie = value.startsWith("-") && name !== "amount" ? "=" : " ";
     parts.push(`--${name}${tie}${quoteFor(value, shell)}`);

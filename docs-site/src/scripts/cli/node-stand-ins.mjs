@@ -4,6 +4,10 @@
  */
 export const realpathSync = (path) => path;
 export const pathToFileURL = (path) => new URL(`file://${path}`);
+/** Never called: the practice session passes its own way of asking. */
+export const createInterface = () => {
+  throw new Error("There is no terminal to ask in.");
+};
 /** The practice books need no token; the address only has to be a valid one. */
 export const loadConnection = () => ({ baseUrl: "http://127.0.0.1:47821/api/v1", token: "practice" });
 

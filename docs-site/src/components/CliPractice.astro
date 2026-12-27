@@ -12,6 +12,8 @@ const EXAMPLES = [
   { label: "Find a payee", command: "vaulted transactions --search bakery" },
   { label: "Add an expense", command: 'vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50' },
   { label: "Budgets", command: "vaulted budgets" },
+  { label: "Change a budget", command: "vaulted edit budget Food --amount 450" },
+  { label: "Delete a budget", command: "vaulted delete budget Fun" },
   { label: "All options", command: "vaulted --help" },
 ];
 ---
