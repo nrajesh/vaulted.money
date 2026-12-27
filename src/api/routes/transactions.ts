@@ -514,8 +514,12 @@ export const transactionRoutes: RouteDef[] = [
     method: "DELETE",
     path: "/ledgers/:ledgerId/transactions/:transactionId",
     summary:
-      "Delete a transaction and its attached bill (deleting one leg of a transfer deletes both, like the app)",
-    handler: async ({ params, services }) => {
+      "Delete a transaction and its attached bill (deleting one leg of a transfer deletes both, like the app); series=true also deletes the schedule it came from",
+    query: {
+      series:
+        'true to also delete its schedule, so it never comes back ("Delete series" in the app); earlier transactions stay',
+    },
+    handler: async ({ params, query, services }) => {
       await requireLedger(services, params.ledgerId);
       const existing = await getTransactionInLedger(
         services,
@@ -525,13 +529,30 @@ export const transactionRoutes: RouteDef[] = [
       // Deleting one leg of a transfer deletes both, as the app does; a lone
       // leg would leave the account balances out of step.
       const legs = await transferLegs(services, params.ledgerId, existing);
-      if (legs.length > 1) {
-        await services.dataProvider.deleteMultipleTransactions(
-          legs.map((leg) => leg.id),
+      const going = legs.length > 1 ? legs : [existing];
+
+      if (flag(query.series)) {
+        const all = await services.dataProvider.getScheduledTransactions(
+          params.ledgerId,
         );
-      } else {
-        await services.dataProvider.deleteTransaction(params.transactionId);
+        const own = all.filter((s) =>
+          going.some((leg) => leg.recurrence_id === s.id),
+        );
+        if (own.length === 0) {
+          throw badRequest(
+            "This transaction does not come from a schedule; delete it without series=true",
+          );
+        }
+        const pairs = new Set(own.map((s) => s.transfer_id).filter(Boolean));
+        await services.dataProvider.deleteMultipleScheduledTransactions(
+          all
+            .filter((s) => own.includes(s) || pairs.has(s.transfer_id))
+            .map((s) => s.id),
+        );
       }
+      await services.dataProvider.deleteMultipleTransactions(
+        going.map((leg) => leg.id),
+      );
       return noContent();
     },
   },

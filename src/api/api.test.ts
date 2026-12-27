@@ -1193,6 +1193,98 @@ describe("scheduled transactions", () => {
     expect((await call("DELETE", `${base}/${created.id}`)).status).toBe(204);
     expect((await ok<{ data: unknown[] }>(call("GET", base))).data).toEqual([]);
   });
+
+  const schedule = (base: string, extra: Record<string, unknown> = {}) =>
+    ok<Entity & { next_date: string | null }>(
+      call("POST", `${base}/scheduled-transactions`, {
+        date: "2090-01-31",
+        amount: -950,
+        account: "Bank",
+        vendor: "Landlord",
+        category: "Rent",
+        frequency: "Monthly",
+        ...extra,
+      }),
+      201,
+    );
+
+  it("skips the next date when none is given, and only real dates", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const made = await schedule(base);
+    expect(made.next_date).toBe("2090-01-31");
+    const skip = `${base}/scheduled-transactions/${made.id}/skip`;
+
+    const skipped = await ok<{ next_date: string; ignored_dates: string[] }>(
+      call("POST", skip),
+    );
+    expect(skipped.ignored_dates).toEqual(["2090-01-31"]);
+    expect(skipped.next_date).toBe("2090-02-28");
+
+    const wrong = await call("POST", skip, { date: "2090-02-27" });
+    expect(wrong.status).toBe(400);
+    expect(JSON.stringify(wrong.body)).toContain("2090-02-28");
+
+    const once = await schedule(base, { frequency: "One-time" });
+    expect(
+      (await call("POST", `${base}/scheduled-transactions/${once.id}/skip`))
+        .status,
+    ).toBe(400);
+  });
+
+  it("skips and deletes both sides of a transfer kept as two schedules", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    const out = await schedule(base);
+    const back = await schedule(base, { amount: 950 });
+    await db.scheduled_transactions.bulkUpdate(
+      [out, back].map(({ id }) => ({ key: id, changes: { transfer_id: "t" } })),
+    );
+    await ok(call("POST", `${base}/scheduled-transactions/${out.id}/skip`));
+    expect(
+      (await db.scheduled_transactions.get(back.id))?.ignored_dates,
+    ).toEqual(["2090-01-31"]);
+    await call("DELETE", `${base}/scheduled-transactions/${out.id}`);
+    expect(await db.scheduled_transactions.count()).toBe(0);
+  });
+
+  it("deletes a transaction with its series only when asked", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const add = (extra = {}) =>
+      ok<Entity>(
+        call("POST", `${base}/transactions`, {
+          date: "2026-01-05",
+          amount: -20,
+          account: "Bank",
+          vendor: "Gym",
+          category: "Fun",
+          ...extra,
+        }),
+        201,
+      );
+    const plain = await add();
+    expect(
+      (
+        await call("DELETE", `${base}/transactions/${plain.id}`, undefined, {
+          series: "true",
+        })
+      ).status,
+    ).toBe(400);
+    expect(await db.transactions.get(plain.id)).toBeTruthy();
+
+    const first = await add({ recurrence_frequency: "Monthly" });
+    const second = await add({ recurrence_frequency: "Monthly" });
+    await call("DELETE", `${base}/transactions/${first.id}`);
+    expect(await db.scheduled_transactions.count()).toBe(2);
+    const gone = await call(
+      "DELETE",
+      `${base}/transactions/${second.id}`,
+      undefined,
+      { series: "true" },
+    );
+    expect(gone.status).toBe(204);
+    expect(await db.scheduled_transactions.count()).toBe(1);
+    expect(await db.transactions.count()).toBe(1);
+  });
 });
 
 describe("budgets", () => {

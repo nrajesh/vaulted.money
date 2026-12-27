@@ -1,24 +1,32 @@
 /** Wires up CliPractice.astro: the terminal, the command builder and the "Try it" buttons in the text. */
-import { API_TASKS, buildCommand, practiceCommands } from "./commands.mjs";
-import { createPractice } from "./practice.mjs";
+import { buildCommand, practiceCommands } from "./commands.mjs";
 
 const root = document.querySelector<HTMLElement>("[data-cli]")!;
 const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
 const screen = find("[data-screen]");
 const input = find<HTMLInputElement>("#cli-input");
 const status = find("[data-status]");
-const practice = createPractice();
+/** The app's own code answers, so it loads separately: the page itself doesn't wait for it. */
+const loading = import("./practice.mjs").then(({ createPractice }) => createPractice());
+loading.catch(() => undefined); // told below, by the command that needs it
+const runLine = async (line: string, options?: { ask: typeof ask }) => {
+  try {
+    return await (await loading).run(line, options);
+  } catch {
+    return { ok: false, text: "The practice terminal could not start. Reload the page to try again." };
+  }
+};
 
 const history: string[] = [];
 let place = 0;
 
 /** One command at a time, in the order they were asked for. */
 let queue: Promise<unknown> = Promise.resolve();
-/** Set while a command waits for "are you sure?". */
-let answerQuestion: ((yes: boolean) => void) | null = null;
+/** Set while a command waits for an answer. */
+let answerQuestion: ((typed: string) => void) | null = null;
 const inTurn = <T>(job: () => Promise<T>) => {
   // Starting anything else is a "no", or the question would hold up the queue.
-  answerQuestion?.(false);
+  answerQuestion?.("");
   const result = queue.then(job);
   queue = result.catch(() => undefined);
   return result;
@@ -33,17 +41,17 @@ const print = (text: string, failed = false) => {
 
 /** Shows the question in the terminal; the next line typed is the answer. */
 const ask = (question: string, shown: string) =>
-  new Promise<boolean>((resolve) => {
+  new Promise<string>((resolve) => {
     if (shown) print(shown);
     const line = document.createElement("p");
     line.textContent = question;
     screen.append(line);
     screen.scrollTop = screen.scrollHeight;
     input.focus({ preventScroll: true });
-    answerQuestion = (yes) => {
+    answerQuestion = (typed) => {
       answerQuestion = null;
-      line.textContent = `${question} ${yes ? "y" : "n"}`;
-      resolve(yes);
+      line.textContent = `${question} ${typed}`;
+      resolve(typed);
     };
   });
 
@@ -60,7 +68,7 @@ const runInTerminal = (line: string) =>
     const echo = document.createElement("p");
     echo.textContent = `$ ${command}`;
     screen.append(echo);
-    const result = await practice.run(command, { ask });
+    const result = await runLine(command, { ask });
     print(result.text, !result.ok);
     // A long answer starts at its command, a short one ends at the bottom.
     screen.scrollTop = echo.offsetTop - screen.offsetTop;
@@ -70,7 +78,7 @@ find("[data-prompt]").addEventListener("submit", (event) => {
   event.preventDefault();
   const line = input.value;
   input.value = "";
-  if (answerQuestion) answerQuestion(/^y(es)?$/i.test(line.trim()));
+  if (answerQuestion) answerQuestion(line.trim());
   else void runInTerminal(line);
 });
 
@@ -88,7 +96,7 @@ for (const chip of root.querySelectorAll<HTMLButtonElement>("[data-run]")) {
 
 find("[data-reset]").addEventListener("click", () =>
   void inTurn(async () => {
-    practice.reset();
+    (await loading).reset();
     screen.replaceChildren();
     status.textContent = "The practice books are back to how they started.";
   }),
@@ -99,21 +107,26 @@ const builder = find<HTMLFormElement>("[data-builder]");
 const task = find<HTMLSelectElement>("[data-task]");
 const shell = find<HTMLSelectElement>("[data-shell]");
 const json = find<HTMLInputElement>("[data-json]");
+const jsonChoice = find("[data-json-choice]");
+const runBuilt = find("[data-run-built]");
 const built = find("[data-built]");
 const copy = find<HTMLButtonElement>("[data-copy]");
 
+const fieldsOf = (command: string) => builder.querySelector<HTMLFieldSetElement>(`[data-fields="${command}"]`)!;
 const compose = (forShell: string) => {
-  const fields = builder.querySelector<HTMLFieldSetElement>(`[data-fields="${task.value}"]`)!;
-  const values = Object.fromEntries([...fields.querySelectorAll("input")].map((field) => [field.name, field.value]));
+  const inputs = fieldsOf(task.value).querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select");
+  const values = Object.fromEntries(
+    [...inputs].map((field) => [field.name, field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : field.value]),
+  );
   return buildCommand(task.value, values, { shell: forShell, json: json.checked });
 };
 const refresh = () => {
   for (const fields of builder.querySelectorAll<HTMLFieldSetElement>("[data-fields]")) {
     fields.hidden = fields.disabled = fields.dataset.fields !== task.value;
   }
-  // The practice books cannot answer these, and `api` always prints JSON.
-  const everyday = !API_TASKS.some(({ command }) => command === task.value);
-  for (const part of builder.querySelectorAll<HTMLElement>("[data-everyday]")) part.hidden = !everyday;
+  const { api, realOnly } = fieldsOf(task.value).dataset;
+  jsonChoice.hidden = api !== undefined; // `api` always prints JSON
+  runBuilt.hidden = realOnly !== undefined;
   built.textContent = compose(shell.value);
 };
 if (/Win/.test(navigator.userAgent)) shell.value = "powershell";
@@ -122,7 +135,7 @@ refresh();
 
 builder.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (find("button[type=submit][data-everyday]").hidden) return; // Enter in a field
+  if (runBuilt.hidden) return; // Enter in a field
   // The practice terminal reads quotes the macOS and Linux way.
   void runInTerminal(compose("posix")).then(() => screen.scrollIntoView({ block: "nearest" }));
 });
@@ -165,7 +178,7 @@ for (const block of document.querySelectorAll<HTMLElement>('.sl-markdown-content
     void inTurn(async () => {
       const parts: string[] = [];
       for (const command of commands) {
-        const { text } = await practice.run(command);
+        const { text } = await runLine(command);
         parts.push(commands.length > 1 ? `$ ${command}\n${text}` : text);
       }
       answer.hidden = false;

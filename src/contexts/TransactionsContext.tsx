@@ -36,6 +36,10 @@ import { SafetyBackupFailedError } from "@/utils/safetyBackup";
 interface TransactionToDelete {
   id: string;
   transfer_id?: string;
+  /** A date still to come: it is skipped on its schedule instead. */
+  is_projected?: boolean;
+  recurrence_id?: string;
+  date?: string;
 }
 
 interface OperationProgress {
@@ -152,7 +156,14 @@ interface TransactionsContextType {
   ) => Promise<void>;
   unlinkScheduledTransaction: (transferId: string) => Promise<void>;
   deleteScheduledTransaction: (id: string) => Promise<void>;
-  deleteMultipleScheduledTransactions: (ids: string[]) => Promise<void>;
+  /**
+   * Deletes schedules, and with them any transactions given, as one step with
+   * one Undo ("Delete series" on a transaction that already happened).
+   */
+  deleteMultipleScheduledTransactions: (
+    ids: string[],
+    transactionIds?: string[],
+  ) => Promise<void>;
 
   /**
    * Finds pairs that look like the two legs of a transfer. Nothing is changed:
@@ -327,6 +338,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         ids: string[];
         transferIds?: string[];
         entityType?: string; // For generic entities
+        /** Transactions that went with a deleted schedule. */
+        transactionIds?: string[];
       };
       timeoutId: NodeJS.Timeout;
     }[]
@@ -367,6 +380,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       setHiddenScheduledIds((prev) => {
         const next = new Set(prev);
         lastAction.payload.ids.forEach((id) => next.delete(id));
+        return next;
+      });
+      setHiddenTransactionIds((prev) => {
+        const next = new Set(prev);
+        lastAction.payload.transactionIds?.forEach((id) => next.delete(id));
         return next;
       });
     } else if (lastAction.type === "DELETE_BUDGET") {
@@ -1196,7 +1214,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const deleteMultipleScheduledTransactions = React.useCallback(
-    async (ids: string[]) => {
+    async (ids: string[], transactionIds: string[] = []) => {
       if (ids.length === 0) return;
 
       // Resolve all paired IDs
@@ -1204,10 +1222,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       ids.forEach((id) => {
         const tx = scheduledTransactions.find((t) => t.id === id);
         if (tx && tx.transfer_id) {
-          const pair = scheduledTransactions.find(
-            (t) => t.transfer_id === tx.transfer_id,
-          );
-          if (pair) allIds.add(pair.id);
+          scheduledTransactions
+            .filter((t) => t.transfer_id === tx.transfer_id)
+            .forEach((t) => allIds.add(t.id));
         }
       });
 
@@ -1219,10 +1236,27 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         finalIds.forEach((id) => next.add(id));
         return next;
       });
+      // Both sides of a transfer go, as when deleting it on its own.
+      const links = new Set(
+        transactions
+          .filter((t) => t.transfer_id && transactionIds.includes(t.id))
+          .map((t) => t.transfer_id),
+      );
+      const finalTransactionIds = transactions
+        .filter(
+          (t) => transactionIds.includes(t.id) || links.has(t.transfer_id),
+        )
+        .map((t) => t.id);
+      setHiddenTransactionIds(
+        (prev) => new Set([...prev, ...finalTransactionIds]),
+      );
 
       // 2. Schedule Permanent Delete
       const timeoutId = setTimeout(async () => {
         await dataProvider.deleteMultipleScheduledTransactions(finalIds);
+        if (finalTransactionIds.length > 0) {
+          await dataProvider.deleteMultipleTransactions(finalTransactionIds);
+        }
 
         undoStackRef.current = undoStackRef.current.filter(
           (a) => a.timeoutId !== timeoutId,
@@ -1234,6 +1268,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           finalIds.forEach((id) => next.delete(id));
           return next;
         });
+        setHiddenTransactionIds((prev) => {
+          const next = new Set(prev);
+          finalTransactionIds.forEach((id) => next.delete(id));
+          return next;
+        });
         triggerExport();
       }, 7000);
 
@@ -1241,7 +1280,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       undoStackRef.current.push({
         id: uuidv4(),
         type: "DELETE_SCHEDULE",
-        payload: { ids: finalIds },
+        payload: { ids: finalIds, transactionIds: finalTransactionIds },
         timeoutId,
       });
 
@@ -1249,6 +1288,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       showUndoToast(finalIds.length, "scheduled transaction");
     },
     [
+      transactions,
       scheduledTransactions,
       dataProvider,
       invalidateAllData,

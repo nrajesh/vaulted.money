@@ -27,7 +27,7 @@ Every diagram and picture has an "Open" button: it opens full screen, where you 
 
 ## The practice terminal
 
-The "Command line" page opens with a terminal to practise in (`src/components/CliPractice.astro`). It runs the real `cli/vaulted.mjs`: `src/plugins/vaulted-cli.mjs` swaps what the tool imports from Node for browser stand-ins, and `src/data/practiceBooks.mjs` answers its requests from made-up books. Every `bash` example in `cli/README.md` that holds only plain `vaulted` commands gets a "Try it" button; mark examples that need pipes, files or variables as `sh`. `scripts/cli-practice.test.mjs` runs those examples and checks the made-up books answer like the app's real API.
+The "Command line" page opens with a terminal to practise in (`src/components/CliPractice.astro`). It runs the real `cli/vaulted.mjs`: `src/plugins/vaulted-cli.mjs` swaps what the tool imports from Node for browser stand-ins, and `src/data/practiceBooks.mjs` answers its requests with the app's own Local API code on made-up books, in a database that exists only in the page's memory (`src/scripts/cli/memory.mjs`): nothing is saved or sent. That code loads after the page, as a separate file. Every `bash` example in `cli/README.md` that holds only plain `vaulted` commands gets a "Try it" button; mark examples that need pipes, files or variables as `sh`. `scripts/cli-practice.test.mjs` runs those examples. The form's tasks are in `src/scripts/cli/commands.mjs`; a new part of the app gets one there, and the test fails while a part of the API has none.
 
 ## Add or move a page
 

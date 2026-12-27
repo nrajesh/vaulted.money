@@ -11,7 +11,12 @@ import { housekeepingWords } from "./housekeeping";
 import { accountOrderWords } from "./accountOrder";
 import { a11yNameWords } from "./a11yNames";
 import { gaps } from "./gaps";
-import { upcomingSkipWords, budgetPageWords, clearWords } from "./upcomingSkip";
+import {
+  upcomingSkipWords,
+  deleteSeriesWords,
+  budgetPageWords,
+  clearWords,
+} from "./upcomingSkip";
 import { dateShortcutWords } from "./dateShortcuts";
 import { accessibility } from "./accessibility";
 import { management } from "./management";
@@ -84,6 +89,7 @@ import type { AreaLanguage, AreaTranslations } from "./types";
 export const areaTranslations: AreaTranslations[] = [
   gaps,
   upcomingSkipWords,
+  deleteSeriesWords,
   budgetPageWords,
   clearWords,
   dateShortcutWords,

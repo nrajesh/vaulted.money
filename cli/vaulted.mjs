@@ -5,7 +5,8 @@
  * dependencies (Node 18+), and the same behaviour on macOS, Windows and Linux:
  * plain text, dates as YYYY-MM-DD, amounts with a dot.
  */
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -24,15 +25,23 @@ const USAGE = `Usage: node vaulted.mjs <command> [options]
   edit transaction ID          any of --account NAME --payee NAME --category NAME
                                --amount N --date DATE --note TEXT
   edit budget NAME             --amount N (the new target)
-  delete transaction ID        shows it and asks first; --yes skips the question
+  delete transaction ID        shows it and asks first; --yes skips the question,
+                               --series also deletes the schedule it came from
   delete budget NAME           the same, for a budget or savings goal
-  api METHOD PATH [JSON]       any other Local API request
+  scheduled                    scheduled transactions and their next dates
+  skip PAYEE                   skip the next date of a scheduled transaction, or
+                               --date DATE; asks "skip date or delete series?"
+  delete scheduled PAYEE       the same question; --yes deletes the series
+  api METHOD PATH [JSON]       any other Local API request; ":ledger" in the path
+                               becomes your ledger's ID, --file PATH sends a file
+                               (a bill, statement, CSV or backup) and --out PATH
+                               saves the answer as a new file
 
   --ledger NAME                needed when you have more than one ledger
   --json                       print the raw answer, for scripts
 
-"transactions" and "budgets" show the ID of each row. Use it for a budget too
-when two share a name.`;
+"transactions", "budgets" and "scheduled" show the ID of each row. Use it instead
+of a name when two share one.`;
 
 const OPTIONS = {
   ledger: { type: "string" },
@@ -48,6 +57,9 @@ const OPTIONS = {
   note: { type: "string" },
   json: { type: "boolean" },
   yes: { type: "boolean", short: "y" },
+  series: { type: "boolean" },
+  file: { type: "string" },
+  out: { type: "string" },
   help: { type: "boolean", short: "h" },
 };
 
@@ -76,19 +88,53 @@ const parseAmount = (text) => {
   return amount;
 };
 
-/** Asks in the terminal. A script has nobody to ask, so there it refuses. */
+/** Asks in the terminal and returns what was typed; null when nobody can answer, as in a script. */
 const askInTerminal = async (question) => {
-  if (!process.stdin.isTTY) throw new Error("Nothing was deleted. Add --yes to delete without being asked.");
+  if (!process.stdin.isTTY) return null;
   const terminal = createInterface({ input: process.stdin, output: process.stderr });
   // Ctrl+C or Ctrl+D at the question means no.
   const closed = new Promise((resolve) => terminal.once("close", () => resolve("")));
   try {
-    const answer = await Promise.race([terminal.question(`${question} [y/N] `).catch(() => ""), closed]);
-    return /^y(es)?$/i.test(answer.trim());
+    return await Promise.race([terminal.question(`${question} `).catch(() => ""), closed]);
   } finally {
     terminal.close();
   }
 };
+
+const UNITS = { d: "day", w: "week", m: "month", y: "year" };
+const NAMED = { Daily: "1d", Weekly: "1w", Monthly: "1m", Quarterly: "3m", Yearly: "1y", "One-time": "" };
+
+/** "1m" and "Monthly" as "every month", "2w" as "every 2 weeks". */
+const repeats = (frequency) => {
+  const [, count, unit] = /^(\d+)([dwmy])$/.exec(NAMED[frequency] ?? frequency) ?? [];
+  if (!unit) return "once";
+  return count === "1" ? `every ${UNITS[unit]}` : `every ${count} ${UNITS[unit]}s`;
+};
+
+/** The JSON after "api METHOD PATH", with a hint for the usual cause of trouble. */
+const parseJson = (text = "{}") => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`The last part must be JSON in single quotes, like '{"name": "Main Account"}'. Received: ${text}`);
+  }
+};
+
+/** A file as the fields the request it goes to expects. */
+const fileFields = (file, path, readFile) => {
+  let content;
+  try {
+    content = readFile(file);
+  } catch (error) {
+    throw new Error(`Could not read ${file}: ${error.message}`);
+  }
+  if (/\/(transactions|accounts|vendors|categories)\/import$/.test(path)) return { csv: content.toString("utf8") };
+  if (/\/backups\/import$/.test(path)) return /\.zip$/i.test(file) ? { content_base64: content.toString("base64") } : { content: content.toString("utf8") };
+  return { file_name: basename(file), content_base64: content.toString("base64") };
+};
+
+/** Saves an answer as a new file only its owner can read: it may hold a whole ledger. */
+const saveFile = (file, bytes) => writeFileSync(file, bytes, { flag: "wx", mode: 0o600 });
 
 /** Columns as wide as their longest cell; numbers line up on the right. */
 const table = (rows) => {
@@ -106,7 +152,7 @@ const table = (rows) => {
     .join("\n");
 };
 
-export async function run(argv, { fetchImpl = fetch, env = process.env, now = new Date(), out = console.log, err = console.error, ask = askInTerminal } = {}) {
+export async function run(argv, { fetchImpl = fetch, env = process.env, now = new Date(), out = console.log, err = console.error, ask = askInTerminal, readFile = readFileSync, writeFile = saveFile } = {}) {
   try {
     // "--amount -5" would read -5 as an option: join the two.
     const args = [];
@@ -121,7 +167,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       return 0;
     }
 
-    const api = async (method, path, { query = {}, body } = {}) => {
+    const api = async (method, path, { query = {}, body, bytes = false } = {}) => {
       const { baseUrl, token } = loadConnection(env);
       const url = new URL(baseUrl.replace(/\/$/, "") + path);
       for (const [key, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(key, String(value));
@@ -135,6 +181,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       } catch {
         throw new Error("Vaulted Money is not running. Open the desktop app and try again.");
       }
+      if (bytes && reply.ok) return { bytes: new Uint8Array(await reply.arrayBuffer()) };
       const raw = await reply.text();
       let json;
       try {
@@ -163,8 +210,17 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
 
     const transactionRow = (tx) => [String(tx.date).slice(0, 10), tx.account, tx.vendor, tx.category, money(tx.amount), tx.currency];
     const TRANSACTION_COLUMNS = ["Date", "Account", "Payee", "Category", "Amount", "Currency"];
+    const scheduledRow = (s) => [s.next_date ?? "ended", repeats(s.frequency), s.account, s.vendor, s.category, money(s.amount), s.currency];
     const budgetRow = (b) => [b.category_name, money(b.spent_amount), money(b.target_amount), b.currency];
     const BUDGET_COLUMNS = ["Budget", "Spent", "Target", "Currency"];
+    const SCHEDULED_COLUMNS = ["Next", "Repeats", "Account", "Payee", "Category", "Amount", "Currency"];
+
+    /** What "edit", "skip" and "delete" work on. `name` can stand in for the ID. */
+    const KINDS = {
+      transaction: { path: "transactions", list: "transactions", many: "transactions", row: transactionRow, columns: TRANSACTION_COLUMNS },
+      budget: { path: "budgets", list: "budgets", many: "budgets", row: budgetRow, columns: BUDGET_COLUMNS, name: (b) => b.category_name },
+      scheduled: { path: "scheduled-transactions", list: "scheduled", many: "scheduled transactions", row: scheduledRow, columns: SCHEDULED_COLUMNS, name: (s) => s.vendor },
+    };
 
     /** Everything a list has, however many pages it takes. */
     const readAll = async (path) => {
@@ -176,30 +232,83 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       }
     };
 
-    /** The one transaction or budget that "edit" and "delete" are about. Never guesses between two. */
-    const target = async () => {
-      const kind = { transaction: "transaction", transactions: "transaction", budget: "budget", budgets: "budget" }[rest[0]];
-      const wanted = rest[1]?.trim();
-      if (!kind || !wanted) throw new Error(`Use: ${command} transaction ID, or ${command} budget NAME`);
-      if (rest.length > 2) throw new Error(`One at a time. Put a name with spaces in quotes: ${command} ${kind} "${rest.slice(1).join(" ")}"`);
+    /** The one item a command is about. Never guesses between two. */
+    const target = async (kind, words) => {
+      const { path, list, many, row, columns, name } = KINDS[kind];
+      const wanted = words[0].trim();
+      if (words.length > 1) throw new Error(`One at a time. Put a name with spaces in quotes: "${words.join(" ")}"`);
 
       const { id: ledgerId } = await ledger();
-      const list = `/ledgers/${ledgerId}/${kind}s`;
-      const rows = await readAll(list);
+      const base = `/ledgers/${ledgerId}/${path}`;
+      const rows = await readAll(base);
       const text = wanted.toLowerCase();
-      let found = rows.filter((row) => row.id.toLowerCase() === text);
-      if (!found.length && kind === "budget") found = rows.filter((row) => (row.category_name ?? "").trim().toLowerCase() === text);
-      if (!found.length && text.length >= SHORTEST_ID) found = rows.filter((row) => row.id.toLowerCase().startsWith(text));
+      let found = rows.filter((item) => item.id.toLowerCase() === text);
+      if (!found.length && name) found = rows.filter((item) => (name(item) ?? "").trim().toLowerCase() === text);
+      if (!found.length && text.length >= SHORTEST_ID) found = rows.filter((item) => item.id.toLowerCase().startsWith(text));
       if (!found.length) {
-        throw new Error(`No ${kind} "${wanted}". "vaulted ${kind}s" shows the ${kind === "budget" ? "names and IDs" : "IDs"}.`);
+        throw new Error(`No ${kind === "scheduled" ? "scheduled transaction" : kind} "${wanted}". "vaulted ${list}" shows the ${name ? "names and IDs" : "IDs"}.`);
       }
       if (found.length > 1) {
         const ids = shortIds(found);
-        const [columns, row] = kind === "budget" ? [BUDGET_COLUMNS, budgetRow] : [TRANSACTION_COLUMNS, transactionRow];
         const shown = found.slice(0, 10).map((item, i) => [ids[i], ...row(item)]);
-        throw new Error(`"${wanted}" fits ${found.length} ${kind}s. Use the ID of the one you mean:\n${table([["ID", ...columns], ...shown])}`);
+        throw new Error(`"${wanted}" fits ${found.length} ${many}. Use the ID of the one you mean:\n${table([["ID", ...columns], ...shown])}`);
       }
-      return { kind, ledgerId, item: found[0], path: `${list}/${encodeURIComponent(found[0].id)}` };
+      return { ledgerId, item: found[0], path: `${base}/${encodeURIComponent(found[0].id)}` };
+    };
+
+    /** "transaction ID" or "budget NAME" after the command, plural or not. */
+    const kindGiven = (...kinds) => {
+      const kind = kinds.find((name) => rest[0] === name || rest[0] === `${name}s`);
+      if (!kind || !rest[1]?.trim()) {
+        const hint = { transaction: "ID", budget: "NAME", scheduled: "PAYEE" };
+        throw new Error(`Use: ${kinds.map((name) => `${command} ${name} ${hint[name]}`).join(", or ")}`);
+      }
+      return kind;
+    };
+
+    /** With --json, only the answer goes to standard output. */
+    const say = values.json ? err : out;
+    /** Asks, and stops when there is nobody to answer. */
+    const answer = async (question, suggested, otherwise) => {
+      const typed = await ask(question, suggested);
+      if (typed === null) throw new Error(`Nothing was changed. ${otherwise}`);
+      return typed.trim().toLowerCase();
+    };
+    const confirm = async (question) => values.yes || /^y(es)?$/.test(await answer(`${question} [y/N]`, "y", "Add --yes to delete without being asked."));
+    /** The app's two buttons: only this date, or the whole series. Anything else is neither. */
+    const chooseSeries = async (key, only, series, otherwise) => {
+      const typed = await answer(`  ${key}  ${only}\n  s  ${series}\nType ${key} or s, or press Enter to change nothing:`, key, otherwise);
+      return typed === key ? "only" : typed === "s" ? "series" : null;
+    };
+    const unchanged = () => {
+      say("Nothing was changed.");
+      return 1;
+    };
+
+    /** "skip" and "delete scheduled": one question, but --yes answers it differently. */
+    const skipOrDelete = async (words, withYes) => {
+      const { item, path } = await target("scheduled", words);
+      const date = values.date ?? item.next_date;
+      say(table([SCHEDULED_COLUMNS, scheduledRow(item)]));
+      if (item.transfer_id) say("This is a transfer. Both of its sides change.");
+      const canSkip = Boolean(date) && item.frequency !== "One-time";
+      if (!canSkip && withYes === "only") throw new Error("It has no date to skip. To remove it, use: delete scheduled");
+
+      let choice = withYes;
+      if (!values.yes) {
+        choice = canSkip
+          ? await chooseSeries("d", `Skip date: only ${date}`, "Delete series: it never comes back", "Add --yes to skip the date (skip) or delete the series (delete scheduled).")
+          : (await confirm("Delete this scheduled transaction?")) && "series";
+      }
+      if (!choice) return unchanged();
+      if (choice === "only") {
+        const { json } = await api("POST", `${path}/skip`, { body: { date } });
+        out(values.json ? JSON.stringify(json, null, 2) : `Skipped ${date}. ${json.next_date ? `The next date is ${json.next_date}.` : "No dates are left."}`);
+        return 0;
+      }
+      await api("DELETE", path);
+      out(values.json ? JSON.stringify(item, null, 2) : "Deleted the series. Transactions it already made stay.");
+      return 0;
     };
 
     switch (command) {
@@ -249,7 +358,8 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
         return 0;
       }
       case "edit": {
-        const { kind, ledgerId, item, path } = await target();
+        const kind = kindGiven("transaction", "budget");
+        const { ledgerId, item, path } = await target(kind, rest.slice(1));
         const allowed = kind === "budget" ? ["amount"] : Object.keys(TRANSACTION_FIELDS);
         const given = Object.keys(TRANSACTION_FIELDS).filter((name) => values[name] !== undefined);
         const options = allowed.map((name) => `--${name}`).join(", ");
@@ -277,29 +387,62 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
         out(values.json ? JSON.stringify(json, null, 2) : table([["", ...columns], ["Was", ...row(item)], ["Now", ...row(json)]]));
         return 0;
       }
+      case "scheduled": {
+        const { id } = await ledger();
+        const { json } = await api("GET", `/ledgers/${id}/scheduled-transactions`);
+        const rows = [...json.data].sort((a, b) => (a.next_date ?? "9999").localeCompare(b.next_date ?? "9999"));
+        const ids = shortIds(rows);
+        show(json, [["ID", ...SCHEDULED_COLUMNS], ...rows.map((s, i) => [ids[i], ...scheduledRow(s)])]);
+        return 0;
+      }
+      case "skip": {
+        // "skip scheduled Rent" reads naturally too.
+        const words = rest[0] === "scheduled" && rest.length > 1 ? rest.slice(1) : rest;
+        if (!words[0]?.trim()) throw new Error("Use: skip PAYEE, with the payee or ID of a scheduled transaction");
+        return await skipOrDelete(words, "only");
+      }
       case "delete": {
-        const { kind, item, path } = await target();
-        // With --json, only the answer goes to standard output.
-        const say = values.json ? err : out;
-        say(kind === "budget" ? table([BUDGET_COLUMNS, budgetRow(item)]) : table([TRANSACTION_COLUMNS, transactionRow(item)]));
+        const kind = kindGiven("transaction", "budget", "scheduled");
+        if (kind === "scheduled") return await skipOrDelete(rest.slice(1), "series");
+        const { ledgerId, item, path } = await target(kind, rest.slice(1));
+        const { row, columns } = KINDS[kind];
+        say(table([columns, row(item)]));
         if (item.transfer_id && !item.transfer_id.startsWith("split-")) say("This is one side of a transfer. The other side goes too.");
         if (item.has_attachment) say("The bill attached to it goes too.");
-        if (!values.yes && !(await ask(`Delete this ${kind}?`))) {
-          say("Nothing was deleted.");
-          return 1;
-        }
-        await api("DELETE", path);
-        out(values.json ? JSON.stringify(item, null, 2) : "Deleted.");
+
+        const schedules = item.recurrence_id ? (await api("GET", `/ledgers/${ledgerId}/scheduled-transactions`)).json.data : [];
+        const repeating = schedules.some((s) => s.id === item.recurrence_id);
+        if (values.series && !repeating) throw new Error(`This ${kind} does not come from a schedule. Leave out --series.`);
+        let choice = values.series ? "series" : "only";
+        if (repeating && !values.yes && !values.series) {
+          say("It comes from a schedule.");
+          choice = await chooseSeries("o", "Only this one", "Delete series: this one, and it never comes back", "Add --yes to delete only this one, and --series to delete its schedule too.");
+        } else if (!(await confirm(values.series ? "Delete this and its series?" : `Delete this ${kind}?`))) choice = null;
+        if (!choice) return unchanged();
+        await api("DELETE", path, { query: { series: choice === "series" ? true : undefined } });
+        out(values.json ? JSON.stringify(item, null, 2) : choice === "series" ? "Deleted, with its series. Earlier transactions stay." : "Deleted.");
         return 0;
       }
       case "api": {
         const [method, path, body] = rest;
         if (!method || !path?.startsWith("/")) throw new Error("Use: api METHOD /path [JSON]");
-        const url = new URL(path, "http://local");
+        // ":ledger" saves looking up the ID; any other request needs no ledger.
+        const filled = /\/:ledger(?=[/?]|$)/.test(path) ? path.replace("/:ledger", `/${(await ledger()).id}`) : path;
+        const url = new URL(filled, "http://local");
         const reply = await api(method.toUpperCase(), url.pathname, {
           query: Object.fromEntries(url.searchParams),
-          body: body === undefined ? undefined : JSON.parse(body),
+          body: body === undefined && !values.file ? undefined : { ...parseJson(body), ...(values.file && fileFields(values.file, url.pathname, readFile)) },
+          bytes: Boolean(values.out),
         });
+        if (values.out) {
+          try {
+            writeFile(values.out, reply.bytes);
+          } catch (error) {
+            throw new Error(error.code === "EEXIST" ? `${values.out} already exists. Choose another name.` : `Could not save ${values.out}: ${error.message}`);
+          }
+          out(`Saved ${values.out}.`);
+          return 0;
+        }
         out(reply.json === undefined ? reply.raw : JSON.stringify(reply.json, null, 2));
         return 0;
       }
