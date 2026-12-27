@@ -344,6 +344,34 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
+### Release notes for 2.6.2 [500]
+
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. The version is 2.6.2: Android `versionCode` 20602, iOS build 23 (TestFlight builds used up to 22).
+
+**The bill photo reader is new** since 2.6.1 (the app is about 13 MB bigger and Tamil print is not read). Try a bill scan on a real Android phone, Windows and Linux before release.
+
+```
+Less typing, fewer "where did that go?" moments.
+
+Adding
+• One window for now and later
+• Duplicate, tweak, save
+
+Bills
+• Photo scan finds totals far better
+• Locked PDFs open with their password
+• Scheduled bills, with balances ahead
+
+Safer
+• A backup is offered before demo data or reset
+• Dates stay put across time zones
+
+Comfier
+• Bigger text, clearer contrast
+• Hide and reorder accounts
+• Plus security and usability updates under the hood
+```
+
 ### Release notes for 2.6.1 [500]
 
 Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. 2.6.0 was submitted to all three stores on 17 December 2026.
