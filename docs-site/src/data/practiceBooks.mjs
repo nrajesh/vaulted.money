@@ -1,19 +1,20 @@
 /**
  * The made-up books behind the practice terminal on the "Command line" page.
  *
- * `practiceApi()` answers the handful of Local API requests the `vaulted`
- * commands make, from memory: nothing is stored and nothing leaves the page.
- * scripts/cli-practice.test.mjs loads the same books into the app's real API
- * and checks both give the same answers, so the practice cannot drift.
+ * Requests are answered by the app's real Local API code, on a database in this
+ * page's memory (see ../scripts/cli/memory.mjs), so the practice cannot drift
+ * from the app. Only the books themselves are made up.
  */
+import "../scripts/cli/memory.mjs";
+import { handleApiRequest } from "@/api/handleRequest";
+import { db } from "@/lib/dexieDB";
+import { LocalDataProvider } from "@/providers/LocalDataProvider";
+import { idOf, practiceId } from "./practiceIds.mjs";
+
 const pad = (n) => String(n).padStart(2, "0");
 export const dayString = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const cents = (n) => Math.round(n * 100) / 100;
 
-const LEDGER = { id: "practice", name: "Home Budget", currency: "EUR" };
-
-/** By name, as the app lists them. */
-export const ACCOUNTS = [
+const ACCOUNTS = [
   { name: "Everyday Card", type: "Credit Card", currency: "EUR", starting_balance: 0 },
   { name: "Joint Checking", type: "Checking", currency: "EUR", starting_balance: 1850 },
   { name: "Rainy Day", type: "Savings", currency: "EUR", starting_balance: 6200 },
@@ -35,95 +36,148 @@ const ROWS = [
   [34, "Joint Checking", "Brightwater Energy", "Utilities", -88.1],
 ];
 
-export const BUDGETS = [
-  { category_name: "Food", target_amount: 400, currency: "EUR" },
-  { category_name: "Utilities", target_amount: 120, currency: "EUR" },
-  { category_name: "Fun", target_amount: 60, currency: "EUR" },
+const BUDGETS = [
+  { category: "Food", target_amount: 400, currency: "EUR" },
+  { category: "Utilities", target_amount: 120, currency: "EUR" },
+  { category: "Fun", target_amount: 60, currency: "EUR" },
 ];
 
-export const practiceTransactions = (now) =>
-  ROWS.map(([daysAgo, account, vendor, category, amount]) => ({
-    date: dayString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, 12)),
-    account,
-    vendor,
-    category,
-    amount,
-    currency: "EUR",
-  }));
+/** The rent comes from the first of these; the other has only dates to come. */
+const SCHEDULES = [
+  { account: "Joint Checking", vendor: "Harbour Rentals", category: "Housing", amount: -980, frequency: "1m" },
+  { account: "Everyday Card", vendor: "Riverside Gym", category: "Fun", amount: -15, frequency: "2w" },
+];
 
-const isDay = (value) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
-  return dayString(date) === value;
+const dataProvider = new LocalDataProvider();
+const call = (method, path, body, query = {}) => handleApiRequest({ method, path: `/api/v1${path}`, query, body }, { dataProvider });
+
+const text = (value) => new TextEncoder().encode(value);
+const CSV = {
+  "transactions.csv": "Date;Account;Vendor;Category;Amount;Remarks;Currency;Frequency;End Date\n02/03/2026;Joint Checking;Corner Bakery;Food;-4.50;;EUR;;\n03/03/2026;Everyday Card;Green Basket;Food;-31.20;;EUR;;\n",
+  "accounts.csv": "Account Name,Currency,Starting Balance,Type\nHoliday Fund,EUR,250,Savings\n",
+  "vendors.csv": "Vendor Name\nQuiet Garden Centre\n",
+  "categories.csv": "Category Name,Sub Category Name\nGifts,Birthdays\n",
+};
+const BILL = "%PDF-1.4\n% A made-up bill\n%%EOF\n";
+
+/** The files the practice has: what a command saves joins them until "Start over". */
+const files = new Map();
+export const readPracticeFile = (name) => {
+  const bytes = files.get(name.replace(/^\.\//, ""));
+  if (!bytes) throw new Error(`the practice terminal only has ${[...files.keys()].join(", ")}. Your own terminal has all your files.`);
+  return {
+    toString: (encoding) => (encoding === "base64" ? btoa(String.fromCharCode(...bytes)) : new TextDecoder().decode(bytes)),
+  };
+};
+export const writePracticeFile = (name, bytes) => {
+  if (files.has(name)) throw Object.assign(new Error("It exists"), { code: "EEXIST" });
+  files.set(name, bytes);
 };
 
-/** A stand-in for `fetch` that knows the practice books. */
-export function practiceApi({ now = () => new Date() } = {}) {
-  const accounts = ACCOUNTS.map((account, i) => ({ id: `account-${i + 1}`, ...account }));
-  let nextId = 1;
-  const store = (row) => ({ id: `transaction-${nextId++}`, ...row, date: `${row.date.slice(0, 10)}T12:00:00` });
-  const transactions = practiceTransactions(now()).map(store);
+/** Empties the books and fills them again. */
+async function fill(now) {
+  await db.open();
+  await Promise.all(db.tables.map((table) => table.clear()));
+  globalThis.vaultedPractice.localStorage.clear();
 
-  const balance = (name) => {
-    const today = dayString(now());
-    return cents(
-      transactions
-        .filter((tx) => tx.account === name && tx.date.slice(0, 10) <= today)
-        .reduce((sum, tx) => sum + tx.amount, accounts.find((a) => a.name === name).starting_balance),
-    );
+  const must = async (...request) => {
+    const reply = await call(...request);
+    if (reply.status >= 400) throw new Error(`Practice books: ${JSON.stringify(reply.body)}`);
+    return reply.file ? JSON.parse(reply.file.content) : reply.body;
   };
-  const spent = (category) => {
-    const month = dayString(now()).slice(0, 7);
-    // "|| 0" turns -0 into 0 when nothing was spent.
-    return cents(-transactions.filter((tx) => tx.category === category && tx.date.startsWith(month)).reduce((sum, tx) => sum + tx.amount, 0)) || 0;
-  };
+  const daysFromNow = (days) => dayString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12));
 
-  const problem = (status, message) => [status, { error: { code: status === 404 ? "not_found" : "bad_request", message } }];
+  await must("PATCH", "/settings", { base_currency: "EUR", language: "en" });
+  const { id: ledgerId } = await must("POST", "/ledgers", { name: "Home Budget", currency: "EUR" });
+  const ledger = `/ledgers/${ledgerId}`;
+  for (const account of ACCOUNTS) await must("POST", `${ledger}/accounts`, account);
+  const transactions = [];
+  for (const [daysAgo, account, vendor, category, amount] of ROWS) {
+    transactions.push(await must("POST", `${ledger}/transactions`, { date: daysFromNow(-daysAgo), account, vendor, category, amount }));
+  }
+  const budgets = [];
+  for (const budget of BUDGETS) budgets.push(await must("POST", `${ledger}/budgets`, budget));
+  const rent = transactions.find((tx) => tx.vendor === "Harbour Rentals");
+  const schedules = [];
+  for (const [i, schedule] of SCHEDULES.entries()) {
+    const date = i === 0 ? daysFromNow(14) : daysFromNow(5);
+    schedules.push(await must("POST", `${ledger}/scheduled-transactions`, { ...schedule, date }));
+  }
+  await db.transactions.update(rent.id, { recurrence_id: schedules[0].id });
+  // Nothing uses these two, and the first is a slip of the keyboard: they are for the clean-up.
+  await must("POST", `${ledger}/vendors`, { name: "Corner Bakry" });
+  await must("POST", `${ledger}/categories`, { name: "Old Hobby" });
+  const named = async (kind) => (await must("GET", `${ledger}/${kind}`)).data;
+  const food = (await named("categories")).find(({ name }) => name === "Food");
+  await must("POST", `${ledger}/categories/${food.id}/sub-categories`, { name: "Bread" });
+  await must("POST", "/ai-providers", { name: "Practice helper", type: "CUSTOM", baseUrl: "http://localhost:11434/v1" });
 
-  const answer = (method, path, query, body) => {
-    if (method === "GET" && path === "/ledgers") return [200, { data: [LEDGER] }];
-    if (method === "GET" && path === "/ledgers/practice/accounts") {
-      return [200, { data: accounts.map((a) => ({ ...a, balance: balance(a.name) })).sort((a, b) => a.name.localeCompare(b.name)) }];
-    }
-    if (method === "GET" && path === "/ledgers/practice/budgets") {
-      return [200, { data: BUDGETS.map((b, i) => ({ id: `budget-${i + 1}`, frequency: "Monthly", ...b, spent_amount: spent(b.category_name) })) }];
-    }
-    if (path === "/ledgers/practice/transactions" && method === "GET") {
-      for (const name of ["from", "to"]) {
-        if (query[name] && !isDay(query[name])) return problem(400, `Query parameter "${name}" must be a date (YYYY-MM-DD)`);
-      }
-      const limit = Number(query.limit || 100);
-      if (!Number.isFinite(limit)) return problem(400, 'Query parameter "limit" must be a number');
-      const text = query.search?.toLowerCase();
-      const found = transactions
-        .filter((tx) => {
-          const day = tx.date.slice(0, 10);
-          if (query.from && day < query.from) return false;
-          if (query.to && day > query.to) return false;
-          if (query.account && tx.account !== query.account) return false;
-          return !text || [tx.vendor, tx.category, tx.account, tx.remarks].filter(Boolean).join(" ").toLowerCase().includes(text);
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
-      const size = Math.min(Math.max(limit, 1), 1000);
-      return [200, { data: found.slice(0, size), total: found.length, limit: size, offset: 0 }];
-    }
-    if (path === "/ledgers/practice/transactions" && method === "POST") {
-      if (!isDay(body.date)) return problem(400, "date: must be an ISO 8601 date (YYYY-MM-DD or full timestamp)");
-      // Like the app, an account nobody has seen before is created.
-      if (!accounts.some((a) => a.name === body.account)) {
-        accounts.push({ id: `account-${accounts.length + 1}`, name: body.account, type: "Checking", currency: "EUR", starting_balance: 0 });
-      }
-      const saved = store({ remarks: null, ...body, currency: "EUR" });
-      transactions.push(saved);
-      return [201, saved];
-    }
-    return problem(404, "The practice books cannot answer that request. The real app can: see the API reference.");
-  };
+  // Swap the random IDs for the fixed ones, everywhere they are used.
+  const fixed = new Map([[ledgerId, idOf("ledgers", "Home Budget")]]);
+  const fix = (kind, rows, nameOf = ({ name }) => name) => rows.forEach((row) => fixed.set(row.id, idOf(kind, nameOf(row))));
+  transactions.forEach(({ id }, i) => fixed.set(id, practiceId("a", i + 1)));
+  fix("budgets", budgets, ({ category_name }) => category_name);
+  fix("schedules", schedules, ({ vendor }) => vendor);
+  fix("accounts", await named("accounts"));
+  fix("vendors", await named("vendors"));
+  const categories = await named("categories");
+  fix("categories", categories);
+  fix("subCategories", categories.flatMap((category) => category.sub_categories));
+  fix("providers", (await must("GET", "/ai-providers")).data.filter(({ name }) => name === "Practice helper"));
+  for (const table of db.tables) {
+    const rows = await table.toArray();
+    if (!rows.length) continue;
+    const swapped = JSON.parse(JSON.stringify(rows).replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, (id) => fixed.get(id) ?? id));
+    await table.clear();
+    await table.bulkPut(swapped);
+  }
 
+  // These hold copies and files, so they come after the swap.
+  const energyBill = `/ledgers/${idOf("ledgers", "Home Budget")}/transactions/${practiceId("a", 5)}/attachment`;
+  await must("PUT", energyBill, { file_name: "energy.pdf", content_base64: btoa(BILL) });
+  const backup = JSON.stringify((await must("GET", "/backups/export")) ?? null);
+  await db.safety_backups.add({
+    id: idOf("safetyCopies", "Before an import"),
+    reason: "csv_import",
+    entity: "transactions",
+    created_at: new Date(now.getTime() - 3 * 86_400_000).toISOString(),
+    ledger_count: 1,
+    payload: backup,
+  });
+  await dataProvider.addBackupConfig({
+    id: idOf("backupSchedules", "Every day"),
+    frequency: 86_400_000,
+    isActive: true,
+    nextBackup: new Date(now.getTime() + 86_400_000).toISOString(),
+  });
+
+  files.clear();
+  for (const [name, content] of Object.entries(CSV)) files.set(name, text(content));
+  files.set("bill.pdf", text(BILL));
+  files.set("statement.pdf", text(BILL));
+  files.set("vaulted-backup.json", text(backup));
+}
+
+/** What a page cannot do. The real tool can. */
+const NOT_HERE = [
+  [/\/currencies\/refresh-rates$/, "The practice terminal never goes online. In your own terminal, this gets the latest rates."],
+  [/\/(bills\/read|statements\/import)$/, "The practice terminal has no real bills or statements to read. In your own terminal, this reads yours."],
+];
+
+/** The app keeps one database, so one session's requests never mix with another's reset. */
+let queue = Promise.resolve();
+
+/** Fresh practice books. Resolves, once they are filled, to a stand-in for `fetch` that knows them. */
+export async function practiceApi(now) {
+  await (queue = queue.catch(() => undefined).then(() => fill(now)));
   return async (url, init = {}) => {
-    const path = decodeURI(url.pathname).replace(/^\/api\/v1/, "");
-    const [status, body] = answer(init.method ?? "GET", path, Object.fromEntries(url.searchParams), init.body ? JSON.parse(init.body) : undefined);
-    return { ok: status < 400, status, text: async () => JSON.stringify(body) };
+    const path = url.pathname.replace(/^\/api\/v1/, "").replace(/\/+$/, "");
+    const [, notHere] = NOT_HERE.find(([pattern]) => pattern.test(path)) ?? [];
+    const reply = notHere
+      ? { status: 501, body: { error: { message: notHere } } }
+      : await call(init.method ?? "GET", path, init.body ? JSON.parse(init.body) : undefined, Object.fromEntries(url.searchParams));
+    const { content, encoding } = reply.file ?? { content: reply.body === undefined ? "" : JSON.stringify(reply.body) };
+    const bytes = encoding === "base64" ? Uint8Array.from(atob(content), (char) => char.charCodeAt(0)) : text(content);
+    return { ok: reply.status < 400, status: reply.status, text: async () => new TextDecoder().decode(bytes), arrayBuffer: async () => bytes.buffer };
   };
 }

@@ -3,7 +3,18 @@
  * terminal runs the real tool. Wired up by src/plugins/vaulted-cli.mjs.
  */
 export const realpathSync = (path) => path;
+export const basename = (path) => path.split(/[/\\]/).pop();
+
+/** Never used: the practice terminal hands the tool its own files (see practice.mjs). */
+export const readFileSync = () => {
+  throw new Error("There are no files here.");
+};
+export const writeFileSync = readFileSync;
 export const pathToFileURL = (path) => new URL(`file://${path}`);
+/** Never called: the practice session passes its own way of asking. */
+export const createInterface = () => {
+  throw new Error("There is no terminal to ask in.");
+};
 /** The practice books need no token; the address only has to be a valid one. */
 export const loadConnection = () => ({ baseUrl: "http://127.0.0.1:47821/api/v1", token: "practice" });
 

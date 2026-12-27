@@ -5,13 +5,16 @@
  * button under every simple `vaulted` example in the text. Nothing is sent or
  * saved. Without JavaScript the page is still the complete guide.
  */
-import { TASKS } from "../scripts/cli/commands.mjs";
+import { GROUPS } from "../scripts/cli/commands.mjs";
 
 const EXAMPLES = [
   { label: "Balances", command: "vaulted accounts" },
   { label: "Find a payee", command: "vaulted transactions --search bakery" },
   { label: "Add an expense", command: 'vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50' },
   { label: "Budgets", command: "vaulted budgets" },
+  { label: "Change a budget", command: "vaulted edit budget Food --amount 450" },
+  { label: "Skip a date or delete a series", command: 'vaulted skip "Riverside Gym"' },
+  { label: "Net worth", command: "vaulted api GET /ledgers/:ledger/reports/net-worth" },
   { label: "All options", command: "vaulted --help" },
 ];
 ---
@@ -41,15 +44,31 @@ const EXAMPLES = [
     </form>
   </div>
 
+  <p class="note">
+    <strong>Good to know:</strong> you can try nearly everything here, but some commands can behave or respond differently in the real tool.
+    Your own books and version of the app decide the answers, changes there are real, and here files are made up, nothing
+    goes online and only one command runs at a time.
+  </p>
+
   <details class="builder">
     <summary>Build a command by filling in a form</summary>
     <form data-builder>
       <div class="fields">
-        <label>I want to
-          <select data-task>
-            {TASKS.map((task) => <option value={task.command}>{task.label}</option>)}
+        <label>This is about
+          <select data-about>
+            {GROUPS.map(({ name }) => <option value={name}>{name}</option>)}
           </select>
         </label>
+        {GROUPS.map(({ name, tasks, more }, index) => (
+          <label hidden={index > 0}>What to do
+            <select data-task={name}>
+              {tasks.map((task) => <option value={task.command}>{task.label}</option>)}
+              {/* A line, not a titled group: systems draw group titles small and faint, and a page can't change that. */}
+              {more.length > 0 && <hr />}
+              {more.map((task) => <option value={task.command}>{task.label}</option>)}
+            </select>
+          </label>
+        ))}
         <label>My terminal
           <select data-shell>
             <option value="posix">macOS or Linux</option>
@@ -57,34 +76,54 @@ const EXAMPLES = [
           </select>
         </label>
       </div>
-      {TASKS.map((task, index) => (
-        <fieldset data-fields={task.command} hidden={index > 0} disabled={index > 0}>
-          <legend class="sr-only">{task.label}</legend>
+      {GROUPS.flatMap(({ name, tasks, more }) => [...tasks, ...more].map((task) => ({ ...task, legend: `${name}: ${task.label}` }))).map((task, index) => (
+        <fieldset data-fields={task.command} data-api={task.method} data-real-only={task.realOnly} hidden={index > 0} disabled={index > 0}>
+          <legend class="sr-only">{task.legend}</legend>
           <div class="fields">
-            {task.fields.map((field) => (
+            {task.fields.filter((field) => !field.tick).map((field) => (
               <label>{field.label}
-                <input
-                  name={field.name}
-                  type={field.type === "date" ? "date" : "text"}
-                  inputmode={field.type === "number" ? "numeric" : undefined}
-                  value={field.value}
-                  placeholder={field.example && `e.g. ${field.example}`}
-                  required={field.required}
-                  autocomplete="off"
-                />
+                {field.choices ? (
+                  <select name={field.name}>
+                    {field.choices.map(([value, label]) => <option value={value} selected={value === (field.value ?? "")}>{label}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    name={field.name}
+                    type={field.type === "date" ? "date" : "text"}
+                    inputmode={field.type === "number" ? "numeric" : undefined}
+                    value={field.value}
+                    placeholder={field.example && `e.g. ${field.example}`}
+                    required={field.required}
+                    pattern={field.pattern ?? (field.number ? "-?[0-9]+([.][0-9]+)?" : undefined)}
+                    title={field.number ? "A number with a dot, such as -12.50" : field.pattern && `Such as ${field.example}`}
+                    autocomplete="off"
+                  />
+                )}
               </label>
             ))}
-            {task.command !== "ledgers" && (
+            {task.command !== "ledgers" && !task.fields.some(({ name }) => name === "ledger") && (!task.method || task.path.includes(":ledger")) && (
               <label>Ledger (if you have several)<input name="ledger" type="text" autocomplete="off" /></label>
             )}
           </div>
+          {task.fields.filter((field) => field.tick).map((field) => (
+            <label class="check"><input type="checkbox" name={field.name} checked={field.value} /> {field.label}</label>
+          ))}
+          {(task.method === "DELETE" || task.warning) && (
+            <p class="hint"><strong>{task.warning ?? "This deletes at once, without asking."}</strong></p>
+          )}
+          {task.note && <p class="hint">{task.note}</p>}
+          {task.find && (
+            <p class="hint">The ID filled in is from the practice books. <code>{`vaulted api GET ${task.find}`}</code> shows yours.</p>
+          )}
+          {task.save && <p class="hint">It saves a new file in the folder you are in.</p>}
+          {task.realOnly && <p class="hint">The practice terminal can't do this one, so copy the command and run it in your own terminal.</p>}
         </fieldset>
       ))}
-      <label class="check"><input type="checkbox" data-json /> Raw JSON, for a script</label>
+      <label class="check" data-json-choice><input type="checkbox" data-json /> Raw JSON, for a script</label>
       <output data-built></output>
       <div class="chips">
         <button type="button" data-copy>Copy</button>
-        <button type="submit">Run it above</button>
+        <button type="submit" data-run-built>Run it above</button>
       </div>
     </form>
   </details>
@@ -107,6 +146,10 @@ const EXAMPLES = [
   }
   .intro {
     margin: 0 0 1rem;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
   }
   .chips {
     display: flex;
@@ -233,6 +276,14 @@ const EXAMPLES = [
     margin: 0;
     padding: 0;
     min-width: 0;
+  }
+  .hint {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  .cli :is(label, button)[hidden] {
+    display: none;
   }
   .fields {
     display: grid;
