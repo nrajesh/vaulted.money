@@ -19239,10 +19239,12 @@
         "exec": [
           "// Dates used by request bodies and filters.",
           "const now = new Date();",
-          "const iso = (d) => d.toISOString().slice(0, 10);",
+          "// The app goes by the local date, so \"today\" must be local too, not UTC.",
+          "const pad = (n) => String(n).padStart(2, \"0\");",
+          "const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;",
           "pm.collectionVariables.set(\"today\", iso(now));",
-          "pm.collectionVariables.set(\"monthStart\", iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))));",
-          "pm.collectionVariables.set(\"nextMonth\", iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))));"
+          "pm.collectionVariables.set(\"monthStart\", iso(new Date(now.getFullYear(), now.getMonth(), 1)));",
+          "pm.collectionVariables.set(\"nextMonth\", iso(new Date(now.getFullYear(), now.getMonth() + 1, 1)));"
         ]
       }
     }
