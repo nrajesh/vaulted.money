@@ -361,6 +361,7 @@ Bills
 • Photo scan finds totals far better
 • Locked PDFs open with their password
 • Scheduled bills, with balances ahead
+• Skip one date, or end the whole series
 
 Safer
 • A backup is offered before demo data or reset
