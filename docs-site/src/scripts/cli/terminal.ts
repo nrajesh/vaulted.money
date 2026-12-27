@@ -1,5 +1,5 @@
 /** Wires up CliPractice.astro: the terminal, the command builder and the "Try it" buttons in the text. */
-import { buildCommand, practiceCommands } from "./commands.mjs";
+import { API_TASKS, buildCommand, practiceCommands } from "./commands.mjs";
 import { createPractice } from "./practice.mjs";
 
 const root = document.querySelector<HTMLElement>("[data-cli]")!;
@@ -111,6 +111,9 @@ const refresh = () => {
   for (const fields of builder.querySelectorAll<HTMLFieldSetElement>("[data-fields]")) {
     fields.hidden = fields.disabled = fields.dataset.fields !== task.value;
   }
+  // The practice books cannot answer these, and `api` always prints JSON.
+  const everyday = !API_TASKS.some(({ command }) => command === task.value);
+  for (const part of builder.querySelectorAll<HTMLElement>("[data-everyday]")) part.hidden = !everyday;
   built.textContent = compose(shell.value);
 };
 if (/Win/.test(navigator.userAgent)) shell.value = "powershell";
@@ -119,6 +122,7 @@ refresh();
 
 builder.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (find("button[type=submit][data-everyday]").hidden) return; // Enter in a field
   // The practice terminal reads quotes the macOS and Linux way.
   void runInTerminal(compose("posix")).then(() => screen.scrollIntoView({ block: "nearest" }));
 });

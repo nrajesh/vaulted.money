@@ -13,7 +13,7 @@ import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { handleApiRequest } from "@/api/handleRequest";
 import { run } from "../../cli/vaulted.mjs";
 import { ACCOUNTS, BUDGETS, practiceId, practiceTransactions } from "../src/data/practiceBooks.mjs";
-import { buildCommand, practiceCommands, splitWords, TASKS } from "../src/scripts/cli/commands.mjs";
+import { API_TASKS, buildCommand, practiceCommands, splitWords, TASKS } from "../src/scripts/cli/commands.mjs";
 import { parseArgs } from "../src/scripts/cli/node-stand-ins.mjs";
 import { createPractice } from "../src/scripts/cli/practice.mjs";
 import vaultedCli from "../src/plugins/vaulted-cli.mjs";
@@ -201,6 +201,21 @@ describe("command builder", () => {
     expect(splitWords(line).slice(1)).toEqual(words);
     const seen = execFileSync("sh", ["-c", `vaulted() { printf '%s\\n' "$@"; }; ${line}`], { encoding: "utf8" });
     expect(seen.trimEnd().split("\n")).toEqual(words);
+  });
+
+  it("writes the api commands of the guide's table", () => {
+    const typed = { ledger_id: "L", id: "ID", name: "Main Account", amount: "-45", category: "Food", target_amount: "400" };
+    // Compared as words, so spaces inside the JSON don't matter.
+    const words = (line) => splitWords(line.replaceAll("$LEDGER", "L")).map((word) => (word.startsWith("{") ? JSON.stringify(JSON.parse(word)) : word));
+    const inGuide = [...guide.matchAll(/\| `(vaulted api [^`]+)` \|/g)].map((match) => words(match[1]).join(" "));
+    for (const command of ["rename an account", "delete an account", "change a scheduled transaction", "delete a scheduled transaction", "create a budget"]) {
+      expect(inGuide).toContain(words(buildCommand(command, typed)).join(" "));
+    }
+    expect(buildCommand("rename a payee", { ledger_id: "L", id: "7", name: "Bo's Deli" }, { shell: "powershell", json: true })).toBe(
+      `vaulted api PATCH /ledgers/L/vendors/7 '{"name":"Bo''s Deli"}'`,
+    );
+    expect(buildCommand("delete a category", {})).toBe("vaulted api DELETE /ledgers/LEDGER_ID/categories/ID");
+    expect(new Set([...TASKS, ...API_TASKS].map((task) => task.command)).size).toBe(TASKS.length + API_TASKS.length);
   });
 
   it("quotes for PowerShell and leaves empty options out", () => {

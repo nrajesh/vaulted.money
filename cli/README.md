@@ -292,6 +292,8 @@ vaulted api GET "/ledgers/$LEDGER/insights"
 
 ### Edit or delete anything else
 
+> On [docs.vaulted.money/cli](https://docs.vaulted.money/cli/), **Build a command by filling in a form** writes most of these for you.
+
 Accounts, payees, categories, scheduled transactions and ledgers have no command of their own. Use `api` for them: `PATCH` changes, `DELETE` deletes. It takes two steps.
 
 1. **Find the ID** in the full list, for example the accounts:

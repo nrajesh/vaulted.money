@@ -115,6 +115,62 @@ export const TASKS = [
   { command: "ledgers", label: "List ledgers", fields: [] },
 ];
 
+const NUMBER = "-?[0-9]+([.][0-9]+)?";
+const named = (kind, what, example) => [
+  { command: `rename ${what}`, label: `Rename ${what}`, method: "PATCH", kind, body: [{ name: "name", label: "New name", required: true, example }] },
+  { command: `delete ${what}`, label: `Delete ${what}`, method: "DELETE", kind, body: [] },
+];
+
+/**
+ * What has no command of its own and goes through `vaulted api`. `kind` is the
+ * last part of the API path; `body` fields become the JSON at the end.
+ */
+export const API_TASKS = [
+  ...named("accounts", "an account", "Main Account"),
+  ...named("vendors", "a payee", "Corner Bakery"),
+  ...named("categories", "a category", "Groceries"),
+  {
+    command: "change a scheduled transaction",
+    label: "Change a scheduled transaction",
+    method: "PATCH",
+    kind: "scheduled-transactions",
+    body: [{ name: "amount", label: "New amount (minus is money out)", required: true, number: true, pattern: NUMBER, example: "-45" }],
+  },
+  { command: "delete a scheduled transaction", label: "Delete a scheduled transaction", method: "DELETE", kind: "scheduled-transactions", body: [] },
+  {
+    command: "create a budget",
+    label: "Create a monthly budget",
+    method: "POST",
+    kind: "budgets",
+    body: [
+      { name: "category", label: "Category (must exist)", required: true, example: "Food" },
+      { name: "target_amount", label: "Target", required: true, number: true, pattern: NUMBER, example: "400" },
+    ],
+  },
+].map((task) => ({
+  ...task,
+  fields: [
+    { name: "ledger_id", label: "Ledger ID", required: true },
+    ...(task.method === "POST" ? [] : [{ name: "id", label: "Its ID", required: true }]),
+    ...task.body,
+  ],
+}));
+
+/** `vaulted api ...` for one of the tasks above. What is still empty shows as a word in capitals. */
+function buildApiCommand(task, values, shell) {
+  const given = (name) => String(values[name] ?? "").trim();
+  const path = ["/ledgers", given("ledger_id") || "LEDGER_ID", task.kind, ...(task.method === "POST" ? [] : [given("id") || "ID"])].join("/");
+  const parts = ["vaulted api", task.method, quoteFor(path, shell)];
+  if (task.body.length) {
+    const body = task.body.map(({ name, number }) => {
+      const value = given(name);
+      return [name, number && value && Number.isFinite(Number(value)) ? Number(value) : value || name.toUpperCase()];
+    });
+    parts.push(quoteFor(JSON.stringify(Object.fromEntries(body)), shell));
+  }
+  return parts.join(" ");
+}
+
 /** Quotes one value for the shell it will be pasted into. */
 export function quoteFor(value, shell) {
   if (/^[\w.:/-]+$/.test(value)) return value;
@@ -124,6 +180,8 @@ export function quoteFor(value, shell) {
 
 /** Turns the builder's choices into a command line. Empty values are left out. */
 export function buildCommand(command, values, { shell = "posix", json = false } = {}) {
+  const apiTask = API_TASKS.find((task) => task.command === command);
+  if (apiTask) return buildApiCommand(apiTask, values, shell);
   const parts = ["vaulted", command];
   const isArgument = (name) => TASKS.find((task) => task.command === command)?.fields.find((field) => field.name === name)?.argument;
   for (const [name, raw] of Object.entries(values)) {
