@@ -90,8 +90,8 @@ const EXAMPLES = [
           {task.kind && (
             <p class="hint">
               {task.method === "DELETE" && <strong>This deletes at once, without asking. </strong>}
-              <code>vaulted ledgers --json</code> shows the ledger ID.
-              {task.method !== "POST" && <>Then <code>{`vaulted api GET /ledgers/LEDGER_ID/${task.kind}`}</code> shows the other one.</>}
+              <code>vaulted ledgers --json</code> shows the ledger ID.{" "}
+              {task.method !== "POST" && <>Then <code>{`vaulted api GET /ledgers/LEDGER_ID/${task.kind}`}</code> shows the other one. </>}
               The practice books don't have this, so copy the command and run it in your own terminal.
             </p>
           )}
