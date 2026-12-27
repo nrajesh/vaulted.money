@@ -1,4 +1,5 @@
 /** Reading and writing command lines: shared by the practice terminal, the builder and their tests. */
+import { idOf, practiceId } from "../../data/practiceIds.mjs";
 
 const ONE_AT_A_TIME =
   "The practice terminal runs one vaulted command at a time. Pipes, files and variables work in your own terminal.";
@@ -54,149 +55,274 @@ export function practiceCommands(block) {
   return lines;
 }
 
-/** What the builder can put together. An `argument` field goes right after the command, without an option name. */
-export const TASKS = [
-  {
-    command: "transactions",
-    label: "Find transactions",
-    fields: [
+const DATE = { name: "date", label: "Date (empty is today)", type: "date" };
+const AMOUNT = { name: "amount", label: "Amount (minus is money out)", required: true, number: true, value: "-45" };
+const PERIOD = [
+  { name: "from", label: "From", type: "date" },
+  { name: "to", label: "To", type: "date" },
+];
+const FORMAT = { name: "format", label: "Format", choices: [["", "JSON"], ["csv", "Table (CSV)"]] };
+const FREQUENCY = { name: "frequency", label: "How often", required: true, value: "Monthly", example: "Weekly, Monthly or 2w", pattern: "Daily|Weekly|Monthly|Yearly|One-time|[1-9][0-9]*[dwmy]" };
+const NAME = { name: "name", label: "Name", required: true };
+/** What stands between the values in a transactions CSV. */
+const DELIMITER = { name: "delimiter", label: "Values are split by", choices: [["", "Semicolon ;"], [",", "Comma ,"]] };
+/** A tick box that is on to begin with: nothing changes until it is off. */
+const TRY_FIRST = { name: "dry_run", label: "Only show what it would do", tick: true, value: true };
+const file = (value) => ({ name: "file", label: "File", required: true, value });
+const id = (kind, name, label = `ID (here: ${name})`) => ({ name: "id", label, required: true, value: idOf(kind, name) });
+const L = "/ledgers/:ledger";
+
+/** One of the tool's own commands. An `argument` field goes right after it, without an option name. */
+const own = (command, label, fields = []) => ({ command, label, fields });
+
+/**
+ * Something that goes through `vaulted api`. `request` is "METHOD /path"; a
+ * field named in the path ({id}) fills it, the others go after "?" for GET and
+ * into the JSON for the rest. `find` is the path that lists the IDs.
+ */
+const api = (command, label, request, fields = [], more = {}) => {
+  const [method, path] = request.split(" ");
+  return { command, label, method, path, fields, ...more };
+};
+
+const kind = (what, kinds, from, others) => [
+  api(`rename ${what}`, `Rename ${what}`, `PATCH ${L}/${kinds}/{id}`, [id(kinds, from), { ...NAME, label: "New name", value: `${from} 2` }], { find: `${L}/${kinds}` }),
+  api(`merge ${kinds}`, `Merge ${what} into another`, `POST ${L}/${kinds}/merge`, [
+    { name: "sources", label: "This one goes", required: true, value: others[0], list: true },
+    { name: "target", label: "Into this one", required: true, value: others[1] },
+  ], { warning: "This merges at once, without asking, and also deletes the schedules and budgets of the one that goes." }),
+  api(`look-alike ${kinds}`, `Find ${kinds === "vendors" ? "payees" : kinds} that look like duplicates`, `GET ${L}/${kinds}/duplicates`),
+  api(`delete ${what}`, `Delete ${what}`, `DELETE ${L}/${kinds}/{id}`, [id(kinds, others[0])], { find: `${L}/${kinds}` }),
+];
+const unused = (what, kinds) => api(`remove unused ${kinds}`, `Remove unused ${what}`, `POST ${L}/${kinds}/cleanup`, [TRY_FIRST], { confirm: true });
+const csv = (what, kinds) => [
+  api(`export ${kinds}`, `Save ${what} as CSV`, `GET ${L}/${kinds}/export`, [], { save: `my-${kinds}.csv` }),
+  api(`import ${kinds}`, `Add ${what} from a CSV file`, `POST ${L}/${kinds}/import`, [file(`${kinds}.csv`), TRY_FIRST]),
+];
+const report = (type, label, fields) => api(`report ${type}`, label, `GET ${L}/reports/${type}`, [...fields, FORMAT]);
+
+/** Everything the form can write, in the order and groups it shows. Example values fit the practice books. */
+export const GROUPS = [
+  ["Transactions", [
+    own("transactions", "Find transactions", [
       { name: "search", label: "Containing", example: "bakery" },
       { name: "account", label: "Account (exact name)", example: "Joint Checking" },
-      { name: "from", label: "From", type: "date" },
-      { name: "to", label: "To", type: "date" },
+      ...PERIOD,
       { name: "limit", label: "How many at most", type: "number", example: "20" },
-    ],
-  },
-  {
-    command: "add",
-    label: "Add a transaction",
-    fields: [
+    ]),
+    own("add", "Add a transaction", [
       { name: "account", label: "Account", required: true, value: "Joint Checking" },
       { name: "payee", label: "Payee", required: true, value: "Corner Bakery" },
       { name: "category", label: "Category", required: true, value: "Food" },
       { name: "amount", label: "Amount (minus is money out)", required: true, value: "-4.50" },
-      { name: "date", label: "Date (empty is today)", type: "date" },
+      DATE,
       { name: "note", label: "Note", example: "Two croissants" },
-    ],
-  },
-  {
-    command: "edit transaction",
-    label: "Change a transaction",
-    fields: [
+    ]),
+    own("edit transaction", "Change a transaction", [
       { name: "id", label: "ID (from the transactions list)", argument: true, required: true, value: "a78dde6c" },
-      { name: "amount", label: "New amount (minus is money out)", example: "-5.20" },
+      { name: "amount", label: "New amount (minus is money out)", value: "-5.20" },
       { name: "account", label: "New account" },
       { name: "payee", label: "New payee" },
       { name: "category", label: "New category" },
       { name: "date", label: "New date", type: "date" },
       { name: "note", label: "New note" },
-    ],
-  },
-  {
-    command: "edit budget",
-    label: "Change a budget",
-    fields: [
+    ]),
+    own("delete transaction", "Delete a transaction", [
+      { name: "id", label: "ID (from the transactions list)", argument: true, required: true, value: "adaa66d1" },
+      { name: "series", label: "And the schedule it came from", tick: true },
+    ]),
+    api("transfer", "Move money between accounts", `POST ${L}/transactions/transfer`, [
+      { name: "from_account", label: "From account", required: true, value: "Joint Checking" },
+      { name: "to_account", label: "To account", required: true, value: "Rainy Day" },
+      { name: "amount", label: "Amount", required: true, number: true, value: "200" },
+      { ...DATE, label: "Date", required: true },
+    ]),
+    api("read a phrase", "See how the search box reads a phrase", `GET ${L}/search/interpret`, [{ name: "q", label: "Phrase", required: true, value: "food over 20 last month" }]),
+  ]],
+  ["Scheduled transactions", [
+    own("scheduled", "List scheduled transactions"),
+    api("schedule", "Schedule a transaction", `POST ${L}/scheduled-transactions`, [
+      { ...DATE, label: "First date", required: true },
+      FREQUENCY,
+      AMOUNT,
+      { name: "account", label: "Account", required: true, value: "Joint Checking" },
+      { name: "vendor", label: "Payee", required: true, value: "Harbour Rentals" },
+      { name: "category", label: "Category", required: true, value: "Housing" },
+      { name: "end_date", label: "Last date (empty is no end)", type: "date" },
+    ]),
+    api("change a schedule", "Change a scheduled transaction", `PATCH ${L}/scheduled-transactions/{id}`, [id("schedules", "Harbour Rentals"), { ...AMOUNT, label: "New amount (minus is money out)", value: "-995" }], { find: `${L}/scheduled-transactions` }),
+    own("skip", "Skip a date, or delete the series", [
+      { name: "id", label: "Payee or ID", argument: true, required: true, value: "Riverside Gym" },
+      { ...DATE, label: "Date to skip (empty is the next one)" },
+    ]),
+    own("delete scheduled", "Delete a scheduled transaction", [{ name: "id", label: "Payee or ID", argument: true, required: true, value: "Riverside Gym" }]),
+    api("suggest schedules", "Find payments that repeat", `GET ${L}/scheduled-transactions/suggestions`),
+  ]],
+  ["Budgets and savings goals", [
+    own("budgets", "Check budgets"),
+    api("create a budget", "Create a budget", `POST ${L}/budgets`, [
+      { name: "category", label: "Category (must exist)", required: true, value: "Transport" },
+      { name: "target_amount", label: "Target", required: true, number: true, value: "80" },
+      { ...FREQUENCY, required: false, value: "" },
+    ]),
+    api("create a savings goal", "Create a savings goal", `POST ${L}/budgets`, [
+      { name: "scope_name", label: "Account you save in", required: true, value: "Rainy Day" },
+      { name: "target_amount", label: "Goal", required: true, number: true, value: "9000" },
+      { name: "target_date", label: "Reach it by", type: "date" },
+    ], { always: { budget_scope: "account", is_goal: true } }),
+    own("edit budget", "Change a budget or goal", [
       { name: "id", label: "Budget (name or ID)", argument: true, required: true, value: "Food" },
       { name: "amount", label: "New target", required: true, value: "450" },
-    ],
-  },
-  {
-    command: "delete transaction",
-    label: "Delete a transaction",
-    fields: [{ name: "id", label: "ID (from the transactions list)", argument: true, required: true, value: "adaa66d1" }],
-  },
-  {
-    command: "delete budget",
-    label: "Delete a budget",
-    fields: [{ name: "id", label: "Budget (name or ID)", argument: true, required: true, value: "Fun" }],
-  },
-  { command: "accounts", label: "See account balances", fields: [] },
-  { command: "budgets", label: "Check budgets", fields: [] },
-  { command: "ledgers", label: "List ledgers", fields: [] },
+    ]),
+    own("delete budget", "Delete a budget or goal", [{ name: "id", label: "Budget (name or ID)", argument: true, required: true, value: "Fun" }]),
+    api("budget history", "See how past months went", `GET ${L}/budgets/history`),
+    api("suggest budgets", "Suggest budgets from past spending", `GET ${L}/budgets/suggestions`),
+  ]],
+  ["Accounts", [
+    own("accounts", "See account balances"),
+    api("create an account", "Create an account", `POST ${L}/accounts`, [
+      { ...NAME, value: "Holiday Fund" },
+      { name: "currency", label: "Currency code", required: true, value: "EUR" },
+      { name: "type", label: "Type", choices: ["Checking", "Savings", "Credit Card", "Investment", "Other"].map((type) => [type, type]), value: "Savings" },
+      { name: "starting_balance", label: "Starting balance", number: true, value: "250" },
+    ]),
+    api("reconcile", "Match a balance to your bank", `POST ${L}/accounts/reconcile`, [
+      { name: "account", label: "Account", required: true, value: "Joint Checking" },
+      { name: "actual_balance", label: "Real balance", required: true, number: true, value: "3300" },
+      TRY_FIRST,
+    ], { shape: ({ account, actual_balance, ...rest }) => ({ adjustments: [{ account, actual_balance }], ...rest }) }),
+    ...kind("an account", "accounts", "Everyday Card", ["Rainy Day", "Joint Checking"]),
+  ]],
+  ["Payees", [
+    api("payees", "List payees", `GET ${L}/vendors`),
+    api("create a payee", "Create a payee", `POST ${L}/vendors`, [{ ...NAME, value: "Quiet Garden Centre" }]),
+    ...kind("a payee", "vendors", "Corner Bakery", ["Corner Bakry", "Corner Bakery"]),
+    unused("payees", "vendors"),
+  ]],
+  ["Categories", [
+    api("categories", "List categories and sub-categories", `GET ${L}/categories`),
+    api("create a category", "Create a category", `POST ${L}/categories`, [{ ...NAME, value: "Gifts" }, { name: "sub_categories", label: "With this sub-category", value: "Birthdays", list: true }]),
+    ...kind("a category", "categories", "Food", ["Old Hobby", "Fun"]),
+    api("create a sub-category", "Create a sub-category", `POST ${L}/categories/{id}/sub-categories`, [id("categories", "Food", "Category ID (here: Food)"), { ...NAME, value: "Market" }], { find: `${L}/categories` }),
+    api("delete a sub-category", "Delete a sub-category", `DELETE ${L}/categories/{id}/sub-categories/{sub_id}`, [
+      id("categories", "Food", "Category ID (here: Food)"),
+      { name: "sub_id", label: "Sub-category ID (here: Bread)", required: true, value: idOf("subCategories", "Bread") },
+    ], { find: `${L}/categories` }),
+    unused("categories", "categories"),
+  ]],
+  ["Reports and insights", [
+    report("income-expense", "Income and expenses", PERIOD),
+    report("net-worth", "Net worth", [{ name: "to", label: "On this day (empty is today)", type: "date" }]),
+    report("trends", "Month by month", PERIOD),
+    api("analytics", "Spending by category, payee and month", `GET ${L}/analytics`, [
+      { name: "group_by", label: "Over time, per", value: "month", choices: [["month", "Month"], ["week", "Week"], ["day", "Day"]] },
+      ...PERIOD,
+      FORMAT,
+    ]),
+    api("insights", "What stands out in your spending", `GET ${L}/insights`),
+    api("list reports", "List every report", "GET /reports"),
+  ]],
+  ["Clean up", [
+    api("link transfers", "Find and link transfers", `POST ${L}/transactions/detect-transfers`, [TRY_FIRST]),
+    api("remove duplicates", "Remove duplicate scheduled entries", `POST ${L}/transactions/cleanup-duplicates`, [TRY_FIRST], { confirm: true }),
+    api("fill in categories", "Fill in missing categories", `POST ${L}/transactions/categorize-missing`, [TRY_FIRST]),
+    api("change history", "See what bulk changes did", `GET ${L}/history`),
+  ]],
+  ["Bills and bank statements", [
+    api("attach a bill", "Attach a bill to a transaction", `PUT ${L}/transactions/{id}/attachment`, [{ name: "id", label: "Transaction ID", required: true, value: practiceId("a", 4) }, file("bill.pdf")], { find: `${L}/transactions` }),
+    api("get a bill", "Get an attached bill", `GET ${L}/transactions/{id}/attachment`, [{ name: "id", label: "Transaction ID", required: true, value: practiceId("a", 5) }], { find: `${L}/transactions`, save: "my-bill.pdf" }),
+    api("remove a bill", "Remove an attached bill", `DELETE ${L}/transactions/{id}/attachment`, [{ name: "id", label: "Transaction ID", required: true, value: practiceId("a", 5) }], { find: `${L}/transactions`, always: { confirm_delete: true } }),
+    api("read a bill", "Read the date and amount from a bill", `POST ${L}/bills/read`, [file("bill.pdf")], { realOnly: true }),
+    api("import a statement", "Import a bank statement (PDF)", `POST ${L}/statements/import`, [file("statement.pdf"), { name: "account", label: "Into account", required: true, value: "Joint Checking" }, TRY_FIRST], { realOnly: true }),
+  ]],
+  ["CSV files", [
+    api("export transactions", "Save transactions as CSV", `GET ${L}/transactions/export`, [...PERIOD, DELIMITER], { save: "my-transactions.csv" }),
+    api("import transactions", "Add transactions from a CSV file", `POST ${L}/transactions/import`, [file("transactions.csv"), DELIMITER, TRY_FIRST]),
+    ...csv("accounts", "accounts"),
+    ...csv("payees", "vendors"),
+    ...csv("categories", "categories"),
+  ]],
+  ["Ledgers", [
+    own("ledgers", "List ledgers"),
+    api("create a ledger", "Create a ledger", "POST /ledgers", [{ ...NAME, value: "Side Business" }, { name: "currency", label: "Currency code", required: true, value: "EUR" }]),
+    api("rename a ledger", "Rename a ledger", `PATCH ${L}`, [{ ...NAME, label: "New name", value: "Household" }]),
+    api("delete a ledger", "Delete a ledger", `DELETE ${L}`, [], { warning: "This deletes the ledger and everything in it at once, without asking. Save a backup first." }),
+  ]],
+  ["Currencies", [
+    api("currencies", "List currencies and rates", "GET /currencies"),
+    api("add a currency", "Add a currency", "POST /currencies", [
+      { name: "code", label: "Code", required: true, value: "ISK" },
+      { ...NAME, value: "Icelandic Krona" },
+      { name: "symbol", label: "Symbol", required: true, value: "kr" },
+      { name: "rate", label: "For 1 US dollar", required: true, number: true, value: "138" },
+    ]),
+    api("change a rate", "Change an exchange rate", "PATCH /currencies/{code}", [{ name: "code", label: "Code", required: true, value: "EUR" }, { name: "rate", label: "For 1 US dollar", required: true, number: true, value: "0.92" }]),
+    api("refresh rates", "Get the latest rates (goes online)", "POST /currencies/refresh-rates", [], { realOnly: true }),
+  ]],
+  ["Settings and languages", [
+    api("settings", "See the app's settings", "GET /settings"),
+    api("change the default currency", "Change the default currency", "PATCH /settings", [{ name: "base_currency", label: "Currency code", required: true, value: "EUR" }]),
+    api("change the language", "Change the app's language", "PATCH /settings", [{ name: "language", label: "Language code", required: true, value: "nl" }]),
+    api("languages", "List languages", "GET /languages"),
+  ]],
+  ["AI providers", [
+    api("providers", "List AI providers", "GET /ai-providers"),
+    api("add a provider", "Add an AI provider", "POST /ai-providers", [
+      { ...NAME, value: "My provider" },
+      { name: "type", label: "Type", choices: ["OPENAI", "GEMINI", "ANTHROPIC", "MISTRAL", "PERPLEXITY", "CUSTOM"].map((type) => [type, type]), value: "CUSTOM" },
+      { name: "baseUrl", label: "Address", required: true, value: "http://localhost:11434/v1" },
+      { name: "model", label: "Model", example: "its exact name" },
+    ]),
+    api("choose a provider", "Choose the default provider", "PUT /ai-providers/{id}/default", [id("providers", "Practice helper")], { find: "/ai-providers" }),
+    api("delete a provider", "Delete an AI provider", "DELETE /ai-providers/{id}", [id("providers", "Practice helper")], { find: "/ai-providers" }),
+  ]],
+  ["Backups", [
+    api("back up", "Save a backup", "GET /backups/export", [], { save: "my-backup.json", note: "This file is not encrypted, so keep it somewhere safe." }),
+    api("restore a backup", "Bring back a backup file", "POST /backups/import", [file("vaulted-backup.json")], { always: { confirm_replace: true }, warning: "This replaces all your books at once, without asking. The app keeps a safety copy of what you had." }),
+    api("safety copies", "List automatic safety copies", "GET /backups/safety"),
+    api("restore a safety copy", "Go back to a safety copy", "POST /backups/safety/{id}/restore", [id("safetyCopies", "Before an import", "Safety copy ID")], { find: "/backups/safety", always: { confirm_restore: true }, warning: "This replaces all your books at once, without asking." }),
+    api("scheduled backups", "List scheduled backups", "GET /backups/schedules"),
+    api("pause a scheduled backup", "Pause a scheduled backup", "PATCH /backups/schedules/{id}", [id("backupSchedules", "Every day", "Backup ID")], { find: "/backups/schedules", always: { is_active: false } }),
+  ]],
+  ["The connection", [
+    api("health", "Check that the app answers", "GET /health"),
+    api("everything", "List every request the app knows", "GET /"),
+  ]],
 ];
 
-const NUMBER = "-?[0-9]+([.][0-9]+)?";
-const named = (kind, what, example) => [
-  { command: `rename ${what}`, label: `Rename ${what}`, method: "PATCH", kind, one: true, body: [{ name: "name", label: "New name", required: true, example }] },
-  { command: `delete ${what}`, label: `Delete ${what}`, method: "DELETE", kind, one: true },
-];
+export const ALL_TASKS = GROUPS.flatMap(([, tasks]) => tasks);
 
-const LEDGER_ID = { name: "ledger_id", label: "Ledger ID", required: true };
-const ID = { name: "id", label: "Its ID", required: true };
-const AMOUNT = { name: "amount", label: "Amount (minus is money out)", required: true, number: true, pattern: NUMBER, example: "-45" };
-const PERIOD = [
-  { name: "from", label: "From", type: "date" },
-  { name: "to", label: "To", type: "date" },
-];
-const FORMAT = { name: "format", label: "Format (empty is JSON)", example: "csv", pattern: "csv|json" };
-const report = (type, label, query) => ({ command: `report ${type}`, label, method: "GET", kind: "reports", after: type, query: [...query, FORMAT] });
-
-/**
- * What has no command of its own and goes through `vaulted api`.
- * The address is /ledgers/LEDGER_ID/<kind>, then the item's ID when `one` is
- * set, then `after`; tasks with a `path` use that instead. `body` fields become
- * the JSON at the end, `query` fields the part after "?".
- */
-export const API_TASKS = [
-  ...named("accounts", "an account", "Main Account"),
-  ...named("vendors", "a payee", "Corner Bakery"),
-  ...named("categories", "a category", "Groceries"),
-  { command: "list scheduled transactions", label: "List scheduled transactions", method: "GET", kind: "scheduled-transactions" },
-  {
-    command: "schedule a transaction",
-    label: "Schedule a transaction",
-    method: "POST",
-    kind: "scheduled-transactions",
-    body: [
-      { name: "date", label: "First date", type: "date", required: true },
-      { name: "frequency", label: "How often", required: true, value: "Monthly", example: "Weekly, Monthly or 2w", pattern: "Daily|Weekly|Monthly|Yearly|One-time|[1-9][0-9]*[dwmy]" },
-      AMOUNT,
-      { name: "account", label: "Account", required: true, example: "Joint Checking" },
-      { name: "vendor", label: "Payee", required: true, example: "Harbour Rentals" },
-      { name: "category", label: "Category", required: true, example: "Housing" },
-      { name: "end_date", label: "Last date (empty is no end)", type: "date" },
-    ],
-  },
-  { command: "change a scheduled transaction", label: "Change a scheduled transaction", method: "PATCH", kind: "scheduled-transactions", one: true, body: [{ ...AMOUNT, label: "New amount (minus is money out)" }] },
-  { command: "skip a scheduled date", label: "Skip one scheduled date", method: "POST", kind: "scheduled-transactions", one: true, after: "skip", body: [{ name: "date", label: "Date to skip", type: "date", required: true }] },
-  { command: "delete a scheduled transaction", label: "Delete a scheduled transaction", method: "DELETE", kind: "scheduled-transactions", one: true },
-  {
-    command: "create a budget",
-    label: "Create a monthly budget",
-    method: "POST",
-    kind: "budgets",
-    body: [
-      { name: "category", label: "Category (must exist)", required: true, example: "Food" },
-      { name: "target_amount", label: "Target", required: true, number: true, pattern: NUMBER, example: "400" },
-    ],
-  },
-  report("income-expense", "Report: income and expenses", PERIOD),
-  report("net-worth", "Report: net worth", [{ name: "to", label: "On this day (empty is today)", type: "date" }]),
-  report("trends", "Report: month by month", PERIOD),
-  { command: "see the settings", label: "See the app's settings", method: "GET", path: "/settings" },
-  { command: "change the default currency", label: "Change the default currency", method: "PATCH", path: "/settings", body: [{ name: "base_currency", label: "Currency code", required: true, example: "EUR" }] },
-  { command: "change the language", label: "Change the app's language", method: "PATCH", path: "/settings", body: [{ name: "language", label: "Language code", required: true, example: "nl" }] },
-].map((task) => ({
-  body: [],
-  query: [],
-  ...task,
-  fields: [...(task.path ? [] : [LEDGER_ID]), ...(task.one ? [ID] : []), ...(task.body ?? []), ...(task.query ?? [])],
-}));
-
-/** `vaulted api ...` for one of the tasks above. What must still be filled in shows as a word in capitals. */
+/** `vaulted api ...`. What must still be filled in shows as a word in capitals. */
 function buildApiCommand(task, values, shell) {
   const given = ({ name, required }) => String(values[name] ?? "").trim() || (required ? name.toUpperCase() : "");
-  const parts = [task.kind, task.one && given(ID), task.after].filter(Boolean);
-  const path = task.path ?? ["/ledgers", given(LEDGER_ID), ...parts].join("/");
-  const query = new URLSearchParams(task.query.map((field) => [field.name, given(field)]).filter(([, value]) => value)).toString();
-  const words = ["vaulted api", task.method, quoteFor(query ? `${path}?${query}` : path, shell)];
-  if (task.body.length) {
-    const body = task.body.filter(given).map((field) => {
-      const value = given(field);
-      return [field.name, field.number && Number.isFinite(Number(value)) ? Number(value) : value];
-    });
-    words.push(quoteFor(JSON.stringify(Object.fromEntries(body)), shell));
+  const typed = (field) => {
+    if (field.tick) return values[field.name] ? true : undefined;
+    const value = given(field);
+    if (!value) return undefined;
+    if (field.list) return [value];
+    return field.number && Number.isFinite(Number(value)) ? Number(value) : value;
+  };
+  let path = task.path;
+  const rest = [];
+  for (const field of task.fields) {
+    if (field.name === "file") continue;
+    if (path.includes(`{${field.name}}`)) path = path.replace(`{${field.name}}`, encodeURIComponent(given(field)));
+    else rest.push([field.name, typed(field)]);
   }
+  const filled = Object.fromEntries(rest.filter(([, value]) => value !== undefined));
+  let body = {};
+  if (task.method === "GET") {
+    const query = new URLSearchParams(filled).toString();
+    if (query) path += `?${query}`;
+  } else {
+    body = { ...(task.shape?.(filled) ?? filled), ...task.always, ...(task.confirm && !filled.dry_run && { confirm_delete: true }) };
+  }
+  const words = ["vaulted api", task.method, quoteFor(path, shell)];
+  if (Object.keys(body).length) words.push(quoteFor(JSON.stringify(body), shell));
+  const upload = task.fields.find((field) => field.name === "file");
+  if (upload) words.push(`--file ${quoteFor(given(upload), shell)}`);
+  if (task.save && !values.format) words.push(`--out ${task.save}`);
+  if (path.startsWith(L) && String(values.ledger ?? "").trim()) words.push(`--ledger ${quoteFor(String(values.ledger).trim(), shell)}`);
   return words.join(" ");
 }
 
@@ -209,14 +335,14 @@ export function quoteFor(value, shell) {
 
 /** Turns the builder's choices into a command line. Empty values are left out. */
 export function buildCommand(command, values, { shell = "posix", json = false } = {}) {
-  const apiTask = API_TASKS.find((task) => task.command === command);
-  if (apiTask) return buildApiCommand(apiTask, values, shell);
+  const task = ALL_TASKS.find((one) => one.command === command);
+  if (task?.method) return buildApiCommand(task, values, shell);
   const parts = ["vaulted", command];
-  const isArgument = (name) => TASKS.find((task) => task.command === command)?.fields.find((field) => field.name === name)?.argument;
   for (const [name, raw] of Object.entries(values)) {
-    const value = String(raw ?? "").trim();
+    if (raw === true) parts.push(`--${name}`);
+    const value = typeof raw === "boolean" ? "" : String(raw ?? "").trim();
     if (!value) continue;
-    if (isArgument(name)) {
+    if (task?.fields.find((field) => field.name === name)?.argument) {
       parts.push(quoteFor(value, shell));
       continue;
     }

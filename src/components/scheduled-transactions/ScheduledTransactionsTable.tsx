@@ -29,6 +29,8 @@ import {
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/utils/dateFormat";
+import { dueDate } from "@/utils/forecasting";
+import { parseISO } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -84,13 +86,20 @@ export function ScheduledTransactionsTable({
   // A schedule has ended once its next occurrence would fall after the end
   // date: the startup scheduler stops creating transactions for it.
   const isEnded = (transaction: ScheduledTransaction) =>
-    hasScheduleEnded(transaction.end_date, new Date(transaction.date));
+    dueDate(transaction) === null ||
+    hasScheduleEnded(
+      transaction.end_date,
+      parseISO(dueDate(transaction) as string),
+    );
 
   // The next date means nothing once a schedule has ended, so show the marker
   // and the date it stopped instead of an overdue "next" date.
   const renderNextDate = (transaction: ScheduledTransaction) => {
     if (!isEnded(transaction))
-      return formatDisplayDate(transaction.date, i18n.language);
+      return formatDisplayDate(
+        parseISO(dueDate(transaction) as string),
+        i18n.language,
+      );
     const endDate = formatDisplayDate(
       transaction.end_date as string,
       i18n.language,

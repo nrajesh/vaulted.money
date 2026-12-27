@@ -3,6 +3,13 @@
  * terminal runs the real tool. Wired up by src/plugins/vaulted-cli.mjs.
  */
 export const realpathSync = (path) => path;
+export const basename = (path) => path.split(/[/\\]/).pop();
+
+/** Never used: the practice terminal hands the tool its own files (see practice.mjs). */
+export const readFileSync = () => {
+  throw new Error("There are no files here.");
+};
+export const writeFileSync = readFileSync;
 export const pathToFileURL = (path) => new URL(`file://${path}`);
 /** Never called: the practice session passes its own way of asking. */
 export const createInterface = () => {

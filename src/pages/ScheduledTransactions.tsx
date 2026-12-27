@@ -18,7 +18,7 @@ import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
 import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
 import { formatDisplayDate } from "@/utils/dateFormat";
-import { nextOccurrence } from "@/utils/forecasting";
+import { dueDate, nextOccurrence } from "@/utils/forecasting";
 import { useTranslation } from "react-i18next";
 
 const ScheduledTransactionsPage = () => {
@@ -80,7 +80,7 @@ const ScheduledTransactionsPage = () => {
 
       // Date Range (Future looking)
       if (dateRange && dateRange.from) {
-        const tDate = new Date(t.date);
+        const tDate = parseISO(dueDate(t) ?? t.date);
         // Start of 'from' day
         const fromDate = new Date(dateRange.from);
         fromDate.setHours(0, 0, 0, 0);
@@ -134,11 +134,14 @@ const ScheduledTransactionsPage = () => {
     // What is still coming first, soonest at the top; schedules that have
     // ended go to the bottom instead of leading the list with old dates.
     const today = new Date();
+    const time = new Map(
+      result.map((t) => [t.id, parseISO(dueDate(t) ?? t.date).getTime()]),
+    );
     result.sort((a, b) => {
       const ended =
         Number(!isScheduleActive(a.end_date, today)) -
         Number(!isScheduleActive(b.end_date, today));
-      return ended || new Date(a.date).getTime() - new Date(b.date).getTime();
+      return ended || time.get(a.id)! - time.get(b.id)!;
     });
 
     return result;

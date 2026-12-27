@@ -5,7 +5,8 @@
  * dependencies (Node 18+), and the same behaviour on macOS, Windows and Linux:
  * plain text, dates as YYYY-MM-DD, amounts with a dot.
  */
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
@@ -31,7 +32,10 @@ const USAGE = `Usage: node vaulted.mjs <command> [options]
   skip PAYEE                   skip the next date of a scheduled transaction, or
                                --date DATE; asks "skip date or delete series?"
   delete scheduled PAYEE       the same question; --yes deletes the series
-  api METHOD PATH [JSON]       any other Local API request
+  api METHOD PATH [JSON]       any other Local API request; ":ledger" in the path
+                               becomes your ledger's ID, --file PATH sends a file
+                               (a bill, statement, CSV or backup) and --out PATH
+                               saves the answer as a new file
 
   --ledger NAME                needed when you have more than one ledger
   --json                       print the raw answer, for scripts
@@ -54,6 +58,8 @@ const OPTIONS = {
   json: { type: "boolean" },
   yes: { type: "boolean", short: "y" },
   series: { type: "boolean" },
+  file: { type: "string" },
+  out: { type: "string" },
   help: { type: "boolean", short: "h" },
 };
 
@@ -105,6 +111,31 @@ const repeats = (frequency) => {
   return count === "1" ? `every ${UNITS[unit]}` : `every ${count} ${UNITS[unit]}s`;
 };
 
+/** The JSON after "api METHOD PATH", with a hint for the usual cause of trouble. */
+const parseJson = (text = "{}") => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`The last part must be JSON in single quotes, like '{"name": "Main Account"}'. Received: ${text}`);
+  }
+};
+
+/** A file as the fields the request it goes to expects. */
+const fileFields = (file, path, readFile) => {
+  let content;
+  try {
+    content = readFile(file);
+  } catch (error) {
+    throw new Error(`Could not read ${file}: ${error.message}`);
+  }
+  if (/\/(transactions|accounts|vendors|categories)\/import$/.test(path)) return { csv: content.toString("utf8") };
+  if (/\/backups\/import$/.test(path)) return /\.zip$/i.test(file) ? { content_base64: content.toString("base64") } : { content: content.toString("utf8") };
+  return { file_name: basename(file), content_base64: content.toString("base64") };
+};
+
+/** Saves an answer as a new file only its owner can read: it may hold a whole ledger. */
+const saveFile = (file, bytes) => writeFileSync(file, bytes, { flag: "wx", mode: 0o600 });
+
 /** Columns as wide as their longest cell; numbers line up on the right. */
 const table = (rows) => {
   const widths = rows[0].map((_, i) => Math.max(...rows.map((row) => String(row[i] ?? "").length)));
@@ -121,7 +152,7 @@ const table = (rows) => {
     .join("\n");
 };
 
-export async function run(argv, { fetchImpl = fetch, env = process.env, now = new Date(), out = console.log, err = console.error, ask = askInTerminal } = {}) {
+export async function run(argv, { fetchImpl = fetch, env = process.env, now = new Date(), out = console.log, err = console.error, ask = askInTerminal, readFile = readFileSync, writeFile = saveFile } = {}) {
   try {
     // "--amount -5" would read -5 as an option: join the two.
     const args = [];
@@ -136,7 +167,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       return 0;
     }
 
-    const api = async (method, path, { query = {}, body } = {}) => {
+    const api = async (method, path, { query = {}, body, bytes = false } = {}) => {
       const { baseUrl, token } = loadConnection(env);
       const url = new URL(baseUrl.replace(/\/$/, "") + path);
       for (const [key, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(key, String(value));
@@ -150,6 +181,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       } catch {
         throw new Error("Vaulted Money is not running. Open the desktop app and try again.");
       }
+      if (bytes && reply.ok) return { bytes: new Uint8Array(await reply.arrayBuffer()) };
       const raw = await reply.text();
       let json;
       try {
@@ -394,11 +426,23 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       case "api": {
         const [method, path, body] = rest;
         if (!method || !path?.startsWith("/")) throw new Error("Use: api METHOD /path [JSON]");
-        const url = new URL(path, "http://local");
+        // ":ledger" saves looking up the ID; any other request needs no ledger.
+        const filled = /\/:ledger(?=[/?]|$)/.test(path) ? path.replace("/:ledger", `/${(await ledger()).id}`) : path;
+        const url = new URL(filled, "http://local");
         const reply = await api(method.toUpperCase(), url.pathname, {
           query: Object.fromEntries(url.searchParams),
-          body: body === undefined ? undefined : JSON.parse(body),
+          body: body === undefined && !values.file ? undefined : { ...parseJson(body), ...(values.file && fileFields(values.file, url.pathname, readFile)) },
+          bytes: Boolean(values.out),
         });
+        if (values.out) {
+          try {
+            writeFile(values.out, reply.bytes);
+          } catch (error) {
+            throw new Error(error.code === "EEXIST" ? `${values.out} already exists. Choose another name.` : `Could not save ${values.out}: ${error.message}`);
+          }
+          out(`Saved ${values.out}.`);
+          return 0;
+        }
         out(reply.json === undefined ? reply.raw : JSON.stringify(reply.json, null, 2));
         return 0;
       }

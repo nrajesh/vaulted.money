@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { ScheduledTransaction } from "@/types/dataProvider";
 import ScheduledTransactionsPage from "@/pages/ScheduledTransactions";
-import { nextOccurrence, isOccurrence } from "@/utils/forecasting";
+import { dueDate, nextOccurrence, isOccurrence } from "@/utils/forecasting";
 import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
 
 const schedule = (extra: Partial<ScheduledTransaction> = {}) =>
@@ -100,6 +100,18 @@ describe("the dates of a schedule", () => {
   it("looks far enough ahead for a rare one", () => {
     const rare = schedule({ frequency: "7y", ignored_dates: ["2030-01-31"] });
     expect(nextOccurrence(rare, now)).toBe("2037-01-31");
+  });
+
+  it("shows the date after a skipped one", () => {
+    expect(dueDate(schedule())).toBe("2030-01-31T12:00:00");
+    const skipped = { ignored_dates: ["2030-01-31"] };
+    expect(dueDate(schedule(skipped))).toBe("2030-02-28");
+    // A later skip leaves the next date alone.
+    expect(dueDate(schedule({ ignored_dates: ["2030-02-28"] }))).toBe(
+      "2030-01-31T12:00:00",
+    );
+    const last = { ...skipped, end_date: "2030-02-01T12:00:00" };
+    expect(dueDate(schedule(last))).toBeNull();
   });
 
   it("tells its own days from others", () => {

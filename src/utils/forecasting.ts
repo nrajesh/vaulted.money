@@ -198,6 +198,20 @@ export function nextOccurrence(
   return null;
 }
 
+/**
+ * The date to show as a schedule's next: its own date, or the one after it
+ * when that was skipped. Null when skipping used up its last date.
+ */
+export function dueDate(schedule: ScheduledTransaction): string | null {
+  const own = schedule.date.slice(0, 10);
+  const skipped = schedule.ignored_dates?.some(
+    (date) => date.slice(0, 10) === own,
+  );
+  return skipped
+    ? nextOccurrence(schedule, parseISO(schedule.date))
+    : schedule.date;
+}
+
 /** True when the schedule has this day (YYYY-MM-DD), skipped or not. */
 export function isOccurrence(
   schedule: ScheduledTransaction,

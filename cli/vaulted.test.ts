@@ -22,20 +22,23 @@ const fetchImpl = async (url: URL, init: { method: string; body?: string }) => {
     } as ApiRequest,
     { dataProvider },
   );
-  const raw =
-    typeof reply.body === "string"
-      ? reply.body
-      : JSON.stringify(reply.body ?? null);
+  const raw = reply.file
+    ? Buffer.from(reply.file.content, reply.file.encoding ?? "utf8")
+    : Buffer.from(JSON.stringify(reply.body ?? null));
   return {
     ok: reply.status < 400,
     status: reply.status,
-    text: async () => raw,
+    text: async () => raw.toString(),
+    arrayBuffer: async () => new Uint8Array(raw).buffer,
   };
 };
 
 /** What the person answers to "are you sure?", and what they were asked. */
 let answer: string | null = "";
 let questions: string[] = [];
+
+/** The files on this "computer". */
+const files = new Map<string, Buffer>();
 
 const vaulted = async (...argv: string[]) => {
   const out: string[] = [];
@@ -49,6 +52,16 @@ const vaulted = async (...argv: string[]) => {
     ask: async (question: string) => {
       questions.push(question);
       return answer;
+    },
+    readFile: (name: string) => {
+      const content = files.get(name);
+      if (!content) throw new Error("no such file");
+      return content;
+    },
+    writeFile: (name: string, bytes: Uint8Array) => {
+      if (files.has(name))
+        throw Object.assign(new Error("exists"), { code: "EEXIST" });
+      files.set(name, Buffer.from(bytes));
     },
   });
   return { code, out: out.join("\n"), err: err.join("\n") };
@@ -288,11 +301,11 @@ describe("vaulted command line", () => {
       .split("### Schedules, reports and settings")[0];
     const rows = [
       ...section.matchAll(
-        /`vaulted api (\w+) "\/ledgers\/\$LEDGER\/([\w-]+)(\/ID)?"(?: '(.+?)')?`/g,
+        /`vaulted api (\w+) \/ledgers\/:ledger\/([\w-]+)(\/ID)?(?: '(.+?)')?`/g,
       ),
     ];
-    expect(rows).toHaveLength(10);
-    const base = `/ledgers/${await ledgerId()}`;
+    expect(rows).toHaveLength(7);
+    const base = "/ledgers/:ledger";
     const api = async (method: string, path: string, body?: string) => {
       const words = ["api", method, base + path, ...(body ? [body] : [])];
       const reply = await vaulted(...words);
@@ -329,26 +342,18 @@ describe("vaulted command line", () => {
     const commands = [
       ...section.matchAll(/`vaulted api (\w+) "?([^\s"]+)"?(?: '(.+?)')?`/g),
     ];
-    expect(commands).toHaveLength(9);
+    expect(commands).toHaveLength(7);
     const language = JSON.parse((await vaulted("api", "GET", "/settings")).out)
       .language as string;
-    let made = "";
     for (const [, method, path, body] of commands) {
-      const words = [
-        "api",
-        method,
-        path.replace("$LEDGER", await ledgerId()).replace("/ID/", `/${made}/`),
-        ...(body ? [body] : []),
-      ];
+      const words = ["api", method, path, ...(body ? [body] : [])];
       const reply = await vaulted(...words);
       expect(reply, words.join(" ")).toMatchObject({ code: 0, err: "" });
-      made = JSON.parse(reply.out).id ?? made;
     }
     const [schedule] = await dataProvider.getScheduledTransactions(
       await ledgerId(),
     );
     expect(schedule).toMatchObject({ vendor: "Harbour Rentals", amount: -980 });
-    expect(schedule.ignored_dates).toHaveLength(1);
     await vaulted("api", "PATCH", "/settings", JSON.stringify({ language }));
 
     const csv = await vaulted(
@@ -476,5 +481,76 @@ describe("vaulted command line", () => {
       const no = await vaulted("delete", "transaction", plain.id, "--series");
       expect(no.err).toContain("does not come from a schedule");
     });
+  });
+
+  it("fills in the ledger's ID in an api path", async () => {
+    await vaulted(
+      "api",
+      "POST",
+      "/ledgers/:ledger/vendors",
+      '{"name": "Deli"}',
+    );
+    const listed = await vaulted("api", "GET", "/ledgers/:ledger/vendors");
+    expect(listed.out).toContain('"Deli"');
+    await dataProvider.addLedger({
+      name: "Work",
+      currency: "EUR",
+      icon: "wallet",
+      short_name: "",
+    });
+    const unclear = await vaulted("api", "GET", "/ledgers/:ledger/vendors");
+    expect(unclear.err).toContain("--ledger");
+    const work = ["--ledger", "work"];
+    const other = await vaulted(
+      "api",
+      "GET",
+      "/ledgers/:ledger/vendors",
+      ...work,
+    );
+    expect(other.out).not.toContain("Deli");
+    expect((await vaulted("api", "GET", "/ledgers")).code).toBe(0);
+  });
+
+  it("sends and saves files byte for byte", async () => {
+    files.clear();
+    const pdf = Buffer.concat([
+      Buffer.from("%PDF-1.4\n"),
+      Buffer.from([0, 255, 200, 10]),
+    ]);
+    files.set("bill.pdf", pdf);
+    files.set("payees.csv", Buffer.from("Vendor Name\nCafé\n"));
+    const added = await vaulted(
+      ..."add --account Bank --payee Deli --category Food --amount -4 --json".split(
+        " ",
+      ),
+    );
+    const path = `/ledgers/:ledger/transactions/${JSON.parse(added.out).id}/attachment`;
+    expect(
+      await vaulted("api", "PUT", path, "--file", "bill.pdf"),
+    ).toMatchObject({ code: 0 });
+    const saved = await vaulted("api", "GET", path, "--out", "copy.pdf");
+    expect(saved.out).toBe("Saved copy.pdf.");
+    expect(files.get("copy.pdf")).toEqual(pdf);
+    const again = await vaulted("api", "GET", path, "--out", "copy.pdf");
+    expect(again).toMatchObject({ code: 1, out: "" });
+    expect(again.err).toContain("already exists");
+
+    const payees = "/ledgers/:ledger/vendors/import";
+    await vaulted("api", "POST", payees, "--file", "payees.csv");
+    const listed = await vaulted("api", "GET", "/ledgers/:ledger/vendors");
+    expect(listed.out).toContain("Café");
+    const missing = await vaulted("api", "POST", payees, "--file", "nope.csv");
+    expect(missing.err).toContain("Could not read nope.csv");
+  });
+
+  it("explains JSON it cannot read", async () => {
+    const { code, err } = await vaulted(
+      "api",
+      "POST",
+      "/ledgers/:ledger/vendors",
+      "{name: Deli}",
+    );
+    expect(code).toBe(1);
+    expect(err).toContain("must be JSON in single quotes");
   });
 });
