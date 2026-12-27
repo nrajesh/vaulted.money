@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { isScheduleActive } from "@/utils/runway";
 import * as React from "react";
 import { PageActionBar } from "@/components/layout/PageActionBar";
@@ -16,10 +16,13 @@ import { addMonths, addWeeks, addYears } from "date-fns";
 import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
 import { slugify, toStoredDate } from "@/lib/utils";
 import { matchesTransactionText } from "@/utils/searchFilters";
+import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
+import { formatDisplayDate } from "@/utils/dateFormat";
+import { nextOccurrence } from "@/utils/forecasting";
 import { useTranslation } from "react-i18next";
 
 const ScheduledTransactionsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const {
     scheduledTransactions,
@@ -30,6 +33,7 @@ const ScheduledTransactionsPage = () => {
     addTransaction, // For processing 'make happen today'
     invalidateAllData,
     deleteMultipleScheduledTransactions,
+    deleteMultipleTransactions,
     unlinkScheduledTransaction,
   } = useTransactions();
 
@@ -164,7 +168,36 @@ const ScheduledTransactionsPage = () => {
     setIsDialogOpen(true);
   };
 
+  /** The schedule waiting for "skip its next date, or delete the series?". */
+  const [seriesChoice, setSeriesChoice] = React.useState<{
+    id: string;
+    date: string;
+  } | null>(null);
+
   const handleDelete = async (id: string) => {
+    const schedule = scheduledTransactions.find((s) => s.id === id);
+    const date =
+      schedule && schedule.frequency !== "One-time"
+        ? nextOccurrence(schedule)
+        : null;
+    // Nothing left to skip: only the series itself can go.
+    if (date) setSeriesChoice({ id, date });
+    else await deleteSeries(id);
+  };
+
+  const skipNextDate = async ({ id, date }: { id: string; date: string }) => {
+    await deleteMultipleTransactions([
+      { id: `proj_${id}`, is_projected: true, recurrence_id: id, date },
+    ]);
+    toast.success(
+      t("scheduled.page.skipped", {
+        date: formatDisplayDate(parseISO(date), i18n.language),
+        defaultValue: "Skipped {{date}}",
+      }),
+    );
+  };
+
+  const deleteSeries = async (id: string) => {
     try {
       await deleteScheduledTransaction(id);
     } catch (error) {
@@ -405,6 +438,19 @@ const ScheduledTransactionsPage = () => {
           onDuplicate={handleDuplicate}
         />
       </div>
+
+      <DeleteSeriesDialog
+        isOpen={seriesChoice !== null}
+        onClose={() => setSeriesChoice(null)}
+        upcoming
+        date={
+          seriesChoice
+            ? formatDisplayDate(parseISO(seriesChoice.date), i18n.language)
+            : undefined
+        }
+        onOnlyThis={() => seriesChoice && void skipNextDate(seriesChoice)}
+        onSeries={() => seriesChoice && void deleteSeries(seriesChoice.id)}
+      />
 
       <AddEditScheduledTransactionDialog
         isOpen={isDialogOpen}

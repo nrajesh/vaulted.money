@@ -1,4 +1,4 @@
-import { toStoredDate } from "@/lib/utils";
+import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 import { isSkipped } from "@/utils/scheduleUtils";
 import { ScheduledTransaction, Transaction } from "@/types/dataProvider";
 import {
@@ -165,5 +165,46 @@ export function projectScheduledTransactions(
 
   return projected.sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  );
+}
+
+/** The dates of one schedule in a period, as the Transactions screen lists them. */
+const datesBetween = (schedule: ScheduledTransaction, from: Date, to: Date) => {
+  // Projecting repeats everything; a one-time schedule has a single date.
+  if (schedule.frequency === "One-time") {
+    const only = parseISO(schedule.date);
+    const inside = only >= startOfDay(from) && only <= endOfDay(to);
+    return inside && !isSkipped(schedule.ignored_dates, only)
+      ? [formatDateToYYYYMMDD(only)]
+      : [];
+  }
+  return projectScheduledTransactions([schedule], from, to).map((t) =>
+    formatDateToYYYYMMDD(t.date),
+  );
+};
+
+/** The next date (YYYY-MM-DD) a schedule will post, or null when none is left. */
+export function nextOccurrence(
+  schedule: ScheduledTransaction,
+  now: Date = new Date(),
+): string | null {
+  const start = parseISO(schedule.date);
+  const from = start > now ? start : now;
+  // A short look first: a daily schedule has hundreds of dates a year.
+  for (const years of [1, 5, 60]) {
+    const [first] = datesBetween(schedule, from, addYears(from, years));
+    if (first) return first;
+  }
+  return null;
+}
+
+/** True when the schedule has this day (YYYY-MM-DD), skipped or not. */
+export function isOccurrence(
+  schedule: ScheduledTransaction,
+  day: string,
+): boolean {
+  const date = parseISO(day.slice(0, 10));
+  return (
+    datesBetween({ ...schedule, ignored_dates: [] }, date, date).length > 0
   );
 }

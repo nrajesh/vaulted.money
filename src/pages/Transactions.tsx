@@ -72,6 +72,8 @@ import { useAIConfig } from "@/hooks/useAIConfig";
 import { Link } from "react-router-dom";
 import { isAiReady } from "@/utils/aiModels";
 import { Button } from "@/components/ui/button";
+import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
+import { formatDisplayDate } from "@/utils/dateFormat";
 import { useTranslation } from "react-i18next";
 import { withSafetyBackup } from "@/utils/safetyBackup";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
@@ -79,8 +81,17 @@ import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 const isUncategorized = (t: { category?: string | null }) =>
   !t.category?.trim() || t.category.toLowerCase() === "uncategorized";
 
+/** What a delete needs to know about an entry; projected ones are dates to come. */
+interface DeletableEntry {
+  id: string;
+  transfer_id?: string;
+  is_projected?: boolean;
+  recurrence_id?: string;
+  date?: string;
+}
+
 const Transactions = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   //   const session = useSession();
   const {
@@ -89,6 +100,7 @@ const Transactions = () => {
     isLoadingTransactions,
     isLoadingScheduledTransactions,
     deleteMultipleTransactions,
+    deleteMultipleScheduledTransactions,
     invalidateAllData,
     addTransaction,
     accounts,
@@ -435,35 +447,14 @@ const Transactions = () => {
     targetId,
   ]);
 
-  // Memoized handlers to prevent unnecessary re-renders of TransactionTable/TransactionRow
-  const handleDeleteTransactionsWrapper = React.useCallback(
-    async (
-      items: {
-        id: string;
-        transfer_id?: string;
-        is_projected?: boolean;
-        recurrence_id?: string;
-        date?: string;
-      }[],
-    ) => {
-      // Simplified Logic: Directly delete without prompting.
-      // Real transactions are deleted. Projected transactions are 'skipped'.
-      const extendedItems = items.map((i) => {
-        // Find full object to carry extra metadata if needed (like recurrence_id for projected items)
-        // Actually, filteredTransactions should have it.
-        const full = filteredTransactions.find((t) => t.id === i.id);
-        return full
-          ? {
-              ...i,
-              ...full,
-              transfer_id: full.transfer_id || undefined,
-              recurrence_id: full.recurrence_id || undefined,
-            }
-          : i;
-      });
+  /** Entries waiting for "only this, or the whole series?". */
+  const [seriesChoice, setSeriesChoice] = React.useState<DeletableEntry[]>([]);
 
-      await deleteMultipleTransactions(extendedItems);
-      if (extendedItems.some((i) => "is_projected" in i && i.is_projected)) {
+  const deleteEntries = React.useCallback(
+    async (entries: DeletableEntry[]) => {
+      // Real transactions are deleted. Projected transactions are 'skipped'.
+      await deleteMultipleTransactions(entries);
+      if (entries.some((entry) => entry.is_projected)) {
         toast({
           title: t("transactions.skippedUpcoming", {
             defaultValue:
@@ -472,9 +463,49 @@ const Transactions = () => {
         });
       }
     },
-    [t, toast, filteredTransactions, deleteMultipleTransactions],
+    [t, toast, deleteMultipleTransactions],
   );
-  // Removed handleConfirmDelete and related dialogs.
+
+  // Memoized handlers to prevent unnecessary re-renders of TransactionTable/TransactionRow
+  const handleDeleteTransactionsWrapper = React.useCallback(
+    async (items: DeletableEntry[]) => {
+      const entries = items.map((item) => {
+        // The list only passes ids; what decides is on the full entry.
+        const full = filteredTransactions.find((t) => t.id === item.id);
+        return full
+          ? {
+              ...item,
+              ...full,
+              transfer_id: full.transfer_id || undefined,
+              recurrence_id: full.recurrence_id || undefined,
+            }
+          : item;
+      });
+      // Part of a running series: ask whether the series goes too.
+      const repeats = entries.some((entry) =>
+        scheduledTransactions.some(
+          (schedule) =>
+            schedule.id === entry.recurrence_id &&
+            schedule.frequency !== "One-time",
+        ),
+      );
+      if (repeats) setSeriesChoice(entries);
+      else await deleteEntries(entries);
+    },
+    [filteredTransactions, scheduledTransactions, deleteEntries],
+  );
+
+  const deleteWithSeries = async (entries: DeletableEntry[]) => {
+    const series = entries
+      .map((entry) => entry.recurrence_id)
+      .filter((id) => scheduledTransactions.some((s) => s.id === id));
+    // A date still to come goes with its series; there is nothing to skip.
+    const posted = entries.filter((entry) => !entry.is_projected);
+    await deleteMultipleScheduledTransactions(
+      [...new Set(series)] as string[],
+      posted.map((entry) => entry.id),
+    );
+  };
 
   const handleScheduleTransactions = (
     selectedTransactions: Transaction[],
@@ -1352,6 +1383,19 @@ const Transactions = () => {
           invalidateAllData();
         }}
         transactionToEdit={editingTransaction}
+      />
+
+      <DeleteSeriesDialog
+        isOpen={seriesChoice.length > 0}
+        onClose={() => setSeriesChoice([])}
+        upcoming={seriesChoice.every((entry) => entry.is_projected)}
+        count={seriesChoice.length}
+        date={formatDisplayDate(
+          seriesChoice[0]?.date ?? new Date(),
+          i18n.language,
+        )}
+        onOnlyThis={() => void deleteEntries(seriesChoice)}
+        onSeries={() => void deleteWithSeries(seriesChoice)}
       />
 
       <AddEditScheduledTransactionDialog
