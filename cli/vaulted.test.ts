@@ -285,7 +285,7 @@ describe("vaulted command line", () => {
     const guide = readFileSync(resolve(__dirname, "README.md"), "utf8");
     const section = guide
       .split("### Edit or delete anything else")[1]
-      .split("## Recipes")[0];
+      .split("### Schedules, reports and settings")[0];
     const rows = [
       ...section.matchAll(
         /`vaulted api (\w+) "\/ledgers\/\$LEDGER\/([\w-]+)(\/ID)?"(?: '(.+?)')?`/g,
@@ -319,5 +319,44 @@ describe("vaulted command line", () => {
         if (table.name !== "ledgers") await table.clear();
       }
     }
+  });
+
+  it("does what the guide's schedules, reports and settings table says", async () => {
+    const guide = readFileSync(resolve(__dirname, "README.md"), "utf8");
+    const section = guide
+      .split("### Schedules, reports and settings")[1]
+      .split("## Recipes")[0];
+    const commands = [
+      ...section.matchAll(/`vaulted api (\w+) "?([^\s"]+)"?(?: '(.+?)')?`/g),
+    ];
+    expect(commands).toHaveLength(9);
+    const language = JSON.parse((await vaulted("api", "GET", "/settings")).out)
+      .language as string;
+    let made = "";
+    for (const [, method, path, body] of commands) {
+      const words = [
+        "api",
+        method,
+        path.replace("$LEDGER", await ledgerId()).replace("/ID/", `/${made}/`),
+        ...(body ? [body] : []),
+      ];
+      const reply = await vaulted(...words);
+      expect(reply, words.join(" ")).toMatchObject({ code: 0, err: "" });
+      made = JSON.parse(reply.out).id ?? made;
+    }
+    const [schedule] = await dataProvider.getScheduledTransactions(
+      await ledgerId(),
+    );
+    expect(schedule).toMatchObject({ vendor: "Harbour Rentals", amount: -980 });
+    expect(schedule.ignored_dates).toHaveLength(1);
+    await vaulted("api", "PATCH", "/settings", JSON.stringify({ language }));
+
+    const csv = await vaulted(
+      "api",
+      "GET",
+      `/ledgers/${await ledgerId()}/reports/trends?format=csv`,
+    );
+    expect(csv.code).toBe(0);
+    expect(csv.out).not.toContain("{");
   });
 });
