@@ -1,2 +1,6 @@
 "Add a transaction to ${applicationName}" = "Voeg een transactie toe aan ${applicationName}";
 "Record a payment in ${applicationName}" = "Noteer een betaling in ${applicationName}";
+"Add a transaction in ${applicationName}" = "Zet een transactie in ${applicationName}";
+"Record a transaction in ${applicationName}" = "Noteer een transactie in ${applicationName}";
+"Add a payment to ${applicationName}" = "Voeg een betaling toe aan ${applicationName}";
+"Add a payment in ${applicationName}" = "Zet een betaling in ${applicationName}";

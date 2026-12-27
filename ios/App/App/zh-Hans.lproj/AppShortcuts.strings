@@ -1,2 +1,6 @@
 "Add a transaction to ${applicationName}" = "添加交易到 ${applicationName}";
 "Record a payment in ${applicationName}" = "记录付款到 ${applicationName}";
+"Add a transaction in ${applicationName}" = "在 ${applicationName} 中添加交易";
+"Record a transaction in ${applicationName}" = "记录交易到 ${applicationName}";
+"Add a payment to ${applicationName}" = "添加付款到 ${applicationName}";
+"Add a payment in ${applicationName}" = "在 ${applicationName} 中添加付款";

@@ -346,7 +346,7 @@ First release on Google Play.
 
 ### Release notes for 2.7.0 [500]
 
-Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 24 (TestFlight builds used up to 23).
+Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 25 (TestFlight builds used up to 24).
 
 **The bill photo reader is new** since 2.6.1 (the app is about 13 MB bigger and Tamil print is not read). Try a bill scan on a real Android phone, Windows and Linux before release.
 
