@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightOpenAPI, { createOpenAPISidebarGroup } from "starlight-openapi";
 import remarkMermaid from "./src/plugins/remark-mermaid.mjs";
+import vaultedCli from "./src/plugins/vaulted-cli.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { GROUPS, ROUTES, routeUrl } from "./scripts/routes.mjs";
@@ -36,6 +37,9 @@ export default defineConfig({
   site: "https://docs.vaulted.money",
   markdown: { remarkPlugins: [remarkMermaid] },
   vite: {
+    // The practice terminal on the "Command line" page runs the real cli/vaulted.mjs.
+    plugins: [vaultedCli()],
+    server: { fs: { allow: [".."] } },
     // The diagram library is one large chunk, loaded only on pages with a diagram.
     build: { chunkSizeWarningLimit: 3000 },
     // An inline (empty) PostCSS config stops Vite searching up the folders and

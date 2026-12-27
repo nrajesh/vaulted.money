@@ -22,6 +22,7 @@ flowchart LR
         direction TB
         API["Local API<br/>every endpoint"]:::data
         COOK["API Cookbook<br/>recipes"]:::data
+        CLI["Command line<br/>vaulted in a terminal"]:::data
         PM["Postman collection"]:::data
         MCP["MCP server<br/>for AI agents"]:::data
         PLUG["Claude Code plugin"]:::data
@@ -80,6 +81,7 @@ flowchart LR
 | --- | --- |
 | [Local API](API.md) | Reference for the desktop REST API: endpoints, filters, errors, security model. |
 | [API Cookbook](API_COOKBOOK.md) | Recipes: month-end routines, using the app without the GUI, building your own interface. |
+| [Command line](../cli/README.md) | The `vaulted` tool: set-up, every command, recipes, and a practice terminal on the docs site. |
 | [Postman collection](postman/README.md) | A ready-made collection that doubles as the API's test suite. |
 | [MCP server](../mcp/README.md) | How an AI agent (Claude, Codex, a local model) reaches your ledger. |
 | [Claude Code plugin](../plugins/vaulted-money/README.md) | The plugin and its skills (budget check, bank CSV import, spending review). |

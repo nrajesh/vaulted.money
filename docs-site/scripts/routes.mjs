@@ -39,6 +39,8 @@ export const ROUTES = [
   { repoPath: "documentation/postman/README.md", route: "postman", group: "automate", label: "Postman" },
   { repoPath: "mcp/README.md", route: "ai-agents", group: "automate", title: "AI agents (MCP server)", label: "AI agents" },
   { repoPath: "plugins/vaulted-money/README.md", route: "claude-plugin", group: "automate", label: "Claude plugin" },
+  // Last in the group, so it sits right above the generated "API reference".
+  { repoPath: "cli/README.md", route: "cli", group: "automate", title: "Command line", label: "Command line (CLI)" },
 
   { repoPath: "documentation/SETUP.md", route: "setup", group: "build", title: "Setup and builds" },
   { repoPath: "documentation/DEVELOPER_GUIDE.md", route: "developer-guide", group: "build" },
