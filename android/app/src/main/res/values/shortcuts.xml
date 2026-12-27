@@ -3,4 +3,11 @@
     <string name="shortcut_add_transaction">Add transaction</string>
     <string name="shortcut_add_account">Add account</string>
     <string name="shortcut_search">Search transactions</string>
+    <string name="shortcut_quick_note">Quick note</string>
+    <string name="quick_note_amount">Amount</string>
+    <string name="quick_note_payee">Payee (optional)</string>
+    <string name="quick_note_save">Save</string>
+    <string name="quick_note_need_amount">Enter an amount</string>
+    <string name="quick_note_saved">Noted. Check it in Vaulted Money.</string>
+    <string name="quick_note_failed">Could not save the note</string>
 </resources>

@@ -3,4 +3,11 @@
     <string name="shortcut_add_transaction">添加交易</string>
     <string name="shortcut_add_account">添加账户</string>
     <string name="shortcut_search">搜索交易</string>
+    <string name="shortcut_quick_note">快速记录</string>
+    <string name="quick_note_amount">金额</string>
+    <string name="quick_note_payee">收款方（可选）</string>
+    <string name="quick_note_save">保存</string>
+    <string name="quick_note_need_amount">请输入金额</string>
+    <string name="quick_note_saved">已记下。请在 Vaulted Money 中核对。</string>
+    <string name="quick_note_failed">无法保存记录</string>
 </resources>

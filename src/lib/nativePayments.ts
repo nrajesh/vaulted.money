@@ -2,8 +2,10 @@ import { registerPlugin } from "@capacitor/core";
 import type { WaitingPayment } from "@/utils/paymentInbox";
 
 /**
- * Card payments the "Record card payment" shortcut noted while the app was
- * closed. Native side: `ios/App/App/AppActions.swift` (keep the two in step).
+ * Payments noted while the app was closed: by the "Record card payment"
+ * shortcut on iPhone, by the quick note window on Android. Native side:
+ * `ios/App/App/AppActions.swift` and `android/.../PaymentQueue.java` (keep them
+ * in step).
  */
 interface VaultedPaymentsPlugin {
   list(): Promise<{ payments: WaitingPayment[] }>;

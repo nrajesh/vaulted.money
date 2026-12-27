@@ -297,6 +297,8 @@ Siri only knows these exact wordings. Other wordings get a reply that Vaulted Mo
 
 **Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Card payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
 
+**Quick note (Android).** Press and hold the app icon and choose **Quick note**, or drag it from that menu to your home screen. Type the amount, and the payee if you like, then press **Save**. The app stays closed. Next time you open Transactions the note waits under **Card payments to check**: press **Review**, choose the account, check the form and save, or **Discard** it. Waiting notes stay on this phone only: they are not in backups or sync. Android does not tell apps about tap to pay purchases the way the iPhone does, so note those by hand.
+
 ## Swipe And Long Press
 
 On a touch screen, the cards in these lists answer to a finger:

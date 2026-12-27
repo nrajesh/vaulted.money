@@ -1,6 +1,6 @@
 import type { AreaTranslations } from "./types";
 
-/** Card payments noted by the iPhone shortcut, waiting to be checked. */
+/** Card payments noted by the phone's shortcuts, waiting to be checked. */
 const words = (
   title: string,
   review: string,

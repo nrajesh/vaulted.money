@@ -3,4 +3,11 @@
     <string name="shortcut_add_transaction">பரிவர்த்தனை சேர்</string>
     <string name="shortcut_add_account">கணக்கு சேர்</string>
     <string name="shortcut_search">பரிவர்த்தனைகளைத் தேடு</string>
+    <string name="shortcut_quick_note">விரைவுக் குறிப்பு</string>
+    <string name="quick_note_amount">தொகை</string>
+    <string name="quick_note_payee">பெறுநர் (விருப்பம்)</string>
+    <string name="quick_note_save">சேமி</string>
+    <string name="quick_note_need_amount">ஒரு தொகையை உள்ளிடவும்</string>
+    <string name="quick_note_saved">குறிக்கப்பட்டது. Vaulted Money-இல் சரிபார்க்கவும்.</string>
+    <string name="quick_note_failed">குறிப்பைச் சேமிக்க முடியவில்லை</string>
 </resources>

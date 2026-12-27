@@ -23,6 +23,16 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Opened only by the app's own shortcut (see QuickNoteActivity). -->
+        <activity
+            android:name=".QuickNoteActivity"
+            android:label="@string/shortcut_quick_note"
+            android:theme="@style/Theme.AppCompat.DayNight.Dialog"
+            android:windowSoftInputMode="stateVisible|adjustResize"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

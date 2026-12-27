@@ -3,4 +3,11 @@
     <string name="shortcut_add_transaction">Añadir movimiento</string>
     <string name="shortcut_add_account">Añadir cuenta</string>
     <string name="shortcut_search">Buscar movimientos</string>
+    <string name="shortcut_quick_note">Nota rápida</string>
+    <string name="quick_note_amount">Importe</string>
+    <string name="quick_note_payee">Beneficiario (opcional)</string>
+    <string name="quick_note_save">Guardar</string>
+    <string name="quick_note_need_amount">Introduce un importe</string>
+    <string name="quick_note_saved">Anotado. Revísalo en Vaulted Money.</string>
+    <string name="quick_note_failed">No se pudo guardar la nota</string>
 </resources>
