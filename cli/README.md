@@ -6,7 +6,7 @@ Check a balance, find a payment or record a coffee without leaving your terminal
 - **Private.** It only talks to the app on your own computer and sends nothing anywhere else.
 - **Made for scripts too.** Add `--json` to any command and pass the answer on.
 
-It comes with the desktop app from version 2.6.2.
+It comes with the desktop app from version 2.7.0.
 
 > On [docs.vaulted.money/cli](https://docs.vaulted.money/cli/) you can practise in the page itself: the simple examples below have a **Try it** button that runs them on made-up books.
 
@@ -14,7 +14,7 @@ It comes with the desktop app from version 2.6.2.
 
 | You need | Good to know |
 | --- | --- |
-| **The Vaulted Money desktop app**, 2.6.2 or newer | [Get it](../documentation/INSTALL.md) for macOS, Windows or Linux. It is a paid app. The website and the phone apps can't answer the tool. |
+| **The Vaulted Money desktop app**, 2.7.0 or newer | [Get it](../documentation/INSTALL.md) for macOS, Windows or Linux. It is a paid app. The website and the phone apps can't answer the tool. |
 | **At least one ledger** in that app | No books yet? **Generate demo data** in the app gives you some to practise on. Only do this in an empty app: it replaces everything already there. |
 | **The app running** on the same computer, under the same user | The tool asks the app for everything, so it can't work on its own or from another computer. |
 | **[Node.js](https://nodejs.org)** 18 or newer | Free. [Step 2](#2-check-nodejs) shows how to see whether you have it. |

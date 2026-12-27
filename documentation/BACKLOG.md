@@ -3,9 +3,9 @@
 Only what is still open. Finished items are removed; their history is in git.
 Move an item into a spec under `specs/` when work on it starts.
 
-Trimmed on 26 December 2026. The 2.6.2 plan is `specs/037-release-2-6-2/plan.md`.
+Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `specs/037-release-2-6-2/plan.md`.
 
-## Decide: build for 2.6.2 or later
+## Decide: build for 2.7.0 or later
 
 - **Bill scan: read payment QR codes.** A till receipt's barcode holds no total or shop name, but invoice codes (the European "BCD" payment code, Swiss QR bills) hold payee and amount and could fill both in exactly.
 - **Siri follow-up questions.** Siri does not yet ask for a missing amount, payee or account.
@@ -61,4 +61,4 @@ Trimmed on 26 December 2026. The 2.6.2 plan is `specs/037-release-2-6-2/plan.md`
 
 ## Known limits
 
-- Dates imported on the Transactions screen before the 2.6.2 fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.
+- Dates imported on the Transactions screen before the 2.7.0 fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.

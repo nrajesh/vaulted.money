@@ -72,7 +72,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"2.6.2\"\n}"
+              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"2.7.0\"\n}"
             }
           ]
         },
