@@ -277,14 +277,21 @@ The desktop app can run a local API so you can manage your data with scripts, Po
 
 Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also ask Siri, or use the "Add transaction" action in Shortcuts. The form opens; nothing is saved until you press Save.
 
-**What to say to Siri (iPhone).** Say the phrase for your phone's language, including the app's name. Siri opens the form and you fill in the amount and details there.
+**Using Siri (iPhone).**
 
-| Language | Phrases                                                                             |
-| -------- | ----------------------------------------------------------------------------------- |
-| English  | "Add a transaction to Vaulted Money", "Record a payment in Vaulted Money"           |
-| Spanish  | "Añadir un movimiento en Vaulted Money", "Anotar un pago en Vaulted Money"          |
-| Dutch    | "Voeg een transactie toe aan Vaulted Money", "Noteer een betaling in Vaulted Money" |
-| Chinese  | "添加交易到 Vaulted Money", "记录付款到 Vaulted Money"                              |
+1. Open Vaulted Money once after installing or updating it, and give the phone a minute.
+2. Ask Siri with one of the phrases below, including the app's name.
+3. The first time, your iPhone asks **Turn on "Vaulted Money" shortcuts with Siri?** Tap **Turn On**.
+4. The form opens. Fill in the amount and details, then press **Save**.
+
+Siri only knows these exact wordings. Other wordings get a reply that Vaulted Money has not added support for that. Use the phrases for your phone's language.
+
+| Language | Say one of these                                                                                                                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English  | "Add a transaction to Vaulted Money", "Add a transaction in Vaulted Money", "Record a transaction in Vaulted Money", "Add a payment to Vaulted Money", "Add a payment in Vaulted Money", "Record a payment in Vaulted Money"                         |
+| Spanish  | "Añadir un movimiento en Vaulted Money", "Añadir un movimiento a Vaulted Money", "Anotar un movimiento en Vaulted Money", "Añadir un pago a Vaulted Money", "Añadir un pago en Vaulted Money", "Anotar un pago en Vaulted Money"                     |
+| Dutch    | "Voeg een transactie toe aan Vaulted Money", "Zet een transactie in Vaulted Money", "Noteer een transactie in Vaulted Money", "Voeg een betaling toe aan Vaulted Money", "Zet een betaling in Vaulted Money", "Noteer een betaling in Vaulted Money" |
+| Chinese  | "添加交易到 Vaulted Money", "在 Vaulted Money 中添加交易", "记录交易到 Vaulted Money", "添加付款到 Vaulted Money", "在 Vaulted Money 中添加付款", "记录付款到 Vaulted Money"                                                                         |
 
 **Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record card payment** and run it after paying. It asks for the amount, keeps the app closed, and the payment waits under **Card payments to check** (described below).
 

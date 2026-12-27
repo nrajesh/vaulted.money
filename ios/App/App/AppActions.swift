@@ -146,6 +146,10 @@ struct VaultedShortcuts: AppShortcutsProvider {
             phrases: [
                 "Add a transaction to \(.applicationName)",
                 "Record a payment in \(.applicationName)",
+                "Add a transaction in \(.applicationName)",
+                "Record a transaction in \(.applicationName)",
+                "Add a payment to \(.applicationName)",
+                "Add a payment in \(.applicationName)",
             ],
             shortTitle: "Add transaction",
             systemImageName: "plus"
