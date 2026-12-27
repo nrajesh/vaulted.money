@@ -104,7 +104,10 @@ find("[data-reset]").addEventListener("click", () =>
 
 // The builder
 const builder = find<HTMLFormElement>("[data-builder]");
-const task = find<HTMLSelectElement>("[data-task]");
+const about = find<HTMLSelectElement>("[data-about]");
+const taskMenus = [...root.querySelectorAll<HTMLSelectElement>("[data-task]")];
+/** The action chosen for the thing chosen. */
+const chosen = () => taskMenus.find((menu) => menu.dataset.task === about.value)!.value;
 const shell = find<HTMLSelectElement>("[data-shell]");
 const json = find<HTMLInputElement>("[data-json]");
 const jsonChoice = find("[data-json-choice]");
@@ -114,17 +117,18 @@ const copy = find<HTMLButtonElement>("[data-copy]");
 
 const fieldsOf = (command: string) => builder.querySelector<HTMLFieldSetElement>(`[data-fields="${command}"]`)!;
 const compose = (forShell: string) => {
-  const inputs = fieldsOf(task.value).querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select");
+  const inputs = fieldsOf(chosen()).querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select");
   const values = Object.fromEntries(
     [...inputs].map((field) => [field.name, field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : field.value]),
   );
-  return buildCommand(task.value, values, { shell: forShell, json: json.checked });
+  return buildCommand(chosen(), values, { shell: forShell, json: json.checked });
 };
 const refresh = () => {
+  for (const menu of taskMenus) menu.closest("label")!.hidden = menu.dataset.task !== about.value;
   for (const fields of builder.querySelectorAll<HTMLFieldSetElement>("[data-fields]")) {
-    fields.hidden = fields.disabled = fields.dataset.fields !== task.value;
+    fields.hidden = fields.disabled = fields.dataset.fields !== chosen();
   }
-  const { api, realOnly } = fieldsOf(task.value).dataset;
+  const { api, realOnly } = fieldsOf(chosen()).dataset;
   jsonChoice.hidden = api !== undefined; // `api` always prints JSON
   runBuilt.hidden = realOnly !== undefined;
   built.textContent = compose(shell.value);
