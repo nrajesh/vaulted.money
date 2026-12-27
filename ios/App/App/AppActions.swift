@@ -23,7 +23,8 @@ struct AddTransactionIntent: AppIntent {
     static let description = IntentDescription("Opens the form for a new transaction. Nothing is saved until you press Save.")
     static let openAppWhenRun = true
 
-    @Parameter(title: "Amount") var amount: Double?
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double?
     @Parameter(title: "Payee") var payee: String?
     @Parameter(title: "Account") var account: String?
 
@@ -45,6 +46,8 @@ struct WaitingPayment: Codable {
     let payee: String
     let card: String
     let date: String
+    /// Money received. Missing in notes saved before this was added.
+    var income: Bool? = nil
 }
 
 /// Kept in a file inside the app's own storage until the person saves or
@@ -85,6 +88,26 @@ enum PaymentQueue {
     }
 }
 
+/// The number in an amount as typed or as the card automation hands it over
+/// ("€ 12,50", "EUR 8.00"), or nil when it is not an amount.
+enum NotedAmount {
+    static func checked(_ text: String) -> String? {
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Currency signs and codes may surround the figure; nothing else may.
+        let figure = typed.replacingOccurrences(
+            of: #"[A-Z]{0,3}\p{Sc}|\b[A-Z]{3}\b|\b(kr|Kr|Fr|Rs)\b\.?|zł|Kč|元"#,
+            with: "",
+            options: .regularExpression
+        )
+        let pattern = #"^[\s+-]*\d[\d.,'’\s]*-?\s*$"#
+        guard figure.range(of: pattern, options: .regularExpression) != nil,
+              figure.range(of: "[1-9]", options: .regularExpression) != nil
+        else { return nil }
+        // Only the number is kept: the account decides the currency.
+        return figure.filter { !$0.isWhitespace }
+    }
+}
+
 /// For a "when I tap my card" automation: notes the payment without opening the
 /// app. The person checks it next time they do.
 struct RecordCardPaymentIntent: AppIntent {
@@ -92,17 +115,75 @@ struct RecordCardPaymentIntent: AppIntent {
     static let description = IntentDescription("Notes a card payment without opening the app. You check and save it later.")
     static let openAppWhenRun = false
 
-    @Parameter(title: "Amount") var amount: String
+    @Parameter(title: "Amount", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation))
+    var amount: String
     @Parameter(title: "Payee") var payee: String?
     @Parameter(title: "Card") var card: String?
 
     func perform() async throws -> some IntentResult {
+        guard let checked = NotedAmount.checked(amount) else {
+            throw $amount.needsValueError("Enter a number, such as 12.50")
+        }
         try PaymentQueue.add(WaitingPayment(
             id: UUID().uuidString,
-            amount: amount,
+            amount: checked,
             payee: payee ?? "",
             card: card ?? "",
             date: ISO8601DateFormatter().string(from: Date())
+        ))
+        return .result()
+    }
+}
+
+/// For noting money spent by hand. "Record card payment" stays for the card
+/// automation, which hands the amount over as text.
+struct RecordExpenseIntent: AppIntent {
+    static let title: LocalizedStringResource = "Record expense"
+    static let description = IntentDescription("Notes money spent without opening the app. You check and save it later.")
+    static let openAppWhenRun = false
+
+    // A number, so Shortcuts asks with a number keypad.
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double
+    @Parameter(title: "Payee") var payee: String?
+
+    func perform() async throws -> some IntentResult {
+        guard amount > 0 else {
+            throw $amount.needsValueError("Enter a number, such as 12.50")
+        }
+        try PaymentQueue.add(WaitingPayment(
+            id: UUID().uuidString,
+            amount: String(amount),
+            payee: payee ?? "",
+            card: "",
+            date: ISO8601DateFormatter().string(from: Date())
+        ))
+        return .result()
+    }
+}
+
+/// The same for money received.
+struct RecordIncomeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Record income"
+    static let description = IntentDescription("Notes money received without opening the app. You check and save it later.")
+    static let openAppWhenRun = false
+
+    // A number, so Shortcuts asks with a number keypad.
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double
+    @Parameter(title: "Payee") var payee: String?
+
+    func perform() async throws -> some IntentResult {
+        guard amount > 0 else {
+            throw $amount.needsValueError("Enter a number, such as 12.50")
+        }
+        try PaymentQueue.add(WaitingPayment(
+            id: UUID().uuidString,
+            amount: String(amount),
+            payee: payee ?? "",
+            card: "",
+            date: ISO8601DateFormatter().string(from: Date()),
+            income: true
         ))
         return .result()
     }
@@ -121,7 +202,10 @@ public class VaultedPaymentsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func list(_ call: CAPPluginCall) {
         do {
             let payments = try PaymentQueue.all().map {
-                ["id": $0.id, "amount": $0.amount, "payee": $0.payee, "card": $0.card, "date": $0.date]
+                [
+                    "id": $0.id, "amount": $0.amount, "payee": $0.payee, "card": $0.card, "date": $0.date,
+                    "income": $0.income ?? false
+                ]
             }
             call.resolve(["payments": payments])
         } catch {

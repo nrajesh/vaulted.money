@@ -47,4 +47,43 @@ describe("PaymentInboxTray", () => {
     fireEvent.click(screen.getByRole("button", { name: /^discard$/i }));
     expect(onDiscard).toHaveBeenCalledWith("1");
   });
+
+  const two = [...payments, { ...payments[0], id: "2", income: true }];
+
+  it("discards everything at once, after asking", () => {
+    const onDiscard = vi.fn();
+    render(
+      <PaymentInboxTray
+        payments={two}
+        onReview={vi.fn()}
+        onDiscard={onDiscard}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /discard all/i }));
+    expect(onDiscard).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^discard all$/i }));
+    expect(onDiscard.mock.calls).toEqual([["1"], ["2"]]);
+  });
+
+  it("marks money received", () => {
+    render(
+      <PaymentInboxTray
+        payments={two}
+        onReview={vi.fn()}
+        onDiscard={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByText("Income")).toHaveLength(1);
+  });
+
+  it("shows amounts the way the app writes money", () => {
+    render(
+      <PaymentInboxTray
+        payments={[{ ...payments[0], amount: "€ 1234,5" }]}
+        onReview={vi.fn()}
+        onDiscard={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("1,234.50")).toBeInTheDocument();
+  });
 });

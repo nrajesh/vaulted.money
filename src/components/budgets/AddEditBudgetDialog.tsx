@@ -1,4 +1,5 @@
 import { categoryPathLabel } from "@/utils/categoryPath";
+import { AmountInput } from "@/components/ui/amount-input";
 import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useForm, type Resolver } from "react-hook-form";
@@ -854,12 +855,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                             })}
                       </FormLabel>
                       <FormControl>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          placeholder="0.00"
-                          {...field}
-                        />
+                        <AmountInput placeholder="0.00" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

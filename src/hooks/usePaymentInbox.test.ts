@@ -32,7 +32,13 @@ describe("usePaymentInbox", () => {
     expect(result.current.payments).toEqual([]);
   });
 
-  it("does nothing away from the iPhone", () => {
+  it("lists quick notes on Android too", async () => {
+    native.platform = "android";
+    const { result } = renderHook(() => usePaymentInbox());
+    await waitFor(() => expect(result.current.payments).toEqual([item]));
+  });
+
+  it("does nothing away from the phone apps", () => {
     native.platform = "web";
     const { result } = renderHook(() => usePaymentInbox());
     expect(native.list).not.toHaveBeenCalled();

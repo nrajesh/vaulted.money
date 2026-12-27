@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatDisplayDate } from "@/utils/dateFormat";
-import type { WaitingPayment } from "@/utils/paymentInbox";
+import { paymentAmount, type WaitingPayment } from "@/utils/paymentInbox";
 
 interface Props {
   payments: WaitingPayment[];
@@ -21,22 +21,48 @@ interface Props {
   onDiscard: (id: string) => void;
 }
 
-/** Card payments not yet in the ledger, set apart at the top of Transactions. */
+/** Written like every amount in the app; unreadable text stays as typed. */
+const shownAmount = (payment: WaitingPayment) => {
+  const value = paymentAmount(payment);
+  return value > 0
+    ? new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value)
+    : payment.amount;
+};
+
+/** Noted payments not yet in the ledger, set apart at the top of Transactions. */
 export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
   const { t, i18n } = useTranslation();
-  const [discarding, setDiscarding] = useState<WaitingPayment | null>(null);
+  const [discarding, setDiscarding] = useState<WaitingPayment[]>([]);
   if (payments.length === 0) return null;
   const discard = t("paymentInbox.discard", { defaultValue: "Discard" });
+  const discardAll = t("paymentInbox.discardAll", {
+    defaultValue: "Discard all",
+  });
+  const several = discarding.length > 1;
 
   return (
     <section className="rounded-lg border-2 border-dashed border-amber-600 p-3 dark:border-amber-400">
-      <h2 className="flex items-center gap-2 font-semibold">
-        <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
-        {t("paymentInbox.title", {
-          count: payments.length,
-          defaultValue: "Card payments to check: {{count}}",
-        })}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
+          {t("paymentInbox.title", {
+            count: payments.length,
+            defaultValue: "Payments to check: {{count}}",
+          })}
+        </h2>
+        {payments.length > 1 && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDiscarding(payments)}
+          >
+            {discardAll}
+          </Button>
+        )}
+      </div>
       <ul className="mt-2 divide-y">
         {payments.map((payment) => (
           <li
@@ -47,8 +73,13 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
               <div className="font-medium">
                 {payment.payee}{" "}
                 <span className="whitespace-nowrap tabular-nums">
-                  {payment.amount}
+                  {shownAmount(payment)}
                 </span>
+                {payment.income && (
+                  <span className="ml-2 text-sm text-emerald-700 dark:text-emerald-400">
+                    {t("paymentInbox.income", { defaultValue: "Income" })}
+                  </span>
+                )}
               </div>
               <div className="text-sm text-muted-foreground">
                 {[
@@ -66,7 +97,7 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => setDiscarding(payment)}
+                onClick={() => setDiscarding([payment])}
               >
                 {discard}
               </Button>
@@ -75,20 +106,29 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
         ))}
       </ul>
       <AlertDialog
-        open={!!discarding}
-        onOpenChange={(open) => !open && setDiscarding(null)}
+        open={discarding.length > 0}
+        onOpenChange={(open) => !open && setDiscarding([])}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t("paymentInbox.discardTitle", {
-                defaultValue: "Discard this payment?",
-              })}
+              {several
+                ? t("paymentInbox.discardAllTitle", {
+                    defaultValue: "Discard all waiting payments?",
+                  })
+                : t("paymentInbox.discardTitle", {
+                    defaultValue: "Discard this payment?",
+                  })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {t("paymentInbox.discardHint", {
-                defaultValue: "It will not be added to your transactions.",
-              })}
+              {several
+                ? t("paymentInbox.discardAllHint", {
+                    defaultValue:
+                      "None of them will be added to your transactions.",
+                  })
+                : t("paymentInbox.discardHint", {
+                    defaultValue: "It will not be added to your transactions.",
+                  })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -96,9 +136,9 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
               {t("common.cancel", { defaultValue: "Cancel" })}
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => discarding && onDiscard(discarding.id)}
+              onClick={() => discarding.forEach((p) => onDiscard(p.id))}
             >
-              {discard}
+              {several ? discardAll : discard}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

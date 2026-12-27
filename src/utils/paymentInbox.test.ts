@@ -56,4 +56,9 @@ describe("payment inbox", () => {
       date: "2026-03-04T12:00:00",
     });
   });
+
+  it("fills the form as money received when it was noted as income", () => {
+    const draft = draftFromPayment({ ...payment, income: true }, "", []);
+    expect(draft.amount).toBe(12.5);
+  });
 });

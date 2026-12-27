@@ -6,3 +6,8 @@
 "Card" = "அட்டை";
 "Opens the form for a new transaction. Nothing is saved until you press Save." = "புதிய பரிவர்த்தனைப் படிவத்தைத் திறக்கும். சேமி அழுத்தும் வரை எதுவும் சேமிக்கப்படாது.";
 "Notes a card payment without opening the app. You check and save it later." = "செயலியைத் திறக்காமல் அட்டைக் கட்டணத்தைக் குறித்து வைக்கும். பிறகு சரிபார்த்துச் சேமிக்கலாம்.";
+"Record income" = "வருமானத்தைப் பதிவுசெய்";
+"Notes money received without opening the app. You check and save it later." = "செயலியைத் திறக்காமல் பெற்ற பணத்தைக் குறிக்கும். பின்னர் சரிபார்த்துச் சேமிக்கலாம்.";
+"Enter a number, such as 12.50" = "12.50 போன்ற ஒரு எண்ணை உள்ளிடவும்";
+"Record expense" = "செலவைப் பதிவுசெய்";
+"Notes money spent without opening the app. You check and save it later." = "செயலியைத் திறக்காமல் செலவழித்த பணத்தைக் குறிக்கும். பின்னர் சரிபார்த்துச் சேமிக்கலாம்.";

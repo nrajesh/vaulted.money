@@ -6,9 +6,18 @@
         android:shortcutShortLabel="@string/shortcut_add_transaction">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.vaultedmoney.app"
+            android:targetPackage="com.vaultedmoney.android"
             android:targetClass="com.vaultedmoney.app.MainActivity"
             android:data="vaultedmoney://add-transaction" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick-note"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:shortcutShortLabel="@string/shortcut_quick_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.vaultedmoney.android"
+            android:targetClass="com.vaultedmoney.app.QuickNoteActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="add-account"
@@ -16,7 +25,7 @@
         android:shortcutShortLabel="@string/shortcut_add_account">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.vaultedmoney.app"
+            android:targetPackage="com.vaultedmoney.android"
             android:targetClass="com.vaultedmoney.app.MainActivity"
             android:data="vaultedmoney://add-account" />
     </shortcut>
@@ -26,7 +35,7 @@
         android:shortcutShortLabel="@string/shortcut_search">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.vaultedmoney.app"
+            android:targetPackage="com.vaultedmoney.android"
             android:targetClass="com.vaultedmoney.app.MainActivity"
             android:data="vaultedmoney://search" />
     </shortcut>

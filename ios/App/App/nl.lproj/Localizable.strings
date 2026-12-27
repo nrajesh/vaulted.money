@@ -6,3 +6,8 @@
 "Card" = "Kaart";
 "Opens the form for a new transaction. Nothing is saved until you press Save." = "Opent het formulier voor een nieuwe transactie. Er wordt niets opgeslagen tot je op Opslaan tikt.";
 "Notes a card payment without opening the app. You check and save it later." = "Noteert een kaartbetaling zonder de app te openen. Je controleert en bewaart die later.";
+"Record income" = "Inkomsten noteren";
+"Notes money received without opening the app. You check and save it later." = "Noteert ontvangen geld zonder de app te openen. Je controleert en bewaart het later.";
+"Enter a number, such as 12.50" = "Voer een getal in, bijvoorbeeld 12,50";
+"Record expense" = "Uitgave noteren";
+"Notes money spent without opening the app. You check and save it later." = "Noteert uitgegeven geld zonder de app te openen. Je controleert en bewaart het later.";
