@@ -21,6 +21,8 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
     <Input
       ref={ref}
       type="number"
+      // The digits-only keypad on phones; these amounts have no sign.
+      inputMode="decimal"
       step="0.01"
       value={value === 0 ? "" : value}
       onFocus={(event) => {
