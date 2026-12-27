@@ -1,4 +1,5 @@
 import * as React from "react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -317,9 +318,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                       <FormItem>
                         <FormLabel>Credit limit</FormLabel>
                         <FormControl>
-                          <Input
-                            type="number"
-                            step="0.01"
+                          <AmountInput
                             placeholder="e.g. 5000"
                             {...field}
                             value={field.value ?? ""}

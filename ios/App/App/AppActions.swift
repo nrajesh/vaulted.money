@@ -23,7 +23,8 @@ struct AddTransactionIntent: AppIntent {
     static let description = IntentDescription("Opens the form for a new transaction. Nothing is saved until you press Save.")
     static let openAppWhenRun = true
 
-    @Parameter(title: "Amount") var amount: Double?
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double?
     @Parameter(title: "Payee") var payee: String?
     @Parameter(title: "Account") var account: String?
 
@@ -142,16 +143,17 @@ struct RecordExpenseIntent: AppIntent {
     static let openAppWhenRun = false
 
     // A number, so Shortcuts asks with a number keypad.
-    @Parameter(title: "Amount") var amount: Double
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double
     @Parameter(title: "Payee") var payee: String?
 
     func perform() async throws -> some IntentResult {
-        guard amount != 0 else {
+        guard amount > 0 else {
             throw $amount.needsValueError("Enter a number, such as 12.50")
         }
         try PaymentQueue.add(WaitingPayment(
             id: UUID().uuidString,
-            amount: String(abs(amount)),
+            amount: String(amount),
             payee: payee ?? "",
             card: "",
             date: ISO8601DateFormatter().string(from: Date())
@@ -167,16 +169,17 @@ struct RecordIncomeIntent: AppIntent {
     static let openAppWhenRun = false
 
     // A number, so Shortcuts asks with a number keypad.
-    @Parameter(title: "Amount") var amount: Double
+    @Parameter(title: "Amount", inclusiveRange: (0, 1_000_000_000_000))
+    var amount: Double
     @Parameter(title: "Payee") var payee: String?
 
     func perform() async throws -> some IntentResult {
-        guard amount != 0 else {
+        guard amount > 0 else {
             throw $amount.needsValueError("Enter a number, such as 12.50")
         }
         try PaymentQueue.add(WaitingPayment(
             id: UUID().uuidString,
-            amount: String(abs(amount)),
+            amount: String(amount),
             payee: payee ?? "",
             card: "",
             date: ISO8601DateFormatter().string(from: Date()),
