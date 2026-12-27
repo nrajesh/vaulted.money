@@ -10,4 +10,6 @@
     <string name="quick_note_need_amount">Vul een bedrag in</string>
     <string name="quick_note_saved">Genoteerd. Controleer het in Vaulted Money.</string>
     <string name="quick_note_failed">De notitie kon niet worden opgeslagen</string>
+    <string name="quick_note_expense">Uitgave</string>
+    <string name="quick_note_income">Inkomsten</string>
 </resources>

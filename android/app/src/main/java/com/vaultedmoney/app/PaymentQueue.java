@@ -32,13 +32,14 @@ final class PaymentQueue {
         return new JSONArray(new String(file.readFully(), StandardCharsets.UTF_8));
     }
 
-    static synchronized void add(Context context, String amount, String payee)
+    static synchronized void add(Context context, String amount, String payee, boolean income)
             throws IOException, JSONException {
         JSONObject payment = new JSONObject();
         payment.put("id", UUID.randomUUID().toString());
         payment.put("amount", amount);
         payment.put("payee", payee);
         payment.put("card", "");
+        payment.put("income", income);
         payment.put("date", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString());
         write(context, all(context).put(payment));
     }

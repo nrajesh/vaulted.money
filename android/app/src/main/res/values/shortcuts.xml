@@ -10,4 +10,6 @@
     <string name="quick_note_need_amount">Enter an amount</string>
     <string name="quick_note_saved">Noted. Check it in Vaulted Money.</string>
     <string name="quick_note_failed">Could not save the note</string>
+    <string name="quick_note_expense">Expense</string>
+    <string name="quick_note_income">Income</string>
 </resources>

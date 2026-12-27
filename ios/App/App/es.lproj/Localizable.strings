@@ -6,3 +6,6 @@
 "Card" = "Tarjeta";
 "Opens the form for a new transaction. Nothing is saved until you press Save." = "Abre el formulario de un movimiento nuevo. No se guarda nada hasta que pulses Guardar.";
 "Notes a card payment without opening the app. You check and save it later." = "Anota un pago con tarjeta sin abrir la app. Lo revisas y guardas después.";
+"Record income" = "Registrar ingreso";
+"Notes money received without opening the app. You check and save it later." = "Anota dinero recibido sin abrir la app. Lo revisas y guardas después.";
+"Enter a number, such as 12.50" = "Escribe un número, por ejemplo 12,50";

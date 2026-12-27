@@ -10,4 +10,6 @@
     <string name="quick_note_need_amount">Introduce un importe</string>
     <string name="quick_note_saved">Anotado. Revísalo en Vaulted Money.</string>
     <string name="quick_note_failed">No se pudo guardar la nota</string>
+    <string name="quick_note_expense">Gasto</string>
+    <string name="quick_note_income">Ingreso</string>
 </resources>

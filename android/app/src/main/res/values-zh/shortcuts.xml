@@ -10,4 +10,6 @@
     <string name="quick_note_need_amount">请输入金额</string>
     <string name="quick_note_saved">已记下。请在 Vaulted Money 中核对。</string>
     <string name="quick_note_failed">无法保存记录</string>
+    <string name="quick_note_expense">支出</string>
+    <string name="quick_note_income">收入</string>
 </resources>

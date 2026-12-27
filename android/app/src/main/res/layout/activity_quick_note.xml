@@ -10,6 +10,28 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/quick_note_expense"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/quick_note_expense" />
+
+            <RadioButton
+                android:id="@+id/quick_note_income"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/quick_note_income" />
+        </RadioGroup>
+
         <EditText
             android:id="@+id/quick_note_amount"
             android:layout_width="match_parent"
