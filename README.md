@@ -55,7 +55,7 @@ Every page is also published, with a menu and search, at [docs.vaulted.money](ht
 
 - [Getting started](documentation/GETTING_STARTED.md) and the [User guide](documentation/USER_GUIDE.md)
 - [Where your data goes](documentation/DATA_FLOWS.md)
-- [Local API](documentation/API.md) for scripts, and [AI agents](mcp/README.md) (desktop)
+- [Command line](cli/README.md) and [Local API](documentation/API.md) for scripts, and [AI agents](mcp/README.md) (desktop)
 - [Setup and builds](documentation/SETUP.md) and [Architecture](documentation/ARCHITECTURE.md) for developers
 - [Every page](documentation/README.md)
 

@@ -1,17 +1,21 @@
 ---
 /**
- * Wraps Starlight's page body: adds the data-flow map on its page, and draws Mermaid diagrams, in the reader's
+ * Wraps Starlight's page body: adds the data-flow map and the practice terminal on their pages, and draws Mermaid diagrams, in the reader's
  * light or dark theme, and redraws them when the theme changes.
  */
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 import DataFlowMap from "./DataFlowMap.astro";
+import CliPractice from "./CliPractice.astro";
 
 // "Where your data goes" opens with the clickable map instead of its Mermaid picture.
 const isDataFlows = Astro.locals.starlightRoute.id === "data-flows";
+// "Command line" opens with a terminal to practise in.
+const isCli = Astro.locals.starlightRoute.id === "cli";
 ---
 
 <Default>
   {isDataFlows && <DataFlowMap />}
+  {isCli && <CliPractice />}
   <slot />
 </Default>
 

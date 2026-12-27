@@ -269,7 +269,7 @@ If a device says the file is encrypted or the passphrase is wrong, enter the pas
 
 ## Local API (Desktop App)
 
-The desktop app can run a local API so you can manage your data with scripts, Postman or your own interface instead of the GUI. It is off by default. Turn it on in Settings, copy the token, and see [API.md](API.md) and [API_COOKBOOK.md](API_COOKBOOK.md) for what you can do. It only accepts connections from your own computer and is not available in the web or mobile apps.
+The desktop app can run a local API so you can manage your data with scripts, Postman or your own interface instead of the GUI. It is off by default. Turn it on in Settings, copy the token, and see [API.md](API.md) and [API_COOKBOOK.md](API_COOKBOOK.md) for what you can do. For quick look-ups from a terminal there is also a ready-made [command line tool](../cli/README.md), which needs no token. The API only accepts connections from your own computer and is not available in the web or mobile apps.
 
 ## App Icon Shortcuts And Siri (Phones)
 

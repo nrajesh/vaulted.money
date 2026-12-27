@@ -1,20 +1,355 @@
 # Vaulted Money on the command line
 
-Read your books and add transactions from a terminal. It talks to the desktop app on the same computer, so the app must be running with **Settings, AI & agents, Allow agents to connect** switched on. Nothing leaves your computer.
+Check a balance, find a payment or record a coffee without leaving your terminal. `vaulted` talks to the Vaulted Money desktop app on the same computer, so you see the same books in both, and what you add in one appears in the other.
 
-It needs Node.js 18 or newer and behaves the same on macOS, Windows and Linux.
+- **One small tool, nothing to install with it.** It needs [Node.js](https://nodejs.org) 18 or newer and works the same on macOS, Windows and Linux.
+- **Private.** It only talks to the app on your own computer and sends nothing anywhere else.
+- **Made for scripts too.** Add `--json` to any command and pass the answer on.
+
+It comes with the desktop app from version 2.6.2.
+
+> On [docs.vaulted.money/cli](https://docs.vaulted.money/cli/) you can practise in the page itself: the simple examples below have a **Try it** button that runs them on made-up books.
+
+## Set it up
+
+### 1. Let the app answer
+
+Open the desktop app, go to **AI & agents** in the menu and switch on **Allow agents to connect**. The same switch covers scripts and this tool. Leave the app running; closing its window is fine, quitting it is not.
+
+There is no token to copy: the tool finds the app's own settings.
+
+### 2. Check Node.js
 
 ```bash
-node cli/vaulted.mjs ledgers
-node cli/vaulted.mjs accounts --ledger "Home Budget"
-node cli/vaulted.mjs transactions --search bakery --limit 10
-node cli/vaulted.mjs add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50
-node cli/vaulted.mjs budgets
-node cli/vaulted.mjs api GET /ledgers
+node --version
 ```
 
-The installed desktop app carries the tool too, as `cli/vaulted.mjs` in its resources folder.
+You need `v18` or higher. If the command is not found, install Node.js from [nodejs.org](https://nodejs.org) and open a new terminal.
 
-`--json` prints the raw answer for scripts. A failed command exits with code 1. `--help` lists every option.
+### 3. Give the tool a short name
 
-The token is read from the desktop app's own settings, as the [agent server](../mcp/README.md) does, or from `VM_TOKEN`.
+This makes `vaulted` work from any folder. Do it once.
+
+**macOS** (app in the Applications folder)
+
+```zsh
+echo 'vaulted() { node "/Applications/Vaulted Money.app/Contents/Resources/cli/vaulted.mjs" "$@"; }' >> ~/.zshrc
+source ~/.zshrc
+```
+
+**Linux, installed from the `.deb`**
+
+```sh
+echo 'vaulted() { node "/opt/Vaulted Money/resources/cli/vaulted.mjs" "$@"; }' >> ~/.bashrc
+source ~/.bashrc
+```
+
+**Linux AppImage.** An AppImage moves its files on every start, so keep your own copy of the tool. It is two files, and they must stay in these two folders:
+
+```sh
+mkdir -p ~/vaulted-cli/cli ~/vaulted-cli/mcp
+curl -fL https://raw.githubusercontent.com/nrajesh/vaulted.money/main/cli/vaulted.mjs -o ~/vaulted-cli/cli/vaulted.mjs
+curl -fL https://raw.githubusercontent.com/nrajesh/vaulted.money/main/mcp/server.mjs -o ~/vaulted-cli/mcp/server.mjs
+echo 'vaulted() { node "$HOME/vaulted-cli/cli/vaulted.mjs" "$@"; }' >> ~/.bashrc
+source ~/.bashrc
+```
+
+**Windows.** In PowerShell, keep your own copy of the same two files:
+
+```powershell
+mkdir -Force "$HOME\vaulted-cli\cli", "$HOME\vaulted-cli\mcp"
+iwr https://raw.githubusercontent.com/nrajesh/vaulted.money/main/cli/vaulted.mjs -OutFile "$HOME\vaulted-cli\cli\vaulted.mjs"
+iwr https://raw.githubusercontent.com/nrajesh/vaulted.money/main/mcp/server.mjs -OutFile "$HOME\vaulted-cli\mcp\server.mjs"
+if (!(Test-Path $PROFILE)) { New-Item -Force $PROFILE }
+Add-Content $PROFILE 'function vaulted { node "$HOME\vaulted-cli\cli\vaulted.mjs" @args }'
+. $PROFILE
+```
+
+If Windows says that running scripts is disabled, allow your own with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` and open a new window.
+
+Your own copy does not update with the app. Run the download lines again after an update.
+
+**From the source code.** In a clone of the repository, use `node cli/vaulted.mjs` wherever this page says `vaulted`.
+
+### 4. Say hello
+
+```bash
+vaulted ledgers
+```
+
+If your ledgers appear, you are done. If not, see [When something goes wrong](#when-something-goes-wrong).
+
+## Your first five minutes
+
+**What do I have?**
+
+```bash
+vaulted accounts
+```
+
+```text
+Account         Type         Balance  Currency
+Everyday Card   Credit Card  -193.45  EUR
+Joint Checking  Checking     3320.15  EUR
+Rainy Day       Savings      6211.80  EUR
+```
+
+**Where did it go?** Newest first, 20 at a time.
+
+```bash
+vaulted transactions
+```
+
+**When was I last at the bakery?**
+
+```bash
+vaulted transactions --search bakery
+```
+
+**Record something.** Minus is money out, plus is money in.
+
+```bash
+vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50
+```
+
+**Am I still within budget?**
+
+```bash
+vaulted budgets
+```
+
+## The commands
+
+| Command | What it does |
+| --- | --- |
+| [`vaulted ledgers`](#ledgers) | Lists your ledgers |
+| [`vaulted accounts`](#accounts) | Accounts and their balances |
+| [`vaulted transactions`](#transactions) | Finds transactions, newest first |
+| [`vaulted add`](#add) | Adds one transaction |
+| [`vaulted budgets`](#budgets) | What you spent against each budget and savings goal |
+| [`vaulted api`](#api) | Sends any other request to the app |
+| `vaulted --help` | Shows every option |
+
+Two options work with the first five:
+
+| Option | What it does |
+| --- | --- |
+| `--ledger NAME` | Which ledger to use. Needed only when you have more than one. Capitals don't matter. |
+| `--json` | Prints the full raw answer instead of a table |
+
+Put names with spaces in quotes: `--account "Joint Checking"`.
+
+### ledgers
+
+```bash
+vaulted ledgers
+```
+
+Shows each ledger's name and currency. Use the name with `--ledger` in the other commands.
+
+### accounts
+
+```bash
+vaulted accounts --ledger "Home Budget"
+```
+
+Balances are in each account's own currency and count transactions up to today, as the app does.
+
+### transactions
+
+| Option | What it does |
+| --- | --- |
+| `--search TEXT` | Finds the text in the payee, category, sub-category, account or note |
+| `--from DATE` | From this day on, as `YYYY-MM-DD` |
+| `--to DATE` | Up to and including this day |
+| `--account NAME` | One account. Type the name exactly, capitals included. |
+| `--limit N` | How many to show: 20 unless you say otherwise, 1000 at most |
+
+Options add up, so this finds food paid from one account:
+
+```bash
+vaulted transactions --search food --account "Joint Checking" --limit 5
+```
+
+`--search` looks for the exact text. It does not read phrases such as "last month" the way the app's search box does; use `--from` and `--to` for dates.
+
+### add
+
+| Option | What it does |
+| --- | --- |
+| `--account NAME` | Required. The account it belongs to |
+| `--payee NAME` | Required. Who you paid, or who paid you |
+| `--category NAME` | Required. The category |
+| `--amount N` | Required. `-12.50` is money out, `12.50` is money in. Use a dot, not a comma. |
+| `--date DATE` | The day, as `YYYY-MM-DD`. Today if you leave it out |
+| `--note TEXT` | A note |
+
+```bash
+vaulted add --account "Joint Checking" --payee "Maple Street Studio" --category Salary --amount 2650 --note "This month"
+```
+
+> **Check the spelling of names.** As in the app, an account, payee or category that doesn't exist yet is created. A typo in `--account` gives you a new account.
+
+To take back a mistake, delete it in the app, or see [Undo what you added](#undo-what-you-added).
+
+### budgets
+
+```bash
+vaulted budgets
+```
+
+`Spent` counts the budget's current period, in the budget's currency. Savings goals are in the same list.
+
+### api
+
+The five commands above cover the everyday things. `vaulted api` reaches everything else the app can do: reports, transfers, scheduled transactions, imports and backups.
+
+```bash
+vaulted api GET /ledgers
+```
+
+The pattern is `vaulted api METHOD /path [JSON]`. Every path is in the [Local API guide](../documentation/API.md), and `vaulted api GET /` lists them for your version of the app.
+
+> **`api` does what you ask, at once.** There is no "are you sure?". `DELETE /ledgers/…` removes that ledger and everything in it. Many bigger changes accept `"dry_run": true`, which shows the result without changing anything. Use it first.
+
+Most paths need the ledger's id. Look it up once and reuse it:
+
+```sh
+LEDGER=$(vaulted ledgers --json | jq -r '.data[] | select(.name == "Home Budget") | .id')
+vaulted api GET "/ledgers/$LEDGER/insights"
+```
+
+In PowerShell:
+
+```powershell
+$LEDGER = (vaulted ledgers --json | ConvertFrom-Json).data | Where-Object name -eq "Home Budget" | ForEach-Object id
+vaulted api GET "/ledgers/$LEDGER/insights"
+```
+
+## Recipes
+
+These are for macOS and Linux, and most use [jq](https://jqlang.org), a small tool that picks values out of JSON. They use `$LEDGER` from the step just above.
+
+### Show only the budgets you have broken
+
+```sh
+vaulted budgets --json |
+  jq -r '.data[] | select((.is_goal | not) and .spent_amount > .target_amount)
+    | "\(.category_name): \(.spent_amount) of \(.target_amount) \(.currency)"'
+```
+
+### Add up what you spent somewhere
+
+```sh
+vaulted transactions --search bakery --from 2026-01-01 --limit 1000 --json |
+  jq '[.data[].amount] | add'
+```
+
+### Move money between accounts
+
+`add` records one side only. A transfer needs both, linked:
+
+```sh
+vaulted api POST "/ledgers/$LEDGER/transactions/transfer" \
+  '{"from_account": "Joint Checking", "to_account": "Rainy Day", "amount": 200, "date": "2026-03-02"}'
+```
+
+### Export to a spreadsheet
+
+```sh
+vaulted api GET "/ledgers/$LEDGER/transactions/export?from=2026-01-01&delimiter=," > transactions.csv
+```
+
+### Get a month's income and expenses
+
+```sh
+vaulted api GET "/ledgers/$LEDGER/reports/income-expense?from=2026-03-01&to=2026-03-31"
+```
+
+### Add a list of expenses
+
+With a file `expenses.csv` holding lines such as `2026-03-02,Corner Bakery,Food,-4.50`:
+
+```sh
+while IFS=, read -r date payee category amount; do
+  vaulted add --account "Joint Checking" --date "$date" --payee "$payee" --category "$category" --amount "$amount"
+done < expenses.csv
+```
+
+For a real bank statement, use the app's own import: it spots duplicates and lets you check first.
+
+### Undo what you added
+
+`--json` prints the new transaction with its id. Keep it, and you can delete exactly that one:
+
+```sh
+ID=$(vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50 --json | jq -r .id)
+vaulted api DELETE "/ledgers/$LEDGER/transactions/$ID"
+```
+
+It prints `null` when it worked.
+
+### Save a backup
+
+```sh
+(umask 077; vaulted api GET /backups/export > vaulted-backup.json)
+```
+
+This file is **not encrypted** and holds all your books, so keep it somewhere safe. `umask 077` makes it readable by you only. Attached bills are not in it; for encrypted backups with bills, use the app.
+
+## Use it in scripts
+
+- **Success or failure:** the exit code is `0` when it worked and `1` when it didn't.
+- **Output and errors are separate:** answers go to standard output, error messages to standard error.
+- **The same everywhere:** dates are `YYYY-MM-DD` and amounts use a dot, whatever your computer's language.
+- **Lists in JSON** are under `data`. Payees are called `vendor` there, and notes `remarks`.
+
+```sh
+if ! vaulted accounts --json > balances.json; then
+  echo "Could not reach Vaulted Money"
+fi
+```
+
+In scheduled jobs (cron, launchd) your `vaulted` shortcut isn't loaded, so write the full paths of `node` and `vaulted.mjs`. The app must be running at that moment.
+
+## When something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| `Vaulted Money is not running` | Open the desktop app and try again. |
+| `Vaulted Money's Local API is off` | Switch on **Allow agents to connect** on the **AI & agents** page. |
+| `Could not find Vaulted Money` | Open the desktop app once on this computer, as the same user. |
+| `Vaulted Money is hidden` | Quick hide is on. Unlock the app and try again. |
+| `Say which ledger with --ledger` | You have several. Add `--ledger` and one of the names it lists. |
+| `Missing --payee` (or another option) | `add` needs an account, payee, category and amount. |
+| `must be a number like -12.50` | Write the amount with a dot and no currency sign. |
+| `must be a date (YYYY-MM-DD)` | Write dates like `2026-03-02`. |
+| `Nothing to show.` | Nothing matched. Check the dates and the exact account name. |
+| `argument is ambiguous` | The value starts with a dash. Tie it to its option: `--payee="-name"`. |
+| `command not found: vaulted` | Open a new terminal, or repeat [step 3](#3-give-the-tool-a-short-name). |
+| `Cannot find module` | The app moved, or your own copy is missing one of its two files. Repeat [step 3](#3-give-the-tool-a-short-name). |
+
+Two more for Windows:
+
+- **Git Bash** rewrites paths such as `/ledgers`. Put `MSYS_NO_PATHCONV=1` before `vaulted api`, or use PowerShell.
+- **Windows PowerShell 5** drops the double quotes inside JSON. Use PowerShell 7.3 or newer for `vaulted api POST` and `PATCH`.
+
+## Settings for special cases
+
+You normally need none of these. They are environment variables:
+
+| Variable | What it does |
+| --- | --- |
+| `VM_TOKEN` | Uses this token instead of looking it up. Find it under **Local API → Advanced** on the **AI & agents** page. |
+| `VM_BASE_URL` | The app's address, if it isn't `http://127.0.0.1:47821/api/v1`. A port changed in the app is found without it. |
+| `VM_CONFIG_FILE` | Reads the app's settings from this file |
+
+The token opens all your books. Don't put it in a script you share. **Generate new token** on the same page makes the old one useless.
+
+## Good to know
+
+- The tool never keeps a copy of your books. It asks the app, prints the answer and stops.
+- Switch **Allow agents to connect** off and the tool gets no answers, until you switch it on again.
+- What you pass on to other programs is up to you. Files you export are ordinary files.
+
+**Where next:** the [API cookbook](../documentation/API_COOKBOOK.md) has longer recipes, the [Local API guide](../documentation/API.md) lists everything `vaulted api` can reach, and [AI agents](../mcp/README.md) shows how to ask about your books in plain words.
