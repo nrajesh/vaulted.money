@@ -5,13 +5,15 @@
  * button under every simple `vaulted` example in the text. Nothing is sent or
  * saved. Without JavaScript the page is still the complete guide.
  */
-import { TASKS } from "../scripts/cli/commands.mjs";
+import { API_TASKS, TASKS } from "../scripts/cli/commands.mjs";
 
 const EXAMPLES = [
   { label: "Balances", command: "vaulted accounts" },
   { label: "Find a payee", command: "vaulted transactions --search bakery" },
   { label: "Add an expense", command: 'vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50' },
   { label: "Budgets", command: "vaulted budgets" },
+  { label: "Change a budget", command: "vaulted edit budget Food --amount 450" },
+  { label: "Delete a budget", command: "vaulted delete budget Fun" },
   { label: "All options", command: "vaulted --help" },
 ];
 ---
@@ -47,7 +49,12 @@ const EXAMPLES = [
       <div class="fields">
         <label>I want to
           <select data-task>
-            {TASKS.map((task) => <option value={task.command}>{task.label}</option>)}
+            <optgroup label="Everyday">
+              {TASKS.map((task) => <option value={task.command}>{task.label}</option>)}
+            </optgroup>
+            <optgroup label="Everything else">
+              {API_TASKS.map((task) => <option value={task.command}>{task.label}</option>)}
+            </optgroup>
           </select>
         </label>
         <label>My terminal
@@ -57,7 +64,7 @@ const EXAMPLES = [
           </select>
         </label>
       </div>
-      {TASKS.map((task, index) => (
+      {[...TASKS, ...API_TASKS].map((task, index) => (
         <fieldset data-fields={task.command} hidden={index > 0} disabled={index > 0}>
           <legend class="sr-only">{task.label}</legend>
           <div class="fields">
@@ -70,21 +77,31 @@ const EXAMPLES = [
                   value={field.value}
                   placeholder={field.example && `e.g. ${field.example}`}
                   required={field.required}
+                  pattern={field.pattern}
+                  title={field.pattern && "A number with a dot, such as -12.50"}
                   autocomplete="off"
                 />
               </label>
             ))}
-            {task.command !== "ledgers" && (
+            {task.command !== "ledgers" && !task.kind && (
               <label>Ledger (if you have several)<input name="ledger" type="text" autocomplete="off" /></label>
             )}
           </div>
+          {task.kind && (
+            <p class="hint">
+              {task.method === "DELETE" && <strong>This deletes at once, without asking. </strong>}
+              <code>vaulted ledgers --json</code> shows the ledger ID.{" "}
+              {task.method !== "POST" && <>Then <code>{`vaulted api GET /ledgers/LEDGER_ID/${task.kind}`}</code> shows the other one. </>}
+              The practice books don't have this, so copy the command and run it in your own terminal.
+            </p>
+          )}
         </fieldset>
       ))}
-      <label class="check"><input type="checkbox" data-json /> Raw JSON, for a script</label>
+      <label class="check" data-everyday><input type="checkbox" data-json /> Raw JSON, for a script</label>
       <output data-built></output>
       <div class="chips">
         <button type="button" data-copy>Copy</button>
-        <button type="submit">Run it above</button>
+        <button type="submit" data-everyday>Run it above</button>
       </div>
     </form>
   </details>
@@ -233,6 +250,14 @@ const EXAMPLES = [
     margin: 0;
     padding: 0;
     min-width: 0;
+  }
+  .hint {
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
+    overflow-wrap: anywhere;
+  }
+  [data-everyday][hidden] {
+    display: none;
   }
   .fields {
     display: grid;

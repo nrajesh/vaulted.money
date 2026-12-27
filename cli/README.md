@@ -134,6 +134,12 @@ vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food -
 vaulted budgets
 ```
 
+**Oops, that was 5.20.** Every transaction in the list starts with its ID. Use it to change or delete that one.
+
+```bash
+vaulted edit transaction a78dde6c --amount -5.20
+```
+
 ## The commands
 
 | Command | What it does |
@@ -143,10 +149,12 @@ vaulted budgets
 | [`vaulted transactions`](#transactions) | Finds transactions, newest first |
 | [`vaulted add`](#add) | Adds one transaction |
 | [`vaulted budgets`](#budgets) | What you spent against each budget and savings goal |
+| [`vaulted edit`](#edit) | Changes a transaction, or the target of a budget |
+| [`vaulted delete`](#delete) | Deletes a transaction, budget or savings goal, after asking you |
 | [`vaulted api`](#api) | Sends any other request to the app |
 | `vaulted --help` | Shows every option |
 
-Two options work with the first five:
+Two options work with all of them except `api`:
 
 | Option | What it does |
 | --- | --- |
@@ -206,7 +214,7 @@ vaulted add --account "Joint Checking" --payee "Maple Street Studio" --category 
 
 > **Check the spelling of names.** As in the app, an account, payee or category that doesn't exist yet is created. A typo in `--account` gives you a new account.
 
-To take back a mistake, delete it in the app, or see [Undo what you added](#undo-what-you-added).
+The answer ends with the new transaction's ID, so you can [change](#edit) or [delete](#delete) it straight away.
 
 ### budgets
 
@@ -216,9 +224,49 @@ vaulted budgets
 
 `Spent` counts the budget's current period, in the budget's currency. Savings goals are in the same list.
 
+### edit
+
+**A transaction.** Take its ID from the first column of `vaulted transactions`, and give only what should change. The options are those of [`add`](#add): `--account`, `--payee`, `--category`, `--amount`, `--date` and `--note`.
+
+```bash
+vaulted transactions --search bakery
+vaulted edit transaction a78dde6c --amount -5.20 --note "With a croissant"
+```
+
+**A budget or savings goal.** Use its name or its ID. `--amount` is the new target.
+
+```bash
+vaulted edit budget Food --amount 450
+```
+
+You see the old and the new line, so a slip is easy to spot and put back.
+
+- **Keep the minus.** `--amount 5.20` turns an expense into income.
+- **Check the spelling of names** here too: a new account, payee or category is created if it doesn't exist.
+- **Transfers stay in step.** What you change on one side is carried over to the other, as in the app.
+
+### delete
+
+```bash
+vaulted delete transaction adaa66d1
+```
+
+```bash
+vaulted delete budget Fun
+```
+
+It shows what you are about to delete and asks. Only `y` or `yes` deletes; anything else leaves your books alone.
+
+- **There is no undo.** Look at the line it shows before you answer.
+- **Deleting one side of a transfer deletes both,** and an attached bill goes with its transaction. It tells you so before asking.
+- **Deleting a budget keeps the transactions** it counted.
+- **In a script nobody can answer,** so it refuses. Add `--yes` (or `-y`) to delete without the question.
+
+The first characters of an ID are enough, four at least. If they fit more than one, or two budgets share a name, nothing happens and you see the ones to choose from.
+
 ### api
 
-The five commands above cover the everyday things. `vaulted api` reaches everything else the app can do: reports, transfers, scheduled transactions, imports and backups.
+The commands above cover the everyday things. `vaulted api` reaches everything else the app can do: reports, transfers, scheduled transactions, imports and backups.
 
 ```bash
 vaulted api GET /ledgers
@@ -241,6 +289,42 @@ In PowerShell:
 $LEDGER = (vaulted ledgers --json | ConvertFrom-Json).data | Where-Object name -eq "Home Budget" | ForEach-Object id
 vaulted api GET "/ledgers/$LEDGER/insights"
 ```
+
+### Edit or delete anything else
+
+> On [docs.vaulted.money/cli](https://docs.vaulted.money/cli/), **Build a command by filling in a form** writes most of these for you.
+
+Accounts, payees, categories, scheduled transactions and ledgers have no command of their own. Use `api` for them: `PATCH` changes, `DELETE` deletes. It takes two steps.
+
+1. **Find the ID** in the full list, for example the accounts:
+
+   ```sh
+   vaulted api GET "/ledgers/$LEDGER/accounts"
+   ```
+
+2. **Change or delete it.** Put that ID where it says `ID`:
+
+| To do this | Type this |
+| --- | --- |
+| Rename an account | `vaulted api PATCH "/ledgers/$LEDGER/accounts/ID" '{"name": "Main Account"}'` |
+| Delete an account | `vaulted api DELETE "/ledgers/$LEDGER/accounts/ID"` |
+| Rename a payee | `vaulted api PATCH "/ledgers/$LEDGER/vendors/ID" '{"name": "Corner Bakery"}'` |
+| Rename a category | `vaulted api PATCH "/ledgers/$LEDGER/categories/ID" '{"name": "Groceries"}'` |
+| Change a scheduled transaction | `vaulted api PATCH "/ledgers/$LEDGER/scheduled-transactions/ID" '{"amount": -45}'` |
+| Delete a scheduled transaction | `vaulted api DELETE "/ledgers/$LEDGER/scheduled-transactions/ID"` |
+| Create a budget | `vaulted api POST "/ledgers/$LEDGER/budgets" '{"category": "Food", "target_amount": 400}'` |
+| Change more of a budget | `vaulted api PATCH "/ledgers/$LEDGER/budgets/ID" '{"frequency": "Yearly"}'` |
+| Edit a transaction | `vaulted api PATCH "/ledgers/$LEDGER/transactions/ID" '{"amount": -5.20}'` |
+| Delete a transaction | `vaulted api DELETE "/ledgers/$LEDGER/transactions/ID"` |
+
+**Good to know:**
+
+- **These happen at once,** without a question. `null` means a deletion worked.
+- **`api` needs the whole ID,** not only its first characters. `--json` shows it in full, for example `vaulted budgets --json`.
+- **A new name follows through.** Transactions, scheduled transactions and budgets that use the old name get the new one.
+- **Deleting an account** also deletes its scheduled transactions and budgets. Its past transactions stay.
+- **Deleting a scheduled transaction** keeps the transactions it already made.
+- **For one quick fix,** `vaulted edit`, `vaulted delete` or the app itself is easier.
 
 ## Recipes
 
@@ -296,14 +380,12 @@ For a real bank statement, use the app's own import: it spots duplicates and let
 
 ### Undo what you added
 
-`--json` prints the new transaction with its id. Keep it, and you can delete exactly that one:
+`add` ends with the new ID. By hand, pass that to `vaulted delete transaction`. In a script, `--json` gives you the ID to keep:
 
 ```sh
 ID=$(vaulted add --account "Joint Checking" --payee "Corner Bakery" --category Food --amount -4.50 --json | jq -r .id)
-vaulted api DELETE "/ledgers/$LEDGER/transactions/$ID"
+vaulted delete transaction "$ID" --yes
 ```
-
-It prints `null` when it worked.
 
 ### Save a backup
 
@@ -338,6 +420,9 @@ In scheduled jobs (cron, launchd) your `vaulted` shortcut isn't loaded, so write
 | `Vaulted Money is hidden` | Quick hide is on. Unlock the app and try again. |
 | `Say which ledger with --ledger` | You have several. Add `--ledger` and one of the names it lists. |
 | `Missing --payee` (or another option) | `add` needs an account, payee, category and amount. |
+| `Nothing was deleted. Add --yes` | `delete` had nobody to ask, as in a script. Add `--yes` if you are sure. |
+| `No transaction "…"` | Check the ID in `vaulted transactions`, and `--ledger` if you have several. |
+| `fits 2 transactions` (or budgets) | Use the longer ID it shows. |
 | `must be a number like -12.50` | Write the amount with a dot and no currency sign. |
 | `must be a date (YYYY-MM-DD)` | Write dates like `2026-03-02`. |
 | `Nothing to show.` | Nothing matched. Check the dates and the exact account name. |
@@ -364,6 +449,8 @@ The token opens all your books. Don't put it in a script you share. **Generate n
 
 ## Good to know
 
+- **To change or delete,** use `vaulted edit` and `vaulted delete` for transactions and budgets, and [`vaulted api`](#edit-or-delete-anything-else) for everything else.
+- **`vaulted delete` asks first. `vaulted api DELETE` doesn't.** Neither can be undone, so [save a backup](#save-a-backup) before you delete a lot.
 - The tool never keeps a copy of your books. It asks the app, prints the answer and stops.
 - Switch **Allow agents to connect** off and the tool gets no answers, until you switch it on again.
 - What you pass on to other programs is up to you. Files you export are ordinary files.

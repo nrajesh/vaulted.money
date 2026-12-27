@@ -7,7 +7,7 @@ Vaulted Money's desktop app can expose its data over a local HTTP API, so script
 - **The app must be running.** Closing the window only hides it, so the API keeps working until you quit the app.
 - **Local-first.** The server binds to `127.0.0.1` and is never reachable from the network. The API itself sends nothing off the device, but an AI agent you connect to it sends what it reads to its AI provider (Anthropic, for Claude). A local model keeps everything on the device.
 
-Prefer a terminal? The [command line guide](../cli/README.md) covers `vaulted`, which wraps the common requests and needs no token.
+Prefer a terminal? The [command line guide](../cli/README.md) covers `vaulted`, which wraps the common requests (list, add, edit and delete) and needs no token.
 
 ## Quick start
 

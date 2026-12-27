@@ -9,10 +9,23 @@ export function createPractice({ now = () => new Date() } = {}) {
     reset() {
       api = practiceApi({ now });
     },
-    /** Runs one line. Resolves to what a terminal would show and whether it worked. */
-    async run(line) {
-      const lines = [];
+    /**
+     * Runs one line. Resolves to what a terminal would show and whether it worked.
+     * `ask(question, shownSoFar)` answers "are you sure?"; without it the answer is
+     * yes, and shown, as the "Try it" examples have nowhere to type.
+     */
+    async run(line, { ask } = {}) {
+      let lines = [];
       const print = (text) => lines.push(text);
+      const answerQuestion = async (question) => {
+        if (!ask) {
+          print(`${question} [y/N] y`);
+          return true;
+        }
+        const shown = lines.join("\n");
+        lines = [];
+        return ask(`${question} [y/N]`, shown);
+      };
       let words;
       try {
         words = splitWords(line);
@@ -23,7 +36,7 @@ export function createPractice({ now = () => new Date() } = {}) {
       if (words[0] !== "vaulted") {
         return { ok: false, text: `Only vaulted commands work here. Try: vaulted ${words[0] === "help" ? "--help" : "accounts"}` };
       }
-      const code = await run(words.slice(1), { fetchImpl: api, env: { VM_TOKEN: "practice" }, now: now(), out: print, err: print });
+      const code = await run(words.slice(1), { fetchImpl: api, env: { VM_TOKEN: "practice" }, now: now(), out: print, err: print, ask: answerQuestion });
       return { ok: code === 0, text: lines.join("\n") };
     },
   };
