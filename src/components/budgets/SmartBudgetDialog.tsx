@@ -1,4 +1,5 @@
 import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { AmountInput } from "@/components/ui/amount-input";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -11,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -433,8 +433,7 @@ export function SmartBudgetDialog({
                           })}
                         </div>
                         <div className="ml-auto w-28 shrink-0 sm:col-span-3 sm:ml-0 sm:w-auto">
-                          <Input
-                            type="number"
+                          <AmountInput
                             aria-label={t("budgets.smart.budget", {
                               defaultValue: "Budget",
                             })}
