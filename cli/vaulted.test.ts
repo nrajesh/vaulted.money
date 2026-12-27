@@ -34,7 +34,7 @@ const fetchImpl = async (url: URL, init: { method: string; body?: string }) => {
 };
 
 /** What the person answers to "are you sure?", and what they were asked. */
-let answer = false;
+let answer: string | null = "";
 let questions: string[] = [];
 
 const vaulted = async (...argv: string[]) => {
@@ -56,7 +56,7 @@ const vaulted = async (...argv: string[]) => {
 
 describe("vaulted command line", () => {
   beforeEach(async () => {
-    answer = false;
+    answer = "";
     questions = [];
     await db.open();
     await Promise.all(db.tables.map((t) => t.clear()));
@@ -216,10 +216,10 @@ describe("vaulted command line", () => {
     const no = await vaulted("delete", "transaction", tx.id);
     expect(no.code).toBe(1);
     expect(no.out).toContain("Corner Bakery");
-    expect(no.out).toContain("Nothing was deleted.");
+    expect(no.out).toContain("Nothing was changed.");
     expect(await dataProvider.getTransactionById(tx.id)).toBeTruthy();
 
-    answer = true;
+    answer = "y";
     expect((await vaulted("delete", "transaction", tx.id)).out).toContain(
       "Deleted.",
     );
@@ -268,7 +268,7 @@ describe("vaulted command line", () => {
         category_name: "Twin",
       });
     }
-    answer = true;
+    answer = "y";
     const transaction = await vaulted("delete", "transaction", "abcdef12");
     expect(transaction.code).toBe(1);
     expect(transaction.err).toContain("fits 2 transactions");
@@ -358,5 +358,123 @@ describe("vaulted command line", () => {
     );
     expect(csv.code).toBe(0);
     expect(csv.out).not.toContain("{");
+  });
+
+  describe("schedules", () => {
+    const addRent = async (extra = {}) =>
+      JSON.parse(
+        (
+          await vaulted(
+            "api",
+            "POST",
+            `/ledgers/${await ledgerId()}/scheduled-transactions`,
+            JSON.stringify({
+              date: "2090-01-31",
+              frequency: "1m",
+              amount: -900,
+              account: "Bank",
+              vendor: "Harbour Rentals",
+              category: "Housing",
+              ...extra,
+            }),
+          )
+        ).out,
+      );
+    const left = () => db.scheduled_transactions.toArray();
+
+    it("lists them with their next dates", async () => {
+      await addRent();
+      await addRent({ vendor: "Gym", frequency: "2w", date: "2089-01-01" });
+      const { out } = await vaulted("scheduled");
+      expect(out).toMatch(/2090-01-31\s+every month\s+Bank\s+Harbour Rentals/);
+      expect(out.indexOf("Gym")).toBeLessThan(out.indexOf("Harbour"));
+      expect(out).toContain("every 2 weeks");
+    });
+
+    it.each([[["skip"]], [["delete", "scheduled"]]])(
+      "asks the same question for %j",
+      async (words) => {
+        await addRent();
+        const run = () => vaulted(...words, "harbour rentals");
+        expect(await run()).toMatchObject({ code: 1 });
+        expect(questions[0]).toContain("Skip date: only 2090-01-31");
+        expect(questions[0]).toContain("Delete series");
+        expect((await left())[0].ignored_dates).toEqual([]);
+
+        answer = "d";
+        expect((await run()).out).toContain(
+          "Skipped 2090-01-31. The next date is 2090-02-28.",
+        );
+        answer = "s";
+        expect((await run()).out).toContain("Deleted the series.");
+        expect(await left()).toEqual([]);
+      },
+    );
+
+    it("needs no question with --yes, and each command does its own thing", async () => {
+      await addRent();
+      answer = null;
+      const refused = await vaulted("skip", "Harbour Rentals");
+      expect(refused.code).toBe(1);
+      expect(refused.err).toContain("Add --yes");
+      questions = [];
+
+      await vaulted("skip", "Harbour Rentals", "--yes", "--date", "2090-02-28");
+      expect((await left())[0].ignored_dates).toEqual(["2090-02-28"]);
+      const wrong = await vaulted(
+        ...["skip", "Harbour Rentals", "--yes", "--date", "2090-02-27"],
+      );
+      expect(wrong.err).toContain("not one of its dates");
+
+      await vaulted("delete", "scheduled", "Harbour Rentals", "--yes");
+      expect(await left()).toEqual([]);
+      expect(questions).toEqual([]);
+    });
+
+    it("has nothing to skip on a one-time schedule", async () => {
+      await addRent({ frequency: "One-time" });
+      expect((await vaulted("skip", "Harbour Rentals")).err).toContain(
+        "no date to skip",
+      );
+      answer = "y";
+      await vaulted("delete", "scheduled", "Harbour Rentals");
+      expect(questions).toEqual(["Delete this scheduled transaction? [y/N]"]);
+      expect(await left()).toEqual([]);
+    });
+
+    it("offers the series when deleting a transaction it made", async () => {
+      const make = async () =>
+        JSON.parse(
+          (
+            await vaulted(
+              "api",
+              "POST",
+              `/ledgers/${await ledgerId()}/transactions`,
+              '{"date":"2026-12-01","amount":-20,"account":"Bank","vendor":"Gym","category":"Fun","recurrence_frequency":"Monthly"}',
+            )
+          ).out,
+        ).id as string;
+      answer = "o";
+      await vaulted("delete", "transaction", await make());
+      expect(questions[0]).toContain("Only this one");
+      expect(await left()).toHaveLength(1);
+
+      answer = "s";
+      const both = await vaulted("delete", "transaction", await make());
+      expect(both.out).toContain("with its series");
+      expect(await left()).toHaveLength(1);
+
+      questions = [];
+      await vaulted("delete", "transaction", await make(), "--yes");
+      expect(await left()).toHaveLength(2);
+      await vaulted("delete", "transaction", await make(), "--series", "-y");
+      expect(await left()).toHaveLength(2);
+      expect(questions).toEqual([]);
+      expect(await db.transactions.count()).toBe(0);
+
+      const plain = await add("Corner Bakery", "-4.5");
+      const no = await vaulted("delete", "transaction", plain.id, "--series");
+      expect(no.err).toContain("does not come from a schedule");
+    });
   });
 });
