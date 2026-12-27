@@ -275,7 +275,18 @@ The desktop app can run a local API so you can manage your data with scripts, Po
 
 ## App Icon Shortcuts And Siri (Phones)
 
-Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also say "Add a transaction to Vaulted Money", or use the "Add transaction" action in Shortcuts. The form opens filled in; nothing is saved until you press Save.
+Press and hold the app icon for **Add transaction**, **Add account** and **Search transactions**. On iPhone you can also ask Siri, or use the "Add transaction" action in Shortcuts. The form opens; nothing is saved until you press Save.
+
+**What to say to Siri (iPhone).** Say the phrase for your phone's language, including the app's name. Siri opens the form and you fill in the amount and details there.
+
+| Language | Phrases                                                                             |
+| -------- | ----------------------------------------------------------------------------------- |
+| English  | "Add a transaction to Vaulted Money", "Record a payment in Vaulted Money"           |
+| Spanish  | "Añadir un movimiento en Vaulted Money", "Anotar un pago en Vaulted Money"          |
+| Dutch    | "Voeg een transactie toe aan Vaulted Money", "Noteer een betaling in Vaulted Money" |
+| Chinese  | "添加交易到 Vaulted Money", "记录付款到 Vaulted Money"                              |
+
+**Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record card payment** and run it after paying. It asks for the amount, keeps the app closed, and the payment waits under **Card payments to check** (described below).
 
 **Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Card payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
 
