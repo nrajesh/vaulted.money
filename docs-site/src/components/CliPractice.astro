@@ -78,20 +78,20 @@ const EXAMPLES = [
                   placeholder={field.example && `e.g. ${field.example}`}
                   required={field.required}
                   pattern={field.pattern}
-                  title={field.pattern && "A number with a dot, such as -12.50"}
+                  title={field.pattern && (field.number ? "A number with a dot, such as -12.50" : `Such as ${field.example}`)}
                   autocomplete="off"
                 />
               </label>
             ))}
-            {task.command !== "ledgers" && !task.kind && (
+            {task.command !== "ledgers" && !task.method && (
               <label>Ledger (if you have several)<input name="ledger" type="text" autocomplete="off" /></label>
             )}
           </div>
-          {task.kind && (
+          {task.method && (
             <p class="hint">
               {task.method === "DELETE" && <strong>This deletes at once, without asking. </strong>}
-              <code>vaulted ledgers --json</code> shows the ledger ID.{" "}
-              {task.method !== "POST" && <>Then <code>{`vaulted api GET /ledgers/LEDGER_ID/${task.kind}`}</code> shows the other one. </>}
+              {!task.path && <><code>vaulted ledgers --json</code> shows the ledger ID. </>}
+              {task.one && <>Then <code>{`vaulted api GET /ledgers/LEDGER_ID/${task.kind}`}</code> shows the other one. </>}
               The practice books don't have this, so copy the command and run it in your own terminal.
             </p>
           )}

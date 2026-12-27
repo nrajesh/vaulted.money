@@ -117,26 +117,49 @@ export const TASKS = [
 
 const NUMBER = "-?[0-9]+([.][0-9]+)?";
 const named = (kind, what, example) => [
-  { command: `rename ${what}`, label: `Rename ${what}`, method: "PATCH", kind, body: [{ name: "name", label: "New name", required: true, example }] },
-  { command: `delete ${what}`, label: `Delete ${what}`, method: "DELETE", kind, body: [] },
+  { command: `rename ${what}`, label: `Rename ${what}`, method: "PATCH", kind, one: true, body: [{ name: "name", label: "New name", required: true, example }] },
+  { command: `delete ${what}`, label: `Delete ${what}`, method: "DELETE", kind, one: true },
 ];
 
+const LEDGER_ID = { name: "ledger_id", label: "Ledger ID", required: true };
+const ID = { name: "id", label: "Its ID", required: true };
+const AMOUNT = { name: "amount", label: "Amount (minus is money out)", required: true, number: true, pattern: NUMBER, example: "-45" };
+const PERIOD = [
+  { name: "from", label: "From", type: "date" },
+  { name: "to", label: "To", type: "date" },
+];
+const FORMAT = { name: "format", label: "Format (empty is JSON)", example: "csv", pattern: "csv|json" };
+const report = (type, label, query) => ({ command: `report ${type}`, label, method: "GET", kind: "reports", after: type, query: [...query, FORMAT] });
+
 /**
- * What has no command of its own and goes through `vaulted api`. `kind` is the
- * last part of the API path; `body` fields become the JSON at the end.
+ * What has no command of its own and goes through `vaulted api`.
+ * The address is /ledgers/LEDGER_ID/<kind>, then the item's ID when `one` is
+ * set, then `after`; tasks with a `path` use that instead. `body` fields become
+ * the JSON at the end, `query` fields the part after "?".
  */
 export const API_TASKS = [
   ...named("accounts", "an account", "Main Account"),
   ...named("vendors", "a payee", "Corner Bakery"),
   ...named("categories", "a category", "Groceries"),
+  { command: "list scheduled transactions", label: "List scheduled transactions", method: "GET", kind: "scheduled-transactions" },
   {
-    command: "change a scheduled transaction",
-    label: "Change a scheduled transaction",
-    method: "PATCH",
+    command: "schedule a transaction",
+    label: "Schedule a transaction",
+    method: "POST",
     kind: "scheduled-transactions",
-    body: [{ name: "amount", label: "New amount (minus is money out)", required: true, number: true, pattern: NUMBER, example: "-45" }],
+    body: [
+      { name: "date", label: "First date", type: "date", required: true },
+      { name: "frequency", label: "How often", required: true, value: "Monthly", example: "Weekly, Monthly or 2w", pattern: "Daily|Weekly|Monthly|Yearly|One-time|[1-9][0-9]*[dwmy]" },
+      AMOUNT,
+      { name: "account", label: "Account", required: true, example: "Joint Checking" },
+      { name: "vendor", label: "Payee", required: true, example: "Harbour Rentals" },
+      { name: "category", label: "Category", required: true, example: "Housing" },
+      { name: "end_date", label: "Last date (empty is no end)", type: "date" },
+    ],
   },
-  { command: "delete a scheduled transaction", label: "Delete a scheduled transaction", method: "DELETE", kind: "scheduled-transactions", body: [] },
+  { command: "change a scheduled transaction", label: "Change a scheduled transaction", method: "PATCH", kind: "scheduled-transactions", one: true, body: [{ ...AMOUNT, label: "New amount (minus is money out)" }] },
+  { command: "skip a scheduled date", label: "Skip one scheduled date", method: "POST", kind: "scheduled-transactions", one: true, after: "skip", body: [{ name: "date", label: "Date to skip", type: "date", required: true }] },
+  { command: "delete a scheduled transaction", label: "Delete a scheduled transaction", method: "DELETE", kind: "scheduled-transactions", one: true },
   {
     command: "create a budget",
     label: "Create a monthly budget",
@@ -147,28 +170,34 @@ export const API_TASKS = [
       { name: "target_amount", label: "Target", required: true, number: true, pattern: NUMBER, example: "400" },
     ],
   },
+  report("income-expense", "Report: income and expenses", PERIOD),
+  report("net-worth", "Report: net worth", [{ name: "to", label: "On this day (empty is today)", type: "date" }]),
+  report("trends", "Report: month by month", PERIOD),
+  { command: "see the settings", label: "See the app's settings", method: "GET", path: "/settings" },
+  { command: "change the default currency", label: "Change the default currency", method: "PATCH", path: "/settings", body: [{ name: "base_currency", label: "Currency code", required: true, example: "EUR" }] },
+  { command: "change the language", label: "Change the app's language", method: "PATCH", path: "/settings", body: [{ name: "language", label: "Language code", required: true, example: "nl" }] },
 ].map((task) => ({
+  body: [],
+  query: [],
   ...task,
-  fields: [
-    { name: "ledger_id", label: "Ledger ID", required: true },
-    ...(task.method === "POST" ? [] : [{ name: "id", label: "Its ID", required: true }]),
-    ...task.body,
-  ],
+  fields: [...(task.path ? [] : [LEDGER_ID]), ...(task.one ? [ID] : []), ...(task.body ?? []), ...(task.query ?? [])],
 }));
 
-/** `vaulted api ...` for one of the tasks above. What is still empty shows as a word in capitals. */
+/** `vaulted api ...` for one of the tasks above. What must still be filled in shows as a word in capitals. */
 function buildApiCommand(task, values, shell) {
-  const given = (name) => String(values[name] ?? "").trim();
-  const path = ["/ledgers", given("ledger_id") || "LEDGER_ID", task.kind, ...(task.method === "POST" ? [] : [given("id") || "ID"])].join("/");
-  const parts = ["vaulted api", task.method, quoteFor(path, shell)];
+  const given = ({ name, required }) => String(values[name] ?? "").trim() || (required ? name.toUpperCase() : "");
+  const parts = [task.kind, task.one && given(ID), task.after].filter(Boolean);
+  const path = task.path ?? ["/ledgers", given(LEDGER_ID), ...parts].join("/");
+  const query = new URLSearchParams(task.query.map((field) => [field.name, given(field)]).filter(([, value]) => value)).toString();
+  const words = ["vaulted api", task.method, quoteFor(query ? `${path}?${query}` : path, shell)];
   if (task.body.length) {
-    const body = task.body.map(({ name, number }) => {
-      const value = given(name);
-      return [name, number && value && Number.isFinite(Number(value)) ? Number(value) : value || name.toUpperCase()];
+    const body = task.body.filter(given).map((field) => {
+      const value = given(field);
+      return [field.name, field.number && Number.isFinite(Number(value)) ? Number(value) : value];
     });
-    parts.push(quoteFor(JSON.stringify(Object.fromEntries(body)), shell));
+    words.push(quoteFor(JSON.stringify(Object.fromEntries(body)), shell));
   }
-  return parts.join(" ");
+  return words.join(" ");
 }
 
 /** Quotes one value for the shell it will be pasted into. */

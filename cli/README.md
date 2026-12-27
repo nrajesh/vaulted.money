@@ -326,6 +326,28 @@ Accounts, payees, categories, scheduled transactions and ledgers have no command
 - **Deleting a scheduled transaction** keeps the transactions it already made.
 - **For one quick fix,** `vaulted edit`, `vaulted delete` or the app itself is easier.
 
+### Schedules, reports and settings
+
+These go through `api` too, and the form on the docs site writes them as well.
+
+| To do this | Type this |
+| --- | --- |
+| List scheduled transactions | `vaulted api GET "/ledgers/$LEDGER/scheduled-transactions"` |
+| Schedule a transaction | `vaulted api POST "/ledgers/$LEDGER/scheduled-transactions" '{"date": "2026-04-01", "frequency": "Monthly", "amount": -980, "account": "Joint Checking", "vendor": "Harbour Rentals", "category": "Housing"}'` |
+| Skip one date | `vaulted api POST "/ledgers/$LEDGER/scheduled-transactions/ID/skip" '{"date": "2026-05-01"}'` |
+| Income and expenses | `vaulted api GET "/ledgers/$LEDGER/reports/income-expense?from=2026-03-01&to=2026-03-31"` |
+| Net worth on a day | `vaulted api GET "/ledgers/$LEDGER/reports/net-worth?to=2026-03-31"` |
+| Month by month | `vaulted api GET "/ledgers/$LEDGER/reports/trends?from=2026-01-01"` |
+| See the settings | `vaulted api GET /settings` |
+| Change the default currency | `vaulted api PATCH /settings '{"base_currency": "EUR"}'` |
+| Change the language | `vaulted api PATCH /settings '{"language": "nl"}'` |
+
+**Good to know:**
+
+- **How often** is `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a number with `d`, `w`, `m` or `y`: `2w` is every two weeks.
+- **Reports as a table:** add `format=csv` to the address and `> report.csv` at the end of the line to save one for a spreadsheet.
+- **`/settings` covers** the default currency, the language and the default AI provider. Exchange rates, ledger names, scheduled backups and more have their own addresses in the [Local API guide](../documentation/API.md).
+
 ## Recipes
 
 These are for macOS and Linux, and most use [jq](https://jqlang.org), a small tool that picks values out of JSON. They use `$LEDGER` from the step just above.

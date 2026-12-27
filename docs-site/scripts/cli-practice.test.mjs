@@ -208,12 +208,20 @@ describe("command builder", () => {
     // Compared as words, so spaces inside the JSON don't matter.
     const words = (line) => splitWords(line.replaceAll("$LEDGER", "L")).map((word) => (word.startsWith("{") ? JSON.stringify(JSON.parse(word)) : word));
     const inGuide = [...guide.matchAll(/\| `(vaulted api [^`]+)` \|/g)].map((match) => words(match[1]).join(" "));
-    for (const command of ["rename an account", "delete an account", "change a scheduled transaction", "delete a scheduled transaction", "create a budget"]) {
+    for (const command of ["rename an account", "delete an account", "change a scheduled transaction", "delete a scheduled transaction", "create a budget", "list scheduled transactions", "see the settings"]) {
       expect(inGuide).toContain(words(buildCommand(command, typed)).join(" "));
     }
     expect(buildCommand("rename a payee", { ledger_id: "L", id: "7", name: "Bo's Deli" }, { shell: "powershell", json: true })).toBe(
       `vaulted api PATCH /ledgers/L/vendors/7 '{"name":"Bo''s Deli"}'`,
     );
+    expect(buildCommand("report income-expense", { ledger_id: "L", from: "2026-03-01", format: "csv" })).toBe(
+      'vaulted api GET "/ledgers/L/reports/income-expense?from=2026-03-01&format=csv"',
+    );
+    expect(buildCommand("report net-worth", { ledger_id: "L" })).toBe("vaulted api GET /ledgers/L/reports/net-worth");
+    expect(buildCommand("skip a scheduled date", { ledger_id: "L", id: "7", date: "2026-04-01" })).toBe(
+      `vaulted api POST /ledgers/L/scheduled-transactions/7/skip '{"date":"2026-04-01"}'`,
+    );
+    expect(buildCommand("change the language", { language: "nl" })).toBe(`vaulted api PATCH /settings '{"language":"nl"}'`);
     expect(buildCommand("delete a category", {})).toBe("vaulted api DELETE /ledgers/LEDGER_ID/categories/ID");
     expect(new Set([...TASKS, ...API_TASKS].map((task) => task.command)).size).toBe(TASKS.length + API_TASKS.length);
   });
