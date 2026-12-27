@@ -13,13 +13,24 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatDisplayDate } from "@/utils/dateFormat";
-import type { WaitingPayment } from "@/utils/paymentInbox";
+import { paymentAmount, type WaitingPayment } from "@/utils/paymentInbox";
 
 interface Props {
   payments: WaitingPayment[];
   onReview: (payment: WaitingPayment) => void;
   onDiscard: (id: string) => void;
 }
+
+/** Written like every amount in the app; unreadable text stays as typed. */
+const shownAmount = (payment: WaitingPayment) => {
+  const value = paymentAmount(payment);
+  return value > 0
+    ? new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value)
+    : payment.amount;
+};
 
 /** Noted payments not yet in the ledger, set apart at the top of Transactions. */
 export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
@@ -62,7 +73,7 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
               <div className="font-medium">
                 {payment.payee}{" "}
                 <span className="whitespace-nowrap tabular-nums">
-                  {payment.amount}
+                  {shownAmount(payment)}
                 </span>
                 {payment.income && (
                   <span className="ml-2 text-sm text-emerald-700 dark:text-emerald-400">

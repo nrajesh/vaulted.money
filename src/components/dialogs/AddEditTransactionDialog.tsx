@@ -1621,6 +1621,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                           <FormControl>
                                             <Input
                                               type="number"
+                                              inputMode="decimal"
                                               step="0.01"
                                               {...field}
                                               value={
@@ -2097,6 +2098,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     <FormControl>
                                       <Input
                                         type="number"
+                                        inputMode="decimal"
                                         step="0.01"
                                         {...field}
                                         value={

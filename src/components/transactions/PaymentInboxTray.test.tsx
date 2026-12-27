@@ -75,4 +75,15 @@ describe("PaymentInboxTray", () => {
     );
     expect(screen.getAllByText("Income")).toHaveLength(1);
   });
+
+  it("shows amounts the way the app writes money", () => {
+    render(
+      <PaymentInboxTray
+        payments={[{ ...payments[0], amount: "€ 1234,5" }]}
+        onReview={vi.fn()}
+        onDiscard={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("1,234.50")).toBeInTheDocument();
+  });
 });

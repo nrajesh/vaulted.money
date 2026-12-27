@@ -134,23 +134,49 @@ struct RecordCardPaymentIntent: AppIntent {
     }
 }
 
-/// The same note for money received.
+/// For noting money spent by hand. "Record card payment" stays for the card
+/// automation, which hands the amount over as text.
+struct RecordExpenseIntent: AppIntent {
+    static let title: LocalizedStringResource = "Record expense"
+    static let description = IntentDescription("Notes money spent without opening the app. You check and save it later.")
+    static let openAppWhenRun = false
+
+    // A number, so Shortcuts asks with a number keypad.
+    @Parameter(title: "Amount") var amount: Double
+    @Parameter(title: "Payee") var payee: String?
+
+    func perform() async throws -> some IntentResult {
+        guard amount != 0 else {
+            throw $amount.needsValueError("Enter a number, such as 12.50")
+        }
+        try PaymentQueue.add(WaitingPayment(
+            id: UUID().uuidString,
+            amount: String(abs(amount)),
+            payee: payee ?? "",
+            card: "",
+            date: ISO8601DateFormatter().string(from: Date())
+        ))
+        return .result()
+    }
+}
+
+/// The same for money received.
 struct RecordIncomeIntent: AppIntent {
     static let title: LocalizedStringResource = "Record income"
     static let description = IntentDescription("Notes money received without opening the app. You check and save it later.")
     static let openAppWhenRun = false
 
-    @Parameter(title: "Amount", inputOptions: String.IntentInputOptions(keyboardType: .numbersAndPunctuation))
-    var amount: String
+    // A number, so Shortcuts asks with a number keypad.
+    @Parameter(title: "Amount") var amount: Double
     @Parameter(title: "Payee") var payee: String?
 
     func perform() async throws -> some IntentResult {
-        guard let checked = NotedAmount.checked(amount) else {
+        guard amount != 0 else {
             throw $amount.needsValueError("Enter a number, such as 12.50")
         }
         try PaymentQueue.add(WaitingPayment(
             id: UUID().uuidString,
-            amount: checked,
+            amount: String(abs(amount)),
             payee: payee ?? "",
             card: "",
             date: ISO8601DateFormatter().string(from: Date()),
