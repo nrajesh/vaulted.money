@@ -1,0 +1,108 @@
+{
+  "assets": "out/note/assets.json",
+  "stills": [
+    {
+      "name": "note-1-paid",
+      "file": "final/vaulted-money-note.mp4",
+      "at": 3.4,
+      "say": "Note it now,<b>sort it later</b>",
+      "x": 0.5,
+      "y": 0.09,
+      "w": 0.5
+    },
+    {
+      "name": "note-2-amount",
+      "file": "videos/clips/note-iphone.mp4",
+      "at": 4.6,
+      "say": "Paid?<b>Just note the amount</b>",
+      "y": 0.055
+    },
+    {
+      "name": "note-3-check",
+      "file": "videos/clips/note-review.mp4",
+      "at": 2.4,
+      "say": "Check it when<b>you have a minute</b>",
+      "y": 0.16
+    },
+    {
+      "name": "siri-1-ask",
+      "file": "final/vaulted-money-siri.mp4",
+      "at": 2.0,
+      "say": "“Add a transaction<b>to Vaulted Money”</b>",
+      "foot": "Your books stay on your device",
+      "x": 0.5,
+      "y": 0.37,
+      "w": 0.5
+    },
+    {
+      "name": "siri-2-fill",
+      "file": "videos/clips/siri.mp4",
+      "at": 15.5,
+      "say": "Fill it in<b>and save</b>",
+      "foot": "Your books stay on your device",
+      "y": 0.078
+    },
+    {
+      "name": "siri-3-saved",
+      "file": "videos/clips/siri.mp4",
+      "at": 17.0,
+      "say": "Saved in<b>your books</b>",
+      "foot": "Your books stay on your device",
+      "y": 0.078
+    },
+    {
+      "name": "terminal-1-balances",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 6,
+      "say": "Your money<b>from the terminal</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.75
+    },
+    {
+      "name": "terminal-2-skip",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 16.9,
+      "say": "Skip a date,<b>the app keeps up</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.984
+    },
+    {
+      "name": "terminal-3-add",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 28,
+      "say": "Snack noted,<b>hands on the keyboard</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.984
+    },
+    {
+      "name": "ahead-1-coming",
+      "file": "videos/clips/ahead.mp4",
+      "at": 4.75,
+      "say": "See what's<b>coming</b>",
+      "foot": "Your plans stay on your device",
+      "y": 0.13
+    },
+    {
+      "name": "ahead-2-balance",
+      "file": "videos/clips/ahead.mp4",
+      "at": 8.5,
+      "say": "Your balance<b>before it happens</b>",
+      "foot": "Your plans stay on your device",
+      "y": 0.27
+    },
+    {
+      "name": "ahead-3-skip",
+      "file": "videos/clips/ahead.mp4",
+      "at": 13.6,
+      "say": "Skip one date,<b>or end the series</b>",
+      "foot": "Your plans stay on your device",
+      "y": 0.352
+    }
+  ]
+}

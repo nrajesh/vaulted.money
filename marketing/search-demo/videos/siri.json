@@ -1,0 +1,50 @@
+{
+  "name": "siri",
+  "demoData": false,
+  "speed": 2,
+  "foley": 0.5,
+  "out": "final/vaulted-money-siri.mp4",
+  "endCard": {
+    "title": "Vaulted Money",
+    "tagline": "Your books stay on your device.",
+    "badges": [
+      { "cls": "g", "text": "Works offline" },
+      { "cls": "b", "text": "No account" },
+      { "cls": "o", "text": "Open-sourced" }
+    ],
+    "url": "vaulted.money"
+  },
+  "steps": [
+    { "do": "goto", "path": "/ledgers", "wait": 1200 },
+    { "do": "scene" },
+    { "do": "words", "say": "Just<b>ask</b>" },
+    { "do": "mark", "name": "intro" },
+    {
+      "do": "phoneClip",
+      "file": "videos/clips/siri.mp4",
+      "tag": "iPhone: Siri",
+      "margin": 40,
+      "view": [
+        [0, 0, 0.67],
+        [2.5, 0.045, 1.25, 60],
+        [4.9, 0.091]
+      ],
+      "taps": [
+        [6.66, 0.5, 0.32],
+        [8.1, 0.4, 0.31],
+        [8.63, 0.5, 0.385],
+        [10.68, 0.4, 0.244],
+        [12.12, 0.4, 0.244],
+        [12.75, 0.8, 0.716],
+        [15.71, 0.905, 0.103],
+        [17.92, 0.757, 0.198]
+      ],
+      "cues": [
+        [0.5, "“Add a transaction<b>to Vaulted Money”</b>"],
+        [2.7, "Pick<b>Vaulted Money</b>"],
+        [5.2, "Fill it in<b>and save</b>"]
+      ]
+    },
+    { "do": "end", "light": 2000, "dark": 3000 }
+  ]
+}

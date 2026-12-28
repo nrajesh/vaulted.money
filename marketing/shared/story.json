@@ -34,6 +34,10 @@
       {
         "do": "wait",
         "ms": 1200
+      },
+      {
+        "do": "reveal",
+        "text": "Apply all"
       }
     ],
     "highlight": {
@@ -72,7 +76,8 @@
     "highlight": {
       "text": "AI features",
       "minHeight": 40
-    }
+    },
+    "cropBelow": "Chat with your money using an external AI agent"
   },
   {
     "id": 5,
@@ -103,7 +108,10 @@
         "ms": 1200
       }
     ],
-    "landscape": ["duoInner", "androidTablet"],
+    "landscape": [
+      "duoInner",
+      "androidTablet"
+    ],
     "highlight": {
       "text": "Earlier with",
       "minHeight": 300
@@ -138,7 +146,41 @@
         "ms": 1200
       }
     ],
-    "landscape": ["duoInner"],
+    "landscape": [
+      "duoInner"
+    ],
     "companion": "duoOuter"
+  },
+  {
+    "id": 9,
+    "page": "dark",
+    "appTheme": "light",
+    "route": "/#/transactions",
+    "waitingPayments": [
+      {
+        "id": "1",
+        "amount": "4.50",
+        "payee": "Corner Roast Coffee",
+        "card": "",
+        "date": "2026-12-18T08:40:00"
+      },
+      {
+        "id": "2",
+        "amount": "18.20",
+        "payee": "Crumb Bakery",
+        "card": "",
+        "date": "2026-12-17T17:15:00"
+      }
+    ],
+    "actions": [
+      {
+        "do": "wait",
+        "ms": 1200
+      }
+    ],
+    "highlight": {
+      "text": "Payments to check",
+      "minHeight": 120
+    }
   }
 ]

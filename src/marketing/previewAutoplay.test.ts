@@ -1,9 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  DUO_STORY,
-  IPAD_STORY,
   PREVIEW_STORY,
-  storyFor,
+  pretendNow,
   runPreviewStory,
   type PreviewApi,
 } from "./previewAutoplay";
@@ -22,10 +20,6 @@ const fakeApi = (): PreviewApi & { calls: string[] } => {
       calls.push(`type ${text}`);
     }),
     wait: vi.fn(async () => {}),
-    scroll: vi.fn(async () => {}),
-    tapRow: vi.fn(async (index: number) => {
-      calls.push(`tap row ${index}`);
-    }),
   };
 };
 
@@ -99,34 +93,40 @@ describe("runPreviewStory", () => {
     expect(waited).toBeLessThanOrEqual(28_000);
   });
 
-  it("opens the iPad story on the table, then switches to list and details", async () => {
+  it("clears the search through the phone's Filters sheet", async () => {
     const api = fakeApi();
-    await runPreviewStory(IPAD_STORY, api);
-    expect(api.calls[0]).toBe("goto /transactions");
-    const table = api.calls.indexOf("click button Table");
-    expect(table).toBeGreaterThan(-1);
-    expect(api.calls.indexOf("click button List and details")).toBeGreaterThan(
-      table,
-    );
+    await runPreviewStory(PREVIEW_STORY, api);
+    const open = api.calls.indexOf("click button Filters…");
+    expect(api.calls.slice(open, open + 3)).toEqual([
+      "click button Filters…",
+      "click button Reset filters",
+      "click button Done",
+    ]);
+  });
+});
+
+describe("pretendNow", () => {
+  const RealDate = Date;
+  const realRandom = Math.random;
+  afterEach(() => {
+    window.Date = RealDate;
+    Math.random = realRandom;
   });
 
-  it("walks the Duo story through rows of the two-panel list", async () => {
-    const api = fakeApi();
-    await runPreviewStory(DUO_STORY, api);
-    expect(api.calls[0]).toBe("goto /transactions");
-    // The split is chosen before any row is opened (and before the footage
-    // the keynote uses), so no press shows up after the panel is there.
-    const split = api.calls.indexOf("click button List and details");
-    const taps = api.calls.filter((c) => c.startsWith("tap row"));
-    expect(split).toBeGreaterThan(-1);
-    expect(split).toBeLessThan(api.calls.indexOf("tap row 1"));
-    expect(taps).toEqual(["tap row 1", "tap row 2", "tap row 3"]);
-    expect(api.calls).not.toContain("click button Table");
+  it("moves the clock and leaves written dates alone", () => {
+    const letTimeRun = pretendNow("2026-12-18T10:00:00", 0.6);
+    expect(Math.random()).toBe(0.6);
+    expect(Date.now()).toBe(new RealDate("2026-12-18T10:00:00").getTime());
+    letTimeRun();
+    expect(Math.random).toBe(realRandom);
+    expect(new Date().toDateString()).toBe("Fri Dec 18 2026");
+    expect(new Date(Date.now()).getHours()).toBe(10);
+    expect(new Date(2020, 1, 3).getFullYear()).toBe(2020);
+    expect(new Date()).toBeInstanceOf(Date);
   });
 
-  it("picks the story from the build setting", () => {
-    expect(storyFor("duo")).toBe(DUO_STORY);
-    expect(storyFor("ipad")).toBe(IPAD_STORY);
-    expect(storyFor("")).toBe(PREVIEW_STORY);
+  it("does nothing without a date", () => {
+    pretendNow(undefined, 5);
+    expect(Date).toBe(RealDate);
   });
 });

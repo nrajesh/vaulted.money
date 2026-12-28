@@ -113,7 +113,7 @@ flowchart LR
 | Page | What you get |
 | --- | --- |
 | [Search demo video](../marketing/search-demo/README.md) | How the natural-language search video is recorded. |
-| [API demo video](../marketing/api-demo/README.md) | How the Local API video is rendered. |
+| [The film](../marketing/showreel/README.md) | How the main film and its Android and Windows cuts are rendered. |
 | [Launch kit](../marketing/LAUNCH_KIT.md) | Ready-to-post announcement copy and listing sites. |
 | [`specs/`](../specs) | One folder per feature: the original spec and plan, kept as a history of decisions. |
 

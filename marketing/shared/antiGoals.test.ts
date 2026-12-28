@@ -32,6 +32,9 @@ describe("findAntiGoals", () => {
     expect(
       check("Needs Vaulted Money on a computer (currently Mac).", "play"),
     ).not.toHaveLength(0);
+    expect(
+      check("Needs the desktop app. Your AI agent connects", "apple"),
+    ).not.toHaveLength(0);
   });
 
   it("rejects other platforms in Apple images", () => {

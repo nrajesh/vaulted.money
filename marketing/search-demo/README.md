@@ -29,7 +29,18 @@ There is **no watch app**, so the video does not show one.
 | `videos/api.json` | `final/vaulted-money-api.mp4` | Your ledger, scriptable | The Local API address and token in the desktop app, then four requests in a terminal with the real replies; a transaction added over the API appears in the open list. |
 | `videos/sync-a.json`, then `videos/sync.json` | `final/vaulted-money-sync.mp4` | One ledger, two devices | A laptop switches Cross-Device Continuity on, picks a folder and adds a purchase ("Apples and honey"); an empty phone, in the light theme, picks the same folder and receives the whole ledger, purchase included. |
 | `videos/bills.json` | `final/vaulted-money-bills.mp4` | Bills in, transactions out | **Actions → Scan bills** reads three bills on the device, one is flagged Check and its total typed in, the three transactions appear with their clip, and one bill opens in the viewer. |
+| `videos/note.json` | `final/vaulted-money-note.mp4` | Note it now, sort it later | A drawn coffee kiosk, then the real app: noting just the amount on an Android phone and on an iPhone, and finishing the payment later under "Payments to check". |
+| `videos/siri.json` | `final/vaulted-money-siri.mp4` | Just ask | On an iPhone: Siri hears "Add a transaction to Vaulted Money", asks which app, opens the form; it is filled in and saved. |
+| `videos/ahead.json` | `final/vaulted-money-ahead.mp4` | See what's coming | "next month" in the search box, the balance after each scheduled payment, then skipping one date. |
+| `videos/cli.json` | `final/vaulted-money-terminal.mp4` | Your money from the terminal | The `vaulted` command line tool: balances, skipping one cleaning day, noting a snack, with the app keeping up below. Slower and quieter than the others on purpose: there is text to read. |
 | `videos/statement.json` | `final/vaulted-money-statement.mp4` | Statements in, transactions out | **Actions → Import bank statement** opens a password-protected statement, picks the account, fixes the one red row with the payee picker, asks a stand-in AI for categories (in batches, with Stop) and adds the rows. |
+
+**One date for all of them.** Every take runs on the pretend date in
+`../shared/pretend.json` (Friday 18 December 2026) and makes the same demo
+figures as the store pictures and the film (`lib/pretend-clock.cjs`). The app,
+the desktop shell, the bills, the statement and the command line tool all get
+that date. The desktop side menu is hidden while filming, so a menu change
+does not date a video.
 
 **AI, your call: what is real and what is not.** The app, the switch, the
 button, the progress window and the categories written to the rows are all the
@@ -118,6 +129,16 @@ viewer. The system file picker cannot be filmed or clicked by a script, so the
 stain over its total on purpose: the scan guesses from the item lines, marks
 the row Check, and the total is typed in on camera.
 
+**Note it now, Just ask, See what's coming: what is real and what is not.**
+These play recordings of a phone (`videos/clips/`), so a new cut needs no phone,
+but new footage does. "Just ask" is the project owner's own iPhone. The other
+two are the real app on a simulated iPhone and a simulated Android phone, set to
+the shared pretend date. The kiosk and its card are a drawing. In "Just ask"
+parts are sped up, two moments that showed real company names are cut, and other
+apps' icons are blurred. Siri's question about which app to use is real and
+stays in. Apple may handle what is said to Siri, so that video only says that
+the books stay on the device.
+
 **Statements in, transactions out: what is real and what is not.** The
 statement is a made-up PDF drawn by `lib/statement.mjs` (invented shops, dates
 counted back from today, one row with no description, password `demo-2026`),
@@ -139,6 +160,7 @@ rm -rf "/Users/Shared/Vaulted Sync"
 ```bash
 pnpm install
 pnpm dev --port 5199 --host 127.0.0.1          # the app, in another terminal
+                                               # do not edit files during a take: the app reloads
 
 cd marketing/search-demo
 pip install pillow segno numpy                  # once
@@ -164,6 +186,8 @@ under `out/` is generated and git-ignored. `BASE_URL` points at another server
 | `lib/stage.cjs` | Records the app: demo data, captions, a visible cursor, camera zoom, theme button, phone frame, flip-in end card. Writes `events.json`. |
 | `lib/compose.py` | Builds the sound track: a quiet ambient pad, plus (with `--foley`) keyboard clicks for each key typed, a tick per click, chimes and whooshes; all synthesised, royalty-free, applies the zooms and speed-up, encodes 1080p. |
 | `lib/assets.py` | Crops the light and dark logos and makes the QR code for a URL. |
+| `lib/pretend-clock.cjs` | The shared pretend date and demo figures. |
+| `demo-app.cjs` | Opens the desktop app with only the demo's Home Budget and its Local API on, and leaves it open: for pictures of another program that talks to it (LM Studio). |
 | `lib/standin-ai.cjs` | A stand-in AI provider on 127.0.0.1 for videos that show AI categorisation. |
 
 ## A video for another feature
@@ -236,6 +260,11 @@ add `"in": "phone"` to look inside the phone frame.
 | `clearMedia` | Fade out a clip or still left up with `keep`. |
 | `agentImport` | Through the real MCP server: create the ledger and import the file named in `agentImport`. Agent access must be on. |
 | `terminal` | `{ "open": true }`, `{ "run": { cmd, method, path, body, select, pick, max, hold } }`, `{ "clear": true }`, `{ "close": true }`: a drawn terminal that types `cmd`, sends the request to the take's real Local API and prints the real reply. `{ledgerId}` in a path is the script's ledger. |
+| `cli` | `cmd`, `answer`, `delay`, `pause`, `hold`: types a `vaulted` command in the drawn terminal, runs exactly that text with the real command line tool against the filmed app and prints what it says. `answer` is typed when the tool asks. |
+| `route` | `path`, `wait`: change page inside the app, keeping everything drawn over it. |
+| `appView` | `scale`, `width`, `under` (`[css, px]`): enlarge the app and move it so that element sits that far down the screen, below the terminal. |
+| `scene`, `words`, `kiosk` | The dark backdrop the phone videos play on, its headline (`say`), and the drawn kiosk with a card payment. |
+| `phoneClip` | `file`, `tag`, `say`, `view` (`[second, top, scale, margin]`), `taps` (`[second, x, y]`), `cues` (`[second, words]`): play a phone recording in a phone frame, moving the view and marking each tap. |
 | `end` | The finale: the app blurs into the end card, then it turns dark. |
 
 For a step the runner does not have, add a function to `steps` in `make.cjs` and
@@ -245,8 +274,8 @@ Look at frames before you share: `ffmpeg -i final/x.mp4 -vf "fps=0.75,scale=480:
 
 Tips learned making these:
 
-- The sidebar opens when the mouse is over it and its links move, so move the
-  mouse onto it (`mouse`), `wait`, then click the link by name.
+- The side menu is hidden: change pages with `goto` or `route`, not by
+  clicking a menu link.
 - Moving between pages by clicking in the app keeps the captions and cursor; a
   second `goto` reloads the page and must not be used inside a `dissolve`.
 - In the desktop app a `goto` only changes the route; the page is not
@@ -272,6 +301,13 @@ Tips learned making these:
 - Check that a result is honest: the largest "expense" was once a transfer
   between the user's own accounts, so the video turns on Exclude Transfers first.
 
+## Square stills
+
+`node stills.cjs videos/stills.json` writes three 1080x1080 pictures for each of
+the newest videos to `out/stills/` (not committed). They are frames of the same
+footage under a headline. Run `OUT_DIR=out/note node make.cjs videos/note.json`
+first: it leaves the logo the stills use.
+
 ## Repository rules
 
 Generated output normally stays out of git (`documentation/CLAUDE.md`). The one
@@ -279,9 +315,6 @@ exception is the finished MP4 in `final/`, kept here on request so the video can
 be shared from the repository. Keep only the current cut of each video there, and
 put anything bigger on a release or elsewhere; every version committed stays in
 the history for good.
-
-The Local API film (`../api-demo/`) is a different kind of video (an animated
-explainer rendered from recorded API responses) and has its own README.
 
 ## Sharpness
 

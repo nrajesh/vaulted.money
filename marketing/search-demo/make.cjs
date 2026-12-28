@@ -11,9 +11,11 @@
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawn } = require("child_process");
 const { createStage, wait } = require("./lib/stage.cjs");
 const { startStandIn } = require("./lib/standin-ai.cjs");
+const createScene = require("./lib/scene.cjs");
+const clock = require("./lib/pretend-clock.cjs");
 
 const configPath = path.resolve(process.argv[2] || "");
 if (!process.argv[2] || !fs.existsSync(configPath)) {
@@ -21,23 +23,24 @@ if (!process.argv[2] || !fs.existsSync(configPath)) {
   process.exit(1);
 }
 const cfg = JSON.parse(fs.readFileSync(configPath, "utf8"));
-const OUT = path.join(__dirname, "out");
+// OUT_DIR (inside this folder) lets two videos be made at the same time.
+const OUT = path.join(__dirname, process.env.OUT_DIR || "out");
 const BASE = process.env.BASE_URL || cfg.baseUrl || "http://127.0.0.1:5199";
 const W = 1920, H = 1080;
 
 execFileSync("python3", [path.join(__dirname, "lib/assets.py"), "--url", cfg.endCard.qrUrl || "https://" + cfg.endCard.url,
   "--out", path.join(OUT, "assets.json")], { stdio: "inherit" });
 // `bills: true` draws the made-up bills the bill-scan video picks (out/bills/).
-if (cfg.bills) execFileSync("python3", [path.join(__dirname, "lib/bills.py"), "--out", path.join(OUT, "bills")], { stdio: "inherit" });
+if (cfg.bills) execFileSync("python3", [path.join(__dirname, "lib/bills.py"), "--out", path.join(OUT, "bills")], { stdio: "inherit", env: { ...process.env, ...clock.env } });
 // `statement: true` draws the made-up, password-protected statement the
 // statement-import video opens (out/statement/).
 if (cfg.statement) execFileSync("node", [path.join(__dirname, "lib/statement.mjs"), "--out", path.join(OUT, "statement"),
-  "--password", cfg.statement.password || "demo-2026"], { stdio: "inherit" });
+  "--password", cfg.statement.password || "demo-2026"], { stdio: "inherit", env: { ...process.env, ...clock.env } });
 const assets = JSON.parse(fs.readFileSync(path.join(OUT, "assets.json"), "utf8"));
 
 /** Replaces {{today}} and {{today-N}} with ISO dates, so no script holds a fixed date. */
 const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => {
-  const d = new Date(); d.setDate(d.getDate() - Number(n || 0));
+  const d = clock.day(Number(n || 0));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 });
 
@@ -54,7 +57,29 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
   };
   const find = (root, t) => findAll(root, t).first();
   const DESKTOP = cfg.app === "desktop";
-  const route = (p) => BASE + (DESKTOP ? "/#" : "") + p;
+  // A full address (the documentation site) is used as it is.
+  const route = (p) =>
+    /^https:/.test(p) ? p : BASE + (DESKTOP ? "/#" : "") + p;
+  let profileConfigPath = null; // the take's own profile, for steps that talk to its Local API
+  const localApi = async (method, apiPath, body) => {
+    const { port, token } = JSON.parse(
+      fs.readFileSync(profileConfigPath, "utf8"),
+    );
+    const res = await fetch(`http://127.0.0.1:${port}/api/v1${apiPath}`, {
+      method,
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: body && JSON.stringify(body),
+    });
+    const text = await res.text();
+    if (!res.ok)
+      throw new Error(
+        `${method} ${apiPath} -> ${res.status} ${text.slice(0, 300)}`,
+      );
+    return text ? JSON.parse(text) : null;
+  };
   /**
    * Off-camera preparation, on the page that generated the demo data. These
    * are plain actions on the real app (no cursor, no sound, not recorded).
@@ -72,6 +97,12 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
         await wait(s.wait ?? 600);
       },
       fill: async (s) => { await find(setupPage, s.target).fill(s.text.replace("{{standIn}}", standIn ? standIn.url : "")); },
+      /** Deletes every other ledger of the throwaway profile, so commands need no --ledger. */
+      onlyLedger: async (s) => {
+        const { data } = await localApi("GET", "/ledgers");
+        for (const ledger of data.filter((l) => l.name !== s.name)) await localApi("DELETE", "/ledgers/" + ledger.id, { confirm_delete: true });
+        await wait(s.wait ?? 1500);
+      },
       keys: async (s) => { await setupPage.keyboard.type(s.text, { delay: 20 }); await wait(s.wait ?? 900); },
       /** Gives a file input a copy of `file` with its date placeholders filled in. */
       upload: async (s) => {
@@ -88,7 +119,6 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
   };
 
   // For steps that talk to the real MCP server later in the take (agentImport).
-  let profileConfigPath = null;
   const profileHook = async (info) => { profileConfigPath = info.configPath; };
   const stage = await createStage({ baseUrl: BASE, outDir: OUT, assets, endCard: cfg.endCard, ledger: cfg.ledger, setup: prepare, desktop: DESKTOP, onProfile: profileHook, localApi: cfg.localApi || null, demoData: cfg.demoData !== false, pickFolder: cfg.pickFolder || null, ...(cfg.theme ? { theme: cfg.theme } : {}) });
   const { page, caption } = stage;
@@ -101,8 +131,15 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
     const root = scope(t);
     return find(root, t);
   };
+  const scene = createScene({
+    page,
+    stage,
+    speed: cfg.speed ?? 1.5,
+    base: BASE,
+  });
   let terminalLedgerId = null; // resolved once, over the API, by the terminal step
   const steps = {
+    ...scene,
     goto: async (s) => { await page.goto(route(s.path)); await wait(s.wait ?? 2000); },
     wait: async (s) => wait(s.ms),
     mouse: async (s) => page.mouse.move(s.x, s.y),
@@ -208,6 +245,7 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
     /** The finale: app blurs out, light card blurs in, then turns dark. */
     end: async (s) => {
       if (phone) await stage.hidePhone();
+      await scene.sceneEnd();
       stage.captionAt(W / 2, 48);
       stage.zoomTo(FULL, s.ease ?? 2.0);
       await stage.flipToEndCard();
@@ -335,6 +373,20 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
      * e.g. "data[].name" or "paths.keys.length"; `max` caps the lines shown).
      */
     terminal: async (s) => {
+      if (s.wide) {
+        // Large text across the top, for the command line video: the app shows below it.
+        const css =
+          "#demo-term{left:40px!important;right:40px!important;top:32px!important;width:auto!important;height:" +
+          (s.height ?? 540) +
+          "px!important;font-size:" +
+          (s.font ?? 32) +
+          "px!important;line-height:1.42!important;transition:height .7s cubic-bezier(.6,0,.3,1),opacity .5s ease,transform .5s ease!important}#demo-cursor{opacity:0!important}#demo-term-body{padding:14px 26px 18px!important;justify-content:flex-start!important}";
+        await page.evaluate((css) => {
+          const el = document.createElement("style");
+          el.textContent = css;
+          document.head.appendChild(el);
+        }, css);
+      }
       if (s.open) {
         await page.evaluate((note) => {
           const el = document.createElement("aside");
@@ -415,6 +467,155 @@ const withDates = (text) => text.replace(/\{\{today(?:-(\d+))?\}\}/g, (_, n) => 
         await wait(600);
       }
     },
+  };
+
+  /** Adds `text` to the drawn terminal: as a new coloured block, or after what is there. */
+  const print = (text, color, fresh) =>
+    page.evaluate(
+      ([text, color, fresh]) => {
+        const lines = document.getElementById("demo-term-lines");
+        document
+          .querySelectorAll("#demo-term-lines .caret")
+          .forEach((c) => c.remove());
+        if (fresh || !lines.lastElementChild)
+          lines.appendChild(document.createElement("div"));
+        const part = document.createElement("span");
+        part.style.color = color;
+        part.textContent = text;
+        const caret = document.createElement("span");
+        caret.className = "caret";
+        caret.style.cssText =
+          "background:#e2e8f0;display:inline-block;width:.55em;height:1em;vertical-align:-.12em;margin-left:2px";
+        lines.lastElementChild.append(part, caret);
+      },
+      [text, color, fresh],
+    );
+  const typeOut = async (text, delay) => {
+    for (const ch of text) {
+      stage.ev.keys.push({ t: stage.now(), space: ch === " " });
+      await print(ch, "#f8fafc", false);
+      await wait(delay);
+    }
+  };
+  /**
+   * Types `cmd` in the drawn terminal and runs exactly that text with the real
+   * command line tool, against the filmed app. The tool's own output is printed
+   * as it is. `answer` is typed when the tool asks its question.
+   */
+  steps.cli = async (s) => {
+    await print("$ ", "#34d399", true);
+    await typeOut(s.cmd, s.delay ?? 34);
+    await wait(s.pause ?? 500);
+    const tool = path.join(__dirname, "../../cli/vaulted.mjs");
+    const child = spawn(
+      "python3",
+      [
+        path.join(__dirname, "lib/terminal_run.py"),
+        "sh",
+        "-c",
+        `vaulted() { node "$VAULTED_CLI" "$@"; }; ${s.cmd}`,
+      ],
+      {
+        env: {
+          ...process.env,
+          ...clock.env,
+          VAULTED_CLI: tool,
+          VM_CONFIG_FILE: profileConfigPath,
+        },
+      },
+    );
+    let output = "";
+    child.stdout.on("data", (data) => {
+      output += data
+        .toString()
+        .replace(/\r/g, "")
+        .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
+    });
+    const finished = new Promise((resolve) => child.on("close", resolve));
+    let shown = 0;
+    if (s.answer) {
+      while (!/:\s*$/.test(output) || !output.includes("change nothing")) {
+        if (child.exitCode !== null)
+          throw new Error("cli: no question asked: " + output);
+        await wait(50);
+      }
+      await print(output, "#93c5fd", true);
+      await wait(s.think ?? 1800);
+      await typeOut(s.answer, 60);
+      await wait(400);
+      shown = output.length;
+      child.stdin.write(s.answer + "\n");
+    }
+    const code = await finished;
+    fs.appendFileSync(
+      path.join(OUT, "cli.txt"),
+      "$ " + s.cmd + "\n" + output + "\n",
+    );
+    if (code !== 0) throw new Error("cli: " + s.cmd + " -> " + output);
+    // The answer itself comes back as an echo; it is on screen already.
+    await print(
+      (s.answer
+        ? output.slice(shown).replace(s.answer, "").replace(/^\n/, "")
+        : output
+      ).trimEnd(),
+      s.answer ? "#6ee7b7" : "#93c5fd",
+      true,
+    );
+    await wait(s.hold ?? 1000);
+  };
+  /** Enlarges part of a page, as the browser's own zoom would; captions and cursor keep their size. */
+  steps.pageZoom = async (s) => {
+    await page.evaluate(
+      ([css, z]) => {
+        document.querySelector(css).style.zoom = z;
+        document.documentElement.style.perspective =
+          "none"; /* or captions move with the page */
+      },
+      [s.css, s.z],
+    );
+    await wait(400);
+  };
+  /** Remembers a setting the way the page itself does, e.g. the guide's dark theme. */
+  steps.remember = async (s) => {
+    await page.evaluate(
+      ([k, v]) => localStorage.setItem(k, v),
+      [s.key, s.value],
+    );
+  };
+  /** Picks an option of a system drop-down list, whose open list cannot be filmed. */
+  steps.select = async (s) => {
+    await stage.moveTo(locate(s.target));
+    stage.ev.clicks.push(stage.now());
+    await locate(s.target).selectOption({ label: s.option });
+    await wait(s.wait ?? 700);
+  };
+  /** Opens another page of the app without a reload, so the drawn terminal stays. */
+  steps.route = async (s) => {
+    await page.evaluate((p) => {
+      location.hash = p;
+    }, s.path);
+    await wait(s.wait ?? 1200);
+  };
+  /** Moves and enlarges the app itself, e.g. to keep the sidebar out of the picture. */
+  steps.appView = async (s) => {
+    await page.evaluate(
+      ([x, y, scale, ms, width, under]) => {
+        const root = document.getElementById("root");
+        if (width) root.style.width = width + "px"; // as in a narrower window
+        // `under`: [css, px] puts the top of that element at that height.
+        if (under) {
+          const now = new DOMMatrix(getComputedStyle(root).transform);
+          const top = document.querySelector(under[0]).getBoundingClientRect().top;
+          y = under[1] - ((top - now.f) / (now.d || 1)) * scale;
+        }
+        root.style.transition = `transform ${ms}ms cubic-bezier(.6,0,.3,1)`;
+        root.style.transformOrigin = "0 0";
+        root.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+        document.documentElement.style.overflow = "hidden";
+      },
+      [s.x ?? 0, s.y ?? 0, s.scale ?? 1, s.ms ?? 900, s.width, s.under],
+    );
+    await wait(s.ms ?? 900);
   };
 
   async function run(list) {

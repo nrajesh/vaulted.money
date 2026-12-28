@@ -545,6 +545,36 @@ describe("demo data names", () => {
     "Pret",
     "Transport for London",
     "TfL",
+    // Found on screen while making the 2.7.0 pictures.
+    "Amtrak",
+    "Asterix",
+    "Aviva",
+    "Booking.com",
+    "Cervejaria Ramiro",
+    "Delta",
+    "Dune",
+    "Emirates",
+    "Europcar",
+    "GetYourGuide",
+    "Google",
+    "IMAX",
+    "Joe & The Juice",
+    "KALLAX",
+    "LinkedIn",
+    "Lufthansa",
+    "Mailchimp",
+    "Minecraft",
+    "Nobu",
+    "Panera",
+    "Pastelaria Belém",
+    "Robux",
+    "Spider-Man",
+    "The Capital Grille",
+    "Time Out Market",
+    "United",
+    "UPI",
+    "Vanguard",
+    "Wise",
   ];
   const mentions = (text: string | null | undefined) =>
     REAL_BRANDS.filter((brand) =>
@@ -569,6 +599,9 @@ describe("demo data names", () => {
         mentions(t.remarks).forEach((b) =>
           found.add(`${b} (note "${t.remarks}")`),
         );
+      }
+      for (const v of plan.unusedVendors ?? []) {
+        mentions(v).forEach((b) => found.add(`${b} (payee "${v}")`));
       }
       for (const s of plan.scheduled) {
         mentions(s.vendor).forEach((b) =>

@@ -1,0 +1,9 @@
+/* Keeps the desktop side menu out of every picture and film, so renaming a
+   menu item never dates them. The page simply gets the room, as it would in
+   a wider window with the menu outside the frame. */
+.peer[data-side="left"] > div:first-child {
+  width: 0 !important;
+}
+.peer[data-side="left"] > div.fixed {
+  left: -600px !important;
+}
