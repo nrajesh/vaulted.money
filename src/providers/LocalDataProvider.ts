@@ -317,7 +317,11 @@ export class LocalDataProvider implements DataProvider {
           ...plan,
           user_id: row.user_id,
           account: row.account,
-          vendor: row.vendor,
+          // A transfer's payee is its other account. Rows linked by Detect
+          // transfers still carry the bank's wording.
+          vendor:
+            (pair && rows.find((r) => r.account !== row.account)?.account) ||
+            row.vendor,
           category: row.category,
           sub_category: row.sub_category ?? null,
           amount: row.amount,

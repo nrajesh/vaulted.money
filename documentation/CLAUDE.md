@@ -156,6 +156,9 @@ iPhone Duo keeps its status bar on the right edge (84pt) and iPhones turned side
 **Plain CSS beats Tailwind utilities**
 In Tailwind 4, CSS outside a layer wins over every utility class. Put shared component rules (such as `.touch-target`) in `@layer components` so classes like `absolute` still apply; leave only deliberate overrides (the display settings in `globals.css`) unlayered.
 
+**Amount fields are `type="number"`, and take a comma**
+A phone's keypad offers the decimal key of the phone's region, but a number field accepts only the mark of the page's language, so on a European iPhone 4,5 became 45. `src/utils/decimalComma.ts` listens on the whole document and fixes every `<input type="number">`; do not use a text field for an amount, and do not add a second comma handler. Check amount fields in a simulator started with `-AppleLocale en_NL`: jsdom cannot show this.
+
 **Combobox (cmdk) interaction**
 `Combobox` fields render as `<input>` elements, not `button[role='combobox']`. Target them by placeholder text (e.g. `"Search accounts..."`). Select results via `role="option"` or `[cmdk-item]`.
 

@@ -48,6 +48,8 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
+Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more.
+
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
@@ -295,7 +297,18 @@ Siri only knows these exact wordings. Other wordings get a reply that Vaulted Mo
 
 **Note a payment by hand (iPhone).** In the Shortcuts app, make a shortcut with the Vaulted Money action **Record expense** (or **Record income** for money received) and run it. It asks for the amount on a number keypad, keeps the app closed, and the entry waits under **Payments to check** (described below). **Discard all** clears every waiting entry at once.
 
-**Tap to pay (iPhone).** In the Shortcuts app, create a personal automation with the **Transaction** trigger, set it to run immediately, and add the Vaulted Money action **Record card payment** with the amount, merchant and card from the trigger. Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
+**Tap to pay (iPhone).** Your iPhone can note a purchase each time you pay with a card in Apple Wallet. This needs an automation: an ordinary shortcut with the same action only runs when you start it yourself.
+
+1. In the Shortcuts app, open **Automation** and add a new one.
+2. Choose **Transaction** (called **Wallet** on some iOS versions).
+3. Under **When I tap**, tick the cards you pay with. If there are categories, leave them all ticked.
+4. Choose **Run Immediately**, then continue to a new, blank automation.
+5. Add the Vaulted Money action **Record card payment**. No other action is needed.
+6. Tap **Amount**, choose **Shortcut Input**, then tap it again and pick **Amount**. Do the same for **Payee** (pick **Merchant**) and **Card** (pick **Card or Pass**). Left empty, the action has no amount to note.
+
+Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Only the number is kept, not the currency, so check the amount after paying in another currency. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
+
+If nothing appears after paying, check that the automation is on and still set to run immediately, and that Wallet may use mobile data (Settings > Apps > Wallet). The iPhone starts the automation, not Vaulted Money, and it sometimes runs late or not at all.
 
 **Quick note (Android).** Press and hold the app icon and choose **Quick note**, or drag it from that menu to your home screen. Choose **Expense** or **Income**, type the amount, and the payee if you like, then press **Save**. The app stays closed. Next time you open Transactions the note waits under **Payments to check**: press **Review**, choose the account, check the form and save, or **Discard** it (**Discard all** clears them at once). Waiting notes stay on this phone only: they are not in backups or sync. Android does not tell apps about tap to pay purchases the way the iPhone does, so note those by hand.
 
