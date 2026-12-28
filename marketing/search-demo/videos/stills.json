@@ -51,6 +51,36 @@
       "y": 0.078
     },
     {
+      "name": "terminal-1-balances",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 6,
+      "say": "Your money<b>from the terminal</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.75
+    },
+    {
+      "name": "terminal-2-skip",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 16.9,
+      "say": "Skip a date,<b>the app keeps up</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.984
+    },
+    {
+      "name": "terminal-3-add",
+      "file": "final/vaulted-money-terminal.mp4",
+      "at": 28,
+      "say": "Snack noted,<b>hands on the keyboard</b>",
+      "foot": "It only talks to your own computer",
+      "x": 0.008,
+      "y": 0.03,
+      "w": 0.984
+    },
+    {
       "name": "ahead-1-coming",
       "file": "videos/clips/ahead.mp4",
       "at": 4.75,

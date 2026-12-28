@@ -106,8 +106,8 @@ describe("Homepage video grid (F27)", () => {
       </MemoryRouter>,
     );
     const items = screen.getAllByRole("listitem");
-    // Ten videos, newest first, then the tile.
-    expect(items).toHaveLength(11);
+    // Eleven videos, newest first, then the tile.
+    expect(items).toHaveLength(12);
     expect(items[0]).toHaveTextContent("Note it now, sort it later");
     const link = screen.getByRole("link", { name: /demo data/i });
     expect(link).toHaveAttribute("href", "/ledgers?demo=1");

@@ -83,6 +83,10 @@ export const homeLanding: AreaTranslations = {
           title: "Just ask",
           body: "Ask Siri on your iPhone, fill in the form and save. Your books stay on your device.",
         },
+        terminal: {
+          title: "Your money from the terminal",
+          body: "Short commands for Mac, Windows and Linux. The docs help you build them.",
+        },
         ahead: {
           title: "See what's coming",
           body: "Next month's payments, with your balance after each one.",
@@ -240,6 +244,10 @@ export const homeLanding: AreaTranslations = {
         siri: {
           title: "Solo pídelo",
           body: "Pídeselo a Siri en tu iPhone, rellena el formulario y guarda. Tus cuentas se quedan en tu dispositivo.",
+        },
+        terminal: {
+          title: "Tu dinero desde la terminal",
+          body: "Comandos cortos para Mac, Windows y Linux. La documentación te ayuda a crearlos.",
         },
         ahead: {
           title: "Mira lo que viene",
@@ -401,6 +409,10 @@ export const homeLanding: AreaTranslations = {
           title: "说一声就行",
           body: "在 iPhone 上告诉 Siri，填好表单并保存。你的账本始终留在设备上。",
         },
+        terminal: {
+          title: "在终端里管钱",
+          body: "适用于 Mac、Windows 和 Linux 的简短命令，文档会帮你写好。",
+        },
         ahead: {
           title: "提前看到未来的账",
           body: "下个月的付款，以及每笔付款后的余额。",
@@ -556,6 +568,10 @@ export const homeLanding: AreaTranslations = {
         siri: {
           title: "Vraag het gewoon",
           body: "Vraag het Siri op je iPhone, vul het formulier in en bewaar. Je boekhouding blijft op je apparaat.",
+        },
+        terminal: {
+          title: "Je geld vanuit de terminal",
+          body: "Korte opdrachten voor Mac, Windows en Linux. De documentatie helpt je ze te maken.",
         },
         ahead: {
           title: "Zie wat eraan komt",
@@ -717,6 +733,10 @@ export const homeLanding: AreaTranslations = {
         siri: {
           title: "கேட்டாலே போதும்",
           body: "உங்கள் iPhone-இல் Siri-யிடம் கேளுங்கள், படிவத்தை நிரப்பிச் சேமியுங்கள். உங்கள் கணக்குகள் உங்கள் சாதனத்திலேயே இருக்கும்.",
+        },
+        terminal: {
+          title: "டெர்மினலிலிருந்து உங்கள் பணம்",
+          body: "Mac, Windows, Linux-க்கான சிறு கட்டளைகள். அவற்றை உருவாக்க ஆவணங்கள் உதவும்.",
         },
         ahead: {
           title: "வரவிருப்பதைப் பாருங்கள்",

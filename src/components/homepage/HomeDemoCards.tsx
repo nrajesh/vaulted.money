@@ -6,6 +6,8 @@ import noteDemoVideo from "../../../marketing/search-demo/final/vaulted-money-no
 import noteDemoPoster from "@/assets/note-demo-poster.webp";
 import siriDemoVideo from "../../../marketing/search-demo/final/vaulted-money-siri.mp4";
 import siriDemoPoster from "@/assets/siri-demo-poster.webp";
+import terminalDemoVideo from "../../../marketing/search-demo/final/vaulted-money-terminal.mp4";
+import terminalDemoPoster from "@/assets/terminal-demo-poster.webp";
 import aheadDemoVideo from "../../../marketing/search-demo/final/vaulted-money-ahead.mp4";
 import aheadDemoPoster from "@/assets/ahead-demo-poster.webp";
 import searchDemoVideo from "../../../marketing/search-demo/final/vaulted-money-search.mp4";
@@ -74,6 +76,18 @@ const HomeDemoCards = () => {
       }),
       video: siriDemoVideo,
       poster: siriDemoPoster,
+    },
+    {
+      id: "terminal",
+      title: t("home.demos.terminal.title", {
+        defaultValue: "Your money from the terminal",
+      }),
+      body: t("home.demos.terminal.body", {
+        defaultValue:
+          "Short commands for Mac, Windows and Linux. The docs help you build them.",
+      }),
+      video: terminalDemoVideo,
+      poster: terminalDemoPoster,
     },
     {
       id: "ahead",
