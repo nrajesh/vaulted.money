@@ -48,6 +48,8 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
+Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more.
+
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
