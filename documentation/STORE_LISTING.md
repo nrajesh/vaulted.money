@@ -347,30 +347,76 @@ First release on Google Play.
 
 ### Release notes for 2.7.0 [500]
 
-Same text for Google Play ("Release notes") and the App Store ("What's New"). Polar and the Microsoft Store: use the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 30.
+The App Store and Google Play get their own text, because Siri is iPhone only and Apple rejects mentions of Android. The Microsoft Store gets a PC version. Polar uses the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 30.
 
 **The bill photo reader is new** since 2.6.1 (the app is about 13 MB bigger and Tamil print is not read). Try a bill scan on a real Android phone, Windows and Linux before release.
+
+**App Store**
+
+```
+Less typing, fewer "where did that go?" moments.
+
+Adding
+• Siri adds transactions. Well, opens the form
+• Paid in a rush? Note it, sort it later
+• Icon shortcuts, for the impatient
+• One window for now and later
+
+Bills
+• Scheduled: see future balances, no crystal ball
+• Photo scan is far better at totals; locked PDFs open
+
+Safer
+• Backup offered before a reset. Oops-proofing
+
+Comfier
+• Bigger text, for arms that won't grow
+• Plus security and usability updates under the hood
+```
+
+**Google Play**
+
+```
+Less typing, fewer "where did that go?" moments.
+
+Adding
+• Paid in a rush? Quick note it, sort it later
+• Icon shortcuts, for the impatient
+• One window for now and later
+• Duplicate, tweak, done. Hello, coffee
+
+Bills
+• Scheduled: see future balances, no crystal ball
+• Photo scan is far better at totals; locked PDFs open
+
+Safer
+• Backup offered before a reset. Oops-proofing
+
+Comfier
+• Bigger text, for arms that won't grow
+• Plus security and usability updates under the hood
+```
+
+**Microsoft Store**
 
 ```
 Less typing, fewer "where did that go?" moments.
 
 Adding
 • One window for now and later
-• Duplicate, tweak, save
+• Duplicate, tweak, done. Hello, coffee
+• Commas welcome in amounts
 
 Bills
-• Photo scan finds totals far better
-• Locked PDFs open with their password
-• Scheduled bills, with balances ahead
-• Skip one date, or end the whole series
+• Scheduled: see future balances, no crystal ball
+• Photo scan is far better at totals; locked PDFs open
 
 Safer
-• A backup is offered before demo data or reset
-• Dates stay put across time zones
+• Backup offered before a reset. Oops-proofing
 
 Comfier
-• Bigger text, clearer contrast
-• Hide and reorder accounts
+• A command line tool, for people who think in terminals
+• Bigger text, for arms that won't grow
 • Plus security and usability updates under the hood
 ```
 
