@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { languageReady } from "@/i18n/config";
 import { Capacitor } from "@capacitor/core";
 import { isElectron } from "@/utils/electron";
+import { acceptDecimalComma } from "@/utils/decimalComma";
 import { startSecureSecrets } from "@/lib/secureSecretsStartup";
 import { startQuickHide } from "@/lib/quickHideStartup";
 
@@ -27,6 +28,9 @@ console.warn = (...args: unknown[]) => {
 if (Capacitor.isNativePlatform() || isElectron()) {
   document.documentElement.dataset.shell = "app";
 }
+
+// A keypad with only a comma must work in every amount field.
+acceptDecimalComma(document);
 
 // App Store preview recording only (marketing/app-preview): a build made
 // with VITE_PREVIEW_AUTOPLAY=1 plays the preview story by itself. Vite drops
