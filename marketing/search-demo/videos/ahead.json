@@ -1,0 +1,46 @@
+{
+  "name": "ahead",
+  "demoData": false,
+  "speed": 2,
+  "foley": 0.5,
+  "out": "final/vaulted-money-ahead.mp4",
+  "endCard": {
+    "title": "Vaulted Money",
+    "tagline": "Your plans stay on your device.",
+    "badges": [
+      { "cls": "g", "text": "Works offline" },
+      { "cls": "b", "text": "No account" },
+      { "cls": "o", "text": "Open-sourced" }
+    ],
+    "url": "vaulted.money"
+  },
+  "steps": [
+    { "do": "goto", "path": "/ledgers", "wait": 1200 },
+    { "do": "scene" },
+    { "do": "words", "say": "See what's<b>coming</b>" },
+    { "do": "mark", "name": "intro" },
+    {
+      "do": "phoneClip",
+      "file": "videos/clips/ahead.mp4",
+      "view": [
+        [0, 0.07],
+        [5.9, 0.27, 1.4, 70],
+        [9.4, 0.2],
+        [12.2, 0.25],
+        [14.5, 0.07]
+      ],
+      "taps": [
+        [1.33, 0.2985, 0.2609],
+        [4.89, 0.3731, 0.4005],
+        [5.52, 0.5572, 0.4519],
+        [12.16, 0.8582, 0.389],
+        [14.49, 0.4975, 0.5675]
+      ],
+      "cues": [
+        [5.6, "Your balance<b>before it happens</b>"],
+        [10.1, "Skip one date,<b>or end the series</b>"]
+      ]
+    },
+    { "do": "end", "light": 2000, "dark": 3000 }
+  ]
+}

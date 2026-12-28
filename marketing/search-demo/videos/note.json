@@ -1,0 +1,74 @@
+{
+  "name": "note",
+  "demoData": false,
+  "speed": 2,
+  "foley": 0.5,
+  "out": "final/vaulted-money-note.mp4",
+  "endCard": {
+    "title": "Vaulted Money",
+    "tagline": "It all stays on your device.",
+    "badges": [
+      { "cls": "g", "text": "Works offline" },
+      { "cls": "b", "text": "No account" },
+      { "cls": "o", "text": "Open-sourced" }
+    ],
+    "url": "vaulted.money"
+  },
+  "steps": [
+    { "do": "goto", "path": "/ledgers", "wait": 1200 },
+    { "do": "scene" },
+    { "do": "words", "say": "Note it now,<b>sort it later</b>" },
+    { "do": "mark", "name": "intro" },
+    { "do": "kiosk", "amount": "4.50", "seconds": 3.6 },
+    {
+      "do": "phoneClip",
+      "file": "videos/clips/note-iphone.mp4",
+      "tag": "iPhone: Shortcuts",
+      "say": "Paid?<b>Just note the amount</b>",
+      "margin": 40,
+      "view": [
+        [0, 0],
+        [0.75, 0, 0.67],
+        [5.0, 0]
+      ],
+      "taps": [
+        [0.7, 0.4104, 0.2918],
+        [1.9, 0.1667, 0.7712],
+        [2.5, 0.1667, 0.8947],
+        [3.1, 0.4975, 0.7712],
+        [3.7, 0.4975, 0.8947],
+        [4.85, 0.7289, 0.238]
+      ]
+    },
+    {
+      "do": "phoneClip",
+      "file": "videos/clips/note-android.mp4",
+      "android": true,
+      "tag": "Android: hold the icon",
+      "say": "Money in<b>works too</b>",
+      "view": [[0, 0.115]],
+      "taps": [[0.55], [1.9], [3.05], [5.7]]
+    },
+    {
+      "do": "phoneClip",
+      "file": "videos/clips/note-review.mp4",
+      "tag": "In the app",
+      "say": "Check it when<b>you have a minute</b>",
+      "margin": 40,
+      "view": [
+        [0, 0.33],
+        [0.55, 0.078]
+      ],
+      "taps": [
+        [0.3, 0.2985, 0.9359],
+        [2.8, 0.6343, 0.3822],
+        [3.65, 0.4975, 0.3204],
+        [4.45, 0.2985, 0.3741],
+        [4.98, 0.4975, 0.3856],
+        [6.41, 0.2239, 0.3101],
+        [8.25, 0.903, 0.1053]
+      ]
+    },
+    { "do": "end", "light": 2000, "dark": 3800 }
+  ]
+}
