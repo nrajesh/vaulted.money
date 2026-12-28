@@ -2,8 +2,8 @@
  "name": "api",
  "app": "desktop",
  "ledger": "Home Budget",
- "speed": 1.5,
- "foley": 0.5,
+ "speed": 1.25,
+ "foley": 0.15,
  "out": "final/vaulted-money-api.mp4",
  "localApi": {
   "enabled": true,

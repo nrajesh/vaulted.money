@@ -28,6 +28,10 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 - **Quick hide:** a Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock, password fallback), a Mac without it, Windows, Linux, and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey, "Erase and start fresh", restore a backup).
 - **Feedback email:** the mail link on phones and in the desktop app.
 
+## Found while filming (28 December 2026)
+
+- **Search on a phone:** with a long sentence and several filters understood, "Apply all" can sit above the visible part of the short suggestion list, so it has to be scrolled to.
+
 ## Accessibility still to finish
 
 - **Declare in App Store Connect → App Accessibility** after testing on a phone: Larger Text (built up to 200%) and Differentiate Without Color Alone (built).
@@ -44,7 +48,8 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 ## At release time
 
 - Version number, store text and submission.
-- Redo store screenshots and videos once, without the sidebar in frame so menu changes never date the films. Update `documentation/STORE_LISTING.md` and the Play draft.
+- Upload the store screenshots, preview video and films remade for 2.7.0 (which file goes where: `documentation/STORE_LISTING.md`), and note there what was sent.
+- Add a 2.7.0 chapter to the journey film once 2.7.0 is out.
 - Re-rate bill scan on real bills (shop receipt, energy invoice, Dutch supermarket, US restaurant, Indian invoice, image-only PDF).
 - Featuring nomination for a headline update, not a fix release: at least 3 weeks' notice, lead with privacy. Candidates: the command-line tool and watch apps.
 

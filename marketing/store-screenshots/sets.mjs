@@ -10,7 +10,8 @@ export const SETS = {
     width: 1320,
     height: 2868,
     device: "iphone",
-    shots: [1, 2, 3, 4, 5, 7],
+    // Shot 9 (waiting payments) only where the app collects them: phones.
+    shots: [1, 2, 3, 4, 5, 7, 9],
     store: "apple",
   },
   ipad13: {
@@ -44,7 +45,8 @@ export const SETS = {
     width: 1080,
     height: 1920,
     device: "android",
-    shots: [1, 2, 3, 4, 5, 7],
+    // Shot 9 (waiting payments) only where the app collects them: phones.
+    shots: [1, 2, 3, 4, 5, 7, 9],
     store: "play",
   },
   playTablet7: {

@@ -39,5 +39,9 @@
   "7": {
     "headline": "Bills on *the calendar.*",
     "body": "See which days money comes and goes."
+  },
+  "9": {
+    "headline": "Paid? Note it now, *sort it later.*",
+    "body": "Jot down the amount without opening the app. It waits here until you check it."
   }
 }

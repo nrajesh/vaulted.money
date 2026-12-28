@@ -7,7 +7,7 @@
  * Each screen's visible text is checked with findAntiGoals before it is
  * saved; a problem stops the run with the shot id and what was found.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { findAntiGoals } from "./antiGoals.mjs";
@@ -15,8 +15,24 @@ import { findAntiGoals } from "./antiGoals.mjs";
 const require = createRequire(import.meta.url);
 const story = require("./story.json");
 
-export const FIXED_NOW = new Date("2026-11-20T10:00:00");
-export const SEED = 20261120;
+// One pretend date for every picture and film (search-demo reads it too).
+const pretend = require("./pretend.json");
+export const FIXED_NOW = new Date(pretend.now);
+export const SEED = pretend.seed;
+
+const NO_SIDEBAR = readFileSync(
+  path.join(import.meta.dirname, "no-sidebar.css"),
+  "utf8",
+);
+/** Keeps the desktop side menu out of frame on every page of `context`. */
+export const hideSidebar = (context) =>
+  context.addInitScript((css) => {
+    addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = css;
+      document.head.append(style);
+    });
+  }, NO_SIDEBAR);
 
 /** CSS viewport and pixel ratio per capture device. */
 export const DEVICES = {
@@ -109,9 +125,41 @@ const visibleText = (fraction) => {
   return parts.join(" ");
 };
 
+/**
+ * Payments noted from outside the app wait in the phone's own storage, which
+ * a browser does not have. For a shot with `waitingPayments` this hands the
+ * app that list the way the phone would; the tray on screen is the app's.
+ */
+const phoneInbox = (platform) => {
+  const waiting = localStorage.getItem("capture-payments");
+  if (!waiting) return;
+  window.CapacitorCustomPlatform = { name: platform, plugins: {} };
+  const method = (name) => ({ name, rtype: "promise" });
+  const answers = {
+    "VaultedPayments.list": { payments: JSON.parse(waiting) },
+    // No app lock set up and nothing stored behind it, as on a new phone.
+    "VaultedLock.status": {
+      hasPasscode: true,
+      biometry: "none",
+      lockRequired: false,
+    },
+    "VaultedLock.readAll": { state: "ok", secrets: {} },
+  };
+  window.Capacitor = {
+    PluginHeaders: [
+      { name: "VaultedPayments", methods: [method("list"), method("remove")] },
+      { name: "VaultedLock", methods: [method("status"), method("readAll")] },
+    ],
+    nativePromise: async (plugin, call) => answers[`${plugin}.${call}`],
+  };
+};
+
 async function runAction(page, action) {
   if (action.do === "wait") return page.waitForTimeout(action.ms);
   if (action.do === "scroll") return page.mouse.wheel(0, action.y);
+  // Brings a suggestion back into a list too short to show them all.
+  if (action.do === "reveal")
+    return page.getByText(action.text).first().scrollIntoViewIfNeeded();
   if (action.do === "type")
     return page.keyboard.type(action.text, { delay: 25 });
   if (action.do === "click") {
@@ -178,6 +226,11 @@ export async function captureShots({
       hasTouch: spec.mobile,
     });
     await context.addInitScript(seedRandom, SEED);
+    await hideSidebar(context);
+    await context.addInitScript(
+      phoneInbox,
+      store === "play" ? "android" : "ios",
+    );
     const page = await context.newPage();
     await page.clock.setFixedTime(FIXED_NOW);
     try {
@@ -204,6 +257,16 @@ export async function captureShots({
           sideways
             ? { width: spec.height, height: spec.width }
             : { width: spec.width, height: spec.height },
+        );
+        await page.evaluate(
+          (waiting) =>
+            waiting
+              ? localStorage.setItem(
+                  "capture-payments",
+                  JSON.stringify(waiting),
+                )
+              : localStorage.removeItem("capture-payments"),
+          shot.waitingPayments,
         );
         await page.goto(`${baseUrl}${shot.route}`);
         await page.waitForLoadState("networkidle");

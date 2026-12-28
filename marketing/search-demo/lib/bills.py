@@ -47,7 +47,9 @@ BILLS = [
 
 
 def draw(bill, out_dir):
-    day = datetime.date.today() - datetime.timedelta(days=bill["days"])
+    now = os.environ.get("PRETEND_NOW")
+    today = datetime.date.fromisoformat(now[:10]) if now else datetime.date.today()
+    day = today - datetime.timedelta(days=bill["days"])
     width, height = 620, 300 + 46 * len(bill["items"]) + 260
     image = Image.new("RGB", (width, height), "#fbfaf6")
     pen = ImageDraw.Draw(image)

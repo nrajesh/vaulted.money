@@ -17,9 +17,7 @@ export type PreviewStep =
   | { do: "type"; text: string }
   /** Types whole phrases at once, like iPhone word suggestions. */
   | { do: "typeWords"; words: string[]; gapMs: number }
-  | { do: "scroll"; y: number }
   | { do: "wait"; ms: number }
-  | { do: "tapRow"; index: number }
   | { do: "scene" }
   /** Scrolls the first money-in row of the calendar's day list to centre. */
   | { do: "revealIncome" };
@@ -28,10 +26,7 @@ export interface PreviewApi {
   navigate(path: string): void;
   click(role: string, name: string): Promise<void>;
   type(text: string, instant?: boolean): Promise<void>;
-  scroll(y: number): Promise<void>;
   wait(ms: number): Promise<void>;
-  /** Taps the `index`th transaction card (the two-panel list). */
-  tapRow(index: number): Promise<void>;
   /** Scrolls the day list's first income row to the middle of the screen. */
   revealIncome?(): Promise<void>;
 }
@@ -65,7 +60,9 @@ export const PREVIEW_STORY: PreviewStep[] = [
   { do: "scene" },
   // Clear the search under the chapter card, so its filters do not show up
   // on the budget's transactions.
-  { do: "click", role: "button", name: "Reset" },
+  { do: "click", role: "button", name: "Filters…" },
+  { do: "click", role: "button", name: "Reset filters" },
+  { do: "click", role: "button", name: "Done" },
   { do: "goto", path: "/budgets" },
   { do: "wait", ms: 2000 },
   // The first budget with spending: the order depends on the demo data,
@@ -91,50 +88,6 @@ export const PREVIEW_STORY: PreviewStep[] = [
   { do: "wait", ms: 1200 },
 ];
 
-/**
- * The iPad segment for the keynote showreel: Transactions opens as the table
- * (the default at the iPad's width), then "List and details" brings in the
- * details panel. Recorded on an iPad Pro 13-inch held upright.
- */
-export const IPAD_STORY: PreviewStep[] = [
-  { do: "goto", path: "/transactions" },
-  { do: "wait", ms: 1500 },
-  { do: "click", role: "button", name: "Table" },
-  { do: "wait", ms: 1500 },
-  { do: "click", role: "button", name: "List and details" },
-  { do: "wait", ms: 3000 },
-];
-
-/**
- * The iPhone Duo segment for the keynote showreel: something different from
- * the iPad, so the list and details are already side by side (the default at
- * the Duo's width, chosen before the footage the keynote uses) and three rows
- * are opened one after another. Recorded with the Duo's inner screen turned
- * sideways (marketing/app-preview/README.md).
- */
-export const DUO_STORY: PreviewStep[] = [
-  { do: "goto", path: "/transactions" },
-  { do: "wait", ms: 1500 },
-  { do: "click", role: "button", name: "List and details" },
-  { do: "wait", ms: 1000 },
-  { do: "tapRow", index: 1 },
-  { do: "wait", ms: 1100 },
-  // The unfolded Duo held sideways is short: bring the next rows into view.
-  { do: "scroll", y: 260 },
-  { do: "wait", ms: 500 },
-  { do: "tapRow", index: 2 },
-  { do: "wait", ms: 1300 },
-  { do: "tapRow", index: 3 },
-  { do: "wait", ms: 1500 },
-];
-
-/** The story a preview build plays, from VITE_PREVIEW_STORY. */
-export function storyFor(name: string | undefined): PreviewStep[] {
-  if (name === "duo") return DUO_STORY;
-  if (name === "ipad") return IPAD_STORY;
-  return PREVIEW_STORY;
-}
-
 export async function runPreviewStory(
   steps: PreviewStep[],
   api: PreviewApi,
@@ -148,8 +101,6 @@ export async function runPreviewStory(
         await api.type(word, true);
         await api.wait(step.gapMs);
       }
-    else if (step.do === "scroll") await api.scroll(step.y);
-    else if (step.do === "tapRow") await api.tapRow(step.index);
     else if (step.do === "scene") mark("scene");
     else if (step.do === "revealIncome") await api.revealIncome?.();
     else await api.wait(step.ms);
@@ -306,19 +257,6 @@ export const domApi: PreviewApi = {
       if (!instant) await sleep(55);
     }
   },
-  async scroll(y) {
-    const main = document.querySelector("main");
-    (main && main.scrollHeight > main.clientHeight ? main : window).scrollBy({
-      top: y,
-      behavior: "smooth",
-    });
-    await sleep(400);
-  },
-  async tapRow(index) {
-    const rows = document.querySelectorAll<HTMLElement>(".app-mobile-row");
-    rows[index]?.click();
-    await sleep(100);
-  },
   async revealIncome() {
     // Income amounts in the day list are green (see DailyTransactions).
     const income = Array.from(
@@ -330,8 +268,40 @@ export const domApi: PreviewApi = {
   wait: sleep,
 };
 
+/**
+ * Runs the app's clock from `now`. Until the returned function is called the
+ * clock stands still and every random number is `random`, so the demo data
+ * gets the date and figures of every other picture and film
+ * (marketing/shared/pretend.json, handed over by the recorder).
+ */
+export function pretendNow(now: string | undefined, random: number) {
+  if (!now) return () => {};
+  const RealDate = Date;
+  const realRandom = Math.random;
+  const start = new RealDate(now).getTime();
+  let runningSince: number | null = null;
+  const time = () =>
+    start + (runningSince === null ? 0 : RealDate.now() - runningSince);
+  window.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) =>
+      Reflect.construct(target, args.length ? args : [time()], newTarget),
+    apply: (target) => new target(time()).toString(),
+    get: (target, key) =>
+      key === "now" ? time : (Reflect.get(target, key) as unknown),
+  });
+  Math.random = () => random;
+  return () => {
+    runningSince = RealDate.now();
+    Math.random = realRandom;
+  };
+}
+
 /** Makes the demo data, opens "Home Budget", then plays the story. */
 export async function startPreviewAutoplay(): Promise<void> {
+  const letTimeRun = pretendNow(
+    import.meta.env.VITE_PREVIEW_NOW,
+    Number(import.meta.env.VITE_PREVIEW_RANDOM),
+  );
   await sleep(1500);
   domApi.navigate("/ledgers?demo=1");
   await domApi.click("button", "Generate data");
@@ -341,6 +311,7 @@ export async function startPreviewAutoplay(): Promise<void> {
     );
     if (ledger) {
       await sleep(1500);
+      letTimeRun();
       (ledger as HTMLElement).click();
       break;
     }
@@ -348,5 +319,5 @@ export async function startPreviewAutoplay(): Promise<void> {
   }
   await sleep(2000);
   mark("start");
-  await runPreviewStory(storyFor(import.meta.env.VITE_PREVIEW_STORY), domApi);
+  await runPreviewStory(PREVIEW_STORY, domApi);
 }

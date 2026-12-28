@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   BADGES,
   CHAPTERS,
@@ -50,9 +50,12 @@ describe("vault film timeline", () => {
       expect(DEVICES[feature.device], feature.device).toBeDefined();
       expect(CHAPTERS[feature.id], feature.id).toBeDefined();
     }
-    // The folded Duo is the same device as the Duo, before it opens.
+    // The folded Duo is the same device as the Duo, before it opens; the
+    // tablets and the Windows window belong to the store cuts (below).
+    const elsewhere = ["duoFolded", "tablet", "tabletWide", "windows"];
     for (const device of Object.keys(DEVICES))
-      if (device !== "duoFolded") expect(used.has(device), device).toBe(true);
+      if (!elsewhere.includes(device))
+        expect(used.has(device), device).toBe(true);
     // An AI feature is among them, and says it is the user's choice.
     expect(features.some((f) => /AI/.test(f.headline))).toBe(true);
   });
@@ -99,6 +102,24 @@ describe("vault film timeline", () => {
     expect(COPY.proof.join(" ")).toMatch(/AI off until you switch it on/);
     // The line-up names every platform, so only the website rules apply.
     expect(findAntiGoals(words, "mac")).toEqual([]);
+  });
+
+  it.each([
+    ["android", /iPhone|iPad|Mac|Duo|Windows/, ["android", "tablet", "tabletWide"]],
+    ["windows", /iPhone|iPad|Mac|Duo|Android|phone|tablet/i, ["windows"]],
+  ])("shows only its own devices in the %s cut", async (cut, others, own) => {
+    vi.stubEnv("FILM_CUT", cut);
+    vi.stubGlobal("location", undefined);
+    vi.resetModules();
+    // @ts-expect-error plain ES module without type declarations
+    const film = await import("./timeline.mjs");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    const shown = film.FEATURES as Feature[];
+    expect(new Set(shown.map((f) => f.device))).toEqual(new Set(own));
+    const words = shown.map((f) => `${f.label} ${f.headline}`).join(" ");
+    expect(`${words} ${film.COPY.everywhere}`).not.toMatch(others);
+    expect(film.DURATION).toBe(DURATION);
   });
 
   it("signs off with the one slogan", () => {

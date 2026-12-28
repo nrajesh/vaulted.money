@@ -25,7 +25,7 @@ export const BADGES = ["Privacy-first", "Data-local", "Open-sourced"];
  * `*accent*` marks the serif words. Headlines are short enough to sit on one
  * or two even lines; none leaves a single word alone on a line.
  */
-export const FEATURES = [
+const ALL_FEATURES = [
   {
     id: "ask",
     device: "iphone",
@@ -40,6 +40,7 @@ export const FEATURES = [
     label: "Android",
     bars: 2,
     headline: "Every subscription, *before it bills.*",
+    note: "And what your balance will be.",
   },
   {
     id: "month",
@@ -73,11 +74,57 @@ export const FEATURES = [
   },
 ];
 
+/**
+ * The same film for one store. Google Play may show nothing from Apple and
+ * the Microsoft Store nothing that is not Windows, so those cuts use only
+ * their own devices (`FILM_CUT=android` or `windows`; capture.mjs, film.mjs
+ * and render.mjs all read it).
+ */
+export const CUT =
+  (globalThis.location
+    ? new URLSearchParams(location.search).get("cut")
+    : globalThis.process?.env.FILM_CUT) || "all";
+const CUTS = {
+  all: { devices: {}, changes: {}, copy: {} },
+  android: {
+    devices: {
+      ask: ["android", "Phone"],
+      bills: ["android", "Phone"],
+      month: ["tablet", "Tablet"],
+      flow: ["tabletWide", "Tablet"],
+      charts: ["tabletWide", "Tablet"],
+      ai: ["tabletWide", "Tablet"],
+    },
+    changes: { flow: { headline: "Turn it round. *Follow the flow.*" } },
+    copy: { everywhere: "Yours alone, on *phone and tablet.*" },
+  },
+  windows: {
+    devices: Object.fromEntries(
+      ["ask", "bills", "month", "flow", "charts", "ai"].map((id) => [
+        id,
+        ["windows", "Windows"],
+      ]),
+    ),
+    changes: { flow: { headline: "Follow *the flow.*" } },
+    copy: { everywhere: "Yours alone, on *your PC.*" },
+  },
+};
+if (!CUTS[CUT]) throw new Error(`Unknown film cut "${CUT}"`);
+export const FEATURES = ALL_FEATURES.map((feature) => {
+  const [device, label] = CUTS[CUT].devices[feature.id] ?? [];
+  return {
+    ...feature,
+    ...(device ? { device, label } : {}),
+    ...CUTS[CUT].changes[feature.id],
+  };
+});
+
 export const COPY = {
   worry: "Money on your *mind?*",
   everywhere: "Yours alone, on *every device.*",
   proof: ["No sign-up", "No cloud", "AI off until you switch it on"],
   action: "Try the demo at vaulted.money",
+  ...CUTS[CUT].copy,
 };
 
 // No three beats of the same length in a row.
@@ -114,6 +161,8 @@ export function moments(queryLength) {
     askUnderstood: ask + 2.45,
     askApply: ask + 3.9,
     askResult: ask + 4.1,
+    // The schedule gives way to the balances it will leave.
+    billsAhead: CHAPTERS.bills.start + 2.1,
     // The Duo starts folded, then opens out.
     unfold: CHAPTERS.flow.start + 1.7,
     // The laptop flips through line, bars and ring.
