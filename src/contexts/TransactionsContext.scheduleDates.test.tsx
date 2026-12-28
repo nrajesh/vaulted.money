@@ -161,6 +161,32 @@ describe("schedules to a payee named like an account", () => {
     expect(next.every((row) => new Date(row.date) > new Date())).toBe(true);
   });
 
+  it("posts both sides when a saved pair still has the bank's payee text", async () => {
+    const pair = { transfer_id: "t1", category: "Transfer" };
+    await provider.addScheduledTransaction(
+      due({ ...pair, vendor: "SEPA OUT" }) as never,
+    );
+    await provider.addScheduledTransaction(
+      due({
+        ...pair,
+        account: "Broker",
+        vendor: "SEPA IN",
+        amount: 2000,
+      }) as never,
+    );
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      expect(await provider.getTransactions("home")).toHaveLength(2);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const posted = await provider.getTransactions("home");
+    expect(posted.map((row) => [row.account, row.amount]).sort()).toEqual([
+      ["Broker", 2000],
+      ["Checking", -2000],
+    ]);
+    expect(new Set(posted.map((row) => row.transfer_id)).size).toBe(1);
+  });
+
   it("posts a due normal payment as one transaction in its own category", async () => {
     await addSchedule({ single_sided: true });
     await waitFor(async () => {

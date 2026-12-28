@@ -2271,6 +2271,37 @@ describe("repeating an entry saved earlier", () => {
   });
 });
 
+describe("repeating a transfer linked by Detect transfers", () => {
+  beforeEach(resetStorage);
+
+  // The two rows keep the bank's wording as their payee.
+  it("names the other account on each schedule", async () => {
+    const provider = createProvider();
+    const row = (account: string, vendor: string, amount: number) =>
+      provider.addTransaction(
+        newTransaction({
+          date: "2026-09-10",
+          account,
+          vendor,
+          amount,
+          recurrence_frequency: "Monthly",
+        }),
+      );
+    const out = await row("Checking", "SEPA 0042 OUT", -50);
+    const into = await row("Reserve", "SEPA 0042 IN", 50);
+    await provider.linkTransactionsAsTransfer(out.id, into.id);
+
+    await provider.startRepeating([out.id, into.id], new Date(2026, 11, 25, 9));
+
+    const schedules = await provider.getScheduledTransactions(LEDGER);
+    expect(schedules.map((s) => [s.account, s.vendor]).sort()).toEqual([
+      ["Checking", "Reserve"],
+      ["Reserve", "Checking"],
+    ]);
+    expect(new Set(schedules.map((s) => s.transfer_id)).size).toBe(1);
+  });
+});
+
 describe("deleting a schedule", () => {
   beforeEach(resetStorage);
 
