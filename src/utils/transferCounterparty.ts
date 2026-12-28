@@ -29,6 +29,25 @@ export function transferCounterpartyAccount(
   return other?.account || null;
 }
 
+/**
+ * The row on the other side of a linked transfer, or undefined. Rows linked by
+ * Detect transfers keep the bank's wording as their payee, so the link is the
+ * only sure way to the other account.
+ */
+export const transferOtherSide = <
+  T extends Pick<Transaction, "transfer_id" | "account">,
+>(
+  transaction: Pick<Transaction, "transfer_id" | "account">,
+  all: ReadonlyArray<T>,
+): T | undefined =>
+  isLinkedTransfer(transaction)
+    ? all.find(
+        (row) =>
+          row.transfer_id === transaction.transfer_id &&
+          row.account !== transaction.account,
+      )
+    : undefined;
+
 /** Builds the lookup once for a list, instead of scanning it per row. */
 export function buildTransferCounterparts(
   all: ReadonlyArray<Pick<Transaction, "id" | "transfer_id" | "account">>,

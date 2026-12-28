@@ -56,6 +56,8 @@ import {
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
 import { projectScheduledTransactions } from "@/utils/forecasting";
+import { scheduleFromForm } from "@/utils/scheduleUtils";
+import { transferOtherSide } from "@/utils/transferCounterparty";
 import { addMonths, format } from "date-fns";
 import { Transaction } from "@/data/finance-data";
 import { ScheduledTransaction } from "@/types/dataProvider";
@@ -101,6 +103,8 @@ const Transactions = () => {
     isLoadingScheduledTransactions,
     deleteMultipleTransactions,
     deleteMultipleScheduledTransactions,
+    addScheduledTransaction,
+    updateScheduledTransaction,
     invalidateAllData,
     addTransaction,
     accounts,
@@ -206,6 +210,8 @@ const Transactions = () => {
     useState<ScheduledTransaction | null>(null);
   const [selectedTransactionForSchedule, setSelectedTransactionForSchedule] =
     useState<ScheduledTransaction | null>(null);
+  /** What the other side of the transfer being scheduled receives or sends. */
+  const [scheduleReceived, setScheduleReceived] = useState<number>();
 
   const [isCleanupConfirmOpen, setIsCleanupConfirmOpen] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
@@ -521,6 +527,9 @@ const Transactions = () => {
       );
       if (existingSchedule) {
         setScheduledTransactionToEdit(existingSchedule);
+        setScheduleReceived(
+          transferOtherSide(existingSchedule, scheduledTransactions)?.amount,
+        );
         setSelectedTransactionForSchedule(null);
         setIsScheduledDialogOpen(true);
         clearSelection();
@@ -539,8 +548,12 @@ const Transactions = () => {
     }
 
     setScheduledTransactionToEdit(null);
+    const otherSide = transferOtherSide(transaction, allTransactions);
+    setScheduleReceived(otherSide?.amount);
     setSelectedTransactionForSchedule({
       ...transaction,
+      // A transfer's payee is its other account, whatever the bank called it.
+      vendor: otherSide?.account ?? transaction.vendor,
       frequency: "Monthly",
       id: "",
       date: new Date().toISOString(),
@@ -1404,16 +1417,19 @@ const Transactions = () => {
         transaction={
           scheduledTransactionToEdit || selectedTransactionForSchedule
         }
+        savedReceived={scheduleReceived}
         onSubmit={async (values) => {
           try {
             const isEdit = !!scheduledTransactionToEdit?.id;
+            // The context's own add and update: they keep both sides of a
+            // transfer, where the data provider writes just the one row.
             const payload = {
-              ...values,
+              ...scheduleFromForm(values, accounts),
               user_id: activeLedger?.id || "local-user",
             };
 
             if (isEdit) {
-              await dataProvider.updateScheduledTransaction({
+              await updateScheduledTransaction({
                 ...scheduledTransactionToEdit,
                 ...payload,
               });
@@ -1429,7 +1445,7 @@ const Transactions = () => {
                 ),
               });
             } else {
-              await dataProvider.addScheduledTransaction(payload);
+              await addScheduledTransaction(payload);
               toast({
                 title: t("transactions.toasts.scheduleCreated.title", {
                   defaultValue: "Schedule created",
@@ -1444,7 +1460,6 @@ const Transactions = () => {
               });
             }
             setIsScheduledDialogOpen(false);
-            invalidateAllData();
           } catch (e) {
             console.error(e);
             toast({
