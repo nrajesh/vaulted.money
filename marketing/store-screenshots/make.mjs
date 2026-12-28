@@ -99,7 +99,12 @@ for (const id of setIds) {
 const app = process.argv.includes("--no-capture") ? null : await startApp();
 if (app)
   try {
-    for (const [device, { shots, store }] of Object.entries(needs)) {
+    // Three devices at a time: each has a browser of its own.
+    const queue = Object.entries(needs);
+    const captureNext = async () => {
+      const job = queue.shift();
+      if (!job) return;
+      const [device, { shots, store }] = job;
       console.log(`Capturing ${device} (${[...shots].join(", ")})…`);
       await captureShots({
         baseUrl: app.url,
@@ -109,7 +114,9 @@ if (app)
         outDir: CAPTURES,
         store,
       });
-    }
+      await captureNext();
+    };
+    await Promise.all([captureNext(), captureNext(), captureNext()]);
   } finally {
     app.stop();
   }

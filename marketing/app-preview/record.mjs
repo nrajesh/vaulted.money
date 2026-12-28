@@ -16,12 +16,20 @@
  */
 import { execFileSync, spawn } from "node:child_process";
 import http from "node:http";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { requireTools } from "../shared/tools.mjs";
 
 const REPO = path.resolve(import.meta.dirname, "../..");
 const OUT = path.join(import.meta.dirname, "out");
+
+// The date and seed every picture and film of the demo data shares.
+const PRETEND = JSON.parse(
+  readFileSync(
+    path.join(import.meta.dirname, "../shared/pretend.json"),
+    "utf8",
+  ),
+);
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -47,13 +55,14 @@ function findDevice(name) {
   throw new Error(`No simulator named "${name}" (xcrun simctl list devices)`);
 }
 
-function buildApp({ preview, markUrl = "", story = "" }) {
+function buildApp({ preview, markUrl = "" }) {
   run("pnpm", ["build:app"], {
     env: {
       ...process.env,
       VITE_PREVIEW_AUTOPLAY: preview ? "1" : "",
       VITE_PREVIEW_MARK_URL: preview ? markUrl : "",
-      VITE_PREVIEW_STORY: preview ? story : "",
+      VITE_PREVIEW_NOW: preview ? PRETEND.now : "",
+      VITE_PREVIEW_RANDOM: preview ? String(PRETEND.demoRandom) : "",
     },
     stdio: "ignore",
   });
@@ -64,13 +73,7 @@ function buildApp({ preview, markUrl = "", story = "" }) {
  * Builds the preview app, records `seconds` of it on `device`, and returns
  * { video, marks } where marks are seconds from the start of the video.
  */
-export async function recordSimulator({
-  device,
-  seconds,
-  name,
-  story = "",
-  display = "",
-}) {
+export async function recordSimulator({ device, seconds, name }) {
   requireTools(["xcrun", "ffmpeg"]);
   mkdirSync(OUT, { recursive: true });
   const video = path.join(OUT, `${name}.mp4`);
@@ -90,7 +93,7 @@ export async function recordSimulator({
   const markUrl = `http://127.0.0.1:${markServer.address().port}`;
   try {
     console.log("Building the preview app…");
-    buildApp({ preview: true, markUrl, story });
+    buildApp({ preview: true, markUrl });
     run(
       "xcodebuild",
       [
@@ -150,8 +153,6 @@ export async function recordSimulator({
       "io",
       udid,
       "recordVideo",
-      // Two-screen devices (iPhone Duo) need the screen named: 3 is the inner one.
-      ...(display ? [`--display=${display}`] : []),
       "--codec",
       "h264",
       "--force",
@@ -216,7 +217,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     device: arg("device", "iPhone 18 Pro Max"),
     seconds: Number(arg("seconds", 75)),
     name: arg("name", "raw"),
-    story: arg("story", ""),
-    display: arg("display", ""),
   });
 }

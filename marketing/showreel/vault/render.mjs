@@ -6,6 +6,7 @@
  *   node marketing/showreel/vault/render.mjs --scale 2   # 4K30 → out/ and ../final/
  *   node marketing/showreel/vault/render.mjs --stills 2,12,20
  *   node marketing/showreel/vault/render.mjs --draft     # 960×540, quick check
+ *   FILM_CUT=android node marketing/showreel/vault/render.mjs   # Google Play's cut (also: windows)
  *   node marketing/showreel/vault/render.mjs --reuse     # new sound on the last run's frames
  *
  * A small static server serves this folder, headless Chromium draws each
@@ -23,7 +24,9 @@ import {
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { DURATION, FPS, HEIGHT, WIDTH } from "./timeline.mjs";
+import { CUT, DURATION, FPS, HEIGHT, WIDTH } from "./timeline.mjs";
+
+const cut = CUT === "all" ? "" : `-${CUT}`;
 import { renderScore } from "./score.mjs";
 import { writeWav } from "../calmScore.mjs";
 
@@ -101,7 +104,7 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const url = `http://127.0.0.1:${server.address().port}/vault/film.html`;
+const url = `http://127.0.0.1:${server.address().port}/vault/film.html?cut=${CUT}`;
 
 await ensureFonts();
 const browser = await chromium.launch({
@@ -131,7 +134,7 @@ try {
     const page = await openPage();
     for (const t of stills) {
       await page.evaluate((s) => window.__render(s), t);
-      const file = path.join(OUT, "stills", `t${t.toFixed(2)}.png`);
+      const file = path.join(OUT, "stills", `${CUT}-t${t.toFixed(2)}.png`);
       await page.screenshot({ path: file });
       console.log(`  wrote ${file}`);
     }
@@ -139,7 +142,7 @@ try {
     const frames = Math.round(DURATION * FPS);
     const dir = path.join(
       OUT,
-      draft ? "frames-draft" : scale > 1 ? `frames-${scale}x` : "frames",
+      (draft ? "frames-draft" : scale > 1 ? `frames-${scale}x` : "frames") + cut,
     );
     mkdirSync(dir, { recursive: true });
     let next = 0;
@@ -164,7 +167,7 @@ try {
         }),
       );
 
-    const wav = path.join(OUT, "score.wav");
+    const wav = path.join(OUT, `score${cut}${scale}.wav`);
     writeWav(wav, renderScore({ seconds: DURATION }), 48000);
     // One fixed gain to reach −14 LUFS: the quiet offline moment stays quiet
     // (a loudness normaliser that rides the level would flatten the arc).
@@ -191,7 +194,7 @@ try {
     const gain = (-14 - loudness).toFixed(2);
     const resolutionSuffix =
       scale === 2 ? "-4k" : scale > 1 ? `-${Math.round(WIDTH * scale)}p` : "";
-    const name = `vaulted-money-film${draft ? "-draft" : resolutionSuffix}.mp4`;
+    const name = `vaulted-money-film${cut}${draft ? "-draft" : resolutionSuffix}.mp4`;
     const target = path.join(OUT, name);
     const result = spawnSync(
       ffmpeg,
@@ -235,7 +238,7 @@ try {
     console.log(`✓ ${target}`);
     if (!draft && (scale === 1 || scale === 2)) {
       const suffix = scale === 2 ? "-4k" : "";
-      const final = path.join(HERE, `../final/vaulted-money-film${suffix}.mp4`);
+      const final = path.join(HERE, `../final/vaulted-money-film${cut}${suffix}.mp4`);
       copyFileSync(target, final);
       console.log(`✓ ${final}`);
     }

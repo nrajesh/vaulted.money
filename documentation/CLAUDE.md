@@ -21,8 +21,8 @@ Generated outputs that must stay out of git:
 | `docs-site/src/content/docs/`, `docs-site/src/generated/`, `docs-site/public/` | `npm run collect` and `npm run openapi` in `docs-site/` (both run by `build`) |
 | `build/appx/`                                                                  | `scripts/make-store-tiles.ps1` (Windows)                                      |
 | `marketing/store-screenshots/out/`                                             | `pnpm marketing:screenshots`                                                  |
-| `marketing/app-preview/out/`, `marketing/showreel/out/`                        | `pnpm marketing:preview`, `pnpm showreel`                                     |
-| `marketing/showreel/vault/out/`                                                | `node marketing/showreel/vault/capture.mjs`, then `render.mjs`                |
+| `marketing/app-preview/out/`                                                   | `pnpm marketing:preview`                                                      |
+| `marketing/showreel/vault/out/`                                                | `pnpm showreel:capture`, then `pnpm showreel`                                 |
 | `node_modules/`, `.cache/`                                                     | `pnpm install`                                                                |
 | `android/app/src/main/assets/public/`                                          | `cap sync android`                                                            |
 | `ios/App/App/public/`                                                          | `cap sync ios`                                                                |
@@ -334,6 +334,7 @@ User-visible text goes through `t("key", { defaultValue })` and every key is add
 - **When you add or change a user-visible feature, give the demo a scenario that uses it** and assert it in `src/utils/demoDataPlan.test.ts` or `src/api/demoData.test.ts`.
 - **Never hard-code a date or year** in demo data. Derive everything from the `now` the plan is given; the tests run it with several different "today" values.
 - Keep it deterministic for a seed, and keep balances believable (no overdrawn cash accounts, cards within their limit).
+- **Pictures and films share one pretend date and one set of figures** (`marketing/shared/pretend.json`). Never film on today's date: the next picture would disagree with it.
 - **No real company or product names** (payees or notes): store screenshots and videos are made from the demo, and real brands are trademarks. Invent names; `src/utils/demoDataPlan.test.ts` lists the ones to avoid.
 
 ---
@@ -396,7 +397,7 @@ ios/            — Capacitor iOS project (custom icons, splash, Xcode config)
 public/         — Static files served at web root
 assets/         — Source brand images (icons, splash screens)
 documentation/  — Project and developer docs
-marketing/      — Store screenshots, App Store preview, showreels and demo videos, and the tools that make them (see each folder's README)
+marketing/      — Store screenshots, App Store preview, films and demo videos, and the tools that make them (see each folder's README)
 specs/          — Feature specifications
 scripts/        — Build helper scripts
 patches/        — pnpm dependency patches

@@ -1,7 +1,7 @@
 /**
  * The film's sound, synthesised from scratch (no samples, nothing to
  * license), on the picture's own clock (timeline.mjs). A house groove at the
- * film's tempo, in the spirit of the relaxed social cut:
+ * film's tempo, unhurried:
  *
  * - worry: a low drone and stray, slightly out-of-tune pings.
  * - turn: the pings stop on one note and a riser leads into the drop.

@@ -1,0 +1,308 @@
+{
+  "name": "cli",
+  "app": "desktop",
+  "ledger": "Home Budget",
+  "speed": 1.15,
+  "foley": 0.15,
+  "out": "final/vaulted-money-terminal.mp4",
+  "localApi": {
+    "enabled": true,
+    "port": 47921
+  },
+  "endCard": {
+    "title": "Vaulted Money",
+    "tagline": "It only talks to your own computer.",
+    "badges": [
+      {
+        "cls": "g",
+        "text": "Mac"
+      },
+      {
+        "cls": "b",
+        "text": "Windows"
+      },
+      {
+        "cls": "o",
+        "text": "Linux"
+      }
+    ],
+    "url": "vaulted.money"
+  },
+  "setup": [
+    {
+      "do": "onlyLedger",
+      "name": "Home Budget"
+    },
+    {
+      "do": "goto",
+      "path": "/transactions",
+      "wait": 2500
+    }
+  ],
+  "steps": [
+    {
+      "do": "goto",
+      "path": "https://docs.vaulted.money/cli/",
+      "wait": 300
+    },
+    {
+      "do": "remember",
+      "key": "starlight-theme",
+      "value": "dark"
+    },
+    {
+      "do": "goto",
+      "path": "/transactions",
+      "wait": 1800
+    },
+    {
+      "do": "click",
+      "silent": true,
+      "target": {
+        "role": "combobox"
+      }
+    },
+    {
+      "do": "type",
+      "text": "corner",
+      "delay": 10
+    },
+    {
+      "do": "wait",
+      "ms": 500
+    },
+    {
+      "do": "click",
+      "silent": true,
+      "target": {
+        "role": "option",
+        "name": "“corner”"
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 400
+    },
+    {
+      "do": "wait",
+      "ms": 300
+    },
+    {
+      "do": "goto",
+      "path": "/scheduled",
+      "wait": 2000
+    },
+    {
+      "do": "click",
+      "silent": true,
+      "target": {
+        "role": "combobox"
+      }
+    },
+    {
+      "do": "type",
+      "text": "CleanCo",
+      "delay": 10
+    },
+    {
+      "do": "wait",
+      "ms": 500
+    },
+    {
+      "do": "click",
+      "silent": true,
+      "target": {
+        "role": "option",
+        "name": "CleanCo"
+      }
+    },
+    {
+      "do": "wait",
+      "ms": 400
+    },
+    {
+      "do": "click",
+      "silent": true,
+      "target": {
+        "role": "button",
+        "name": "Done"
+      }
+    },
+    {
+      "do": "mouse",
+      "x": 1900,
+      "y": 1070
+    },
+    {
+      "do": "appView",
+      "scale": 1.5,
+      "width": 1280,
+      "ms": 10
+    },
+    {
+      "do": "terminal",
+      "open": true,
+      "wide": true,
+      "height": 1016,
+      "font": 44,
+      "note": "REAL REPLIES"
+    },
+    {
+      "do": "mark",
+      "name": "intro"
+    },
+    {
+      "do": "caption",
+      "text": "Your money<br><b>from the terminal</b>",
+      "size": 64,
+      "ms": 3000
+    },
+    {
+      "do": "caption",
+      "text": "",
+      "size": 56,
+      "ms": 500
+    },
+    {
+      "do": "cli",
+      "cmd": "vaulted accounts",
+      "delay": 85,
+      "pause": 500,
+      "hold": 900
+    },
+    {
+      "do": "caption",
+      "text": "See your balances",
+      "size": 56,
+      "ms": 3200
+    },
+    {
+      "do": "caption",
+      "text": "",
+      "size": 56,
+      "ms": 600
+    },
+    {
+      "do": "shot",
+      "name": "accounts"
+    },
+    {
+      "do": "terminal",
+      "clear": true
+    },
+    {
+      "do": "terminal",
+      "wide": true,
+      "height": 560,
+      "font": 34
+    },
+    {
+      "do": "appView",
+      "scale": 1.5,
+      "under": [
+        "thead",
+        640
+      ],
+      "ms": 900
+    },
+    {
+      "do": "wait",
+      "ms": 900
+    },
+    {
+      "do": "cli",
+      "cmd": "vaulted skip CleanCo",
+      "answer": "d",
+      "delay": 85,
+      "pause": 500,
+      "think": 3400,
+      "hold": 900
+    },
+    {
+      "do": "glowRows",
+      "target": {
+        "css": "tbody tr",
+        "hasText": "CleanCo"
+      }
+    },
+    {
+      "do": "caption",
+      "text": "Skip one cleaning day,<br><b>the app keeps up</b>",
+      "size": 56,
+      "ms": 3400
+    },
+    {
+      "do": "caption",
+      "text": "",
+      "size": 56,
+      "ms": 500
+    },
+    {
+      "do": "shot",
+      "name": "skip"
+    },
+    {
+      "do": "terminal",
+      "clear": true
+    },
+    {
+      "do": "terminal",
+      "wide": true,
+      "height": 330,
+      "font": 42
+    },
+    {
+      "do": "route",
+      "path": "/transactions",
+      "wait": 1200
+    },
+    {
+      "do": "appView",
+      "scale": 1.5,
+      "under": [
+        "thead",
+        420
+      ],
+      "ms": 600
+    },
+    {
+      "do": "wait",
+      "ms": 700
+    },
+    {
+      "do": "cli",
+      "cmd": "vaulted add --account \"Joint Checking\" --payee \"Corner Bakery\" --category \"Dining Out\" --amount -4.50",
+      "delay": 45,
+      "pause": 600,
+      "hold": 900
+    },
+    {
+      "do": "glowRows",
+      "target": {
+        "css": "tbody tr",
+        "hasText": "Corner Bakery"
+      }
+    },
+    {
+      "do": "caption",
+      "text": "Snack noted,<br><b>hands still on the keyboard</b>",
+      "size": 56,
+      "ms": 3600
+    },
+    {
+      "do": "caption",
+      "text": "",
+      "size": 56,
+      "ms": 500
+    },
+    {
+      "do": "shot",
+      "name": "add"
+    },
+    {
+      "do": "end",
+      "light": 2400,
+      "dark": 3600
+    }
+  ]
+}

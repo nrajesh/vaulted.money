@@ -16,8 +16,8 @@ Needs Xcode (simulator) and ffmpeg.
 
 1. `record.mjs` builds the app with `VITE_PREVIEW_AUTOPLAY=1`. That build
    plays the story in `src/marketing/previewAutoplay.ts` by itself: demo data,
-   Charts (donut) → search typed → Accounts → AI switched on → budget
-   warnings. Normal builds never contain it
+   Overview → a search typed and applied → a budget opened → Calendar → AI
+   switched on. It runs on the date and seed in `../shared/pretend.json`. Normal builds never contain it
    (`src/tests/previewAutoplayNotShipped.test.ts`).
 2. It installs that build on the simulator with a 9:41 / 5G / full-battery
    status bar and records the screen. The story tells a small local listener
@@ -32,22 +32,3 @@ Each `scene` step in the story marks a chapter; `CHAPTERS` in `captions.mjs`
 holds one chapter card per scene (none on the first, which sits under the
 opening brand card). Keep the two lists in step, and the whole video under
 Apple's 30 seconds (compose warns if it is over).
-
-## iPad and iPhone Duo footage (keynote showreel)
-
-The keynote's "Big screens" scene plays two simulator recordings: the iPad
-switching from the table to list and details, then the iPhone Duo opening
-rows with the details alongside.
-
-1. iPad (upright, no setup):
-   `node marketing/app-preview/record.mjs --device "iPad Pro 13-inch (M5)" --story ipad --name ipad`
-2. iPhone Duo: no command can rotate or unfold the simulator, so in Xcode
-   open **Window → Devices and Simulators** (Device Hub), boot **iPhone Duo**,
-   unfold it and turn it sideways. Then run
-   `node marketing/app-preview/record.mjs --device "iPhone Duo" --story duo --name duo --display 3`
-   (display 3 is the inner screen; the Duo has two).
-3. Check where each story's footage should begin and adjust `RECORDINGS` in
-   `marketing/showreel/duo/overlay.mjs` if needed (the start mark lands about
-   a second after the story starts).
-4. Run `node marketing/showreel/duo/overlay.mjs` (add `--scale 2` and `--in`
-   for the 4K file) to place both on the keynote cut.

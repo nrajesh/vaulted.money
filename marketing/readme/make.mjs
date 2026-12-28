@@ -23,6 +23,7 @@ import path from "node:path";
 import {
   FIXED_NOW,
   SEED,
+  hideSidebar,
   loadChromium,
   openDemoLedger,
   seedRandom,
@@ -53,6 +54,7 @@ async function openApp(browser, { theme, viewport, scale, mobile = false }) {
     colorScheme: theme,
   });
   await context.addInitScript(seedRandom, SEED);
+  await hideSidebar(context);
   await context.addInitScript(
     (t) => localStorage.setItem("vite-ui-theme", t),
     theme,
@@ -252,6 +254,7 @@ async function captureShareScreens(browser) {
     colorScheme: "light",
   });
   await wide.addInitScript(seedRandom, SEED);
+  await hideSidebar(wide);
   await wide.addInitScript(
     (t) => localStorage.setItem("vite-ui-theme", t),
     "light",
@@ -262,6 +265,14 @@ async function captureShareScreens(browser) {
   await desk.goto(`${BASE}/dashboard`);
   await desk.waitForLoadState("networkidle");
   await desk.waitForTimeout(2500);
+  // The app may start on the four busiest accounts; count them all, as the
+  // store pictures do, so both show the same totals.
+  const chips = desk.getByRole("button", { name: /^Remove filter: Account:/ });
+  while (await chips.count()) {
+    await chips.first().click();
+    await desk.waitForTimeout(150);
+  }
+  await desk.waitForTimeout(1200);
   await desk.evaluate(() => window.scrollBy(0, 560));
   await desk.waitForTimeout(1200);
   await desk.mouse.move(763, 540);
@@ -281,7 +292,12 @@ async function captureShareScreens(browser) {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(1500);
   // Clear the default month so the sentence's own filters are all that show.
+  await page
+    .getByRole("button", { name: /^Filters/ })
+    .first()
+    .click();
   await page.getByRole("button", { name: /^Remove filter: Date:/ }).click();
+  await page.getByRole("button", { name: "Done" }).click();
   await page.waitForTimeout(800);
   await page.getByRole("combobox").first().click();
   await page.keyboard.type(`${SHARE_QUERY} `, { delay: 20 });
@@ -448,6 +464,10 @@ async function makeGif(browser) {
   }
   await snap(10);
   await dialog.getByRole("button", { name: "Add transaction" }).click();
+  await page.waitForTimeout(1500);
+  await snap(12);
+  // The message's own button brings the new row up.
+  await page.getByRole("button", { name: "Show", exact: true }).click();
   await page.waitForTimeout(1500);
   await snap(26);
   await context.close();

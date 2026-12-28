@@ -4,7 +4,7 @@
  * wording or demo data fails the run instead of shipping a bad screenshot.
  *
  * `stores` lists where a rule applies: "apple" (App Store images), "play"
- * (Google Play images) and "mac" (Polar product page, website, showreels).
+ * (Google Play images) and "mac" (Polar product page, website, films).
  */
 const RULES = [
   {
@@ -29,7 +29,7 @@ const RULES = [
   },
   {
     // The owner asked for the AI agent card's note to stay out of frame.
-    pattern: /Needs the Mac app|on a computer \(currently Mac\)/,
+    pattern: /Needs the (Mac|desktop) app|Needs Vaulted Money on a computer/,
     stores: ["apple", "play"],
     message: "AI agent card's computer note in frame",
   },
