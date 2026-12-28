@@ -14,7 +14,11 @@ import { ScheduledSearchFilterBar } from "@/components/scheduled-transactions/Sc
 import { SmartScheduleDialog } from "@/components/scheduled-transactions/SmartScheduleDialog";
 import { addMonths, addWeeks, addYears } from "date-fns";
 import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
-import { slugify, toStoredDate } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
+import {
+  scheduleFromForm,
+  type ScheduleFormValues,
+} from "@/utils/scheduleUtils";
 import { matchesTransactionText } from "@/utils/searchFilters";
 import { DeleteSeriesDialog } from "@/components/dialogs/DeleteSeriesDialog";
 import { formatDisplayDate } from "@/utils/dateFormat";
@@ -280,11 +284,15 @@ const ScheduledTransactionsPage = () => {
           s.id !== st.id,
       );
 
-      await addTransaction(
-        pair && pair.currency !== st.currency
-          ? { ...transactionPayload, receivingAmount: Math.abs(pair.amount) }
-          : transactionPayload,
-      );
+      await addTransaction({
+        ...transactionPayload,
+        // Only an account name posts both sides of a transfer.
+        ...(pair && { vendor: pair.account }),
+        ...(pair &&
+          pair.currency !== st.currency && {
+            receivingAmount: Math.abs(pair.amount),
+          }),
+      });
 
       const currentNextDate = new Date(st.date);
       const nextDate = calculateNextDate(currentNextDate, st.frequency);
@@ -309,39 +317,10 @@ const ScheduledTransactionsPage = () => {
     }
   };
 
-  const handleSubmit = async (
-    values: Partial<ScheduledTransaction> & {
-      frequency_value?: string;
-      frequency_unit?: string;
-      account?: string;
-      recurrence_end_date?: string;
-    },
-  ) => {
+  const handleSubmit = async (values: ScheduleFormValues) => {
     setIsSubmitting(true);
     try {
-      const transactionData = {
-        ...values,
-        // The form gives a plain day; keep it at local noon so it stays that
-        // day when the processing reads it in another time zone.
-        date: values.date ? toStoredDate(values.date) : values.date,
-        frequency: `${values.frequency_value}${values.frequency_unit}`,
-        // The form calls it recurrence_end_date; a schedule stores end_date.
-        // An empty box clears the end, so the schedule runs on.
-        end_date: values.recurrence_end_date || null,
-      };
-      delete transactionData.frequency_value;
-      delete transactionData.frequency_unit;
-      delete transactionData.recurrence_end_date;
-
-      const accountObj = accounts.find((a) => a.name === values.account);
-      const currency = accountObj?.currency || "USD";
-      // Ensure ID is present for local optimistic updates if needed, though dataProvider usually adds it.
-      // But let's let backend handle.
-      const payload = {
-        ...transactionData,
-        currency,
-        user_id: transactionData.user_id as string,
-      } as Omit<ScheduledTransaction, "id" | "created_at">;
+      const payload = scheduleFromForm(values, accounts);
 
       if (editingTransaction?.id) {
         await updateScheduledTransaction({ ...editingTransaction, ...payload });

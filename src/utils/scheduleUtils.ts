@@ -169,3 +169,38 @@ export function planSchedule(
     end_date: entry.endDate || null,
   };
 }
+
+/** What the schedule window hands over when it is saved. */
+export type ScheduleFormValues = Partial<ScheduledTransaction> & {
+  frequency_value?: string | number;
+  frequency_unit?: string;
+  recurrence_end_date?: string;
+  receivingAmount?: number;
+};
+
+/**
+ * The window's values as a schedule stores them. Every page that opens the
+ * window uses this, so none of them can lose the end date or the interval.
+ */
+export function scheduleFromForm(
+  values: ScheduleFormValues,
+  accounts: { name: string; currency?: string | null }[],
+): Omit<ScheduledTransaction, "id" | "created_at"> & {
+  receivingAmount?: number;
+} {
+  const { frequency_value, frequency_unit, recurrence_end_date, ...rest } =
+    values;
+  return {
+    ...rest,
+    // The form gives a plain day; keep it at local noon so it stays that day
+    // when the processing reads it in another time zone.
+    date: values.date ? toStoredDate(values.date) : values.date,
+    frequency: `${frequency_value}${frequency_unit}`,
+    // The form calls it recurrence_end_date; a schedule stores end_date.
+    // An empty box clears the end, so the schedule runs on.
+    end_date: recurrence_end_date || null,
+    currency:
+      accounts.find((account) => account.name === values.account)?.currency ||
+      "USD",
+  } as Omit<ScheduledTransaction, "id" | "created_at">;
+}

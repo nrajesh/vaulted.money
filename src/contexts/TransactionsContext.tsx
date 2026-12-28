@@ -1703,7 +1703,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             // But fast-forward handles < today. So here it must be === today.
             date: nextDate < today ? startOfDay(today).toISOString() : st.date,
             account: st.account,
-            vendor: st.vendor,
+            // The pair's account, not the saved payee: schedules made from a
+            // detected transfer hold the bank's wording, and only an account
+            // name posts both sides.
+            vendor: (pair && pair.account) || st.vendor,
             category: st.category,
             sub_category: st.sub_category,
             amount: st.amount,
