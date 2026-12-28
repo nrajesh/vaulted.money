@@ -379,7 +379,7 @@
    "do": "still",
    "file": "videos/clips/lm-studio-ask-spending.png",
    "label": "LM Studio, a real answer",
-   "ms": 4800,
+   "ms": 6800,
    "keep": true,
    "while": [
     {
@@ -393,7 +393,7 @@
    "do": "still",
    "file": "videos/clips/lm-studio-ask-budget.png",
    "label": "LM Studio, a real answer",
-   "ms": 6000,
+   "ms": 8500,
    "while": [
     {
      "do": "caption",
