@@ -917,7 +917,9 @@ export const StatementImportDialog = ({
                         />
                       </div>
                       <Input
+                        type="number"
                         inputMode="decimal"
+                        step="0.01"
                         aria-label={
                           amount > 0
                             ? t("statementImport.moneyIn", {
