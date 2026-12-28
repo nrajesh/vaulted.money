@@ -2,6 +2,12 @@ import { useRef, useState } from "react";
 import { ArrowRight, Clock, ExternalLink, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import noteDemoVideo from "../../../marketing/search-demo/final/vaulted-money-note.mp4";
+import noteDemoPoster from "@/assets/note-demo-poster.webp";
+import siriDemoVideo from "../../../marketing/search-demo/final/vaulted-money-siri.mp4";
+import siriDemoPoster from "@/assets/siri-demo-poster.webp";
+import aheadDemoVideo from "../../../marketing/search-demo/final/vaulted-money-ahead.mp4";
+import aheadDemoPoster from "@/assets/ahead-demo-poster.webp";
 import searchDemoVideo from "../../../marketing/search-demo/final/vaulted-money-search.mp4";
 import searchDemoPoster from "@/assets/search-demo-poster.svg";
 import aiDemoVideo from "../../../marketing/search-demo/final/vaulted-money-ai.mp4";
@@ -44,6 +50,43 @@ const HomeDemoCards = () => {
   const [started, setStarted] = useState<Record<string, boolean>>({});
 
   const cards: DemoCard[] = [
+    // Newest features first.
+    {
+      id: "note",
+      title: t("home.demos.note.title", {
+        defaultValue: "Note it now, sort it later",
+      }),
+      body: t("home.demos.note.body", {
+        defaultValue:
+          "Just paid? Note the amount. The details can wait until you have a minute.",
+      }),
+      video: noteDemoVideo,
+      poster: noteDemoPoster,
+    },
+    {
+      id: "siri",
+      title: t("home.demos.siri.title", {
+        defaultValue: "Just ask",
+      }),
+      body: t("home.demos.siri.body", {
+        defaultValue:
+          "Ask Siri on your iPhone, fill in the form and save. Your books stay on your device.",
+      }),
+      video: siriDemoVideo,
+      poster: siriDemoPoster,
+    },
+    {
+      id: "ahead",
+      title: t("home.demos.ahead.title", {
+        defaultValue: "See what's coming",
+      }),
+      body: t("home.demos.ahead.body", {
+        defaultValue:
+          "Next month's payments, with your balance after each one.",
+      }),
+      video: aheadDemoVideo,
+      poster: aheadDemoPoster,
+    },
     {
       id: "search",
       title: t("home.demos.search.title", { defaultValue: "Search" }),
@@ -146,7 +189,7 @@ const HomeDemoCards = () => {
         </p>
 
         {/* A scrolling row on phones and tablets; from 1024px a grid, so the
-            seventh video is never hidden off the edge. */}
+            last video is never hidden off the edge. */}
         <ul className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
           {cards.map((card) => (
             <li

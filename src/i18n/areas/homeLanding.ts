@@ -75,6 +75,18 @@ export const homeLanding: AreaTranslations = {
           title: "Statements in, transactions out",
           body: "Import a bank statement PDF, even a password-protected one.",
         },
+        note: {
+          title: "Note it now, sort it later",
+          body: "Just paid? Note the amount. The details can wait until you have a minute.",
+        },
+        siri: {
+          title: "Just ask",
+          body: "Ask Siri on your iPhone, fill in the form and save. Your books stay on your device.",
+        },
+        ahead: {
+          title: "See what's coming",
+          body: "Next month's payments, with your balance after each one.",
+        },
       },
       nav: {
         buy: "Buy",
@@ -220,6 +232,18 @@ export const homeLanding: AreaTranslations = {
         statement: {
           title: "Extractos dentro, movimientos fuera",
           body: "Importa el PDF del extracto bancario, incluso si tiene contraseña.",
+        },
+        note: {
+          title: "Anótalo ahora, ordénalo luego",
+          body: "¿Acabas de pagar? Anota el importe. Los detalles pueden esperar a que tengas un minuto.",
+        },
+        siri: {
+          title: "Solo pídelo",
+          body: "Pídeselo a Siri en tu iPhone, rellena el formulario y guarda. Tus cuentas se quedan en tu dispositivo.",
+        },
+        ahead: {
+          title: "Mira lo que viene",
+          body: "Los pagos del mes que viene, con tu saldo después de cada uno.",
         },
       },
       nav: {
@@ -369,6 +393,18 @@ export const homeLanding: AreaTranslations = {
           title: "对账单进，交易出",
           body: "导入银行对账单 PDF，即使有密码保护也可以。",
         },
+        note: {
+          title: "先记下，稍后整理",
+          body: "刚付完款？先记下金额，细节等有空再补。",
+        },
+        siri: {
+          title: "说一声就行",
+          body: "在 iPhone 上告诉 Siri，填好表单并保存。你的账本始终留在设备上。",
+        },
+        ahead: {
+          title: "提前看到未来的账",
+          body: "下个月的付款，以及每笔付款后的余额。",
+        },
       },
       nav: {
         buy: "购买",
@@ -512,6 +548,18 @@ export const homeLanding: AreaTranslations = {
         statement: {
           title: "Afschriften erin, transacties eruit",
           body: "Importeer een PDF-bankafschrift, ook als het met een wachtwoord is beveiligd.",
+        },
+        note: {
+          title: "Nu noteren, later uitzoeken",
+          body: "Net betaald? Noteer het bedrag. De details kunnen wachten tot je even tijd hebt.",
+        },
+        siri: {
+          title: "Vraag het gewoon",
+          body: "Vraag het Siri op je iPhone, vul het formulier in en bewaar. Je boekhouding blijft op je apparaat.",
+        },
+        ahead: {
+          title: "Zie wat eraan komt",
+          body: "De betalingen van volgende maand, met je saldo na elke betaling.",
         },
       },
       nav: {
@@ -661,6 +709,18 @@ export const homeLanding: AreaTranslations = {
         statement: {
           title: "அறிக்கைகள் உள்ளே, பரிவர்த்தனைகள் வெளியே",
           body: "கடவுச்சொல் உள்ள வங்கி அறிக்கை PDF-ஐயும் இறக்குமதி செய்யுங்கள்.",
+        },
+        note: {
+          title: "இப்போது குறியுங்கள், பிறகு சரிசெய்யுங்கள்",
+          body: "இப்போதுதான் பணம் செலுத்தினீர்களா? தொகையை மட்டும் குறியுங்கள். விவரங்களை நேரம் கிடைக்கும்போது சேர்க்கலாம்.",
+        },
+        siri: {
+          title: "கேட்டாலே போதும்",
+          body: "உங்கள் iPhone-இல் Siri-யிடம் கேளுங்கள், படிவத்தை நிரப்பிச் சேமியுங்கள். உங்கள் கணக்குகள் உங்கள் சாதனத்திலேயே இருக்கும்.",
+        },
+        ahead: {
+          title: "வரவிருப்பதைப் பாருங்கள்",
+          body: "அடுத்த மாதக் கட்டணங்கள், ஒவ்வொன்றுக்கும் பிறகு உங்கள் இருப்புடன்.",
         },
       },
       nav: {
