@@ -41,7 +41,7 @@ const ROWS = [
 ];
 
 const day = (back) => {
-  const d = new Date();
+  const d = new Date(process.env.PRETEND_NOW ?? Date.now());
   d.setDate(d.getDate() - back);
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 };

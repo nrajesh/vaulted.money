@@ -31,9 +31,9 @@ describe("store screenshot sets", () => {
 
   it("shows the big-screen shot only where there is a big screen", () => {
     // Shot 7 (Calendar) follows on every phone and tablet.
-    expect(sets.iphone69.shots).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(sets.iphone69.shots).toEqual([1, 2, 3, 4, 5, 7, 9]);
     expect(sets.duoOuter.shots).toEqual([1, 2, 3, 4, 5, 7]);
-    expect(sets.playPhone.shots).toEqual([1, 2, 3, 4, 5, 7]);
+    expect(sets.playPhone.shots).toEqual([1, 2, 3, 4, 5, 7, 9]);
     expect(sets.ipad13.shots).toEqual([1, 2, 3, 4, 5, 6, 7]);
     // The open Duo shows itself beside the closed one (shot 8) instead.
     expect(sets.duoInner.shots).toEqual([1, 8, 2, 3, 4, 5, 7]);

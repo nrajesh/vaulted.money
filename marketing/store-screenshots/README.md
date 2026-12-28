@@ -27,10 +27,10 @@ different one.
 
 | Set                            | Size                  | Shots        |
 | ------------------------------ | --------------------- | ------------ |
-| `iphone69`                     | 1320×2868             | 1–5, 7       |
+| `iphone69`                     | 1320×2868             | 1–5, 7, 9    |
 | `ipad13`                       | 2064×2752             | 1–7          |
 | `duoInner` / `duoOuter`        | 2007×2853 / 1398×2034 | 1–7 / 1–5, 7 |
-| `playPhone`                    | 1080×1920             | 1–5, 7       |
+| `playPhone`                    | 1080×1920             | 1–5, 7, 9    |
 | `playTablet7` / `playTablet10` | 1200×1920 / 1600×2560 | 1–7          |
 | `playFeature`                  | 1024×500              | banner       |
 | `desktop`                      | 2880×1800             | 1, 2, 6      |
@@ -40,9 +40,13 @@ different one.
 
 1. **Capture** (`../shared/capture.mjs`): builds and serves the web app,
    opens it at each device size, makes the demo data and visits each shot's
-   screen (`../shared/story.json`). The clock is fixed to 20 Nov 2026 and
+   screen (`../shared/story.json`). The clock is fixed to the pretend date in
+   `../shared/pretend.json`, which every other picture and film uses too, and
    `Math.random` / `crypto.randomUUID` are seeded, so the numbers are the same
-   every run.
+   every run. The side menu is hidden, so a menu change does not date them.
+   Shot 9 shows payments noted from outside the app. A browser has no such
+   list, so the script hands the app two invented payments (`waitingPayments`
+   in `story.json`) the way the phone would; the screen is the app's own.
 2. **Check** (`../shared/antiGoals.mjs`): before saving, the text visible in
    the part of the screen the image shows is checked. "Infinite", "€-",
    "0 selected", an empty or error screen, "free" wording, Apple names in
@@ -74,6 +78,6 @@ that shot. Add a language by copying `en.json` and running with `--lang`.
 ## Changing a screen
 
 Edit the shot in `../shared/story.json`: `route`, the `actions` that set the
-screen up (`click`, `type`, `scroll`, `wait`; `ifPresent` for a switch that
+screen up (`click`, `type`, `scroll`, `reveal`, `wait`; `ifPresent` for a switch that
 may already be on), `visibleFraction` to crop the bottom of the screen, and
 `landscape` for devices that show the shot sideways.

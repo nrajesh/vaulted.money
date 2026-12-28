@@ -12,40 +12,33 @@
  *
  * PLAYWRIGHT_MODULE points at a Playwright install if it is not resolvable.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { FIXED_NOW, SEED } from "../../shared/capture.mjs";
+import {
+  FIXED_NOW,
+  SEED,
+  hideSidebar,
+  seedRandom,
+} from "../../shared/capture.mjs";
 import { findAntiGoals } from "../../shared/antiGoals.mjs";
 import { DEVICES } from "./capture.devices.mjs";
+import { CUT, FEATURES } from "./timeline.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 
 const BASE = process.env.APP_URL ?? "http://127.0.0.1:8081";
-const OUT = path.join(import.meta.dirname, "out/shots");
+const OUT = path.join(import.meta.dirname, "out/shots", CUT);
+const deviceOf = Object.fromEntries(FEATURES.map((f) => [f.id, f.device]));
 mkdirSync(OUT, { recursive: true });
 
 const QUERY = "groceries over 20 last month";
-
-// Same generator as marketing/shared/capture.mjs, so the demo ledger matches
-// the store screenshots.
-const seedRandom = (seed) => {
-  let a = seed >>> 0;
-  Math.random = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const hex = (n) =>
-    Array.from({ length: n }, () =>
-      Math.floor(Math.random() * 16).toString(16),
-    ).join("");
-  crypto.randomUUID = () =>
-    `${hex(8)}-${hex(4)}-4${hex(3)}-${"89ab"[Math.floor(Math.random() * 4)]}${hex(3)}-${hex(12)}`;
-};
 
 const notes = { query: QUERY };
 
@@ -84,7 +77,31 @@ async function open(browser, device) {
     isMobile: spec.mobile,
     hasTouch: spec.mobile,
   });
+  context.setDefaultTimeout(15_000);
+  // The laptop and the Windows window stand for the desktop app, whose AI page
+  // offers agent access (off, as it starts) instead of "needs the desktop app".
+  if (device === "desktop" || device === "windows")
+    await context.addInitScript(() => {
+      if (!localStorage.getItem("film-desktop")) return;
+      const off = {
+        enabled: false,
+        running: false,
+        port: 47821,
+        token: "demo",
+        error: null,
+      };
+      window.electron = {
+        getApiConfig: async () => off,
+        setApiConfig: async () => off,
+        getConnectInfo: async () => ({ serverPath: "mcp/server.mjs" }),
+        detectClaude: async () => null,
+        detectCodex: async () => null,
+        onApiRequest: () => () => {},
+        sendApiResponse: () => {},
+      };
+    });
   await context.addInitScript(seedRandom, SEED);
+  await hideSidebar(context);
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXED_NOW);
   await page.goto(`${BASE}/ledgers?demo=1`);
@@ -125,26 +142,28 @@ const bringTo = async (page, locator, offset) => {
   await page.waitForTimeout(1200);
 };
 
-/** Applies a search off camera (the film shows typing once, on the iPhone). */
+/** Applies a search off camera (the film shows typing once). */
 async function applySearch(page, text, pick) {
   await page.getByRole("combobox").first().click();
   await page.keyboard.type(`${text} `);
   await page.waitForTimeout(900);
-  await page.getByText(pick).first().click();
+  await page.getByRole("option", { name: pick }).first().click();
   await page.waitForTimeout(400);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(1200);
 }
+/** The pointer rests where it opens nothing. */
+const park = async (page) => {
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width * 0.7, height - 10);
+  await page.waitForTimeout(400);
+};
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || undefined,
-});
-try {
-  // ── iPhone: plain-English search, typed key by key ──────────────────────
-  {
-    const { context, page } = await open(browser, "iphone");
+const scenes = {
+  // Plain-English search, typed key by key.
+  ask: async (page) => {
     await go(page, "/transactions");
-    await shoot(page, "iphone-list");
+    await shoot(page, "ask-list");
     // The rows the opening's loose amounts fly to.
     notes.rows = await page.evaluate(() => {
       const out = [];
@@ -165,114 +184,149 @@ try {
     });
     await page.getByRole("combobox").first().click();
     await page.waitForTimeout(400);
-    await shoot(page, "iphone-search-00", { check: false });
+    await shoot(page, "ask-search-00", { check: false });
     for (let i = 0; i < QUERY.length; i++) {
       await page.keyboard.type(QUERY[i]);
       await page.waitForTimeout(90);
-      await shoot(page, `iphone-search-${String(i + 1).padStart(2, "0")}`, {
+      await shoot(page, `ask-search-${String(i + 1).padStart(2, "0")}`, {
         check: false,
       });
     }
     await page.keyboard.type(" ");
     await page.waitForTimeout(900);
-    await shoot(page, "iphone-understood", { check: false });
+    // On a phone "Apply all" can start below the edge of the list.
+    const all = page.getByText(/^Apply all/).first();
+    await all.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await shoot(page, "ask-understood", { check: false });
     notes.ask = {
       input: await boxOf(page, page.getByRole("combobox")),
-      chips: await boxOf(page, page.getByText(/^Apply all/)),
+      chips: await boxOf(page, all),
     };
-    await page
-      .getByText(/^Apply all/)
-      .first()
-      .click();
+    await all.click();
     await page.waitForTimeout(500);
     await page.keyboard.press("Escape").catch(() => {});
     await page.waitForTimeout(1200);
-    await shoot(page, "iphone-result", { check: false });
-    await context.close();
-  }
-
-  // ── Android: subscriptions and bills that are coming up ─────────────────
-  {
-    const { context, page } = await open(browser, "android");
+    await shoot(page, "ask-result", { check: false });
+  },
+  // What is scheduled, then the balance each payment will leave.
+  bills: async (page) => {
     await go(page, "/scheduled");
-    // Narrow the list to subscriptions and household bills.
-    for (const category of ["entertainment", "utilities"]) {
-      try {
-        await applySearch(
-          page,
-          category,
-          new RegExp(`^Category: ${category}`, "i"),
-        );
-      } catch {
-        await page.keyboard.press("Escape").catch(() => {});
-      }
+    for (const category of ["entertainment", "utilities"])
+      await applySearch(
+        page,
+        category,
+        new RegExp(`^Category: ${category}`, "i"),
+      );
+    await park(page);
+    await shoot(page, "bills");
+    await go(page, "/transactions");
+    await applySearch(page, "next month", /^Date:/);
+    const balance = page.getByRole("button", { name: "Show balance" }).first();
+    if (await balance.isVisible()) await balance.click();
+    else {
+      // On a phone it is in the Actions menu.
+      await page.getByRole("button", { name: "Actions" }).first().click();
+      await page.getByRole("menuitem", { name: /show balance/i }).click();
     }
-    await bringTo(page, page.getByRole("checkbox").nth(0), 250);
-    await shoot(page, "android-bills");
-    notes.bills = { first: await boxOf(page, page.getByRole("checkbox")) };
-    await context.close();
-  }
-
-  // ── iPad: this month's spending insights ────────────────────────────────
-  {
-    const { context, page } = await open(browser, "ipad");
+    await page.waitForTimeout(900);
+    // The button sits under the list: go back to the first row.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll("*"))
+        if (el.scrollTop) el.scrollTop = 0;
+    });
+    await park(page);
+    await shoot(page, "bills-ahead");
+  },
+  // This month's spending insights.
+  month: async (page) => {
     await go(page, "/insights");
-    await shoot(page, "ipad-month");
+    await shoot(page, "month");
     notes.month = {
       budgets: await boxOf(page, page.getByText("Budget analysis")),
       payees: await boxOf(page, page.getByText("Top payee spending")),
     };
-    await context.close();
-  }
-
-  // ── iPhone Duo: the money flow, folded and then opened out ─────────────
-  for (const [device, name, offset] of [
-    ["duoFolded", "duo-folded", 150],
-    ["duo", "duo-flow", 360],
-  ]) {
-    const { context, page } = await open(browser, device);
+  },
+  // The money-flow chart.
+  flow: async (page, name = "flow", offset = 190) => {
     await go(page, "/reports/advanced");
     await applySearch(page, "this year", /^Date:/);
     await bringTo(page, page.getByText("Money flow"), 60);
     await page.mouse.wheel(0, offset);
     await page.waitForTimeout(1000);
     await shoot(page, name);
-    await context.close();
-  }
-
-  // ── Desktop: the month as a line, as bars and as a ring; then AI ────────
-  {
-    const { context, page } = await open(browser, "desktop");
+  },
+  // The month as a line, as bars and as a ring.
+  charts: async (page) => {
     await go(page, "/analytics");
     for (const [label, name] of [
-      ["Line chart", "desktop-line"],
-      ["Bar chart", "desktop-bar"],
-      ["Pie chart", "desktop-pie"],
+      ["Line chart", "charts-line"],
+      ["Bar chart", "charts-bar"],
+      ["Pie chart", "charts-pie"],
     ]) {
       await page
         .getByRole("button", { name: label, exact: true })
         .first()
         .click();
       await page.waitForTimeout(1500);
-      // Park the pointer where it opens nothing (the sidebar widens on hover).
-      await page.mouse.move(1000, 890);
-      await page.waitForTimeout(500);
+      await park(page);
       await shoot(page, name);
     }
-    // AI is off until it is switched on: photograph both sides of the switch.
-    await go(page, "/ai-providers");
-    await page.mouse.move(1000, 890);
-    await shoot(page, "desktop-ai-off");
-    notes.ai = { toggle: await boxOf(page, page.getByRole("switch")) };
+  },
+  // AI is off until it is switched on: both sides of the switch.
+  ai: async (page) => {
+    if (["desktop", "windows"].includes(deviceOf.ai)) {
+      await page.evaluate(() => localStorage.setItem("film-desktop", "1"));
+      await go(page, "/#/ai-providers");
+    } else await go(page, "/ai-providers");
+    await park(page);
+    await shoot(page, "ai-off");
     await page.getByRole("button", { name: "Turn on AI" }).click();
     await page.waitForTimeout(1500);
-    await page.mouse.move(1000, 890);
-    await shoot(page, "desktop-ai-on");
-    await context.close();
-  }
+    await park(page);
+    await shoot(page, "ai-on");
+  },
+};
+
+const only = process.argv[2]?.split(",");
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+});
+try {
+  // Each scene has a browser profile of its own, so they run side by side.
+  const jobs = Object.entries(scenes).map(([id, scene]) => [
+    id,
+    deviceOf[id],
+    (page) => scene(page),
+  ]);
+  if (deviceOf.flow === "duo")
+    jobs.push([
+      "flow",
+      "duoFolded",
+      (page) => scenes.flow(page, "flow-folded", 150),
+    ]);
+  const queue = jobs.filter(([id]) => !only || only.includes(id));
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const [id, device, run] = job;
+        const { context, page } = await open(browser, device);
+        try {
+          await run(page);
+        } catch (error) {
+          await page.screenshot({ path: path.join(OUT, `failed-${id}.png`) });
+          throw error;
+        }
+        await context.close();
+        console.log(`  ${id} on ${device}`);
+      }
+    }),
+  );
 } finally {
   await browser.close();
 }
-
-writeFileSync(path.join(OUT, "notes.json"), JSON.stringify(notes, null, 1));
+const notesFile = path.join(OUT, "notes.json");
+const earlier =
+  only && existsSync(notesFile) ? JSON.parse(readFileSync(notesFile)) : {};
+writeFileSync(notesFile, JSON.stringify({ ...earlier, ...notes }, null, 1));
 console.log(`✓ captures in ${OUT}`);

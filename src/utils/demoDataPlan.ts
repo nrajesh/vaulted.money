@@ -1086,7 +1086,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Starlight Cinema", 3],
         ["Kino Lumière", 1],
       ],
-      remarks: ["Dune: Part Two – IMAX 🎬"],
+      remarks: ["Desert epic, big screen 🎬"],
       remarkRate: 0.25,
       weekday: weekend,
     },
@@ -1163,7 +1163,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Bauhof DIY", 2],
         ["Werkhof DIY", 2],
       ],
-      remarks: ["Shelf & brackets – “KALLAX”", "Paint 5 L + brushes"],
+      remarks: ["Shelf & brackets – “FJORD”", "Paint 5 L + brushes"],
       remarkRate: 0.4,
     },
     {
@@ -1182,7 +1182,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       remarks: [
         "@home office desk accessories",
         "+ cashback €2.50 (Payback)",
-        "Order #302-9913 – prime day 🛒",
+        "Order #302-9913 – sale day 🛒",
       ],
       remarkRate: 0.3,
     },
@@ -1350,7 +1350,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         BROKER,
-        "Vanguard",
+        "Harborline Funds",
         "Income",
         "Dividends",
         sim.between(18, 95),
@@ -1359,7 +1359,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         UK,
-        "Aviva Pension",
+        "Albion Pension",
         "Income",
         "Pension",
         sim.between(610, 660),
@@ -1376,7 +1376,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(trip, -45),
       CARD,
-      "Lufthansa",
+      "Nordwind Air",
       "Travel",
       "Flights",
       -sim.between(380, 760) * sim.inflation(trip),
@@ -1385,7 +1385,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(trip, -30),
       CARD,
-      "Booking.com",
+      "StayFinder",
       "Travel",
       "Hotels",
       -hotelDaily * nights,
@@ -1394,7 +1394,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       trip,
       CARD,
-      "Europcar",
+      "RoadHopper Rentals",
       "Travel",
       "Car Rental",
       -sim.between(210, 360),
@@ -1406,9 +1406,9 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         day,
         CARD,
         sim.pick([
-          "Pastelaria Belém",
-          "Cervejaria Ramiro",
-          "Time Out Market 🍴",
+          "Pastelaria do Sol",
+          "Cervejaria Azul",
+          "Riverside Market 🍴",
         ]),
         "Dining Out",
         "Restaurants",
@@ -1419,7 +1419,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         sim.add(
           day,
           CARD,
-          "GetYourGuide",
+          "TourSparrow",
           "Travel",
           "Activities",
           -sim.between(28, 85),
@@ -1878,7 +1878,7 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["PixelPlay Store", 2],
         ["BlockWorld", 2],
       ],
-      remarks: ["Robux 💎 (ask first!)", "Minecraft skin pack"],
+      remarks: ["Game gems 💎 (ask first!)", "BlockWorld skin pack"],
       remarkRate: 0.5,
     },
     {
@@ -1889,7 +1889,7 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 14,
       pay: [[ALLOW, 1]],
       vendors: [["Starlight Cinema", 1]],
-      remarks: ["Birthday party – Spider-Man 🕷️"],
+      remarks: ["Birthday party – superheroes 🦸"],
       remarkRate: 0.4,
       weekday: weekend,
     },
@@ -1907,7 +1907,7 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Seitenblick Books", 2],
         ["School Book Fair", 1],
       ],
-      remarks: ["Comic: Asterix & Obelix 📖"],
+      remarks: ["Comic: Captain Carrot 📖"],
       remarkRate: 0.4,
     },
     {
@@ -2134,7 +2134,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 3),
     dayOfMonth: 3,
-    remarks: "Rent received ✔ (UPI ref 4410…)",
+    remarks: "Rent received ✔ (ref 4410…)",
   });
   // The recurring() helper writes a 0-amount row for the vacancy; drop it.
   for (let i = sim.transactions.length - 1; i >= 0; i--) {
@@ -2301,7 +2301,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       new Date(y, 10, 20),
       HUB,
-      "Emirates",
+      "Golden Falcon Air",
       "Travel",
       "Flights",
       -sim.between(690, 980),
@@ -2326,7 +2326,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         HUB,
-        "Wise",
+        "SwiftRemit",
         "Fees",
         "FX Fees",
         -sim.between(8, 24),
@@ -2616,7 +2616,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CARD,
-        sim.pick(["Corner Roast Coffee", "Panera Bread", "Joe & The Juice"]),
+        sim.pick(["Corner Roast Coffee", "Honest Loaf", "Juice Junction"]),
         "Meals",
         "Working Lunch",
         -sim.between(9, 24),
@@ -2627,7 +2627,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CARD,
-        sim.pick(["Chez Louis", "Nobu", "The Capital Grille"]),
+        sim.pick(["Chez Louis", "Umi House", "The Oak Grill"]),
         "Meals",
         "Client Dinner",
         -sim.between(95, 320),
@@ -2638,7 +2638,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CARD,
-        sim.pick(["Delta", "United", "Amtrak"]),
+        sim.pick(["Blue Heron Air", "Skylark Air", "Prairie Rail"]),
         "Travel",
         "Client Visits",
         -sim.between(140, 780),
@@ -2649,7 +2649,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CARD,
-        sim.pick(["LinkedIn Ads", "Google Ads"]),
+        sim.pick(["WorkCircle Ads", "SearchBeam Ads"]),
         "Marketing",
         "Ads",
         -sim.between(150, 600),
@@ -2756,7 +2756,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Owner Draw": ["Monthly Draw"],
       Transfer: [],
     },
-    unusedVendors: ["Mailchimp"],
+    unusedVendors: ["Mailfinch"],
     transactions: sim.transactions,
     scheduled: sim.scheduled,
     budgets: [

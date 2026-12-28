@@ -17,6 +17,7 @@ import {
   BADGES,
   CHAPTERS as C,
   COPY,
+  CUT,
   DURATION,
   DUO_OPEN_SECONDS,
   FEATURES,
@@ -52,7 +53,15 @@ const SPECS = {
   duoFolded: { sw: 466, sh: 678, w: 600, pad: 12, bar: 0, radius: 44 },
   duo: { sw: 951, sh: 669, w: 1240, pad: 12, bar: 0, radius: 44 },
   desktop: { sw: 1440, sh: 900, w: 1280, pad: 8, bar: 30, radius: 14 },
+  tablet: { sw: 800, sh: 1280, w: 600, pad: 16, bar: 0, radius: 34 },
+  tabletWide: { sw: 1280, sh: 800, w: 1280, pad: 18, bar: 0, radius: 38 },
+  windows: { sw: 1440, sh: 810, w: 1360, pad: 1, bar: 40, radius: 11 },
 };
+// A cut only has the devices it shows; the folded Duo comes with the Duo.
+const used = new Set(FEATURES.map((f) => f.device));
+if (used.has("duo")) used.add("duoFolded");
+for (const id of Object.keys(SPECS)) if (!used.has(id)) delete SPECS[id];
+const FIRST = FEATURES[0].device;
 for (const spec of Object.values(SPECS)) spec.h = (spec.w * spec.sh) / spec.sw;
 
 const STATUS = {
@@ -63,6 +72,8 @@ const STATUS = {
   android:
     '<div class="sb android"><span>9:41</span><i class="cam"></i><span>▾ ▮</span></div>',
   desktop: '<div class="titlebar"><i></i><i></i><i></i></div>',
+  windows:
+    '<div class="titlebar win"><b>Vaulted Money</b><span><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></span></div>',
 };
 
 const devices = Object.fromEntries(
@@ -134,19 +145,30 @@ const wide = (scale, fx, fy, ry = 0, rx = 0) =>
 // is the smallest thing here and the laptop the largest. They stand on one
 // line, the Duo in front.
 const SLOTS = {
-  android: look(0.41, 0.5, 0.5, 10, 0, 200, 732),
-  iphone: look(0.41, 0.5, 0.5, 6, 0, 430, 734),
-  ipad: look(0.72, 0.5, 0.5, -4, 0, 770, 587),
-  duo: look(0.41, 0.5, 0.5, 0, 0, 1100, 746),
-  desktop: look(0.6, 0.5, 0.5, -8, 0, 1440, 610),
-};
+  all: {
+    android: look(0.41, 0.5, 0.5, 10, 0, 200, 732),
+    iphone: look(0.41, 0.5, 0.5, 6, 0, 430, 734),
+    ipad: look(0.72, 0.5, 0.5, -4, 0, 770, 587),
+    duo: look(0.41, 0.5, 0.5, 0, 0, 1100, 746),
+    desktop: look(0.6, 0.5, 0.5, -8, 0, 1440, 610),
+  },
+  android: {
+    android: look(0.5, 0.5, 0.5, 8, 0, 330, 668),
+    tablet: look(0.72, 0.5, 0.5, 2, 0, 750, 560),
+    tabletWide: look(0.6, 0.5, 0.5, -6, 0, 1410, 650),
+  },
+  windows: { windows: look(0.82, 0.5, 0.5, 0, 0, 960, 630) },
+}[CUT];
 const MERGE = [960, 290]; // where the logo stands on the end card
 
 let M; // moments, known once the query length is
 let NOTES;
 const bitmaps = {};
 const CAMERAS = {}; // per device: [[time, pose], ...]
-const WHOLE = tall(1.1, 0.5, 0.5);
+const isWide = (id) => SPECS[id].sw > SPECS[id].sh;
+const WHOLE = isWide(FIRST)
+  ? look(0.62, 0.5, 0.5, 0, 0, 1370, 560)
+  : tall(1.1, 0.5, 0.5);
 
 // ── Layers ──────────────────────────────────────────────────────────────────
 const bgGrey = el('<div class="layer bg-grey"></div>');
@@ -194,7 +216,7 @@ const featureCaps = FEATURES.map((feature) =>
   caption(feature.headline, {
     label: feature.label,
     note: feature.note,
-    cls: SPECS[feature.device].sw > SPECS[feature.device].sh ? "wide" : "",
+    cls: isWide(feature.device) ? "wide" : "",
   }),
 );
 const capEverywhere = caption(COPY.everywhere, { cls: "centre" });
@@ -219,16 +241,19 @@ const AMOUNT_SPOTS = [
 
 // In the line-up each device is named, so two phones read as two platforms.
 const SLOT_NAMES = {
-  android: "Android",
+  android: CUT === "android" ? "Phone" : "Android",
   iphone: "iPhone",
   ipad: "iPad",
   duo: "iPhone Duo",
   desktop: "Mac · Windows · Linux",
+  tablet: "Tablet",
+  tabletWide: "Tablet, turned round",
+  windows: "Windows",
 };
 const slotLabels = Object.fromEntries(
-  Object.entries(SLOT_NAMES).map(([id, name]) => [
+  Object.keys(SLOTS).map((id) => [
     id,
-    el(`<div class="slot-label">${name}</div>`),
+    el(`<div class="slot-label">${SLOT_NAMES[id]}</div>`),
   ]),
 );
 
@@ -253,59 +278,103 @@ stage.append(
 );
 
 // ── Cameras ─────────────────────────────────────────────────────────────────
+/**
+ * One path per feature, for the shape of screen it is on. A device's camera
+ * is the paths of its own features, one after the other.
+ */
 function buildCameras() {
   const { ask, bills, month, flow, charts, ai, everywhere } = C;
   const inputY = NOTES.ask.input.y + 0.04;
   const chipsY = NOTES.ask.chips.y + 0.02;
-  CAMERAS.iphone = [
-    [C.turn.start, WHOLE],
-    [ask.start - 0.2, WHOLE],
-    [ask.start + 0.45, tall(1.3, 0.5, inputY, -12, 4)],
-    [M.askUnderstood, tall(1.35, 0.5, inputY, -8, 3)],
-    [M.askUnderstood + 0.5, tall(1.35, 0.5, chipsY - 0.02, 8, 3)],
-    [M.askApply, tall(1.4, 0.5, chipsY - 0.02, 12, 2)],
-    [M.askResult + 0.5, tall(1.15, 0.5, 0.42, -12, 3)],
-    [ask.end, tall(1.2, 0.5, 0.46, -8, 3)],
-  ];
-  CAMERAS.android = [
-    [bills.start, tall(1.2, 0.5, 0.36, 12, 3)],
-    [bills.start + 1.6, tall(1.3, 0.5, 0.34, -8, 4)],
-    [bills.end, tall(1.35, 0.5, 0.5, -12, 4)],
-  ];
   const b = NOTES.month.budgets;
   const p = NOTES.month.payees;
-  CAMERAS.ipad = [
-    [month.start, look(1.05, 0.42, b.y + 0.14, -12, 3, 1480, 540)],
-    [month.start + 1.3, look(1.2, 0.42, b.y + 0.1, 7, 4, 1480, 540)],
-    [month.start + 2.4, look(1.25, 0.42, b.y + 0.1, 10, 4, 1480, 540)],
-    [month.start + 3.1, look(1.2, 0.66, p.y + 0.08, -8, 3, 1640, 540)],
-    [month.end, look(0.9, 0.66, p.y + 0.08, -12, 3, 1450, 540)],
-  ];
-  // The Duo's inner screen swings out from the hinge before the camera moves in.
+  // Laptop and window: close on the left, where the words on screen start.
+  const left = (scale, fy, ry, rx) =>
+    look(scale, 0.02, fy, ry, rx, 330, 560);
   const closed = wide(1.05, 0.5, 0.5, 0, 0);
+  const upright = {
+    ask: [
+      [C.turn.start, WHOLE],
+      [ask.start - 0.2, WHOLE],
+      [ask.start + 0.45, tall(1.3, 0.5, inputY, -12, 4)],
+      [M.askUnderstood, tall(1.35, 0.5, inputY, -8, 3)],
+      [M.askUnderstood + 0.5, tall(1.35, 0.5, chipsY - 0.02, 8, 3)],
+      [M.askApply, tall(1.4, 0.5, chipsY - 0.02, 12, 2)],
+      [M.askResult + 0.5, tall(1.15, 0.5, 0.42, -12, 3)],
+      [ask.end, tall(1.2, 0.5, 0.46, -8, 3)],
+    ],
+    bills: [
+      [bills.start, tall(1.2, 0.5, 0.36, 12, 3)],
+      [M.billsAhead, tall(1.25, 0.5, 0.4, -6, 4)],
+      [bills.end, tall(1.4, 0.55, 0.36, -10, 4)],
+    ],
+    month: [
+      [month.start, look(1.05, 0.42, b.y + 0.14, -12, 3, 1480, 540)],
+      [month.start + 1.3, look(1.2, 0.42, b.y + 0.1, 7, 4, 1480, 540)],
+      [month.start + 2.4, look(1.25, 0.42, b.y + 0.1, 10, 4, 1480, 540)],
+      ...(p.y < 1
+        ? [
+            [month.start + 3.1, look(1.2, 0.66, p.y + 0.08, -8, 3, 1640, 540)],
+            [month.end, look(0.9, 0.66, p.y + 0.08, -12, 3, 1450, 540)],
+          ]
+        : [[month.end, look(1.1, 0.5, b.y + 0.4, -8, 3, 1420, 540)]]),
+    ],
+  };
+  const sideways = {
+    ask: [
+      [C.turn.start, WHOLE],
+      [ask.start - 0.2, WHOLE],
+      [ask.start + 0.45, left(1.5, inputY, 8, 3)],
+      [M.askUnderstood, left(1.55, inputY, 5, 3)],
+      [M.askUnderstood + 0.5, left(1.6, chipsY - 0.02, -5, 3)],
+      [M.askApply, left(1.6, chipsY - 0.02, -7, 2)],
+      [M.askResult + 0.5, wide(1.05, 0.5, 0.5, -6, 3)],
+      [ask.end, wide(1.1, 0.5, 0.5, -3, 2)],
+    ],
+    bills: [
+      [bills.start, wide(1.0, 0.5, 0.5, 8, 3)],
+      [M.billsAhead, wide(1.05, 0.5, 0.5, -4, 3)],
+      [bills.end, look(1.35, 0.98, 0.5, -6, 3, 1700, 610)],
+    ],
+    month: [
+      [month.start, wide(1.0, 0.5, 0.45, -8, 3)],
+      [month.end, wide(1.15, 0.5, 0.45, 6, 3)],
+    ],
+    // The Duo's inner screen swings out before the camera moves in.
+    flow:
+      FEATURES.find((f) => f.id === "flow").device === "duo"
+        ? [
+            [M.unfold + DUO_OPEN_SECONDS, closed],
+            [M.unfold + DUO_OPEN_SECONDS + 0.8, wide(1.05, 0.5, 0.5, -5, 2)],
+            [flow.end, wide(1.1, 0.52, 0.55, 8, 2)],
+          ]
+        : [
+            [flow.start, wide(0.95, 0.5, 0.5, -10, 3)],
+            [flow.start + 1.6, wide(1.05, 0.5, 0.52, 5, 2)],
+            [flow.end, wide(1.2, 0.55, 0.52, -6, 2)],
+          ],
+    charts: [
+      // It arrives whole before the camera goes in.
+      [charts.start, look(0.98, 0.5, 0.56, -12, 3, 960, 600)],
+      [charts.start + 1.0, wide(1.0, 0.5, 0.55, 4, 2)],
+      [charts.end, wide(1.05, 0.5, 0.55, 8, 2)],
+    ],
+    ai: [
+      [ai.start + 0.35, look(0.95, 0.5, 0.5, -4, 2, 960, 540)],
+      [M.aiOn, look(1.0, 0.5, 0.5, -2, 2, 960, 540)],
+      [ai.end - 0.1, look(1.05, 0.5, 0.5, 4, 2, 960, 540)],
+    ],
+  };
+  for (const { id, device } of FEATURES)
+    (CAMERAS[device] ??= []).push(...(isWide(device) ? sideways : upright)[id]);
   CAMERAS.duoFolded = [
     [flow.start, wide(1.0, 0.5, 0.5, 16, 3)],
     [M.unfold - 0.35, closed],
     [flow.end, closed],
   ];
-  CAMERAS.duo = [
-    [M.unfold + DUO_OPEN_SECONDS, closed],
-    [M.unfold + DUO_OPEN_SECONDS + 0.8, wide(1.05, 0.5, 0.5, -5, 2)],
-    [flow.end, wide(1.1, 0.52, 0.55, 8, 2)],
-  ];
-  // The laptop camera moves between features without flipping the same screen.
-  const aiView = (scale, ry, rx) => look(scale, 0.5, 0.5, ry, rx, 960, 540);
-  CAMERAS.desktop = [
-    // It arrives whole, screen and slim base visible, before the camera goes in.
-    [charts.start, look(0.98, 0.5, 0.56, -12, 3, 960, 600)],
-    [charts.start + 1.0, wide(1.0, 0.5, 0.55, 4, 2)],
-    [charts.end, wide(1.05, 0.5, 0.55, 8, 2)],
-    [ai.start + 0.35, aiView(0.95, -4, 2)],
-    [M.aiOn, aiView(1.0, -2, 2)],
-    [ai.end - 0.1, aiView(1.05, 4, 2)],
-    // The one pull-back: the laptop goes to its place in the line-up.
-    [everywhere.start + 0.9, SLOTS.desktop],
-  ];
+  // The one pull-back: the last device goes to its place in the line-up.
+  const last = FEATURES.at(-1).device;
+  CAMERAS[last].push([everywhere.start + 0.9, SLOTS[last]]);
 }
 function poseAt(keys, t) {
   if (t <= keys[0][0]) return keys[0][1];
@@ -342,27 +411,32 @@ const fadeThroughDark = (t, from, to, at, len = 0.2) => {
   return [to, undefined, tween(t, midpoint, at + len, ease.inOutCubic), "dark"];
 };
 const SHOTS = {
-  iphone: (t) => {
+  ask: (t) => {
     if (t < M.askKeys[0])
-      return fade(t, "iphone-list", "iphone-search-00", C.ask.start + 0.1);
-    if (t < M.askUnderstood) return [`iphone-search-${pad(typedCount(t))}`];
-    if (t < M.askResult) return ["iphone-understood"];
-    return ["iphone-result"];
+      return fade(t, "ask-list", "ask-search-00", C.ask.start + 0.1);
+    if (t < M.askUnderstood) return [`ask-search-${pad(typedCount(t))}`];
+    if (t < M.askResult) return ["ask-understood"];
+    return ["ask-result"];
   },
-  android: () => ["android-bills"],
-  ipad: () => ["ipad-month"],
-  duoFolded: () => ["duo-folded"],
-  duo: () => ["duo-flow"],
-  desktop: (t) => {
-    if (t < M.chartRing)
-      return fade(t, "desktop-line", "desktop-bar", M.chartBars, 0.25);
-    if (t < C.ai.start)
-      return fade(t, "desktop-bar", "desktop-pie", M.chartRing, 0.25);
-    if (t < C.ai.start + 0.35)
-      return fadeThroughDark(t, "desktop-pie", "desktop-ai-off", C.ai.start);
-    return fade(t, "desktop-ai-off", "desktop-ai-on", M.aiOn, 0.25);
-  },
+  bills: (t) => fade(t, "bills", "bills-ahead", M.billsAhead),
+  month: () => ["month"],
+  flow: () => ["flow"],
+  charts: (t) =>
+    t < M.chartRing
+      ? fade(t, "charts-line", "charts-bar", M.chartBars, 0.25)
+      : fade(t, "charts-bar", "charts-pie", M.chartRing, 0.25),
+  ai: (t) =>
+    t < C.ai.start + 0.35
+      ? fadeThroughDark(t, "charts-pie", "ai-off", C.ai.start)
+      : fade(t, "ai-off", "ai-on", M.aiOn, 0.25),
 };
+/** What a device shows: its feature of the moment, or its last one so far. */
+function shotOf(id, t) {
+  if (id === "duoFolded") return ["flow-folded"];
+  const mine = FEATURES.filter((f) => f.device === id);
+  const now = mine.findLast((f) => t >= C[f.id].start) ?? mine[0];
+  return SHOTS[now.id](Math.min(t, now === mine.at(-1) ? t : C[now.id].end));
+}
 function draw(device, [a, b, mix, transition]) {
   const key = `${a}|${b ?? ""}|${mix?.toFixed(3) ?? ""}|${transition ?? ""}`;
   if (key === device.drawn) return;
@@ -442,7 +516,7 @@ function poseDevice(
 }
 
 // ── Where each device is ────────────────────────────────────────────────────
-const LINEUP = ["android", "iphone", "ipad", "duo", "desktop"];
+const LINEUP = Object.keys(SLOTS);
 const firstFeature = FEATURES[0];
 const lastFeature = FEATURES.at(-1);
 
@@ -510,7 +584,7 @@ function deviceState(id, t, mergeP) {
     return { pose, flip, opacity, dy, clip, open };
   }
 
-  if (t >= every.start && id !== "duoFolded") {
+  if (t >= every.start && SLOTS[id]) {
     // The line-up: slide up into the slot, one after another.
     const slot = SLOTS[id];
     const at = every.start + 0.25 + LINEUP.indexOf(id) * 0.12;
@@ -544,7 +618,7 @@ function render(seconds) {
     C.turn.start + 1.7,
     ease.inOutCubic,
   );
-  const centre = place(SPECS.iphone, WHOLE, 0.5, 0.5);
+  const centre = place(SPECS[FIRST], WHOLE, 0.5, 0.5);
   set(bgDark, {
     clipPath: `circle(${darkP * 2300}px at ${centre.x}px ${centre.y}px)`,
   });
@@ -568,10 +642,10 @@ function render(seconds) {
       let size = 1;
       let rotate = w.rotate;
       if (w.row) {
-        const to = place(SPECS.iphone, WHOLE, w.row.x, w.row.y);
+        const to = place(SPECS[FIRST], WHOLE, w.row.x, w.row.y);
         x = lerp(x, to.x, fly);
         y = lerp(y, to.y, fly);
-        size = lerp(1, (w.row.h * SPECS.iphone.h * WHOLE.scale) / 54, fly);
+        size = lerp(1, (w.row.h * SPECS[FIRST].h * WHOLE.scale) / 54, fly);
         rotate = lerp(rotate, 0, fly);
       }
       set(w.node, {
@@ -595,7 +669,7 @@ function render(seconds) {
       set(device.node, { visibility: "hidden" });
       continue;
     }
-    draw(device, SHOTS[device.id](t));
+    draw(device, shotOf(device.id, t));
     poseDevice(device, state.pose, state);
   }
 
@@ -616,7 +690,8 @@ function render(seconds) {
     const node = featureCaps[index];
     const out = poseCaption(node, t, chapter.start + 0.15, chapter.end);
     const note = node.querySelector(".note");
-    if (note) fadeIn(note, t, M.askUnderstood + 0.4, out);
+    const noteAt = { ask: M.askUnderstood + 0.4, bills: M.billsAhead + 0.1 };
+    if (note) fadeIn(note, t, noteAt[feature.id], out);
   });
   {
     const out = poseCaption(capEverywhere, t, every.start + 0.5, M.merge + 0.2);
@@ -663,36 +738,37 @@ function render(seconds) {
 
 // ── Boot ────────────────────────────────────────────────────────────────────
 async function boot() {
-  NOTES = await (await fetch("out/shots/notes.json")).json();
+  NOTES = await (await fetch(`out/shots/${CUT}/notes.json`)).json();
   M = moments(NOTES.query.length);
   buildCameras();
 
   const names = [
-    "iphone-list",
-    "iphone-understood",
-    "iphone-result",
-    "android-bills",
-    "ipad-month",
-    "duo-folded",
-    "duo-flow",
-    "desktop-line",
-    "desktop-bar",
-    "desktop-pie",
-    "desktop-ai-off",
-    "desktop-ai-on",
+    "ask-list",
+    "ask-understood",
+    "ask-result",
+    "bills",
+    "bills-ahead",
+    "month",
+    "flow",
+    ...(used.has("duoFolded") ? ["flow-folded"] : []),
+    "charts-line",
+    "charts-bar",
+    "charts-pie",
+    "ai-off",
+    "ai-on",
   ];
   for (let i = 0; i <= NOTES.query.length; i++)
-    names.push(`iphone-search-${pad(i)}`);
+    names.push(`ask-search-${pad(i)}`);
   // Decoded up front and kept as bitmaps, so no frame is ever drawn blank.
   await Promise.all(
     names.map(async (name) => {
-      const blob = await (await fetch(`out/shots/${name}.png`)).blob();
+      const blob = await (await fetch(`out/shots/${CUT}/${name}.png`)).blob();
       bitmaps[name] = await createImageBitmap(blob);
     }),
   );
   // Each canvas is as sharp as its device's photographs.
   for (const [id, device] of Object.entries(devices)) {
-    const sample = bitmaps[SHOTS[id](DURATION)[0]];
+    const sample = bitmaps[shotOf(id, DURATION)[0]];
     device.canvas.width = sample.width;
     device.canvas.height = sample.height;
     device.ctx = device.canvas.getContext("2d");

@@ -15,12 +15,15 @@
 const fs = require("fs");
 const path = require("path");
 const { chromium, _electron } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const clock = require("./pretend-clock.cjs");
 const REPO = path.join(__dirname, "../../..");
+// The desktop side menu stays out of frame, so menu changes never date a video.
+const NO_SIDEBAR = fs.readFileSync(path.join(__dirname, "../../shared/no-sidebar.css"), "utf8");
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Runs inside the page: caption bar, cursor, end card and device frame. */
-const overlay = ({ assets, endCard }) => {
+const overlay = ({ assets, endCard, noSidebar }) => {
   // Soft glow on a suggestion when it is clicked and on every chip that appears.
   addEventListener("mousedown", (e) => {
     const item = e.target.closest && e.target.closest("[cmdk-item]");
@@ -35,11 +38,12 @@ const overlay = ({ assets, endCard }) => {
     }
   }).observe(document, { childList: true, subtree: true });
   const style = document.createElement("style");
-  style.textContent = `
+  style.textContent = noSidebar + `
     #demo-caption{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:2147483646;
       background:rgba(8,12,24,.94);color:#fff;font:600 30px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;
       padding:12px 28px;border-radius:16px;border:1px solid rgba(94,234,212,.35);
       box-shadow:0 10px 40px rgba(0,0,0,.45);opacity:0;transition:opacity .35s;max-width:80vw;text-align:center;pointer-events:none}
+    #demo-caption *{margin:0!important;line-height:inherit}
     #demo-caption.on{opacity:1}
     #demo-caption b{background:linear-gradient(90deg,#5eead4,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
     @keyframes demoGlow{0%{box-shadow:0 0 0 0 rgba(94,234,212,.9),0 0 0 0 rgba(56,189,248,.6);outline-color:rgba(94,234,212,1)}
@@ -74,7 +78,8 @@ const overlay = ({ assets, endCard }) => {
     #demo-phone.on{transform:translate(0,-50%)}
     #demo-phone.off{transform:translate(160%,-50%);opacity:0;filter:blur(18px);
       transition:transform .9s cubic-bezier(.6,0,.4,1),opacity .9s ease,filter .9s ease}
-    #demo-phone .screen{width:430px;height:900px;border-radius:60px;overflow:hidden;background:#fff}
+    /* The room a real phone keeps free for its clock and camera. */
+    #demo-phone .screen{width:430px;height:900px;box-sizing:border-box;padding-top:58px;border-radius:60px;overflow:hidden;background:#fff}
     #demo-phone iframe{width:100%;height:100%;border:0;display:block}
     #demo-phone .notch{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:128px;height:34px;background:#05070d;border-radius:20px}
     #demo-end{position:fixed;inset:0;z-index:2147483645;pointer-events:none;opacity:0;filter:blur(30px);
@@ -140,6 +145,7 @@ async function createStage({
   localApi = null,
   demoData = true,
   pickFolder = null,
+  film = true, // false: only set the app up (demo-app.cjs)
 }) {
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -173,7 +179,9 @@ async function createStage({
     delete env.ELECTRON_RUN_AS_NODE; // set by some editors' terminals; Electron would start as plain Node
     desktopApp = await _electron.launch({
       executablePath: require(path.join(REPO, "node_modules/electron")),
-      cwd: REPO, args: [".", "--user-data-dir=" + profileDir], env,
+      cwd: REPO, args: [".", "--user-data-dir=" + profileDir,
+        // Keeps drawing at full speed when another window covers it.
+        "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"], env,
     });
     await wait(4000);
     if (pickFolder) {
@@ -215,7 +223,9 @@ async function createStage({
       try { if (window.top !== window && !window.electron && window.top.electron) window.electron = window.top.electron; } catch {}
     });
   }
-  await ctx.addInitScript(overlay, { assets, endCard });
+  await ctx.addInitScript(clock.moveClock, clock.offset);
+  if (desktop) await desktopApp.evaluate((_, [move, offset]) => { new Function("return " + move)()(offset); }, [clock.moveClock.toString(), clock.offset]);
+  await ctx.addInitScript(overlay, { assets, endCard, noSidebar: NO_SIDEBAR });
 
   // Setup page: generate the demo data and open a ledger. Its recording is
   // thrown away; the data lives in the browser profile the take shares.
@@ -224,12 +234,15 @@ async function createStage({
   if (desktop) await setup.reload(); // so the overlay script added above is in the page
   // `demoData: false` films a new install: no ledgers, nothing opened.
   if (demoData) {
+    // The same figures as the store pictures.
+    await setup.evaluate(clock.freeze, clock.demoMoment);
     await setup.getByRole("button", { name: /generate demo data/i }).click();
     await wait(500);
     // The confirmation only appears when ledgers already exist; a fresh
     // profile has none, so the data is made straight away.
     await setup.getByRole("alertdialog").getByRole("button", { name: /generate|confirm|continue|yes|replace/i }).last().click({ timeout: 3000 }).catch(() => {});
     await wait(8000);
+    await setup.evaluate(clock.thaw);
     await setup.goto(url("/ledgers")); await wait(1500);
     await setup.getByRole("heading", { name: ledger }).click().catch(async (error) => {
       await setup.screenshot({ path: path.join(outDir, "setup-failure.png") }).catch(() => {});
@@ -260,7 +273,7 @@ async function createStage({
     fs.writeFileSync(path.join(framesDir, name), Buffer.from(f.data, "base64"));
     cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
   });
-  await cdp.send("Page.startScreencast", {
+  if (film) await cdp.send("Page.startScreencast", {
     format: "jpeg", quality: 92, maxWidth: width * 2, maxHeight: height * 2, everyNthFrame: 1,
   });
   const ev = { keys: [], clicks: [], sounds: [], zoom: [], marks: {}, boxes: {} };
@@ -400,10 +413,11 @@ async function createStage({
       stage.mark("flip");
       await page.evaluate(() => {
         document.getElementById("demo-cursor").style.display = "none";
-        document.getElementById("root").classList.add("flipped");
+        (document.getElementById("root") ?? document.querySelector("body > *")).classList.add("flipped"); // another site has no #root
         // The card is "fixed", but the page has a perspective, so it is laid
         // out against the whole page, not the screen. Pin it to the part of
         // the page in view, or a scrolled page shows it off-centre.
+        document.documentElement.style.perspective = ""; // `pageZoom` turns it off
         const end = document.getElementById("demo-end");
         end.style.inset = "auto";
         // Scrollbars would otherwise sit on top of the card's edges.
@@ -433,6 +447,7 @@ async function createStage({
         await ctx.close();
         await browser.close();
       }
+      if (!film) return null;
       // Frames arrive only when the screen changes; their gaps become durations.
       const t0 = Math.max(0, frames[0].t);
       let list = "ffconcat version 1.0\n";

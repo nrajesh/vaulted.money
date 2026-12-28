@@ -1,6 +1,6 @@
 /**
  * A calm score, synthesised from scratch (no samples, nothing to license),
- * for the App Store preview and the keynote cut of the showreel.
+ * for the App Store preview.
  *
  * 84 BPM, Cmaj9 – Am9 – Fmaj7 – G6, two bars each: soft pads, a sparse
  * piano and a warm bass. At the first `lift` cue a gentle pulse, a soft

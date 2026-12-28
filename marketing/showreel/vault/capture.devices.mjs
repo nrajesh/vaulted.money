@@ -8,4 +8,9 @@ export const DEVICES = {
   // Unfolded and turned sideways: room for the wide charts.
   duo: { width: 951, height: 669, scale: 3, mobile: true, theme: "dark" },
   desktop: { width: 1440, height: 900, scale: 3, mobile: false, theme: "dark" },
+  // Only in the Google Play cut.
+  tablet: { width: 800, height: 1280, scale: 2.5, mobile: true, theme: "light" },
+  tabletWide: { width: 1280, height: 800, scale: 3, mobile: true, theme: "dark" },
+  // Only in the Windows cut: a 16:9 window.
+  windows: { width: 1440, height: 810, scale: 3, mobile: false, theme: "dark" },
 };

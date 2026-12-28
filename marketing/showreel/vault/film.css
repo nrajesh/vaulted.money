@@ -451,3 +451,36 @@ body {
   font-size: 28px;
   font-weight: 600;
 }
+
+/* The Windows cut: a plain Windows 11 window, no laptop around it. */
+.device .titlebar.win {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  background: #202020;
+  color: #fff;
+}
+.device .titlebar.win b {
+  font: 400 14px/1 "Inter Tight", sans-serif;
+}
+.device .titlebar.win span {
+  display: flex;
+}
+.device .titlebar.win svg {
+  width: 11px;
+  height: 11px;
+  margin: 0 20px;
+  fill: none;
+  stroke: #fff;
+}
+.device.windows .glass,
+.device.tabletWide .glass {
+  background: #1f2227;
+}
+.cap.wide .note {
+  margin-top: 0;
+  align-self: center;
+  font-size: 38px;
+}
