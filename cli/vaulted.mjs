@@ -65,7 +65,16 @@ const OPTIONS = {
 
 const pad = (n) => String(n).padStart(2, "0");
 const day = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const money = (n) => (typeof n === "number" ? n.toFixed(2) : "");
+/** An amount with the decimals of its currency: 2 for euro, 0 for yen, 3 for dinar. */
+const money = (n, currency) => {
+  let decimals = 2;
+  try {
+    decimals = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    // None given, or one the person made up.
+  }
+  return typeof n === "number" ? n.toFixed(decimals) : "";
+};
 
 /** The API's name for each option that "edit transaction" can change. */
 const TRANSACTION_FIELDS = { account: "account", payee: "vendor", category: "category", amount: "amount", date: "date", note: "remarks" };
@@ -208,10 +217,10 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
 
     const show = (reply, rows) => out(values.json ? JSON.stringify(reply, null, 2) : rows.length > 1 ? table(rows) : "Nothing to show.");
 
-    const transactionRow = (tx) => [String(tx.date).slice(0, 10), tx.account, tx.vendor, tx.category, money(tx.amount), tx.currency];
+    const transactionRow = (tx) => [String(tx.date).slice(0, 10), tx.account, tx.vendor, tx.category, money(tx.amount, tx.currency), tx.currency];
     const TRANSACTION_COLUMNS = ["Date", "Account", "Payee", "Category", "Amount", "Currency"];
-    const scheduledRow = (s) => [s.next_date ?? "ended", repeats(s.frequency), s.account, s.vendor, s.category, money(s.amount), s.currency];
-    const budgetRow = (b) => [b.category_name, money(b.spent_amount), money(b.target_amount), b.currency];
+    const scheduledRow = (s) => [s.next_date ?? "ended", repeats(s.frequency), s.account, s.vendor, s.category, money(s.amount, s.currency), s.currency];
+    const budgetRow = (b) => [b.category_name, money(b.spent_amount, b.currency), money(b.target_amount, b.currency), b.currency];
     const BUDGET_COLUMNS = ["Budget", "Spent", "Target", "Currency"];
     const SCHEDULED_COLUMNS = ["Next", "Repeats", "Account", "Payee", "Category", "Amount", "Currency"];
 
@@ -320,7 +329,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
       case "accounts": {
         const { id } = await ledger();
         const { json } = await api("GET", `/ledgers/${id}/accounts`);
-        show(json, [["Account", "Type", "Balance", "Currency"], ...json.data.map((a) => [a.name, a.type, money(a.balance), a.currency])]);
+        show(json, [["Account", "Type", "Balance", "Currency"], ...json.data.map((a) => [a.name, a.type, money(a.balance, a.currency), a.currency])]);
         return 0;
       }
       case "transactions": {
@@ -347,7 +356,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
             remarks: values.note,
           },
         });
-        out(values.json ? JSON.stringify(json, null, 2) : `Added ${money(amount)} to ${values.account}. ID: ${shortIds([json])[0]}`);
+        out(values.json ? JSON.stringify(json, null, 2) : `Added ${money(amount, json.currency)} to ${values.account}. ID: ${shortIds([json])[0]}`);
         return 0;
       }
       case "budgets": {

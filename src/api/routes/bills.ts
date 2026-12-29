@@ -68,7 +68,7 @@ export const billRoutes: RouteDef[] = [
       'Read a bill or receipt (PDF or photo, base64) and report its date, payee and amount; saves nothing (mirrors "Scan bills")',
     body: readSchema,
     handler: async ({ params, body, services }) => {
-      await requireLedger(services, params.ledgerId);
+      const ledger = await requireLedger(services, params.ledgerId);
       const request = parse(readSchema, body);
       const base64 = cleanBase64(request.content_base64);
       const roughSize = Math.floor((base64.length * 3) / 4);
@@ -103,6 +103,7 @@ export const billRoutes: RouteDef[] = [
       let fields = extractBillFields(text, {
         dateOrder: request.date_order,
         payees,
+        currency: ledger.currency,
       });
       let source: "device" | "ai" = "device";
       let currency: string | null = null;

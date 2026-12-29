@@ -1,4 +1,4 @@
-import { budgetDay } from "@/lib/utils";
+import { budgetDay, roundAmount } from "@/lib/utils";
 import { z } from "zod";
 import type { Budget } from "@/types/dataProvider";
 import {
@@ -17,6 +17,7 @@ import {
   hasActiveMonthlyBudget,
 } from "@/utils/smartBudgetSuggestions";
 import type { RouteContext, RouteDef } from "../router";
+import { round2 } from "../compute/shared";
 import { currentConverter, requireLedger } from "./shared";
 
 const historySchema = z.object({
@@ -27,8 +28,6 @@ const suggestionsSchema = z.object({
   period: z.enum(["1", "3", "6", "12", "all"]).default("3"),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
-
-const roundCents = (value: number) => Math.round(value * 100) / 100;
 
 /** Months from one period of a recurring budget to the next; null when it does not repeat. */
 function periodStepInMonths(frequency: string | undefined): number | null {
@@ -303,8 +302,14 @@ export const budgetRoutes: RouteDef[] = [
           category: suggestion.category,
           sub_category: suggestion.subCategory ?? null,
           suggested_amount: suggestion.proposedAmount,
-          typical_monthly_spend: roundCents(suggestion.typicalSpend),
-          average_monthly_spend: roundCents(suggestion.averageSpend),
+          typical_monthly_spend: roundAmount(
+            suggestion.typicalSpend,
+            ledger.currency,
+          ),
+          average_monthly_spend: roundAmount(
+            suggestion.averageSpend,
+            ledger.currency,
+          ),
           transaction_count: suggestion.transactionCount,
         })),
       });
@@ -347,6 +352,7 @@ export const budgetRoutes: RouteDef[] = [
           continue;
         }
 
+        const money = (value: number) => roundAmount(value, budget.currency);
         const history: BudgetHistoryPeriod[] = [];
         for (let i = 0; i < periods; i++) {
           // A date inside the i-th period back, measured by the same
@@ -357,7 +363,7 @@ export const budgetRoutes: RouteDef[] = [
           if (endDate < budgetDay(budget.start_date)) break;
           if (budget.end_date && startDate > budgetDay(budget.end_date))
             continue;
-          const spent = roundCents(
+          const spent = money(
             calculateBudgetSpent(
               budget,
               transactions,
@@ -372,7 +378,7 @@ export const budgetRoutes: RouteDef[] = [
             period_start: format(startDate, "yyyy-MM-dd"),
             period_end: format(endDate, "yyyy-MM-dd"),
             spent,
-            over_by: roundCents(Math.max(0, spent - budget.target_amount)),
+            over_by: money(Math.max(0, spent - budget.target_amount)),
             missed: spent > budget.target_amount,
             // The current period is still running, so it is not counted.
             in_progress: i === 0,
@@ -394,10 +400,10 @@ export const budgetRoutes: RouteDef[] = [
             periods_counted: completed.length,
             periods_missed: missed.length,
             miss_rate_pct: completed.length
-              ? roundCents((missed.length / completed.length) * 100)
+              ? round2((missed.length / completed.length) * 100)
               : null,
             average_spent: completed.length
-              ? roundCents(
+              ? money(
                   completed.reduce((sum, p) => sum + p.spent, 0) /
                     completed.length,
                 )

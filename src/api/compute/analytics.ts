@@ -1,6 +1,7 @@
 import { format, parseISO, startOfWeek } from "date-fns";
 import type { Transaction } from "@/types/dataProvider";
 import { dayOf, round2, todayKey, type Convert } from "./shared";
+import { roundAmount } from "@/lib/utils";
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export type GroupBy = "day" | "week" | "month";
@@ -47,6 +48,7 @@ export function computeAnalytics(
   convert: Convert,
   options: AnalyticsOptions,
 ) {
+  const money = (value: number) => roundAmount(value, options.currency);
   const today = todayKey(options.now);
   const selected = transactions.filter((t) => {
     const day = dayOf(t.date);
@@ -91,9 +93,9 @@ export function computeAnalytics(
         ([name, b]) =>
           ({
             [key]: name,
-            income: round2(b.income),
-            expenses: round2(b.expenses),
-            net: round2(b.income - b.expenses),
+            income: money(b.income),
+            expenses: money(b.expenses),
+            net: money(b.income - b.expenses),
             count: b.count,
             share: expenses > 0 ? round2((b.expenses / expenses) * 100) : 0,
           }) as Row,
@@ -107,9 +109,9 @@ export function computeAnalytics(
     period: { from: options.from ?? null, to: options.to ?? null },
     groupBy: options.groupBy,
     totals: {
-      income: round2(income),
-      expenses: round2(expenses),
-      net: round2(income - expenses),
+      income: money(income),
+      expenses: money(expenses),
+      net: money(income - expenses),
       transactionCount: selected.length,
     },
     /** `share` is the percentage of total expenses. */
@@ -120,9 +122,9 @@ export function computeAnalytics(
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([period, b]) => ({
         period,
-        income: round2(b.income),
-        expenses: round2(b.expenses),
-        net: round2(b.income - b.expenses),
+        income: money(b.income),
+        expenses: money(b.expenses),
+        net: money(b.income - b.expenses),
         count: b.count,
       })),
   };

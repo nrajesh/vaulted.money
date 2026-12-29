@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { DataProvider } from "@/types/dataProvider";
-import { saveStatementRows } from "./saveStatementRows";
+import { alreadyInAccount, saveStatementRows } from "./saveStatementRows";
 
 vi.mock("@/utils/changeHistory", () => ({
   recordChanges: async (_dp: unknown, _meta: unknown, run: () => unknown) => ({
@@ -71,4 +71,18 @@ describe("saveStatementRows", () => {
     ]);
     expect(added[0].sub_category).toBe("Pay");
   });
+});
+
+it("finds rows already there by the decimals of the account's currency", () => {
+  const stored = (amount: number, currency: string) => [
+    { account: "Main", date: "2026-12-29", amount, currency },
+  ];
+  const rows = (...amounts: number[]) =>
+    amounts.map((amount, index) => ({ index, date: "2026-12-29", amount }));
+  expect(
+    alreadyInAccount(rows(-1.231, -1.234), stored(-1.234, "KWD"), "Main"),
+  ).toEqual(new Set([1]));
+  expect(alreadyInAccount(rows(-3.33), stored(-3.3333, "EUR"), "Main")).toEqual(
+    new Set([0]),
+  );
 });

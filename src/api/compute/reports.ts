@@ -1,5 +1,6 @@
 import type { Transaction } from "@/types/dataProvider";
 import { dayOf, round2, todayKey, type Convert } from "./shared";
+import { roundAmount } from "@/lib/utils";
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
 
 export const REPORT_TYPES = ["income-expense", "net-worth", "trends"] as const;
@@ -30,6 +31,7 @@ export function incomeExpenseReport(
   convert: Convert,
   options: ReportOptions,
 ) {
+  const money = (value: number) => roundAmount(value, options.currency);
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
   let totalIncome = 0;
@@ -51,16 +53,16 @@ export function incomeExpenseReport(
 
   const toList = (map: Record<string, number>) =>
     Object.entries(map)
-      .map(([category, amount]) => ({ category, amount: round2(amount) }))
+      .map(([category, amount]) => ({ category, amount: money(amount) }))
       .sort((a, b) => b.amount - a.amount);
 
   return {
     report: "income-expense" as const,
     currency: options.currency,
     period: { from: options.from ?? null, to: options.to ?? null },
-    totalIncome: round2(totalIncome),
-    totalExpenses: round2(totalExpenses),
-    net: round2(totalIncome - totalExpenses),
+    totalIncome: money(totalIncome),
+    totalExpenses: money(totalExpenses),
+    net: money(totalIncome - totalExpenses),
     incomeByCategory: toList(income),
     expensesByCategory: toList(expenses),
   };
@@ -77,6 +79,7 @@ export function netWorthReport(
   convert: Convert,
   options: ReportOptions,
 ) {
+  const money = (value: number) => roundAmount(value, options.currency);
   const cutoff = options.to ?? todayKey(options.now);
   const balances = new Map<string, number>();
   for (const a of accounts) {
@@ -100,16 +103,16 @@ export function netWorthReport(
     const balance = balances.get(a.name) ?? 0;
     if (balance >= 0) assets += balance;
     else liabilities += Math.abs(balance);
-    return { account: a.name, type: a.type, balance: round2(balance) };
+    return { account: a.name, type: a.type, balance: money(balance) };
   });
 
   return {
     report: "net-worth" as const,
     currency: options.currency,
     asOf: cutoff,
-    assets: round2(assets),
-    liabilities: round2(liabilities),
-    netWorth: round2(assets - liabilities),
+    assets: money(assets),
+    liabilities: money(liabilities),
+    netWorth: money(assets - liabilities),
     accounts: rows,
   };
 }
@@ -120,6 +123,7 @@ export function trendsReport(
   convert: Convert,
   options: ReportOptions,
 ) {
+  const money = (value: number) => roundAmount(value, options.currency);
   const today = todayKey(options.now);
   const months = new Map<string, { income: number; expenses: number }>();
   for (const t of transactions) {
@@ -141,9 +145,9 @@ export function trendsReport(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, b]) => ({
       month,
-      income: round2(b.income),
-      expenses: round2(b.expenses),
-      net: round2(b.income - b.expenses),
+      income: money(b.income),
+      expenses: money(b.expenses),
+      net: money(b.income - b.expenses),
       savingsRate:
         b.income > 0
           ? round2(((b.income - b.expenses) / b.income) * 100)
@@ -156,8 +160,8 @@ export function trendsReport(
     currency: options.currency,
     period: { from: options.from ?? null, to: options.to ?? null },
     averages: {
-      monthlyIncome: round2(series.reduce((s, m) => s + m.income, 0) / count),
-      monthlyExpenses: round2(
+      monthlyIncome: money(series.reduce((s, m) => s + m.income, 0) / count),
+      monthlyExpenses: money(
         series.reduce((s, m) => s + m.expenses, 0) / count,
       ),
     },

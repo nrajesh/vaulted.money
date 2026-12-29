@@ -193,6 +193,7 @@ export const BatchScanDialog = ({
           signal: controller.signal,
           dateOrder: dateOrder(),
           payees: (vendors ?? []).map((v) => v.name),
+          currency: activeLedger?.currency,
           onProgress: (done, total) => setProgress({ done, total }),
         },
       );
@@ -214,7 +215,7 @@ export const BatchScanDialog = ({
             ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
             : "",
           vendor: bill.fields.payee?.value ?? "",
-          amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+          amount: String(bill.fields.amount?.value ?? ""),
           ticked: !bill.error && !bill.sameFile,
         })),
       );
@@ -263,7 +264,7 @@ export const BatchScanDialog = ({
         date: bill.fields.date
           ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
           : "",
-        amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+        amount: String(bill.fields.amount?.value ?? ""),
         vendor: bill.fields.payee?.value ?? "",
       };
       const edited = (key: "date" | "amount" | "vendor") =>
@@ -297,7 +298,7 @@ export const BatchScanDialog = ({
             date: formatDateToYYYYMMDD(new Date(found.date.value)),
           }),
         ...(take.amount &&
-          found.amount && { amount: found.amount.value.toFixed(2) }),
+          found.amount && { amount: String(found.amount.value) }),
         ...(take.payee && found.payee && { vendor: found.payee.value }),
       });
       setAiFilled((current) => new Set(current).add(bill.index));

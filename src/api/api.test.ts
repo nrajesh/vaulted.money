@@ -4646,3 +4646,66 @@ describe("repeating transactions", () => {
     }
   });
 });
+
+describe("a ledger in a currency with three decimals", () => {
+  beforeEach(clearAll);
+
+  it("keeps the third decimal in balances, analytics, reports and budgets", async () => {
+    const ledger = await createLedger("KWD");
+    const at = `/ledgers/${ledger.id}`;
+    const account = await ok<Entity>(
+      call("POST", `${at}/accounts`, {
+        name: "Main",
+        currency: "KWD",
+        starting_balance: 10,
+      }),
+      201,
+    );
+    await ok(call("POST", `${at}/categories`, { name: "Food" }), 201);
+    await ok(
+      call("POST", `${at}/budgets`, {
+        category: "Food",
+        target_amount: 5,
+        frequency: "Monthly",
+        start_date: format(new Date(), "yyyy-MM-01"),
+        currency: "KWD",
+      }),
+      201,
+    );
+    for (const amount of [-1.234, -2.002])
+      await ok(
+        call("POST", `${at}/transactions`, {
+          date: format(new Date(), "yyyy-MM-dd"),
+          account: "Main",
+          vendor: "Shop",
+          category: "Food",
+          amount,
+        }),
+        201,
+      );
+
+    const read = <T>(path: string) => ok<T>(call("GET", `${at}/${path}`));
+    expect(await read(`accounts/${account.id}`)).toMatchObject({
+      balance: 6.764,
+    });
+    expect(await read("analytics")).toMatchObject({
+      totals: { expenses: 3.236 },
+      byCategory: [{ expenses: 3.236, share: 100 }],
+    });
+    expect(await read("reports/income-expense")).toMatchObject({
+      totalExpenses: 3.236,
+    });
+    expect(await read("reports/net-worth")).toMatchObject({ netWorth: 6.764 });
+    expect(await read("insights")).toMatchObject({
+      budgets: [{ spent: 3.236, remaining: 1.764, percentUsed: 64.72 }],
+    });
+    expect(
+      await ok(
+        call("POST", `${at}/accounts/reconcile`, {
+          dry_run: true,
+          adjustments: [{ account: "Main", actual_balance: 6.766 }],
+        }),
+      ),
+    ).toMatchObject({ results: [{ difference: 0.002 }] });
+  });
+});

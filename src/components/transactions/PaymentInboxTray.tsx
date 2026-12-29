@@ -27,7 +27,8 @@ const shownAmount = (payment: WaitingPayment) => {
   return value > 0
     ? new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        // The shortcut names no currency, and a dinar has three.
+        maximumFractionDigits: 3,
       }).format(value)
     : payment.amount;
 };

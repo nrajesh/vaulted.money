@@ -1,4 +1,4 @@
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, roundAmount } from "@/lib/utils";
 import { isWithinInterval, subDays } from "date-fns";
 import { calculateBudgetSpent } from "@/utils/budgetUtils";
 import type {
@@ -55,6 +55,7 @@ export function computeBudgetInsights(input: InsightsInput): BudgetInsight[] {
   return input.budgets
     .filter((b) => b.is_active !== false)
     .map((budget): BudgetInsight => {
+      const money = (value: number) => roundAmount(value, budget.currency);
       const spent = calculateBudgetSpent(
         budget,
         input.transactions,
@@ -69,17 +70,17 @@ export function computeBudgetInsights(input: InsightsInput): BudgetInsight[] {
         spent > target ? "critical" : percentUsed > 85 ? "warning" : "good";
       const message =
         status === "critical"
-          ? `Exceeded the planned ${budget.currency} ${round2(target)} by ${round2(spent - target)}.`
+          ? `Exceeded the planned ${budget.currency} ${money(target)} by ${money(spent - target)}.`
           : status === "warning"
             ? `${Math.round(percentUsed)}% of the budget is used.`
-            : `Spent ${budget.currency} ${round2(spent)} of ${round2(target)}.`;
+            : `Spent ${budget.currency} ${money(spent)} of ${money(target)}.`;
       return {
         budgetId: budget.id,
         name: budgetName(budget),
         currency: budget.currency,
-        target: round2(target),
-        spent: round2(spent),
-        remaining: round2(target - spent),
+        target: money(target),
+        spent: money(spent),
+        remaining: money(target - spent),
         percentUsed: round2(percentUsed),
         status,
         message,
@@ -147,20 +148,22 @@ export function computeTrendInsights(input: InsightsInput) {
     // Ignore noise: fewer than 2 transactions / under 10 currency units.
     if (Math.abs(difference) < (type === "Account" ? 2 : 10)) return null;
 
+    const currency =
+      type === "Vendor"
+        ? (cur[0]?.currency ?? prev[0]?.currency ?? "USD")
+        : undefined;
+    const money = (value: number) => roundAmount(value, currency);
     return {
       entity,
       type,
       metric: type === "Account" ? "Frequency" : "Spending",
-      currentValue: round2(currentValue),
-      previousValue: round2(previousValue),
-      difference: round2(difference),
+      currentValue: money(currentValue),
+      previousValue: money(previousValue),
+      difference: money(difference),
       percentChange:
         previousValue > 0 ? round2((difference / previousValue) * 100) : null,
       direction: difference > 0 ? "increasing" : "decreasing",
-      currency:
-        type === "Vendor"
-          ? (cur[0]?.currency ?? prev[0]?.currency ?? "USD")
-          : undefined,
+      currency,
     };
   };
 
