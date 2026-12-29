@@ -170,12 +170,42 @@ export function planSchedule(
   };
 }
 
+/** How far back a new schedule can start. */
+export const LATEST_START_MONTHS_AGO = 12;
+
+/**
+ * A schedule entered late: the days it already missed, and the first one that
+ * is today or later (null when it ends before that). Missed days are never
+ * posted by themselves; the window asks whether to record them.
+ */
+export function missedDates(
+  entry: { date: string; frequency: string; endDate?: string | null },
+  now: Date = new Date(),
+): { missed: string[]; next: string | null } {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const missed: string[] = [];
+  let day = parseStoredDate(entry.date);
+  while (day < today) {
+    if (hasScheduleEnded(entry.endDate, day)) return { missed, next: null };
+    missed.push(formatDateToYYYYMMDD(day));
+    day = nextScheduleDate(day, entry.frequency);
+  }
+  return {
+    missed,
+    next: hasScheduleEnded(entry.endDate, day)
+      ? null
+      : formatDateToYYYYMMDD(day),
+  };
+}
+
 /** What the schedule window hands over when it is saved. */
 export type ScheduleFormValues = Partial<ScheduledTransaction> & {
   frequency_value?: string | number;
   frequency_unit?: string;
   recurrence_end_date?: string;
   receivingAmount?: number;
+  /** Days already missed that are to be recorded as transactions. */
+  recordDates?: string[];
 };
 
 /**
@@ -185,9 +215,8 @@ export type ScheduleFormValues = Partial<ScheduledTransaction> & {
 export function scheduleFromForm(
   values: ScheduleFormValues,
   accounts: { name: string; currency?: string | null }[],
-): Omit<ScheduledTransaction, "id" | "created_at"> & {
-  receivingAmount?: number;
-} {
+): Omit<ScheduledTransaction, "id" | "created_at"> &
+  Pick<ScheduleFormValues, "receivingAmount" | "recordDates"> {
   const { frequency_value, frequency_unit, recurrence_end_date, ...rest } =
     values;
   return {

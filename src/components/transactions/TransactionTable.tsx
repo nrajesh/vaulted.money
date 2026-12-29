@@ -63,7 +63,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Transaction } from "@/types/dataProvider";
-import { cn } from "@/lib/utils";
+import { amountText, cn } from "@/lib/utils";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import { AttachmentButton } from "@/components/attachments/AttachmentButton";
 import { AttachmentViewerDialog } from "@/components/attachments/AttachmentViewerDialog";
@@ -440,13 +440,12 @@ const TransactionRow = React.memo(
           className={`cursor-pointer flex min-w-0 items-center gap-1 ${field === "amount" ? "justify-end whitespace-nowrap tabular-nums" : ""} ${isFormerAccount ? "text-slate-400 dark:text-slate-500 italic" : ""}`}
         >
           {field === "amount"
-            ? (value as number).toLocaleString(undefined, {
-                style: "currency",
-                currency:
-                  accountCurrencyMap?.get(transaction.account) ||
+            ? amountText(
+                value as number,
+                accountCurrencyMap?.get(transaction.account) ||
                   transaction.currency ||
                   selectedCurrency,
-              })
+              )
             : field === "date"
               ? formatDisplayDate(value as string, i18n.language)
               : // One line per row: long text is cut, and the row opens to
@@ -621,13 +620,12 @@ const TransactionRow = React.memo(
               <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-sky-800 dark:text-sky-300">
                 {balance === undefined
                   ? ""
-                  : balance.toLocaleString(undefined, {
-                      style: "currency",
-                      currency:
-                        accountCurrencyMap?.get(transaction.account) ||
+                  : amountText(
+                      balance,
+                      accountCurrencyMap?.get(transaction.account) ||
                         transaction.currency ||
                         selectedCurrency,
-                    })}
+                    )}
               </TableCell>
             )}
           </TableRow>
@@ -802,13 +800,12 @@ const TransactionMobileCard = React.memo(
       }
     };
 
-    const formattedAmount = transaction.amount.toLocaleString(undefined, {
-      style: "currency",
-      currency:
-        accountCurrencyMap?.get(transaction.account) ||
+    const formattedAmount = amountText(
+      transaction.amount,
+      accountCurrencyMap?.get(transaction.account) ||
         transaction.currency ||
         selectedCurrency,
-    });
+    );
 
     const payeeName = payeeLabel;
 
@@ -1009,13 +1006,12 @@ const TransactionMobileCard = React.memo(
                         </span>
                         (
                         <span>
-                          {balance.toLocaleString(undefined, {
-                            style: "currency",
-                            currency:
-                              accountCurrencyMap?.get(transaction.account) ||
+                          {amountText(
+                            balance,
+                            accountCurrencyMap?.get(transaction.account) ||
                               transaction.currency ||
                               selectedCurrency,
-                          })}
+                          )}
                         </span>
                         )
                       </span>

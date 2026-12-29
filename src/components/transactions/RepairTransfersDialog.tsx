@@ -1,5 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { amountText } from "@/lib/utils";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { formatDisplayDate } from "@/utils/dateFormat";
@@ -17,9 +18,6 @@ import {
   findBrokenTransfers,
   repairedLegs,
 } from "@/utils/brokenTransfers";
-
-const money = (amount: number, currency: string) =>
-  amount.toLocaleString(undefined, { style: "currency", currency });
 
 const PairRow: React.FC<{
   pair: BrokenTransfer;
@@ -44,7 +42,7 @@ const PairRow: React.FC<{
         <p key={leg.id} className="break-words text-sm">
           {leg.account}:{" "}
           <span className="whitespace-nowrap tabular-nums">
-            {money(leg.amount, leg.currency)}
+            {amountText(leg.amount, leg.currency)}
           </span>
         </p>
       ))}
@@ -62,12 +60,10 @@ const PairRow: React.FC<{
             defaultValue: "Amount that arrived in {{account}}",
           })}
         </span>
-        <Input
-          type="number"
-          inputMode="decimal"
-          step="any"
+        <AmountInput
+          currency={shown.arriving.currency}
           value={received}
-          onChange={(e) => setReceived(e.target.value)}
+          onChange={setReceived}
         />
       </label>
       <div className="flex flex-wrap justify-end gap-2">

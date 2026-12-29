@@ -855,7 +855,10 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                             })}
                       </FormLabel>
                       <FormControl>
-                        <AmountInput placeholder="0.00" {...field} />
+                        <AmountInput
+                          {...field}
+                          currency={form.watch("currency")}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -7,8 +7,12 @@ import {
   splitTypedCategory,
   type CategoryPath,
 } from "@/utils/categoryPath";
-import { planSchedule } from "@/utils/scheduleUtils";
-import { applyOccurrenceEditToSchedule } from "@/utils/scheduleUtils";
+import {
+  LATEST_START_MONTHS_AGO,
+  applyOccurrenceEditToSchedule,
+  missedDates,
+  planSchedule,
+} from "@/utils/scheduleUtils";
 import { isAiConsentDeclined } from "@/utils/aiConsent";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import {
@@ -56,6 +60,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LateScheduleDialog } from "./LateScheduleDialog";
 import { RecurrenceUpdateDialog } from "./RecurrenceUpdateDialog";
 import {
   useTransactionFormLogic,
@@ -76,7 +81,7 @@ import {
 } from "@/hooks/useAttachments";
 import { useQuery } from "@tanstack/react-query";
 import { requestPersistentStorage } from "@/utils/attachments/storageQuota";
-import { format } from "date-fns";
+import { format, subMonths } from "date-fns";
 import { DateShortcuts } from "./DateShortcuts";
 import { DayField } from "./DayField";
 import { dayAfter } from "@/utils/dayAfter";
@@ -701,21 +706,47 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     (s) => s.id === transactionToEdit?.recurrence_id,
   );
 
-  // A new schedule starts today or later: earlier dates are never posted.
-  const earliestStart =
-    schedule && !transactionToEdit?.id
-      ? format(new Date(), "yyyy-MM-dd")
-      : undefined;
+  // A new schedule may be entered late; saving then asks about the days it
+  // missed. A saved one only moves forward.
+  const earliestStart = schedule
+    ? format(
+        transactionToEdit?.id
+          ? new Date()
+          : subMonths(new Date(), LATEST_START_MONTHS_AGO),
+        "yyyy-MM-dd",
+      )
+    : undefined;
+  const [lateSchedule, setLateSchedule] = React.useState<
+    | (ReturnType<typeof missedDates> & { values: Record<string, unknown> })
+    | null
+  >(null);
+  const saveLateSchedule = (record: boolean) => {
+    if (!lateSchedule) return;
+    schedule?.onSubmit({
+      ...lateSchedule.values,
+      date: lateSchedule.next,
+      ...(record && { recordDates: lateSchedule.missed }),
+    });
+    setLateSchedule(null);
+  };
 
   const saveSchedule = (values: AddEditTransactionFormValues) => {
     const count = parseInt(every.value, 10);
+    const late =
+      !transactionToEdit?.id && count >= 1
+        ? missedDates({
+            date: values.date,
+            frequency: `${count}${every.unit}`,
+            endDate: values.recurrenceEndDate,
+          })
+        : null;
     const errors: [keyof AddEditTransactionFormValues, string | false][] = [
       [
         "date",
-        !!earliestStart &&
-          values.date < earliestStart &&
-          t("scheduled.dialog.errors.pastDate", {
-            defaultValue: "Choose today or a later date",
+        !transactionToEdit?.id &&
+          values.date < (earliestStart ?? "") &&
+          t("scheduled.late.tooOld", {
+            defaultValue: "Choose a date within the last year",
           }),
       ],
       [
@@ -734,11 +765,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       ],
       [
         "recurrenceEndDate",
-        !!values.recurrenceEndDate &&
+        (!!values.recurrenceEndDate &&
           values.recurrenceEndDate <= values.date &&
           t("scheduled.dialog.errors.endDate", {
             defaultValue: "Must be after the start date",
-          }),
+          })) ||
+          (late?.next === null &&
+            t("scheduled.late.ended", {
+              defaultValue: "Nothing is left to schedule before this date",
+            })),
       ],
       [
         "receivingAmount",
@@ -757,7 +792,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
     const incoming =
       transactionType === "income" || (isTransfer && isIncomingLeg);
-    schedule?.onSubmit({
+    const saved = {
       date: values.date,
       account: values.account,
       vendor: values.vendor,
@@ -774,7 +809,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       ...(showReceivingValueField && {
         receivingAmount: Math.abs(Number(values.receivingAmount)),
       }),
-    });
+    };
+    if (late?.missed.length) setLateSchedule({ ...late, values: saved });
+    else schedule?.onSubmit(saved);
   };
 
   const onSubmit = async (values: AddEditTransactionFormValues) => {
@@ -1301,9 +1338,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                   </DialogTitle>
                   <DialogDescription>
                     {schedule
-                      ? t("scheduled.dialog.description", {
+                      ? t("scheduled.late.about", {
                           defaultValue:
-                            "Occurrences up to today are added to your transactions automatically.",
+                            "Each payment is added to your transactions on its day.",
                         })
                       : isEditMode
                         ? t("dialogs.addEditTransaction.description.edit", {
@@ -1514,7 +1551,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         label={dateLabel}
                                         value={field.value}
                                         text={formatCompactDate(field.value)}
-                                        min={format(new Date(), "yyyy-MM-dd")}
+                                        min={earliestStart!}
                                         onChange={pickDate}
                                       />
                                     ) : (
@@ -1576,24 +1613,21 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               render={({ field }) => (
                                 <FormItem className="space-y-0">
                                   <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                    <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                    <FormLabel className="shrink-0 text-base font-medium">
                                       {t(
                                         "dialogs.addEditTransaction.fields.mobileAmount",
                                         { defaultValue: "Amount" },
                                       )}
                                     </FormLabel>
-                                    <div className="flex min-w-0 items-center gap-2">
+                                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
                                       <span className="text-base text-muted-foreground">
                                         {accountCurrencySymbol}
                                       </span>
                                       <FormControl>
                                         <AmountInput
                                           {...field}
-                                          placeholder={t(
-                                            "dialogs.addEditTransaction.placeholders.amount",
-                                            { defaultValue: "0.00" },
-                                          )}
-                                          className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                          currency={activeAccountCurrencyCode}
+                                          className="h-10 w-auto max-w-full border-0 bg-transparent px-0 text-right [field-sizing:content] text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                                         />
                                       </FormControl>
                                     </div>
@@ -1614,13 +1648,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                   render={({ field }) => (
                                     <FormItem className="space-y-0">
                                       <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-                                        <FormLabel className="min-w-0 flex-1 text-base font-medium">
+                                        <FormLabel className="shrink-0 text-base font-medium">
                                           {t(
                                             "dialogs.addEditTransaction.fields.mobileReceivingAmount",
                                             { defaultValue: "Receiving" },
                                           )}
                                         </FormLabel>
-                                        <div className="flex min-w-0 items-center gap-2">
+                                        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
                                           <span className="text-base text-muted-foreground">
                                             {currencySymbols[
                                               destinationAccountCurrency ||
@@ -1628,29 +1662,15 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                             ] || destinationAccountCurrency}
                                           </span>
                                           <FormControl>
-                                            <Input
-                                              type="number"
-                                              inputMode="decimal"
-                                              step="0.01"
+                                            <AmountInput
                                               {...field}
-                                              value={
-                                                field.value === 0
-                                                  ? ""
-                                                  : field.value
+                                              currency={
+                                                destinationAccountCurrency
                                               }
-                                              onChange={(e) =>
-                                                field.onChange(
-                                                  e.target.value === ""
-                                                    ? 0
-                                                    : parseFloat(
-                                                        e.target.value,
-                                                      ),
-                                                )
+                                              onChange={(amount) =>
+                                                field.onChange(Number(amount))
                                               }
-                                              placeholder={autoCalculatedReceivingAmount.toFixed(
-                                                2,
-                                              )}
-                                              className="h-10 w-32 border-0 bg-transparent px-0 text-right text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                                              className="h-10 w-auto max-w-full border-0 bg-transparent px-0 text-right [field-sizing:content] text-lg shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                                             />
                                           </FormControl>
                                         </div>
@@ -2019,7 +2039,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     label={dateLabel}
                                     value={field.value}
                                     text={formatCompactDate(field.value)}
-                                    min={format(new Date(), "yyyy-MM-dd")}
+                                    min={earliestStart!}
                                     onChange={pickDate}
                                   />
                                 ) : (
@@ -2066,16 +2086,13 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                       )}
                                 </FormLabel>
                                 <div className="relative">
-                                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
+                                  <span className="absolute left-0 top-0 flex h-10 items-center pl-3 text-muted-foreground pointer-events-none">
                                     {accountCurrencySymbol}
                                   </span>
                                   <FormControl>
                                     <AmountInput
                                       {...field}
-                                      placeholder={t(
-                                        "dialogs.addEditTransaction.placeholders.amount",
-                                        { defaultValue: "0.00" },
-                                      )}
+                                      currency={activeAccountCurrencyCode}
                                       className="pl-8"
                                     />
                                   </FormControl>
@@ -2099,30 +2116,18 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     )}
                                   </FormLabel>
                                   <div className="relative">
-                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground pointer-events-none">
+                                    <span className="absolute left-0 top-0 flex h-10 items-center pl-3 text-muted-foreground pointer-events-none">
                                       {currencySymbols[
                                         destinationAccountCurrency || "USD"
                                       ] || destinationAccountCurrency}
                                     </span>
                                     <FormControl>
-                                      <Input
-                                        type="number"
-                                        inputMode="decimal"
-                                        step="0.01"
+                                      <AmountInput
                                         {...field}
-                                        value={
-                                          field.value === 0 ? "" : field.value
+                                        currency={destinationAccountCurrency}
+                                        onChange={(amount) =>
+                                          field.onChange(Number(amount))
                                         }
-                                        onChange={(e) =>
-                                          field.onChange(
-                                            e.target.value === ""
-                                              ? 0
-                                              : parseFloat(e.target.value),
-                                          )
-                                        }
-                                        placeholder={autoCalculatedReceivingAmount.toFixed(
-                                          2,
-                                        )}
                                         className="pl-8"
                                       />
                                     </FormControl>
@@ -2370,6 +2375,11 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         </DialogContent>
       </Dialog>
 
+      <LateScheduleDialog
+        late={lateSchedule}
+        onClose={() => setLateSchedule(null)}
+        onChoose={saveLateSchedule}
+      />
       <RecurrenceUpdateDialog
         isOpen={recurrenceDialogOpen}
         onOpenChange={setRecurrenceDialogOpen}

@@ -7,8 +7,8 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -199,15 +199,15 @@ const AccountBalanceReconciliationDialog: React.FC<
                     {formatCurrency(row.systemBalance, row.currency)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Input
-                      type="number"
-                      step="0.01"
+                    <AmountInput
+                      aria-label={`Actual balance of ${row.name}`}
+                      negative
+                      currency={row.currency}
                       value={row.actualBalance}
-                      onChange={(e) =>
-                        handleActualBalanceChange(row.id, e.target.value)
+                      onChange={(amount) =>
+                        handleActualBalanceChange(row.id, amount)
                       }
                       className="h-8 w-[120px] ml-auto text-right"
-                      placeholder="0.00"
                     />
                   </TableCell>
                   <TableCell

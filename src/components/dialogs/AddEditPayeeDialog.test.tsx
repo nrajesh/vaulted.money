@@ -168,6 +168,36 @@ describe("AddEditPayeeDialog editing", () => {
     ).toMatchObject({ vendor: "Bakery" });
   });
 
+  it("shows a limit of 0 as 0, and no limit as an empty box", async () => {
+    for (const [limit, text] of [
+      [0, "0"],
+      [null, ""],
+      [-250, "-250"],
+    ] as const) {
+      const { unmount } = render(
+        <AddEditPayeeDialog
+          isOpen
+          onOpenChange={vi.fn()}
+          payee={
+            {
+              id: "1",
+              name: "Checking",
+              is_account: true,
+              account_id: "a",
+              currency: "EUR",
+              min_balance: limit,
+            } as Payee
+          }
+          isAccountOnly
+        />,
+      );
+      await waitFor(() =>
+        expect(screen.getByLabelText("Warn me below")).toHaveValue(text),
+      );
+      unmount();
+    }
+  });
+
   it("shows an error and stays open when the name is already taken", async () => {
     const homeTransaction = await seed("home");
 

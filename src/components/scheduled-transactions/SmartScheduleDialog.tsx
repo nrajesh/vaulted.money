@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -306,7 +306,7 @@ export function SmartScheduleDialog({
   };
 
   const updateAmount = (index: number, amount: string) => {
-    const val = parseFloat(amount);
+    const val = Number(amount);
     if (!isNaN(val)) {
       const newSuggestions = [...suggestions];
       newSuggestions[index].amount = val;
@@ -512,10 +512,14 @@ export function SmartScheduleDialog({
                           </span>
                         </div>
                         <div className="col-start-3 row-start-1 sm:col-span-2 sm:col-start-auto sm:row-start-auto">
-                          <Input
-                            type="number"
+                          <AmountInput
+                            aria-label={t("scheduled.smart.amount", {
+                              defaultValue: "Amount",
+                            })}
+                            negative
+                            currency={item.currency}
                             value={item.amount}
-                            onChange={(e) => updateAmount(idx, e.target.value)}
+                            onChange={(amount) => updateAmount(idx, amount)}
                             className="h-8 text-right"
                           />
                         </div>
@@ -535,7 +539,9 @@ export function SmartScheduleDialog({
           <Button
             onClick={handleCreateSchedules}
             disabled={
-              isSaving || suggestions.filter((s) => s.isSelected).length === 0
+              isSaving ||
+              !suggestions.some((s) => s.isSelected) ||
+              suggestions.some((s) => s.isSelected && !s.amount)
             }
           >
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

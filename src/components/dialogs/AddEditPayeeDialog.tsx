@@ -344,7 +344,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                           <AmountInput
                             placeholder="e.g. 5000"
                             {...field}
-                            value={field.value ?? ""}
+                            currency={form.watch("currency")}
                           />
                         </FormControl>
                         <p className="text-xs text-muted-foreground">
@@ -363,7 +363,11 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                     <FormItem>
                       <FormLabel>Starting balance</FormLabel>
                       <FormControl>
-                        <Input type="number" step="0.01" {...field} />
+                        <AmountInput
+                          {...field}
+                          negative
+                          currency={form.watch("currency")}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -380,15 +384,16 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                         })}
                       </FormLabel>
                       <FormControl>
-                        {/* No digits-only keypad: a loan's limit is negative. */}
-                        <Input
-                          type="number"
-                          step="0.01"
+                        {/* A loan's limit is negative. */}
+                        <AmountInput
+                          negative
+                          currency={form.watch("currency")}
                           placeholder={t("accountLimits.warnBelowEmpty", {
                             defaultValue: "Automatic",
                           })}
                           {...field}
-                          value={field.value ?? ""}
+                          // A limit of 0 is a choice; an empty box is Automatic.
+                          value={field.value === 0 ? "0" : field.value}
                         />
                       </FormControl>
                       <p className="text-xs text-muted-foreground">

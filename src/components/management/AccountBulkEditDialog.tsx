@@ -15,8 +15,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Combobox } from "@/components/ui/combobox";
@@ -413,20 +413,19 @@ const AccountBulkEditDialog = ({
                           defaultValue: "Starting balance",
                         })}
                       </Label>
-                      <Input
+                      <AmountInput
                         id={`${prefix}-balance`}
                         aria-label={fieldFor(
                           fieldLabels.startingBalance,
                           account.name,
                         )}
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
+                        negative
+                        currency={row.currency}
                         value={row.startingBalance}
                         aria-invalid={balanceInvalid}
-                        onChange={(event) =>
+                        onChange={(amount) =>
                           setRow(account.id, {
-                            startingBalance: event.target.value,
+                            startingBalance: amount,
                           })
                         }
                         className="tabular-nums"
@@ -446,24 +445,21 @@ const AccountBulkEditDialog = ({
                             defaultValue: "Credit limit",
                           })}
                         </Label>
-                        <Input
+                        <AmountInput
                           id={`${prefix}-limit`}
                           aria-label={fieldFor(
                             fieldLabels.creditLimit,
                             account.name,
                           )}
-                          type="number"
-                          inputMode="decimal"
-                          step="0.01"
-                          min="0"
+                          currency={row.currency}
                           value={row.creditLimit}
                           aria-invalid={limitInvalid}
                           placeholder={t("accountBulkEdit.noLimit", {
                             defaultValue: "No limit",
                           })}
-                          onChange={(event) =>
+                          onChange={(amount) =>
                             setRow(account.id, {
-                              creditLimit: event.target.value,
+                              creditLimit: amount,
                             })
                           }
                           className="tabular-nums"
@@ -481,20 +477,20 @@ const AccountBulkEditDialog = ({
                       <Label htmlFor={`${prefix}-floor`}>
                         {fieldLabels.warnBelow}
                       </Label>
-                      <Input
+                      <AmountInput
                         id={`${prefix}-floor`}
                         aria-label={fieldFor(
                           fieldLabels.warnBelow,
                           account.name,
                         )}
-                        type="number"
-                        step="0.01"
+                        negative
+                        currency={row.currency}
                         value={row.minBalance}
                         placeholder={t("accountLimits.warnBelowEmpty", {
                           defaultValue: "Automatic",
                         })}
-                        onChange={(event) =>
-                          setRow(account.id, { minBalance: event.target.value })
+                        onChange={(amount) =>
+                          setRow(account.id, { minBalance: amount })
                         }
                         className="tabular-nums"
                       />

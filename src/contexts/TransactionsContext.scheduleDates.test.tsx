@@ -248,3 +248,61 @@ describe("repeating transfers between currencies", () => {
     });
   });
 });
+
+/* A schedule entered a few days late, with its missed payment recorded too. */
+describe("schedules entered late", () => {
+  afterEach(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Savings", true, "home");
+  });
+
+  const add = async (vendor: string, singleSided: boolean) => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.accounts).toHaveLength(2));
+    await act(() =>
+      result.current.addScheduledTransaction({
+        user_id: "home",
+        account: "Checking",
+        vendor,
+        category: "Bills",
+        amount: -40,
+        currency: "EUR",
+        date: "2099-01-27T12:00:00",
+        frequency: "1m",
+        single_sided: singleSided,
+        recordDates: ["2026-11-27", "2026-12-27"],
+      }),
+    );
+    return {
+      transactions: await provider.getTransactions("home"),
+      schedules: await provider.getScheduledTransactions("home"),
+    };
+  };
+
+  it("records each missed payment as part of the series", async () => {
+    const { transactions, schedules } = await add("Landlord", true);
+    expect(schedules).toHaveLength(1);
+    expect(schedules[0]).not.toHaveProperty("recordDates");
+    expect(transactions.map((entry) => entry.date).sort()).toEqual([
+      "2026-11-27T12:00:00",
+      "2026-12-27T12:00:00",
+    ]);
+    for (const entry of transactions)
+      expect(entry).toMatchObject({
+        amount: -40,
+        vendor: "Landlord",
+        recurrence_id: schedules[0].id,
+      });
+  });
+
+  it("records both sides of a missed transfer", async () => {
+    const { transactions, schedules } = await add("Savings", false);
+    expect(schedules).toHaveLength(2);
+    expect(transactions).toHaveLength(4);
+    expect(transactions.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
+  });
+});

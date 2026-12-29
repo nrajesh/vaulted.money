@@ -506,6 +506,20 @@ Each entry records why something was built the way it was, and what it cost.
         - **Pros**: Nothing to keep in step after an edit, import or sync, and both screens always agree. Older backups and synced devices need no migration.
         - **Cons**: It looks only 7 days (accounts) or 31 days (payments) ahead, and shows in the app only: there is no notification.
 
+- **[2026-12] Amount boxes are text boxes that work out sums**
+    - **Context**: People want to add up a few prices while entering an amount, and to type digits without a decimal key. A number box refuses both, and shows the page's decimal mark instead of the device's.
+    - **Decision**: One `AmountInput` for every amount, read by `amountEntry.ts`. A row of operator keys sits above the phone's own keypad; there is no keypad of our own. Filling in the decimals is a device setting and off by default. The decimals follow the currency.
+    - **Consequences**:
+        - **Pros**: Paste, autofill and screen readers keep working. Forms receive a finished amount and know nothing about sums.
+        - **Cons**: The row depends on how each phone reports its keyboard's height, so it needs a check on real phones.
+
+- **[2026-12] A schedule entered late asks about the payments it missed**
+    - **Context**: Past start dates were blocked, because missed dates are never posted by themselves. Someone a few days late had to start a month later.
+    - **Decision**: A new schedule can start up to a year ago. Saving asks whether to record the missed days, then the schedule is saved with its next date.
+    - **Consequences**:
+        - **Pros**: Nothing is posted without being asked for, and recorded payments belong to the series.
+        - **Cons**: Editing a saved schedule still only moves it forward. The Local API never records missed days.
+
 <!--
 Template for a new entry:
 

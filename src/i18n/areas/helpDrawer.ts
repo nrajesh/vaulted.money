@@ -157,9 +157,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Read the calendar",
           body: "Each day shows money in and out. Open a day to see the transactions behind it.",
         },
+        typeAmounts: {
+          title: "Do the sum in the box",
+          body: "Type 12.50+8.20 as an amount and the result is saved. Settings, Typing amounts, can fill in the decimals: 1234 becomes 12.34.",
+        },
         repeats: {
           title: "Add it once, it repeats",
-          body: "Set how often a bill or payday repeats. Auto-Schedule can find them in your history.",
+          body: "Set how often a bill or payday repeats. Starting it late is fine: you choose whether the missed payments are recorded too.",
         },
         reports: {
           title: "Simple or detailed",
@@ -363,9 +367,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Cómo leer el calendario",
           body: "Cada día muestra lo que entra y sale. Abre un día para ver sus transacciones.",
         },
+        typeAmounts: {
+          title: "Haz la suma en la casilla",
+          body: "Escribe 12,50+8,20 como importe y se guarda el resultado. En Ajustes, Escribir importes puede completar los decimales: 1234 pasa a ser 12,34.",
+        },
         repeats: {
           title: "Añádelo una vez y se repite",
-          body: "Indica cada cuánto se repite una factura o nómina. Auto-programar puede encontrarlas en tu historial.",
+          body: "Indica cada cuánto se repite una factura o una nómina. Puedes empezar tarde: tú decides si se registran también los pagos pendientes.",
         },
         reports: {
           title: "Sencillos o detallados",
@@ -568,9 +576,13 @@ export const helpDrawer: AreaTranslations = {
           title: "查看日历",
           body: "每天显示资金进出。打开某一天可查看对应的交易。",
         },
+        typeAmounts: {
+          title: "在金额框里直接计算",
+          body: "金额可输入 12.50+8.20，保存的是结果。在“设置”的“输入金额”中可自动填入小数位：1234 变为 12.34。",
+        },
         repeats: {
           title: "添加一次，自动重复",
-          body: "设置账单或发薪日的重复频率。“自动安排”可以从历史记录中找到它们。",
+          body: "设置账单或工资多久重复一次。晚些开始也没关系：您可以选择是否同时记录错过的付款。",
         },
         reports: {
           title: "简单或详细",
@@ -774,9 +786,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Zo lees je de kalender",
           body: "Elke dag toont geld in en uit. Open een dag om de transacties te zien.",
         },
+        typeAmounts: {
+          title: "Reken in het bedragvak",
+          body: "Typ 12,50+8,20 als bedrag en de uitkomst wordt opgeslagen. Bij Instellingen kan Bedragen typen de decimalen invullen: 1234 wordt 12,34.",
+        },
         repeats: {
           title: "Eén keer toevoegen, het herhaalt zich",
-          body: "Geef aan hoe vaak een rekening of salaris terugkomt. Automatisch plannen vindt ze in je geschiedenis.",
+          body: "Stel in hoe vaak een rekening of salaris terugkomt. Later beginnen kan ook: je kiest of de gemiste betalingen worden vastgelegd.",
         },
         reports: {
           title: "Eenvoudig of gedetailleerd",
@@ -980,9 +996,13 @@ export const helpDrawer: AreaTranslations = {
           title: "நாள்காட்டியைப் படிப்பது",
           body: "ஒவ்வொரு நாளும் வரவு, செலவைக் காட்டும். பரிவர்த்தனைகளைப் பார்க்க ஒரு நாளைத் திறக்கவும்.",
         },
+        typeAmounts: {
+          title: "தொகைப் பெட்டியிலேயே கணக்கிடுங்கள்",
+          body: "தொகையாக 12.50+8.20 என உள்ளிட்டால் விடை சேமிக்கப்படும். அமைப்புகளில் உள்ள தொகைகளை உள்ளிடுதல் தசமங்களை நிரப்பும்: 1234 என்பது 12.34 ஆகும்.",
+        },
         repeats: {
           title: "ஒருமுறை சேர்த்தால் மீண்டும் வரும்",
-          body: "கட்டணம் அல்லது சம்பளம் எத்தனை முறை வரும் என அமைக்கவும். தானாக திட்டமிடு உங்கள் வரலாற்றில் அவற்றைக் கண்டறியும்.",
+          body: "ஒரு பில் அல்லது சம்பளம் எவ்வளவு அடிக்கடி வரும் என அமைக்கவும். தாமதமாகத் தொடங்கலாம்: தவறிய கட்டணங்களையும் பதிவு செய்வதா என நீங்களே முடிவு செய்யலாம்.",
         },
         reports: {
           title: "எளிமையானவை அல்லது விரிவானவை",

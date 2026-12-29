@@ -1,8 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { format, subDays } from "date-fns";
+import { addDays, format, subDays } from "date-fns";
 // Fetched here, or a slow machine spends the first test's wait loading it.
 import "@/components/dialogs/AddEditTransactionDialog";
 import { AddEditScheduledTransactionDialog } from "./AddEditScheduledTransactionDialog";
@@ -139,7 +145,7 @@ describe("the scheduled window", () => {
       2345,
     );
     const received = await screen.findByLabelText(/receiving|received/i);
-    await waitFor(() => expect(received).toHaveValue(2345));
+    await waitFor(() => expect(received).toHaveValue("2345"));
     save();
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
@@ -148,25 +154,57 @@ describe("the scheduled window", () => {
     });
   });
 
-  it("refuses a new schedule that starts in the past", async () => {
+  const daysAgo = (days: number) =>
+    format(subDays(new Date(), days), "yyyy-MM-dd'T'12:00:00");
+
+  it("asks about a payment it missed, and records it when told to", async () => {
     const onSubmit = await open(
-      schedule({ id: "", date: "2020-01-01T12:00:00", vendor: "Landlord" }),
+      schedule({ id: "", date: daysAgo(3), frequency: "1w", end_date: null }),
     );
     save();
+    const ask = await screen.findByRole("alertdialog", {
+      name: /^Also record the payment of/,
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(ask).getByRole("button", { name: "Record and schedule" }),
+    );
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      date: format(addDays(new Date(), 4), "yyyy-MM-dd"),
+      recordDates: [daysAgo(3).slice(0, 10)],
+    });
+  });
+
+  it("only schedules when the missed payments are already recorded", async () => {
+    const onSubmit = await open(
+      schedule({ id: "", date: daysAgo(10), frequency: "1w", end_date: null }),
+    );
+    save();
+    await screen.findByText("Also record the 2 missed payments?");
+    fireEvent.click(screen.getByRole("button", { name: "Only schedule" }));
+    expect(onSubmit.mock.calls[0][0].recordDates).toBeUndefined();
+    expect(onSubmit.mock.calls[0][0].date).toBe(
+      format(addDays(new Date(), 4), "yyyy-MM-dd"),
+    );
+  });
+
+  it("refuses a start more than a year ago", async () => {
+    const onSubmit = await open(schedule({ id: "", date: daysAgo(800) }));
+    save();
     expect(
-      await screen.findByText("Choose today or a later date"),
+      await screen.findByText("Choose a date within the last year"),
     ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("greys out past days, so they cannot be picked", async () => {
+  it("lets a late start be picked for a new schedule only", async () => {
     await open(null);
     fireEvent.click(screen.getByRole("button", { name: /^Start date:/ }));
     const yesterday = subDays(new Date(), 1);
     const days = await screen.findAllByRole("button", {
       name: new RegExp(format(yesterday, "MMMM do, yyyy")),
     });
-    expect(days[0]).toBeDisabled();
+    expect(days[0]).toBeEnabled();
   });
 });
 

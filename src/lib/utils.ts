@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, parse } from "date-fns";
+import { amountDecimals } from "@/hooks/useAmountPreferences";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -10,16 +11,28 @@ export function formatCurrency(
   amount: number,
   currency: string = "USD",
 ): string {
+  const decimals = amountDecimals(currency);
   // Normalize -0 or effectively zero values to 0 to prevent -€0.00
-  if (Math.abs(amount) < 0.005) {
+  if (Math.abs(amount) < 0.5 / 10 ** decimals) {
     amount = 0;
   }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(amount);
+}
+
+/** An amount in this device's own writing, with the currency's decimals. */
+export function amountText(amount: number, currency: string): string {
+  const decimals = amountDecimals(currency);
+  return amount.toLocaleString(undefined, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 }
 
 export function slugify(text: string): string {
