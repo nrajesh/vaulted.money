@@ -80,6 +80,7 @@ const AccountBulkEditDialog = ({
   const dataProvider = useDataProvider();
   const [rows, setRows] = React.useState<Record<string, AccountBulkRow>>({});
   const [isSaving, setIsSaving] = React.useState(false);
+  const fields = React.useRef<HTMLDivElement>(null);
 
   // Start from the accounts' current values each time the dialog opens.
   React.useEffect(() => {
@@ -163,6 +164,14 @@ const AccountBulkEditDialog = ({
 
   const save = async () => {
     if (!activeLedger || hasInvalid) return;
+    // An amount that cannot be read passes on "", which would clear a limit.
+    const unreadable = Array.from(
+      fields.current?.querySelectorAll("input") ?? [],
+    ).find((input) => !input.checkValidity());
+    if (unreadable) {
+      unreadable.reportValidity();
+      return;
+    }
     if (updates.length === 0) {
       onClose();
       return;
@@ -226,7 +235,10 @@ const AccountBulkEditDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <div
+          ref={fields}
+          className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 sm:px-6"
+        >
           <section
             aria-labelledby="account-bulk-all"
             className="grid gap-3 rounded-xl border border-border/70 bg-muted/40 p-3 sm:grid-cols-2"

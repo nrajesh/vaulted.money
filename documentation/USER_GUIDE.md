@@ -48,7 +48,7 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
-Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more. When you leave the box, it shows the amount the way it was read.
+Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more. When you leave the box, it shows the amount the way it was read. If it cannot be read, as with `12.50.5`, the box says so and nothing is guessed.
 
 **Sums in an amount box.** Every amount box works out a sum: type `12.50+8.20` and `= 20.70` appears under it. You can use `+`, `-`, `*` and `/`; multiplying and dividing go first, as in school. On a phone or tablet a row with **+ - × ÷ =** sits just above the keypad while you are in the box. Saving uses the result, so pressing **=** is optional.
 

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import {
   decimalMark,
   pasteAmount,
+  tidy,
   typeAmount,
   workOut,
   writeAmount,
@@ -177,6 +178,16 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
     const outcome = workOut(shown, rules);
     const allowed = outcome.value !== null && (negative || outcome.value >= 0);
 
+    const problem = outcome.dividedByZero
+      ? t("amountEntry.divideByZero", { defaultValue: "Cannot divide by 0" })
+      : outcome.unreadable
+        ? t("amountEntry.unreadable", {
+            defaultValue: "This amount cannot be read",
+          })
+        : "";
+    // Stops a form from saving "no amount" in place of what was typed.
+    React.useEffect(() => input?.setCustomValidity(problem), [input, problem]);
+
     React.useLayoutEffect(() => {
       if (!input || !typed || typed.after === null) return;
       if (document.activeElement !== input) return;
@@ -266,7 +277,8 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
             const rest = shown
               .slice(selectionEnd ?? shown.length)
               .replace(/^[\d.,]+/, "");
-            update(before + pasted + rest, significant(rest));
+            // Tidied again: "-50" may land right after a minus.
+            update(tidy(before + pasted + rest, rules), significant(rest));
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
@@ -286,7 +298,8 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
             onBlur?.(event);
           }}
         />
-        {(outcome.isSum || outcome.dividedByZero) && (
+        {/* 1.234.5 may be on its way to 1.234.567, so that one waits. */}
+        {(outcome.isSum || (problem && !(outcome.unreadable && focused))) && (
           <p
             role="status"
             className={cn(
@@ -296,11 +309,8 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
                 : "text-destructive-text",
             )}
           >
-            {outcome.dividedByZero
-              ? t("amountEntry.divideByZero", {
-                  defaultValue: "Cannot divide by 0",
-                })
-              : `= ${outcome.value! < 0 ? "-" : ""}${symbol}${writeAmount(Math.abs(outcome.value!), { ...rules, fill: true })}`}
+            {problem ||
+              `= ${outcome.value! < 0 ? "-" : ""}${symbol}${writeAmount(Math.abs(outcome.value!), { ...rules, fill: true })}`}
           </p>
         )}
         {focused && usesTouchKeypad() && (

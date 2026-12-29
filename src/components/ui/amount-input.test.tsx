@@ -118,6 +118,46 @@ describe("AmountInput", () => {
     expect(box().value).toBe("7");
   });
 
+  it("says so when an amount cannot be read, and passes on nothing", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(box());
+    await user.keyboard("12.50.5");
+    expect(passedOn).toHaveBeenLastCalledWith("");
+    // Not while typing: 1.234.5 is on its way to 1.234.567.
+    expect(screen.queryByRole("status")).toBeNull();
+    // A form around it does not save.
+    expect(box().checkValidity()).toBe(false);
+    await user.tab();
+    expect(box().value).toBe("12.50.5");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "This amount cannot be read",
+    );
+    await user.clear(box());
+    await user.keyboard("12.50");
+    expect(box().checkValidity()).toBe(true);
+    expect(passedOn).toHaveBeenLastCalledWith("12.5");
+  });
+
+  it("shows how grouped thousands were read", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(box());
+    await user.keyboard("1.234.567");
+    await user.tab();
+    expect(box().value).toBe("1234567");
+  });
+
+  it("pastes a negative amount after a minus that is already there", async () => {
+    const user = userEvent.setup();
+    render(<Harness start={-100} negative />);
+    await user.click(box());
+    box().setSelectionRange(1, 4);
+    await user.paste("-50");
+    expect(box().value).toBe("-50");
+    expect(passedOn).toHaveBeenLastCalledWith("-50");
+  });
+
   it("takes a negative balance where one is allowed", async () => {
     const user = userEvent.setup();
     render(<Harness start={5} negative />);

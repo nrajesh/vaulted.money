@@ -48,6 +48,21 @@ describe("readAmount", () => {
     expect(readAmount(text, { mark, decimals: d })).toBe(value);
   });
 
+  it.each(["12.50.5", "12,50,5", "29.12.2026", "1,234.50.5", "1.234,567,8"])(
+    "is nothing when the marks make no amount: %s",
+    (text) => {
+      expect(readAmount(text, plain)).toBeNull();
+    },
+  );
+
+  it.each([
+    ["12,34,567", 1234567],
+    ["1,23,456.50", 123456.5],
+    ["1,234,567.89", 1234567.89],
+  ])("reads grouping as written in India and elsewhere: %s", (text, value) => {
+    expect(readAmount(text, plain)).toBe(value);
+  });
+
   it("is nothing without a digit", () => {
     expect(readAmount(".", plain)).toBeNull();
   });
@@ -86,6 +101,16 @@ describe("workOut", () => {
     expect(workOut("12.50+8", plain).isSum).toBe(true);
     expect(workOut("", plain).value).toBeNull();
   });
+
+  it.each(["12.50.5", "5+12.50.5", "12.50.5×2"])(
+    "gives no amount when a number in it cannot be read: %s",
+    (text) => {
+      expect(workOut(text, plain)).toMatchObject({
+        value: null,
+        unreadable: true,
+      });
+    },
+  );
 
   it("gives no amount when dividing by zero", () => {
     expect(workOut("5÷0", plain)).toMatchObject({

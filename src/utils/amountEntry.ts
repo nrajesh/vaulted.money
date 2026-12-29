@@ -55,7 +55,13 @@ export const roundTo = (value: number, decimals: number) => {
   return value < 0 && rounded !== 0 ? -rounded : rounded;
 };
 
-/** One written amount, without a sign. Null when there is no digit in it. */
+/** 1,234,567 or 12,34,567: one kind of mark, and three digits at the end. */
+const GROUPED = /^\d{1,3}([.,])(?:\d{2,3}\1)*\d{3}$/;
+
+/**
+ * One written amount, without a sign. Null when there is no digit in it, or
+ * when its marks make no amount: 12.50.5 must not be read as 12505.
+ */
 export function readAmount(
   text: string,
   { mark, decimals }: Pick<EntryRules, "mark" | "decimals">,
@@ -81,8 +87,14 @@ export function readAmount(
   }
   const whole = decimalAt < 0 ? text : text.slice(0, decimalAt);
   const part = decimalAt < 0 ? "" : text.slice(decimalAt + 1);
+  if (/[.,]/.test(whole) && !GROUPED.test(whole)) return null;
   return Number(`${whole.replace(/\D/g, "") || "0"}.${part || "0"}`);
 }
+
+const isUnreadable = (
+  text: string,
+  rules: Pick<EntryRules, "mark" | "decimals">,
+) => /\d/.test(text) && readAmount(text, rules) === null;
 
 /** The box's text split at its operators; `sign` is a leading minus. */
 function split(text: string) {
@@ -155,6 +167,7 @@ export function typeAmount(raw: string, rules: EntryRules): string {
 /** Pasted text keeps its value: "1,234.50" and 12 are not filled in. */
 export function pasteAmount(raw: string, rules: EntryRules): string {
   const { sign, parts, operators } = split(tidy(raw, rules));
+  if (parts.some((part) => isUnreadable(part, rules))) return "";
   return (
     sign +
     parts
@@ -180,6 +193,8 @@ export interface Outcome {
   /** True once a second number follows an operator. */
   isSum: boolean;
   dividedByZero: boolean;
+  /** A number in it has marks that make no amount, such as 12.50.5. */
+  unreadable: boolean;
 }
 
 /** Works out the box's text. × and ÷ go before + and -. */
@@ -192,10 +207,13 @@ export function workOut(text: string, rules: EntryRules): Outcome {
     const digits = part.replace(/\D/g, "");
     return digits ? Number(`${digits}e-${rules.decimals}`) : null;
   });
+  const unreadable = parts.some(
+    (part, index) => /\d/.test(part) && numbers[index] === null,
+  );
   // An operator still waiting for its number is left out.
   while (numbers.length > 1 && numbers.at(-1) === null) numbers.pop();
-  if (numbers[0] === null)
-    return { value: null, isSum: false, dividedByZero: false };
+  if (unreadable || numbers[0] === null)
+    return { value: null, isSum: false, dividedByZero: false, unreadable };
 
   let sum = 0;
   let term = sign ? -numbers[0] : numbers[0];
@@ -216,5 +234,6 @@ export function workOut(text: string, rules: EntryRules): Outcome {
     value: dividedByZero ? null : roundTo(sum + term, rules.decimals),
     isSum: numbers.length > 1,
     dividedByZero,
+    unreadable,
   };
 }

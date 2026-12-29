@@ -22,6 +22,7 @@ export const amountEntry: AreaTranslations = {
       divide: "Divided by",
       equals: "Equals",
       divideByZero: "Cannot divide by 0",
+      unreadable: "This amount cannot be read",
     },
     scheduled: {
       late: {
@@ -54,6 +55,7 @@ export const amountEntry: AreaTranslations = {
       divide: "Dividido entre",
       equals: "Igual",
       divideByZero: "No se puede dividir entre 0",
+      unreadable: "No se puede leer este importe",
     },
     scheduled: {
       late: {
@@ -86,6 +88,7 @@ export const amountEntry: AreaTranslations = {
       divide: "除以",
       equals: "等于",
       divideByZero: "不能除以 0",
+      unreadable: "无法识别此金额",
     },
     scheduled: {
       late: {
@@ -118,6 +121,7 @@ export const amountEntry: AreaTranslations = {
       divide: "Gedeeld door",
       equals: "Is gelijk aan",
       divideByZero: "Delen door 0 kan niet",
+      unreadable: "Dit bedrag is niet leesbaar",
     },
     scheduled: {
       late: {
@@ -150,6 +154,7 @@ export const amountEntry: AreaTranslations = {
       divide: "வகுத்தல்",
       equals: "சமம்",
       divideByZero: "0 ஆல் வகுக்க முடியாது",
+      unreadable: "இந்தத் தொகையைப் படிக்க முடியவில்லை",
     },
     scheduled: {
       late: {
