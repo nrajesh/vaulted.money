@@ -8,6 +8,7 @@ import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, FileText, Loader2, Sparkles } from "lucide-react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
@@ -920,10 +921,9 @@ export const StatementImportDialog = ({
                           })}
                         />
                       </div>
-                      <Input
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
+                      <AmountInput
+                        negative
+                        currency={accountCurrencyMap.get(account)}
                         aria-label={
                           amount > 0
                             ? t("statementImport.moneyIn", {
@@ -935,9 +935,7 @@ export const StatementImportDialog = ({
                         }
                         className={`order-2 text-right tabular-nums sm:order-none ${amount > 0 ? "text-green-700 dark:text-green-400" : ""}`}
                         value={row.amount}
-                        onChange={(e) =>
-                          update(row.index, { amount: e.target.value })
-                        }
+                        onChange={(amount) => update(row.index, { amount })}
                       />
                       <div className="order-4 col-span-2 min-w-0 sm:order-none sm:col-span-3 lg:col-span-2">
                         <Combobox

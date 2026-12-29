@@ -108,6 +108,11 @@ export const HELP_CARDS = {
     title: "Add a transaction",
     body: "Use the + button. Pick the account and payee, then the category it was for.",
   },
+  typeAmounts: {
+    guide: "transactions",
+    title: "Do the sum in the box",
+    body: "Type 12.50+8.20 as an amount and the result is saved. Settings, Typing amounts, can fill in the decimals: 1234 becomes 12.34.",
+  },
   attachBill: {
     guide: "attachments",
     title: "Keep the bill with it",
@@ -156,7 +161,7 @@ export const HELP_CARDS = {
   repeats: {
     guide: "transactions",
     title: "Add it once, it repeats",
-    body: "Set how often a bill or payday repeats. Auto-Schedule can find them in your history.",
+    body: "Set how often a bill or payday repeats. Starting it late is fine: you choose whether the missed payments are recorded too.",
   },
   reports: {
     guide: "budgets",
@@ -233,6 +238,7 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
     cards: [
       "addTransaction",
       "dayTotals",
+      "typeAmounts",
       "attachBill",
       "search",
       "importBank",

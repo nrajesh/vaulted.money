@@ -1,3 +1,4 @@
+import { AmountEntryCard } from "@/components/settings/AmountEntryCard";
 import { AppLockCard } from "@/components/security/AppLockCard";
 import { QuickHideCard } from "@/components/security/QuickHideCard";
 import * as React from "react";
@@ -313,6 +314,7 @@ const SettingsPage = () => {
               })}
             </h2>
             <div className="space-y-4">
+              <AmountEntryCard />
               <AppLockCard />
               <QuickHideCard />
             </div>

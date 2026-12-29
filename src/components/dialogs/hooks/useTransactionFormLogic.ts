@@ -8,6 +8,8 @@ import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { amountDecimals } from "@/hooks/useAmountPreferences";
+import { roundTo } from "@/utils/amountEntry";
 import { useLedger } from "@/contexts/LedgerContext";
 import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import { historicalMapping } from "@/hooks/useAutoCategorize";
@@ -366,13 +368,17 @@ export const useTransactionFormLogic = ({
     } else if (autoCalculatedReceivingAmount > 0) {
       setValue(
         "receivingAmount",
-        parseFloat(autoCalculatedReceivingAmount.toFixed(2)),
+        roundTo(
+          autoCalculatedReceivingAmount,
+          amountDecimals(destinationAccountCurrency),
+        ),
       );
     } else if (isTransfer) {
       setValue("receivingAmount", 0);
     }
   }, [
     autoCalculatedReceivingAmount,
+    destinationAccountCurrency,
     isTransfer,
     setValue,
     isSchedule,

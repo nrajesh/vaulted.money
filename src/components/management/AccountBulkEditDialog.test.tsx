@@ -184,6 +184,31 @@ describe("AccountBulkEditDialog", () => {
     );
   });
 
+  it("will not clear a limit because the new one cannot be read", async () => {
+    const user = userEvent.setup();
+    render(
+      <AccountBulkEditDialog
+        isOpen
+        onClose={vi.fn()}
+        accounts={[account({ min_balance: 250 })]}
+        onSaved={vi.fn()}
+      />,
+    );
+    const limit = screen.getByLabelText(/^Warn .* for ABN Checking$/i);
+    await user.clear(limit);
+    await user.type(limit, "12.50.5");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(updateManyAccountDetails).not.toHaveBeenCalled();
+    await user.clear(limit);
+    await user.type(limit, "300");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(updateManyAccountDetails).toHaveBeenCalledWith("ledger-1", [
+        { vendorId: "v1", changes: { min_balance: 300 } },
+      ]),
+    );
+  });
+
   it("will not save an empty balance", async () => {
     const user = userEvent.setup();
     renderDialog();

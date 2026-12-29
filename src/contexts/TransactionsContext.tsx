@@ -149,6 +149,8 @@ interface TransactionsContextType {
   addScheduledTransaction: (
     transaction: Omit<ScheduledTransaction, "id" | "created_at"> & {
       receivingAmount?: number;
+      /** Days it already missed, to record as transactions. */
+      recordDates?: string[];
     },
   ) => Promise<void>;
   updateScheduledTransaction: (
@@ -1015,10 +1017,13 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       input: Omit<ScheduledTransaction, "id" | "created_at"> & {
         /** What arrives, when the two accounts differ in currency. */
         receivingAmount?: number;
+        /** Days it already missed, to record as transactions. */
+        recordDates?: string[];
       },
     ) => {
       const userId = ledgerId;
-      const { receivingAmount, ...transaction } = input;
+      const { receivingAmount, recordDates = [], ...transaction } = input;
+      let scheduleId: string;
 
       // A payee named like an account is a transfer, unless the schedule was
       // saved as a normal payment ("Transfer between my accounts" off).
@@ -1038,7 +1043,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // Ensure date format or other fields are consistent
         };
 
-        await dataProvider.addScheduledTransaction(source);
+        scheduleId = (await dataProvider.addScheduledTransaction(source)).id;
 
         // Destination
         const dest = {
@@ -1053,16 +1058,41 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
         await dataProvider.addScheduledTransaction(dest);
       } else {
-        await dataProvider.addScheduledTransaction({
+        const saved = await dataProvider.addScheduledTransaction({
           ...transaction,
           user_id: userId,
+        });
+        scheduleId = saved.id;
+      }
+
+      // Recorded the way the schedule itself posts one, so they belong to it.
+      for (const date of recordDates) {
+        await addTransaction({
+          date: toStoredDate(date),
+          account: transaction.account,
+          vendor: transaction.vendor,
+          category: transaction.category,
+          sub_category: transaction.sub_category,
+          amount: transaction.amount,
+          remarks: transaction.remarks || "",
+          ...(receivingAmount && { receivingAmount }),
+          ...{ is_scheduled_origin: true, currency: transaction.currency },
+          recurrence_id: scheduleId,
+          singleSided: transaction.single_sided === true,
         });
       }
 
       await invalidateAllData();
       triggerExport();
     },
-    [ledgerId, accounts, dataProvider, invalidateAllData, triggerExport],
+    [
+      ledgerId,
+      accounts,
+      dataProvider,
+      addTransaction,
+      invalidateAllData,
+      triggerExport,
+    ],
   );
 
   const unlinkScheduledTransaction = React.useCallback(

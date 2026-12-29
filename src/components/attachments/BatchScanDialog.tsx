@@ -6,6 +6,7 @@ import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileText, FolderOpen, Images, Loader2, Sparkles } from "lucide-react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -638,15 +639,13 @@ export const BatchScanDialog = ({
                             <span className="capitalize">
                               {fieldLabel("amount")}
                             </span>
-                            <Input
+                            <AmountInput
                               aria-invalid={!(Number(row.amount) > 0)}
-                              inputMode="decimal"
+                              currency={accountCurrencyMap.get(account)}
                               value={row.amount}
                               className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400 tabular-nums"
-                              onChange={(e) =>
-                                update(bill.index, {
-                                  amount: e.target.value.replace(",", "."),
-                                })
+                              onChange={(amount) =>
+                                update(bill.index, { amount })
                               }
                             />
                           </label>

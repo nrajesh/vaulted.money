@@ -48,13 +48,21 @@ Transactions are the heart of the app. A useful transaction usually has:
 
 Expenses are stored as negative amounts. Income is stored as positive amounts.
 
-Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more.
+Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more. When you leave the box, it shows the amount the way it was read. If it cannot be read, as with `12.50.5`, the box says so and nothing is guessed.
+
+**Sums in an amount box.** Every amount box works out a sum: type `12.50+8.20` and `= 20.70` appears under it. You can use `+`, `-`, `*` and `/`; multiplying and dividing go first, as in school. On a phone or tablet a row with **+ - × ÷ =** sits just above the keypad while you are in the box. Saving uses the result, so pressing **=** is optional.
+
+**Fill in the decimals for me.** Turn this on under **Settings → Typing amounts** and digits fall into place from the right: `1234` becomes 12.34. A pasted amount keeps its value, and the number after × or ÷ is taken as you type it, so `12.34 × 3` means three. It is off to begin with and applies to this device only. Exchange rates are typed as before.
+
+**Decimals.** On **Automatic**, each currency gets the decimals it needs: 2 for the euro, 0 for the yen, 3 for the Kuwaiti dinar. Choose 2, 3 or 4 in the same place if you want more. A currency never shows fewer than it needs.
 
 **Days and totals.** While the list is sorted by date, each day is a heading with what came in minus what went out that day. Transfers are left out, as in every other total. A day in one currency keeps it; a day with several is converted to your display currency. The total follows your filters, so with one account picked it is that account's day.
 
 **Colours for payments to come.** A payment that is still to come says how soon it is. It turns **orange** when it is due within 3 days, and **red** when it leaves its account below its limit at the end of that day (see [Account limits](#account-limits-and-closed-accounts)). The app looks a month ahead.
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
+
+**Starting a schedule late.** A new schedule can start up to a year ago. When you save it, the app asks whether to record the payments it missed as well: **Record and schedule** adds them on their own days, **Only schedule** leaves them out (choose this if you entered them yourself). Either way the schedule carries on from its next date.
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
 

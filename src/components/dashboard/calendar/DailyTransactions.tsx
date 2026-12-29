@@ -22,7 +22,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
   budgets,
 }) => {
   const { accounts, vendors } = useTransactions();
-  const { convertBetweenCurrencies } = useCurrency();
+  const { convertBetweenCurrencies, formatCurrency } = useCurrency();
 
   const dailyTransactions = useMemo(() => {
     // Sort: Scheduled (Projected) first, then Actual
@@ -122,10 +122,7 @@ export const DailyTransactions: React.FC<DailyTransactionsProps> = ({
                           isProjected && "text-slate-500 dark:text-slate-400",
                         )}
                       >
-                        {new Intl.NumberFormat("en-US", {
-                          style: "currency",
-                          currency: t.currency,
-                        }).format(t.amount)}
+                        {formatCurrency(t.amount, t.currency)}
                       </div>
                     </div>
 

@@ -12,6 +12,7 @@ vi.mock("@/contexts/CurrencyContext", () => ({
   useCurrency: () => ({
     selectedCurrency: "USD",
     setCurrency: vi.fn(),
+    formatCurrency: String,
     availableCurrencies: [{ code: "USD", name: "US Dollar" }],
   }),
 }));
