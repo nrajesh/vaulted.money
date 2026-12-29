@@ -35,6 +35,8 @@ interface PayeeImportRow {
   remarks?: string;
   type?: AccountType;
   hidden?: boolean;
+  closed?: boolean;
+  min_balance?: number;
 }
 
 export const usePayeeManagement = (isAccount: boolean) => {
@@ -87,6 +89,8 @@ export const usePayeeManagement = (isAccount: boolean) => {
               remarks: row.remarks,
               type: row.type,
               hidden: row.hidden,
+              closed: row.closed,
+              minBalance: row.min_balance,
             });
           }
         },
@@ -154,6 +158,8 @@ export const usePayeeManagement = (isAccount: boolean) => {
         remarks: account.remarks,
         type: account.type,
         hidden: account.hidden,
+        closed: account.closed,
+        min_balance: account.minBalance,
       })),
     );
   };

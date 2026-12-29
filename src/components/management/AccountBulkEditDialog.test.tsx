@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AccountBulkEditDialog from "./AccountBulkEditDialog";
-import { accountBulkChange } from "@/utils/accountBulkEdit";
+import { accountBulkChange, rowFromAccount } from "@/utils/accountBulkEdit";
 import type { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 
 const updateManyAccountDetails = vi.fn().mockResolvedValue(undefined);
@@ -57,6 +57,8 @@ describe("accountBulkChange", () => {
       startingBalance: "3.7",
       creditLimit: "",
       hidden: false,
+      closed: false,
+      minBalance: "",
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({});
     expect(
@@ -71,6 +73,8 @@ describe("accountBulkChange", () => {
       startingBalance: "3.7",
       creditLimit: "3750",
       hidden: false,
+      closed: false,
+      minBalance: "",
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({
       type: "Credit Card",
@@ -85,6 +89,27 @@ describe("accountBulkChange", () => {
     expect(
       accountBulkChange(accounts[0], { ...row, startingBalance: "" }),
     ).toBe("invalid");
+  });
+
+  it("closes an account and sets or clears its limit", () => {
+    const row = rowFromAccount(accounts[0]);
+    expect(
+      accountBulkChange(accounts[0], {
+        ...row,
+        closed: true,
+        minBalance: "250",
+      }),
+    ).toEqual({ closed: true, min_balance: 250 });
+    const limited = account({ closed: true, min_balance: 250 });
+    const change = accountBulkChange(limited, {
+      ...rowFromAccount(limited),
+      minBalance: "",
+    });
+    // Present but empty: that is what clears a stored limit.
+    expect(change).toHaveProperty("min_balance", undefined);
+    expect(accountBulkChange(accounts[0], { ...row, minBalance: "1e" })).toBe(
+      "invalid",
+    );
   });
 });
 

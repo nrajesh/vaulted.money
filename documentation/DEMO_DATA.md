@@ -18,6 +18,7 @@
 ## Features each part is there to show
 
 - **Account types**: Checking, Savings, Credit Card (with a limit), Investment, Other.
+- **Account limits and closed accounts**: a joint account with a limit of 500, a UK account that a cottage booking in five days takes under its limit (red on Accounts and Transactions), and a closed rental deposit.
 - **Currencies**: EUR, USD, GBP, INR; cross-currency transfers.
 - **Transfers**: linked pairs, scheduled transfer pairs, and a refund that _looks_ like a transfer but is not (so **Detect Transfers** has a decision to make).
 - **Budgets**: category, sub-category, vendor, account and account-type scopes; Monthly, Quarterly, Yearly and One-time (one finished, one running); over budget, near the limit and untouched; an inactive budget; savings goals with and without a target date.

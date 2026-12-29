@@ -86,6 +86,7 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
   pageActions?: PageAction[];
   cardActions?: React.ComponentProps<typeof EntityCardGrid<T>>["extraActions"];
   badge?: React.ComponentProps<typeof EntityCardGrid<T>>["badge"];
+  status?: React.ComponentProps<typeof EntityCardGrid<T>>["status"];
   onReorder?: (id: string, targetId: string) => void;
   /** Optional ⓘ tip shown beside the page title. */
   titleHint?: React.ReactNode;
@@ -101,7 +102,7 @@ interface EntityManagementPageProps<T extends { id: string; name: string }> {
     isOpen: boolean;
     onClose: () => void;
   }>;
-  groupBy?: keyof T;
+  groupBy?: EntityListProps<T>["groupBy"];
   /** Display text for a group heading; defaults to the raw value. */
   groupLabel?: (value: string) => string;
 }
@@ -149,6 +150,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   selectionActions,
   aboveList,
   cardActions,
+  status,
   onReorder,
   pageActions = [],
   badge,
@@ -361,6 +363,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
             extraActions={cardActions}
             onReorder={onReorder}
             badge={badge}
+            status={status}
             columns={columns}
             isLoading={isLoading}
             selectedRows={selectedRows}

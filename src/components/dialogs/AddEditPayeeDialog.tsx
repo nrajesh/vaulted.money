@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { showError, showSuccess } from "@/utils/toast";
@@ -53,6 +54,8 @@ export type Payee = {
   type?: "Checking" | "Savings" | "Credit Card" | "Investment" | "Other";
   credit_limit?: number;
   hidden?: boolean;
+  closed?: boolean;
+  min_balance?: number;
   sort_order?: number;
 };
 
@@ -66,6 +69,12 @@ const formSchema = z.object({
     .enum(["Checking", "Savings", "Credit Card", "Investment", "Other"])
     .optional(),
   credit_limit: z.coerce.number().optional(),
+  // Empty is "not set", which is not the same as a limit of 0.
+  min_balance: z.preprocess(
+    (value) => (value === "" || value === null ? undefined : value),
+    z.coerce.number().optional(),
+  ),
+  closed: z.boolean().optional(),
 });
 
 interface AddEditPayeeDialogProps {
@@ -86,7 +95,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
   const { t } = useTranslation();
   const { availableCurrencies } = useCurrency();
   const { activeLedger } = useLedger();
-  const { invalidateAllData } = useTransactions();
+  const { invalidateAllData, scheduledTransactions } = useTransactions();
   const dataProvider = useDataProvider();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema) as Resolver<z.infer<typeof formSchema>>,
@@ -98,6 +107,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
       remarks: "",
       type: "Checking",
       credit_limit: undefined,
+      min_balance: undefined,
+      closed: false,
     },
   });
 
@@ -120,6 +131,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
         remarks: payee.remarks || "",
         type: payee.type || "Checking",
         credit_limit: payee.credit_limit,
+        min_balance: payee.min_balance,
+        closed: !!payee.closed,
       });
     } else {
       form.reset({
@@ -130,9 +143,16 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
         remarks: "",
         type: "Checking",
         credit_limit: undefined,
+        min_balance: undefined,
+        closed: false,
       });
     }
   }, [payee, form, isOpen, isAccountOnly]);
+
+  /** Closing does not stop these, so the form says so. */
+  const schedules = (scheduledTransactions ?? []).filter(
+    ({ account }) => account === payee?.name,
+  ).length;
 
   const formId = React.useId();
 
@@ -150,6 +170,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
             remarks: values.remarks || "",
             type: values.type,
             credit_limit: values.credit_limit,
+            min_balance: values.min_balance,
+            closed: !!values.closed,
           });
         } else {
           await dataProvider.renamePayee(payee.id, values.name);
@@ -168,6 +190,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
             remarks: values.remarks,
             type: values.type,
             creditLimit: values.credit_limit,
+            minBalance: values.min_balance,
           },
         );
         showSuccess(
@@ -348,6 +371,38 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                 />
                 <FormField
                   control={form.control}
+                  name="min_balance"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t("accountLimits.warnBelow", {
+                          defaultValue: "Warn me below",
+                        })}
+                      </FormLabel>
+                      <FormControl>
+                        {/* No digits-only keypad: a loan's limit is negative. */}
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder={t("accountLimits.warnBelowEmpty", {
+                            defaultValue: "Automatic",
+                          })}
+                          {...field}
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
+                      <p className="text-xs text-muted-foreground">
+                        {t("accountLimits.warnBelowHint", {
+                          defaultValue:
+                            "Marks the account when a scheduled payment takes it under this amount. Left empty it is 0, or the credit limit of a card.",
+                        })}
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="remarks"
                   render={({ field }) => (
                     <FormItem>
@@ -362,6 +417,44 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                     </FormItem>
                   )}
                 />
+                {payee && (
+                  <FormField
+                    control={form.control}
+                    name="closed"
+                    render={({ field }) => (
+                      <FormItem className="space-y-1">
+                        <div className="flex min-h-11 items-center justify-between gap-3">
+                          <FormLabel>
+                            {t("accountLimits.closedAccount", {
+                              defaultValue: "Closed account",
+                            })}
+                          </FormLabel>
+                          <FormControl>
+                            <Switch
+                              checked={!!field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {t("accountLimits.closedHint", {
+                            defaultValue:
+                              "Turns grey and leaves every list where you pick an account. Its past transactions stay.",
+                          })}
+                        </p>
+                        {field.value && schedules > 0 && (
+                          <p className="text-xs font-semibold">
+                            {t("accountLimits.closedSchedules", {
+                              count: schedules,
+                              defaultValue:
+                                "{{count}} scheduled payments of this account keep running until you delete them.",
+                            })}
+                          </p>
+                        )}
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
             )}
             <DialogFooter>

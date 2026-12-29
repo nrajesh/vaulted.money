@@ -145,7 +145,7 @@ The sidebar and the phone bottom bar render from `src/components/navigation/navC
 The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate (except account and transaction rows, below), keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
 
 **Account and transaction rows are all the same height**
-Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap.
+Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap. The exceptions are the line that says how soon a payment is and the warning (`app-warn-text`): the warning wraps and is never cut, because it is the reason the card is coloured.
 
 **Close buttons and phone pickers are 44px**
 The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.
@@ -301,6 +301,9 @@ Rename or delete a `sub_category` budget only when no other sub-category in the 
 
 **Merges delete the merged-away schedules and budgets**
 A merge moves past transactions to the target. It then deletes the sources together with their recurring transactions and budgets, because there is no telling which duplicate's schedule or budget the user still wants. This was the owner's decision. Do not change merges to move them instead. A merge into a target that doesn't exist throws, and a target listed among its own sources is ignored.
+
+**One place decides about warnings, and closed accounts**
+`src/utils/accountOutlook.ts` works out every red and orange mark on Accounts and Transactions; do not compare a balance with 0 in a screen. A list that offers an account for a new entry leaves out `closed` ones but keeps the one an existing entry already has; search and filters keep them all. Count a payment that is already recorded ahead once (`notYetRecorded`), and a One-time schedule on its own date only.
 
 **Ledger names are unique**
 Ledgers are separate books to the user. `addLedger` and `updateLedger` refuse a name another ledger has, ignoring case and spaces. They check only when the name changes, so ledgers that already share a name still open.

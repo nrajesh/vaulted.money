@@ -136,6 +136,7 @@ describe("demo data in the real app", () => {
         "Investment",
         "Other",
         "Savings",
+        "Savings", // the closed one
       ].sort(),
     );
     const checking = accounts.data.find((a) => a.name === "Joint Checking")!;

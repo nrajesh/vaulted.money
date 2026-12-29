@@ -521,6 +521,41 @@ html[data-reduce-motion="true"] *::after {
     @apply border-primary shadow-2xl ring-1 ring-primary;
   }
 
+  /* A card or table row that needs attention, and a closed account. The quiet
+     text gets a little darker (lighter in dark mode), or it would drop below
+     4.5:1 on the tint. */
+  .app-warn-red {
+    --muted-foreground: 215 25% 32%;
+    @apply border-red-600 bg-red-50 dark:border-red-500 dark:bg-[#2c0d12];
+  }
+
+  .app-warn-amber {
+    --muted-foreground: 215 25% 32%;
+    @apply border-amber-600 bg-amber-50 dark:border-amber-500 dark:bg-[#271b05];
+  }
+
+  .dark .app-warn-red,
+  .dark .app-warn-amber {
+    --muted-foreground: 215 25% 76%;
+  }
+
+  .app-warn-red .app-warn-text {
+    @apply text-red-700 dark:text-red-300;
+  }
+
+  .app-warn-amber .app-warn-text {
+    @apply text-amber-800 dark:text-amber-300;
+  }
+
+  .app-closed {
+    --muted-foreground: 215 19% 35%;
+    @apply border-dashed border-slate-400 bg-slate-100 text-muted-foreground shadow-none dark:border-slate-500 dark:bg-slate-800;
+  }
+
+  .dark .app-closed {
+    --muted-foreground: 215 20% 72%;
+  }
+
   .app-row-selected {
     @apply border-primary bg-primary/5 shadow-[0_0_0_1px_hsl(var(--primary))];
   }

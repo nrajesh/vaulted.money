@@ -128,11 +128,26 @@ describe("exporting accounts", () => {
         type: "Savings",
         remarks: "Holiday",
         hidden: true,
+        closed: true,
+        min_balance: -50,
       },
     ]).split("\n");
     expect(header).toBe(
-      "Account Name,Currency,Starting Balance,Remarks,Hidden,Type",
+      "Account Name,Currency,Starting Balance,Remarks,Hidden,Type,Closed,Warn Below",
     );
-    expect(row).toBe('"My ""old"" pot",EUR,5,"Holiday",yes,Savings');
+    expect(row).toBe('"My ""old"" pot",EUR,5,"Holiday",yes,Savings,yes,-50');
+  });
+
+  it("reads Closed and Warn Below back, and leaves an empty limit unset", () => {
+    const { accounts } = readAccountCsvRows(
+      [
+        { "Account Name": "Old", Closed: "yes", "Warn Below": "-50" },
+        { "Account Name": "Main", Closed: "", "Warn Below": "" },
+      ],
+      ["Account Name", "Closed", "Warn Below"],
+    );
+    expect(accounts[0]).toMatchObject({ closed: true, minBalance: -50 });
+    expect(accounts[1].closed).toBeFalsy();
+    expect(accounts[1].minBalance).toBeUndefined();
   });
 });

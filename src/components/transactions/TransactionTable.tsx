@@ -1,11 +1,11 @@
-import { addDays, format } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useTranslation } from "react-i18next";
 import { duplicateTransactionPayload } from "@/utils/duplicateTransaction";
 import { buildTransferCounterparts } from "@/utils/transferCounterparty";
-import { formatDisplayDate } from "@/utils/dateFormat";
+import { formatDayHeading, formatDisplayDate } from "@/utils/dateFormat";
 import React, { useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -19,7 +19,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Trash, Copy, X, CalendarClock, Pencil, Link } from "lucide-react";
+import {
+  Trash,
+  Copy,
+  X,
+  CalendarClock,
+  Clock,
+  Pencil,
+  Link,
+  TriangleAlert,
+} from "lucide-react";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -32,6 +41,8 @@ import {
 } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import type { PaymentOutlook } from "@/utils/accountOutlook";
+import { dayTotals, type DayTotal } from "@/utils/dayTotals";
 import { useTableSort } from "@/hooks/useTableSort";
 import { oldestFirst } from "@/utils/transactionOrder";
 import { SortableHeader } from "@/components/ui/sortable-header";
@@ -99,6 +110,8 @@ interface TransactionTableProps {
   accountCurrencyMap?: Map<string, string>;
   /** Balance of the row's account after it, by transaction id. */
   balances?: ReadonlyMap<string, number>;
+  /** For entries still to come: how soon, and any warning, by id. */
+  outlooks?: ReadonlyMap<string, PaymentOutlook>;
   /**
    * "responsive" (default): cards on phones, the full table from md up.
    * "cards": always the card list, used as the left panel of the two-panel
@@ -262,6 +275,71 @@ function useOpenScheduledTransaction(
   }, [transaction.recurrence_id, navigate, toast, t]);
 }
 
+/** What `projectScheduledTransactions` writes when a schedule has no notes. */
+const PROJECTED_NOTE = "Projected";
+
+/** How soon a payment is, and what it does to its account when that hurts. */
+const PaymentNote = ({
+  outlook,
+  account,
+  currency,
+  className,
+}: {
+  outlook: PaymentOutlook;
+  account: string;
+  currency?: string;
+  className?: string;
+}) => {
+  const { t } = useTranslation();
+  const { formatCurrency } = useCurrency();
+  const { level, days, balance, limit } = outlook;
+  const values = {
+    account,
+    balance: formatCurrency(balance, currency),
+    limit: formatCurrency(limit ?? 0, currency),
+  };
+  const Icon = level === "red" ? TriangleAlert : Clock;
+  return (
+    <div
+      data-payment-note={level ?? ""}
+      className={cn(
+        "flex min-w-0 items-start gap-1.5",
+        level ? "app-warn-text font-semibold" : "text-muted-foreground",
+        className,
+      )}
+    >
+      <Icon className="mt-[0.2em] h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 whitespace-normal break-words">
+        <span>
+          {days === 1
+            ? t("accountLimits.tomorrow", { defaultValue: "Tomorrow" })
+            : t("accountLimits.inDays", {
+                count: days,
+                defaultValue: "In {{count}} days",
+              })}
+        </span>
+        {level === "red" && (
+          <>
+            {" \u00b7 "}
+            <span>
+              {limit
+                ? t("accountLimits.takesBelowLimit", {
+                    ...values,
+                    defaultValue:
+                      "Takes {{account}} to {{balance}}, under its limit of {{limit}}",
+                  })
+                : t("accountLimits.takesTo", {
+                    ...values,
+                    defaultValue: "Takes {{account}} to {{balance}}",
+                  })}
+            </span>
+          </>
+        )}
+      </span>
+    </div>
+  );
+};
+
 // Memoized Row Component
 const TransactionRow = React.memo(
   ({
@@ -287,8 +365,10 @@ const TransactionRow = React.memo(
     onDropFile,
     showBalance,
     balance,
+    outlook,
   }: {
     transaction: Transaction;
+    outlook?: PaymentOutlook;
     /** Show the balance; a forecast row carries a projected one. */
     showBalance?: boolean;
     balance?: number;
@@ -405,7 +485,7 @@ const TransactionRow = React.memo(
             {...dropProps}
             data-dropping={dropping || undefined}
             data-state={isSelected ? "selected" : undefined}
-            className={`group ${isSelected ? "bg-muted" : ""} ${dropping ? "outline outline-2 -outline-offset-2 outline-primary bg-primary/5" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
+            className={`group ${isSelected ? "bg-muted" : ""} ${dropping ? "outline outline-2 -outline-offset-2 outline-primary bg-primary/5" : ""} cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isFuture ? "italic" : ""} ${outlook?.level ? `app-warn-${outlook.level}` : isFuture ? "text-slate-500 bg-slate-50/50 dark:bg-slate-900/50" : ""}`}
             // One click, or Enter on the focused row, opens the transaction.
             // Clicks on the checkbox and the row's own buttons and links keep
             // doing their own job, and so does selecting text with the mouse.
@@ -518,10 +598,22 @@ const TransactionRow = React.memo(
               className="max-w-[200px] truncate text-slate-600 dark:text-slate-400"
               title={transaction.remarks || ""}
             >
-              {renderCell("remarks", transaction.remarks)}
+              {outlook && (
+                <PaymentNote
+                  outlook={outlook}
+                  account={transaction.account}
+                  currency={
+                    accountCurrencyMap?.get(transaction.account) ||
+                    transaction.currency
+                  }
+                  className="text-xs not-italic"
+                />
+              )}
+              {!(outlook && transaction.remarks === PROJECTED_NOTE) &&
+                renderCell("remarks", transaction.remarks)}
             </TableCell>
             <TableCell
-              className={`text-right font-medium ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
+              className={`text-right font-medium ${outlook?.level ? "text-red-700 dark:text-red-300" : transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
             >
               {renderCell("amount", transaction.amount)}
             </TableCell>
@@ -623,6 +715,8 @@ TransactionRow.displayName = "TransactionRow";
 const TransactionMobileCard = React.memo(
   ({
     transaction,
+    outlook,
+    underHeading,
     showBalance,
     balance,
     isSelected,
@@ -649,6 +743,9 @@ const TransactionMobileCard = React.memo(
     onDropFile,
   }: {
     transaction: Transaction;
+    outlook?: PaymentOutlook;
+    /** The day stands above the card, so the card leaves it out. */
+    underHeading?: boolean;
     hasAttachment?: boolean;
     onOpenAttachment?: (transaction: Transaction) => void;
     onDropFile?: (transaction: Transaction, file: File) => void;
@@ -813,8 +910,8 @@ const TransactionMobileCard = React.memo(
             <div
               data-select-row=""
               className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
-                isFuture ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""
-              } ${onCardClick ? "cursor-pointer" : ""}`}
+                isFuture ? "italic" : ""
+              } ${outlook?.level ? `app-warn-${outlook.level}` : isFuture ? "bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onCardClick ? "cursor-pointer" : ""}`}
               aria-current={isActive ? "true" : undefined}
               onClick={(e) => {
                 if (onCardClick) {
@@ -870,7 +967,7 @@ const TransactionMobileCard = React.memo(
                       )}
                     </div>
                     <div
-                      className={`whitespace-nowrap text-right text-base font-bold tabular-nums leading-snug sm:text-lg ${transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
+                      className={`whitespace-nowrap text-right text-base font-bold tabular-nums leading-snug sm:text-lg ${outlook?.level ? "text-red-700 dark:text-red-300" : transaction.amount < 0 ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}`}
                     >
                       {formattedAmount}
                     </div>
@@ -885,14 +982,18 @@ const TransactionMobileCard = React.memo(
                       {menuButton}
                     </div>
                   </div>
-                  <div className="mb-2 mt-1 flex h-6 min-w-0 items-center gap-x-1 text-sm text-slate-500 dark:text-slate-400">
+                  <div className="mb-2 mt-1 flex h-6 min-w-0 items-center gap-x-1 text-sm text-muted-foreground">
                     <span className="min-w-0 truncate">
-                      {formatDisplayDate(transaction.date, i18n.language)}{" "}
-                      {" \u00b7 "}
+                      {!underHeading && (
+                        <>
+                          {formatDisplayDate(transaction.date, i18n.language)}
+                          {" \u00b7 "}
+                        </>
+                      )}
                       <span
                         className={
                           !accountCurrencyMap?.has(transaction.account)
-                            ? "italic text-slate-500 dark:text-slate-400"
+                            ? "italic text-muted-foreground"
                             : ""
                         }
                       >
@@ -963,13 +1064,32 @@ const TransactionMobileCard = React.memo(
                     </span>
                   </div>
 
-                  {/* Kept when empty, so every card is as tall as the next. */}
-                  <div
-                    data-row-notes=""
-                    className="mt-2 truncate text-sm text-slate-600 dark:text-slate-400"
-                  >
-                    {transaction.remarks || "\u00a0"}
-                  </div>
+                  {/* Kept when empty, so every card is as tall as the next. For a
+                      payment still to come, how soon it is takes the place of
+                      the filler "Projected"; only a warning adds a line. */}
+                  {outlook && (
+                    <PaymentNote
+                      outlook={outlook}
+                      account={transaction.account}
+                      currency={
+                        accountCurrencyMap?.get(transaction.account) ||
+                        transaction.currency
+                      }
+                      className="mt-2 text-sm not-italic"
+                    />
+                  )}
+                  {!(
+                    outlook &&
+                    (!transaction.remarks ||
+                      transaction.remarks === PROJECTED_NOTE)
+                  ) && (
+                    <div
+                      data-row-notes=""
+                      className="mt-2 truncate text-sm text-slate-600 dark:text-slate-400"
+                    >
+                      {transaction.remarks || "\u00a0"}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -980,6 +1100,60 @@ const TransactionMobileCard = React.memo(
   },
 );
 TransactionMobileCard.displayName = "TransactionMobileCard";
+
+const dayOf = (transaction: Transaction) => transaction.date.slice(0, 10);
+
+/** A day and what it came to, above its transactions. */
+const DayHeading = ({
+  day,
+  total,
+  className,
+}: {
+  day: string;
+  /** None on a day with nothing but transfers. */
+  total?: DayTotal;
+  className?: string;
+}) => {
+  const { t, i18n } = useTranslation();
+  const { formatCurrency } = useCurrency();
+  const date = formatDayHeading(day, i18n.language);
+  const distance = differenceInCalendarDays(parseISO(day), new Date());
+  return (
+    <h2
+      className={cn(
+        "flex flex-wrap items-baseline justify-between gap-x-3 px-1 text-sm",
+        className,
+      )}
+    >
+      <span className="font-semibold">
+        {distance === 0
+          ? t("accountLimits.dayToday", {
+              date,
+              defaultValue: "Today, {{date}}",
+            })
+          : distance === -1
+            ? t("accountLimits.dayYesterday", {
+                date,
+                defaultValue: "Yesterday, {{date}}",
+              })
+            : distance === 1
+              ? t("accountLimits.dayTomorrow", {
+                  date,
+                  defaultValue: "Tomorrow, {{date}}",
+                })
+              : date}
+      </span>
+      {total && (
+        <span className="ml-auto whitespace-nowrap font-medium tabular-nums text-muted-foreground">
+          {t("accountLimits.dayTotal", {
+            amount: formatCurrency(total.amount, total.currency),
+            defaultValue: "Total {{amount}}",
+          })}
+        </span>
+      )}
+    </h2>
+  );
+};
 
 /** Entries of one day go by when they were saved. */
 const ORDER_WITHIN_COLUMNS = { date: oldestFirst };
@@ -1001,6 +1175,7 @@ const TransactionTable = ({
   onLinkTransactions,
   accountCurrencyMap,
   balances,
+  outlooks,
   view = "responsive",
   activeTransactionId,
   onCardClick,
@@ -1017,7 +1192,7 @@ const TransactionTable = ({
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { toast } = useToast();
-  const { selectedCurrency } = useCurrency();
+  const { selectedCurrency, convertBetweenCurrencies } = useCurrency();
   const navigate = useNavigate();
 
   // The balance column is optional and remembered on this device.
@@ -1139,6 +1314,33 @@ const TransactionTable = ({
     () => sortedData.slice(offset, offset + pageSize),
     [sortedData, offset, pageSize],
   );
+
+  // Days as headings, while the list goes by date. The totals are of the whole
+  // filtered list: a day split over two pages says the same on both.
+  const byDay = sortConfig?.key === "date";
+  const totals = useMemo(
+    () =>
+      byDay
+        ? dayTotals(
+            transactions,
+            ({ account, currency }) =>
+              accountCurrencyMap?.get(account) || currency || selectedCurrency,
+            convertBetweenCurrencies,
+            selectedCurrency,
+          )
+        : new Map<string, DayTotal>(),
+    [
+      byDay,
+      transactions,
+      accountCurrencyMap,
+      convertBetweenCurrencies,
+      selectedCurrency,
+    ],
+  );
+  const startsDay = (index: number) =>
+    byDay &&
+    (index === 0 ||
+      dayOf(paginatedData[index]) !== dayOf(paginatedData[index - 1]));
 
   // Clip icons: one lookup for the visible page, ids only.
   const visibleIds = useMemo(
@@ -1329,40 +1531,52 @@ const TransactionTable = ({
                 <EmptyState kind="transactions" />
               </div>
             ) : (
-              paginatedData.map((transaction) => (
-                <TransactionMobileCard
-                  showBalance={balanceColumn}
-                  balance={balances?.get(transaction.id)}
-                  key={transaction.id}
-                  transaction={transaction}
-                  isSelected={selectedIds.has(transaction.id)}
-                  isActive={activeTransactionId === transaction.id}
-                  onCardClick={onCardClick}
-                  onToggleSelect={toggleSelect}
-                  onRowDoubleClick={onRowDoubleClick}
-                  onUnlinkTransaction={onUnlinkTransaction}
-                  onShowOnly={onShowOnly}
-                  onDateChoice={onMove || onMakeHappen ? chooseDate : undefined}
-                  onDuplicate={duplicate}
-                  onScheduleTransactions={onScheduleTransactions}
-                  onDeleteTransactions={onDeleteTransactions}
-                  accountCurrencyMap={accountCurrencyMap}
-                  selectedCurrency={selectedCurrency}
-                  today={today}
-                  navigate={navigate}
-                  toast={toast}
-                  isValidTransfer={
-                    !!(
-                      transaction.transfer_id &&
-                      !transaction.transfer_id.startsWith("split-")
-                    )
-                  }
-                  selectionActive={numSelected > 0}
-                  payeeLabel={payeeLabelFor(transaction)}
-                  hasAttachment={attachmentIds.has(transaction.id)}
-                  onOpenAttachment={openAttachment}
-                  onDropFile={dropFile}
-                />
+              paginatedData.map((transaction, index) => (
+                <React.Fragment key={transaction.id}>
+                  {startsDay(index) && (
+                    <DayHeading
+                      day={dayOf(transaction)}
+                      total={totals.get(dayOf(transaction))}
+                      className="@xl:col-span-2"
+                    />
+                  )}
+                  <TransactionMobileCard
+                    outlook={outlooks?.get(transaction.id)}
+                    underHeading={byDay}
+                    showBalance={balanceColumn}
+                    balance={balances?.get(transaction.id)}
+                    transaction={transaction}
+                    isSelected={selectedIds.has(transaction.id)}
+                    isActive={activeTransactionId === transaction.id}
+                    onCardClick={onCardClick}
+                    onToggleSelect={toggleSelect}
+                    onRowDoubleClick={onRowDoubleClick}
+                    onUnlinkTransaction={onUnlinkTransaction}
+                    onShowOnly={onShowOnly}
+                    onDateChoice={
+                      onMove || onMakeHappen ? chooseDate : undefined
+                    }
+                    onDuplicate={duplicate}
+                    onScheduleTransactions={onScheduleTransactions}
+                    onDeleteTransactions={onDeleteTransactions}
+                    accountCurrencyMap={accountCurrencyMap}
+                    selectedCurrency={selectedCurrency}
+                    today={today}
+                    navigate={navigate}
+                    toast={toast}
+                    isValidTransfer={
+                      !!(
+                        transaction.transfer_id &&
+                        !transaction.transfer_id.startsWith("split-")
+                      )
+                    }
+                    selectionActive={numSelected > 0}
+                    payeeLabel={payeeLabelFor(transaction)}
+                    hasAttachment={attachmentIds.has(transaction.id)}
+                    onOpenAttachment={openAttachment}
+                    onDropFile={dropFile}
+                  />
+                </React.Fragment>
               ))
             )}
           </div>
@@ -1463,39 +1677,57 @@ const TransactionTable = ({
                   </TableCell>
                 </TableRow>
               ) : (
-                paginatedData.map((transaction) => (
-                  <TransactionRow
-                    key={transaction.id}
-                    transaction={transaction}
-                    showBalance={balanceColumn}
-                    balance={balances?.get(transaction.id)}
-                    isSelected={selectedIds.has(transaction.id)}
-                    onToggleSelect={toggleSelect}
-                    onRowDoubleClick={onRowDoubleClick}
-                    onUnlinkTransaction={onUnlinkTransaction}
-                    onShowOnly={onShowOnly}
-                    onDateChoice={
-                      onMove || onMakeHappen ? chooseDate : undefined
-                    }
-                    onDuplicate={duplicate}
-                    onScheduleTransactions={onScheduleTransactions}
-                    onDeleteTransactions={onDeleteTransactions}
-                    accountCurrencyMap={accountCurrencyMap}
-                    selectedCurrency={selectedCurrency}
-                    today={today}
-                    navigate={navigate}
-                    toast={toast}
-                    isValidTransfer={
-                      !!(
-                        transaction.transfer_id &&
-                        !transaction.transfer_id.startsWith("split-")
-                      )
-                    }
-                    payeeLabel={payeeLabelFor(transaction)}
-                    hasAttachment={attachmentIds.has(transaction.id)}
-                    onOpenAttachment={openAttachment}
-                    onDropFile={dropFile}
-                  />
+                paginatedData.map((transaction, index) => (
+                  <React.Fragment key={transaction.id}>
+                    {startsDay(index) && (
+                      <TableRow
+                        data-day-row=""
+                        className="bg-muted/60 hover:bg-muted/60"
+                      >
+                        <TableCell
+                          colSpan={balanceColumn ? 8 : 7}
+                          className="py-2"
+                        >
+                          <DayHeading
+                            day={dayOf(transaction)}
+                            total={totals.get(dayOf(transaction))}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    <TransactionRow
+                      outlook={outlooks?.get(transaction.id)}
+                      transaction={transaction}
+                      showBalance={balanceColumn}
+                      balance={balances?.get(transaction.id)}
+                      isSelected={selectedIds.has(transaction.id)}
+                      onToggleSelect={toggleSelect}
+                      onRowDoubleClick={onRowDoubleClick}
+                      onUnlinkTransaction={onUnlinkTransaction}
+                      onShowOnly={onShowOnly}
+                      onDateChoice={
+                        onMove || onMakeHappen ? chooseDate : undefined
+                      }
+                      onDuplicate={duplicate}
+                      onScheduleTransactions={onScheduleTransactions}
+                      onDeleteTransactions={onDeleteTransactions}
+                      accountCurrencyMap={accountCurrencyMap}
+                      selectedCurrency={selectedCurrency}
+                      today={today}
+                      navigate={navigate}
+                      toast={toast}
+                      isValidTransfer={
+                        !!(
+                          transaction.transfer_id &&
+                          !transaction.transfer_id.startsWith("split-")
+                        )
+                      }
+                      payeeLabel={payeeLabelFor(transaction)}
+                      hasAttachment={attachmentIds.has(transaction.id)}
+                      onOpenAttachment={openAttachment}
+                      onDropFile={dropFile}
+                    />
+                  </React.Fragment>
                 ))
               )}
             </TableBody>

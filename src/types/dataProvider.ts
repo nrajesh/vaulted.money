@@ -108,6 +108,10 @@ export interface Account {
   credit_limit?: number;
   /** Left off the Accounts page unless asked for; counted everywhere else. */
   hidden?: boolean;
+  /** No longer in use: not offered for new entries, optional in reports. */
+  closed?: boolean;
+  /** Warn when the balance will go below this; see `accountLimit`. */
+  min_balance?: number;
   /** Place within its type, as the person arranged it. */
   sort_order?: number;
 }
@@ -231,6 +235,8 @@ export interface AccountDetailsChanges {
   remarks?: string;
   credit_limit?: number;
   hidden?: boolean;
+  closed?: boolean;
+  min_balance?: number;
   sort_order?: number;
 }
 
@@ -388,6 +394,8 @@ export interface DataProvider {
       type?: Account["type"];
       creditLimit?: number;
       hidden?: boolean;
+      closed?: boolean;
+      minBalance?: number;
     },
   ): Promise<string | null>;
   checkIfPayeeIsAccount(name: string, ledgerId: string): Promise<boolean>;

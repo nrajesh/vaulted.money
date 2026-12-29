@@ -16,6 +16,9 @@ export interface AccountCsvRow {
   type: AccountType;
   /** Set from the "Hidden" column that Export writes. */
   hidden?: boolean;
+  /** From the "Closed" and "Warn Below" columns that Export writes. */
+  closed?: boolean;
+  minBalance?: number;
 }
 
 /**
@@ -201,9 +204,14 @@ export function readAccountCsvRows(
       continue;
     }
     const header = columns.remarks;
-    const hiddenHeader = headers.find((h) => normaliseHeader(h) === "hidden");
-    const hidden =
-      !!hiddenHeader && /^(yes|true|1)$/i.test(row[hiddenHeader]?.trim() ?? "");
+    // Only by their exact name: these columns come from our own Export.
+    const exported = (column: string) => {
+      const header = headers.find((h) => normaliseHeader(h) === column);
+      return (header && row[header]?.trim()) || "";
+    };
+    const hidden = /^(yes|true|1)$/i.test(exported("hidden"));
+    const closed = /^(yes|true|1)$/i.test(exported("closed"));
+    const warnBelow = exported("warnbelow");
     accounts.push({
       name,
       currency: cell(row, "currency")?.toUpperCase(),
@@ -217,6 +225,10 @@ export function readAccountCsvRows(
         accountTypeFromText(cell(row, "type")) ??
         guessAccountType(name, cell(row, "group")),
       ...(hidden && { hidden }),
+      ...(closed && { closed }),
+      ...(warnBelow && {
+        minBalance: parseRobustAmount(warnBelow, separator),
+      }),
     });
   }
   return { accounts, skipped, columns, decimalSeparator: separator };
@@ -243,10 +255,12 @@ export function accountsCsv(
     remarks?: string | null;
     type?: string | null;
     hidden?: boolean;
+    closed?: boolean;
+    min_balance?: number | null;
   }[],
 ): string {
   return [
-    "Account Name,Currency,Starting Balance,Remarks,Hidden,Type",
+    "Account Name,Currency,Starting Balance,Remarks,Hidden,Type,Closed,Warn Below",
     ...accounts.map((a) =>
       [
         quoted(a.name),
@@ -255,6 +269,8 @@ export function accountsCsv(
         quoted(a.remarks || ""),
         a.hidden ? "yes" : "",
         a.type || "Checking",
+        a.closed ? "yes" : "",
+        a.min_balance ?? "",
       ].join(","),
     ),
   ].join("\n");

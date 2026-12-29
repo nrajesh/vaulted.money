@@ -108,11 +108,13 @@ export const insightsReportRoutes: RouteDef[] = [
     method: "GET",
     path: "/ledgers/:ledgerId/reports/:reportType",
     summary:
-      "Generate a report: income-expense, net-worth or trends (from, to, currency; format=csv or download=true to download)",
+      "Generate a report: income-expense, net-worth or trends (from, to, currency, include_closed; format=csv or download=true to download)",
     query: {
       from: "Earliest date",
       to: "Latest date (as-of date for net-worth)",
       currency: "Report currency",
+      include_closed:
+        "false to leave out closed accounts and their transactions, as the Reports page does until its switch is on (default true)",
       format: "json (default) or csv",
       download: "true to receive JSON as a file",
     },
@@ -121,8 +123,18 @@ export const insightsReportRoutes: RouteDef[] = [
       if (!REPORT_TYPES.includes(type)) {
         throw notFound(`Report "${ctx.params.reportType}"`);
       }
-      const { ledger, transactions } = await loadLedgerData(ctx);
+      const loaded = await loadLedgerData(ctx);
+      const { ledger } = loaded;
       const q = parse(periodSchema, ctx.query);
+      const accounts = await loadAccountResources(ctx.services, ledger.id);
+      const leftOut = new Set(
+        flag(ctx.query.include_closed ?? "true")
+          ? []
+          : accounts.filter((a) => a.closed).map((a) => a.name),
+      );
+      const transactions = loaded.transactions.filter(
+        (t) => !leftOut.has(t.account),
+      );
       const { convert } = currentConverter();
       const options = {
         from: q.from,
@@ -137,7 +149,7 @@ export const insightsReportRoutes: RouteDef[] = [
           : type === "trends"
             ? trendsReport(transactions, convert, options)
             : netWorthReport(
-                await loadAccountResources(ctx.services, ledger.id),
+                accounts.filter((a) => !leftOut.has(a.name)),
                 transactions,
                 convert,
                 options,

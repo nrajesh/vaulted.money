@@ -38,6 +38,18 @@ export interface ColumnDefinition<T> {
   unit?: boolean;
 }
 
+/** What a card says about itself: a line or two, and a colour. */
+export interface CardStatus {
+  tone: "red" | "amber" | "closed" | null;
+  lines: React.ReactNode;
+}
+
+const TONES = {
+  red: "app-warn-red",
+  amber: "app-warn-amber",
+  closed: "app-closed",
+};
+
 export interface EntityListProps<T extends { id: string; name: string }> {
   data: T[];
   columns: ColumnDefinition<T>[];
@@ -49,7 +61,7 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   isEditing: (id: string) => boolean;
   isUpdating: boolean;
   isDeletable?: (item: T) => boolean;
-  groupBy?: keyof T;
+  groupBy?: keyof T | ((item: T) => string);
   /** Display text for a group heading; defaults to the raw value. */
   groupLabel?: (value: string) => string;
   /**
@@ -64,6 +76,8 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   onReorder?: (id: string, targetId: string) => void;
   /** A small mark after the name. */
   badge?: (item: T) => React.ReactNode;
+  /** Lines under the figure, and the card's colour. Needs `uniformRows`. */
+  status?: (item: T) => CardStatus;
 }
 
 const plain = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
@@ -145,6 +159,7 @@ const EntityCards = <T extends ListItem>({
   uniformRows = false,
   extraActions,
   badge,
+  status,
   onReorder,
 }: EntityListProps<T>) => {
   const { t } = useTranslation();
@@ -163,7 +178,10 @@ const EntityCards = <T extends ListItem>({
     if (!groupBy) return [{ key: "", items: data }];
     const byKey = new Map<string, T[]>();
     for (const item of data) {
-      const key = String(item[groupBy] ?? "");
+      const key =
+        typeof groupBy === "function"
+          ? groupBy(item)
+          : String(item[groupBy] ?? "");
       byKey.set(key, [...(byKey.get(key) ?? []), item]);
     }
     return [...byKey].map(([key, items]) => ({ key, items }));
@@ -188,6 +206,7 @@ const EntityCards = <T extends ListItem>({
     const selected = selectedRows.includes(item.id);
     const editing = isEditing(item.id);
     const deletable = isDeletable(item);
+    const { tone, lines } = status?.(item) ?? { tone: null, lines: null };
     const metaValues = meta
       .map((col) => ({ col, value: plain(col, item) }))
       .filter(({ value }) => !isBlank(value));
@@ -259,9 +278,12 @@ const EntityCards = <T extends ListItem>({
         >
           {({ menuButton }) => (
             <div
-              className={`app-mobile-row relative flex items-center gap-3 ${groupBy ? "" : "h-full"} ${
-                selected ? "app-row-selected" : ""
-              }`}
+              className={cn(
+                "app-mobile-row relative flex items-center gap-3",
+                !groupBy && "h-full",
+                tone && TONES[tone],
+                selected && "app-row-selected",
+              )}
             >
               <CardCheckbox
                 id={item.id}
@@ -313,6 +335,7 @@ const EntityCards = <T extends ListItem>({
                       )}
                       <span className="min-w-0 truncate">{metaLine}</span>
                     </p>
+                    {lines && <div className="mt-1 space-y-0.5">{lines}</div>}
                   </>
                 ) : (
                   <>

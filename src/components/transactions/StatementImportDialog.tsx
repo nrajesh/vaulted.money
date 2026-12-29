@@ -176,7 +176,7 @@ export const StatementImportDialog = ({
   }, [ledgerId]);
   useEffect(() => {
     // Start on the first account, but keep a new name the person typed.
-    const first = accounts?.[0]?.name;
+    const first = accounts?.find(({ closed }) => !closed)?.name;
     if (!account && first) setAccount(first);
   }, [account, accounts]);
 
@@ -365,8 +365,12 @@ export const StatementImportDialog = ({
     );
 
   const accountOptions = useMemo(
-    () => (accounts ?? []).map((a) => ({ value: a.name, label: a.name })),
-    [accounts],
+    () =>
+      (accounts ?? [])
+        // A last statement can still be read from the closed account's menu.
+        .filter((a) => !a.closed || a.name === account)
+        .map((a) => ({ value: a.name, label: a.name })),
+    [accounts, account],
   );
   const payeeOptions = useMemo(
     () => payeeNames.map((name) => ({ value: name, label: name })),
