@@ -1,3 +1,4 @@
+import { newestFirst } from "@/utils/transactionOrder";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTranslation } from "react-i18next";
@@ -52,9 +53,7 @@ export const RecentActivityFeed = ({
   });
 
   // Sort by date desc and take top 5
-  const recentTransactions = [...transactions]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5);
+  const recentTransactions = [...transactions].sort(newestFirst).slice(0, 5);
 
   return (
     <Card className={cn("h-full", className)}>

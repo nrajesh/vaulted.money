@@ -112,7 +112,10 @@ const CleanupEntitiesDialog: React.FC<CleanupEntitiesDialogProps> = ({
               }
               onCheckedChange={(checked) => handleSelectAll(Boolean(checked))}
             />
-            <label htmlFor="select-all" className="text-sm font-medium">
+            <label
+              htmlFor="select-all"
+              className="flex-1 cursor-pointer py-2 text-sm font-medium"
+            >
               Select all
             </label>
           </div>
@@ -129,7 +132,10 @@ const CleanupEntitiesDialog: React.FC<CleanupEntitiesDialogProps> = ({
                     checked={selectedIds.includes(e.id)}
                     onCheckedChange={() => handleToggleSelect(e.id)}
                   />
-                  <label htmlFor={e.id} className="text-sm">
+                  <label
+                    htmlFor={e.id}
+                    className="min-w-0 flex-1 cursor-pointer break-words py-2 text-sm"
+                  >
                     {e.name}
                   </label>
                 </div>

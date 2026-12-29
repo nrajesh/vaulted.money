@@ -23,11 +23,13 @@ import {
 } from "@/components/ui/command";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useIsCompactScreen } from "@/hooks/use-mobile";
 import { ParsedFilterState, isOpenRangeStart } from "@/utils/searchParser";
 import {
   interpretQuery,
@@ -74,6 +76,25 @@ const isAccountPart = (part: InterpretationPart) =>
   part.kind === "accounts" ||
   (part.kind === "entity" && part.entity === "account");
 
+/**
+ * On a phone the panel opens at the top of the screen, wherever the box is.
+ * The keyboard takes the lower half, so a panel placed beside the box had to
+ * jump above it while typing, and its first rows and the text being typed ran
+ * off the top.
+ */
+const topOfScreen = {
+  current: {
+    getBoundingClientRect: () => {
+      const top = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--safe-area-top",
+        ),
+      );
+      return new DOMRect(8, top || 0, window.innerWidth - 16, 0);
+    },
+  },
+};
+
 type SearchStep = "ROOT" | "CATEGORY" | "ACCOUNT" | "VENDOR" | "DATE";
 
 export function ConversationalSearchInput({
@@ -90,6 +111,7 @@ export function ConversationalSearchInput({
   const [step, setStep] = React.useState<SearchStep>("ROOT");
   const [input, setInput] = React.useState("");
   const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const compact = useIsCompactScreen();
 
   // Reset to root when closing
   React.useEffect(() => {
@@ -629,6 +651,7 @@ export function ConversationalSearchInput({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {compact && <PopoverAnchor virtualRef={topOfScreen} />}
       <PopoverTrigger asChild>
         <Button
           variant="outline"

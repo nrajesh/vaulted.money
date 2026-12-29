@@ -17,6 +17,8 @@ const account = (id: string, over: Partial<Payee> = {}) =>
     ...over,
   }) as Payee;
 let accounts: Payee[] = [];
+let selectedRows: string[] = [];
+const clearSelection = vi.fn();
 
 vi.mock("@/contexts/TransactionsContext", () => ({
   useTransactions: () => ({
@@ -40,7 +42,8 @@ vi.mock("@/context/DataProviderContext", () => ({
 }));
 vi.mock("@/hooks/usePayeeManagement", () => ({
   usePayeeManagement: () => ({
-    selectedRows: [],
+    selectedRows,
+    handleSelectAll: clearSelection,
     searchTerm: "",
     currentPage: 1,
     itemsPerPage: 10,
@@ -51,10 +54,12 @@ vi.mock("@/components/management/EntityManagementPage", () => ({
   default: (props: {
     data: Payee[];
     aboveList: React.ReactNode;
+    selectionActions: React.ReactNode;
     cardActions: (a: Payee) => { label: string; onSelect: () => void }[];
   }) => (
     <div>
       {props.aboveList}
+      {props.selectionActions}
       {props.data.map((a) => (
         <div key={a.id} data-testid="account">
           {a.name}
@@ -94,6 +99,8 @@ describe("hiding and ordering accounts", () => {
   beforeEach(() => {
     localStorage.clear();
     update.mockClear();
+    clearSelection.mockClear();
+    selectedRows = [];
     accounts = [account("A"), account("B"), account("Old", { hidden: true })];
   });
 
@@ -113,6 +120,40 @@ describe("hiding and ordering accounts", () => {
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith("l1", [
         { vendorId: "B", changes: { hidden: true } },
+      ]),
+    );
+  });
+
+  const bothHidden = [
+    { vendorId: "A", changes: { hidden: true } },
+    { vendorId: "B", changes: { hidden: true } },
+  ];
+
+  it("hides every selected account from the selection bar", async () => {
+    selectedRows = ["A", "B"];
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Hide selected" }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith("l1", bothHidden));
+    await waitFor(() => expect(clearSelection).toHaveBeenCalled());
+  });
+
+  it("hides every selected account from the menu of one of them", async () => {
+    selectedRows = ["A", "B"];
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Hide 2 accounts B" }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith("l1", bothHidden));
+  });
+
+  it("shows selected accounts again when all of them are hidden", async () => {
+    localStorage.setItem("accounts_show_hidden", "1");
+    accounts = [account("A", { hidden: true }), account("B", { hidden: true })];
+    selectedRows = ["A", "B"];
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Show selected" }));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith("l1", [
+        { vendorId: "A", changes: { hidden: false } },
+        { vendorId: "B", changes: { hidden: false } },
       ]),
     );
   });

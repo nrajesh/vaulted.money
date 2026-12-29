@@ -146,6 +146,15 @@ export const useTransactionFormLogic = ({
   const startingTypeRef = useRef(startingType);
   startingTypeRef.current = startingType;
 
+  // The window stays mounted while closed. Set the new entry's type while
+  // rendering, so no effect below runs with the type it showed last time.
+  const opened = isOpen ? (transactionToEdit ?? null) : undefined;
+  const [previousOpened, setPreviousOpened] = useState<typeof opened>();
+  if (opened !== previousOpened) {
+    setPreviousOpened(opened);
+    if (opened !== undefined) setTransactionType(startingType());
+  }
+
   // The other side of a saved transfer was made with it, so a saved entry
   // neither becomes a transfer nor stops being one.
   const lockedType = !isSaved ? null : isLinked ? "transfer" : "not-transfer";
@@ -187,10 +196,19 @@ export const useTransactionFormLogic = ({
   const schedulesRef = useRef(scheduledTransactions);
   schedulesRef.current = scheduledTransactions;
 
+  // What the fill-in of the payee's usual category last wrote, so a later
+  // payee change can replace or clear it without touching anything the user
+  // typed, picked or copied.
+  const filledIn = useRef<{ category: string; subCategory: string } | null>(
+    null,
+  );
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
       setTransactionType(startingTypeRef.current());
+      // Nothing is filled in yet: what the last entry was given is not ours.
+      filledIn.current = null;
       if (transactionToEdit) {
         // Repeats comes from the schedule the row belongs to. A row linked to
         // none does not repeat, whatever was once typed on it.
@@ -367,6 +385,9 @@ export const useTransactionFormLogic = ({
 
   // Auto set Category to Transfer
   useEffect(() => {
+    // Just reset: this render still has the last entry's payee. The next one
+    // runs this again with the right one.
+    if (getValues("vendor") !== vendorValue) return;
     if (isTransfer) {
       const current = getValues("category");
       if (!keptCategory) {
@@ -378,7 +399,7 @@ export const useTransactionFormLogic = ({
     } else if (getValues("category") === "Transfer") {
       setValue("category", "");
     }
-  }, [isTransfer, keptCategory, setValue, getValues]);
+  }, [isTransfer, keptCategory, vendorValue, setValue, getValues]);
 
   // Fill the payee's usual category when the payee is chosen. The lookup reads
   // only this device's own history, so it needs no AI provider. It never
@@ -391,13 +412,10 @@ export const useTransactionFormLogic = ({
       ),
     [allTransactions],
   );
-  // What this fill-in last wrote, so a later payee change can replace or clear
-  // it without touching anything the user typed or picked themselves.
-  const filledIn = useRef<{ category: string; subCategory: string } | null>(
-    null,
-  );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
+    // As above: the payee of the last entry says nothing about this one.
+    if (getValues("vendor") !== vendorValue) return;
     if (transactionToEdit && vendorValue === baselineVendor) return;
 
     const category = getValues("category") || "";

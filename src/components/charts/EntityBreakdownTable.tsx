@@ -1,5 +1,6 @@
 "use client";
 
+import { newestFirst } from "@/utils/transactionOrder";
 import { useMemo, useState } from "react";
 import { type Transaction } from "@/data/finance-data";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -147,7 +148,7 @@ function getSubCategoryTransactions(
         t.category === category &&
         (t.sub_category || labels.uncategorized) === subCategory,
     )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort(newestFirst);
 }
 
 export function EntityBreakdownTable({

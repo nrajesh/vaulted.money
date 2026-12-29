@@ -1,4 +1,5 @@
 import type { Transaction } from "@/types/dataProvider";
+import { oldestFirst } from "@/utils/transactionOrder";
 
 /**
  * The balance of an account right after each of its transactions.
@@ -21,21 +22,7 @@ export function computeRunningBalances(
   startingBalances: ReadonlyMap<string, number>,
 ): Map<string, number> {
   const key = (account: string) => (account || "").trim().toLowerCase();
-  const time = (value: string) => {
-    const parsed = new Date(value).getTime();
-    return Number.isNaN(parsed) ? 0 : parsed;
-  };
-
-  // The calendar day is read from the stored text, so two rows of one day
-  // are ordered by when they were saved whatever time of day they carry.
-  const dayOf = (value: string) => value.slice(0, 10);
-  const ordered = [...transactions].sort(
-    (a, b) =>
-      dayOf(a.date).localeCompare(dayOf(b.date)) ||
-      time(a.created_at) - time(b.created_at) ||
-      time(a.date) - time(b.date) ||
-      a.id.localeCompare(b.id),
-  );
+  const ordered = [...transactions].sort(oldestFirst);
 
   const running = new Map<string, number>();
   const forecast = new Map<string, number>();

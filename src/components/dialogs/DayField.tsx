@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { addMonths, format, parseISO, startOfMonth } from "date-fns";
+import { useState } from "react";
+import { format, parseISO } from "date-fns";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -49,7 +49,6 @@ export const DayField = ({
   const selected = value ? parseISO(value) : undefined;
   const firstDay = parseISO(min);
   const [month, setMonth] = useState(selected ?? firstDay);
-  const touch = useRef<{ x: number; y: number } | null>(null);
   // A phone has no room above or below the field, so the calendar gets the
   // middle of the screen there.
   const compact = useIsCompactScreen();
@@ -57,32 +56,9 @@ export const DayField = ({
     ? [Dialog, DialogTrigger]
     : [Popover, PopoverTrigger];
 
-  // Left or up shows the next month, right or down the one before.
-  const swipe = (x: number, y: number) => {
-    const from = touch.current;
-    touch.current = null;
-    if (!from) return;
-    const [dx, dy] = [x - from.x, y - from.y];
-    const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-    if (Math.abs(distance) < 50) return;
-    const next = addMonths(month, distance < 0 ? 1 : -1);
-    if (next >= startOfMonth(firstDay)) setMonth(next);
-  };
-
   const picker = (
     <>
-      <div
-        data-testid="day-swipe"
-        className="flex touch-none justify-center"
-        onTouchStart={(e) => {
-          const { clientX, clientY } = e.touches[0];
-          touch.current = { x: clientX, y: clientY };
-        }}
-        onTouchEnd={(e) => {
-          const { clientX, clientY } = e.changedTouches[0];
-          swipe(clientX, clientY);
-        }}
-      >
+      <div className="flex justify-center">
         <Calendar
           mode="single"
           selected={selected}

@@ -63,6 +63,7 @@ import {
 } from "./hooks/useTransactionFormLogic";
 import { useTranslation } from "react-i18next";
 import { useIsCompactScreen } from "@/hooks/use-mobile";
+import { useKeyboardHeight } from "@/hooks/useKeyboardHeight";
 import { isAiReady } from "@/utils/aiModels";
 import {
   AttachmentField,
@@ -206,6 +207,8 @@ const MobilePickerView = ({
   onCreate?: (value: string) => void;
 }) => {
   const [query, setQuery] = React.useState("");
+  // Room under the last row, so it can be scrolled clear of the keyboard.
+  const keyboardHeight = useKeyboardHeight();
   const normalizedQuery = query.trim().toLowerCase();
   const filteredOptions = normalizedQuery
     ? options.filter(
@@ -250,7 +253,10 @@ const MobilePickerView = ({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto"
+        style={{ paddingBottom: keyboardHeight || undefined }}
+      >
         {canCreate && (
           <button
             type="button"

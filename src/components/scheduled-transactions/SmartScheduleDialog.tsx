@@ -416,7 +416,7 @@ export function SmartScheduleDialog({
                       <div
                         className={`grid grid-cols-[auto_minmax(0,1fr)_7rem] gap-x-3 gap-y-1 p-3 sm:grid-cols-12 sm:gap-4 sm:p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
                       >
-                        <div className="row-span-3 flex flex-col items-center justify-center gap-1 sm:col-span-1 sm:row-span-1">
+                        <div className="row-span-3 flex flex-col items-center justify-center gap-2 sm:col-span-1 sm:row-span-1">
                           <Checkbox
                             aria-label={t("scheduled.smart.selectOne", {
                               number: idx + 1,

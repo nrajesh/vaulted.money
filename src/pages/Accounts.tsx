@@ -35,6 +35,7 @@ import type { AccountBulkChange } from "@/types/dataProvider";
 
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import { filterAccounts } from "@/utils/searchFilters";
+import { showError, showSuccess } from "@/utils/toast";
 
 const AccountsPage = () => {
   const { t } = useTranslation();
@@ -111,6 +112,67 @@ const AccountsPage = () => {
     await dataProvider.updateManyAccountDetails(activeLedger.id, changes);
     await invalidateAllData();
   };
+  // Hiding from the selection bar, or from the menu of a selected card, is for
+  // everything selected: the menu used to hide only the card it opened on.
+  const setHidden = async (ids: string[], hidden: boolean) => {
+    try {
+      await save(ids.map((vendorId) => ({ vendorId, changes: { hidden } })));
+      if (selectedAccounts.some(({ id }) => ids.includes(id)))
+        managementProps.handleSelectAll(false, []);
+      if (ids.length > 1)
+        showSuccess(
+          hidden
+            ? t("accountBulkEdit.hiddenDone", {
+                count: ids.length,
+                defaultValue: "{{count}} accounts hidden.",
+              })
+            : t("accountBulkEdit.shownDone", {
+                count: ids.length,
+                defaultValue: "{{count}} accounts shown.",
+              }),
+        );
+    } catch (error) {
+      showError(
+        t("accountBulkEdit.failed", {
+          message: (error as Error).message,
+          defaultValue: "Could not update the accounts: {{message}}",
+        }),
+      );
+    }
+  };
+  /** Something still visible is selected, so the one button hides. */
+  const willHide = selectedAccounts.some((account) => !account.hidden);
+  const hideSelectedLabel = willHide
+    ? t("accountBulkEdit.hideSelected", { defaultValue: "Hide selected" })
+    : t("accountBulkEdit.showSelected", { defaultValue: "Show selected" });
+  const hideAction = (account: Payee) => {
+    const many =
+      selectedAccounts.length > 1 && selectedAccounts.includes(account);
+    const hide = many ? willHide : !account.hidden;
+    const count = selectedAccounts.length;
+    return {
+      id: "hide",
+      label: many
+        ? hide
+          ? t("accountBulkEdit.hideMany", {
+              count,
+              defaultValue: "Hide {{count}} accounts",
+            })
+          : t("accountBulkEdit.showMany", {
+              count,
+              defaultValue: "Show {{count}} accounts",
+            })
+        : hide
+          ? t("accounts.hide", { defaultValue: "Hide account" })
+          : t("accounts.show", { defaultValue: "Show account" }),
+      icon: hide ? EyeOff : Eye,
+      onSelect: () =>
+        void setHidden(
+          many ? selectedAccounts.map(({ id }) => id) : [account.id],
+          hide,
+        ),
+    };
+  };
   const saveOrder = (ids: string[] | null) => {
     if (!ids) return;
     void save(
@@ -145,17 +207,7 @@ const AccountsPage = () => {
         icon: step < 0 ? ArrowUp : ArrowDown,
         onSelect: () => move(account, step),
       })),
-    {
-      id: "hide",
-      label: account.hidden
-        ? t("accounts.show", { defaultValue: "Show account" })
-        : t("accounts.hide", { defaultValue: "Hide account" }),
-      icon: account.hidden ? Eye : EyeOff,
-      onSelect: () =>
-        void save([
-          { vendorId: account.id, changes: { hidden: !account.hidden } },
-        ]),
-    },
+    hideAction(account),
   ];
 
   // "Add account" from the app icon's shortcuts (see appActions.ts).
@@ -333,20 +385,47 @@ const AccountsPage = () => {
           AccountBalanceReconciliationDialog
         }
         selectionActions={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsBulkEditOpen(true)}
-            disabled={selectedAccounts.length === 0}
-            className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
-            title={editSelectedLabel}
-          >
-            <Pencil className="h-4 w-4" />
-            <span className="sr-only">{editSelectedLabel}</span>
-            <span className="hidden sm:inline sm:ml-1">
-              {t("accountBulkEdit.edit", { defaultValue: "Edit" })}
-            </span>
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                void setHidden(
+                  selectedAccounts.map(({ id }) => id),
+                  willHide,
+                )
+              }
+              disabled={selectedAccounts.length === 0}
+              className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+              title={hideSelectedLabel}
+              aria-label={hideSelectedLabel}
+            >
+              {willHide ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline sm:ml-1">
+                {willHide
+                  ? t("accountBulkEdit.hideShort", { defaultValue: "Hide" })
+                  : t("accountBulkEdit.showShort", { defaultValue: "Show" })}
+              </span>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsBulkEditOpen(true)}
+              disabled={selectedAccounts.length === 0}
+              className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+              title={editSelectedLabel}
+            >
+              <Pencil className="h-4 w-4" />
+              <span className="sr-only">{editSelectedLabel}</span>
+              <span className="hidden sm:inline sm:ml-1">
+                {t("accountBulkEdit.edit", { defaultValue: "Edit" })}
+              </span>
+            </Button>
+          </>
         }
         groupBy="type"
         groupLabel={typeLabel}

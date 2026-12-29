@@ -180,6 +180,8 @@
   :root {
     --safe-area-left: env(safe-area-inset-left, 0px);
     --safe-area-right: env(safe-area-inset-right, 0px);
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   body {
@@ -230,6 +232,22 @@
 @layer components {
   /* In the components layer so utilities such as \`absolute\` still win. */
   @media (pointer: coarse), (max-width: 767px) {
+    /* Every checkbox has this one. It is smaller than .touch-target so that in
+       a tight list no checkbox reaches over the one above or below it. */
+    .checkbox-target {
+      position: relative;
+    }
+
+    .checkbox-target::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 36px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+    }
+
     .touch-target {
       position: relative;
     }
@@ -244,6 +262,17 @@
       min-width: 48px;
       min-height: 48px;
       transform: translate(-50%, -50%);
+    }
+
+    /* Two small controls side by side: each area leans away from the other,
+       so neither covers its neighbour. Put -start on the first (with a higher
+       z-index) and -end on the second. */
+    .touch-target-start::after {
+      transform: translate(-62%, -50%);
+    }
+
+    .touch-target-end::after {
+      transform: translate(-38%, -50%);
     }
   }
 }
@@ -454,11 +483,11 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .app-table-toolbar {
-    @apply sticky top-0 z-10 rounded-xl border px-3 py-2.5 shadow-sm backdrop-blur-sm transition-all;
+    @apply rounded-xl border px-3 py-2 shadow-sm;
   }
 
   .app-table-toolbar-active {
-    @apply border-border bg-muted/70 dark:bg-slate-800/70 animate-in slide-in-from-top-2;
+    @apply border-border bg-muted/70 dark:bg-slate-800/70 animate-in fade-in-0;
   }
 
   .app-table-toolbar-idle {
@@ -470,6 +499,26 @@ html[data-reduce-motion="true"] *::after {
      row behind the details panel. */
   .app-mobile-row {
     @apply rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+  }
+
+  /* A card being dragged by its handle (useCardReorder): it is lifted, and the
+     others slide aside to show where it would land. */
+  [data-reorder-state] {
+    @apply relative;
+  }
+
+  [data-reorder-state="aside"],
+  [data-reorder-state="dropped"] {
+    transition: transform 200ms ease-out;
+  }
+
+  [data-reorder-state="lifted"],
+  [data-reorder-state="dropped"] {
+    @apply z-30;
+  }
+
+  [data-reorder-state="lifted"] .app-mobile-row {
+    @apply border-primary shadow-2xl ring-1 ring-primary;
   }
 
   .app-row-selected {
@@ -561,6 +610,18 @@ input[type="date"] {
   appearance: none;
   min-width: 0;
   max-width: 100%;
+}
+
+/* The selection bar sits where the round + button is; nothing is added while
+   rows are being picked. */
+body:has(.app-table-toolbar-active) [data-add-button] {
+  display: none;
+}
+
+@media (width < 48rem) {
+  body:has(.app-table-toolbar-active) [data-floating-add] {
+    display: none;
+  }
 }
 
 /* Room to scroll the last row clear of a page's floating + button. */
