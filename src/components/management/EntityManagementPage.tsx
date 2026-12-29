@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -354,6 +355,39 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           costs width and a second border. */}
       <div className="space-y-4">
         <div className="space-y-4">
+          {aboveList}
+          <TableComponent
+            data={currentData}
+            extraActions={cardActions}
+            onReorder={onReorder}
+            badge={badge}
+            columns={columns}
+            isLoading={isLoading}
+            selectedRows={selectedRows}
+            handleRowSelect={(id: string, checked: boolean) => {
+              if (id.includes(",")) {
+                handleSelectAll(checked, currentData);
+              } else {
+                handleRowSelect(id, checked);
+              }
+            }}
+            handleEditClick={customEditHandler || handleEditClick}
+            handleDeleteClick={handleDeleteClick}
+            isDeletable={isDeletable}
+            isEditing={isEditing}
+            isUpdating={isUpdating}
+            groupBy={groupBy}
+            groupLabel={groupLabel}
+            uniformRows={uniformRows}
+          />
+        </div>
+        {/* Below the list, so that ticking a row never moves the rows. */}
+        <div
+          className={cn(
+            "pager-dock space-y-2",
+            disablePagination && numSelected === 0 && "hidden",
+          )}
+        >
           <div
             className={`app-table-toolbar ${
               numSelected > 0
@@ -365,7 +399,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           >
             <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="px-1 text-sm font-medium">
+                <span aria-live="polite" className="px-1 text-sm font-medium">
                   {t("management.status.selected", {
                     count: numSelected,
                     defaultValue: "{{count}} selected",
@@ -422,68 +456,44 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
               </div>
             </div>
           </div>
-          {aboveList}
-          <TableComponent
-            data={currentData}
-            extraActions={cardActions}
-            onReorder={onReorder}
-            badge={badge}
-            columns={columns}
-            isLoading={isLoading}
-            selectedRows={selectedRows}
-            handleRowSelect={(id: string, checked: boolean) => {
-              if (id.includes(",")) {
-                handleSelectAll(checked, currentData);
-              } else {
-                handleRowSelect(id, checked);
-              }
-            }}
-            handleEditClick={customEditHandler || handleEditClick}
-            handleDeleteClick={handleDeleteClick}
-            isDeletable={isDeletable}
-            isEditing={isEditing}
-            isUpdating={isUpdating}
-            groupBy={groupBy}
-            groupLabel={groupLabel}
-            uniformRows={uniformRows}
-          />
-        </div>
-        {!disablePagination && (
-          <div className="pager-dock flex items-center justify-between gap-2 pr-16 md:pr-0">
-            <div className="text-sm text-muted-foreground">
-              {numSelected > 0
-                ? t("management.status.rowsSelected", {
-                    selected: numSelected,
-                    total: filteredData.length,
-                    defaultValue: "{{selected}} of {{total}} row(s) selected.",
-                  })
-                : t("management.status.showing", {
-                    from: startIndex + 1,
-                    to: Math.min(endIndex, filteredData.length),
-                    total: filteredData.length,
-                    name: entityNamePlural,
-                    defaultValue:
-                      "Showing {{from}} to {{to}} of {{total}} {{name}}",
-                  })}
+          {!disablePagination && (
+            <div className="flex items-center justify-between gap-2 pr-16 md:pr-0">
+              <div className="text-sm text-muted-foreground">
+                {numSelected > 0
+                  ? t("management.status.rowsSelected", {
+                      selected: numSelected,
+                      total: filteredData.length,
+                      defaultValue:
+                        "{{selected}} of {{total}} row(s) selected.",
+                    })
+                  : t("management.status.showing", {
+                      from: startIndex + 1,
+                      to: Math.min(endIndex, filteredData.length),
+                      total: filteredData.length,
+                      name: entityNamePlural,
+                      defaultValue:
+                        "Showing {{from}} to {{to}} of {{total}} {{name}}",
+                    })}
+              </div>
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() => setCurrentPage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                    />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             </div>
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    onClick={() => setCurrentPage(currentPage - 1)}
-                    disabled={currentPage === 1}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    onClick={() => setCurrentPage(currentPage + 1)}
-                    disabled={currentPage === totalPages || totalPages === 0}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       {AddEditDialogComponent && (
         <AddEditDialogComponent

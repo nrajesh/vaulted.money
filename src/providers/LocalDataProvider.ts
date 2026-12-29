@@ -1,3 +1,4 @@
+import { newestFirst } from "@/utils/transactionOrder";
 import { planSchedule } from "@/utils/scheduleUtils";
 import { readCurrencyState } from "@/api/currencySettings";
 import { prepareBackupForAdding } from "@/utils/backupMerge";
@@ -202,11 +203,11 @@ export class LocalDataProvider implements DataProvider {
   // Transactions
   async getTransactions(ledgerId: string): Promise<Transaction[]> {
     if (ledgerId) {
-      return await db.transactions
+      const rows = await db.transactions
         .where("user_id")
         .equals(ledgerId)
-        .reverse()
-        .sortBy("date");
+        .toArray();
+      return rows.sort(newestFirst);
     }
     // Fallback for migration/empty state
     return await db.transactions.orderBy("date").reverse().toArray();

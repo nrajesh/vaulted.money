@@ -12,6 +12,11 @@ import {
 import { Command as CommandPrimitive, defaultFilter } from "cmdk";
 import { cn } from "@/lib/utils";
 import { useRegisterFormControlId } from "@/components/ui/form";
+import { hiddenByKeyboard } from "@/hooks/useKeyboardHeight";
+
+/** Kept free under the open list, and the least that still shows two rows. */
+const LIST_MARGIN = 8;
+const SHORTEST_LIST = 88;
 
 interface ComboboxProps {
   options: {
@@ -70,6 +75,37 @@ export function Combobox({
   // True once the keyboard user has moved the highlight with the arrow keys.
   // Only then does Tab accept the highlighted row (as Enter does).
   const arrowedRef = React.useRef(false);
+
+  // Near the end of a window the list opens below the edge, or behind the
+  // keyboard once that has slid up: bring it into view, and make it shorter
+  // when the window cannot scroll far enough.
+  React.useEffect(() => {
+    if (!open) return;
+    const show = () => {
+      const list = listRef.current;
+      if (!list) return;
+      list.style.maxHeight = "";
+      list.scrollIntoView?.({ block: "nearest" });
+      const tooLow = () =>
+        list.getBoundingClientRect().bottom +
+        LIST_MARGIN -
+        (window.innerHeight - hiddenByKeyboard());
+      for (
+        let box = list.parentElement;
+        box && tooLow() > 0;
+        box = box.parentElement
+      ) {
+        if (/auto|scroll/.test(getComputedStyle(box).overflowY))
+          box.scrollTop += tooLow();
+      }
+      if (tooLow() > 0)
+        list.style.maxHeight = `${Math.max(SHORTEST_LIST, list.clientHeight - tooLow())}px`;
+    };
+    show();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", show);
+    return () => viewport?.removeEventListener("resize", show);
+  }, [open]);
 
   const selectedOption = options.find((option) => option.value === value);
   // What the box shows for the choice made, listed or newly typed.

@@ -56,6 +56,7 @@ describe("accountBulkChange", () => {
       currency: "EUR",
       startingBalance: "3.7",
       creditLimit: "",
+      hidden: false,
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({});
     expect(
@@ -69,6 +70,7 @@ describe("accountBulkChange", () => {
       currency: "EUR",
       startingBalance: "3.7",
       creditLimit: "3750",
+      hidden: false,
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({
       type: "Credit Card",
@@ -137,6 +139,24 @@ describe("AccountBulkEditDialog", () => {
         changes: { type: "Credit Card", credit_limit: 3750 },
       },
     ]);
+  });
+
+  it("hides all of them, except one that is kept", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(
+      screen.getByRole("combobox", { name: "Visibility for all accounts" }),
+    );
+    await user.click(screen.getByRole("option", { name: "Hidden" }));
+    const kept = screen.getByRole("switch", { name: "Hidden for ABN Amro CC" });
+    expect(kept).toBeChecked();
+    await user.click(kept);
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(updateManyAccountDetails).toHaveBeenCalledWith("ledger-1", [
+        { vendorId: "v1", changes: { hidden: true } },
+      ]),
+    );
   });
 
   it("will not save an empty balance", async () => {

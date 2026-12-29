@@ -15,8 +15,10 @@ const open = () => {
   fireEvent.click(screen.getByRole("button", { name: /^Start date:/ }));
 };
 
+const month = (name: string) => screen.getByRole("grid", { name });
+
 const swipe = (dx: number, dy: number) => {
-  const area = screen.getByTestId("day-swipe");
+  const area = screen.getByTestId("calendar-swipe");
   fireEvent.touchStart(area, {
     touches: [{ clientX: 200, clientY: 300 }],
   });
@@ -30,19 +32,32 @@ describe("DayField", () => {
 
   it("changes month with a swipe, either way round", () => {
     open();
-    expect(screen.getByText("January 2030")).toBeInTheDocument();
+    expect(month("January 2030")).toBeInTheDocument();
     swipe(-120, 5);
-    expect(screen.getByText("February 2030")).toBeInTheDocument();
+    expect(month("February 2030")).toBeInTheDocument();
     swipe(0, -120);
-    expect(screen.getByText("March 2030")).toBeInTheDocument();
+    expect(month("March 2030")).toBeInTheDocument();
     swipe(120, 0);
-    expect(screen.getByText("February 2030")).toBeInTheDocument();
+    expect(month("February 2030")).toBeInTheDocument();
+  });
+
+  it("changes month with the arrows, and jumps with the year list", () => {
+    open();
+    const arrows = screen.getByRole("navigation");
+    // Taps between the arrows reach the month and year underneath.
+    expect(arrows).toHaveClass("z-10", "pointer-events-none");
+    fireEvent.click(screen.getByRole("button", { name: /Next Month/ }));
+    expect(month("February 2030")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: /Year/ }), {
+      target: { value: "2032" },
+    });
+    expect(month("February 2032")).toBeInTheDocument();
   });
 
   it("does not swipe back past the first allowed month", () => {
     open();
     swipe(120, 0);
-    expect(screen.getByText("January 2030")).toBeInTheDocument();
+    expect(month("January 2030")).toBeInTheDocument();
   });
 
   it("opens in the middle of a phone screen, so no part is cut off", () => {

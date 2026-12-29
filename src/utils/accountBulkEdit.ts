@@ -12,6 +12,7 @@ export interface AccountBulkRow {
   currency: string;
   startingBalance: string;
   creditLimit: string;
+  hidden: boolean;
 }
 
 export const rowFromAccount = (account: Payee): AccountBulkRow => ({
@@ -22,6 +23,7 @@ export const rowFromAccount = (account: Payee): AccountBulkRow => ({
     account.credit_limit === undefined || account.credit_limit === null
       ? ""
       : String(account.credit_limit),
+  hidden: !!account.hidden,
 });
 
 export const parseAccountNumber = (text: string): number | null => {
@@ -44,6 +46,7 @@ export function accountBulkChange(
   if (row.type !== before.type) changes.type = row.type;
   if (row.currency && row.currency !== before.currency)
     changes.currency = row.currency;
+  if (row.hidden !== before.hidden) changes.hidden = row.hidden;
   const balance = parseAccountNumber(row.startingBalance);
   if (balance === null || Number.isNaN(balance)) return "invalid";
   if (balance !== (account.starting_balance ?? 0))

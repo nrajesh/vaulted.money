@@ -10,9 +10,15 @@ export interface SortConfig<T> {
 interface UseTableSortProps<T> {
   data: T[];
   initialSort?: SortConfig<T>;
+  /** Ascending order for a column that needs more than its own value. */
+  comparators?: Partial<Record<string, (a: T, b: T) => number>>;
 }
 
-export function useTableSort<T>({ data, initialSort }: UseTableSortProps<T>) {
+export function useTableSort<T>({
+  data,
+  initialSort,
+  comparators,
+}: UseTableSortProps<T>) {
   const [sortConfig, setSortConfig] = useState<SortConfig<T> | null>(
     initialSort || null,
   );
@@ -22,6 +28,12 @@ export function useTableSort<T>({ data, initialSort }: UseTableSortProps<T>) {
 
     const { key, direction } = sortConfig;
     const isAsc = direction === "asc";
+
+    const ascending = comparators?.[key as string];
+    if (ascending)
+      return [...data].sort((a, b) =>
+        isAsc ? ascending(a, b) : ascending(b, a),
+      );
 
     // Optimization: Determine the value accessor once, outside the loop.
     // This avoids repeated string splitting and type checking for every comparison.
@@ -67,7 +79,7 @@ export function useTableSort<T>({ data, initialSort }: UseTableSortProps<T>) {
       }
       return 0;
     });
-  }, [data, sortConfig]);
+  }, [data, sortConfig, comparators]);
 
   const handleHeaderClick = (key: keyof T | string) => {
     setSortConfig((currentSort) => {

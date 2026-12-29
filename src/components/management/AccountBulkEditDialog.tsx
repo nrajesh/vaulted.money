@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Combobox } from "@/components/ui/combobox";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -60,8 +61,8 @@ interface AccountBulkEditDialogProps {
 }
 
 /**
- * Accounts > select > Edit: change the type, currency, starting balance and
- * (for credit cards) credit limit of several accounts at once. "For all"
+ * Accounts > select > Edit: change the type, currency, starting balance,
+ * visibility and (for credit cards) credit limit of several accounts at once. "For all"
  * fills a field in every row; each row can still be changed on its own.
  * Saved in one go with `updateManyAccountDetails`, as the Local API's
  * `PATCH /ledgers/{id}/accounts` does.
@@ -111,6 +112,10 @@ const AccountBulkEditDialog = ({
     creditLimit: t("accountBulkEdit.fields.creditLimit", {
       defaultValue: "Credit limit",
     }),
+    visibility: t("accountBulkEdit.fields.visibility", {
+      defaultValue: "Visibility",
+    }),
+    hidden: t("accounts.hidden", { defaultValue: "Hidden" }),
   };
   const fieldFor = (field: string, name: string) =>
     t("accountBulkEdit.fieldFor", {
@@ -214,7 +219,7 @@ const AccountBulkEditDialog = ({
           <DialogDescription>
             {t("accountBulkEdit.intro", {
               defaultValue:
-                "Set a type or currency for all of them, or change each account below. Names are changed one at a time with Edit.",
+                "Set a type, currency or visibility for all of them, or change each account below. Names are changed one at a time with Edit.",
             })}
           </DialogDescription>
         </DialogHeader>
@@ -283,6 +288,35 @@ const AccountBulkEditDialog = ({
                   defaultValue: "Search currency...",
                 })}
               />
+            </div>
+            <div data-form-item="" className="grid gap-1.5">
+              <Label htmlFor="account-bulk-all-visibility">
+                {fieldLabels.visibility}
+              </Label>
+              <Select
+                value={KEEP}
+                onValueChange={(value) => {
+                  if (value !== KEEP) setAll({ hidden: value === "hidden" });
+                }}
+              >
+                <SelectTrigger
+                  id="account-bulk-all-visibility"
+                  aria-label={fieldForAll(fieldLabels.visibility)}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={KEEP}>
+                    {t("accountBulkEdit.choose", {
+                      defaultValue: "Choose to set all",
+                    })}
+                  </SelectItem>
+                  <SelectItem value="shown">
+                    {t("accountBulkEdit.shown", { defaultValue: "Shown" })}
+                  </SelectItem>
+                  <SelectItem value="hidden">{fieldLabels.hidden}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </section>
 
@@ -441,6 +475,19 @@ const AccountBulkEditDialog = ({
                         )}
                       </div>
                     )}
+                  </div>
+                  <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
+                    <Label htmlFor={`${prefix}-hidden`}>
+                      {fieldLabels.hidden}
+                    </Label>
+                    <Switch
+                      id={`${prefix}-hidden`}
+                      aria-label={fieldFor(fieldLabels.hidden, account.name)}
+                      checked={row.hidden}
+                      onCheckedChange={(hidden) =>
+                        setRow(account.id, { hidden })
+                      }
+                    />
                   </div>
                 </li>
               );

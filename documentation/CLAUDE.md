@@ -165,6 +165,12 @@ A phone's keypad offers the decimal key of the phone's region, but a number fiel
 **One tap-target rule: `.touch-target` (48px)**
 `.touch-target` (`globals.css`, `@layer components`) gives any small control an invisible hit area of at least 48px (Android 48dp; iOS asks 44pt), centred on it, on touch screens and at phone widths. Put it on checkboxes, inline icon links and icon buttons; `Button size="icon"` already has it. It only works as a hit area, so `getBoundingClientRect` still reports the control's own size; check with `document.elementFromPoint` 24px from its centre. Where two small controls sit within 44px of each other, give them a `gap-1` or more so the areas do not fight, and leave the class off dense desktop tables.
 
+**Tap areas must not cover a neighbour, and a tick must not move the list**
+On Accounts the drag handle's 48px area lay over half of the checkbox, and the selection bar appeared above the list, so the second tap landed on another row. Two small controls side by side take `touch-target-start` (with the higher z-index) and `touch-target-end`; every `Checkbox` has a 36px area of its own. The selection bar sits in the `pager-dock` below the list. In `EntityCardGrid` a tick shows at once and the cards redraw afterwards (`useDeferredValue`).
+
+**One calendar, and one way to open a searchable list on a phone**
+Arrows, month and year lists and swiping live in `ui/calendar.tsx`; never position its month caption over the arrows. `PopoverContent` limits its own height to the room on screen, and the search box opens its panel at the top of a phone's screen, clear of the keyboard. An iPhone's keyboard covers the page without making it shorter: use `useKeyboardHeight` for a list that runs to the bottom of the screen (`Combobox` and the transaction form's pickers do).
+
 **Card grids: no card inside a card, `items-start`, columns for groups, expandable tall cards**
 A grid of cards of different heights gets `items-start` (stretching leaves empty space inside the short ones). A list grouped under headings flows in CSS columns (`md:columns-2`, with `break-inside-avoid` on each group and card) instead of one grid per group, so a group of one card does not leave half a row empty. Do not wrap a list of cards in another card. A card much taller than its neighbours (a savings goal among budgets) sits closed (name, amount, bar) behind a real expand button, so rows stay level; see "Card Grids With Unequal Cards" in `documentation/UI_UX_STANDARDS.md`. Show a short list whole rather than in pages: Budgets once showed three per page, and Select All then deleted budgets nobody had seen.
 
@@ -173,6 +179,8 @@ A grid of cards of different heights gets `items-start` (stretching leaves empty
 ## Gestures — lessons learned
 
 These came from adding swipe and long press to phone cards (2.1).
+
+**A drag shows where it lands.** Reordering goes through `useCardReorder`: the card follows the finger, its neighbours slide aside, and it stays where it was dropped until the saved order arrives. Its place is moved with styles, not by redrawing the list.
 
 **New card lists use `SwipeableCard`.** Build one `CardAction` list per card and pass it to `leftAction`, `rightAction` and `menuActions`, so the swipe and the menu can never differ. Do not write another pointer handler for a list.
 
@@ -281,6 +289,12 @@ The same name can exist in several ledgers and mean different things. A query li
 
 **A transaction date is a day, saved as text with no time zone**
 Transaction and schedule dates are saved as `yyyy-MM-ddT12:00:00` (`toStoredDate`; a Dexie hook in `src/lib/storedDay.ts` applies it to every write). Never turn one into UTC text to read its day (`toISOString().slice`): use `formatDateToYYYYMMDD`. Tests must pass with `TZ=Pacific/Auckland`.
+
+**Entries of one day go by when they were saved**
+A date has no time, so sort with `newestFirst` / `oldestFirst` (`src/utils/transactionOrder.ts`), never by date alone. Running balances use the same order.
+
+**The transaction window stays mounted between openings**
+Effects in `useTransactionFormLogic` first run with the last entry's payee and type. Compare with `getValues` before writing; Duplicate lost its category this way.
 
 **Sub-category budgets match by name in any category**
 Rename or delete a `sub_category` budget only when no other sub-category in the ledger still has that name.

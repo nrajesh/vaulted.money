@@ -33,6 +33,7 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTableSort } from "@/hooks/useTableSort";
+import { oldestFirst } from "@/utils/transactionOrder";
 import { SortableHeader } from "@/components/ui/sortable-header";
 import {
   Pagination,
@@ -980,6 +981,9 @@ const TransactionMobileCard = React.memo(
 );
 TransactionMobileCard.displayName = "TransactionMobileCard";
 
+/** Entries of one day go by when they were saved. */
+const ORDER_WITHIN_COLUMNS = { date: oldestFirst };
+
 const TransactionTable = ({
   transactions,
   allData,
@@ -1084,6 +1088,7 @@ const TransactionTable = ({
     useTableSort({
       data: transactions,
       initialSort: { key: "date", direction: "desc" },
+      comparators: ORDER_WITHIN_COLUMNS,
     });
 
   // Scheduled transactions are projected months ahead, so newest-first puts
@@ -1309,142 +1314,6 @@ const TransactionTable = ({
 
   return (
     <div className="space-y-4">
-      {/* Bulk Toolbar */}
-      <div
-        className={`app-table-toolbar ${
-          numSelected > 0
-            ? "app-table-toolbar-active"
-            : "app-table-toolbar-idle"
-        } ${numSelected === 0 ? "hidden" : ""}`}
-      >
-        <div className="flex min-h-12 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="min-w-0 px-1 text-sm font-medium">
-              {t("management.status.selected", {
-                count: numSelected,
-                defaultValue: "{{count}} selected",
-              })}
-            </span>
-            <div className="h-4 w-px bg-border" />
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setSelectedIds(new Set())}
-              disabled={numSelected === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
-              title={t("management.actions.clearSelection", {
-                defaultValue: "Clear selection",
-              })}
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">
-                {t("management.actions.clearSelection", {
-                  defaultValue: "Clear selection",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("management.actions.clear", { defaultValue: "Clear" })}
-              </span>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={handleBulkDelete}
-              disabled={numSelected === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
-              title={t("management.actions.deleteSelected", {
-                defaultValue: "Delete selected",
-              })}
-            >
-              <Trash className="h-4 w-4" />
-              <span className="sr-only">
-                {t("management.actions.deleteSelected", {
-                  defaultValue: "Delete selected",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("management.actions.delete", { defaultValue: "Delete" })}
-              </span>
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={handleBulkDuplicate}
-              disabled={numSelected === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
-              title={t("transactionsTable.duplicateSelected", {
-                defaultValue: "Duplicate selected",
-              })}
-            >
-              <Copy className="h-4 w-4" />
-              <span className="sr-only">
-                {t("transactionsTable.duplicateSelected", {
-                  defaultValue: "Duplicate selected",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("transactionsTable.duplicate", {
-                  defaultValue: "Duplicate",
-                })}
-              </span>
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={handleBulkSchedule}
-              disabled={numSelected === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
-              title={t("transactionsTable.scheduleSelected", {
-                defaultValue: "Schedule selected",
-              })}
-            >
-              <CalendarClock className="h-4 w-4" />
-              <span className="sr-only">
-                {t("transactionsTable.scheduleSelected", {
-                  defaultValue: "Schedule selected",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("transactionsTable.schedule", { defaultValue: "Schedule" })}
-              </span>
-            </Button>
-            {onLinkTransactions && (
-              <Button
-                size="sm"
-                variant="default"
-                className="h-10 w-10 bg-blue-600 p-0 text-white hover:bg-blue-700 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground sm:h-9 sm:w-auto sm:px-3"
-                disabled={numSelected !== 2}
-                title={t("transactionsTable.linkPairTitle", {
-                  defaultValue: "Link selected pair",
-                })}
-                onClick={() => {
-                  const ids = Array.from(selectedIds);
-                  if (ids.length === 2 && onLinkTransactions) {
-                    onLinkTransactions(ids[0], ids[1]);
-                    setSelectedIds(new Set()); // Clear selection after linking
-                  }
-                }}
-              >
-                <Link className="h-4 w-4" />
-                <span className="sr-only">
-                  {t("transactionsTable.linkPairTitle", {
-                    defaultValue: "Link selected pair",
-                  })}
-                </span>
-                <span className="hidden sm:inline sm:ml-1">
-                  {t("transactionsTable.linkPair", {
-                    defaultValue: "Link pair",
-                  })}
-                </span>
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-
       <div>
         {/* Mobile View */}
         {/* The cards sit in one column, and in two from 576px of list width
@@ -1691,48 +1560,194 @@ const TransactionTable = ({
             )}
           </div>
 
-          <Pagination className="pager-dock-phone w-full justify-center pr-16 md:order-2 md:ml-auto md:w-auto md:justify-end md:pr-0">
-            <PaginationContent className="w-full justify-between sm:w-auto sm:justify-start">
-              <PaginationItem>
-                <PaginationFirst
-                  onClick={() => setCurrentPage(1)}
-                  disabled={currentPage === 1}
-                  className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
-                />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
-                />
-              </PaginationItem>
+          {/* On a phone the two dock together; on a wide screen the bar gets a
+              row of its own above the page buttons. */}
+          <div className="pager-dock-phone space-y-2 md:contents">
+            {/* Below the list, so that ticking a row never moves the rows. */}
+            <div
+              className={`app-table-toolbar @container md:basis-full ${
+                numSelected > 0
+                  ? "app-table-toolbar-active"
+                  : "app-table-toolbar-idle"
+              } ${numSelected === 0 ? "hidden" : ""}`}
+            >
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-live="polite"
+                    className="min-w-0 px-1 text-sm font-medium"
+                  >
+                    {t("management.status.selected", {
+                      count: numSelected,
+                      defaultValue: "{{count}} selected",
+                    })}
+                  </span>
+                  <div className="h-4 w-px bg-border" />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setSelectedIds(new Set())}
+                    disabled={numSelected === 0}
+                    className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 @2xl:h-9 @2xl:w-auto @2xl:px-3"
+                    title={t("management.actions.clearSelection", {
+                      defaultValue: "Clear selection",
+                    })}
+                  >
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">
+                      {t("management.actions.clearSelection", {
+                        defaultValue: "Clear selection",
+                      })}
+                    </span>
+                    <span className="hidden @2xl:inline @2xl:ml-1">
+                      {t("management.actions.clear", { defaultValue: "Clear" })}
+                    </span>
+                  </Button>
+                </div>
 
-              {/* Simple Page Indicator / Jumper could go here, but focusing on Nav controls for now */}
-
-              {isPhone && (
-                <PaginationItem className="text-sm text-muted-foreground">
-                  {pageStatus}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={handleBulkDelete}
+                    disabled={numSelected === 0}
+                    className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 @2xl:h-9 @2xl:w-auto @2xl:px-3"
+                    title={t("management.actions.deleteSelected", {
+                      defaultValue: "Delete selected",
+                    })}
+                  >
+                    <Trash className="h-4 w-4" />
+                    <span className="sr-only">
+                      {t("management.actions.deleteSelected", {
+                        defaultValue: "Delete selected",
+                      })}
+                    </span>
+                    <span className="hidden @2xl:inline @2xl:ml-1">
+                      {t("management.actions.delete", {
+                        defaultValue: "Delete",
+                      })}
+                    </span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleBulkDuplicate}
+                    disabled={numSelected === 0}
+                    className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 @2xl:h-9 @2xl:w-auto @2xl:px-3"
+                    title={t("transactionsTable.duplicateSelected", {
+                      defaultValue: "Duplicate selected",
+                    })}
+                  >
+                    <Copy className="h-4 w-4" />
+                    <span className="sr-only">
+                      {t("transactionsTable.duplicateSelected", {
+                        defaultValue: "Duplicate selected",
+                      })}
+                    </span>
+                    <span className="hidden @2xl:inline @2xl:ml-1">
+                      {t("transactionsTable.duplicate", {
+                        defaultValue: "Duplicate",
+                      })}
+                    </span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleBulkSchedule}
+                    disabled={numSelected === 0}
+                    className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 @2xl:h-9 @2xl:w-auto @2xl:px-3"
+                    title={t("transactionsTable.scheduleSelected", {
+                      defaultValue: "Schedule selected",
+                    })}
+                  >
+                    <CalendarClock className="h-4 w-4" />
+                    <span className="sr-only">
+                      {t("transactionsTable.scheduleSelected", {
+                        defaultValue: "Schedule selected",
+                      })}
+                    </span>
+                    <span className="hidden @2xl:inline @2xl:ml-1">
+                      {t("transactionsTable.schedule", {
+                        defaultValue: "Schedule",
+                      })}
+                    </span>
+                  </Button>
+                  {onLinkTransactions && (
+                    <Button
+                      size="sm"
+                      variant="default"
+                      className="h-10 w-10 bg-blue-600 p-0 text-white hover:bg-blue-700 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground @2xl:h-9 @2xl:w-auto @2xl:px-3"
+                      disabled={numSelected !== 2}
+                      title={t("transactionsTable.linkPairTitle", {
+                        defaultValue: "Link selected pair",
+                      })}
+                      onClick={() => {
+                        const ids = Array.from(selectedIds);
+                        if (ids.length === 2 && onLinkTransactions) {
+                          onLinkTransactions(ids[0], ids[1]);
+                          setSelectedIds(new Set()); // Clear selection after linking
+                        }
+                      }}
+                    >
+                      <Link className="h-4 w-4" />
+                      <span className="sr-only">
+                        {t("transactionsTable.linkPairTitle", {
+                          defaultValue: "Link selected pair",
+                        })}
+                      </span>
+                      <span className="hidden @2xl:inline @2xl:ml-1">
+                        {t("transactionsTable.linkPair", {
+                          defaultValue: "Link pair",
+                        })}
+                      </span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <Pagination className="w-full justify-center pr-16 md:order-2 md:ml-auto md:w-auto md:justify-end md:pr-0">
+              <PaginationContent className="w-full justify-between sm:w-auto sm:justify-start">
+                <PaginationItem>
+                  <PaginationFirst
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                    className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
+                  />
                 </PaginationItem>
-              )}
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() =>
-                    setCurrentPage((p) => Math.min(totalPages, p + 1))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
-                />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLast
-                  onClick={() => setCurrentPage(totalPages)}
-                  disabled={currentPage === totalPages}
-                  className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
+                  />
+                </PaginationItem>
+
+                {/* Simple Page Indicator / Jumper could go here, but focusing on Nav controls for now */}
+
+                {isPhone && (
+                  <PaginationItem className="text-sm text-muted-foreground">
+                    {pageStatus}
+                  </PaginationItem>
+                )}
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    disabled={currentPage === totalPages}
+                    className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
+                  />
+                </PaginationItem>
+                <PaginationItem>
+                  <PaginationLast
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages}
+                    className="h-9 w-9 p-0 sm:w-auto sm:px-2.5 [&_span]:hidden sm:[&_span]:inline"
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
         </div>
       )}
       <AttachmentViewerDialog

@@ -29,6 +29,7 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { computeRunningBalances } from "@/utils/runningBalance";
 import { transactionCopyToEdit } from "@/utils/duplicateTransaction";
+import { newestFirst } from "@/utils/transactionOrder";
 import { cn } from "@/lib/utils";
 import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
@@ -426,9 +427,7 @@ const Transactions = () => {
     } else if (sortOrder === "smallest") {
       result.sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
     } else {
-      result.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
+      result.sort(newestFirst);
     }
 
     if (limit) {

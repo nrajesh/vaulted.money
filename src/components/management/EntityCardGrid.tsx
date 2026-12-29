@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
+import { useCardReorder } from "@/hooks/useCardReorder";
 
 /**
  * One column of an entity list. On a card, the "name" column is the title,
@@ -76,6 +77,49 @@ const rendered = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
 const isBlank = (value: React.ReactNode) =>
   value === null || value === undefined || value === "" || value === "-";
 
+/** The rows ticked right now, read by the checkboxes alone. */
+const TickedRows = React.createContext<{
+  rows: string[];
+  onTick: (id: string, checked: boolean) => void;
+}>({ rows: [], onTick: () => {} });
+
+const CardCheckbox = ({
+  id,
+  ...props
+}: { id: string } & Omit<React.ComponentProps<typeof Checkbox>, "id">) => {
+  const { rows, onTick } = React.useContext(TickedRows);
+  return (
+    <Checkbox
+      {...props}
+      checked={rows.includes(id)}
+      onCheckedChange={(checked) => onTick(id, checked === true)}
+    />
+  );
+};
+
+/**
+ * Ticking has to keep up with a quick thumb. Redrawing sixty cards for each
+ * tick did not, so a tick shows at once and the cards follow (their outline,
+ * their menus) in a redraw that the next tap may interrupt.
+ */
+export const EntityCardGrid = <T extends { id: string; name: string }>(
+  props: EntityListProps<T>,
+) => {
+  const list = React.useDeferredValue(props);
+  const { selectedRows, handleRowSelect } = props;
+  const ticked = React.useMemo(
+    () => ({ rows: selectedRows, onTick: handleRowSelect }),
+    [selectedRows, handleRowSelect],
+  );
+  return (
+    <TickedRows.Provider value={ticked}>
+      <CardList list={list as unknown as EntityListProps<ListItem>} />
+    </TickedRows.Provider>
+  );
+};
+
+type ListItem = { id: string; name: string };
+
 /**
  * Accounts, payees and categories as cards, at every screen size: a name, one
  * figure and one quiet line. Clicking a card opens its details, where every
@@ -86,12 +130,11 @@ const isBlank = (value: React.ReactNode) =>
  * both. Cards that cannot be deleted (whose Edit is disabled too) do not
  * swipe, and nothing swipes while rows are selected.
  */
-export const EntityCardGrid = <T extends { id: string; name: string }>({
+const EntityCards = <T extends ListItem>({
   data,
   columns,
   isLoading,
   selectedRows,
-  handleRowSelect,
   handleEditClick,
   handleDeleteClick,
   isEditing,
@@ -112,6 +155,8 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   const primary = columns.find((c) => c.card === "primary");
   const meta = columns.filter((c) => c.card === "meta");
   const detailColumns = columns.filter((c) => c.accessor !== "name");
+
+  const handle = useCardReorder(onReorder, data.map((item) => item.id).join());
 
   // Groups keep the order of the data (the page sorts it).
   const groups = React.useMemo(() => {
@@ -218,11 +263,8 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                 selected ? "app-row-selected" : ""
               }`}
             >
-              <Checkbox
-                checked={selected}
-                onCheckedChange={(checked) =>
-                  handleRowSelect(item.id, Boolean(checked))
-                }
+              <CardCheckbox
+                id={item.id}
                 // Named after the item, so a screen reader can tell the
                 // checkboxes of a selection apart.
                 aria-label={t("management.actions.selectItem", {
@@ -230,7 +272,10 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                   defaultValue: "Select {{name}}",
                 })}
                 disabled={!deletable}
-                className="touch-target relative z-10 shrink-0"
+                className={cn(
+                  "touch-target relative z-20 shrink-0",
+                  onReorder && "touch-target-start",
+                )}
               />
               {/* The Edit and Delete buttons stay in the top right corner at
                 every text size (they used to wrap onto a row of their own at
@@ -242,18 +287,8 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                   tabIndex={-1}
                   aria-hidden="true"
                   data-drag-handle=""
-                  className="touch-target relative z-10 -mx-1 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
-                  onPointerDown={(event) =>
-                    event.currentTarget.setPointerCapture?.(event.pointerId)
-                  }
-                  onPointerUp={(event) => {
-                    const target = document
-                      .elementFromPoint(event.clientX, event.clientY)
-                      ?.closest<HTMLElement>("[data-reorder-id]")
-                      ?.dataset.reorderId;
-                    if (target && target !== item.id)
-                      onReorder(item.id, target);
-                  }}
+                  className="touch-target touch-target-end relative z-10 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
+                  {...handle}
                 >
                   <GripVertical className="h-4 w-4" />
                 </button>
@@ -483,3 +518,9 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     </div>
   );
 };
+
+/** Redrawn only when the list it is given changes, not on every tick. */
+const CardList = React.memo(({ list }: { list: EntityListProps<ListItem> }) => (
+  <EntityCards {...list} />
+));
+CardList.displayName = "CardList";
