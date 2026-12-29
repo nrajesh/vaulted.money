@@ -353,6 +353,19 @@ describe("bills in a currency with three decimals", () => {
     expect(amountOf(text)).toMatchObject({ confidence: "low" });
   });
 
+  it.each([
+    "Plank KD 1200\nTotal EUR 38.000",
+    "Plank 1200 KD\nTotal 38.000 CHF",
+    "Plank KD 1200\nTotal Rp 38.000",
+    "Plank KD 1200\nTotal 38.000",
+  ])("does not take a product code KD for dinar: %j", (text) => {
+    expect(amountOf(text)?.value).toBe(38000);
+  });
+
+  it("reads a KD bill with whole prices by the ledger's currency", () => {
+    expect(amountOf("Tea KD 2\nTotal 12.500", "KWD")?.value).toBe(12.5);
+  });
+
   it("does not take a product code for a currency", () => {
     const text = "Plank KD 1200\nTotal € 38.000";
     expect(amountOf(text)?.value).toBe(38000);

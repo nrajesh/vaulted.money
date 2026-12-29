@@ -154,8 +154,14 @@ const PART = { 2: /[.,]\d{1,2}$/, 3: /[.,]\d{1,3}$/ };
 const FULL_PART = { 2: /[.,]\d{2}$/, 3: /[.,]\d{3}$/ };
 
 const THREE_DECIMALS = /\b(?:kwd|bhd|omr|jod|tnd|lyd)\b|د\.?ك/i;
-/** "KD" is also a product code, so another currency's sign outweighs it. */
-const KD = /\bk\.?d\.?\s*\d|\d\s*k\.?d\b/i;
+/**
+ * "KD" is also a product code ("Plank KD 1200"), so it means dinar only beside
+ * a figure with three decimals, and only when no other currency is named.
+ */
+const KD = /\bk\.?d\.?\s*\d[\d.,]*[.,]\d{3}(?!\d)|[.,]\d{3}\s*k\.?d\b/i;
+/** Currencies whose prices never have three decimals. */
+const OTHER_CURRENCY =
+  /[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs|rp|idr|cny|rmb|chf|aud|cad)\b/i;
 
 /** A currency sign or code on the line: the figure there is money. */
 const CURRENCY =
@@ -164,8 +170,8 @@ const CURRENCY =
 /** What the bill says goes first, then the ledger's currency. */
 const decimalsOf = (text: string, currency?: string): Decimals =>
   THREE_DECIMALS.test(text) ||
-  (KD.test(text) && !/[€$£₹¥]/.test(text)) ||
-  (!CURRENCY.test(text) && currencyDecimals(currency) === 3)
+  (!OTHER_CURRENCY.test(text) &&
+    (KD.test(text) || currencyDecimals(currency) === 3))
     ? 3
     : 2;
 
