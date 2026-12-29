@@ -67,4 +67,5 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 
 ## Known limits
 
+- PDF bank statements in a currency with three decimals (Kuwaiti dinar) are not read: the reader looks for amounts with two. Use the bank's CSV file.
 - Dates imported on the Transactions screen before the 2.7.0 fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.

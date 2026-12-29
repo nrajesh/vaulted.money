@@ -1,5 +1,5 @@
 import { addDays, differenceInCalendarDays, parseISO } from "date-fns";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { formatDateToYYYYMMDD, roundAmount } from "@/lib/utils";
 import {
   notYetRecorded,
   projectScheduledTransactions,
@@ -26,6 +26,7 @@ export interface LimitedAccount {
   id: string;
   name: string;
   type?: string | null;
+  currency?: string | null;
   starting_balance?: number | null;
   running_balance?: number | null;
   credit_limit?: number | null;
@@ -55,7 +56,6 @@ export interface PaymentOutlook {
   limit: number | null;
 }
 
-const cents = (value: number) => Math.round(value * 100) / 100;
 const keyOf = (name: string) => name.trim().toLowerCase();
 const dayOf = (date: string) => date.slice(0, 10);
 
@@ -109,11 +109,12 @@ function closingBalances(accounts: LimitedAccount[], upcoming: Entry[]) {
   const running = new Map(
     accounts.map((a) => [keyOf(a.name), a.running_balance ?? 0]),
   );
+  const currencies = new Map(accounts.map((a) => [keyOf(a.name), a.currency]));
   for (const { account, amount, date } of oldest) {
     const key = keyOf(account);
     const before = running.get(key);
     if (before === undefined) continue;
-    const after = cents(before + amount);
+    const after = roundAmount(before + amount, currencies.get(key));
     running.set(key, after);
     if (!byAccount.has(key)) byAccount.set(key, new Map());
     byAccount.get(key)!.set(dayOf(date), after);
@@ -141,7 +142,10 @@ export function accountOutlooks(
       const key = keyOf(account.name);
       const payment = firstPayment.get(key);
       const limit = accountLimit(account);
-      const balance = account.running_balance ?? 0;
+      const balance = roundAmount(
+        account.running_balance ?? 0,
+        account.currency,
+      );
       const outlook: AccountOutlook = {
         next: payment
           ? {

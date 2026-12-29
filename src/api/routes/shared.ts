@@ -3,6 +3,7 @@ import { notFound } from "../http";
 import type { ApiServices } from "../router";
 import { readCurrencyState, makeConverter } from "../currencySettings";
 import { dayOf, todayKey } from "../compute/shared";
+import { roundAmount } from "@/lib/utils";
 
 export const ACCOUNT_TYPES = [
   "Checking",
@@ -90,7 +91,7 @@ export function accountBalance(
       balance += t.amount;
     }
   }
-  return Math.round(balance * 100) / 100;
+  return roundAmount(balance, account.currency);
 }
 
 /** Currency conversion using the rates the app currently has stored. */

@@ -163,7 +163,7 @@ In Tailwind 4, CSS outside a layer wins over every utility class. Put shared com
 Rates and percentages stay `type="number"`. A phone's keypad offers the decimal key of the phone's region, but a number field accepts only the mark of the page's language, so on a European iPhone 4,5 became 45. `src/utils/decimalComma.ts` listens on the whole document and fixes every such field; do not add a second comma handler. Check either kind in a simulator started with `-AppleLocale en_NL`: jsdom cannot show this.
 
 **Shown amounts have the currency's own decimals**
-Use `formatCurrency` or `amountText`, never a fixed 2: yen has none and the Kuwaiti dinar three, and Settings can ask for more (`amountDecimals`).
+Use `formatCurrency` or `amountText`, never a fixed 2: yen has none and the Kuwaiti dinar three, and Settings can ask for more (`amountDecimals`). Round a worked-out amount with `roundAmount(amount, currency)`, never `Math.round(x * 100) / 100`.
 
 **Combobox (cmdk) interaction**
 `Combobox` fields render as `<input>` elements, not `button[role='combobox']`. Target them by placeholder text (e.g. `"Search accounts..."`). Select results via `role="option"` or `[cmdk-item]`.

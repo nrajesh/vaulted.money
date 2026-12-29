@@ -1,3 +1,4 @@
+import { roundAmount } from "@/lib/utils";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { Fragment, useState, useEffect, useCallback } from "react";
 import {
@@ -101,7 +102,9 @@ export function SmartScheduleDialog({
             if (itemA.date.split("T")[0] !== itemB.date.split("T")[0]) continue;
 
             // Check 2: Inverse Amount (approximate)
-            if (Math.abs(itemA.amount + itemB.amount) < 0.01) {
+            if (
+              roundAmount(itemA.amount + itemB.amount, itemA.currency) === 0
+            ) {
               // Match found!
               // Create Link
               enriched[i].linkedWith = itemB.id;

@@ -18,7 +18,8 @@ import {
   notFound,
   parse,
 } from "../http";
-import { round2, dayOf, todayKey } from "../compute/shared";
+import { roundAmount } from "@/lib/utils";
+import { dayOf, todayKey } from "../compute/shared";
 import {
   groupSimilarNames,
   historicalMapping,
@@ -346,10 +347,13 @@ async function reconcileAccounts(ctx: RouteContext) {
       transactions.filter((t) => dayOf(t.date) <= asOfKey),
       asOf,
     );
-    const difference = round2(adj.actual_balance - system);
+    const difference = roundAmount(
+      adj.actual_balance - system,
+      account.currency,
+    );
     let transactionId: string | null = null;
 
-    if (Math.abs(difference) >= 0.005 && !input.dry_run) {
+    if (difference !== 0 && !input.dry_run) {
       // Same adjustment the Reconcile dialog creates.
       const created = await dp.addTransaction({
         user_id: ledger.id,

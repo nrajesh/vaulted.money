@@ -1,4 +1,5 @@
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
+import { roundAmount } from "@/lib/utils";
 import type { Transaction } from "@/types/dataProvider";
 
 export interface DayTotal {
@@ -39,8 +40,7 @@ export function dayTotals(
           total + (from === currency ? sum : convert(sum, from, currency)),
         0,
       );
-      // Adding cents leaves tiny remainders, and "-0.00" when they cancel.
-      return [day, { currency, amount: Math.round(amount * 100) / 100 || 0 }];
+      return [day, { currency, amount: roundAmount(amount, currency) }];
     }),
   );
 }

@@ -1,10 +1,12 @@
 import { format } from "date-fns";
+import { roundAmount } from "@/lib/utils";
 
 export interface DuplicateCandidate {
   date: string;
   account?: string | null;
   vendor?: string | null;
   amount: number;
+  currency?: string | null;
 }
 
 const name = (value?: string | null) =>
@@ -32,18 +34,25 @@ export const findLikelyDuplicates = (
   incoming: DuplicateCandidate[],
   existing: DuplicateCandidate[],
 ): Set<number> => {
-  const available = new Map<string, number>();
+  const available = new Map<string, DuplicateCandidate[]>();
   for (const row of existing) {
     const k = key(row);
-    available.set(k, (available.get(k) ?? 0) + 1);
+    const same = available.get(k);
+    if (same) same.push(row);
+    else available.set(k, [row]);
   }
   const duplicates = new Set<number>();
   incoming.forEach((row, index) => {
-    const k = key(row);
-    const left = available.get(k) ?? 0;
-    if (left > 0) {
+    const stored = available.get(key(row)) ?? [];
+    // Judged by the decimals of the stored currency: an imported row need not
+    // name one, and a bank's 3.33 is the same payment as a stored 3.3333.
+    const same = stored.findIndex(
+      ({ amount, currency }) =>
+        roundAmount(amount, currency) === roundAmount(row.amount, currency),
+    );
+    if (same >= 0) {
       duplicates.add(index);
-      available.set(k, left - 1);
+      stored.splice(same, 1);
     }
   });
   return duplicates;

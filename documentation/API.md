@@ -49,6 +49,7 @@ Ledger data is addressed explicitly (`/ledgers/{ledgerId}/...`); the API never d
 **Dates.** A transaction or schedule date is a calendar day with no time zone. Send `YYYY-MM-DD`; replies give `YYYY-MM-DDT12:00:00` (no `Z`), so the day is the same wherever it is read. A full timestamp is accepted and counts as the day it is on the computer running the app.
 
 Transactions, recurring transactions and budgets refer to accounts, vendors, categories and sub-categories by **name**. Renames and deletes therefore update or remove those records too, but only in the ledger in the path: another ledger that uses the same name is never changed. A rename to a name already in use returns `409` and changes nothing. The app's own edit and delete buttons do exactly the same.
+**Decimals.** Worked-out amounts (balances, totals, averages) are rounded to the decimals of their currency: 2 for euro, 0 for yen, 3 for Kuwaiti dinar, or more if Settings asks for more. Percentages have 2.
 
 ### While the app is hidden
 

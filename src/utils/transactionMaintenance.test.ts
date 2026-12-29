@@ -121,3 +121,19 @@ describe("findTransferPairs", () => {
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });
+
+it("does not link amounts that differ in the third decimal", () => {
+  const side = (id: string, account: string, amount: number) => ({
+    id,
+    account,
+    amount,
+    date: "2026-12-29T12:00:00",
+    currency: "KWD",
+    vendor: "Bank",
+    category: "",
+  });
+  const pairs = (amount: number) =>
+    findTransferPairs([side("a", "One", -1.234), side("b", "Two", amount)]);
+  expect(pairs(1.234)).toHaveLength(1);
+  expect(pairs(1.241)).toHaveLength(0);
+});

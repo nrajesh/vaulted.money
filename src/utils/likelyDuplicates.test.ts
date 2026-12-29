@@ -31,3 +31,16 @@ describe("findLikelyDuplicates", () => {
     expect(findLikelyDuplicates([row(), row()], []).size).toBe(0);
   });
 });
+
+it("tells amounts apart by the decimals of the stored currency", () => {
+  const stored = row({ amount: -1.234, currency: "KWD" });
+  const incoming = [row({ amount: -1.231 }), row({ amount: -1.234 })];
+  expect(findLikelyDuplicates(incoming, [stored])).toEqual(new Set([1]));
+  // A converted euro amount still matches the bank's two decimals.
+  expect(
+    findLikelyDuplicates(
+      [row({ amount: -3.33 })],
+      [row({ amount: -3.3333, currency: "EUR" })],
+    ),
+  ).toEqual(new Set([0]));
+});

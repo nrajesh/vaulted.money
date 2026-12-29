@@ -1,4 +1,4 @@
-import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
+import { formatDateToYYYYMMDD, roundAmount, toStoredDate } from "@/lib/utils";
 import { isSkipped } from "@/utils/scheduleUtils";
 import { ScheduledTransaction, Transaction } from "@/types/dataProvider";
 import {
@@ -219,14 +219,21 @@ export function isOccurrence(
 
 /**
  * Projected entries without the ones already recorded: a transaction on the
- * same day with the same payee and amount is that payment.
+ * same day in the same account, with the same payee and amount, is that
+ * payment.
  */
 export function notYetRecorded(
   projected: Transaction[],
   recorded: Transaction[],
 ): Transaction[] {
-  const keyOf = ({ date, vendor, amount }: Transaction) =>
-    `${formatDateToYYYYMMDD(date)}|${(vendor || "").toLowerCase().trim()}|${Number(amount).toFixed(2)}`;
+  const name = (text?: string | null) => (text || "").toLowerCase().trim();
+  const keyOf = ({ date, account, vendor, amount, currency }: Transaction) =>
+    [
+      formatDateToYYYYMMDD(date),
+      name(account),
+      name(vendor),
+      roundAmount(Number(amount), currency),
+    ].join("|");
   const known = new Set(recorded.map(keyOf));
   return projected.filter((entry) => !known.has(keyOf(entry)));
 }

@@ -2,6 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, parse } from "date-fns";
 import { amountDecimals } from "@/hooks/useAmountPreferences";
+import { roundTo } from "@/utils/amountEntry";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -23,6 +24,14 @@ export function formatCurrency(
     maximumFractionDigits: decimals,
   }).format(amount);
 }
+
+/**
+ * A worked-out amount with as many decimals as it is shown with: two would
+ * drop the last digit of a dinar. Also clears what adding decimals leaves
+ * behind (0.1 + 0.2), and never gives minus zero.
+ */
+export const roundAmount = (amount: number, currency?: string | null) =>
+  roundTo(amount, amountDecimals(currency)) || 0;
 
 /** An amount in this device's own writing, with the currency's decimals. */
 export function amountText(amount: number, currency: string): string {

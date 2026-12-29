@@ -53,7 +53,7 @@ import {
 import { Budget } from "@/data/finance-data";
 import { useLedger } from "@/contexts/LedgerContext";
 import { differenceInCalendarDays, endOfMonth, parseISO } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn, roundAmount } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -483,7 +483,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
       target_date: resolvedTargetDate,
       monthly_contribution:
         values.is_goal && computedMonthlyContribution
-          ? Math.round(computedMonthlyContribution * 100) / 100
+          ? roundAmount(computedMonthlyContribution, values.currency)
           : null,
 
       budget_scope: values.budget_scope,

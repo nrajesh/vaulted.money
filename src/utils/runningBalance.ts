@@ -1,3 +1,4 @@
+import { roundAmount } from "@/lib/utils";
 import type { Transaction } from "@/types/dataProvider";
 import { oldestFirst } from "@/utils/transactionOrder";
 
@@ -15,10 +16,10 @@ import { oldestFirst } from "@/utils/transactionOrder";
  * balances would change with the filter.
  */
 export function computeRunningBalances(
-  transactions: Pick<
+  transactions: (Pick<
     Transaction,
     "id" | "account" | "amount" | "date" | "created_at" | "is_projected"
-  >[],
+  > & { currency?: string })[],
   startingBalances: ReadonlyMap<string, number>,
 ): Map<string, number> {
   const key = (account: string) => (account || "").trim().toLowerCase();
@@ -26,19 +27,19 @@ export function computeRunningBalances(
 
   const running = new Map<string, number>();
   const forecast = new Map<string, number>();
-  // Cents, so a long list of amounts does not drift (0.1 + 0.2).
-  const cents = (value: number) => Math.round(value * 100) / 100;
   const result = new Map<string, number>();
   for (const transaction of ordered) {
     const account = key(transaction.account);
+    // Rounded each time, so a long list of amounts does not drift.
+    const round = (value: number) => roundAmount(value, transaction.currency);
     const real = running.get(account) ?? startingBalances.get(account) ?? 0;
     const due = forecast.get(account) ?? 0;
     if (transaction.is_projected) {
-      const total = cents(due + transaction.amount);
+      const total = round(due + transaction.amount);
       forecast.set(account, total);
-      result.set(transaction.id, cents(real + total));
+      result.set(transaction.id, round(real + total));
     } else {
-      const after = cents(real + transaction.amount);
+      const after = round(real + transaction.amount);
       running.set(account, after);
       result.set(transaction.id, after);
     }

@@ -1,4 +1,5 @@
 import type { DataProvider, Transaction } from "@/types/dataProvider";
+import { roundAmount } from "@/lib/utils";
 import { recordChanges, type ChangeMeta } from "@/utils/changeHistory";
 
 export interface StatementRowToAdd {
@@ -89,18 +90,23 @@ export const saveStatementRows = async (
  */
 export const alreadyInAccount = (
   rows: { index: number; date: string; amount: number }[],
-  existing: Pick<Transaction, "account" | "date" | "amount">[],
+  existing: (Pick<Transaction, "account" | "date" | "amount"> & {
+    currency?: string;
+  })[],
   account: string,
 ): Set<number> => {
+  const currency = existing.find((tx) => tx.account === account)?.currency;
+  const keyOf = ({ date, amount }: { date: string; amount: number }) =>
+    `${date.slice(0, 10)}|${roundAmount(amount, currency)}`;
   const pool = new Map<string, number>();
   for (const tx of existing) {
     if (tx.account !== account) continue;
-    const key = `${tx.date.slice(0, 10)}|${Math.round(tx.amount * 100)}`;
+    const key = keyOf(tx);
     pool.set(key, (pool.get(key) ?? 0) + 1);
   }
   const found = new Set<number>();
   for (const row of rows) {
-    const key = `${row.date.slice(0, 10)}|${Math.round(row.amount * 100)}`;
+    const key = keyOf(row);
     const left = pool.get(key) ?? 0;
     if (left > 0) {
       found.add(row.index);

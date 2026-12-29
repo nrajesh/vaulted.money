@@ -51,7 +51,8 @@ export const roundTo = (value: number, decimals: number) => {
   const rounded = Number(
     `${Math.round(Number(`${Math.abs(value)}e${decimals}`))}e-${decimals}`,
   );
-  if (Number.isNaN(rounded)) return value;
+  // Written with an exponent: a trace left by adding decimals, or huge.
+  if (Number.isNaN(rounded)) return Math.abs(value) < 1 ? 0 : value;
   return value < 0 && rounded !== 0 ? -rounded : rounded;
 };
 

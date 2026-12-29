@@ -52,3 +52,13 @@ it("never gives minus zero", () => {
     ),
   ).toBe(true);
 });
+
+it("keeps the decimals the currency has", () => {
+  const result = totals(
+    row("2026-12-29", -1.234, "KWD"),
+    row("2026-12-29", -2.002, "KWD"),
+    row("2026-12-28", -10.4, "JPY"),
+  );
+  expect(result.get("2026-12-29")?.amount).toBe(-3.236);
+  expect(result.get("2026-12-28")?.amount).toBe(-10);
+});

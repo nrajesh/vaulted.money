@@ -37,3 +37,14 @@ describe("AI bill reading", () => {
     );
   });
 });
+
+describe("the decimals of an AI answer", () => {
+  it.each([
+    [12.3456, "EUR", 12.35],
+    [1.234, "KWD", 1.234],
+    [1.234, null, 1.234],
+    [150.4, "JPY", 150],
+  ])("%f %s is %f", (amount, currency, value) => {
+    expect(fieldsFromAiAnswer({ amount, currency }).amount?.value).toBe(value);
+  });
+});

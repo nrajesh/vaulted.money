@@ -71,6 +71,40 @@ describe("upcomingEntries", () => {
       upcomingEntries([recorded], [rent], now, 7).map(({ id }) => id),
     ).toEqual(["t1"]);
   });
+
+  it("keeps the same payment from another account, and one a fils apart", () => {
+    const schedule = (id: string, over: Partial<ScheduledTransaction>) =>
+      ({
+        id,
+        date: "2026-12-31T12:00:00",
+        frequency: "Monthly",
+        account: "Joint",
+        vendor: "Phone",
+        amount: -1.234,
+        currency: "KWD",
+        ...over,
+      }) as ScheduledTransaction;
+    const recorded = {
+      ...entry("t1", "2026-12-31", -1.234),
+      vendor: "Phone",
+      currency: "KWD",
+    };
+    const upcoming = upcomingEntries(
+      [recorded],
+      [
+        schedule("same", {}),
+        schedule("other-account", { account: "Mine" }),
+        schedule("other-amount", { amount: -1.231 }),
+      ],
+      now,
+      7,
+    );
+    expect(upcoming.map((each) => each.recurrence_id ?? each.id)).toEqual([
+      "t1",
+      "other-account",
+      "other-amount",
+    ]);
+  });
 });
 
 describe("accountOutlooks", () => {
@@ -91,6 +125,15 @@ describe("accountOutlooks", () => {
     });
   });
 
+  it("keeps the third decimal of a currency that has one", () => {
+    const dinar = { currency: "KWD", running_balance: 10, min_balance: 5 };
+    // 4.996 is under the limit; rounded to two decimals it would be 5.
+    expect(outlook(dinar, entry("Rent", "2026-12-31", -5.004))).toMatchObject({
+      level: "red",
+      balance: 4.996,
+    });
+  });
+
   it("does not warn when the money arrives the same day, in either order", () => {
     const rent = entry("Rent", "2027-01-01", -1280);
     const salary = entry("Salary", "2027-01-01", 3000);
@@ -105,6 +148,11 @@ describe("accountOutlooks", () => {
         entry("Water", "2027-01-03", -48),
       ),
     ).toMatchObject({ level: "amber", balance: 262, day: "2027-01-03" });
+  });
+
+  it("does not take a trace left by adding decimals for a balance below 0", () => {
+    // 0.3 - 0.1 - 0.2 is a hair under zero.
+    expect(outlook({ running_balance: 0.3 - 0.1 - 0.2 }).level).toBeNull();
   });
 
   it("is about today when the account is already below", () => {
