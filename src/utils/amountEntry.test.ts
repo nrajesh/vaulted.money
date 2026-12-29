@@ -73,10 +73,12 @@ describe("roundTo", () => {
     [1.005, 2, 1.01],
     [-1.005, 2, -1.01],
     [10 / 3, 2, 3.33],
-    [0.0000001, 2, 0.0000001],
+    [0.0000001, 2, 0],
+    [0.3 - 0.1 - 0.2, 2, 0],
+    [1e21, 2, 1e21],
     [2.5, 0, 3],
   ])("%f to %i places", (value, places, expected) => {
-    // A value written with an exponent cannot be shifted; it is left alone.
+    // A huge value, written with an exponent, cannot be shifted: left alone.
     expect(roundTo(value, places)).toBe(expected);
   });
 });
@@ -88,6 +90,7 @@ describe("workOut", () => {
     ["90÷4", 22.5],
     ["10÷3", 3.33],
     ["0.1+0.2", 0.3],
+    ["0.3-0.1-0.2", 0],
     ["12+", 12],
     ["5-8", -3],
     ["-5+2", -3],
