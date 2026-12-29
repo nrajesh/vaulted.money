@@ -674,7 +674,9 @@ The desktop app for macOS and Linux is sold only through Polar; Windows is sold 
 | Licence keys | None. The app is MIT-licensed and free to build, and there is no Vaulted Money licensing or update server, so there is no in-app licence check |
 | Updates      | Buyers download new versions from their Polar customer portal. There is no automatic in-app updater, because it would have to phone home       |
 
-Description: One-time purchase of the Vaulted Money desktop app for macOS and Linux. Private and offline: your data stays on your computer.
+Description: One-time purchase of the Vaulted Money desktop app for macOS and Linux. Private and offline: your data stays on your computer. On Windows, get Vaulted Money from the Microsoft Store. (Then the YouTube link and "Which file do I download?", a list of the Mac and Linux files.)
+
+Pictures and film (28 December 2026, for 2.7.0): the three pictures of the `desktop` screenshot set, in order, then the app icon. Polar takes pictures only, no video, so the description links to the YouTube playlist, which opens with the main film: https://www.youtube.com/playlist?list=PLPfgQfQ1__k8. Pictures 2 and 3 were redrawn that day without a pale frame around the laptop; use a fresh `pnpm marketing:screenshots --set desktop`, not the copies in the 2.7.0 release zip.
 
 ### Price check (sandbox, checked 22 Nov 2026)
 

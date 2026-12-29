@@ -276,12 +276,18 @@ em {
 
 /* Desktop: a plain laptop (no logo, notch or window buttons), measured in
    --d, 1% of the lid's width. The deck is tilted back in 3D so the keyboard
-   and trackpad show, as in a product photo taken from just above. */
+   and trackpad show, as in a product photo taken from just above.
+   The lid draws its own edge. The light page's ring for dark devices is more
+   specific than this rule, so it is switched off here too, or it shows as a
+   pale rectangle around the laptop. */
+.device.laptop,
+.light-page .device.laptop.dark {
+  box-shadow: none;
+}
 .device.laptop {
   padding: 0;
   border-radius: 0;
   background: none;
-  box-shadow: none;
   filter: drop-shadow(
     0 calc(var(--d) * 2.5) calc(var(--d) * 4) rgba(2, 6, 23, 0.45)
   );
