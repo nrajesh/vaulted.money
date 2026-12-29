@@ -116,6 +116,8 @@ const AccountBulkEditDialog = ({
       defaultValue: "Visibility",
     }),
     hidden: t("accounts.hidden", { defaultValue: "Hidden" }),
+    closed: t("accountLimits.closed", { defaultValue: "Closed" }),
+    warnBelow: t("accountLimits.warnBelow", { defaultValue: "Warn me below" }),
   };
   const fieldFor = (field: string, name: string) =>
     t("accountBulkEdit.fieldFor", {
@@ -475,20 +477,47 @@ const AccountBulkEditDialog = ({
                         )}
                       </div>
                     )}
+                    <div data-form-item="" className="grid gap-1.5">
+                      <Label htmlFor={`${prefix}-floor`}>
+                        {fieldLabels.warnBelow}
+                      </Label>
+                      <Input
+                        id={`${prefix}-floor`}
+                        aria-label={fieldFor(
+                          fieldLabels.warnBelow,
+                          account.name,
+                        )}
+                        type="number"
+                        step="0.01"
+                        value={row.minBalance}
+                        placeholder={t("accountLimits.warnBelowEmpty", {
+                          defaultValue: "Automatic",
+                        })}
+                        onChange={(event) =>
+                          setRow(account.id, { minBalance: event.target.value })
+                        }
+                        className="tabular-nums"
+                      />
+                    </div>
                   </div>
-                  <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
-                    <Label htmlFor={`${prefix}-hidden`}>
-                      {fieldLabels.hidden}
-                    </Label>
-                    <Switch
-                      id={`${prefix}-hidden`}
-                      aria-label={fieldFor(fieldLabels.hidden, account.name)}
-                      checked={row.hidden}
-                      onCheckedChange={(hidden) =>
-                        setRow(account.id, { hidden })
-                      }
-                    />
-                  </div>
+                  {(["hidden", "closed"] as const).map((field) => (
+                    <div
+                      key={field}
+                      className="mt-3 flex min-h-11 items-center justify-between gap-3"
+                    >
+                      <Label htmlFor={`${prefix}-${field}`}>
+                        {fieldLabels[field]}
+                      </Label>
+                      <Switch
+                        id={`${prefix}-${field}`}
+                        aria-label={fieldFor(fieldLabels[field], account.name)}
+                        checked={row[field]}
+                        onCheckedChange={(on) =>
+                          setRow(account.id, { [field]: on })
+                        }
+                      />
+                    </div>
+                  ))}
                 </li>
               );
             })}

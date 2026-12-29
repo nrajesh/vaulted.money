@@ -28,6 +28,10 @@ export interface DemoAccount {
   creditLimit?: number;
   remarks: string;
   hidden?: boolean;
+  /** No longer in use: grey, and not offered for new entries. */
+  closed?: boolean;
+  /** The balance the app warns below. */
+  minBalance?: number;
 }
 
 export type DemoTransaction = Omit<
@@ -494,6 +498,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   const BROKER = "Brokerage (USD)";
   const UK = "UK Account (GBP)";
   const OLD = "Old Student Account";
+  const DEPOSIT = "Rental Deposit";
 
   const accounts: DemoAccount[] = [
     {
@@ -501,6 +506,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       currency: "EUR",
       type: "Checking",
       startingBalance: 2400,
+      minBalance: 500,
       remarks: "Salary and bills",
     },
     {
@@ -546,6 +552,14 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       startingBalance: 35,
       remarks: "Dormant, kept for old statements",
       hidden: true,
+    },
+    {
+      name: DEPOSIT,
+      currency: "EUR",
+      type: "Savings",
+      startingBalance: 0,
+      remarks: "Paid back when we moved out",
+      closed: true,
     },
   ];
   const sim = new Sim("home", now, start, rng, accounts, clock);
@@ -2855,7 +2869,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
 const makeSolvent = (plan: DemoLedgerPlan) => {
   plan.transactions.sort((a, b) => a.date.localeCompare(b.date));
   for (const account of plan.accounts) {
-    if (account.type === "Credit Card") continue;
+    if (account.type === "Credit Card" || account.closed) continue;
     let balance = account.startingBalance;
     let lowest = balance;
     for (const t of plan.transactions) {
@@ -2873,6 +2887,33 @@ const makeSolvent = (plan: DemoLedgerPlan) => {
 };
 
 /**
+ * One payment the account can only just make: it leaves the UK account under
+ * its limit, so Accounts and Transactions have a red example. Runs last,
+ * because the amount depends on the balance the plan ended up with.
+ */
+const addTightPayment = (plan: DemoLedgerPlan, now: Date) => {
+  const account = plan.accounts.find(({ currency }) => currency === "GBP")!;
+  const balance = plan.transactions
+    .filter((t) => t.account === account.name)
+    .reduce((sum, t) => sum + t.amount, account.startingBalance);
+  account.minBalance = 250;
+  plan.scheduled.push({
+    key: "cottage",
+    date: addDays(now, 5).toISOString(),
+    frequency: "One-time",
+    account: account.name,
+    vendor: "Saltmarsh Cottages",
+    category: "Travel",
+    sub_category: "Hotels",
+    amount: -round2(balance - 140),
+    currency: account.currency,
+    end_date: null,
+    ignored_dates: [],
+    remarks: "Seaside cottage, balance of the booking",
+  });
+};
+
+/**
  * The complete demo: four ledgers covering personal, family, cross-border and
  * freelance finances. Every date derives from `now`; `seed` fixes the variation.
  */
@@ -2886,6 +2927,7 @@ export function buildDemoPlan(now: Date, seed: number): DemoLedgerPlan[] {
     buildStudio(today, rng, now),
   ];
   plans.forEach(makeSolvent);
+  addTightPayment(plans[0], today);
   markReceipts(plans[0], today);
   return plans;
 }

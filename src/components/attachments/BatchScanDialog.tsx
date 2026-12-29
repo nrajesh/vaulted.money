@@ -98,13 +98,18 @@ export const BatchScanDialog = ({
   const dataProvider = useDataProvider();
   const { activeLedger } = useLedger();
   const {
-    accounts,
+    accounts: allAccounts,
     vendors,
     categories,
     transactions,
     accountCurrencyMap,
     invalidateAllData,
   } = useTransactions();
+  // Nothing new is paid from a closed account.
+  const accounts = useMemo(
+    () => allAccounts?.filter((a) => !a.closed),
+    [allAccounts],
+  );
   const refreshAttachments = useRefreshAttachments();
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);

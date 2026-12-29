@@ -142,6 +142,29 @@ describe("demo plan: scenarios", () => {
     expect(all((p) => p.accounts).some((a) => a.hidden)).toBe(true);
   });
 
+  it("has a closed account nothing is booked on, and one with a limit", () => {
+    for (const plan of plans) {
+      for (const { name } of plan.accounts.filter((a) => a.closed)) {
+        const entries = [...plan.transactions, ...plan.scheduled];
+        expect(entries.some((t) => t.account === name)).toBe(false);
+      }
+    }
+    expect(all((p) => p.accounts).some((a) => a.closed)).toBe(true);
+    expect(all((p) => p.accounts).some((a) => a.minBalance)).toBe(true);
+  });
+
+  it("has a coming payment that takes its account below the limit", () => {
+    const [home] = plans;
+    const payment = home.scheduled.find((s) => s.key === "cottage")!;
+    const account = home.accounts.find((a) => a.name === payment.account)!;
+    const balance = home.transactions
+      .filter((t) => t.account === account.name)
+      .reduce((sum, t) => sum + t.amount, account.startingBalance);
+    expect(balance).toBeGreaterThan(account.minBalance!);
+    expect(balance + payment.amount).toBeLessThan(account.minBalance!);
+    expect(balance + payment.amount).toBeGreaterThan(0);
+  });
+
   it("uses every account type", () => {
     const types = new Set(all((p) => p.accounts).map((a) => a.type));
     expect([...types].sort()).toEqual(

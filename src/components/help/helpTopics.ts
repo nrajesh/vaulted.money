@@ -28,6 +28,12 @@ export const GUIDE_SECTIONS = {
     summary:
       "Each transaction has a date, account, payee, category and amount. Spending is stored as a negative amount and income as positive.",
   },
+  limits: {
+    anchor: "account-limits-and-closed-accounts",
+    title: "Limits and closed accounts",
+    summary:
+      "Edit an account to set Warn me below or to close it. An account turns red when it is under its limit, or when a payment of the coming week takes it there. Left empty the limit is 0, or a card's credit limit.",
+  },
   search: {
     anchor: "searching-and-filtering",
     title: "Searching in plain words",
@@ -116,6 +122,16 @@ export const HELP_CARDS = {
     guide: "core",
     title: "Where your money lives",
     body: "Add each bank account, card and cash wallet. Every transaction belongs to one account.",
+  },
+  accountColours: {
+    guide: "limits",
+    title: "What the colours mean",
+    body: "Red: below its limit now or within a week. Orange: getting close. Grey: closed. Set the limit with Warn me below when you edit an account.",
+  },
+  dayTotals: {
+    guide: "transactions",
+    title: "Each day added up",
+    body: "A day shows its total, without transfers. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
   },
   reconcile: {
     guide: null,
@@ -214,9 +230,15 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
   { paths: ["/dashboard"], cards: ["glance", "search"] },
   {
     paths: ["/transactions"],
-    cards: ["addTransaction", "attachBill", "search", "importBank"],
+    cards: [
+      "addTransaction",
+      "dayTotals",
+      "attachBill",
+      "search",
+      "importBank",
+    ],
   },
-  { paths: ["/accounts"], cards: ["accounts", "reconcile"] },
+  { paths: ["/accounts"], cards: ["accounts", "accountColours", "reconcile"] },
   { paths: ["/budgets"], cards: ["setBudget", "smartBudget"] },
   { paths: ["/calendar"], cards: ["calendar", "repeats"] },
   { paths: ["/scheduled"], cards: ["repeats", "calendar"] },

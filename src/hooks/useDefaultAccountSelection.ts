@@ -25,8 +25,12 @@ export const useDefaultAccountSelection = (
     const newSelection = new Set<string>();
 
     // Helper to add accounts to selection up to limit
+    const closed = new Set(
+      allAccounts.filter((a) => a.closed).map((a) => slugify(a.name)),
+    );
     const addAccounts = (candidates: string[]) => {
       for (const acc of candidates) {
+        if (closed.has(acc)) continue;
         if (newSelection.size >= 4) break;
         newSelection.add(acc);
       }

@@ -72,7 +72,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"2.7.0\"\n}"
+              "body": "{\n  \"status\": \"ok\",\n  \"version\": \"test\"\n}"
             }
           ]
         },
@@ -573,7 +573,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"Postman Test Ledger\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"created_at\": \"2026-12-27T15:35:37.186Z\",\n  \"last_accessed\": \"2026-12-27T15:35:37.186Z\"\n}"
+              "body": "{\n  \"name\": \"Postman Test Ledger\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"created_at\": \"2026-12-29T16:35:47.232Z\",\n  \"last_accessed\": \"2026-12-29T16:35:47.232Z\"\n}"
             }
           ]
         },
@@ -702,7 +702,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"name\": \"Postman Test Ledger\",\n      \"currency\": \"USD\",\n      \"icon\": \"building\",\n      \"short_name\": \"\",\n      \"id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"created_at\": \"2026-12-27T15:35:37.186Z\",\n      \"last_accessed\": \"2026-12-27T15:35:37.186Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"name\": \"Postman Test Ledger\",\n      \"currency\": \"USD\",\n      \"icon\": \"building\",\n      \"short_name\": \"\",\n      \"id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"created_at\": \"2026-12-29T16:35:47.232Z\",\n      \"last_accessed\": \"2026-12-29T16:35:47.232Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -767,7 +767,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"Postman Test Ledger\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"created_at\": \"2026-12-27T15:35:37.186Z\",\n  \"last_accessed\": \"2026-12-27T15:35:37.186Z\"\n}"
+              "body": "{\n  \"name\": \"Postman Test Ledger\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"created_at\": \"2026-12-29T16:35:47.232Z\",\n  \"last_accessed\": \"2026-12-29T16:35:47.232Z\"\n}"
             }
           ]
         },
@@ -858,7 +858,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"Postman Test Ledger (renamed)\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"created_at\": \"2026-12-27T15:35:37.186Z\",\n  \"last_accessed\": \"2026-12-27T15:35:37.186Z\"\n}"
+              "body": "{\n  \"name\": \"Postman Test Ledger (renamed)\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"created_at\": \"2026-12-29T16:35:47.232Z\",\n  \"last_accessed\": \"2026-12-29T16:35:47.232Z\"\n}"
             }
           ]
         },
@@ -1107,7 +1107,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1000,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Checking\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1000,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Checking\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null\n}"
             }
           ]
         },
@@ -1136,6 +1136,11 @@
                   "    pm.expect(json.name).to.equal(\"PM Savings\");",
                   "});",
                   "",
+                  "pm.test(\"Is closed, with its warning limit\", () => {",
+                  "    pm.expect(json.closed).to.equal(true);",
+                  "    pm.expect(json.min_balance).to.equal(250);",
+                  "});",
+                  "",
                   "pm.collectionVariables.set(\"accountId2\", json.id);"
                 ]
               }
@@ -1151,7 +1156,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\"\n}",
+              "raw": "{\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\",\n  \"closed\": true,\n  \"min_balance\": 250\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1177,7 +1182,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\"\n}",
+                  "raw": "{\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\",\n  \"closed\": true,\n  \"min_balance\": 250\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1200,7 +1205,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"1be85a85-2092-4a93-bfa9-3a8f16f6380b\",\n  \"vendor_id\": \"eca65e69-3fe2-46ce-8689-dc74ffe6ff6c\",\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\",\n  \"remarks\": \"Auto-created account for vendor: PM Savings\",\n  \"created_at\": \"2026-12-27T15:35:37.279Z\",\n  \"hidden\": false\n}"
+              "body": "{\n  \"id\": \"002aaaa8-da12-40b2-8f5a-13160677058b\",\n  \"vendor_id\": \"e2fe4d8a-febf-4d05-9aa6-702c654523fb\",\n  \"name\": \"PM Savings\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Savings\",\n  \"remarks\": \"Auto-created account for vendor: PM Savings\",\n  \"created_at\": \"2026-12-29T16:35:47.327Z\",\n  \"hidden\": false,\n  \"closed\": true,\n  \"min_balance\": 250\n}"
             }
           ]
         },
@@ -1354,7 +1359,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n      \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n      \"name\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"starting_balance\": 1000,\n      \"type\": \"Checking\",\n      \"remarks\": \"Auto-created account for vendor: PM Checking\",\n      \"created_at\": \"2026-12-27T15:35:37.267Z\",\n      \"hidden\": false,\n      \"balance\": 1000\n    },\n    {\n      \"id\": \"1be85a85-2092-4a93-bfa9-3a8f16f6380b\",\n      \"vendor_id\": \"eca65e69-3fe2-46ce-8689-dc74ffe6ff6c\",\n      \"name\": \"PM Savings\",\n      \"currency\": \"USD\",\n      \"starting_balance\": 0,\n      \"type\": \"Savings\",\n      \"remarks\": \"Auto-created account for vendor: PM Savings\",\n      \"created_at\": \"2026-12-27T15:35:37.279Z\",\n      \"hidden\": false,\n      \"balance\": 0\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n      \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n      \"name\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"starting_balance\": 1000,\n      \"type\": \"Checking\",\n      \"remarks\": \"Auto-created account for vendor: PM Checking\",\n      \"created_at\": \"2026-12-29T16:35:47.315Z\",\n      \"hidden\": false,\n      \"closed\": false,\n      \"min_balance\": null,\n      \"balance\": 1000\n    },\n    {\n      \"id\": \"002aaaa8-da12-40b2-8f5a-13160677058b\",\n      \"vendor_id\": \"e2fe4d8a-febf-4d05-9aa6-702c654523fb\",\n      \"name\": \"PM Savings\",\n      \"currency\": \"USD\",\n      \"starting_balance\": 0,\n      \"type\": \"Savings\",\n      \"remarks\": \"Auto-created account for vendor: PM Savings\",\n      \"created_at\": \"2026-12-29T16:35:47.327Z\",\n      \"hidden\": false,\n      \"closed\": true,\n      \"min_balance\": 250,\n      \"balance\": 0\n    }\n  ]\n}"
             }
           ]
         },
@@ -1422,7 +1427,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1000,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Checking\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false,\n  \"balance\": 1000\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1000,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Checking\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"balance\": 1000\n}"
             }
           ]
         },
@@ -1453,6 +1458,10 @@
                   "pm.test(\"keeps hidden and order\", () => {",
                   "  pm.expect(pm.response.json().hidden).to.eql(false);",
                   "  pm.expect(pm.response.json().sort_order).to.eql(1);",
+                  "});",
+                  "pm.test(\"Stays open, with no limit of its own\", () => {",
+                  "    pm.expect(pm.response.json().closed).to.equal(false);",
+                  "    pm.expect(pm.response.json().min_balance).to.equal(null);",
                   "});"
                 ]
               }
@@ -1468,7 +1477,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\",\n  \"hidden\": false,\n  \"sort_order\": 1\n}",
+              "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1494,7 +1503,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\",\n  \"hidden\": false,\n  \"sort_order\": 1\n}",
+                  "raw": "{\n  \"starting_balance\": 1500,\n  \"remarks\": \"Updated from Postman\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1522,7 +1531,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false,\n  \"sort_order\": 1,\n  \"balance\": 1500\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1,\n  \"balance\": 1500\n}"
             }
           ]
         },
@@ -1654,7 +1663,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["ledgers", "{{ledgerId}}", "accounts"]
             },
-            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance, credit limit, warning limit (`min_balance`), and hidden or closed flag of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` or `min_balance: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
           },
           "response": [
             {
@@ -1681,7 +1690,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["ledgers", "{{ledgerId}}", "accounts"]
                 },
-                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance, credit limit, warning limit (`min_balance`), and hidden or closed flag of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` or `min_balance: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
               },
               "status": "OK",
               "code": 200,
@@ -1693,7 +1702,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n      \"name\": \"PM Checking\",\n      \"changes\": {\n        \"type\": \"Savings\",\n        \"starting_balance\": 2000\n      }\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n      \"name\": \"PM Checking\",\n      \"changes\": {\n        \"type\": \"Savings\",\n        \"starting_balance\": 2000\n      }\n    }\n  ]\n}"
             }
           ]
         },
@@ -1861,7 +1870,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"738afd71-f6f3-4dd5-abd3-d36a7c8ebd8a\",\n  \"vendor_id\": \"62c3db66-56d4-4912-b6a1-aa73c4fcfcc3\",\n  \"name\": \"PM Temp\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Temp\",\n  \"created_at\": \"2026-12-27T15:35:37.374Z\",\n  \"hidden\": false\n}"
+              "body": "{\n  \"id\": \"492ddf12-e63b-422d-a465-ab28dbc20bfb\",\n  \"vendor_id\": \"1822125f-81e5-43fe-bdd2-6460631a8a39\",\n  \"name\": \"PM Temp\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Temp\",\n  \"created_at\": \"2026-12-29T16:35:47.421Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null\n}"
             }
           ]
         },
@@ -1879,7 +1888,7 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json.dry_run).to.equal(false);",
                   "    pm.expect(json.updated).to.equal(1);",
-                  "    pm.expect(json.changes[0].changes).to.deep.equal({ type: \"Credit Card\", currency: \"EUR\", starting_balance: -25, credit_limit: 500 });",
+                  "    pm.expect(json.changes[0].changes).to.deep.equal({ type: \"Credit Card\", currency: \"EUR\", starting_balance: -25, credit_limit: 500, closed: true, min_balance: -400 });",
                   "});"
                 ]
               }
@@ -1895,7 +1904,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500\n    }\n  ]\n}",
+              "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500,\n      \"min_balance\": -400,\n      \"closed\": true\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1907,7 +1916,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["ledgers", "{{ledgerId}}", "accounts"]
             },
-            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+            "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance, credit limit, warning limit (`min_balance`), and hidden or closed flag of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` or `min_balance: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
           },
           "response": [
             {
@@ -1922,7 +1931,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500\n    }\n  ]\n}",
+                  "raw": "{\n  \"updates\": [\n    {\n      \"id\": \"{{tempAccountId}}\",\n      \"type\": \"Credit Card\",\n      \"currency\": \"EUR\",\n      \"starting_balance\": -25,\n      \"credit_limit\": 500,\n      \"min_balance\": -400,\n      \"closed\": true\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1934,7 +1943,7 @@
                   "host": ["{{baseUrl}}"],
                   "path": ["ledgers", "{{ledgerId}}", "accounts"]
                 },
-                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance and credit limit of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
+                "description": "Mirrors **Accounts > select > Edit** in the app: changes the type, currency, starting balance, credit limit, warning limit (`min_balance`), and hidden or closed flag of several accounts in one go. Each entry in `updates` names an account `id` and only the fields to change; `credit_limit: null` or `min_balance: null` clears a limit. A new currency is copied to the account's transactions, as a single PATCH does. Names and remarks are changed one account at a time. All or nothing: an unknown or repeated id is refused and changes nothing. `dry_run: true` reports `changes` without saving."
               },
               "status": "OK",
               "code": 200,
@@ -1946,7 +1955,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"738afd71-f6f3-4dd5-abd3-d36a7c8ebd8a\",\n      \"name\": \"PM Temp\",\n      \"changes\": {\n        \"type\": \"Credit Card\",\n        \"currency\": \"EUR\",\n        \"starting_balance\": -25,\n        \"credit_limit\": 500\n      }\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"updated\": 1,\n  \"unchanged\": 0,\n  \"changes\": [\n    {\n      \"id\": \"492ddf12-e63b-422d-a465-ab28dbc20bfb\",\n      \"name\": \"PM Temp\",\n      \"changes\": {\n        \"type\": \"Credit Card\",\n        \"currency\": \"EUR\",\n        \"starting_balance\": -25,\n        \"credit_limit\": 500,\n        \"closed\": true,\n        \"min_balance\": -400\n      }\n    }\n  ]\n}"
             }
           ]
         },
@@ -2066,7 +2075,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Account \\\"738afd71-f6f3-4dd5-abd3-d36a7c8ebd8a\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Account \\\"492ddf12-e63b-422d-a465-ab28dbc20bfb\\\" not found\"\n  }\n}"
             }
           ]
         }
@@ -2168,7 +2177,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Grocer\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Grocer\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -2250,7 +2259,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"93d2b5c4-8d3c-422f-9996-673ba8d3af88\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Grocer Duplicate\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"7484e563-9e1d-41f8-ba54-842d1138bb31\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Grocer Duplicate\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -2316,7 +2325,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Grocer\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"93d2b5c4-8d3c-422f-9996-673ba8d3af88\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Grocer Duplicate\",\n      \"is_account\": false,\n      \"account_id\": null\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Grocer\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"7484e563-9e1d-41f8-ba54-842d1138bb31\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Grocer Duplicate\",\n      \"is_account\": false,\n      \"account_id\": null\n    }\n  ]\n}"
             }
           ]
         },
@@ -2387,7 +2396,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Checking\",\n      \"is_account\": true,\n      \"account_id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\"\n    },\n    {\n      \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Grocer\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"93d2b5c4-8d3c-422f-9996-673ba8d3af88\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Grocer Duplicate\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"eca65e69-3fe2-46ce-8689-dc74ffe6ff6c\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Savings\",\n      \"is_account\": true,\n      \"account_id\": \"1be85a85-2092-4a93-bfa9-3a8f16f6380b\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Checking\",\n      \"is_account\": true,\n      \"account_id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\"\n    },\n    {\n      \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Grocer\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"7484e563-9e1d-41f8-ba54-842d1138bb31\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Grocer Duplicate\",\n      \"is_account\": false,\n      \"account_id\": null\n    },\n    {\n      \"id\": \"e2fe4d8a-febf-4d05-9aa6-702c654523fb\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Savings\",\n      \"is_account\": true,\n      \"account_id\": \"002aaaa8-da12-40b2-8f5a-13160677058b\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -2450,7 +2459,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Grocer\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Grocer\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -2536,7 +2545,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Supermarket\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Supermarket\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -2946,7 +2955,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Groceries\",\n  \"created_at\": \"2026-12-27T15:35:37.536Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-27T15:35:37.536Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Groceries\",\n  \"created_at\": \"2026-12-29T16:35:47.573Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-29T16:35:47.573Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -3044,7 +3053,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"1a135352-52bb-414d-a11d-63373de0831e\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"name\": \"PM Bulk\",\n  \"created_at\": \"2026-12-27T15:35:37.548Z\"\n}"
+              "body": "{\n  \"id\": \"df2eab91-28dc-4a5b-827d-a4a6c2c5e467\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"name\": \"PM Bulk\",\n  \"created_at\": \"2026-12-29T16:35:47.585Z\"\n}"
             }
           ]
         },
@@ -3207,7 +3216,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"name\": \"PM Groceries\",\n      \"created_at\": \"2026-12-27T15:35:37.536Z\",\n      \"sub_categories\": [\n        {\n          \"id\": \"1a135352-52bb-414d-a11d-63373de0831e\",\n          \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n          \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n          \"name\": \"PM Bulk\",\n          \"created_at\": \"2026-12-27T15:35:37.548Z\"\n        },\n        {\n          \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n          \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n          \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n          \"name\": \"PM Organic\",\n          \"created_at\": \"2026-12-27T15:35:37.536Z\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"name\": \"PM Groceries\",\n      \"created_at\": \"2026-12-29T16:35:47.573Z\",\n      \"sub_categories\": [\n        {\n          \"id\": \"df2eab91-28dc-4a5b-827d-a4a6c2c5e467\",\n          \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n          \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n          \"name\": \"PM Bulk\",\n          \"created_at\": \"2026-12-29T16:35:47.585Z\"\n        },\n        {\n          \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n          \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n          \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n          \"name\": \"PM Organic\",\n          \"created_at\": \"2026-12-29T16:35:47.573Z\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -3276,7 +3285,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Groceries\",\n  \"created_at\": \"2026-12-27T15:35:37.536Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"1a135352-52bb-414d-a11d-63373de0831e\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-27T15:35:37.548Z\"\n    },\n    {\n      \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-27T15:35:37.536Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Groceries\",\n  \"created_at\": \"2026-12-29T16:35:47.573Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"df2eab91-28dc-4a5b-827d-a4a6c2c5e467\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-29T16:35:47.585Z\"\n    },\n    {\n      \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-29T16:35:47.573Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -3374,7 +3383,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Food\",\n  \"created_at\": \"2026-12-27T15:35:37.536Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"1a135352-52bb-414d-a11d-63373de0831e\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-27T15:35:37.548Z\"\n    },\n    {\n      \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-27T15:35:37.536Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Food\",\n  \"created_at\": \"2026-12-29T16:35:47.573Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"df2eab91-28dc-4a5b-827d-a4a6c2c5e467\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-29T16:35:47.585Z\"\n    },\n    {\n      \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Organic\",\n      \"created_at\": \"2026-12-29T16:35:47.573Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -3474,7 +3483,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"name\": \"PM Bio\",\n  \"created_at\": \"2026-12-27T15:35:37.536Z\"\n}"
+              "body": "{\n  \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"name\": \"PM Bio\",\n  \"created_at\": \"2026-12-29T16:35:47.573Z\"\n}"
             }
           ]
         },
@@ -3651,7 +3660,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"44f63524-9b22-4600-8708-d6d07af93f1a\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Misc\",\n  \"created_at\": \"2026-12-27T15:35:37.629Z\",\n  \"sub_categories\": []\n}"
+              "body": "{\n  \"id\": \"16aaa0b1-4b8f-4065-bd0d-8dd23488e12a\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Misc\",\n  \"created_at\": \"2026-12-29T16:35:47.660Z\",\n  \"sub_categories\": []\n}"
             }
           ]
         },
@@ -3975,7 +3984,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": \"720604aa-4fcd-4d11-8b9d-35f09447c365\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Bio\",\n      \"created_at\": \"2026-12-27T15:35:37.536Z\"\n    },\n    {\n      \"id\": \"1a135352-52bb-414d-a11d-63373de0831e\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-27T15:35:37.548Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"bfbf84d7-ef66-4178-b98f-f42bff719bd8\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Bio\",\n      \"created_at\": \"2026-12-29T16:35:47.573Z\"\n    },\n    {\n      \"id\": \"df2eab91-28dc-4a5b-827d-a4a6c2c5e467\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"name\": \"PM Bulk\",\n      \"created_at\": \"2026-12-29T16:35:47.585Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -4065,7 +4074,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"8d2bc609-1ed5-4c6e-b0ed-cd2457e7c363\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Temp Category\",\n  \"created_at\": \"2026-12-27T15:35:37.683Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"8c2056b6-757b-4e46-a6c9-af7d9193677f\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"8d2bc609-1ed5-4c6e-b0ed-cd2457e7c363\",\n      \"name\": \"PM Temp Sub\",\n      \"created_at\": \"2026-12-27T15:35:37.683Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"id\": \"33190303-6073-434e-979d-4d907d1c60f7\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Temp Category\",\n  \"created_at\": \"2026-12-29T16:35:47.713Z\",\n  \"sub_categories\": [\n    {\n      \"id\": \"74dd2bda-e1a5-4c60-9555-2f7c20b1d6f9\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"33190303-6073-434e-979d-4d907d1c60f7\",\n      \"name\": \"PM Temp Sub\",\n      \"created_at\": \"2026-12-29T16:35:47.713Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -4246,7 +4255,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Category \\\"8d2bc609-1ed5-4c6e-b0ed-cd2457e7c363\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Category \\\"33190303-6073-434e-979d-4d907d1c60f7\\\" not found\"\n  }\n}"
             }
           ]
         }
@@ -4352,7 +4361,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -42.5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Created from Postman\",\n  \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"created_at\": \"2026-12-27T15:35:37.730Z\",\n  \"balance_after\": 1457.5\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -42.5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Created from Postman\",\n  \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"created_at\": \"2026-12-29T16:35:47.756Z\",\n  \"balance_after\": 1457.5\n}"
             }
           ]
         },
@@ -4439,7 +4448,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": 3000,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Employer\",\n  \"category\": \"PM Salary\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"95998479-2d08-446e-bef3-667a1aa6fd67\",\n  \"created_at\": \"2026-12-27T15:35:37.743Z\",\n  \"balance_after\": 4457.5\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": 3000,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Employer\",\n  \"category\": \"PM Salary\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"e10e8f03-7022-4b5c-84f3-e76a07055e2e\",\n  \"created_at\": \"2026-12-29T16:35:47.767Z\",\n  \"balance_after\": 4457.5\n}"
             }
           ]
         },
@@ -4521,7 +4530,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -15,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Gym\",\n  \"category\": \"PM Health\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"recurrence_frequency\": \"Monthly\",\n  \"id\": \"f679e12c-af68-46d4-b744-ff875253692c\",\n  \"created_at\": \"2026-12-27T15:35:37.755Z\",\n  \"recurrence_id\": \"9635632d-b66f-4675-9b17-2cf3f78d9873\",\n  \"balance_after\": 4442.5\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -15,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Gym\",\n  \"category\": \"PM Health\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"recurrence_frequency\": \"Monthly\",\n  \"id\": \"75ce3fcd-d304-4da9-a51f-4900ea0938c6\",\n  \"created_at\": \"2026-12-29T16:35:47.779Z\",\n  \"recurrence_id\": \"83de05ec-fb62-41a8-9c03-57ad9f80879a\",\n  \"balance_after\": 4442.5\n}"
             }
           ]
         },
@@ -4648,7 +4657,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Scheduled transaction \\\"9635632d-b66f-4675-9b17-2cf3f78d9873\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Scheduled transaction \\\"83de05ec-fb62-41a8-9c03-57ad9f80879a\\\" not found\"\n  }\n}"
             }
           ]
         },
@@ -4734,7 +4743,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"3b263a5e-1874-479b-af42-ae26f48a5515\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"balance_after\": 4415.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"2eb51f80-5a0b-4754-ac71-a8f64080c721\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"balance_after\": 4427.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"9443b050-61aa-44ca-9fbb-9bf46b2134ba\",\n      \"created_at\": \"2026-12-27T15:35:37.794Z\",\n      \"balance_after\": 4335.5\n    }\n  ],\n  \"count\": 3\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"25cbdd25-8730-4fdf-95d0-f7df6a714de5\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"balance_after\": 4365.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"70f05e3e-03e2-4b5d-9b44-7dd9e782bf1f\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"0285f051-3a72-415b-8e85-3e5351b347bf\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"balance_after\": 4377.5\n    }\n  ],\n  \"count\": 3\n}"
             }
           ]
         },
@@ -4834,7 +4843,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"transfer_id\": \"d0fbd10d-04c9-4fa0-9f88-40cc656e226a\",\n  \"outgoing\": {\n    \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n    \"date\": \"2026-12-27T12:00:00\",\n    \"category\": \"Transfer\",\n    \"remarks\": null,\n    \"amount\": -200,\n    \"account\": \"PM Checking\",\n    \"vendor\": \"PM Savings\",\n    \"currency\": \"USD\",\n    \"id\": \"63f498a7-6bbf-4721-97e0-689ddf93960c\",\n    \"created_at\": \"2026-12-27T15:35:37.807Z\"\n  },\n  \"incoming\": {\n    \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n    \"date\": \"2026-12-27T12:00:00\",\n    \"category\": \"Transfer\",\n    \"remarks\": null,\n    \"amount\": 200,\n    \"account\": \"PM Savings\",\n    \"vendor\": \"PM Checking\",\n    \"currency\": \"USD\",\n    \"id\": \"7d08713e-6808-4e50-b96c-bd01e08b844a\",\n    \"created_at\": \"2026-12-27T15:35:37.807Z\"\n  }\n}"
+              "body": "{\n  \"transfer_id\": \"66ae655c-825f-4734-8e98-4fee6e1b2957\",\n  \"outgoing\": {\n    \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n    \"date\": \"2026-12-29T12:00:00\",\n    \"category\": \"Transfer\",\n    \"remarks\": null,\n    \"amount\": -200,\n    \"account\": \"PM Checking\",\n    \"vendor\": \"PM Savings\",\n    \"currency\": \"USD\",\n    \"id\": \"35e17dfd-a982-4145-b2b9-364633641369\",\n    \"created_at\": \"2026-12-29T16:35:47.826Z\"\n  },\n  \"incoming\": {\n    \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n    \"date\": \"2026-12-29T12:00:00\",\n    \"category\": \"Transfer\",\n    \"remarks\": null,\n    \"amount\": 200,\n    \"account\": \"PM Savings\",\n    \"vendor\": \"PM Checking\",\n    \"currency\": \"USD\",\n    \"id\": \"a62a9334-ce0b-4191-867b-139c6da88f98\",\n    \"created_at\": \"2026-12-29T16:35:47.826Z\"\n  }\n}"
             }
           ]
         },
@@ -5094,7 +5103,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"95998479-2d08-446e-bef3-667a1aa6fd67\",\n      \"created_at\": \"2026-12-27T15:35:37.743Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4457.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"9443b050-61aa-44ca-9fbb-9bf46b2134ba\",\n      \"created_at\": \"2026-12-27T15:35:37.794Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"category\": \"Transfer\",\n      \"remarks\": null,\n      \"amount\": 200,\n      \"account\": \"PM Savings\",\n      \"vendor\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"id\": \"7d08713e-6808-4e50-b96c-bd01e08b844a\",\n      \"created_at\": \"2026-12-27T15:35:37.807Z\",\n      \"transfer_id\": \"d0fbd10d-04c9-4fa0-9f88-40cc656e226a\",\n      \"has_attachment\": false,\n      \"balance_after\": 200\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"category\": \"Transfer\",\n      \"remarks\": null,\n      \"amount\": -200,\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Savings\",\n      \"currency\": \"USD\",\n      \"id\": \"63f498a7-6bbf-4721-97e0-689ddf93960c\",\n      \"created_at\": \"2026-12-27T15:35:37.807Z\",\n      \"transfer_id\": \"d0fbd10d-04c9-4fa0-9f88-40cc656e226a\",\n      \"has_attachment\": false,\n      \"balance_after\": 4135.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"3b263a5e-1874-479b-af42-ae26f48a5515\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4415.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"2eb51f80-5a0b-4754-ac71-a8f64080c721\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4427.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n      \"created_at\": \"2026-12-27T15:35:37.730Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 7,\n  \"limit\": 10,\n  \"offset\": 0\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"category\": \"Transfer\",\n      \"remarks\": null,\n      \"amount\": 200,\n      \"account\": \"PM Savings\",\n      \"vendor\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"id\": \"a62a9334-ce0b-4191-867b-139c6da88f98\",\n      \"created_at\": \"2026-12-29T16:35:47.826Z\",\n      \"transfer_id\": \"66ae655c-825f-4734-8e98-4fee6e1b2957\",\n      \"has_attachment\": false,\n      \"balance_after\": 200\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"category\": \"Transfer\",\n      \"remarks\": null,\n      \"amount\": -200,\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Savings\",\n      \"currency\": \"USD\",\n      \"id\": \"35e17dfd-a982-4145-b2b9-364633641369\",\n      \"created_at\": \"2026-12-29T16:35:47.826Z\",\n      \"transfer_id\": \"66ae655c-825f-4734-8e98-4fee6e1b2957\",\n      \"has_attachment\": false,\n      \"balance_after\": 4135.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"70f05e3e-03e2-4b5d-9b44-7dd9e782bf1f\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"25cbdd25-8730-4fdf-95d0-f7df6a714de5\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4365.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"0285f051-3a72-415b-8e85-3e5351b347bf\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4377.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"e10e8f03-7022-4b5c-84f3-e76a07055e2e\",\n      \"created_at\": \"2026-12-29T16:35:47.767Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4457.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n      \"created_at\": \"2026-12-29T16:35:47.756Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 7,\n  \"limit\": 10,\n  \"offset\": 0\n}"
             }
           ]
         },
@@ -5189,7 +5198,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n      \"created_at\": \"2026-12-27T15:35:37.730Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 100,\n  \"offset\": 0\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n      \"created_at\": \"2026-12-29T16:35:47.756Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 100,\n  \"offset\": 0\n}"
             }
           ]
         },
@@ -5259,7 +5268,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"3b263a5e-1874-479b-af42-ae26f48a5515\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4415.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"2eb51f80-5a0b-4754-ac71-a8f64080c721\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4427.5\n    }\n  ],\n  \"total\": 2,\n  \"limit\": 100,\n  \"offset\": 0\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"70f05e3e-03e2-4b5d-9b44-7dd9e782bf1f\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"25cbdd25-8730-4fdf-95d0-f7df6a714de5\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4365.5\n    }\n  ],\n  \"total\": 2,\n  \"limit\": 100,\n  \"offset\": 0\n}"
             }
           ]
         },
@@ -5331,7 +5340,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"95998479-2d08-446e-bef3-667a1aa6fd67\",\n      \"created_at\": \"2026-12-27T15:35:37.743Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4457.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"9443b050-61aa-44ca-9fbb-9bf46b2134ba\",\n      \"created_at\": \"2026-12-27T15:35:37.794Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"3b263a5e-1874-479b-af42-ae26f48a5515\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4415.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"2eb51f80-5a0b-4754-ac71-a8f64080c721\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4427.5\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n      \"created_at\": \"2026-12-27T15:35:37.730Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 5,\n  \"limit\": 100,\n  \"offset\": 0\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"70f05e3e-03e2-4b5d-9b44-7dd9e782bf1f\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4335.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"25cbdd25-8730-4fdf-95d0-f7df6a714de5\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4365.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"0285f051-3a72-415b-8e85-3e5351b347bf\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4377.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"e10e8f03-7022-4b5c-84f3-e76a07055e2e\",\n      \"created_at\": \"2026-12-29T16:35:47.767Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 4457.5\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -42.5,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Supermarket\",\n      \"category\": \"PM Food\",\n      \"sub_category\": \"PM Bio\",\n      \"remarks\": \"Created from Postman\",\n      \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n      \"created_at\": \"2026-12-29T16:35:47.756Z\",\n      \"has_attachment\": false,\n      \"balance_after\": 1457.5\n    }\n  ],\n  \"total\": 5,\n  \"limit\": 100,\n  \"offset\": 0\n}"
             }
           ]
         },
@@ -5481,7 +5490,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"query\": \"expenses over 5 pm cafee since 2020\",\n  \"filters\": {\n    \"combine\": \"all\",\n    \"date_range\": {\n      \"from\": \"2020-01-01\",\n      \"to\": \"2026-12-27\"\n    },\n    \"all_time\": false,\n    \"min_amount\": 5,\n    \"max_amount\": null,\n    \"type\": \"expense\",\n    \"accounts\": [],\n    \"categories\": [],\n    \"sub_categories\": [],\n    \"vendors\": [\n      \"PM Cafe\"\n    ],\n    \"text\": \"\",\n    \"limit\": null,\n    \"sort\": null,\n    \"corrections\": [\n      {\n        \"kind\": \"vendor\",\n        \"typed\": \"pm cafee\",\n        \"name\": \"PM Cafe\"\n      }\n    ]\n  },\n  \"params\": {\n    \"from\": \"2020-01-01\",\n    \"to\": \"2026-12-27\",\n    \"vendor\": \"PM Cafe\",\n    \"type\": \"expense\",\n    \"max_amount\": -5\n  },\n  \"unmapped\": []\n}"
+              "body": "{\n  \"query\": \"expenses over 5 pm cafee since 2020\",\n  \"filters\": {\n    \"combine\": \"all\",\n    \"date_range\": {\n      \"from\": \"2020-01-01\",\n      \"to\": \"2026-12-29\"\n    },\n    \"all_time\": false,\n    \"min_amount\": 5,\n    \"max_amount\": null,\n    \"type\": \"expense\",\n    \"accounts\": [],\n    \"categories\": [],\n    \"sub_categories\": [],\n    \"vendors\": [\n      \"PM Cafe\"\n    ],\n    \"text\": \"\",\n    \"limit\": null,\n    \"sort\": null,\n    \"corrections\": [\n      {\n        \"kind\": \"vendor\",\n        \"typed\": \"pm cafee\",\n        \"name\": \"PM Cafe\"\n      }\n    ]\n  },\n  \"params\": {\n    \"from\": \"2020-01-01\",\n    \"to\": \"2026-12-29\",\n    \"vendor\": \"PM Cafe\",\n    \"type\": \"expense\",\n    \"max_amount\": -5\n  },\n  \"unmapped\": []\n}"
             }
           ]
         },
@@ -5750,7 +5759,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -42.5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Created from Postman\",\n  \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"created_at\": \"2026-12-27T15:35:37.730Z\",\n  \"has_attachment\": false,\n  \"balance_after\": 1457.5\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -42.5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Created from Postman\",\n  \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"created_at\": \"2026-12-29T16:35:47.756Z\",\n  \"has_attachment\": false,\n  \"balance_after\": 1457.5\n}"
             }
           ]
         },
@@ -5846,7 +5855,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -45,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Edited\",\n  \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"created_at\": \"2026-12-27T15:35:37.730Z\",\n  \"balance_after\": 1455\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -45,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Edited\",\n  \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"created_at\": \"2026-12-29T16:35:47.756Z\",\n  \"balance_after\": 1455\n}"
             }
           ]
         },
@@ -5947,7 +5956,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"file_name\": \"pm-bill.pdf\",\n  \"mime_type\": \"application/pdf\",\n  \"size_bytes\": 45,\n  \"original_size_bytes\": 45,\n  \"sha256\": \"5a838678058f6de375e8635b5f2fea47a4e5f07cb1a882a44b10f39abc6f34ff\",\n  \"transaction_id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"id\": \"9031586b-175d-47dd-9dee-aa5c171f7714\",\n  \"ledger_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"created_at\": \"2026-12-27T15:35:38.016Z\",\n  \"also_attached_to\": []\n}"
+              "body": "{\n  \"file_name\": \"pm-bill.pdf\",\n  \"mime_type\": \"application/pdf\",\n  \"size_bytes\": 45,\n  \"original_size_bytes\": 45,\n  \"sha256\": \"5a838678058f6de375e8635b5f2fea47a4e5f07cb1a882a44b10f39abc6f34ff\",\n  \"transaction_id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"id\": \"ba4a7d88-6c1e-4e49-afe7-b0f5248395d9\",\n  \"ledger_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"created_at\": \"2026-12-29T16:35:48.023Z\",\n  \"also_attached_to\": []\n}"
             }
           ]
         },
@@ -6027,7 +6036,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"file_name\": \"pm-bill.pdf\",\n  \"mime_type\": \"application/pdf\",\n  \"size_bytes\": 45,\n  \"original_size_bytes\": 45,\n  \"sha256\": \"5a838678058f6de375e8635b5f2fea47a4e5f07cb1a882a44b10f39abc6f34ff\",\n  \"transaction_id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"id\": \"9031586b-175d-47dd-9dee-aa5c171f7714\",\n  \"ledger_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"created_at\": \"2026-12-27T15:35:38.016Z\"\n}"
+              "body": "{\n  \"file_name\": \"pm-bill.pdf\",\n  \"mime_type\": \"application/pdf\",\n  \"size_bytes\": 45,\n  \"original_size_bytes\": 45,\n  \"sha256\": \"5a838678058f6de375e8635b5f2fea47a4e5f07cb1a882a44b10f39abc6f34ff\",\n  \"transaction_id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"id\": \"ba4a7d88-6c1e-4e49-afe7-b0f5248395d9\",\n  \"ledger_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"created_at\": \"2026-12-29T16:35:48.023Z\"\n}"
             }
           ]
         },
@@ -6088,7 +6097,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -45,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Edited\",\n  \"id\": \"1d3b63cb-3624-4242-9542-2628338f71c7\",\n  \"created_at\": \"2026-12-27T15:35:37.730Z\",\n  \"has_attachment\": true,\n  \"balance_after\": 1455\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -45,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Supermarket\",\n  \"category\": \"PM Food\",\n  \"sub_category\": \"PM Bio\",\n  \"remarks\": \"Edited\",\n  \"id\": \"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\",\n  \"created_at\": \"2026-12-29T16:35:47.756Z\",\n  \"has_attachment\": true,\n  \"balance_after\": 1455\n}"
             }
           ]
         },
@@ -6455,7 +6464,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Attachment of \\\"1d3b63cb-3624-4242-9542-2628338f71c7\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Attachment of \\\"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\\\" not found\"\n  }\n}"
             }
           ]
         },
@@ -6929,7 +6938,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false,\n  \"sort_order\": 1,\n  \"balance\": 4133\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1,\n  \"balance\": 4133\n}"
             }
           ]
         },
@@ -7108,7 +7117,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Transaction \\\"1d3b63cb-3624-4242-9542-2628338f71c7\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Transaction \\\"f72228d8-9b11-43d6-b5e9-e7e17a3e52e4\\\" not found\"\n  }\n}"
             }
           ]
         }
@@ -7214,7 +7223,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -900,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"1m\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n  \"created_at\": \"2026-12-27T15:35:38.201Z\",\n  \"next_date\": \"2027-01-01\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -900,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"1m\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n  \"created_at\": \"2026-12-29T16:35:48.223Z\",\n  \"next_date\": \"2027-01-01\"\n}"
             }
           ]
         },
@@ -7431,7 +7440,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"date\": \"2027-01-01T12:00:00\",\n      \"amount\": -900,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Landlord\",\n      \"category\": \"PM Rent\",\n      \"sub_category\": null,\n      \"frequency\": \"1m\",\n      \"end_date\": null,\n      \"remarks\": \"Rent\",\n      \"ignored_dates\": [],\n      \"single_sided\": true,\n      \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n      \"created_at\": \"2026-12-27T15:35:38.201Z\",\n      \"next_date\": \"2027-01-01\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"date\": \"2027-01-01T12:00:00\",\n      \"amount\": -900,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Landlord\",\n      \"category\": \"PM Rent\",\n      \"sub_category\": null,\n      \"frequency\": \"1m\",\n      \"end_date\": null,\n      \"remarks\": \"Rent\",\n      \"ignored_dates\": [],\n      \"single_sided\": true,\n      \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n      \"created_at\": \"2026-12-29T16:35:48.223Z\",\n      \"next_date\": \"2027-01-01\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -7505,7 +7514,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -900,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"1m\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n  \"created_at\": \"2026-12-27T15:35:38.201Z\",\n  \"next_date\": \"2027-01-01\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -900,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"1m\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n  \"created_at\": \"2026-12-29T16:35:48.223Z\",\n  \"next_date\": \"2027-01-01\"\n}"
             }
           ]
         },
@@ -7601,7 +7610,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n  \"created_at\": \"2026-12-27T15:35:38.201Z\",\n  \"next_date\": \"2027-01-01\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [],\n  \"single_sided\": true,\n  \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n  \"created_at\": \"2026-12-29T16:35:48.223Z\",\n  \"next_date\": \"2027-01-01\"\n}"
             }
           ]
         },
@@ -7706,7 +7715,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [\n    \"2027-01-01\"\n  ],\n  \"single_sided\": true,\n  \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n  \"created_at\": \"2026-12-27T15:35:38.201Z\",\n  \"next_date\": \"2027-02-01\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [\n    \"2027-01-01\"\n  ],\n  \"single_sided\": true,\n  \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n  \"created_at\": \"2026-12-29T16:35:48.223Z\",\n  \"next_date\": \"2027-02-01\"\n}"
             }
           ]
         },
@@ -7775,7 +7784,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [\n    \"2027-01-01\",\n    \"2027-02-01\"\n  ],\n  \"single_sided\": true,\n  \"id\": \"18b96913-e650-45cc-a46e-9dee355ed970\",\n  \"created_at\": \"2026-12-27T15:35:38.201Z\",\n  \"next_date\": \"2027-03-01\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2027-01-01T12:00:00\",\n  \"amount\": -950,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Landlord\",\n  \"category\": \"PM Rent\",\n  \"sub_category\": null,\n  \"frequency\": \"Monthly\",\n  \"end_date\": null,\n  \"remarks\": \"Rent\",\n  \"ignored_dates\": [\n    \"2027-01-01\",\n    \"2027-02-01\"\n  ],\n  \"single_sided\": true,\n  \"id\": \"5223536e-485d-47c6-8308-d0c69711dfe8\",\n  \"created_at\": \"2026-12-29T16:35:48.223Z\",\n  \"next_date\": \"2027-03-01\"\n}"
             }
           ]
         },
@@ -8029,7 +8038,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 100,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-27T15:35:38.314Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-27T15:35:38.314Z\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 100,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-29T16:35:48.347Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-29T16:35:48.347Z\"\n}"
             }
           ]
         },
@@ -8125,7 +8134,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"\",\n  \"category_name\": \"PM Checking\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 500,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-27T15:35:38.326Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"account\",\n  \"budget_scope_name\": \"PM Checking\",\n  \"id\": \"d3c5319a-2bde-4240-aca8-59e7cea0ebfb\",\n  \"spent_amount\": -2878,\n  \"created_at\": \"2026-12-27T15:35:38.326Z\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"\",\n  \"category_name\": \"PM Checking\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 500,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-29T16:35:48.360Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"account\",\n  \"budget_scope_name\": \"PM Checking\",\n  \"id\": \"7d4aa16d-3199-423e-be81-6a35e1a6edd1\",\n  \"spent_amount\": -2878,\n  \"created_at\": \"2026-12-29T16:35:48.360Z\"\n}"
             }
           ]
         },
@@ -8273,7 +8282,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"\",\n      \"category_name\": \"PM Checking\",\n      \"sub_category_id\": null,\n      \"sub_category_name\": null,\n      \"target_amount\": 500,\n      \"currency\": \"USD\",\n      \"start_date\": \"2026-12-27T15:35:38.326Z\",\n      \"end_date\": null,\n      \"frequency\": \"Monthly\",\n      \"is_active\": true,\n      \"account_scope\": \"ALL\",\n      \"account_scope_values\": null,\n      \"is_goal\": false,\n      \"target_date\": null,\n      \"monthly_contribution\": null,\n      \"goal_context\": null,\n      \"budget_scope\": \"account\",\n      \"budget_scope_name\": \"PM Checking\",\n      \"id\": \"d3c5319a-2bde-4240-aca8-59e7cea0ebfb\",\n      \"spent_amount\": -2878,\n      \"created_at\": \"2026-12-27T15:35:38.326Z\"\n    },\n    {\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n      \"category_name\": \"PM Food\",\n      \"sub_category_id\": null,\n      \"sub_category_name\": null,\n      \"target_amount\": 100,\n      \"currency\": \"USD\",\n      \"start_date\": \"2026-12-27T15:35:38.314Z\",\n      \"end_date\": null,\n      \"frequency\": \"Monthly\",\n      \"is_active\": true,\n      \"account_scope\": \"ALL\",\n      \"account_scope_values\": null,\n      \"is_goal\": false,\n      \"target_date\": null,\n      \"monthly_contribution\": null,\n      \"goal_context\": null,\n      \"budget_scope\": \"category\",\n      \"budget_scope_name\": null,\n      \"id\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n      \"spent_amount\": 0,\n      \"created_at\": \"2026-12-27T15:35:38.314Z\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"\",\n      \"category_name\": \"PM Checking\",\n      \"sub_category_id\": null,\n      \"sub_category_name\": null,\n      \"target_amount\": 500,\n      \"currency\": \"USD\",\n      \"start_date\": \"2026-12-29T16:35:48.360Z\",\n      \"end_date\": null,\n      \"frequency\": \"Monthly\",\n      \"is_active\": true,\n      \"account_scope\": \"ALL\",\n      \"account_scope_values\": null,\n      \"is_goal\": false,\n      \"target_date\": null,\n      \"monthly_contribution\": null,\n      \"goal_context\": null,\n      \"budget_scope\": \"account\",\n      \"budget_scope_name\": \"PM Checking\",\n      \"id\": \"7d4aa16d-3199-423e-be81-6a35e1a6edd1\",\n      \"spent_amount\": -2878,\n      \"created_at\": \"2026-12-29T16:35:48.360Z\"\n    },\n    {\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n      \"category_name\": \"PM Food\",\n      \"sub_category_id\": null,\n      \"sub_category_name\": null,\n      \"target_amount\": 100,\n      \"currency\": \"USD\",\n      \"start_date\": \"2026-12-29T16:35:48.347Z\",\n      \"end_date\": null,\n      \"frequency\": \"Monthly\",\n      \"is_active\": true,\n      \"account_scope\": \"ALL\",\n      \"account_scope_values\": null,\n      \"is_goal\": false,\n      \"target_date\": null,\n      \"monthly_contribution\": null,\n      \"goal_context\": null,\n      \"budget_scope\": \"category\",\n      \"budget_scope_name\": null,\n      \"id\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n      \"spent_amount\": 0,\n      \"created_at\": \"2026-12-29T16:35:48.347Z\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -8333,7 +8342,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 100,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-27T15:35:38.314Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-27T15:35:38.314Z\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 100,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-29T16:35:48.347Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-29T16:35:48.347Z\"\n}"
             }
           ]
         },
@@ -8420,7 +8429,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"budget_id\": \"d3c5319a-2bde-4240-aca8-59e7cea0ebfb\",\n      \"name\": \"PM Checking\",\n      \"scope\": \"account\",\n      \"frequency\": \"Monthly\",\n      \"currency\": \"USD\",\n      \"target_amount\": 500,\n      \"periods\": [\n        {\n          \"period_start\": \"2026-12-01\",\n          \"period_end\": \"2026-12-31\",\n          \"spent\": -2878,\n          \"over_by\": 0,\n          \"missed\": false,\n          \"in_progress\": true\n        }\n      ],\n      \"summary\": {\n        \"periods_counted\": 0,\n        \"periods_missed\": 0,\n        \"miss_rate_pct\": null,\n        \"average_spent\": null,\n        \"worst_overspend\": 0\n      }\n    },\n    {\n      \"budget_id\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n      \"name\": \"PM Food\",\n      \"scope\": \"category\",\n      \"frequency\": \"Monthly\",\n      \"currency\": \"USD\",\n      \"target_amount\": 100,\n      \"periods\": [\n        {\n          \"period_start\": \"2026-12-01\",\n          \"period_end\": \"2026-12-31\",\n          \"spent\": 0,\n          \"over_by\": 0,\n          \"missed\": false,\n          \"in_progress\": true\n        }\n      ],\n      \"summary\": {\n        \"periods_counted\": 0,\n        \"periods_missed\": 0,\n        \"miss_rate_pct\": null,\n        \"average_spent\": null,\n        \"worst_overspend\": 0\n      }\n    }\n  ],\n  \"skipped\": [],\n  \"periods_requested\": 3,\n  \"as_of\": \"2026-12-27\"\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"budget_id\": \"7d4aa16d-3199-423e-be81-6a35e1a6edd1\",\n      \"name\": \"PM Checking\",\n      \"scope\": \"account\",\n      \"frequency\": \"Monthly\",\n      \"currency\": \"USD\",\n      \"target_amount\": 500,\n      \"periods\": [\n        {\n          \"period_start\": \"2026-12-01\",\n          \"period_end\": \"2026-12-31\",\n          \"spent\": -2878,\n          \"over_by\": 0,\n          \"missed\": false,\n          \"in_progress\": true\n        }\n      ],\n      \"summary\": {\n        \"periods_counted\": 0,\n        \"periods_missed\": 0,\n        \"miss_rate_pct\": null,\n        \"average_spent\": null,\n        \"worst_overspend\": 0\n      }\n    },\n    {\n      \"budget_id\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n      \"name\": \"PM Food\",\n      \"scope\": \"category\",\n      \"frequency\": \"Monthly\",\n      \"currency\": \"USD\",\n      \"target_amount\": 100,\n      \"periods\": [\n        {\n          \"period_start\": \"2026-12-01\",\n          \"period_end\": \"2026-12-31\",\n          \"spent\": 0,\n          \"over_by\": 0,\n          \"missed\": false,\n          \"in_progress\": true\n        }\n      ],\n      \"summary\": {\n        \"periods_counted\": 0,\n        \"periods_missed\": 0,\n        \"miss_rate_pct\": null,\n        \"average_spent\": null,\n        \"worst_overspend\": 0\n      }\n    }\n  ],\n  \"skipped\": [],\n  \"periods_requested\": 3,\n  \"as_of\": \"2026-12-29\"\n}"
             }
           ]
         },
@@ -8603,7 +8612,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"category_id\": \"99cc1f5d-f56d-4155-beba-4bb2b4371a31\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 150,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-27T15:35:38.314Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-27T15:35:38.314Z\"\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"category_id\": \"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\",\n  \"category_name\": \"PM Food\",\n  \"sub_category_id\": null,\n  \"sub_category_name\": null,\n  \"target_amount\": 150,\n  \"currency\": \"USD\",\n  \"start_date\": \"2026-12-29T16:35:48.347Z\",\n  \"end_date\": null,\n  \"frequency\": \"Monthly\",\n  \"is_active\": true,\n  \"account_scope\": \"ALL\",\n  \"account_scope_values\": null,\n  \"is_goal\": false,\n  \"target_date\": null,\n  \"monthly_contribution\": null,\n  \"goal_context\": null,\n  \"budget_scope\": \"category\",\n  \"budget_scope_name\": null,\n  \"id\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n  \"spent_amount\": 0,\n  \"created_at\": \"2026-12-29T16:35:48.347Z\"\n}"
             }
           ]
         },
@@ -9835,7 +9844,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3\",\n  \"isDefault\": false,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3\",\n  \"isDefault\": false,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -9983,7 +9992,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"name\": \"PM Provider\",\n      \"type\": \"CUSTOM\",\n      \"baseUrl\": \"http://localhost:11434/v1\",\n      \"model\": \"llama3\",\n      \"isDefault\": false,\n      \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n      \"has_api_key\": true\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"name\": \"PM Provider\",\n      \"type\": \"CUSTOM\",\n      \"baseUrl\": \"http://localhost:11434/v1\",\n      \"model\": \"llama3\",\n      \"isDefault\": false,\n      \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n      \"has_api_key\": true\n    }\n  ]\n}"
             }
           ]
         },
@@ -10043,7 +10052,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3\",\n  \"isDefault\": false,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3\",\n  \"isDefault\": false,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -10129,7 +10138,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": false,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": false,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -10187,7 +10196,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -10252,7 +10261,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -10338,7 +10347,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": true\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": true\n}"
             }
           ]
         },
@@ -10439,7 +10448,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"54d52e4e-acd0-4434-b63c-7fd506688a1f\",\n  \"has_api_key\": false\n}"
+              "body": "{\n  \"name\": \"PM Provider\",\n  \"type\": \"CUSTOM\",\n  \"baseUrl\": \"http://localhost:11434/v1\",\n  \"model\": \"llama3.1\",\n  \"isDefault\": true,\n  \"id\": \"f9955c2d-7ef9-44fa-961f-db7c0dc3e424\",\n  \"has_api_key\": false\n}"
             }
           ]
         },
@@ -10654,7 +10663,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"currency\": \"USD\",\n  \"period\": {\n    \"from\": \"2026-12-01\",\n    \"to\": null\n  },\n  \"groupBy\": \"day\",\n  \"totals\": {\n    \"income\": 3000,\n    \"expenses\": 122,\n    \"net\": 2878,\n    \"transactionCount\": 4\n  },\n  \"byCategory\": [\n    {\n      \"category\": \"PM Utilities\",\n      \"income\": 0,\n      \"expenses\": 80,\n      \"net\": -80,\n      \"count\": 1,\n      \"share\": 65.57\n    },\n    {\n      \"category\": \"PM Dining\",\n      \"income\": 0,\n      \"expenses\": 42,\n      \"net\": -42,\n      \"count\": 2,\n      \"share\": 34.43\n    },\n    {\n      \"category\": \"PM Salary\",\n      \"income\": 3000,\n      \"expenses\": 0,\n      \"net\": 3000,\n      \"count\": 1,\n      \"share\": 0\n    }\n  ],\n  \"byVendor\": [\n    {\n      \"vendor\": \"PM Power Co\",\n      \"income\": 0,\n      \"expenses\": 80,\n      \"net\": -80,\n      \"count\": 1,\n      \"share\": 65.57\n    },\n    {\n      \"vendor\": \"PM Cafe\",\n      \"income\": 0,\n      \"expenses\": 42,\n      \"net\": -42,\n      \"count\": 2,\n      \"share\": 34.43\n    },\n    {\n      \"vendor\": \"PM Employer\",\n      \"income\": 3000,\n      \"expenses\": 0,\n      \"net\": 3000,\n      \"count\": 1,\n      \"share\": 0\n    }\n  ],\n  \"byAccount\": [\n    {\n      \"account\": \"PM Checking\",\n      \"income\": 3000,\n      \"expenses\": 122,\n      \"net\": 2878,\n      \"count\": 4,\n      \"share\": 100\n    }\n  ],\n  \"series\": [\n    {\n      \"period\": \"2026-12-27\",\n      \"income\": 3000,\n      \"expenses\": 122,\n      \"net\": 2878,\n      \"count\": 4\n    }\n  ]\n}"
+              "body": "{\n  \"currency\": \"USD\",\n  \"period\": {\n    \"from\": \"2026-12-01\",\n    \"to\": null\n  },\n  \"groupBy\": \"day\",\n  \"totals\": {\n    \"income\": 3000,\n    \"expenses\": 122,\n    \"net\": 2878,\n    \"transactionCount\": 4\n  },\n  \"byCategory\": [\n    {\n      \"category\": \"PM Utilities\",\n      \"income\": 0,\n      \"expenses\": 80,\n      \"net\": -80,\n      \"count\": 1,\n      \"share\": 65.57\n    },\n    {\n      \"category\": \"PM Dining\",\n      \"income\": 0,\n      \"expenses\": 42,\n      \"net\": -42,\n      \"count\": 2,\n      \"share\": 34.43\n    },\n    {\n      \"category\": \"PM Salary\",\n      \"income\": 3000,\n      \"expenses\": 0,\n      \"net\": 3000,\n      \"count\": 1,\n      \"share\": 0\n    }\n  ],\n  \"byVendor\": [\n    {\n      \"vendor\": \"PM Power Co\",\n      \"income\": 0,\n      \"expenses\": 80,\n      \"net\": -80,\n      \"count\": 1,\n      \"share\": 65.57\n    },\n    {\n      \"vendor\": \"PM Cafe\",\n      \"income\": 0,\n      \"expenses\": 42,\n      \"net\": -42,\n      \"count\": 2,\n      \"share\": 34.43\n    },\n    {\n      \"vendor\": \"PM Employer\",\n      \"income\": 3000,\n      \"expenses\": 0,\n      \"net\": 3000,\n      \"count\": 1,\n      \"share\": 0\n    }\n  ],\n  \"byAccount\": [\n    {\n      \"account\": \"PM Checking\",\n      \"income\": 3000,\n      \"expenses\": 122,\n      \"net\": 2878,\n      \"count\": 4,\n      \"share\": 100\n    }\n  ],\n  \"series\": [\n    {\n      \"period\": \"2026-12-29\",\n      \"income\": 3000,\n      \"expenses\": 122,\n      \"net\": 2878,\n      \"count\": 4\n    }\n  ]\n}"
             }
           ]
         },
@@ -10982,7 +10991,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"generatedAt\": \"2026-12-27T15:35:38.787Z\",\n  \"budgets\": [\n    {\n      \"budgetId\": \"dd130db4-32f5-46ef-9046-5ca052265965\",\n      \"name\": \"PM Food\",\n      \"currency\": \"USD\",\n      \"target\": 150,\n      \"spent\": 0,\n      \"remaining\": 150,\n      \"percentUsed\": 0,\n      \"status\": \"good\",\n      \"message\": \"Spent USD 0 of 150.\"\n    }\n  ],\n  \"trends\": {\n    \"currentPeriod\": {\n      \"from\": \"2026-11-27\",\n      \"to\": \"2026-12-27\"\n    },\n    \"previousPeriod\": {\n      \"from\": \"2026-10-27\",\n      \"to\": \"2026-11-26\"\n    },\n    \"hasInsufficientData\": true,\n    \"accounts\": [\n      {\n        \"entity\": \"PM Checking\",\n        \"type\": \"Account\",\n        \"metric\": \"Frequency\",\n        \"currentValue\": 4,\n        \"previousValue\": 0,\n        \"difference\": 4,\n        \"percentChange\": null,\n        \"direction\": \"increasing\"\n      }\n    ],\n    \"vendors\": [\n      {\n        \"entity\": \"PM Employer\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 3000,\n        \"previousValue\": 0,\n        \"difference\": 3000,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"entity\": \"PM Power Co\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 80,\n        \"previousValue\": 0,\n        \"difference\": 80,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"entity\": \"PM Cafe\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 42,\n        \"previousValue\": 0,\n        \"difference\": 42,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"generatedAt\": \"2026-12-29T16:35:48.859Z\",\n  \"budgets\": [\n    {\n      \"budgetId\": \"a5f9ee5c-71da-43f4-bb49-aef587949012\",\n      \"name\": \"PM Food\",\n      \"currency\": \"USD\",\n      \"target\": 150,\n      \"spent\": 0,\n      \"remaining\": 150,\n      \"percentUsed\": 0,\n      \"status\": \"good\",\n      \"message\": \"Spent USD 0 of 150.\"\n    }\n  ],\n  \"trends\": {\n    \"currentPeriod\": {\n      \"from\": \"2026-11-29\",\n      \"to\": \"2026-12-29\"\n    },\n    \"previousPeriod\": {\n      \"from\": \"2026-10-29\",\n      \"to\": \"2026-11-28\"\n    },\n    \"hasInsufficientData\": true,\n    \"accounts\": [\n      {\n        \"entity\": \"PM Checking\",\n        \"type\": \"Account\",\n        \"metric\": \"Frequency\",\n        \"currentValue\": 4,\n        \"previousValue\": 0,\n        \"difference\": 4,\n        \"percentChange\": null,\n        \"direction\": \"increasing\"\n      }\n    ],\n    \"vendors\": [\n      {\n        \"entity\": \"PM Employer\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 3000,\n        \"previousValue\": 0,\n        \"difference\": 3000,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"entity\": \"PM Power Co\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 80,\n        \"previousValue\": 0,\n        \"difference\": 80,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"entity\": \"PM Cafe\",\n        \"type\": \"Vendor\",\n        \"metric\": \"Spending\",\n        \"currentValue\": 42,\n        \"previousValue\": 0,\n        \"difference\": 42,\n        \"percentChange\": null,\n        \"direction\": \"increasing\",\n        \"currency\": \"USD\"\n      }\n    ]\n  }\n}"
             }
           ]
         },
@@ -11242,7 +11251,81 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"report\": \"net-worth\",\n  \"currency\": \"USD\",\n  \"asOf\": \"2026-12-27\",\n  \"assets\": 4378,\n  \"liabilities\": 0,\n  \"netWorth\": 4378,\n  \"accounts\": [\n    {\n      \"account\": \"PM Checking\",\n      \"type\": \"Checking\",\n      \"balance\": 4378\n    },\n    {\n      \"account\": \"PM Savings\",\n      \"type\": \"Savings\",\n      \"balance\": 0\n    }\n  ]\n}"
+              "body": "{\n  \"report\": \"net-worth\",\n  \"currency\": \"USD\",\n  \"asOf\": \"2026-12-29\",\n  \"assets\": 4378,\n  \"liabilities\": 0,\n  \"netWorth\": 4378,\n  \"accounts\": [\n    {\n      \"account\": \"PM Checking\",\n      \"type\": \"Checking\",\n      \"balance\": 4378\n    },\n    {\n      \"account\": \"PM Savings\",\n      \"type\": \"Savings\",\n      \"balance\": 0\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Report: net-worth without closed accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Report type is 'net-worth'\", () => {",
+                  "    pm.expect(json).to.have.property(\"report\");",
+                  "    pm.expect(json.report).to.equal(\"net-worth\");",
+                  "});",
+                  "",
+                  "pm.test(\"The closed savings account is left out\", () => {",
+                  "    pm.expect(json.accounts).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(json.accounts[0].account).to.equal(\"PM Checking\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/reports/net-worth?include_closed=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["ledgers", "{{ledgerId}}", "reports", "net-worth"],
+              "query": [
+                {
+                  "key": "include_closed",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "Leaves closed accounts and their transactions out, as the Reports page does until **Include closed accounts** is on. Without `include_closed=false` they count."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/reports/net-worth?include_closed=false",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["ledgers", "{{ledgerId}}", "reports", "net-worth"],
+                  "query": [
+                    {
+                      "key": "include_closed",
+                      "value": "false"
+                    }
+                  ]
+                },
+                "description": "Leaves closed accounts and their transactions out, as the Reports page does until **Include closed accounts** is on. Without `include_closed=false` they count."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"report\": \"net-worth\",\n  \"currency\": \"USD\",\n  \"asOf\": \"2026-12-29\",\n  \"assets\": 4378,\n  \"liabilities\": 0,\n  \"netWorth\": 4378,\n  \"accounts\": [\n    {\n      \"account\": \"PM Checking\",\n      \"type\": \"Checking\",\n      \"balance\": 4378\n    }\n  ]\n}"
             }
           ]
         },
@@ -12277,7 +12360,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"data\": [\n    {\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"95998479-2d08-446e-bef3-667a1aa6fd67\",\n      \"created_at\": \"2026-12-27T15:35:37.743Z\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"has_attachment\": false,\n      \"balance_after\": 4500\n    },\n    {\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"9443b050-61aa-44ca-9fbb-9bf46b2134ba\",\n      \"created_at\": \"2026-12-27T15:35:37.794Z\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"has_attachment\": false,\n      \"balance_after\": 4378\n    },\n    {\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"3b263a5e-1874-479b-af42-ae26f48a5515\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"has_attachment\": false,\n      \"balance_after\": 4458\n    },\n    {\n      \"date\": \"2026-12-27T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"2eb51f80-5a0b-4754-ac71-a8f64080c721\",\n      \"created_at\": \"2026-12-27T15:35:37.793Z\",\n      \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"has_attachment\": false,\n      \"balance_after\": 4470\n    }\n  ],\n  \"total\": 4,\n  \"limit\": 100,\n  \"offset\": 0\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -30,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"70f05e3e-03e2-4b5d-9b44-7dd9e782bf1f\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"has_attachment\": false,\n      \"balance_after\": 4378\n    },\n    {\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -12,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Cafe\",\n      \"category\": \"PM Dining\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"25cbdd25-8730-4fdf-95d0-f7df6a714de5\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"has_attachment\": false,\n      \"balance_after\": 4408\n    },\n    {\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": -80,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Power Co\",\n      \"category\": \"PM Utilities\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"0285f051-3a72-415b-8e85-3e5351b347bf\",\n      \"created_at\": \"2026-12-29T16:35:47.814Z\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"has_attachment\": false,\n      \"balance_after\": 4420\n    },\n    {\n      \"date\": \"2026-12-29T12:00:00\",\n      \"amount\": 3000,\n      \"currency\": \"USD\",\n      \"account\": \"PM Checking\",\n      \"vendor\": \"PM Employer\",\n      \"category\": \"PM Salary\",\n      \"sub_category\": null,\n      \"remarks\": null,\n      \"id\": \"e10e8f03-7022-4b5c-84f3-e76a07055e2e\",\n      \"created_at\": \"2026-12-29T16:35:47.767Z\",\n      \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"has_attachment\": false,\n      \"balance_after\": 4500\n    }\n  ],\n  \"total\": 4,\n  \"limit\": 100,\n  \"offset\": 0\n}"
             }
           ]
         },
@@ -12465,7 +12548,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"restored\": true,\n  \"ledgers_added\": [\n    {\n      \"id\": \"2cd96990-e0e3-431c-9fbd-123d02e1488c\",\n      \"name\": \"Imported ledger\"\n    }\n  ],\n  \"tidied\": [\n    {\n      \"vendors\": [\n        \"PM Gym\",\n        \"PM Landlord\",\n        \"PM Supermarket\"\n      ],\n      \"categories\": [\n        \"PM Food\",\n        \"PM Health\",\n        \"PM Rent\"\n      ],\n      \"sub_categories\": [\n        \"PM Bio\",\n        \"PM Bulk\"\n      ],\n      \"schedules_ended\": 0,\n      \"budgets_removed\": 1\n    }\n  ]\n}"
+              "body": "{\n  \"restored\": true,\n  \"ledgers_added\": [\n    {\n      \"id\": \"47275464-0087-4b49-93ea-6fe049ada3a8\",\n      \"name\": \"Imported ledger\"\n    }\n  ],\n  \"tidied\": [\n    {\n      \"vendors\": [\n        \"PM Gym\",\n        \"PM Landlord\",\n        \"PM Supermarket\"\n      ],\n      \"categories\": [\n        \"PM Food\",\n        \"PM Health\",\n        \"PM Rent\"\n      ],\n      \"sub_categories\": [\n        \"PM Bio\",\n        \"PM Bulk\"\n      ],\n      \"schedules_ended\": 0,\n      \"budgets_removed\": 1\n    }\n  ]\n}"
             }
           ]
         },
@@ -12580,7 +12663,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"2a27ec20-3d6d-4ff4-86e9-bda658c0f1dd\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.077Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"60a1305b-22e7-4586-a928-1b51cd061bc7\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.040Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"c63573be-9e3d-4c92-b0ef-c4d3ee47c7f0\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.015Z\",\n      \"ledger_count\": 1\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"e57dcd74-5252-4530-a956-bb814f9efa67\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.222Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"a2d74793-612f-478b-948c-4e91796971e2\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.182Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"cd367661-b612-44e4-a8b1-2933f55a1fc1\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.154Z\",\n      \"ledger_count\": 1\n    }\n  ]\n}"
             }
           ]
         },
@@ -12839,7 +12922,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -150,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Savings\",\n  \"category\": \"PM Moves\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"b4daac28-080e-40e2-8c6f-a2975f1ee2ae\",\n  \"created_at\": \"2026-12-27T15:35:39.138Z\",\n  \"balance_after\": 4228\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -150,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Savings\",\n  \"category\": \"PM Moves\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"82cffa21-d85f-44e5-8f00-b018a57218d4\",\n  \"created_at\": \"2026-12-29T16:35:49.280Z\",\n  \"balance_after\": 4228\n}"
             }
           ]
         },
@@ -12920,7 +13003,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": 150,\n  \"currency\": \"USD\",\n  \"account\": \"PM Savings\",\n  \"vendor\": \"PM Checking\",\n  \"category\": \"PM Moves\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"e054571c-8115-4d79-aec3-4c504ef6b5f1\",\n  \"created_at\": \"2026-12-27T15:35:39.150Z\",\n  \"balance_after\": 150\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": 150,\n  \"currency\": \"USD\",\n  \"account\": \"PM Savings\",\n  \"vendor\": \"PM Checking\",\n  \"category\": \"PM Moves\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"0d5186fa-b931-4b75-8423-f08037007a1b\",\n  \"created_at\": \"2026-12-29T16:35:49.292Z\",\n  \"balance_after\": 150\n}"
             }
           ]
         },
@@ -13027,7 +13110,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"pairs_found\": 1,\n  \"linked\": 0,\n  \"pairs\": [\n    {\n      \"transaction_ids\": [\n        \"e054571c-8115-4d79-aec3-4c504ef6b5f1\",\n        \"b4daac28-080e-40e2-8c6f-a2975f1ee2ae\"\n      ],\n      \"accounts\": [\n        \"PM Savings\",\n        \"PM Checking\"\n      ],\n      \"amounts\": [\n        150,\n        -150\n      ],\n      \"currencies\": [\n        \"USD\",\n        \"USD\"\n      ],\n      \"dates\": [\n        \"2026-12-27\",\n        \"2026-12-27\"\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"pairs_found\": 1,\n  \"linked\": 0,\n  \"pairs\": [\n    {\n      \"transaction_ids\": [\n        \"0d5186fa-b931-4b75-8423-f08037007a1b\",\n        \"82cffa21-d85f-44e5-8f00-b018a57218d4\"\n      ],\n      \"accounts\": [\n        \"PM Savings\",\n        \"PM Checking\"\n      ],\n      \"amounts\": [\n        150,\n        -150\n      ],\n      \"currencies\": [\n        \"USD\",\n        \"USD\"\n      ],\n      \"dates\": [\n        \"2026-12-29\",\n        \"2026-12-29\"\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -13126,7 +13209,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"pairs_found\": 1,\n  \"linked\": 1,\n  \"pairs\": [\n    {\n      \"transaction_ids\": [\n        \"e054571c-8115-4d79-aec3-4c504ef6b5f1\",\n        \"b4daac28-080e-40e2-8c6f-a2975f1ee2ae\"\n      ],\n      \"accounts\": [\n        \"PM Savings\",\n        \"PM Checking\"\n      ],\n      \"amounts\": [\n        150,\n        -150\n      ],\n      \"currencies\": [\n        \"USD\",\n        \"USD\"\n      ],\n      \"dates\": [\n        \"2026-12-27\",\n        \"2026-12-27\"\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"pairs_found\": 1,\n  \"linked\": 1,\n  \"pairs\": [\n    {\n      \"transaction_ids\": [\n        \"0d5186fa-b931-4b75-8423-f08037007a1b\",\n        \"82cffa21-d85f-44e5-8f00-b018a57218d4\"\n      ],\n      \"accounts\": [\n        \"PM Savings\",\n        \"PM Checking\"\n      ],\n      \"amounts\": [\n        150,\n        -150\n      ],\n      \"currencies\": [\n        \"USD\",\n        \"USD\"\n      ],\n      \"dates\": [\n        \"2026-12-29\",\n        \"2026-12-29\"\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -13486,7 +13569,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -4,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Brew\",\n  \"category\": \"PM Coffee\",\n  \"sub_category\": \"PM Latte\",\n  \"remarks\": null,\n  \"id\": \"922c88b6-20e8-4a86-a8cf-19bc765b6a57\",\n  \"created_at\": \"2026-12-27T15:35:39.220Z\",\n  \"balance_after\": 4224\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -4,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"PM Brew\",\n  \"category\": \"PM Coffee\",\n  \"sub_category\": \"PM Latte\",\n  \"remarks\": null,\n  \"id\": \"99bf7def-c5eb-4fcd-a271-b4bb5b0e220b\",\n  \"created_at\": \"2026-12-29T16:35:49.367Z\",\n  \"balance_after\": 4224\n}"
             }
           ]
         },
@@ -13564,7 +13647,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"pm brew\",\n  \"category\": \"Uncategorized\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"9a4917d9-fd69-4d0c-97dc-cb03176586a4\",\n  \"created_at\": \"2026-12-27T15:35:39.232Z\",\n  \"balance_after\": 4219\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"pm brew\",\n  \"category\": \"Uncategorized\",\n  \"sub_category\": null,\n  \"remarks\": null,\n  \"id\": \"c00f258d-9b54-4e56-adec-2a9dd287fdbd\",\n  \"created_at\": \"2026-12-29T16:35:49.380Z\",\n  \"balance_after\": 4219\n}"
             }
           ]
         },
@@ -13673,7 +13756,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"uncategorized_found\": 1,\n  \"categorized\": 0,\n  \"matched\": 1,\n  \"still_uncategorized\": 0,\n  \"sources\": {\n    \"history\": 1,\n    \"ai\": 0\n  },\n  \"changes\": [\n    {\n      \"transaction_id\": \"9a4917d9-fd69-4d0c-97dc-cb03176586a4\",\n      \"vendor\": \"pm brew\",\n      \"category\": \"PM Coffee\",\n      \"sub_category\": \"PM Latte\",\n      \"source\": \"history\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"uncategorized_found\": 1,\n  \"categorized\": 0,\n  \"matched\": 1,\n  \"still_uncategorized\": 0,\n  \"sources\": {\n    \"history\": 1,\n    \"ai\": 0\n  },\n  \"changes\": [\n    {\n      \"transaction_id\": \"c00f258d-9b54-4e56-adec-2a9dd287fdbd\",\n      \"vendor\": \"pm brew\",\n      \"category\": \"PM Coffee\",\n      \"sub_category\": \"PM Latte\",\n      \"source\": \"history\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -13765,7 +13848,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"uncategorized_found\": 1,\n  \"categorized\": 1,\n  \"matched\": 1,\n  \"still_uncategorized\": 0,\n  \"sources\": {\n    \"history\": 1,\n    \"ai\": 0\n  },\n  \"changes\": [\n    {\n      \"transaction_id\": \"9a4917d9-fd69-4d0c-97dc-cb03176586a4\",\n      \"vendor\": \"pm brew\",\n      \"category\": \"PM Coffee\",\n      \"sub_category\": \"PM Latte\",\n      \"source\": \"history\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"uncategorized_found\": 1,\n  \"categorized\": 1,\n  \"matched\": 1,\n  \"still_uncategorized\": 0,\n  \"sources\": {\n    \"history\": 1,\n    \"ai\": 0\n  },\n  \"changes\": [\n    {\n      \"transaction_id\": \"c00f258d-9b54-4e56-adec-2a9dd287fdbd\",\n      \"vendor\": \"pm brew\",\n      \"category\": \"PM Coffee\",\n      \"sub_category\": \"PM Latte\",\n      \"source\": \"history\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -13829,7 +13912,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"date\": \"2026-12-27T12:00:00\",\n  \"amount\": -5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"pm brew\",\n  \"category\": \"PM Coffee\",\n  \"sub_category\": \"PM Latte\",\n  \"remarks\": null,\n  \"id\": \"9a4917d9-fd69-4d0c-97dc-cb03176586a4\",\n  \"created_at\": \"2026-12-27T15:35:39.232Z\",\n  \"has_attachment\": false,\n  \"balance_after\": 4219\n}"
+              "body": "{\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"date\": \"2026-12-29T12:00:00\",\n  \"amount\": -5,\n  \"currency\": \"USD\",\n  \"account\": \"PM Checking\",\n  \"vendor\": \"pm brew\",\n  \"category\": \"PM Coffee\",\n  \"sub_category\": \"PM Latte\",\n  \"remarks\": null,\n  \"id\": \"c00f258d-9b54-4e56-adec-2a9dd287fdbd\",\n  \"created_at\": \"2026-12-29T16:35:49.380Z\",\n  \"has_attachment\": false,\n  \"balance_after\": 4219\n}"
             }
           ]
         },
@@ -13886,7 +13969,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"items\": [\n    {\n      \"ledger_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"action\": \"categorize\",\n      \"outcome\": \"changed\",\n      \"removed_count\": 0,\n      \"undoable\": true,\n      \"id\": \"fa3be8b3-6c0d-4161-83e1-a187a6c9d8e1\",\n      \"created_at\": \"2026-12-27T15:35:39.256Z\",\n      \"transaction_count\": 1\n    },\n    {\n      \"ledger_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n      \"action\": \"link_transfers\",\n      \"outcome\": \"changed\",\n      \"removed_count\": 0,\n      \"undoable\": true,\n      \"id\": \"763adae9-9ed0-4dc6-8777-ef98067e3d28\",\n      \"created_at\": \"2026-12-27T15:35:39.174Z\",\n      \"transaction_count\": 2\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"ledger_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"action\": \"categorize\",\n      \"outcome\": \"changed\",\n      \"removed_count\": 0,\n      \"undoable\": true,\n      \"id\": \"271340f8-4138-4c2e-a0a7-66d4aaa8d5b2\",\n      \"created_at\": \"2026-12-29T16:35:49.407Z\",\n      \"transaction_count\": 1\n    },\n    {\n      \"ledger_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n      \"action\": \"link_transfers\",\n      \"outcome\": \"changed\",\n      \"removed_count\": 0,\n      \"undoable\": true,\n      \"id\": \"9e0ee0a0-ab9d-42c6-9149-bdde029fe86b\",\n      \"created_at\": \"2026-12-29T16:35:49.317Z\",\n      \"transaction_count\": 2\n    }\n  ]\n}"
             }
           ]
         },
@@ -13946,7 +14029,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"ledger_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"action\": \"categorize\",\n  \"outcome\": \"changed\",\n  \"rows\": [\n    {\n      \"transaction_id\": \"9a4917d9-fd69-4d0c-97dc-cb03176586a4\",\n      \"kind\": \"changed\",\n      \"date\": \"2026-12-27T12:00:00\",\n      \"vendor\": \"pm brew\",\n      \"account\": \"PM Checking\",\n      \"amount\": -5,\n      \"currency\": \"USD\",\n      \"before\": {\n        \"category\": \"Uncategorized\",\n        \"sub_category\": \"\",\n        \"transfer_id\": null\n      },\n      \"after\": {\n        \"category\": \"PM Coffee\",\n        \"sub_category\": \"PM Latte\",\n        \"transfer_id\": null\n      },\n      \"source\": \"history\"\n    }\n  ],\n  \"removed_count\": 0,\n  \"undoable\": true,\n  \"id\": \"fa3be8b3-6c0d-4161-83e1-a187a6c9d8e1\",\n  \"created_at\": \"2026-12-27T15:35:39.256Z\",\n  \"transaction_count\": 1\n}"
+              "body": "{\n  \"ledger_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"action\": \"categorize\",\n  \"outcome\": \"changed\",\n  \"rows\": [\n    {\n      \"transaction_id\": \"c00f258d-9b54-4e56-adec-2a9dd287fdbd\",\n      \"kind\": \"changed\",\n      \"date\": \"2026-12-29T12:00:00\",\n      \"vendor\": \"pm brew\",\n      \"account\": \"PM Checking\",\n      \"amount\": -5,\n      \"currency\": \"USD\",\n      \"before\": {\n        \"category\": \"Uncategorized\",\n        \"sub_category\": \"\",\n        \"transfer_id\": null\n      },\n      \"after\": {\n        \"category\": \"PM Coffee\",\n        \"sub_category\": \"PM Latte\",\n        \"transfer_id\": null\n      },\n      \"source\": \"history\"\n    }\n  ],\n  \"removed_count\": 0,\n  \"undoable\": true,\n  \"id\": \"271340f8-4138-4c2e-a0a7-66d4aaa8d5b2\",\n  \"created_at\": \"2026-12-29T16:35:49.407Z\",\n  \"transaction_count\": 1\n}"
             }
           ]
         },
@@ -14006,7 +14089,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false,\n  \"sort_order\": 1,\n  \"balance\": 4219\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1,\n  \"balance\": 4219\n}"
             }
           ]
         },
@@ -14200,7 +14283,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"adjusted\": 1,\n  \"results\": [\n    {\n      \"account\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"system_balance\": 4219,\n      \"actual_balance\": 4244,\n      \"difference\": 25,\n      \"adjusted\": true,\n      \"transaction_id\": \"63517c55-cfa1-4bbe-a9f0-02be0a2d2017\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"adjusted\": 1,\n  \"results\": [\n    {\n      \"account\": \"PM Checking\",\n      \"currency\": \"USD\",\n      \"system_balance\": 4219,\n      \"actual_balance\": 4244,\n      \"difference\": 25,\n      \"adjusted\": true,\n      \"transaction_id\": \"21b4f8bf-0266-4d19-8b1f-68af79a5920d\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -14258,7 +14341,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"9bfaf5ea-fb4e-4112-9e6a-3e8f2e0d74b3\",\n  \"vendor_id\": \"3569b049-5a36-4c0b-939e-5672b512c708\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-27T15:35:37.267Z\",\n  \"hidden\": false,\n  \"sort_order\": 1,\n  \"balance\": 4244\n}"
+              "body": "{\n  \"id\": \"33e39d41-7dba-4fa8-a2e7-6ac383818851\",\n  \"vendor_id\": \"f18616bc-36b6-41f6-ace5-c066ce72d4cd\",\n  \"name\": \"PM Checking\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 1500,\n  \"type\": \"Checking\",\n  \"remarks\": \"Updated from Postman\",\n  \"created_at\": \"2026-12-29T16:35:47.315Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null,\n  \"sort_order\": 1,\n  \"balance\": 4244\n}"
             }
           ]
         },
@@ -14417,7 +14500,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"cc483ecc-6ad9-4fad-a94f-e6eeabcfd072\",\n  \"vendor_id\": \"7c9438a9-a3a4-411b-895f-fe651864062e\",\n  \"name\": \"PM Joint Account\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Joint Account\",\n  \"created_at\": \"2026-12-27T15:35:39.358Z\",\n  \"hidden\": false\n}"
+              "body": "{\n  \"id\": \"0c72b999-a687-4617-9201-6b5781a4198a\",\n  \"vendor_id\": \"8574dfa0-a32d-49d4-b78d-3173662608a1\",\n  \"name\": \"PM Joint Account\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: PM Joint Account\",\n  \"created_at\": \"2026-12-29T16:35:49.525Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null\n}"
             }
           ]
         },
@@ -14495,7 +14578,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"abd678b9-955e-40ad-88cd-9b1b4429518f\",\n  \"vendor_id\": \"0c49a523-d837-4e52-9046-18e9cbd15f44\",\n  \"name\": \"pm  joint account.\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: pm  joint account.\",\n  \"created_at\": \"2026-12-27T15:35:39.369Z\",\n  \"hidden\": false\n}"
+              "body": "{\n  \"id\": \"d67e820e-0f86-427e-b414-4dd7ca9aaaac\",\n  \"vendor_id\": \"ca83a957-e35e-4ad8-baf3-3c300cba5785\",\n  \"name\": \"pm  joint account.\",\n  \"currency\": \"USD\",\n  \"starting_balance\": 0,\n  \"type\": \"Checking\",\n  \"remarks\": \"Auto-created account for vendor: pm  joint account.\",\n  \"created_at\": \"2026-12-29T16:35:49.537Z\",\n  \"hidden\": false,\n  \"closed\": false,\n  \"min_balance\": null\n}"
             }
           ]
         },
@@ -14559,7 +14642,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"groups_found\": 1,\n  \"data\": [\n    {\n      \"suggested_target\": \"PM Joint Account\",\n      \"names\": [\n        \"PM Joint Account\",\n        \"pm  joint account.\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"cc483ecc-6ad9-4fad-a94f-e6eeabcfd072\",\n          \"name\": \"PM Joint Account\"\n        },\n        {\n          \"id\": \"abd678b9-955e-40ad-88cd-9b1b4429518f\",\n          \"name\": \"pm  joint account.\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"groups_found\": 1,\n  \"data\": [\n    {\n      \"suggested_target\": \"PM Joint Account\",\n      \"names\": [\n        \"PM Joint Account\",\n        \"pm  joint account.\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"0c72b999-a687-4617-9201-6b5781a4198a\",\n          \"name\": \"PM Joint Account\"\n        },\n        {\n          \"id\": \"d67e820e-0f86-427e-b414-4dd7ca9aaaac\",\n          \"name\": \"pm  joint account.\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -14802,7 +14885,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"7346b035-0abf-4700-a993-3776e96d5f6d\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Dupe Vendor\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"d87214e3-dbb5-4233-a61e-432bfce68ac8\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Dupe Vendor\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -14878,7 +14961,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"845d1e77-c806-43a5-a92f-3372da8c7cb3\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"pm dupe vendor.\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
+              "body": "{\n  \"id\": \"295359ee-193f-4011-81ee-a7dd3d9dba8c\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"pm dupe vendor.\",\n  \"is_account\": false,\n  \"account_id\": null\n}"
             }
           ]
         },
@@ -14935,7 +15018,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"groups_found\": 2,\n  \"data\": [\n    {\n      \"suggested_target\": \"pm brew\",\n      \"names\": [\n        \"pm brew\",\n        \"PM Brew\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"003ea881-9f6e-4970-893c-366b8bd71428\",\n          \"name\": \"pm brew\"\n        },\n        {\n          \"id\": \"cf673be7-39f4-4898-961e-d78e6b9df3d9\",\n          \"name\": \"PM Brew\"\n        }\n      ]\n    },\n    {\n      \"suggested_target\": \"PM Dupe Vendor\",\n      \"names\": [\n        \"PM Dupe Vendor\",\n        \"pm dupe vendor.\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"7346b035-0abf-4700-a993-3776e96d5f6d\",\n          \"name\": \"PM Dupe Vendor\"\n        },\n        {\n          \"id\": \"845d1e77-c806-43a5-a92f-3372da8c7cb3\",\n          \"name\": \"pm dupe vendor.\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"groups_found\": 2,\n  \"data\": [\n    {\n      \"suggested_target\": \"pm brew\",\n      \"names\": [\n        \"pm brew\",\n        \"PM Brew\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"61dc742a-d929-4d67-9cc7-2bd0426e1fcd\",\n          \"name\": \"pm brew\"\n        },\n        {\n          \"id\": \"dc969ae8-bc80-4057-9d8e-5a63ff0f4ccf\",\n          \"name\": \"PM Brew\"\n        }\n      ]\n    },\n    {\n      \"suggested_target\": \"PM Dupe Vendor\",\n      \"names\": [\n        \"PM Dupe Vendor\",\n        \"pm dupe vendor.\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"d87214e3-dbb5-4233-a61e-432bfce68ac8\",\n          \"name\": \"PM Dupe Vendor\"\n        },\n        {\n          \"id\": \"295359ee-193f-4011-81ee-a7dd3d9dba8c\",\n          \"name\": \"pm dupe vendor.\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -14997,7 +15080,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"unused_found\": 5,\n  \"data\": [\n    {\n      \"id\": \"4544bcb6-0c91-4ea1-b21a-526c664f1943\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"7346b035-0abf-4700-a993-3776e96d5f6d\",\n      \"name\": \"PM Dupe Vendor\"\n    },\n    {\n      \"id\": \"845d1e77-c806-43a5-a92f-3372da8c7cb3\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"c9f61dff-5ad7-42d0-a57e-1824babd414b\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n      \"name\": \"PM Supermarket\"\n    }\n  ]\n}"
+              "body": "{\n  \"unused_found\": 5,\n  \"data\": [\n    {\n      \"id\": \"295359ee-193f-4011-81ee-a7dd3d9dba8c\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n      \"name\": \"PM Supermarket\"\n    },\n    {\n      \"id\": \"bbec5805-5a9f-4bb2-a970-4776679a57b9\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"c0e40701-ca36-47d8-a153-fe7f20af607d\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"d87214e3-dbb5-4233-a61e-432bfce68ac8\",\n      \"name\": \"PM Dupe Vendor\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -15082,7 +15165,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"unused_found\": 5,\n  \"deleted\": 0,\n  \"items\": [\n    {\n      \"id\": \"4544bcb6-0c91-4ea1-b21a-526c664f1943\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"7346b035-0abf-4700-a993-3776e96d5f6d\",\n      \"name\": \"PM Dupe Vendor\"\n    },\n    {\n      \"id\": \"845d1e77-c806-43a5-a92f-3372da8c7cb3\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"c9f61dff-5ad7-42d0-a57e-1824babd414b\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n      \"name\": \"PM Supermarket\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"unused_found\": 5,\n  \"deleted\": 0,\n  \"items\": [\n    {\n      \"id\": \"295359ee-193f-4011-81ee-a7dd3d9dba8c\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n      \"name\": \"PM Supermarket\"\n    },\n    {\n      \"id\": \"bbec5805-5a9f-4bb2-a970-4776679a57b9\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"c0e40701-ca36-47d8-a153-fe7f20af607d\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"d87214e3-dbb5-4233-a61e-432bfce68ac8\",\n      \"name\": \"PM Dupe Vendor\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -15249,7 +15332,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"unused_found\": 5,\n  \"deleted\": 5,\n  \"items\": [\n    {\n      \"id\": \"4544bcb6-0c91-4ea1-b21a-526c664f1943\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"7346b035-0abf-4700-a993-3776e96d5f6d\",\n      \"name\": \"PM Dupe Vendor\"\n    },\n    {\n      \"id\": \"845d1e77-c806-43a5-a92f-3372da8c7cb3\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"c9f61dff-5ad7-42d0-a57e-1824babd414b\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"e9f8da4d-3992-410d-b494-51c0e7c26788\",\n      \"name\": \"PM Supermarket\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"unused_found\": 5,\n  \"deleted\": 5,\n  \"items\": [\n    {\n      \"id\": \"295359ee-193f-4011-81ee-a7dd3d9dba8c\",\n      \"name\": \"pm dupe vendor.\"\n    },\n    {\n      \"id\": \"816c7af5-2def-4d4d-a4e0-8567e90e827c\",\n      \"name\": \"PM Supermarket\"\n    },\n    {\n      \"id\": \"bbec5805-5a9f-4bb2-a970-4776679a57b9\",\n      \"name\": \"PM Gym\"\n    },\n    {\n      \"id\": \"c0e40701-ca36-47d8-a153-fe7f20af607d\",\n      \"name\": \"PM Landlord\"\n    },\n    {\n      \"id\": \"d87214e3-dbb5-4233-a61e-432bfce68ac8\",\n      \"name\": \"PM Dupe Vendor\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -15378,7 +15461,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"97555a22-c4d0-4fa3-8bf9-b586609e43d3\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"PM Dupe Cat\",\n  \"created_at\": \"2026-12-27T15:35:39.511Z\",\n  \"sub_categories\": []\n}"
+              "body": "{\n  \"id\": \"c17b843e-1839-4e64-9383-f7153d6a09b5\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"PM Dupe Cat\",\n  \"created_at\": \"2026-12-29T16:35:49.692Z\",\n  \"sub_categories\": []\n}"
             }
           ]
         },
@@ -15454,7 +15537,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"id\": \"f69e8d0e-53db-43a2-a537-088dd7848ca7\",\n  \"user_id\": \"cb13e87f-6d41-47be-b63f-f8eca99e7859\",\n  \"name\": \"pm dupe cat\",\n  \"created_at\": \"2026-12-27T15:35:39.523Z\",\n  \"sub_categories\": []\n}"
+              "body": "{\n  \"id\": \"a9af0b74-5900-4d1b-acab-6dc9f67bf3e1\",\n  \"user_id\": \"cbf13bf6-291b-4009-a75c-a63091e5a9cc\",\n  \"name\": \"pm dupe cat\",\n  \"created_at\": \"2026-12-29T16:35:49.706Z\",\n  \"sub_categories\": []\n}"
             }
           ]
         },
@@ -15516,7 +15599,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"groups_found\": 1,\n  \"data\": [\n    {\n      \"suggested_target\": \"pm dupe cat\",\n      \"names\": [\n        \"pm dupe cat\",\n        \"PM Dupe Cat\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"f69e8d0e-53db-43a2-a537-088dd7848ca7\",\n          \"name\": \"pm dupe cat\"\n        },\n        {\n          \"id\": \"97555a22-c4d0-4fa3-8bf9-b586609e43d3\",\n          \"name\": \"PM Dupe Cat\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"groups_found\": 1,\n  \"data\": [\n    {\n      \"suggested_target\": \"pm dupe cat\",\n      \"names\": [\n        \"pm dupe cat\",\n        \"PM Dupe Cat\"\n      ],\n      \"items\": [\n        {\n          \"id\": \"a9af0b74-5900-4d1b-acab-6dc9f67bf3e1\",\n          \"name\": \"pm dupe cat\"\n        },\n        {\n          \"id\": \"c17b843e-1839-4e64-9383-f7153d6a09b5\",\n          \"name\": \"PM Dupe Cat\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -15573,7 +15656,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"unused_found\": 5,\n  \"data\": [\n    {\n      \"id\": \"97555a22-c4d0-4fa3-8bf9-b586609e43d3\",\n      \"name\": \"PM Dupe Cat\"\n    },\n    {\n      \"id\": \"d78473a6-b60b-4735-8c85-98fcf1f99f3d\",\n      \"name\": \"PM Health\"\n    },\n    {\n      \"id\": \"b097395d-d936-46b9-8b00-8b20f1b989ed\",\n      \"name\": \"PM Rent\"\n    },\n    {\n      \"id\": \"2673ddb3-f0f4-4d8c-8c1b-b7e1725edb7d\",\n      \"name\": \"Uncategorized\"\n    },\n    {\n      \"id\": \"f69e8d0e-53db-43a2-a537-088dd7848ca7\",\n      \"name\": \"pm dupe cat\"\n    }\n  ]\n}"
+              "body": "{\n  \"unused_found\": 5,\n  \"data\": [\n    {\n      \"id\": \"c17b843e-1839-4e64-9383-f7153d6a09b5\",\n      \"name\": \"PM Dupe Cat\"\n    },\n    {\n      \"id\": \"521153fc-721d-43d8-89af-14822ebc97f0\",\n      \"name\": \"PM Health\"\n    },\n    {\n      \"id\": \"bf7ac8fc-7302-430c-8b9d-27262b5a8ff6\",\n      \"name\": \"PM Rent\"\n    },\n    {\n      \"id\": \"2fbc62d3-5d8b-4a62-9607-a8e698dad896\",\n      \"name\": \"Uncategorized\"\n    },\n    {\n      \"id\": \"a9af0b74-5900-4d1b-acab-6dc9f67bf3e1\",\n      \"name\": \"pm dupe cat\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -15738,7 +15821,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": false,\n  \"unused_found\": 5,\n  \"deleted\": 5,\n  \"items\": [\n    {\n      \"id\": \"97555a22-c4d0-4fa3-8bf9-b586609e43d3\",\n      \"name\": \"PM Dupe Cat\"\n    },\n    {\n      \"id\": \"d78473a6-b60b-4735-8c85-98fcf1f99f3d\",\n      \"name\": \"PM Health\"\n    },\n    {\n      \"id\": \"b097395d-d936-46b9-8b00-8b20f1b989ed\",\n      \"name\": \"PM Rent\"\n    },\n    {\n      \"id\": \"2673ddb3-f0f4-4d8c-8c1b-b7e1725edb7d\",\n      \"name\": \"Uncategorized\"\n    },\n    {\n      \"id\": \"f69e8d0e-53db-43a2-a537-088dd7848ca7\",\n      \"name\": \"pm dupe cat\"\n    }\n  ]\n}"
+              "body": "{\n  \"dry_run\": false,\n  \"unused_found\": 5,\n  \"deleted\": 5,\n  \"items\": [\n    {\n      \"id\": \"c17b843e-1839-4e64-9383-f7153d6a09b5\",\n      \"name\": \"PM Dupe Cat\"\n    },\n    {\n      \"id\": \"521153fc-721d-43d8-89af-14822ebc97f0\",\n      \"name\": \"PM Health\"\n    },\n    {\n      \"id\": \"bf7ac8fc-7302-430c-8b9d-27262b5a8ff6\",\n      \"name\": \"PM Rent\"\n    },\n    {\n      \"id\": \"2fbc62d3-5d8b-4a62-9607-a8e698dad896\",\n      \"name\": \"Uncategorized\"\n    },\n    {\n      \"id\": \"a9af0b74-5900-4d1b-acab-6dc9f67bf3e1\",\n      \"name\": \"pm dupe cat\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -15832,7 +15915,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"bad_request\",\n    \"message\": \"\\\"99cc1f5d-f56d-4155-beba-4bb2b4371a31\\\" is not an unused category; refusing to delete it\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"bad_request\",\n    \"message\": \"\\\"81eb1d2a-e8ae-46f5-ad13-640c28f88d52\\\" is not an unused category; refusing to delete it\"\n  }\n}"
             }
           ]
         }
@@ -15918,7 +16001,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"Postman CSV Target\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"d273ebc3-5faa-4748-9c0b-05b5af201c29\",\n  \"created_at\": \"2026-12-27T15:35:39.593Z\",\n  \"last_accessed\": \"2026-12-27T15:35:39.593Z\"\n}"
+              "body": "{\n  \"name\": \"Postman CSV Target\",\n  \"currency\": \"USD\",\n  \"icon\": \"building\",\n  \"short_name\": \"\",\n  \"id\": \"4cf6a439-c9ad-4852-a6ac-c52cfe9bfa36\",\n  \"created_at\": \"2026-12-29T16:35:49.789Z\",\n  \"last_accessed\": \"2026-12-29T16:35:49.789Z\"\n}"
             }
           ]
         },
@@ -15985,7 +16068,7 @@
                 }
               ],
               "cookie": [],
-              "body": "Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date\n27/12/2026;PM Savings;PM Checking;PM Moves;;150;;USD;e7097a6e-62da-4303-93ac-d0428880b181;false;None;\n27/12/2026;PM Checking;PM Savings;PM Moves;;-150;;USD;e7097a6e-62da-4303-93ac-d0428880b181;false;None;\n27/12/2026;PM Checking;pm brew;PM Coffee;PM Latte;-5;;USD;;false;None;\n27/12/2026;PM Checking;PM Employer;PM Salary;;3000;;USD;;false;None;\n27/12/2026;PM Checking;PM Power Co;PM Utilities;;-80;;USD;;false;None;"
+              "body": "Date;Account;Vendor;Category;Sub Category;Amount;Remarks;Currency;transfer_id;is_scheduled_origin;Frequency;End Date\n29/12/2026;PM Checking;Balance Adjustment;Adjustment;;25;Reconciliation Adjustment to match balance 4244;USD;;false;None;\n29/12/2026;PM Checking;pm brew;PM Coffee;PM Latte;-5;;USD;;false;None;\n29/12/2026;PM Checking;PM Brew;PM Coffee;PM Latte;-4;;USD;;false;None;\n29/12/2026;PM Savings;PM Checking;PM Moves;;150;;USD;c3f5678b-6269-497f-b25e-6c124cab0672;false;None;\n29/12/2026;PM Checking;PM Savings;PM Moves;;-150;;USD;c3f5678b-6269-497f-b25e-6c124cab0672;false;None;"
             }
           ]
         },
@@ -16064,7 +16147,7 @@
                 }
               ],
               "cookie": [],
-              "body": "Date,Account,Vendor,Category,Sub Category,Amount,Remarks,Currency,transfer_id,is_scheduled_origin,Frequency,End Date\n27/12/2026,PM Savings,PM Checking,PM Moves,,150,,USD,e7097a6e-62da-4303-93ac-d0428880b181,false,None,\n27/12/2026,PM Checking,PM Employer,PM Salary,,3000,,USD,,false,None,\n27/12/2026,PM Checking,Balance Adjustment,Adjustment,,25,Reconciliation Adjustment to match balance 4244,USD,,false,None,"
+              "body": "Date,Account,Vendor,Category,Sub Category,Amount,Remarks,Currency,transfer_id,is_scheduled_origin,Frequency,End Date\n29/12/2026,PM Checking,Balance Adjustment,Adjustment,,25,Reconciliation Adjustment to match balance 4244,USD,,false,None,\n29/12/2026,PM Savings,PM Checking,PM Moves,,150,,USD,c3f5678b-6269-497f-b25e-6c124cab0672,false,None,\n29/12/2026,PM Checking,PM Employer,PM Salary,,3000,,USD,,false,None,"
             }
           ]
         },
@@ -16230,7 +16313,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"rows\": 9,\n  \"preview\": [\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Savings\",\n      \"Vendor\": \"PM Checking\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"e7097a6e-62da-4303-93ac-d0428880b181\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Savings\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"e7097a6e-62da-4303-93ac-d0428880b181\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"pm brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-5\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Employer\",\n      \"Category\": \"PM Salary\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"3000\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Power Co\",\n      \"Category\": \"PM Utilities\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-80\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    }\n  ],\n  \"imported\": 0,\n  \"possible_duplicates\": 0\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"rows\": 9,\n  \"preview\": [\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"Balance Adjustment\",\n      \"Category\": \"Adjustment\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"25\",\n      \"Remarks\": \"Reconciliation Adjustment to match balance 4244\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"pm brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-5\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-4\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Savings\",\n      \"Vendor\": \"PM Checking\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"c3f5678b-6269-497f-b25e-6c124cab0672\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Savings\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"c3f5678b-6269-497f-b25e-6c124cab0672\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    }\n  ],\n  \"imported\": 0,\n  \"possible_duplicates\": 0\n}"
             }
           ]
         },
@@ -16441,7 +16524,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"items\": [\n    {\n      \"id\": \"9e43b34e-c28c-4385-af54-1e5dfe2bad26\",\n      \"reason\": \"csv_import\",\n      \"entity\": \"transactions\",\n      \"created_at\": \"2026-12-27T15:35:39.653Z\",\n      \"ledger_count\": 2\n    },\n    {\n      \"id\": \"2a27ec20-3d6d-4ff4-86e9-bda658c0f1dd\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.077Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"60a1305b-22e7-4586-a928-1b51cd061bc7\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.040Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"c63573be-9e3d-4c92-b0ef-c4d3ee47c7f0\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-27T15:35:39.015Z\",\n      \"ledger_count\": 1\n    }\n  ]\n}"
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"457ea249-e5a7-4ac1-98e8-9b7062e75cc7\",\n      \"reason\": \"csv_import\",\n      \"entity\": \"transactions\",\n      \"created_at\": \"2026-12-29T16:35:49.858Z\",\n      \"ledger_count\": 2\n    },\n    {\n      \"id\": \"e57dcd74-5252-4530-a956-bb814f9efa67\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.222Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"a2d74793-612f-478b-948c-4e91796971e2\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.182Z\",\n      \"ledger_count\": 1\n    },\n    {\n      \"id\": \"cd367661-b612-44e4-a8b1-2933f55a1fc1\",\n      \"reason\": \"restore_file\",\n      \"entity\": null,\n      \"created_at\": \"2026-12-29T16:35:49.154Z\",\n      \"ledger_count\": 1\n    }\n  ]\n}"
             }
           ]
         },
@@ -16693,7 +16776,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Safety copy \\\"9e43b34e-c28c-4385-af54-1e5dfe2bad26\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Safety copy \\\"457ea249-e5a7-4ac1-98e8-9b7062e75cc7\\\" not found\"\n  }\n}"
             }
           ]
         },
@@ -18334,7 +18417,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"dry_run\": true,\n  \"rows\": 9,\n  \"preview\": [\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Savings\",\n      \"Vendor\": \"PM Checking\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"e7097a6e-62da-4303-93ac-d0428880b181\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Savings\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"e7097a6e-62da-4303-93ac-d0428880b181\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"pm brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-5\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Employer\",\n      \"Category\": \"PM Salary\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"3000\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"27/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Power Co\",\n      \"Category\": \"PM Utilities\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-80\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    }\n  ],\n  \"imported\": 0,\n  \"would_remove_transactions\": 9,\n  \"would_tidy\": {\n    \"vendors\": [],\n    \"categories\": [\n      \"PM Food\"\n    ],\n    \"sub_categories\": [\n      \"PM Bio\",\n      \"PM Bulk\"\n    ],\n    \"schedules_ended\": 0,\n    \"budgets_removed\": 0\n  }\n}"
+              "body": "{\n  \"dry_run\": true,\n  \"rows\": 9,\n  \"preview\": [\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"Balance Adjustment\",\n      \"Category\": \"Adjustment\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"25\",\n      \"Remarks\": \"Reconciliation Adjustment to match balance 4244\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"pm brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-5\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Brew\",\n      \"Category\": \"PM Coffee\",\n      \"Sub Category\": \"PM Latte\",\n      \"Amount\": \"-4\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Savings\",\n      \"Vendor\": \"PM Checking\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"c3f5678b-6269-497f-b25e-6c124cab0672\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    },\n    {\n      \"Date\": \"29/12/2026\",\n      \"Account\": \"PM Checking\",\n      \"Vendor\": \"PM Savings\",\n      \"Category\": \"PM Moves\",\n      \"Sub Category\": \"\",\n      \"Amount\": \"-150\",\n      \"Remarks\": \"\",\n      \"Currency\": \"USD\",\n      \"transfer_id\": \"c3f5678b-6269-497f-b25e-6c124cab0672\",\n      \"is_scheduled_origin\": \"false\",\n      \"Frequency\": \"None\",\n      \"End Date\": \"\"\n    }\n  ],\n  \"imported\": 0,\n  \"would_remove_transactions\": 9,\n  \"would_tidy\": {\n    \"vendors\": [],\n    \"categories\": [\n      \"PM Food\"\n    ],\n    \"sub_categories\": [\n      \"PM Bio\",\n      \"PM Bulk\"\n    ],\n    \"schedules_ended\": 0,\n    \"budgets_removed\": 0\n  }\n}"
             }
           ]
         },
@@ -19435,7 +19518,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Ledger \\\"cb13e87f-6d41-47be-b63f-f8eca99e7859\\\" not found\"\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"code\": \"not_found\",\n    \"message\": \"Ledger \\\"cbf13bf6-291b-4009-a75c-a63091e5a9cc\\\" not found\"\n  }\n}"
             }
           ]
         }

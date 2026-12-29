@@ -50,6 +50,10 @@ Expenses are stored as negative amounts. Income is stored as positive amounts.
 
 Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50` are the same amount, and `1,234` is a thousand and more.
 
+**Days and totals.** While the list is sorted by date, each day is a heading with what came in minus what went out that day. Transfers are left out, as in every other total. A day in one currency keeps it; a day with several is converted to your display currency. The total follows your filters, so with one account picked it is that account's day.
+
+**Colours for payments to come.** A payment that is still to come says how soon it is. It turns **orange** when it is due within 3 days, and **red** when it leaves its account below its limit at the end of that day (see [Account limits](#account-limits-and-closed-accounts)). The app looks a month ahead.
+
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
@@ -127,7 +131,27 @@ After importing, check a few rows manually so you trust the mapping before makin
 - The account type comes from a type column (Checking, Savings, Credit Card, Investment or Other, in English). Without one, a group column that names a type (Savings, Investments) is used, then the account name (CC, Loan, Fund). Anything else becomes Checking, and you can change it later.
 - The preview shows the first accounts with their type and balance, how many will be added, and how many rows have no name (such as a totals line) and will be skipped.
 
-Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or tab). **Export CSV** writes `Account Name,Currency,Starting Balance,Remarks`.
+Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or tab). **Export CSV** writes `Account Name,Currency,Starting Balance,Remarks,Hidden,Type,Closed,Warn Below`, and importing that file brings all of it back.
+
+## Account Limits And Closed Accounts
+
+Each account on the **Accounts** page shows its next payment of the coming week ("TeleNord in 2 days · €45.90"), or that nothing is due. Its colour tells you whether the money is there:
+
+- **Red**: the account is below its limit, or a payment of the next 7 days takes it there. The card says on which day and what is left.
+- **Orange**: it stays above the limit, but only just.
+- **Grey**: the account is closed.
+
+**The limit** is **Warn me below** in the account's edit window. Left empty it is 0, for a credit card its credit limit, and for a loan (an account of type Other that starts below zero) there is none, so a loan is not red all the time. Set your own, such as 250, to be warned earlier. The app looks at the balance at the end of each day, so a salary and a rent on the same day do not cause a false warning.
+
+**Closing an account.** Choose **Close account** in its **…** menu, or switch on **Closed account** when you edit it.
+
+- It moves to a grey **Closed** group and is no longer offered when you add a transaction or a schedule, import a statement or scan bills.
+- Its past transactions stay, and you can still search and filter for them.
+- Scheduled payments on it keep running until you delete them. The edit window tells you how many there are.
+- **Reports** leave it out, with its transactions. **Include closed accounts** on the Reports pages brings it back, and so does picking it in the filter.
+- **Reopen account** in the same menu undoes it.
+
+Hiding is different: a hidden account only leaves the Accounts page, and counts everywhere else.
 
 ## Editing Several Accounts At Once
 
@@ -137,6 +161,7 @@ Tick the accounts you want on the **Accounts** page (the checkbox on each card),
 - Below that, each account has its own **Account type**, **Currency** and **Starting balance**, so you can fix balances one by one in the same place.
 - A **Credit card** also gets a **Credit limit**. Leave it empty for no limit. The limit only applies to credit cards.
 - Changing an account's currency also changes the currency of its transactions and recurring payments, as editing one account does. The dialog says how many transactions that is.
+- **Warn me below** sets each account's limit, and **Closed** closes it (see [Account limits](#account-limits-and-closed-accounts)).
 - **Save changes** saves every account in one go. If one can't be saved, none are. The count beside it shows how many accounts you changed.
 
 Names and remarks are still changed one account at a time with the account's own edit button. The Local API does the same with `PATCH /ledgers/{id}/accounts` (see the API docs).
@@ -167,7 +192,7 @@ Budgets help you compare your plan with your actual spending. Reports help you a
 - How much income came in?
 - Are savings improving or shrinking?
 
-**One rule for every total.** Overview, Reports, Charts and Budget status all leave out transfers (the **Transfer** category) because moving money between your own accounts is neither income nor spending, and each says which dates it covers. The **Exclude Transfers** switch only changes which rows the lists show, never these totals. Reports also counts scheduled expenses that have not happened yet, and says how much of its total they make up. Budget status adds up each budget over its own month, quarter or year, so it follows the budgets, not the date filter.
+**One rule for every total.** Overview, Reports, Charts and Budget status all leave out transfers (the **Transfer** category) because moving money between your own accounts is neither income nor spending, and each says which dates it covers. The **Exclude Transfers** switch only changes which rows the lists show, never these totals. Reports leaves out closed accounts until you switch on **Include closed accounts**. It also counts scheduled expenses that have not happened yet, and says how much of its total they make up. Budget status adds up each budget over its own month, quarter or year, so it follows the budgets, not the date filter.
 
 ## Optional AI Categorization
 

@@ -71,6 +71,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Each transaction has a date, account, payee, category and amount. Spending is stored as a negative amount and income as positive.",
         },
+        limits: {
+          title: "Limits and closed accounts",
+          summary:
+            "Edit an account to set Warn me below or to close it. An account turns red when it is under its limit, or when a payment of the coming week takes it there. Left empty the limit is 0, or a card's credit limit.",
+        },
         search: {
           title: "Searching in plain words",
           summary:
@@ -127,6 +132,14 @@ export const helpDrawer: AreaTranslations = {
         accounts: {
           title: "Where your money lives",
           body: "Add each bank account, card and cash wallet. Every transaction belongs to one account.",
+        },
+        accountColours: {
+          title: "What the colours mean",
+          body: "Red: below its limit now or within a week. Orange: getting close. Grey: closed. Set the limit with Warn me below when you edit an account.",
+        },
+        dayTotals: {
+          title: "Each day added up",
+          body: "A day shows its total, without transfers. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
         },
         reconcile: {
           title: "Match your bank's balance",
@@ -264,6 +277,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Cada transacción tiene fecha, cuenta, beneficiario, categoría e importe. Los gastos se guardan en negativo y los ingresos en positivo.",
         },
+        limits: {
+          title: "Límites y cuentas cerradas",
+          summary:
+            "Edita una cuenta para fijar «Avisarme por debajo de» o cerrarla. Se pone roja cuando está por debajo de su límite o cuando un pago de la próxima semana la lleva ahí. Si lo dejas vacío, el límite es 0 o el límite de crédito de la tarjeta.",
+        },
         search: {
           title: "Buscar con tus palabras",
           summary:
@@ -320,6 +338,14 @@ export const helpDrawer: AreaTranslations = {
         accounts: {
           title: "Dónde está tu dinero",
           body: "Añade cada cuenta, tarjeta y efectivo. Cada transacción pertenece a una cuenta.",
+        },
+        accountColours: {
+          title: "Qué significan los colores",
+          body: "Rojo: por debajo del límite ahora o en una semana. Naranja: se acerca. Gris: cerrada. Fija el límite con «Avisarme por debajo de» al editar una cuenta.",
+        },
+        dayTotals: {
+          title: "Cada día, sumado",
+          body: "Cada día muestra su total, sin transferencias. Un pago pendiente es naranja si vence en 3 días, y rojo si deja su cuenta por debajo del límite.",
         },
         reconcile: {
           title: "Iguala el saldo del banco",
@@ -456,6 +482,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "每笔交易都有日期、账户、收款方、类别和金额。支出记为负数，收入记为正数。",
         },
+        limits: {
+          title: "限额与已关闭账户",
+          summary:
+            "编辑账户即可设置“低于此金额时提醒我”或关闭账户。余额低于限额，或未来一周的付款会使其低于限额时，账户显示为红色。留空时限额为 0，信用卡则为其信用额度。",
+        },
         search: {
           title: "用日常语言搜索",
           summary:
@@ -512,6 +543,14 @@ export const helpDrawer: AreaTranslations = {
         accounts: {
           title: "钱存放在哪里",
           body: "添加每个银行账户、卡和现金。每笔交易都属于一个账户。",
+        },
+        accountColours: {
+          title: "颜色的含义",
+          body: "红色：现在或一周内低于限额。橙色：接近限额。灰色：已关闭。编辑账户时用“低于此金额时提醒我”设置限额。",
+        },
+        dayTotals: {
+          title: "每日合计",
+          body: "每天显示合计，不含转账。未来的付款在 3 天内到期时为橙色，会使账户低于限额时为红色。",
         },
         reconcile: {
           title: "与银行余额一致",
@@ -649,6 +688,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Elke transactie heeft een datum, rekening, begunstigde, categorie en bedrag. Uitgaven worden negatief opgeslagen en inkomsten positief.",
         },
+        limits: {
+          title: "Limieten en gesloten rekeningen",
+          summary:
+            "Bewerk een rekening om 'Waarschuw me onder' in te stellen of haar te sluiten. Ze wordt rood als ze onder haar limiet staat, of als een betaling van de komende week haar daar brengt. Leeg is de limiet 0, of de kredietlimiet van een kaart.",
+        },
         search: {
           title: "Zoeken in gewone taal",
           summary:
@@ -705,6 +749,14 @@ export const helpDrawer: AreaTranslations = {
         accounts: {
           title: "Waar je geld staat",
           body: "Voeg elke bankrekening, kaart en portemonnee toe. Elke transactie hoort bij één rekening.",
+        },
+        accountColours: {
+          title: "Wat de kleuren betekenen",
+          body: "Rood: nu of binnen een week onder de limiet. Oranje: bijna. Grijs: gesloten. Stel de limiet in met 'Waarschuw me onder' als je een rekening bewerkt.",
+        },
+        dayTotals: {
+          title: "Elke dag opgeteld",
+          body: "Een dag toont zijn totaal, zonder overboekingen. Een komende betaling is oranje als ze binnen 3 dagen valt, en rood als ze haar rekening onder de limiet brengt.",
         },
         reconcile: {
           title: "Klopt het saldo met je bank?",
@@ -842,6 +894,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "ஒவ்வொரு பரிவர்த்தனைக்கும் தேதி, கணக்கு, பெறுநர், வகை, தொகை உண்டு. செலவு எதிர்மறைத் தொகையாகவும் வரவு நேர்மறையாகவும் சேமிக்கப்படும்.",
         },
+        limits: {
+          title: "வரம்புகளும் மூடிய கணக்குகளும்",
+          summary:
+            "ஒரு கணக்கைத் திருத்தி “இதற்குக் கீழே சென்றால் எச்சரி” அமைக்கலாம் அல்லது அதை மூடலாம். இருப்பு வரம்புக்குக் கீழே இருந்தால், அல்லது வரும் வாரக் கட்டணம் அதைக் கீழே கொண்டு சென்றால் கணக்கு சிவப்பாகும். காலியாக விட்டால் வரம்பு 0, அல்லது அட்டையின் கடன் வரம்பு.",
+        },
         search: {
           title: "எளிய சொற்களில் தேடல்",
           summary:
@@ -898,6 +955,14 @@ export const helpDrawer: AreaTranslations = {
         accounts: {
           title: "உங்கள் பணம் இருக்கும் இடம்",
           body: "ஒவ்வொரு வங்கிக் கணக்கு, அட்டை, ரொக்கத்தையும் சேர்க்கவும். ஒவ்வொரு பரிவர்த்தனையும் ஒரு கணக்கைச் சேர்ந்தது.",
+        },
+        accountColours: {
+          title: "நிறங்களின் பொருள்",
+          body: "சிவப்பு: இப்போது அல்லது ஒரு வாரத்தில் வரம்புக்குக் கீழே. ஆரஞ்சு: வரம்பை நெருங்குகிறது. சாம்பல்: மூடப்பட்டது. கணக்கைத் திருத்தும்போது “இதற்குக் கீழே சென்றால் எச்சரி” மூலம் வரம்பை அமைக்கவும்.",
+        },
+        dayTotals: {
+          title: "ஒவ்வொரு நாளின் கூட்டல்",
+          body: "ஒவ்வொரு நாளும் அதன் மொத்தத்தைக் காட்டும், இடமாற்றங்கள் இல்லாமல். வரவிருக்கும் கட்டணம் 3 நாட்களுக்குள் என்றால் ஆரஞ்சு, கணக்கை வரம்புக்குக் கீழே கொண்டு சென்றால் சிவப்பு.",
         },
         reconcile: {
           title: "வங்கி இருப்புடன் பொருத்துங்கள்",

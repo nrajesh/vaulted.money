@@ -218,6 +218,8 @@ const transformPayeeData = (data: any[]): Payee[] => {
       type: item.type,
       credit_limit: item.credit_limit,
       hidden: item.hidden,
+      closed: item.closed,
+      min_balance: item.min_balance,
       sort_order: item.sort_order,
     }))
     .sort((a, b) =>
@@ -507,7 +509,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           const creditLimit = accountDetails?.credit_limit;
           // Notes live on the account too: without them the edit window
           // opens empty and saving would wipe them.
-          const { hidden, sort_order, remarks } = accountDetails ?? {};
+          const { hidden, closed, min_balance, sort_order, remarks } =
+            accountDetails ?? {};
 
           const vNameNormalized = v.name.trim().toLowerCase();
 
@@ -527,6 +530,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             type: type,
             credit_limit: creditLimit,
             hidden,
+            closed,
+            min_balance,
             sort_order,
             remarks,
           };

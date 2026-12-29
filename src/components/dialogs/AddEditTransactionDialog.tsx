@@ -801,9 +801,12 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   const allVendors = React.useMemo(() => vendors.map((p) => p.name), [vendors]);
   const baseAccountOptions = React.useMemo(
     () =>
-      // Already in the person's own order, hidden accounts last.
-      allAccounts.map((acc) => {
+      // Already in the person's own order, hidden accounts last. A closed one
+      // is offered only to an entry that already has it.
+      allAccounts.flatMap((acc) => {
         const account = accounts.find((a) => a.name === acc);
+        if (account?.closed && acc !== accountValue && acc !== vendorValue)
+          return [];
         return {
           value: acc,
           label: acc,
@@ -816,7 +819,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                 ),
         };
       }),
-    [allAccounts, accounts, formatCurrency],
+    [allAccounts, accounts, accountValue, vendorValue, formatCurrency],
   );
   const baseVendorOptions = React.useMemo(
     () => allVendors.map((v) => ({ value: v, label: v })),

@@ -499,6 +499,13 @@ Each entry records why something was built the way it was, and what it cost.
         - **Pros**: Nothing new leaves the device and no dependency was added. Nobody is shut out of their own data.
         - **Cons**: A lost website passkey costs that browser's books unless a backup exists (the set-up card warns), anyone at the screen can erase a browser's books from the cover (not read them), a device with no screen lock gets only a click, and developer tools on the website can step round the cover, so it must never be described as security. Windows Hello and the Mac Watch or password fallback are not built.
 
+- **[2026-12] Account warnings are worked out on the device each time, never saved**
+    - **Context**: People want to see which account runs short, and when, before it happens.
+    - **Decision**: `accountOutlook.ts` adds the scheduled payments of the coming days to today's balance whenever Accounts or Transactions is drawn. Only the person's own choices are stored: `min_balance` and `closed` on the account. It judges the balance at the end of a day, and gives loans no limit unless one is set.
+    - **Consequences**:
+        - **Pros**: Nothing to keep in step after an edit, import or sync, and both screens always agree. Older backups and synced devices need no migration.
+        - **Cons**: It looks only 7 days (accounts) or 31 days (payments) ahead, and shows in the app only: there is no notification.
+
 <!--
 Template for a new entry:
 

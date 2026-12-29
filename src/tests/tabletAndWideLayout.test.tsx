@@ -23,7 +23,11 @@ vi.mock("@/utils/haptics", () => ({
   lightHaptic: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/contexts/CurrencyContext", () => ({
-  useCurrency: () => ({ selectedCurrency: "USD" }),
+  useCurrency: () => ({
+    selectedCurrency: "USD",
+    formatCurrency: String,
+    convertBetweenCurrencies: (n: number) => n,
+  }),
 }));
 vi.mock("@/components/ui/use-toast", () => ({
   useToast: () => ({ toast: vi.fn() }),

@@ -57,6 +57,11 @@ import {
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
 import { projectScheduledTransactions } from "@/utils/forecasting";
+import {
+  PAYMENT_DAYS,
+  paymentOutlooks,
+  upcomingEntries,
+} from "@/utils/accountOutlook";
 import { scheduleFromForm } from "@/utils/scheduleUtils";
 import { transferOtherSide } from "@/utils/transferCounterparty";
 import { addMonths, format } from "date-fns";
@@ -317,6 +322,22 @@ const Transactions = () => {
       ),
     [combinedTransactions, accounts],
   );
+
+  // Money still to go out: how soon, and whether the account has it. Also from
+  // the whole ledger, for the same reason.
+  const paymentWarnings = React.useMemo(() => {
+    const now = new Date();
+    return paymentOutlooks(
+      accounts ?? [],
+      upcomingEntries(
+        allTransactions,
+        scheduledTransactions,
+        now,
+        PAYMENT_DAYS,
+      ),
+      now,
+    );
+  }, [accounts, allTransactions, scheduledTransactions]);
 
   // "Show" on the added toast links to one entry (?id=), as a schedule's
   // calendar button does. It shows whatever the filters say.
@@ -1308,6 +1329,7 @@ const Transactions = () => {
             onRowDoubleClick={handleRowDoubleClick}
             accountCurrencyMap={accountCurrencyMap}
             balances={runningBalances}
+            outlooks={paymentWarnings}
             view={layout === "table" ? "responsive" : "cards"}
             activeTransactionId={
               layout === "split" ? (detailTransaction?.id ?? null) : null

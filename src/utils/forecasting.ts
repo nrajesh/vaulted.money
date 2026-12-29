@@ -142,6 +142,9 @@ export function projectScheduledTransactions(
         });
       }
 
+      // A one-time schedule has only its own date.
+      if (st.frequency === "One-time") break;
+
       // Advance Date
       switch (intervalUnit) {
         case "d":
@@ -169,19 +172,10 @@ export function projectScheduledTransactions(
 }
 
 /** The dates of one schedule in a period, as the Transactions screen lists them. */
-const datesBetween = (schedule: ScheduledTransaction, from: Date, to: Date) => {
-  // Projecting repeats everything; a one-time schedule has a single date.
-  if (schedule.frequency === "One-time") {
-    const only = parseISO(schedule.date);
-    const inside = only >= startOfDay(from) && only <= endOfDay(to);
-    return inside && !isSkipped(schedule.ignored_dates, only)
-      ? [formatDateToYYYYMMDD(only)]
-      : [];
-  }
-  return projectScheduledTransactions([schedule], from, to).map((t) =>
+const datesBetween = (schedule: ScheduledTransaction, from: Date, to: Date) =>
+  projectScheduledTransactions([schedule], from, to).map((t) =>
     formatDateToYYYYMMDD(t.date),
   );
-};
 
 /** The next date (YYYY-MM-DD) a schedule will post, or null when none is left. */
 export function nextOccurrence(
@@ -221,4 +215,18 @@ export function isOccurrence(
   return (
     datesBetween({ ...schedule, ignored_dates: [] }, date, date).length > 0
   );
+}
+
+/**
+ * Projected entries without the ones already recorded: a transaction on the
+ * same day with the same payee and amount is that payment.
+ */
+export function notYetRecorded(
+  projected: Transaction[],
+  recorded: Transaction[],
+): Transaction[] {
+  const keyOf = ({ date, vendor, amount }: Transaction) =>
+    `${formatDateToYYYYMMDD(date)}|${(vendor || "").toLowerCase().trim()}|${Number(amount).toFixed(2)}`;
+  const known = new Set(recorded.map(keyOf));
+  return projected.filter((entry) => !known.has(keyOf(entry)));
 }

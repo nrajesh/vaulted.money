@@ -299,6 +299,71 @@ describe("ledgers, accounts, vendors, categories", () => {
     ).toBe(400);
   });
 
+  it("closes accounts, sets their limit and can leave them out of reports", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}/accounts`;
+    const create = (body: object) => ok<Entity>(call("POST", base, body), 201);
+    const old = await create({
+      name: "Old",
+      currency: "USD",
+      starting_balance: 100,
+      closed: true,
+      min_balance: 0,
+    });
+    const main = await create({
+      name: "Main",
+      currency: "USD",
+      starting_balance: 40,
+    });
+    expect(old).toMatchObject({ closed: true, min_balance: 0 });
+    expect(main).toMatchObject({ closed: false, min_balance: null });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-01-05",
+        amount: -30,
+        account: "Old",
+        vendor: "Shop",
+        category: "Food",
+      }),
+      201,
+    );
+
+    const report = (type: string, query?: Record<string, string>) =>
+      ok<{ netWorth: number; totalExpenses: number }>(
+        call("GET", `/ledgers/${ledger.id}/reports/${type}`, undefined, query),
+      );
+    const without = { include_closed: "false" };
+    expect((await report("net-worth")).netWorth).toBe(110);
+    expect((await report("net-worth", without)).netWorth).toBe(40);
+    expect((await report("income-expense")).totalExpenses).toBe(30);
+    expect((await report("income-expense", without)).totalExpenses).toBe(0);
+
+    const bulk = await ok<{ updated: number; unchanged: number }>(
+      call("PATCH", base, {
+        updates: [
+          { id: main.id, min_balance: 250 },
+          { id: old.id, closed: true, min_balance: 0 },
+        ],
+      }),
+    );
+    expect(bulk).toMatchObject({ updated: 1, unchanged: 1 });
+    expect(
+      await ok<Entity>(
+        call("PATCH", `${base}/${old.id}`, {
+          closed: false,
+          min_balance: null,
+        }),
+      ),
+    ).toMatchObject({ closed: false, min_balance: null });
+    expect(await ok<Entity>(call("GET", `${base}/${main.id}`))).toMatchObject({
+      min_balance: 250,
+    });
+    expect(
+      (await call("PATCH", `${base}/${main.id}`, { min_balance: "low" }))
+        .status,
+    ).toBe(400);
+  });
+
   it("keeps vendors and accounts apart", async () => {
     const ledger = await createLedger();
     await ok(
