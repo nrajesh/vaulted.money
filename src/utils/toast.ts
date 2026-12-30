@@ -1,7 +1,12 @@
 import { toast } from "sonner";
 
-export const showSuccess = (message: string) => {
-  toast.success(message);
+/** `description` is a second, quieter line; `duration` is in milliseconds. */
+export const showSuccess = (
+  message: string,
+  options?: { description?: string; duration?: number },
+) => {
+  if (options) toast.success(message, options);
+  else toast.success(message);
 };
 
 export const showError = (message: string) => {
