@@ -19,6 +19,7 @@ import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 // import { useUser } from './UserContext'; // Replaced by useLedger
 import { useLedger } from "./LedgerContext";
 import { continuitySync } from "@/utils/continuitySync";
+import { onReturnToApp } from "@/utils/returnToApp";
 import { useContinuitySync } from "@/hooks/useContinuitySync";
 import {
   useQuery,
@@ -1803,14 +1804,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       if (isCurrent) await processScheduledTransactions();
     };
     // On the next turn, so the sync that coming back starts is under way.
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") setTimeout(run, 0);
-    };
+    const stopListening = onReturnToApp(() => setTimeout(run, 0));
     void run();
-    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       isCurrent = false;
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopListening();
     };
   }, [
     scheduledTransactions.length,
