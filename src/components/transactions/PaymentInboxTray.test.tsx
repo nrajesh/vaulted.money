@@ -15,7 +15,12 @@ const payments = [
 describe("PaymentInboxTray", () => {
   it("shows nothing when nothing is waiting", () => {
     const { container } = render(
-      <PaymentInboxTray payments={[]} onReview={vi.fn()} onDiscard={vi.fn()} />,
+      <PaymentInboxTray
+        payments={[]}
+        onReview={vi.fn()}
+        onDiscard={vi.fn()}
+        onSplit={vi.fn()}
+      />,
     );
     expect(container).toBeEmptyDOMElement();
   });
@@ -27,6 +32,7 @@ describe("PaymentInboxTray", () => {
         payments={payments}
         onReview={onReview}
         onDiscard={vi.fn()}
+        onSplit={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /review/i }));
@@ -40,6 +46,7 @@ describe("PaymentInboxTray", () => {
         payments={payments}
         onReview={vi.fn()}
         onDiscard={onDiscard}
+        onSplit={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /discard/i }));
@@ -57,6 +64,7 @@ describe("PaymentInboxTray", () => {
         payments={two}
         onReview={vi.fn()}
         onDiscard={onDiscard}
+        onSplit={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /discard all/i }));
@@ -71,6 +79,7 @@ describe("PaymentInboxTray", () => {
         payments={two}
         onReview={vi.fn()}
         onDiscard={vi.fn()}
+        onSplit={vi.fn()}
       />,
     );
     expect(screen.getAllByText("Income")).toHaveLength(1);
@@ -82,8 +91,24 @@ describe("PaymentInboxTray", () => {
         payments={[{ ...payments[0], amount: "€ 1234,5" }]}
         onReview={vi.fn()}
         onDiscard={vi.fn()}
+        onSplit={vi.fn()}
       />,
     );
     expect(screen.getByText("1,234.50")).toBeInTheDocument();
+  });
+
+  it("lets two real payments that were taken for one be shown apart", () => {
+    const onSplit = vi.fn();
+    const repeated = { ...payments[0], repeats: ["2"] };
+    render(
+      <PaymentInboxTray
+        payments={[repeated]}
+        onReview={vi.fn()}
+        onDiscard={vi.fn()}
+        onSplit={onSplit}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "I paid 2 times" }));
+    expect(onSplit).toHaveBeenCalledWith(repeated);
   });
 });

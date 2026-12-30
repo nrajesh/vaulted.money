@@ -1291,6 +1291,7 @@ const Transactions = () => {
             payments={paymentInbox.payments}
             onReview={reviewPayment}
             onDiscard={paymentInbox.remove}
+            onSplit={paymentInbox.split}
           />
           {targetId && <ReferenceChip onClear={clearTargetId} />}
         </div>

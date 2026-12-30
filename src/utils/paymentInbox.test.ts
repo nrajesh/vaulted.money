@@ -3,6 +3,7 @@ import {
   draftFromPayment,
   rememberCardAccount,
   accountForCard,
+  keepSeparate,
   mergeRepeats,
   type WaitingPayment,
 } from "./paymentInbox";
@@ -75,6 +76,17 @@ describe("payment inbox", () => {
       const merged = mergeRepeats([at(0), at(3)]);
       expect(merged).toHaveLength(1);
       expect(merged[0]).toMatchObject({ id: "n0", repeats: ["n3"] });
+    });
+
+    it("shows each once the person says they paid twice, also after a restart", () => {
+      const merged = mergeRepeats([at(0), at(4)]);
+      keepSeparate([merged[0].id, ...(merged[0].repeats ?? [])]);
+      const apart = mergeRepeats([at(0), at(4)]);
+      expect(apart.map((p) => p.id)).toEqual(["n0", "n4"]);
+      expect(apart.every((p) => !p.repeats)).toBe(true);
+      // Another payment noted twice is still shown once.
+      expect(mergeRepeats([at(40), at(41)])).toHaveLength(1);
+      localStorage.clear();
     });
 
     it("keeps payments that differ, are later, or were noted by hand", () => {

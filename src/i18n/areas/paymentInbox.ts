@@ -7,7 +7,14 @@ const words = (
   discard: string,
   discardTitle: string,
   discardHint: string,
-  [discardAll, discardAllTitle, discardAllHint, income, repeats]: string[],
+  [
+    discardAll,
+    discardAllTitle,
+    discardAllHint,
+    income,
+    repeats,
+    split,
+  ]: string[],
 ) => ({
   paymentInbox: {
     title,
@@ -20,6 +27,7 @@ const words = (
     discardAllHint,
     income,
     repeats,
+    split,
   },
 });
 
@@ -36,6 +44,7 @@ export const paymentInboxWords: AreaTranslations = {
       "None of them will be added to your transactions.",
       "Income",
       "Noted {{count}} times, shown once",
+      "I paid {{count}} times",
     ],
   ),
   es: words(
@@ -50,6 +59,7 @@ export const paymentInboxWords: AreaTranslations = {
       "Ninguno se añadirá a tus transacciones.",
       "Ingreso",
       "Anotado {{count}} veces, se muestra una",
+      "Pagué {{count}} veces",
     ],
   ),
   zh: words(
@@ -64,6 +74,7 @@ export const paymentInboxWords: AreaTranslations = {
       "它们都不会添加到你的交易中。",
       "收入",
       "记录了 {{count}} 次，只显示一次",
+      "我付了 {{count}} 次",
     ],
   ),
   nl: words(
@@ -78,6 +89,7 @@ export const paymentInboxWords: AreaTranslations = {
       "Geen ervan wordt aan je transacties toegevoegd.",
       "Inkomsten",
       "{{count}} keer genoteerd, één keer getoond",
+      "Ik heb {{count}} keer betaald",
     ],
   ),
   ta: words(
@@ -92,6 +104,7 @@ export const paymentInboxWords: AreaTranslations = {
       "எதுவும் உங்கள் பரிவர்த்தனைகளில் சேர்க்கப்படாது.",
       "வருமானம்",
       "{{count}} முறை பதிவானது, ஒரு முறை காட்டப்படுகிறது",
+      "நான் {{count}} முறை செலுத்தினேன்",
     ],
   ),
 };
