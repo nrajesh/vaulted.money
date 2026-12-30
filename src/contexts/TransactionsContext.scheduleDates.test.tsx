@@ -124,6 +124,59 @@ describe("due payments and sync", () => {
     );
   });
 
+  /* Closed after the entry was saved, but before its schedule moved on. */
+  it("does not add a payment again that is already in the books", async () => {
+    await schedule(new Date().toISOString());
+    const [due] = await provider.getScheduledTransactions("home");
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(moved.date).not.toBe(due.date);
+    });
+    first.unmount();
+    await provider.updateScheduledTransaction(due);
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(moved.date).not.toBe(due.date);
+    });
+    expect(await provider.getTransactions("home")).toHaveLength(1);
+  });
+
+  it("does not add a transfer again when only its second half is still due", async () => {
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Broker", true, "home");
+    const half = (account: string, vendor: string, amount: number) =>
+      provider.addScheduledTransaction({
+        user_id: "home",
+        account,
+        vendor,
+        category: "Transfer",
+        amount,
+        currency: "EUR",
+        date: new Date().toISOString(),
+        frequency: "1m",
+        transfer_id: "pair",
+      });
+    await half("Checking", "Broker", -2000);
+    await half("Broker", "Checking", 2000);
+    const before = await provider.getScheduledTransactions("home");
+    const allMoved = async () => {
+      const now = await provider.getScheduledTransactions("home");
+      expect(now.every((row) => row.date !== before[0].date)).toBe(true);
+    };
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(allMoved);
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+    first.unmount();
+    const [posted] = await provider.getTransactions("home");
+    const other = before.find((row) => row.id !== posted.recurrence_id);
+    await provider.updateScheduledTransaction(other!);
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(allMoved);
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
   it("adds a payment that fell due while the app stayed open", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
