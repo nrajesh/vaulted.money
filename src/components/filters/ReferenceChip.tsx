@@ -1,8 +1,18 @@
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-/** Says a list shows one linked entry only, and lets the user leave that. */
-export const ReferenceChip = ({ onClear }: { onClear: () => void }) => {
+/**
+ * Says a list was opened from somewhere else (one linked entry, or a tapped
+ * budget, account or report line), and lets the user leave that.
+ */
+export const ReferenceChip = ({
+  onClear,
+  restores = false,
+}: {
+  onClear: () => void;
+  /** Leaving puts back the filters from before. */
+  restores?: boolean;
+}) => {
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 px-1">
@@ -19,9 +29,13 @@ export const ReferenceChip = ({ onClear }: { onClear: () => void }) => {
         >
           <X className="h-3 w-3" aria-hidden="true" />
           <span className="sr-only">
-            {t("filters.scheduled.clearReferenceFilter", {
-              defaultValue: "Clear reference filter",
-            })}
+            {restores
+              ? t("filters.phone.backToPrevious", {
+                  defaultValue: "Back to previous filters",
+                })
+              : t("filters.scheduled.clearReferenceFilter", {
+                  defaultValue: "Clear reference filter",
+                })}
           </span>
         </button>
       </div>

@@ -820,7 +820,7 @@ describe("days and warnings", () => {
       row("3", "2025-03-03", { amount: -500, category: "Transfer" }),
     ]);
     const cards = headings().slice(0, 2);
-    expect(cards[0]).toMatch(/Tue.*4.*2025.*Total USD 15\.00/);
+    expect(cards[0]).toMatch(/Tue.*4.*2025.*Total \$15\.00/);
     // Nothing but a transfer: a day, and no total.
     expect(cards[1]).toMatch(/Mon.*3.*2025$/);
   });
@@ -831,8 +831,8 @@ describe("days and warnings", () => {
       row("2", "2025-03-04", { currency: "EUR", amount: -5 }),
       row("3", "2025-03-03", { currency: "EUR", amount: -5 }),
     ]);
-    expect(headings()[0]).toContain("Total USD -20.00");
-    expect(headings()[1]).toContain("Total EUR -5.00");
+    expect(headings()[0]).toContain("Total -$20.00");
+    expect(headings()[1]).toContain("Total -€5.00");
   });
 
   it("says which account a payment empties, and how soon the next one is", () => {

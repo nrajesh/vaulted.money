@@ -229,3 +229,56 @@ describe("useLocalTransactionFilters: Scheduled transactions' own search", () =>
     ).toEqual([]);
   });
 });
+
+describe("filters set by a tap elsewhere", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    ledgerState.activeLedger = { id: "home" };
+  });
+
+  const tap = (filters: ReturnType<typeof useFilter>, account: string) => {
+    filters.startReference();
+    filters.setSelectedAccounts([account]);
+    filters.setSelectedCategories([]);
+  };
+
+  it("goes back to the filters from before", () => {
+    const { result } = renderHook(() => useFilter(), { wrapper });
+    act(() => applySearch(result.current));
+    act(() => tap(result.current, "savings"));
+    expect(result.current.isReference).toBe(true);
+    expect(result.current.selectedAccounts).toEqual(["savings"]);
+    act(() => result.current.leaveReference());
+    expect(result.current.isReference).toBe(false);
+    expect(result.current.selectedAccounts).toEqual(["joint-checking"]);
+    expect(result.current.selectedCategories).toEqual(["groceries"]);
+    expect(result.current.dateRange).toBeUndefined();
+  });
+
+  it("goes back past a second tap, but not past a change made by hand", () => {
+    const { result } = renderHook(() => useFilter(), { wrapper });
+    act(() => applySearch(result.current));
+    act(() => tap(result.current, "savings"));
+    act(() => tap(result.current, "wallet"));
+    act(() => result.current.leaveReference());
+    expect(result.current.selectedAccounts).toEqual(["joint-checking"]);
+
+    act(() => tap(result.current, "savings"));
+    act(() => result.current.setSelectedVendors(["baker"]));
+    act(() => tap(result.current, "wallet"));
+    act(() => result.current.leaveReference());
+    expect(result.current.selectedAccounts).toEqual(["savings"]);
+    expect(result.current.selectedVendors).toEqual(["baker"]);
+  });
+
+  it("survives a reload, and ends with Reset", () => {
+    const first = renderHook(() => useFilter(), { wrapper });
+    act(() => first.result.current.setSelectedAccounts(["joint-checking"]));
+    act(() => tap(first.result.current, "savings"));
+    first.unmount();
+    const { result } = renderHook(() => useTransactionFilters(), { wrapper });
+    expect(result.current.isReference).toBe(true);
+    act(() => result.current.handleResetFilters());
+    expect(result.current.isReference).toBe(false);
+  });
+});

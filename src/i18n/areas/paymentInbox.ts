@@ -7,7 +7,7 @@ const words = (
   discard: string,
   discardTitle: string,
   discardHint: string,
-  [discardAll, discardAllTitle, discardAllHint, income]: string[],
+  [discardAll, discardAllTitle, discardAllHint, income, repeats]: string[],
 ) => ({
   paymentInbox: {
     title,
@@ -19,6 +19,7 @@ const words = (
     discardAllTitle,
     discardAllHint,
     income,
+    repeats,
   },
 });
 
@@ -34,6 +35,7 @@ export const paymentInboxWords: AreaTranslations = {
       "Discard all waiting payments?",
       "None of them will be added to your transactions.",
       "Income",
+      "Noted {{count}} times, shown once",
     ],
   ),
   es: words(
@@ -47,6 +49,7 @@ export const paymentInboxWords: AreaTranslations = {
       "¿Descartar todos los pagos pendientes?",
       "Ninguno se añadirá a tus transacciones.",
       "Ingreso",
+      "Anotado {{count}} veces, se muestra una",
     ],
   ),
   zh: words(
@@ -60,6 +63,7 @@ export const paymentInboxWords: AreaTranslations = {
       "丢弃所有待核对的付款？",
       "它们都不会添加到你的交易中。",
       "收入",
+      "记录了 {{count}} 次，只显示一次",
     ],
   ),
   nl: words(
@@ -73,6 +77,7 @@ export const paymentInboxWords: AreaTranslations = {
       "Alle wachtende betalingen verwijderen?",
       "Geen ervan wordt aan je transacties toegevoegd.",
       "Inkomsten",
+      "{{count}} keer genoteerd, één keer getoond",
     ],
   ),
   ta: words(
@@ -86,6 +91,7 @@ export const paymentInboxWords: AreaTranslations = {
       "காத்திருக்கும் அனைத்துக் கட்டணங்களையும் நிராகரிக்கவா?",
       "எதுவும் உங்கள் பரிவர்த்தனைகளில் சேர்க்கப்படாது.",
       "வருமானம்",
+      "{{count}} முறை பதிவானது, ஒரு முறை காட்டப்படுகிறது",
     ],
   ),
 };

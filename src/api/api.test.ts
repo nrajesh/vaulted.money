@@ -721,6 +721,42 @@ describe("ledgers, accounts, vendors, categories", () => {
     ).toHaveLength(0);
   });
 
+  it("suggests a repeating transfer once, from the account it leaves", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    for (const name of ["Wallet", "Savings"])
+      await ok(
+        call("POST", `${base}/accounts`, { name, currency: "EUR" }),
+        201,
+      );
+    const now = new Date();
+    for (let monthsAgo = 1; monthsAgo <= 4; monthsAgo++)
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: new Date(
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 5),
+          )
+            .toISOString()
+            .slice(0, 10),
+          amount: -50,
+          account: "Wallet",
+          vendor: "Savings",
+          category: "Transfer",
+        }),
+        201,
+      );
+    const { data } = await ok<{ data: unknown[] }>(
+      call("GET", `${base}/scheduled-transactions/suggestions`),
+    );
+    expect(data).toEqual([
+      expect.objectContaining({
+        account: "Wallet",
+        vendor: "Savings",
+        amount: -50,
+      }),
+    ]);
+  });
+
   it("deletes a vendor or category without touching another ledger that uses the same names", async () => {
     const home = await createLedger();
     const other = await createLedger();

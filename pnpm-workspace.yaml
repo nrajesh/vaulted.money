@@ -1,6 +1,6 @@
 overrides:
   "glob@>=9.0.0 <=14.0.5": ">=14.0.6 <15.0.0"
-  "minimatch@<11.0.8": ">=11.0.8"
+  "minimatch@<11.0.25": ">=11.0.25"
   # 1.5.0 fixes GHSA-9qhm-wq3j-j774 and three low advisories. Pinned because
   # 1.6.0 was released minutes before this was set (2026-12-29); relax to
   # ">=1.5.0" once it has been out for a couple of weeks.
@@ -8,7 +8,10 @@ overrides:
   axios: ">=1.20.0"
   ip-address: ">=10.7.4"
   follow-redirects: ">=1.16.2"
-  tar: ">=8.0.2"
+  # The first version with every open fix. Pinned because newer ones came out
+  # days before this was set (2026-12-30); relax to ">=8.2.1" later.
+  tar: "8.2.1"
+  "semver@>=7.0.0 <7.8.6": ">=7.8.6"
   undici: ">=7.30.1 <8.0.0"
   flatted: ">=3.4.2"
   yauzl: ">=3.2.1"

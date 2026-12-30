@@ -134,8 +134,13 @@ const FlowNode = (props: {
   );
 };
 
-/** Below this width the chart's labels collide, so a ranked list shows instead. */
-const LIST_BELOW_WIDTH = 640;
+/**
+ * Below this width the chart's labels collide, so a ranked list shows instead.
+ * A phone turned sideways has about 540 to 600 left and gets the chart.
+ */
+const LIST_BELOW_WIDTH = 520;
+/** Under this one the names get less room beside the chart. */
+const ROOMY_WIDTH = 640;
 const LIST_LENGTH = 10;
 
 /** "Income: Salary" becomes "Salary"; the chart's node names carry their kind. */
@@ -156,6 +161,7 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   const [contentRef, contentWidth] = useElementWidth<HTMLDivElement>();
   // 0 until measured (and in tests): draw the chart, which is the default.
   const showList = contentWidth > 0 && contentWidth < LIST_BELOW_WIDTH;
+  const tight = contentWidth > 0 && contentWidth < ROOMY_WIDTH;
 
   const { sankeyData, chartHeight } = React.useMemo(() => {
     // Only names that carry money get a node: an account with no flow would
@@ -340,8 +346,8 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
                     data={sankeyData}
                     nodePadding={NODE_PADDING}
                     margin={{
-                      left: 120,
-                      right: 130,
+                      left: tight ? 90 : 120,
+                      right: tight ? 105 : 130,
                       top: CHART_MARGIN_Y,
                       bottom: CHART_MARGIN_Y,
                     }}

@@ -3,6 +3,7 @@ import {
   draftFromPayment,
   rememberCardAccount,
   accountForCard,
+  mergeRepeats,
   type WaitingPayment,
 } from "./paymentInbox";
 
@@ -60,5 +61,37 @@ describe("payment inbox", () => {
   it("fills the form as money received when it was noted as income", () => {
     const draft = draftFromPayment({ ...payment, income: true }, "", []);
     expect(draft.amount).toBe(12.5);
+  });
+
+  describe("the same payment noted twice", () => {
+    const at = (minute: number, over: Partial<WaitingPayment> = {}) => ({
+      ...payment,
+      id: `n${minute}`,
+      date: new Date(2026, 2, 4, 18, minute).toISOString(),
+      ...over,
+    });
+
+    it("shows one, and remembers the other", () => {
+      const merged = mergeRepeats([at(0), at(3)]);
+      expect(merged).toHaveLength(1);
+      expect(merged[0]).toMatchObject({ id: "n0", repeats: ["n3"] });
+    });
+
+    it("keeps payments that differ, are later, or were noted by hand", () => {
+      expect(mergeRepeats([at(0), at(3, { amount: "13" })])).toHaveLength(2);
+      expect(mergeRepeats([at(0), at(3, { card: "Amex" })])).toHaveLength(2);
+      expect(mergeRepeats([at(0), at(30)])).toHaveLength(2);
+      expect(
+        mergeRepeats([at(0, { card: "" }), at(3, { card: "" })]),
+      ).toHaveLength(2);
+    });
+
+    it("writes a doubled payee once", () => {
+      const payee = (name: string) =>
+        mergeRepeats([at(0, { payee: name })])[0].payee;
+      expect(payee("Cinema 12 BarCinema 12 Bar")).toBe("Cinema 12 Bar");
+      expect(payee("TinTin")).toBe("TinTin");
+      expect(payee("Corner Bakery")).toBe("Corner Bakery");
+    });
   });
 });

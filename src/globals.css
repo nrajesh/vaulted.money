@@ -743,6 +743,23 @@ body:has(.app-table-toolbar-active) [data-add-button] {
   @apply text-lg;
 }
 
+/* An amount says its currency, as in the transaction window. */
+.phone-fields [data-field-value]:has(> [data-amount-currency]) {
+  @apply flex flex-wrap items-baseline justify-end gap-x-2;
+}
+
+.phone-fields [data-field-value] > [data-amount-currency] {
+  @apply block;
+}
+
+.phone-fields [data-amount-currency] ~ input {
+  @apply w-auto max-w-full [field-sizing:content];
+}
+
+.phone-fields [data-amount-currency] ~ p {
+  @apply basis-full;
+}
+
 /* The type-ahead box draws its own outline; the row is enough. Its list is as
    wide as the row, not as the value. */
 .phone-fields [data-form-item] [data-combobox-box] {
@@ -869,6 +886,23 @@ body:has(.app-table-toolbar-active) [data-add-button] {
   + [data-field-box]
   > [data-form-item]:first-child {
   @apply mt-0 rounded-t-none;
+}
+
+/* A box of boxes: each inner one is a card of its own, and the first goes on
+   from the field above it. */
+.phone-fields
+  [data-form-item]
+  + [data-field-box]
+  > [data-field-box]:first-child
+  > [data-form-item]:first-child {
+  @apply mt-0 rounded-t-none;
+}
+
+.phone-fields
+  [data-field-box]
+  + [data-field-box]
+  > [data-form-item]:first-child {
+  @apply mt-4;
 }
 
 /* While a lock or quick-hide cover is up, nothing else on the page may show:

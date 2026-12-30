@@ -53,6 +53,7 @@ import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
 import { slugify } from "@/lib/utils";
 import {
   applyBudgetNavigation,
+  hasBudgetTarget,
   type BudgetNavigationState,
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
@@ -154,6 +155,7 @@ const Transactions = () => {
     setLimit,
     setTransactionType,
     handleResetFilters,
+    startReference,
   } = useTransactionFilters();
 
   const location = useLocation();
@@ -161,8 +163,11 @@ const Transactions = () => {
 
   React.useEffect(() => {
     if (location.state && !("appAction" in (location.state as object))) {
-      // A tapped budget opens its transactions (see budgetNavigation.ts).
-      applyBudgetNavigation(location.state as BudgetNavigationState, {
+      // A tapped budget opens its transactions (see budgetNavigation.ts). The
+      // chip under the search box goes back to the filters from before.
+      const target = location.state as BudgetNavigationState;
+      if (hasBudgetTarget(target)) startReference();
+      applyBudgetNavigation(target, {
         setSearchTerm,
         setRawSearchQuery,
         setMinAmount,
@@ -191,11 +196,7 @@ const Transactions = () => {
     setSelectedSubCategories,
     setSelectedVendors,
     setDateRange,
-    handleResetFilters,
-    location.pathname,
-    navigate,
-    t,
-    toast,
+    startReference,
   ]);
 
   const dataProvider = useDataProvider();
@@ -1285,7 +1286,7 @@ const Transactions = () => {
         </div>
 
         <div>
-          <SearchFilterBar trailing={layoutToggle} />
+          <SearchFilterBar trailing={layoutToggle} showsOneEntry={!!targetId} />
           <PaymentInboxTray
             payments={paymentInbox.payments}
             onReview={reviewPayment}

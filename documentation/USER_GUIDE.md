@@ -66,7 +66,7 @@ A transaction that comes back on a schedule has a **Repeats** setting (for examp
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
 
-**Smart schedule creation** (Scheduled transactions screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
+**Smart schedule creation** (Scheduled transactions screen) looks through your last year for payments that really repeat: weekly, every 2 weeks, monthly (at least 4 payments, or 3 in consecutive months), every 3 months, or yearly (two payments about a year apart). It judges the spacing between payments, not the average, so purchases that merely average out to monthly are not suggested. Amounts must be consistent (strictest for shopping, food and groceries, looser for bills and income), payments that stopped long ago are left out, and a schedule you already have is skipped. Money you move between your own accounts every month (a loan payment, savings) is suggested as one transfer, also when your bank export gave it no payee and nobody linked the two sides. Strong matches are ticked under **Likely repeats**; weaker ones sit unticked under **Possible repeats (check these)** for you to review.
 
 ## Attached Bills
 
@@ -100,6 +100,8 @@ The search box above your transactions, on the Overview, Charts, Reports and Sch
 Each understood piece is its own chip with an icon, in one row that scrolls sideways: date, amount, income or expense, account, category, payee and leftover text. Pick one to apply it, and the others stay on offer until you press **Done** or **Clear**. **Apply all** takes whatever is left. Applied filters show as chips in a row above the box (it reads "No filters applied" when there are none); click a chip to remove it. Nothing is applied until you pick it.
 
 Naming an account ("in checking account") narrows the search to that account instead of adding it to the accounts the page already has selected; naming a second account adds it. "Largest" or "smallest" with no number means just one.
+
+**Tapping an account, a budget, a payee or a report line** opens Transactions with filters for just that. **Filtered by reference** then shows under the search box; its × puts back the filters you had before.
 
 How filters combine: **a transaction must match every filter you apply** (for example the payee _and_ the date). Several of the same kind, such as two payees, match either. The box does not read "or" between different kinds of filter.
 
@@ -199,6 +201,8 @@ Budgets help you compare your plan with your actual spending. Reports help you a
 - What is my net worth?
 - How much income came in?
 - Are savings improving or shrinking?
+
+**Financial alerts** (Reports: Detailed) follow the same rules as the Accounts page: your real balances today and a month ahead, whatever dates you filter on. Loans and closed accounts are left out. **Money flow** is a chart from the width of a phone turned sideways, and a list of the biggest flows on anything narrower.
 
 **One rule for every total.** Overview, Reports, Charts and Budget status all leave out transfers (the **Transfer** category) because moving money between your own accounts is neither income nor spending, and each says which dates it covers. The **Exclude Transfers** switch only changes which rows the lists show, never these totals. Reports leaves out closed accounts until you switch on **Include closed accounts**. It also counts scheduled expenses that have not happened yet, and says how much of its total they make up. Budget status adds up each budget over its own month, quarter or year, so it follows the budgets, not the date filter.
 
@@ -339,7 +343,7 @@ Siri only knows these exact wordings. Other wordings get a reply that Vaulted Mo
 5. Add the Vaulted Money action **Record card payment**. No other action is needed.
 6. Tap **Amount**, choose **Shortcut Input**, then tap it again and pick **Amount**. Do the same for **Payee** (pick **Merchant**) and **Card** (pick **Card or Pass**). Left empty, the action has no amount to note.
 
-Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Payments to check**: press **Review**, check the form and save, or **Discard** it. The app remembers which account you used for each card. Only the number is kept, not the currency, so check the amount after paying in another currency. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
+Paying then notes the purchase without opening the app. Next time you open Transactions it waits under **Payments to check**: press **Review**, check the form and save, or **Discard** it. Paying with a watch can note one payment twice: the same card, payee and amount within 10 minutes show once, with "Noted 2 times, shown once" below. If you really paid twice, save it and duplicate it. The app remembers which account you used for each card. Only the number is kept, not the currency, so check the amount after paying in another currency. Waiting payments stay on this iPhone only: they are not in backups or sync, and they join whichever ledger is open when you save them.
 
 If nothing appears after paying, check that the automation is on and still set to run immediately, and that Wallet may use mobile data (Settings > Apps > Wallet). The iPhone starts the automation, not Vaulted Money, and it sometimes runs late or not at all.
 

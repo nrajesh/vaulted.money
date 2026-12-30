@@ -9,6 +9,16 @@ export interface BudgetNavigationState {
   dateRange?: { from: string | Date; to: string | Date };
 }
 
+/** Whether a navigation asks for certain transactions at all. */
+export const hasBudgetTarget = (state: BudgetNavigationState): boolean =>
+  !!(
+    state.filterCategory ||
+    state.filterSubCategory ||
+    state.filterVendor ||
+    state.filterAccount ||
+    state.dateRange
+  );
+
 /** The transaction filter setters the budget navigation touches. */
 export interface BudgetFilterSetters {
   setSearchTerm: (value: string) => void;

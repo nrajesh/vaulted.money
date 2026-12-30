@@ -42,6 +42,8 @@ export const accountLimits: AreaTranslations = {
         "{{count}} scheduled payments of this account keep running until you delete them.",
       close: "Close account",
       reopen: "Reopen account",
+      alertsScope:
+        "Alerts look at your accounts and budgets as they are today, whatever dates you pick. Insights follow your filters.",
       includeClosed: "Include closed accounts",
     },
   },
@@ -82,6 +84,8 @@ export const accountLimits: AreaTranslations = {
         "{{count}} pagos programados de esta cuenta siguen activos hasta que los elimines.",
       close: "Cerrar cuenta",
       reopen: "Reabrir cuenta",
+      alertsScope:
+        "Las alertas miran tus cuentas y presupuestos tal como están hoy, sean cuales sean las fechas elegidas. Las conclusiones siguen tus filtros.",
       includeClosed: "Incluir cuentas cerradas",
     },
   },
@@ -120,6 +124,8 @@ export const accountLimits: AreaTranslations = {
         "此账户的 {{count}} 笔计划付款会继续执行，直到您将其删除。",
       close: "关闭账户",
       reopen: "重新启用账户",
+      alertsScope:
+        "提醒按今天的账户和预算计算，与所选日期无关。洞察则跟随你的筛选。",
       includeClosed: "包含已关闭的账户",
     },
   },
@@ -160,6 +166,8 @@ export const accountLimits: AreaTranslations = {
         "{{count}} geplande betalingen van deze rekening lopen door tot je ze verwijdert.",
       close: "Rekening sluiten",
       reopen: "Rekening heropenen",
+      alertsScope:
+        "Waarschuwingen kijken naar je rekeningen en budgetten zoals ze vandaag zijn, welke datums je ook kiest. Inzichten volgen je filters.",
       includeClosed: "Gesloten rekeningen meetellen",
     },
   },
@@ -200,6 +208,8 @@ export const accountLimits: AreaTranslations = {
         "இந்தக் கணக்கின் {{count}} திட்டமிட்ட கட்டணங்கள் நீங்கள் நீக்கும் வரை தொடரும்.",
       close: "கணக்கை மூடு",
       reopen: "கணக்கை மீண்டும் திற",
+      alertsScope:
+        "நீங்கள் எந்தத் தேதியைத் தேர்ந்தாலும், எச்சரிக்கைகள் இன்றைய கணக்குகளையும் பட்ஜெட்டுகளையும் பார்க்கின்றன. நுண்ணறிவுகள் உங்கள் வடிகட்டிகளைப் பின்பற்றுகின்றன.",
       includeClosed: "மூடப்பட்ட கணக்குகளையும் சேர்",
     },
   },
