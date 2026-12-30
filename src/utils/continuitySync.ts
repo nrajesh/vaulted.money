@@ -513,6 +513,12 @@ export const localSyncMemory: SyncMemory = {
 /** At most this many bill files are fetched in one sync, to keep it short. */
 const BILLS_PER_SYNC = 25;
 
+/**
+ * How long the app's own changes wait for the first sync. A slow or missing
+ * connection must not keep a due payment from being added.
+ */
+const CATCH_UP_LIMIT_MS = 20_000;
+
 /** How long the file of a removed bill stays in the folder. */
 export const KEEP_OLD_BILLS_DAYS = 30;
 const KEEP_OLD_BILLS_MS = KEEP_OLD_BILLS_DAYS * 24 * 60 * 60 * 1000;
@@ -561,6 +567,9 @@ export const createContinuitySync = ({
    */
   let generation = 0;
   const listeners = new Set<() => void>();
+  // Pending from the app opening until the sync settings are known.
+  let opening: Promise<void> | null = null;
+  let settingsKnown = () => {};
 
   const setStatus = (next: SyncStatus) => {
     status = next;
@@ -973,8 +982,33 @@ export const createContinuitySync = ({
   };
 
   return {
+    /** The app is opening and its sync settings are still being read. */
+    starting() {
+      opening ??= new Promise((resolve) => {
+        settingsKnown = resolve;
+      });
+    },
+
+    /**
+     * Resolves once other devices' changes are in, or at once with sync off.
+     * Whatever the app changes by itself (adding a due payment) waits for this:
+     * done first, it counted as an edit made here, and the person was asked
+     * which copy to keep without having changed anything.
+     */
+    async whenCaughtUp(limitMs = CATCH_UP_LIMIT_MS) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, limitMs);
+      });
+      // The sync that opening the app starts is in the queue by then.
+      const caughtUp = Promise.resolve(opening).then(() => queue);
+      await Promise.race([caughtUp, limit]);
+      clearTimeout(timer);
+    },
+
     /** Starts, changes or (with null) stops syncing. */
     configure(next: SyncSettings | null) {
+      settingsKnown();
       if (settings && next && settings.passphrase !== next.passphrase) {
         previousPassphrase = settings.passphrase;
         // Bill files are written again under the new passphrase.

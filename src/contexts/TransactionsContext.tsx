@@ -18,6 +18,7 @@ import { useCurrency } from "./CurrencyContext";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 // import { useUser } from './UserContext'; // Replaced by useLedger
 import { useLedger } from "./LedgerContext";
+import { continuitySync } from "@/utils/continuitySync";
 import { useContinuitySync } from "@/hooks/useContinuitySync";
 import {
   useQuery,
@@ -1790,11 +1791,27 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     operationProgress,
   ]);
 
-  // Run on mount / data load
+  // Run on mount / data load, and when the app comes back to the front: a phone
+  // keeps it open for days, and a due day that passes is never made up for.
+  // Always after another device's changes are in (see `whenCaughtUp`).
   React.useEffect(() => {
-    if (!isLoadingScheduledTransactions) {
-      processScheduledTransactions();
-    }
+    if (isLoadingScheduledTransactions) return;
+    let isCurrent = true;
+    const run = async () => {
+      await continuitySync.whenCaughtUp();
+      // Newer lists start a pass of their own.
+      if (isCurrent) await processScheduledTransactions();
+    };
+    // On the next turn, so the sync that coming back starts is under way.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") setTimeout(run, 0);
+    };
+    void run();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      isCurrent = false;
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [
     scheduledTransactions.length,
     isLoadingScheduledTransactions,
@@ -1894,8 +1911,12 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const syncDoneKey = "last_entity_sync_count";
     const lastCount = parseInt(localStorage.getItem(syncDoneKey) || "0", 10);
+    let isCurrent = true;
     if (transactions.length !== lastCount) {
-      syncEntities().then(async () => {
+      // Also a change the app makes by itself, so it waits for the sync too.
+      void continuitySync.whenCaughtUp().then(async () => {
+        if (!isCurrent) return;
+        await syncEntities();
         localStorage.setItem(syncDoneKey, transactions.length.toString());
         // Transfer pairs are only suggested (Transactions > Detect Transfers),
         // never linked here: a purchase and its refund look like a transfer.
@@ -1906,6 +1927,9 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         refetchAccounts();
       });
     }
+    return () => {
+      isCurrent = false;
+    };
   }, [
     transactions,
     isLoadingTransactions,

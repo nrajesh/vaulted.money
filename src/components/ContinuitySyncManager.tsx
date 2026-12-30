@@ -76,6 +76,10 @@ export const ContinuitySyncManager = () => {
     !needsPermission;
 
   useEffect(() => {
+    if (!isReady) {
+      continuitySync.starting();
+      return;
+    }
     if (!enabled) {
       continuitySync.configure(null);
       return;
@@ -106,6 +110,7 @@ export const ContinuitySyncManager = () => {
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [
+    isReady,
     enabled,
     config.syncDirectoryHandle,
     passphrase,

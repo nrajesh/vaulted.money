@@ -1108,3 +1108,66 @@ describe(
     });
   },
 );
+
+describe("changes the app makes by itself", () => {
+  /** Two devices in step; the other one then adds a salary. */
+  const twoDevices = async () => {
+    const folder = makeFolder();
+    const mine = makeDevice({ transactions: [coffee] });
+    const other = makeDevice({ transactions: [coffee] });
+    await startSync(mine, folder).engine.syncNow();
+    const second = startSync(other, folder).engine;
+    await second.syncNow();
+    other.edit((b) => ({ transactions: [...b.transactions, salary] }));
+    await second.syncNow();
+    return { folder, mine };
+  };
+  const settingsFor = (device: ReturnType<typeof makeDevice>) => ({
+    dataProvider: device.dataProvider,
+    folder: "shared",
+    passphrase: null,
+    onLoaded: vi.fn(),
+  });
+
+  it("wait for the other device's changes when the app opens", async () => {
+    const { folder, mine } = await twoDevices();
+    const engine = createContinuitySync({ io: folder.io, memory: mine.memory });
+    engine.starting();
+    const duePayment = engine.whenCaughtUp().then(() => {
+      mine.edit((b) => ({ transactions: [...b.transactions, rent] }));
+    });
+    // The settings are read a little later.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(mine.books.transactions).toEqual([coffee]);
+    engine.configure(settingsFor(mine));
+    void engine.syncNow();
+    await duePayment;
+    await engine.syncNow();
+    expect(engine.getStatus().state).toBe("idle");
+    expect(mine.books.transactions).toEqual([coffee, salary, rent]);
+    expect([...folder.files.keys()]).toEqual([SYNC_FILE_NAME]);
+  });
+
+  it("go ahead with sync off", async () => {
+    const engine = createContinuitySync({
+      memory: makeDevice({ transactions: [] }).memory,
+    });
+    await engine.whenCaughtUp(60_000);
+    engine.starting();
+    const waiting = engine.whenCaughtUp(60_000);
+    engine.configure(null);
+    await waiting;
+  });
+
+  it("go ahead when the folder does not answer in time", async () => {
+    const device = makeDevice({ transactions: [coffee] });
+    const engine = createContinuitySync({
+      io: { read: () => new Promise(() => {}), write: async () => {} },
+      memory: device.memory,
+    });
+    engine.configure(settingsFor(device));
+    void engine.syncNow();
+    await engine.whenCaughtUp(10);
+    expect(engine.getStatus().state).toBe("syncing");
+  });
+});
