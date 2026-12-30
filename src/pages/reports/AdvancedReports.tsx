@@ -32,7 +32,6 @@ const AdvancedReports = () => {
       {({
         historicalFilteredTransactions,
         combinedFilteredTransactions,
-        futureFilteredTransactions,
         allTransactions,
         accounts,
         budgets,
@@ -40,7 +39,6 @@ const AdvancedReports = () => {
         <>
           <AlertsAndInsights
             historicalTransactions={historicalFilteredTransactions}
-            futureTransactions={futureFilteredTransactions}
             accounts={accounts}
             budgets={budgets}
           />

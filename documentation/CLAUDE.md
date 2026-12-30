@@ -317,7 +317,7 @@ Rename or delete a `sub_category` budget only when no other sub-category in the 
 A merge moves past transactions to the target. It then deletes the sources together with their recurring transactions and budgets, because there is no telling which duplicate's schedule or budget the user still wants. This was the owner's decision. Do not change merges to move them instead. A merge into a target that doesn't exist throws, and a target listed among its own sources is ignored.
 
 **One place decides about warnings, and closed accounts**
-`src/utils/accountOutlook.ts` works out every red and orange mark on Accounts and Transactions; do not compare a balance with 0 in a screen. A list that offers an account for a new entry leaves out `closed` ones but keeps the one an existing entry already has; search and filters keep them all. Count a payment that is already recorded ahead once (`notYetRecorded`), and a One-time schedule on its own date only.
+`src/utils/accountOutlook.ts` works out every red and orange mark on Accounts and Transactions and the alerts in Reports; it needs real balances, never a filtered list; do not compare a balance with 0 in a screen. A list that offers an account for a new entry leaves out `closed` ones but keeps the one an existing entry already has; search and filters keep them all. Count a payment that is already recorded ahead once (`notYetRecorded`), and a One-time schedule on its own date only.
 
 **Ledger names are unique**
 Ledgers are separate books to the user. `addLedger` and `updateLedger` refuse a name another ledger has, ignoring case and spaces. They check only when the name changes, so ledgers that already share a name still open.

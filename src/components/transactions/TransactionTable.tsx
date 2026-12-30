@@ -1114,7 +1114,6 @@ const DayHeading = ({
   className?: string;
 }) => {
   const { t, i18n } = useTranslation();
-  const { formatCurrency } = useCurrency();
   const date = formatDayHeading(day, i18n.language);
   const distance = differenceInCalendarDays(parseISO(day), new Date());
   return (
@@ -1145,7 +1144,8 @@ const DayHeading = ({
       {total && (
         <span className="ml-auto whitespace-nowrap font-medium tabular-nums text-muted-foreground">
           {t("accountLimits.dayTotal", {
-            amount: formatCurrency(total.amount, total.currency),
+            // Written as in the rows below it: "US$", not "$".
+            amount: amountText(total.amount, total.currency),
             defaultValue: "Total {{amount}}",
           })}
         </span>

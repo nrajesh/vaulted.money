@@ -6,37 +6,43 @@ import {
   ThemedCardHeader,
   ThemedCardTitle,
 } from "@/components/ThemedCard";
-import {
-  AlertTriangle,
-  BarChart2,
-  ShoppingCart,
-  Banknote,
-  Calendar,
-} from "lucide-react";
+import { AlertTriangle, BarChart2, ShoppingCart, Banknote } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { differenceInDays } from "date-fns";
+import { useTranslation } from "react-i18next";
 import { Budget, Transaction } from "@/data/finance-data";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 import { useNavigate } from "react-router-dom";
 
 import { calculateBudgetSpent } from "@/utils/budgetUtils";
+import {
+  PAYMENT_DAYS,
+  accountOutlooks,
+  upcomingEntries,
+} from "@/utils/accountOutlook";
+import { outlookWarning } from "@/components/management/accountStatus";
+import { categoryPathLabel } from "@/utils/categoryPath";
 import { useTransactions } from "@/contexts/TransactionsContext";
 
 interface AlertsAndInsightsProps {
   historicalTransactions: Transaction[];
-  futureTransactions: Transaction[];
   accounts: Payee[];
   budgets: Budget[];
 }
 
 const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
   historicalTransactions,
-  futureTransactions,
   accounts,
   budgets,
 }) => {
-  const { convertBetweenCurrencies, selectedCurrency } = useCurrency();
-  const { vendors } = useTransactions();
+  const { t, i18n } = useTranslation();
+  const { convertBetweenCurrencies, selectedCurrency, formatCurrency } =
+    useCurrency();
+  const {
+    vendors,
+    transactions,
+    scheduledTransactions,
+    accounts: allAccounts,
+  } = useTransactions();
   const navigate = useNavigate();
 
   const handleAccountClick = (accountName: string) => {
@@ -60,115 +66,45 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
     });
   };
 
-  // 1. Calculate Low Balance Alerts
+  // Balances and budgets are facts about today, so both come from the whole
+  // ledger: judged on the filtered list, an account looked overdrawn as soon as
+  // the filter left out the money that came in. The same rules as the Accounts
+  // page, a month ahead (see accountOutlook.ts).
   const lowBalanceAlerts = React.useMemo(() => {
-    const alerts: {
-      accountName: string;
-      daysUntilNegative: number;
-      finalBalance: number;
-      isCreditLimitBreach?: boolean;
-      threshold?: number;
-    }[] = [];
-
-    if (accounts.length === 0) return [];
-
-    const currentBalances: Record<string, number> = {};
-    accounts.forEach((acc) => {
-      const startingBalance = acc.starting_balance || 0;
-      const accountCurrency = acc.currency || "USD";
-      currentBalances[acc.name] = convertBetweenCurrencies(
-        startingBalance,
-        accountCurrency,
-        selectedCurrency,
-      );
-    });
-
-    historicalTransactions.forEach((t) => {
-      const convertedAmount = convertBetweenCurrencies(
-        t.amount,
-        t.currency,
-        selectedCurrency,
-      );
-      currentBalances[t.account] =
-        (currentBalances[t.account] || 0) + convertedAmount;
-    });
-
-    const sortedFutureTx = [...futureTransactions].sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    const now = new Date();
+    const outlooks = accountOutlooks(
+      accounts,
+      upcomingEntries(transactions, scheduledTransactions, now, PAYMENT_DAYS),
+      now,
     );
-    const projectedBalances = { ...currentBalances };
-    const negativeDateMap: Record<string, Date> = {};
-
-    // Check if currently negative (or exceeding limit)
-    Object.keys(currentBalances).forEach((accountName) => {
-      const account = accounts.find((a) => a.name === accountName);
-      const threshold =
-        account?.type === "Credit Card" && account.credit_limit
-          ? -account.credit_limit
-          : 0;
-
-      if (currentBalances[accountName] < threshold) {
-        negativeDateMap[accountName] = new Date(); // Already breached
-      }
-    });
-
-    for (const tx of sortedFutureTx) {
-      const convertedAmount = convertBetweenCurrencies(
-        tx.amount,
-        tx.currency,
-        selectedCurrency,
+    return accounts.flatMap((account) => {
+      const outlook = outlooks.get(account.id);
+      if (outlook?.level !== "red") return [];
+      const warning = outlookWarning(
+        outlook,
+        t,
+        (amount) => formatCurrency(amount, account.currency || undefined),
+        i18n.language,
       );
-      projectedBalances[tx.account] =
-        (projectedBalances[tx.account] || 0) + convertedAmount;
-
-      const account = accounts.find((a) => a.name === tx.account);
-      const threshold =
-        account?.type === "Credit Card" && account.credit_limit
-          ? -account.credit_limit
-          : 0;
-
-      if (
-        projectedBalances[tx.account] < threshold &&
-        !negativeDateMap[tx.account]
-      ) {
-        negativeDateMap[tx.account] = new Date(tx.date);
-      }
-    }
-
-    Object.keys(negativeDateMap).forEach((accountName) => {
-      const daysUntilNegative = differenceInDays(
-        negativeDateMap[accountName],
-        new Date(),
-      );
-      const account = accounts.find((a) => a.name === accountName);
-      const isCreditCard =
-        account?.type === "Credit Card" && account.credit_limit;
-
-      alerts.push({
-        accountName,
-        daysUntilNegative: daysUntilNegative >= 0 ? daysUntilNegative : 0,
-        finalBalance: projectedBalances[accountName],
-        isCreditLimitBreach: !!isCreditCard,
-        threshold: isCreditCard ? -account!.credit_limit! : 0,
-      });
+      return [{ accountName: account.name, warning }];
     });
-
-    return alerts;
-  }, [
-    historicalTransactions,
-    futureTransactions,
-    accounts,
-    selectedCurrency,
-    convertBetweenCurrencies,
-  ]);
+  }, [accounts, transactions, scheduledTransactions, formatCurrency, t, i18n]);
 
   // 2. Calculate Budget Overrun Alerts
   const budgetOverrunAlerts = React.useMemo(() => {
-    const alerts: { displayName: string; percentage: number; scope: string }[] =
-      [];
+    const alerts: {
+      displayName: string;
+      /** With its sub-category: two budgets can share a category. */
+      label: string;
+      subCategory: string | null;
+      percentage: number;
+      scope: string;
+    }[] = [];
 
     // Filter budgets to active ones
-    const activeBudgets = budgets.filter((b) => b.is_active !== false);
+    const activeBudgets = budgets.filter(
+      (b) => b.is_active !== false && !b.is_goal,
+    );
 
     activeBudgets.forEach((budget) => {
       const targetAmount = convertBetweenCurrencies(
@@ -180,8 +116,8 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
       // Calculate spent in selected currency
       const spentInSelectedCurrency = calculateBudgetSpent(
         budget as unknown as import("@/types/dataProvider").Budget, // Cast to avoid type mismatch
-        historicalTransactions,
-        accounts as unknown as import("@/types/dataProvider").Account[],
+        transactions,
+        allAccounts as unknown as import("@/types/dataProvider").Account[],
         vendors as unknown as import("@/types/dataProvider").Vendor[],
         convertBetweenCurrencies,
         selectedCurrency,
@@ -198,6 +134,12 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
             : budget.category_name!;
         alerts.push({
           displayName,
+          label:
+            scope === "category"
+              ? categoryPathLabel(displayName, budget.sub_category_name || "")
+              : displayName,
+          subCategory:
+            scope === "category" ? budget.sub_category_name || null : null,
           percentage: Math.round(percentage),
           scope,
         });
@@ -206,13 +148,13 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
 
     return alerts.sort((a, b) => b.percentage - a.percentage);
   }, [
-    historicalTransactions,
+    transactions,
     budgets,
     selectedCurrency,
     convertBetweenCurrencies,
-    accounts,
+    allAccounts,
     vendors,
-  ]); // Added vendors
+  ]);
 
   // 3. Calculate Key insights from historical data
   const keyInsights = React.useMemo(() => {
@@ -252,8 +194,10 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
           Alerts and insights
         </ThemedCardTitle>
         <ThemedCardDescription>
-          Automated analysis of your financial data based on the selected
-          filters.
+          {t("accountLimits.alertsScope", {
+            defaultValue:
+              "Alerts look at your accounts and budgets as they are today, whatever dates you pick. Insights follow your filters.",
+          })}
         </ThemedCardDescription>
       </ThemedCardHeader>
       <ThemedCardContent className="grid gap-6 md:grid-cols-2">
@@ -281,32 +225,9 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
                           className="font-semibold cursor-pointer hover:text-primary hover:underline"
                         >
                           {alert.accountName}
-                        </span>{" "}
-                        {alert.daysUntilNegative === 0 ? (
-                          <>
-                            {alert.isCreditLimitBreach
-                              ? "has exceeded its credit limit"
-                              : "now has a negative balance"}
-                            .
-                          </>
-                        ) : (
-                          <>
-                            is projected{" "}
-                            <Calendar
-                              className="h-3 w-3 inline text-muted-foreground mr-1"
-                              aria-label="Based on scheduled transactions"
-                            />{" "}
-                            to{" "}
-                            {alert.isCreditLimitBreach
-                              ? "exceed its credit limit"
-                              : "have a negative balance"}{" "}
-                            in{" "}
-                            <span className="font-bold text-destructive-text">
-                              {alert.daysUntilNegative} days
-                            </span>
-                            .
-                          </>
-                        )}
+                        </span>
+                        {": "}
+                        {alert.warning}
                       </li>
                     ))}
                   </ul>
@@ -328,13 +249,20 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
                               handleVendorClick(alert.displayName);
                             } else if (alert.scope === "sub_category") {
                               handleSubCategoryClick(alert.displayName);
+                            } else if (alert.subCategory) {
+                              navigate("/transactions", {
+                                state: {
+                                  filterCategory: alert.displayName,
+                                  filterSubCategory: alert.subCategory,
+                                },
+                              });
                             } else {
                               handleCategoryClick(alert.displayName);
                             }
                           }}
                           className="font-semibold cursor-pointer hover:text-primary hover:underline"
                         >
-                          {alert.displayName}
+                          {alert.label}
                         </span>{" "}
                         budget is at{" "}
                         <span
@@ -342,7 +270,7 @@ const AlertsAndInsights: React.FC<AlertsAndInsightsProps> = ({
                         >
                           {alert.percentage}%
                         </span>{" "}
-                        of its monthly limit.
+                        of its limit.
                       </li>
                     ))}
                   </ul>

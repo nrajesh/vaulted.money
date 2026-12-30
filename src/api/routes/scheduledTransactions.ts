@@ -125,8 +125,12 @@ export const scheduledTransactionRoutes: RouteDef[] = [
       ]);
       // Same rules as the app: three or more regular payments with the same
       // payee, category and account, and no schedule for them yet. Send a
-      // suggestion to POST scheduled-transactions to create it.
-      const patterns = detectRecurringPatterns(transactions, existing);
+      // suggestion to POST scheduled-transactions to create it. A transfer is
+      // one suggestion, from the account the money leaves: a schedule whose
+      // payee is an account posts both sides.
+      const patterns = detectRecurringPatterns(transactions, existing).filter(
+        (pattern) => !pattern.transfer_id || pattern.amount < 0,
+      );
       return json({
         data: patterns.map((pattern) => ({
           date: pattern.date,

@@ -1100,7 +1100,7 @@ const LedgerEntryPage = () => {
                   <span className="block text-xs text-muted-foreground">
                     {t("ledgerEntry.setup.importBackupHint", {
                       defaultValue:
-                        "Add ledgers from a JSON or encrypted file.",
+                        "Add ledgers from a backup file: zip, JSON or encrypted.",
                     })}
                   </span>
                 </span>

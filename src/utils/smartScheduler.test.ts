@@ -198,4 +198,97 @@ describe("detectRecurringPatterns", () => {
     ];
     expect(detect(padded)).toHaveLength(0);
   });
+
+  describe("money moved between own accounts", () => {
+    // How a bank exports a loan payment: no payee, only a reference.
+    const loan = (daysAgo: number, amount = 1708.92, over = {}) => [
+      tx(daysAgo, -amount, {
+        account: "Checking",
+        vendor: "",
+        category: "Housing",
+        remarks: "678",
+        ...over,
+      }),
+      tx(daysAgo, amount, {
+        account: "Home Loan",
+        vendor: "",
+        category: "Housing",
+        remarks: "678",
+        ...over,
+      }),
+    ];
+
+    it("finds a transfer nobody linked, though it has no payee", () => {
+      const found = detect([
+        // The last one was left without a category.
+        ...loan(4, 1708.92, { category: "" }),
+        ...loan(34),
+        ...loan(64),
+        ...loan(95, 1728.27),
+      ]);
+      expect(found).toHaveLength(2);
+      const [out, into] = found;
+      expect(out).toMatchObject({
+        account: "Checking",
+        vendor: "Home Loan",
+        category: "Transfer",
+        amount: -1708.92,
+        frequency: "Monthly",
+      });
+      expect(into).toMatchObject({
+        account: "Home Loan",
+        vendor: "Checking",
+        amount: 1708.92,
+      });
+      expect(into.transfer_id).toBe(out.transfer_id);
+      expect(out.transfer_id).toBeTruthy();
+    });
+
+    it("does not guess when two accounts received the same amount", () => {
+      const found = detect(
+        [4, 34, 64, 95].flatMap((d) => [
+          ...loan(d, 50),
+          tx(d, 50, { account: "Savings", vendor: "" }),
+        ]),
+      );
+      expect(found).toEqual([]);
+    });
+
+    it("keeps each side's own currency for a linked transfer", () => {
+      const found = detect(
+        [4, 34, 64, 95].flatMap((d) => [
+          tx(d, -100, { vendor: "BANK REF", transfer_id: `l${d}` }),
+          tx(d, 9000, {
+            account: "Rupees",
+            vendor: "NEFT",
+            currency: "INR",
+            transfer_id: `l${d}`,
+          }),
+        ]),
+      );
+      expect(found.map((s) => [s.vendor, s.amount, s.currency])).toEqual([
+        ["Rupees", -100, "EUR"],
+        ["Checking", 9000, "INR"],
+      ]);
+    });
+
+    it("leaves out a transfer that has a schedule, whichever side it names", () => {
+      const existing = {
+        account: "Home Loan",
+        vendor: "Checking",
+        category: "Transfer",
+      } as ScheduledTransaction;
+      expect(
+        detect([...loan(4), ...loan(34), ...loan(64), ...loan(95)], [existing]),
+      ).toEqual([]);
+    });
+  });
+
+  it("does not let one payment without a category end a series", () => {
+    const rows = series([30, 31, 30]);
+    rows[0] = { ...rows[0], category: "", sub_category: null };
+    expect(detect(rows)).toEqual([
+      expect.objectContaining({ category: "Leisure", frequency: "Monthly" }),
+    ]);
+  });
 });

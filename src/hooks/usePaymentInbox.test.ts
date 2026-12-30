@@ -32,6 +32,16 @@ describe("usePaymentInbox", () => {
     expect(result.current.payments).toEqual([]);
   });
 
+  it("removes both notes of a payment that was noted twice", async () => {
+    const note = { ...item, card: "Visa", date: "2026-01-01T10:00:00Z" };
+    native.list.mockResolvedValue({ payments: [note, { ...note, id: "2" }] });
+    const { result } = renderHook(() => usePaymentInbox());
+    await waitFor(() => expect(result.current.payments).toHaveLength(1));
+    await act(() => result.current.remove("1"));
+    expect(native.remove.mock.calls).toEqual([[{ id: "1" }], [{ id: "2" }]]);
+    expect(result.current.payments).toEqual([]);
+  });
+
   it("lists quick notes on Android too", async () => {
     native.platform = "android";
     const { result } = renderHook(() => usePaymentInbox());

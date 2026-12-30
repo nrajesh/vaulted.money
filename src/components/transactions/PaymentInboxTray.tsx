@@ -90,6 +90,14 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
                   .filter(Boolean)
                   .join(" · ")}
               </div>
+              {payment.repeats && (
+                <div className="text-sm text-muted-foreground">
+                  {t("paymentInbox.repeats", {
+                    count: payment.repeats.length + 1,
+                    defaultValue: "Noted {{count}} times, shown once",
+                  })}
+                </div>
+              )}
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => onReview(payment)}>

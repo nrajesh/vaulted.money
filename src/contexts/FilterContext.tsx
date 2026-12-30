@@ -8,6 +8,7 @@ import React, {
   useCallback,
   useMemo,
   useEffect,
+  useRef,
 } from "react";
 import { DateRange } from "react-day-picker";
 import { endOfMonth, startOfMonth } from "date-fns";
@@ -46,7 +47,32 @@ interface FilterContextType {
   setRawSearchQuery: (query: string) => void;
   transactionType: "income" | "expense" | undefined;
   setTransactionType: (type: "income" | "expense" | undefined) => void;
+  /** Something tapped elsewhere (a budget, an account) set the filters. */
+  isReference: boolean;
+  /** Keeps the filters as they are now, just before a tap changes them. */
+  startReference: () => void;
+  /** Puts back the filters from before the tap. */
+  leaveReference: () => void;
+  /** Drops them: the filters shown are the ones to keep. */
+  forgetReference: () => void;
 }
+
+/** Every filter at one moment. */
+type FilterSnapshot = Pick<
+  FilterContextType,
+  | "searchTerm"
+  | "rawSearchQuery"
+  | "selectedAccounts"
+  | "selectedCategories"
+  | "selectedSubCategories"
+  | "selectedVendors"
+  | "excludeTransfers"
+  | "minAmount"
+  | "maxAmount"
+  | "limit"
+  | "sortOrder"
+  | "transactionType"
+> & { dateRange: DateRange | null };
 
 /**
  * The search and filters belong to one ledger. Every screen with the search
@@ -74,6 +100,7 @@ const STORAGE_KEYS = {
   limit: "filter_limit",
   sortOrder: "filter_sortOrder",
   transactionType: "filter_transactionType",
+  beforeReference: "filter_beforeReference",
 } as const;
 
 const currentMonth = (): DateRange => ({
@@ -184,7 +211,100 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
     [setSavedDateRange],
   );
 
+  const [beforeReference, setBeforeReference] =
+    useSavedFilter<FilterSnapshot | null>(
+      STORAGE_KEYS.beforeReference,
+      null,
+      (saved) => {
+        const kept = saved as FilterSnapshot | null;
+        return (
+          kept && {
+            ...kept,
+            dateRange: reviveDateRange(kept.dateRange) ?? null,
+          }
+        );
+      },
+    );
+
+  const current: FilterSnapshot = {
+    searchTerm,
+    rawSearchQuery,
+    selectedAccounts,
+    selectedCategories,
+    selectedSubCategories,
+    selectedVendors,
+    dateRange: savedDateRange,
+    excludeTransfers,
+    minAmount,
+    maxAmount,
+    limit,
+    sortOrder,
+    transactionType,
+  };
+  const latest = useRef({ current, beforeReference });
+  // What the last tap set the filters to, and whether that is still to come.
+  const applied = useRef<string | null>(null);
+  const applying = useRef(false);
+  const signature = JSON.stringify(current);
+  useEffect(() => {
+    latest.current = { current, beforeReference };
+  });
+  useEffect(() => {
+    if (!applying.current) return;
+    applying.current = false;
+    applied.current = signature;
+  }, [signature]);
+
+  const startReference = useCallback(() => {
+    const { current: now, beforeReference: kept } = latest.current;
+    applying.current = true;
+    // A second tap, with the filters still as the first one set them, goes
+    // back to the filters from before both.
+    if (kept && applied.current === JSON.stringify(now)) return;
+    setBeforeReference(now);
+  }, [setBeforeReference]);
+
+  const forgetReference = useCallback(
+    () => setBeforeReference(null),
+    [setBeforeReference],
+  );
+
+  const leaveReference = useCallback(() => {
+    const kept = latest.current.beforeReference;
+    if (!kept) return;
+    setSearchTerm(kept.searchTerm);
+    setRawSearchQuery(kept.rawSearchQuery);
+    setSelectedAccounts(kept.selectedAccounts);
+    setSelectedCategories(kept.selectedCategories);
+    setSelectedSubCategories(kept.selectedSubCategories);
+    setSelectedVendors(kept.selectedVendors);
+    setSavedDateRange(kept.dateRange);
+    setExcludeTransfers(kept.excludeTransfers);
+    setMinAmount(kept.minAmount);
+    setMaxAmount(kept.maxAmount);
+    setLimit(kept.limit);
+    setSortOrder(kept.sortOrder);
+    setTransactionType(kept.transactionType);
+    setBeforeReference(null);
+  }, [
+    setSearchTerm,
+    setRawSearchQuery,
+    setSelectedAccounts,
+    setSelectedCategories,
+    setSelectedSubCategories,
+    setSelectedVendors,
+    setSavedDateRange,
+    setExcludeTransfers,
+    setMinAmount,
+    setMaxAmount,
+    setLimit,
+    setSortOrder,
+    setTransactionType,
+    setBeforeReference,
+  ]);
+
   const clearForNewLedger = useCallback(() => {
+    setBeforeReference(null);
     setSearchTerm("");
     setRawSearchQuery("");
     setSelectedAccounts([]);
@@ -220,6 +340,7 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
     setLimit,
     setSortOrder,
     setTransactionType,
+    setBeforeReference,
   ]);
 
   // Compare with the ledger the saved filters belong to, not with the ledger
@@ -268,6 +389,10 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
       setRawSearchQuery,
       transactionType,
       setTransactionType,
+      isReference: beforeReference !== null,
+      startReference,
+      leaveReference,
+      forgetReference,
     }),
     [
       searchTerm,
@@ -296,6 +421,10 @@ export const FilterProvider: React.FC<{ children: ReactNode }> = ({
       setRawSearchQuery,
       transactionType,
       setTransactionType,
+      beforeReference,
+      startReference,
+      leaveReference,
+      forgetReference,
     ],
   );
 

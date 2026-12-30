@@ -10,7 +10,44 @@ export interface WaitingPayment {
   date: string;
   /** Money received; otherwise it was spent. */
   income?: boolean;
+  /** Ids of further notes of this same payment (see `mergeRepeats`). */
+  repeats?: string[];
 }
+
+/** Notes this close together, alike in everything, are one payment. */
+const REPEAT_MINUTES = 10;
+
+/** "Corner BakeryCorner Bakery": some terminals' names arrive written twice. */
+const writtenOnce = (name: string) => {
+  const text = name.trim();
+  const half = text.slice(0, text.length / 2);
+  return half.length >= 5 && half + half === text ? half.trim() : text;
+};
+
+/**
+ * Paying with a watch can run the card automation twice, so one payment is
+ * noted twice. Those are shown once, and dealt with together. Only for card
+ * notes: the same expense noted twice by hand may well be two.
+ */
+export const mergeRepeats = (noted: WaitingPayment[]): WaitingPayment[] => {
+  const kept: WaitingPayment[] = [];
+  for (const raw of noted) {
+    const payment = { ...raw, payee: writtenOnce(raw.payee) };
+    const first = kept.find(
+      (other) =>
+        !!payment.card &&
+        other.card === payment.card &&
+        other.amount === payment.amount &&
+        other.payee === payment.payee &&
+        !!other.income === !!payment.income &&
+        Math.abs(Date.parse(other.date) - Date.parse(payment.date)) <=
+          REPEAT_MINUTES * 60_000,
+    );
+    if (first) first.repeats = [...(first.repeats ?? []), payment.id];
+    else kept.push(payment);
+  }
+  return kept;
+};
 
 interface PastEntry {
   vendor?: string;

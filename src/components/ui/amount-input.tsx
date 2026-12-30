@@ -282,8 +282,20 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
 
     const symbol = currency ? (currencySymbols[currency] ?? "") : "";
     const zero = writeAmount(0, { ...rules, fill: true });
+    const hint =
+      !placeholder || /^0[.,]0+$/.test(placeholder) ? zero : placeholder;
     return (
       <div data-field-value="" className="min-w-0">
+        {/* Phone form rows show it (globals.css); not before "Automatic". */}
+        {currency && (shown || hint === zero) && (
+          <span
+            data-amount-currency=""
+            aria-hidden="true"
+            className="hidden text-base text-muted-foreground"
+          >
+            {symbol || currency}
+          </span>
+        )}
         <Input
           {...props}
           ref={setInput}
@@ -292,9 +304,7 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
           inputMode="decimal"
           autoComplete="off"
           value={shown}
-          placeholder={
-            !placeholder || /^0[.,]0+$/.test(placeholder) ? zero : placeholder
-          }
+          placeholder={hint}
           onChange={type}
           onPaste={(event) => {
             onPaste?.(event);
