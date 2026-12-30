@@ -147,6 +147,12 @@ The text-size setting scales every `rem`, so a layout that fits at default can o
 **Account and transaction rows are all the same height**
 Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap. The exceptions are the line that says how soon a payment is and the warning (`app-warn-text`): the warning wraps and is never cut, because it is the reason the card is coloured.
 
+**One card look: `app-card`**
+`Card`, `ThemedCard` and `app-mobile-row` share one rule in `globals.css` for corners, outline and background. Do not give a card its own `border-*` or `bg-*` colour. Colour is for a warning (`app-warn-red`, `app-warn-amber`), a closed account (`app-closed`) and a selected row (`app-row-selected`). Budgets, Overview and Scheduled each had their own version, and it showed on a real phone.
+
+**A control in a phone form marks its own box**
+Phone add and edit windows (`phoneSheet`) get the transaction form's rows from `.phone-fields` in `globals.css`. A control that wraps its input in a `div` puts `data-field-value` on that `div`; without it the value drops below the label with no outline and looks like plain text (2.8.0, Edit account). Two controls side by side also take `data-field-boxes`. Use `DateInput` for dates: an iPhone draws an empty date box as nothing.
+
 **Close buttons and phone pickers are 44px**
 The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.
 
@@ -157,7 +163,7 @@ iPhone Duo keeps its status bar on the right edge (84pt) and iPhones turned side
 In Tailwind 4, CSS outside a layer wins over every utility class. Put shared component rules (such as `.touch-target`) in `@layer components` so classes like `absolute` still apply; leave only deliberate overrides (the display settings in `globals.css`) unlayered.
 
 **Every amount goes through `AmountInput`**
-`ui/amount-input.tsx` is a text box with the decimal keypad, because a number box can hold neither a sum (`12.50+8.20`) nor the device's own decimal mark. Its rules are in `src/utils/amountEntry.ts`; do not read an amount anywhere else. Give it `currency` (it sets the decimals) and `negative` for balances and limits. `onChange` passes the worked-out amount as plain text, or "" while there is none. Its row of keys is drawn on the page itself, above a phone's keypad.
+`ui/amount-input.tsx` is a text box with the decimal keypad, because a number box can hold neither a sum (`12.50+8.20`) nor the device's own decimal mark. Its rules are in `src/utils/amountEntry.ts`; do not read an amount anywhere else. Give it `currency` (it sets the decimals) and `negative` for balances and limits. `onChange` passes the worked-out amount as plain text, or "" while there is none. Its row of keys is drawn on the page itself, above a phone's keypad. Do not select the amount on focus on a touch screen: an iPhone then cannot place the caret. Check the keypad on a simulated or real iPhone; a browser shows neither the bar above it nor how iOS slides the page.
 
 **Number fields take a comma**
 Rates and percentages stay `type="number"`. A phone's keypad offers the decimal key of the phone's region, but a number field accepts only the mark of the page's language, so on a European iPhone 4,5 became 45. `src/utils/decimalComma.ts` listens on the whole document and fixes every such field; do not add a second comma handler. Check either kind in a simulator started with `-AppleLocale en_NL`: jsdom cannot show this.

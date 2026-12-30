@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -89,13 +90,13 @@ export function BatchScheduleDialog({
             <Label htmlFor="date" className="text-right">
               {t("scheduled.batch.startDate", { defaultValue: "Start date" })}
             </Label>
-            <Input
-              id="date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="col-span-3"
-            />
+            <div data-field-value="" className="col-span-3">
+              <DateInput
+                id="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </div>
           </div>
           <div
             data-form-item=""
@@ -104,7 +105,11 @@ export function BatchScheduleDialog({
             <Label className="text-right">
               {t("scheduled.batch.frequency", { defaultValue: "Repeats" })}
             </Label>
-            <div className="col-span-3 flex gap-2">
+            <div
+              data-field-value=""
+              data-field-boxes=""
+              className="col-span-3 flex gap-2"
+            >
               <Input
                 type="number"
                 min="1"

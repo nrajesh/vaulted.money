@@ -134,7 +134,7 @@ function SummaryTile({
   amountClassName?: string;
 }) {
   return (
-    <Card className="flex items-center justify-between gap-3 border-indigo-100 bg-indigo-50/40 p-3 dark:border-slate-800 dark:bg-slate-900/40 md:block md:p-0">
+    <Card className="flex items-center justify-between gap-3 p-3 md:block md:p-0">
       <CardHeader className="min-w-0 p-0 md:p-6 md:pb-2">
         <CardTitle
           as="h2"

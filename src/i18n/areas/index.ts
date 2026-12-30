@@ -71,6 +71,7 @@ import { accountCsvImport } from "./accountCsvImport";
 import { accountBulkEdit } from "./accountBulkEdit";
 import { amountEntry } from "./amountEntry";
 import { accountLimits } from "./accountLimits";
+import { phoneForms } from "./phoneForms";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
@@ -150,6 +151,7 @@ export const areaTranslations: AreaTranslations[] = [
   accountCsvImport,
   accountBulkEdit,
   accountLimits,
+  phoneForms,
   amountEntry,
   changeHistory,
   resetSafety,

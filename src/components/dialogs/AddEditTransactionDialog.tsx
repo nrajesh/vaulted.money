@@ -1619,7 +1619,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         { defaultValue: "Amount" },
                                       )}
                                     </FormLabel>
-                                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                                    <div className="flex min-w-0 flex-1 items-baseline justify-end gap-2">
                                       <span className="text-base text-muted-foreground">
                                         {accountCurrencySymbol}
                                       </span>
@@ -1654,7 +1654,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                             { defaultValue: "Receiving" },
                                           )}
                                         </FormLabel>
-                                        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                                        <div className="flex min-w-0 flex-1 items-baseline justify-end gap-2">
                                           <span className="text-base text-muted-foreground">
                                             {currencySymbols[
                                               destinationAccountCurrency ||

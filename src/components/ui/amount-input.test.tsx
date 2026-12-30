@@ -223,6 +223,68 @@ describe("a sum in an amount box", () => {
     await user.tab();
     expect(screen.queryByRole("group", { name: "Calculator" })).toBeNull();
   });
+
+  // On an iPhone a tap on selected text opens the copy menu and never places
+  // the caret, so not a single digit could be changed.
+  it("lets a digit be picked on a phone, and selects it all with a mouse", async () => {
+    const selected = () =>
+      box().value.slice(box().selectionStart!, box().selectionEnd!);
+    const user = userEvent.setup();
+    const { unmount } = render(<Harness start={1234} />);
+    await user.click(box());
+    expect(selected()).toBe("1234");
+    unmount();
+
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<Harness start={1234} />);
+    act(() => box().focus());
+    expect(selected()).toBe("");
+    await user.type(box(), "9", {
+      initialSelectionStart: 1,
+      initialSelectionEnd: 2,
+    });
+    expect(box().value).toBe("1934");
+  });
+
+  it("goes to the end when a tap beside the amount enters the box", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<Harness start={500} />);
+    const tapBefore = () => {
+      box().setSelectionRange(0, 0);
+      fireEvent.click(box());
+      return box().selectionStart;
+    };
+    act(() => box().focus());
+    expect(tapBefore()).toBe(3);
+    expect(tapBefore()).toBe(0);
+  });
+
+  it("makes room below the form for the keypad, and takes it away again", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const [top, bottom] = this.matches("[data-testid=form]")
+          ? [60, 860]
+          : this.matches("[role=group]")
+            ? [440, 500]
+            : [700, 740];
+        return { top, bottom } as DOMRect;
+      },
+    );
+    render(
+      <div data-testid="form" style={{ overflowY: "auto" }}>
+        <Harness />
+      </div>,
+    );
+    const form = screen.getByTestId("form");
+    act(() => box().focus());
+    expect(form.style.paddingBottom).toBe("420px");
+    // The box's lower edge ends 40px above the row of keys.
+    expect(form.scrollTop).toBe(340);
+    act(() => box().blur());
+    expect(form.style.paddingBottom).toBe("");
+    vi.restoreAllMocks();
+  });
 });
 
 describe("with the decimals filled in", () => {

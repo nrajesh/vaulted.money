@@ -475,7 +475,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .app-section-card {
-    @apply w-full rounded-xl border border-slate-200 bg-white/50 backdrop-blur-sm dark:border-border dark:bg-black/20;
+    @apply w-full rounded-xl border bg-card text-card-foreground shadow-sm;
   }
 
   .app-table-shell {
@@ -494,11 +494,19 @@ html[data-reduce-motion="true"] *::after {
     @apply border-border/70 bg-card/90 dark:bg-slate-950/70;
   }
 
-  /* No colour transition: Safari (iOS) did not repaint the selected card's
+  /* Every card in the app: the same corners, outline and background. Colour is
+     only added for a warning, a closed account or a selected row.
+
+     No colour transition: Safari (iOS) did not repaint the selected card's
      border until the next tap, so the two-panel list's highlight lagged one
      row behind the details panel. */
+  .app-card,
   .app-mobile-row {
-    @apply rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+  }
+
+  .app-mobile-row {
+    @apply p-4;
   }
 
   /* A card being dragged by its handle (useCardReorder): it is lifted, and the
@@ -671,9 +679,13 @@ body:has(.app-table-toolbar-active) [data-add-button] {
  * window's, the label on the left and a short value on the right. A row too
  * narrow for both puts the value below. Unlayered so it beats the control's
  * own utilities.
+ *
+ * A control that draws a box of its own around its input (AmountInput,
+ * Combobox, DateInput) marks that box `data-field-value`, or the row does not
+ * know it for a value and drops it, bare, below the label.
  */
 .phone-fields [data-form-item] {
-  @apply flex flex-wrap items-center gap-x-3 rounded-lg border bg-card px-3 py-1.5;
+  @apply relative flex min-h-14 flex-row flex-wrap items-center gap-x-3 rounded-lg border border-border bg-card bg-none px-4 py-2;
 }
 
 .phone-fields [data-form-item] > * {
@@ -684,6 +696,14 @@ body:has(.app-table-toolbar-active) [data-add-button] {
   @apply flex min-h-10 basis-auto items-center;
 }
 
+.phone-fields [data-form-item] label {
+  @apply text-base font-medium;
+}
+
+.phone-fields [data-form-item] label.app-muted-label {
+  @apply text-foreground;
+}
+
 .phone-fields
   [data-form-item]
   :is(
@@ -691,18 +711,100 @@ body:has(.app-table-toolbar-active) [data-add-button] {
     textarea,
     button[role="combobox"]
   ) {
-  @apply border-0 bg-transparent px-0 shadow-none;
+  @apply border-0 bg-transparent px-0 text-base shadow-none;
+}
+
+.phone-fields
+  [data-form-item]
+  > :is(
+    input:not([type="checkbox"], [type="radio"]),
+    button[role="combobox"],
+    [data-field-value]
+  ) {
+  @apply w-auto flex-1 basis-28;
 }
 
 .phone-fields
   [data-form-item]
   > :is(input:not([type="checkbox"], [type="radio"]), button[role="combobox"]) {
-  @apply w-auto flex-1 basis-28 justify-end gap-2 text-right;
+  @apply justify-end gap-2 text-right;
 }
 
-/* The type-ahead box draws its own outline; the row is enough. */
+/* A list of picked accounts can take more than one line. */
+.phone-fields [data-form-item] > button[role="combobox"] {
+  @apply h-auto min-h-10 whitespace-normal;
+}
+
+.phone-fields [data-field-value] input {
+  @apply text-right;
+}
+
+.phone-fields [data-field-value] input[inputmode="decimal"] {
+  @apply text-lg;
+}
+
+/* The type-ahead box draws its own outline; the row is enough. Its list is as
+   wide as the row, not as the value. */
 .phone-fields [data-form-item] [data-combobox-box] {
   @apply border-0 bg-transparent px-0 ring-offset-0;
+}
+
+.phone-fields [data-combobox-arrow] {
+  @apply block;
+}
+
+.phone-fields [data-combobox-list] {
+  @apply static m-0;
+}
+
+.phone-fields [data-combobox-list] > div {
+  @apply inset-x-0 top-full w-auto;
+}
+
+/* A date is shown as text; the date box lies over the whole row, unseen. */
+.phone-fields [data-date-text] {
+  @apply flex;
+}
+
+.phone-fields [data-date-field] input[type="date"] {
+  @apply absolute inset-0 h-full w-full cursor-pointer opacity-0;
+}
+
+/* The row shows which field is in use, not a box inside the row. */
+.phone-fields
+  [data-form-item]
+  :is(input:not([type="checkbox"]), textarea):focus-visible,
+.phone-fields [data-form-item] [data-combobox-box]:focus-within {
+  @apply ring-0 ring-offset-0;
+}
+
+.phone-fields
+  [data-form-item]:has(
+    :is(input:not([type="checkbox"]), textarea):focus-visible
+  ) {
+  @apply ring-2 ring-inset ring-ring;
+}
+
+/* Two controls in one row ("every 3 months") keep their boxes. */
+.phone-fields
+  [data-form-item]
+  > [data-field-value][data-field-boxes][data-field-boxes] {
+  /* Both boxes at full width, or the pair goes below the label. */
+  @apply flex basis-54 justify-end gap-2;
+}
+
+.phone-fields
+  [data-field-boxes]
+  :is(input:not([type="checkbox"]), button[role="combobox"]) {
+  @apply h-10 w-20 rounded-md border border-input px-3 text-right;
+}
+
+.phone-fields [data-field-boxes] button[role="combobox"] {
+  @apply w-32;
+}
+
+.phone-fields [data-form-item] [data-form-item] {
+  @apply min-h-0 border-0 bg-transparent p-0;
 }
 
 /* Tick boxes and switches keep their own size and colours. */
@@ -713,13 +815,14 @@ body:has(.app-table-toolbar-active) [data-add-button] {
 .phone-fields
   [data-form-item]
   > :is([role="checkbox"], [role="switch"])
-  ~ :not(input) {
+  ~ :not(input),
+.phone-fields [data-form-item]:has(> [role="switch"]) > div:first-child {
   @apply flex-1 basis-0;
 }
 
-/* A date needs its whole row, or it is cut off in half a column. */
-.phone-fields [data-form-item] > input[type="date"] {
-  @apply basis-full justify-start text-left;
+/* Said by the title bar already. */
+.phone-fields [data-wide-only] {
+  display: none;
 }
 
 /*
@@ -766,15 +869,6 @@ body:has(.app-table-toolbar-active) [data-add-button] {
   + [data-field-box]
   > [data-form-item]:first-child {
   @apply mt-0 rounded-t-none;
-}
-
-/* Two dates stay on one line, as two halves of one card. */
-.phone-fields div[data-pair][data-pair] {
-  @apply grid gap-0 overflow-hidden rounded-lg border bg-card;
-}
-
-.phone-fields div[data-pair][data-pair] > [data-form-item][data-form-item] {
-  @apply m-0 content-start rounded-none border-0 border-l first:border-l-0;
 }
 
 /* While a lock or quick-hide cover is up, nothing else on the page may show:

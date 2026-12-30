@@ -46,6 +46,16 @@ const usesTouchKeypad = () =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(pointer: coarse), (max-width: 767px)").matches;
 
+/** Space kept between the box and the row of keys: a line for the result. */
+const ROOM_BELOW = 40;
+
+/** What scrolls the box: its window, or the page. */
+const scrollerOf = (input: HTMLElement) => {
+  for (let box = input.parentElement; box; box = box.parentElement)
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
+  return document.documentElement;
+};
+
 /**
  * + - × ÷ = just above the phone's own keypad, which has none of them. Rendered
  * on the page itself: a window's own box would cut it off or move it.
@@ -68,12 +78,33 @@ const AmountKeys = ({
     equals: t("amountEntry.equals", { defaultValue: "Equals" }),
   };
 
-  // The browser scrolls the box to just above the keypad, where this row is.
+  // This row and the keypad lie over the page. Room is added below the form, so
+  // that even its last box can be scrolled clear of them, and the box is moved
+  // up with space for the worked-out amount under it.
   React.useEffect(() => {
     if (!input || !row.current) return;
-    const box = input.getBoundingClientRect();
-    if (box.bottom + 32 > row.current.getBoundingClientRect().top)
-      input.scrollIntoView?.({ block: "center" });
+    const top = row.current.getBoundingClientRect().top;
+    const scroller = scrollerOf(input);
+    const covered = scroller.getBoundingClientRect().bottom - top;
+    const before = scroller.style.paddingBottom;
+    if (scroller !== document.documentElement) {
+      // An iPhone slides the whole screen up when the keypad would cover the
+      // box: the form's title bar leaves the top, and the page behind the form
+      // shows under it. Only the form should move. The keypad's height changes
+      // with this, so the effect runs once more.
+      const viewport = window.visualViewport;
+      if (keyboard > 0 && viewport && viewport.offsetTop > 0)
+        window.scrollTo(0, viewport.pageTop - viewport.offsetTop);
+      if (covered > 0) {
+        const own = parseFloat(getComputedStyle(scroller).paddingBottom) || 0;
+        scroller.style.paddingBottom = `${own + covered}px`;
+      }
+    }
+    const hidden = input.getBoundingClientRect().bottom + ROOM_BELOW - top;
+    if (hidden > 0) scroller.scrollTop += hidden;
+    return () => {
+      scroller.style.paddingBottom = before;
+    };
   }, [input, keyboard]);
 
   return createPortal(
@@ -83,7 +114,9 @@ const AmountKeys = ({
       aria-label={t("amountEntry.calculator", { defaultValue: "Calculator" })}
       style={{ bottom: keyboard }}
       className={cn(
-        "pointer-events-auto fixed inset-x-0 z-[60] grid grid-cols-5 gap-1.5 border-t bg-background py-2 pl-[calc(0.5rem+var(--safe-area-left))] pr-[calc(0.5rem+var(--safe-area-right))]",
+        // An iPhone leaves gaps around the bar on its keypad, and both let the
+        // page show through. The row's background goes on behind them.
+        "pointer-events-auto fixed inset-x-0 z-[60] grid grid-cols-5 gap-1.5 border-t bg-background py-2 after:absolute after:inset-x-0 after:top-full after:h-screen after:bg-background pl-[calc(0.5rem+var(--safe-area-left))] pr-[calc(0.5rem+var(--safe-area-right))]",
         keyboard === 0 && "pb-[calc(0.5rem+env(safe-area-inset-bottom))]",
       )}
       // Keeps the box focused, so the keypad stays up.
@@ -146,6 +179,7 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
       onChange,
       onFocus,
       onBlur,
+      onClick,
       onKeyDown,
       onPaste,
       currency,
@@ -165,6 +199,7 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
     };
     const [typed, setTyped] = React.useState<Typed | null>(null);
     const [focused, setFocused] = React.useState(false);
+    const justEntered = React.useRef(false);
     const [input, setInput] = React.useState<HTMLInputElement | null>(null);
     React.useImperativeHandle(ref, () => input as HTMLInputElement, [input]);
 
@@ -208,8 +243,8 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
       const caret = event.target.selectionStart ?? raw.length;
       const { inputType = "" } = event.nativeEvent as InputEvent;
       const deleted = inputType.startsWith("delete");
-      // The amount is selected on focus, so an operator typed first would
-      // replace it. It continues the amount instead.
+      // With a mouse the amount is selected on focus, so an operator typed
+      // first would replace it. It continues the amount instead.
       const operator = /^[+*xX×/÷-]$/.test(raw) && !(raw === "-" && negative);
       if (operator && shown && !deleted) {
         update(typeAmount(shown + raw, rules));
@@ -248,7 +283,7 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
     const symbol = currency ? (currencySymbols[currency] ?? "") : "";
     const zero = writeAmount(0, { ...rules, fill: true });
     return (
-      <div className="min-w-0">
+      <div data-field-value="" className="min-w-0">
         <Input
           {...props}
           ref={setInput}
@@ -289,8 +324,21 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
           }}
           onFocus={(event) => {
             setFocused(true);
-            event.currentTarget.select();
+            // With everything selected, a tap on an iPhone opens the copy menu
+            // instead of placing the caret, so no digit could be picked.
+            if (usesTouchKeypad()) justEntered.current = true;
+            else event.currentTarget.select();
             onFocus?.(event);
+          }}
+          // A tap in the empty space beside 500 puts the caret before the 5, and
+          // a 6 would make it 6500. The tap that enters the box therefore goes
+          // to the end; a later one can go before the first digit.
+          onClick={(event) => {
+            onClick?.(event);
+            const box = event.currentTarget;
+            if (justEntered.current && box.selectionEnd === 0)
+              box.setSelectionRange(box.value.length, box.value.length);
+            justEntered.current = false;
           }}
           onBlur={(event) => {
             setFocused(false);

@@ -171,7 +171,8 @@ Use these shared classes before adding new surface styles:
 - `app-action-panel` for page actions.
 - `app-filter-panel` for search and filters.
 - `app-table-shell` for bordered data surfaces.
-- `app-mobile-row` for mobile row cards.
+- `app-card` for every card (`Card` and `ThemedCard` already have it): corners, outline and background.
+- `app-mobile-row` for mobile row cards: the same look with padding.
 - `app-row-selected` for selected row/card state.
 - `app-section-header` and `app-section-title` for section cards.
 

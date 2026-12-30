@@ -216,7 +216,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
           save: { form: formId },
         }}
       >
-        <DialogHeader>
+        <DialogHeader data-wide-only="">
           <DialogTitle>
             {payee ? "Edit" : "Add"} {isAccountOnly ? "Account" : "Payee"}
           </DialogTitle>

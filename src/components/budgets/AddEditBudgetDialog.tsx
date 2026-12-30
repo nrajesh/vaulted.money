@@ -1,5 +1,6 @@
 import { categoryPathLabel } from "@/utils/categoryPath";
 import { AmountInput } from "@/components/ui/amount-input";
+import { DateInput } from "@/components/ui/date-input";
 import { useIsCompactScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useForm, type Resolver } from "react-hook-form";
@@ -619,7 +620,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
           (e.currentTarget as HTMLElement | null)?.focus();
         }}
       >
-        <DialogHeader>
+        <DialogHeader data-wide-only="">
           <DialogTitle className="flex items-center gap-2">
             {isGoal ? (
               <Target className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
@@ -661,7 +662,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
             // One column up to 1024px; from there two columns (what to track
             // and how much on the left, when and who on the right), so the
             // dialog fits the window instead of scrolling inside it.
-            className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-x-6"
+            className="grid gap-4 sm:gap-5 lg:grid-cols-2 lg:items-start lg:gap-x-6"
           >
             <div className="space-y-5">
               {/* ── Mode Toggle ── */}
@@ -695,20 +696,31 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
               />
 
               {/* ── Track Transactions Towards ── */}
-              <div className={`rounded-lg border p-3 space-y-3 ${sectionBg}`}>
-                <h4 className={`text-sm font-semibold ${sectionHeaderColor}`}>
-                  {t("budgets.dialog.trackTowards", {
-                    defaultValue: "Track transactions towards",
-                  })}
-                </h4>
-
+              <div
+                className={
+                  isCompact
+                    ? ""
+                    : `rounded-lg border p-3 space-y-3 ${sectionBg}`
+                }
+              >
                 {/* Scope pill buttons */}
                 <FormField
                   control={form.control}
                   name="budget_scope"
                   render={({ field }) => (
                     <FormItem>
-                      <div className="flex flex-wrap gap-1.5">
+                      <h4
+                        className={
+                          isCompact
+                            ? "text-base font-medium"
+                            : `text-sm font-semibold ${sectionHeaderColor}`
+                        }
+                      >
+                        {t("budgets.dialog.trackTowards", {
+                          defaultValue: "Track transactions towards",
+                        })}
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5 pb-1">
                         <ScopePill
                           value="category"
                           label={t("budgets.dialog.scope.category", {
@@ -767,6 +779,11 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                       name="category_id"
                       render={({ field }) => (
                         <FormItem>
+                          <FormLabel className={isCompact ? "" : "sr-only"}>
+                            {t("budgets.dialog.scope.category", {
+                              defaultValue: "Category",
+                            })}
+                          </FormLabel>
                           <Combobox
                             options={categoryPathChoices}
                             value={
@@ -807,6 +824,15 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                     name="budget_scope_name"
                     render={({ field }) => (
                       <FormItem>
+                        <FormLabel className={isCompact ? "" : "sr-only"}>
+                          {budgetScope === "account"
+                            ? t("budgets.dialog.scope.account", {
+                                defaultValue: "Account",
+                              })
+                            : t("budgets.dialog.scope.vendor", {
+                                defaultValue: "Payee",
+                              })}
+                        </FormLabel>
                         <Combobox
                           options={trackingScopeOptions}
                           value={field.value || ""}
@@ -899,10 +925,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
             </div>
             <div className="space-y-5">
               {/* ── When ── */}
-              <div
-                data-pair=""
-                className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3"
-              >
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
                 <FormField
                   control={form.control}
                   name="start_date"
@@ -914,7 +937,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                         })}
                       </FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DateInput {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -932,11 +955,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                           })}
                         </FormLabel>
                         <FormControl>
-                          <Input
-                            type="date"
-                            {...field}
-                            value={field.value || ""}
-                          />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormDescription className="text-xs">
                           {t("budgets.dialog.targetDateHint", {
@@ -959,11 +978,7 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                           })}
                         </FormLabel>
                         <FormControl>
-                          <Input
-                            type="date"
-                            {...field}
-                            value={field.value || ""}
-                          />
+                          <DateInput {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -984,7 +999,11 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                           defaultValue: "Repeat Every",
                         })}
                       </FormLabel>
-                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_7rem] items-start gap-2">
+                      <div
+                        data-field-value=""
+                        data-field-boxes=""
+                        className="grid min-w-0 grid-cols-[minmax(0,1fr)_7rem] items-start gap-2"
+                      >
                         <FormControl>
                           <Input
                             type="number"
@@ -1223,7 +1242,13 @@ export const AddEditBudgetDialog: React.FC<AddEditBudgetDialogProps> = ({
                 Stays at the bottom edge of the scrolling dialog, so the button
                 is visible without scrolling past every field. The negative bottom
                 offset cancels the dialog's own padding, which sticky respects. */}
-            <div className="sticky -bottom-4 -mx-4 -mb-4 sm:-bottom-6 lg:col-span-2 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+            <div
+              className={
+                isCompact
+                  ? ""
+                  : "sticky -bottom-4 -mx-4 -mb-4 sm:-bottom-6 lg:col-span-2 flex items-center justify-between gap-3 border-t bg-background px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6"
+              }
+            >
               <FormField
                 control={form.control}
                 name="is_active"
