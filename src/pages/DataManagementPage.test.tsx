@@ -105,19 +105,19 @@ describe("DataManagementPage reset flow", () => {
 });
 
 describe("DataManagementPage buttons on a phone (F21)", () => {
-  it("lays Export JSON, Export encrypted and Import JSON out as a two-column grid", () => {
+  it("lays Export backup, Export encrypted and Import backup out as a two-column grid", () => {
     render(<DataManagementPage />);
-    const exportJson = screen.getByRole("button", { name: "Export JSON" });
+    const exportBackup = screen.getByRole("button", { name: "Export backup" });
     const encrypted = screen.getByRole("button", { name: "Export encrypted" });
-    const importJson = screen.getByRole("button", { name: "Import JSON" });
-    const grid = exportJson.parentElement as HTMLElement;
+    const importBackup = screen.getByRole("button", { name: "Import backup" });
+    const grid = exportBackup.parentElement as HTMLElement;
     expect(grid).toBe(encrypted.parentElement);
-    expect(grid).toBe(importJson.parentElement);
+    expect(grid).toBe(importBackup.parentElement);
     expect(grid.className).toContain("grid-cols-2");
     // Import takes the second row whole, so no button leaves a half row empty.
-    expect(importJson.className).toContain("col-span-2");
+    expect(importBackup.className).toContain("col-span-2");
     // Long labels wrap instead of being cut, and every button is 44px.
-    for (const button of [exportJson, encrypted, importJson]) {
+    for (const button of [exportBackup, encrypted, importBackup]) {
       expect(button.className).toContain("whitespace-normal");
       expect(button.className).toContain("min-h-11");
     }
@@ -134,7 +134,7 @@ describe("Backup and data tabs", () => {
     );
     expect(screen.getByText("Scheduled backups panel")).toBeInTheDocument();
     expect(screen.getByText("Safety backups panel")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Export JSON" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Export backup" })).toBeNull();
     router.tab = "manual";
   });
 

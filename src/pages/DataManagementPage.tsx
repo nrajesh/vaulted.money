@@ -1,5 +1,4 @@
 import { formatDateToYYYYMMDD } from "@/lib/utils";
-import { savedLocationMessage } from "@/utils/savedLocation";
 import { ACCOUNTS_CLEARED_KEY } from "@/utils/filterStorage";
 import { backupFileAccept } from "@/utils/appBuild";
 import * as React from "react";
@@ -14,7 +13,7 @@ import { Capacitor } from "@capacitor/core";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
-  FileJson,
+  Download,
   FileLock,
   Upload,
   AlertCircle,
@@ -23,9 +22,8 @@ import {
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { isElectron } from "@/utils/electron";
-import { showSuccess, showError } from "@/utils/toast";
+import { showSuccess, showError, showWarning } from "@/utils/toast";
 import { saveFile, buildBackupFile } from "@/utils/backupUtils";
-import { saveAttachmentFile } from "@/utils/attachments/saveAttachmentFile";
 import { useBackupImport } from "@/hooks/useBackupImport";
 import { keepNoticesForReload } from "@/utils/reloadNotice";
 import PasswordDialog from "@/components/dialogs/PasswordDialog";
@@ -76,45 +74,62 @@ const DataManagementPage = () => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // --- Export Logic ---
+  /** Saves a full backup and says what is in it and where it went. */
+  const exportBackup = async (
+    filename: (extension: string) => string,
+    description: string,
+    password?: string,
+  ) => {
+    // JSON, or a zip when there are attached bills (spec 036); with a
+    // password, an encrypted text file with the bills inside.
+    const file = await buildBackupFile(
+      dataProvider,
+      password ? { password } : { pretty: true },
+    );
+    const name = filename(file.extension);
+    const savedTitle =
+      file.bills > 0
+        ? t("dataManagement.export.savedWithBills", {
+            count: file.bills,
+            defaultValue: "Backup saved with {{count}} attached bills.",
+          })
+        : t("dataManagement.export.backupSaved", {
+            defaultValue: "Backup saved.",
+          });
+    const saved = await saveFile(name, file.content, description, savedTitle);
+    // A phone has already said where the file is.
+    if (!Capacitor.isNativePlatform()) {
+      showSuccess(
+        saved
+          ? savedTitle
+          : t("dataManagement.export.inDownloads", {
+              name,
+              defaultValue: "Backup sent to your browser's downloads: {{name}}",
+            }),
+      );
+    }
+    // Synced from another device, but the picture itself has not arrived.
+    const waiting = (await dataProvider.listAttachmentsWithoutFile()).length;
+    if (waiting > 0) {
+      showWarning(
+        t("dataManagement.export.billsLeftOut", {
+          count: waiting,
+          defaultValue:
+            "{{count}} attached bills are not on this device yet, so they are not in the backup.",
+        }),
+      );
+    }
+  };
+
   const handleExportPlain = async () => {
     try {
-      const description = t("dataManagement.export.description", {
-        defaultValue: "Vaulted Money Full Backup (All Ledgers)",
-      });
-
-      // JSON, or a zip when there are attached bills (spec 036).
-      const file = await buildBackupFile(dataProvider, { pretty: true });
-      const filename = `budget_backup_${formatDateToYYYYMMDD(new Date())}.${file.extension}`;
-      let success: boolean;
-      if (typeof file.content === "string") {
-        success = await saveFile(filename, file.content, description);
-      } else {
-        const zip = file.content;
-        await saveAttachmentFile(
-          filename,
-          zip.buffer.slice(
-            zip.byteOffset,
-            zip.byteOffset + zip.byteLength,
-          ) as ArrayBuffer,
-          "application/zip",
-          savedLocationMessage(filename),
-        );
-        success = false;
-      }
-
-      if (success) {
-        showSuccess(
-          t("dataManagement.export.saved", {
-            defaultValue: "File saved successfully!",
-          }),
-        );
-      } else {
-        showSuccess(
-          t("dataManagement.export.started", {
-            defaultValue: "Export file download started.",
-          }),
-        );
-      }
+      await exportBackup(
+        (extension) =>
+          `budget_backup_${formatDateToYYYYMMDD(new Date())}.${extension}`,
+        t("dataManagement.export.description", {
+          defaultValue: "Vaulted Money Full Backup (All Ledgers)",
+        }),
+      );
     } catch (e: unknown) {
       const error = e as Error;
       if (error.message !== "Save cancelled by user") {
@@ -130,26 +145,14 @@ const DataManagementPage = () => {
 
   const handleExportEncryptedParams = async (password: string) => {
     try {
-      // The usual encrypted text file; with bills, the zip travels inside.
-      const { content } = await buildBackupFile(dataProvider, { password });
-      const encrypted = content as string;
-      const filename = `budget_backup_enc_${formatDateToYYYYMMDD(new Date())}.lock`;
-
-      const success = await saveFile(
-        filename,
-        encrypted,
+      await exportBackup(
+        (extension) =>
+          `budget_backup_enc_${formatDateToYYYYMMDD(new Date())}.${extension}`,
         t("dataManagement.export.descriptionEncrypted", {
           defaultValue: "Vaulted Money Full Backup (Encrypted)",
         }),
+        password,
       );
-
-      if (success) {
-        showSuccess(
-          t("dataManagement.export.encryptedSaved", {
-            defaultValue: "Encrypted file saved successfully!",
-          }),
-        );
-      }
     } catch (e: unknown) {
       const error = e as Error;
       if (error.message !== "Save cancelled by user") {
@@ -301,7 +304,7 @@ const DataManagementPage = () => {
         </TabsContent>
 
         <TabsContent value="manual" className="space-y-4">
-          <ThemedCard className="border-blue-200 bg-blue-50/50 dark:border-blue-900/50 dark:bg-blue-950/20">
+          <ThemedCard>
             <ThemedCardHeader>
               <ThemedCardTitle
                 as="h2"
@@ -346,9 +349,9 @@ const DataManagementPage = () => {
                   variant="outline"
                   className="h-auto min-h-11 whitespace-normal px-3 sm:h-10 sm:min-h-0 sm:px-4"
                 >
-                  <FileJson className="mr-2 h-4 w-4 shrink-0" />
-                  {t("dataManagement.manual.exportJson", {
-                    defaultValue: "Export JSON",
+                  <Download className="mr-2 h-4 w-4 shrink-0" />
+                  {t("dataManagement.manual.exportBackup", {
+                    defaultValue: "Export backup",
                   })}
                 </Button>
                 <Button
@@ -380,8 +383,8 @@ const DataManagementPage = () => {
                   className="col-span-2 h-auto min-h-11 whitespace-normal px-3 sm:col-span-1 sm:h-10 sm:min-h-0 sm:px-4"
                 >
                   <Upload className="mr-2 h-4 w-4 shrink-0" />
-                  {t("dataManagement.manual.importJson", {
-                    defaultValue: "Import JSON",
+                  {t("dataManagement.manual.importBackup", {
+                    defaultValue: "Import backup",
                   })}
                 </Button>
               </div>
@@ -393,7 +396,7 @@ const DataManagementPage = () => {
         <TabsContent value="reset">
           <div className="grid gap-4 md:grid-cols-2">
             {/* Reset Data Card */}
-            <ThemedCard className="border-red-200/50 dark:border-red-900/50 bg-red-50/20 dark:bg-red-950/10">
+            <ThemedCard>
               <ThemedCardHeader>
                 <ThemedCardTitle
                   as="h2"
@@ -424,7 +427,7 @@ const DataManagementPage = () => {
             </ThemedCard>
 
             {/* Generate Demo Data Card */}
-            <ThemedCard className="border-indigo-200/50 dark:border-indigo-900/50 bg-indigo-50/20 dark:bg-indigo-950/10">
+            <ThemedCard>
               <ThemedCardHeader>
                 <ThemedCardTitle
                   as="h2"
