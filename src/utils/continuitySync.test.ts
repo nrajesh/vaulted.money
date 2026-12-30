@@ -1171,3 +1171,39 @@ describe("changes the app makes by itself", () => {
     expect(engine.getStatus().state).toBe("syncing");
   });
 });
+
+describe("three devices on one folder", () => {
+  it("passes changes along a phone, another phone and a computer", async () => {
+    const folder = makeFolder();
+    const devices = [1, 2, 3].map(() => makeDevice({ transactions: [coffee] }));
+    const engines = devices.map(
+      (device) => startSync(device, folder, "same words").engine,
+    );
+    for (const engine of engines) await engine.syncNow();
+    const [iphone, android, windows] = devices;
+
+    iphone.edit((b) => ({ transactions: [...b.transactions, rent] }));
+    await engines[0].syncNow();
+    // Android fetches it, adds its own, and the computer gets both.
+    await engines[1].syncNow();
+    android.edit((b) => ({ transactions: [...b.transactions, salary] }));
+    await engines[1].syncNow();
+    await engines[2].syncNow();
+    expect(windows.books.transactions).toEqual([coffee, rent, salary]);
+
+    // And back again: a removal on the computer reaches both phones.
+    windows.edit((b) => ({
+      transactions: b.transactions.filter((t) => t.id !== coffee.id),
+    }));
+    await engines[2].syncNow();
+    await engines[0].syncNow();
+    await engines[1].syncNow();
+    for (const device of devices) {
+      expect(device.books.transactions).toEqual([rent, salary]);
+    }
+    for (const engine of engines) {
+      expect(engine.getStatus().state).toBe("idle");
+    }
+    expect([...folder.files.keys()]).toEqual([SYNC_FILE_NAME]);
+  });
+});
