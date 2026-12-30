@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { VaultedPayments } from "@/lib/nativePayments";
-import { mergeRepeats, type WaitingPayment } from "@/utils/paymentInbox";
+import {
+  keepSeparate,
+  mergeRepeats,
+  type WaitingPayment,
+} from "@/utils/paymentInbox";
 
 /** Card payments waiting to be checked. Only the phone apps collect them. */
 export const usePaymentInbox = () => {
@@ -35,5 +39,12 @@ export const usePaymentInbox = () => {
     [payments],
   );
 
-  return { payments, remove };
+  /** The notes shown as one were payments of their own: show each. */
+  const split = useCallback(async (payment: WaitingPayment) => {
+    keepSeparate([payment.id, ...(payment.repeats ?? [])]);
+    const result = await VaultedPayments.list();
+    setPayments(mergeRepeats(result.payments));
+  }, []);
+
+  return { payments, remove, split };
 };

@@ -24,18 +24,45 @@ const writtenOnce = (name: string) => {
   return half.length >= 5 && half + half === text ? half.trim() : text;
 };
 
+const SEPARATE_KEY = "paymentsKeptSeparate";
+
+/** Notes the person said are payments of their own. Kept on this phone only. */
+const separateNotes = (): string[] => {
+  try {
+    const ids = JSON.parse(localStorage.getItem(SEPARATE_KEY) ?? "[]");
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Shows these notes each on their own from now on, not as one payment. */
+export const keepSeparate = (ids: string[]) => {
+  try {
+    // Only the newest: dealt-with notes never come back.
+    const all = [...new Set([...separateNotes(), ...ids])].slice(-200);
+    localStorage.setItem(SEPARATE_KEY, JSON.stringify(all));
+  } catch {
+    // Not remembered; they are shown as one again after a restart.
+  }
+};
+
 /**
  * Paying with a watch can run the card automation twice, so one payment is
  * noted twice. Those are shown once, and dealt with together. Only for card
- * notes: the same expense noted twice by hand may well be two.
+ * notes: the same expense noted twice by hand may well be two. Two coffees on
+ * one card look the same, so the person can split them (`keepSeparate`).
  */
 export const mergeRepeats = (noted: WaitingPayment[]): WaitingPayment[] => {
   const kept: WaitingPayment[] = [];
+  const separate = new Set(separateNotes());
   for (const raw of noted) {
     const payment = { ...raw, payee: writtenOnce(raw.payee) };
     const first = kept.find(
       (other) =>
         !!payment.card &&
+        !separate.has(payment.id) &&
+        !separate.has(other.id) &&
         other.card === payment.card &&
         other.amount === payment.amount &&
         other.payee === payment.payee &&
