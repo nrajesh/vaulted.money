@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { TransactionsProvider, useTransactions } from "./TransactionsContext";
 
@@ -92,6 +93,54 @@ describe("schedules that start today, west of UTC", () => {
     renderHook(() => useTransactions(), { wrapper });
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(await provider.getTransactions("home")).toHaveLength(0);
+  });
+});
+
+/* Added before the first sync, a due payment looked like an edit made here. */
+describe("due payments and sync", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+  });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    // Let the last pass finish before the next test clears the tables.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  });
+
+  it("adds a due payment only once the first sync is done", async () => {
+    let syncDone = () => {};
+    const firstSync = new Promise<void>((resolve) => {
+      syncDone = resolve;
+    });
+    vi.spyOn(continuitySync, "whenCaughtUp").mockReturnValue(firstSync);
+    await schedule(new Date().toISOString());
+    renderHook(() => useTransactions(), { wrapper });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    syncDone();
+    await waitFor(async () =>
+      expect(await provider.getTransactions("home")).toHaveLength(1),
+    );
+  });
+
+  it("adds a payment that fell due while the app stayed open", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 21, 20));
+      await schedule("2026-12-22");
+      const view = renderHook(() => useTransactions(), { wrapper });
+      await waitFor(() =>
+        expect(view.result.current.scheduledTransactions).toHaveLength(1),
+      );
+      vi.setSystemTime(new Date(2026, 11, 22, 8));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await waitFor(async () =>
+        expect(await provider.getTransactions("home")).toHaveLength(1),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

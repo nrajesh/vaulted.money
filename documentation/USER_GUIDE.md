@@ -292,7 +292,9 @@ Things to know:
 2. Set the same **sync passphrase** on each device. The file (`ledger.json`) is encrypted on the device before your cloud service ever sees it. The passphrase stays on the device and is never put in a backup.
 3. Work as usual. Changes are written to the folder as you go and picked up when you open or return to the app on another device.
 
-**Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-device continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
+**It syncs by itself.** You don't have to do anything: the app syncs when you open it, when you turn sync on, when you come back to it, and a moment after each change. When it opens it brings in your other devices' changes first and only then adds scheduled payments that are due, so those never cause a question about which copy to keep. If the folder does not answer within 20 seconds, for example without internet, the app carries on and syncs later. Your cloud service still has to carry the file between devices, which can take a minute or so.
+
+**Pull down to sync now.** This is optional, for when you don't want to wait. On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-device continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
 
 When a sync brings in changes from another device, a short message says so.
 
