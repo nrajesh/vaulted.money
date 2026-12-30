@@ -240,7 +240,7 @@ These came from the owner's test of build 20 (26 December 2026): a receipt on a 
 
 **"Back in the app" is `onReturnToApp`, not `visibilitychange` alone.** The desktop window sets `backgroundThrottling: false`, so it counts as visible all the time and a computer left open never fetched a phone's changes. `src/utils/returnToApp.ts` listens for the window's focus as well.
 
-**Old bill files leave the sync folder after 30 days, and only known ones.** `clearOldBillFiles` (`continuitySync.ts`) deletes the file of a bill no transaction has, 30 days after this device first saw that. A file this device never wrote or fetched may belong to a device whose `ledger.json` is still on its way: never delete by listing the folder. `requireBillFile`, the desktop's main process and both phone plugins allow deleting `vm-bill-<id>.json` only; keep the four in step.
+**Old bill files leave the sync folder after 30 days, and only known ones.** `clearOldBillFiles` (`continuitySync.ts`) deletes the file of a bill no transaction has, 30 days after this device first saw that, and not before a second sync at least a day later finds the same: after weeks away, the first sync may run before the news that the bill came back. A device that puts a bill back keeps checking its file (`checkReturnedBills`) and writes it again when another device deleted it. A file this device never wrote or fetched may belong to a device whose `ledger.json` is still on its way: never delete by listing the folder. `requireBillFile`, the desktop's main process and both phone plugins allow deleting `vm-bill-<id>.json` only; keep the four in step.
 
 ---
 
