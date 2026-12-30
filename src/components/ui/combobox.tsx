@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -142,7 +142,7 @@ export function Combobox({
   }, [selectedLabel, value]);
 
   return (
-    <div className={cn("min-w-0", className)}>
+    <div data-field-value="" className={cn("min-w-0", className)}>
       <Command
         value={activeValue}
         onValueChange={setActiveValue}
@@ -248,9 +248,15 @@ export function Combobox({
               disabled={disabled}
               className="ml-1 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
             />
+            {/* Phone forms only, where the box has no outline. */}
+            <ChevronDown
+              data-combobox-arrow=""
+              aria-hidden="true"
+              className="ml-1 hidden h-4 w-4 shrink-0 self-center opacity-50"
+            />
           </div>
         </div>
-        <div className="relative mt-2">
+        <div data-combobox-list="" className="relative mt-2">
           {open && (
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in fade-in-0 zoom-in-95">
               <CommandList ref={listRef} className="max-h-[200px]">

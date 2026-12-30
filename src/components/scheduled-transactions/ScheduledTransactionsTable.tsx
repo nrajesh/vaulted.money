@@ -308,11 +308,11 @@ export function ScheduledTransactionsTable({
                   {({ menuButton }) => (
                     <div
                       data-select-row=""
-                      className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
+                      className={`app-mobile-row p-3 ${
                         selectedIds.has(transaction.id)
                           ? "app-row-selected"
                           : ""
-                      } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onEdit ? "cursor-pointer" : ""}`}
+                      } ${isEnded(transaction) ? "italic" : ""} ${onEdit ? "cursor-pointer" : ""}`}
                       // A tap opens the bill, as a transaction card does.
                       onClick={(e) => {
                         if (

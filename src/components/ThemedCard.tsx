@@ -9,10 +9,8 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-// Define the standard glassmorphism styles
-// Light: Clean white/glass, Dark: Subtle dark glass
-const GLASS_CARD_CLASS =
-  "relative overflow-hidden rounded-xl border backdrop-blur-sm shadow-sm transition duration-300 bg-white/50 dark:bg-black/20 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100";
+// The look itself comes from Card (`app-card` in globals.css).
+const GLASS_CARD_CLASS = "relative overflow-hidden";
 const GLASS_HEADER_CLASS = "app-section-header";
 const GLASS_TITLE_CLASS = "text-slate-900 dark:text-slate-100";
 const GLASS_DESCRIPTION_CLASS = "text-slate-500 dark:text-slate-400";

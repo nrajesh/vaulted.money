@@ -238,9 +238,7 @@ export function BudgetCard({
   return withGestures(
     <Card
       className={
-        isOverBudget
-          ? "h-full border-red-500 shadow-lg bg-red-50/30 dark:bg-red-950/20 relative"
-          : "h-full bg-indigo-50/40 dark:bg-slate-900/40 border-indigo-100 dark:border-slate-800 relative"
+        isOverBudget ? "app-warn-red relative h-full" : "relative h-full"
       }
     >
       {onToggleSelection && (
@@ -447,7 +445,7 @@ function GoalCard({
     : t("budgets.card.endOfMonth", { defaultValue: "End of month" });
 
   return (
-    <Card className="h-full border-emerald-300 dark:border-emerald-700 shadow-lg bg-gradient-to-br from-emerald-50/60 via-teal-50/40 to-cyan-50/30 dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-cyan-950/10 relative">
+    <Card className="relative h-full">
       {onToggleSelection && (
         <div className="absolute top-4 right-4 z-50">
           <Checkbox

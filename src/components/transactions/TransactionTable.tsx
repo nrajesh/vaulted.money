@@ -908,7 +908,7 @@ const TransactionMobileCard = React.memo(
               data-select-row=""
               className={`app-mobile-row ${isSelected || isActive ? "app-row-selected" : ""} ${
                 isFuture ? "italic" : ""
-              } ${outlook?.level ? `app-warn-${outlook.level}` : isFuture ? "bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onCardClick ? "cursor-pointer" : ""}`}
+              } ${outlook?.level ? `app-warn-${outlook.level}` : ""} ${onCardClick ? "cursor-pointer" : ""}`}
               aria-current={isActive ? "true" : undefined}
               onClick={(e) => {
                 if (onCardClick) {
@@ -1052,11 +1052,14 @@ const TransactionMobileCard = React.memo(
                   </div>
 
                   <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-                    <span className="min-w-0 truncate rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider">
+                    {/* Without a category only its height is kept. */}
+                    <span
+                      className={`min-w-0 truncate rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider ${transaction.category ? "bg-muted" : ""}`}
+                    >
                       {categoryPathLabel(
                         transaction.category,
                         transaction.sub_category || "",
-                      )}
+                      ) || "\u00a0"}
                     </span>
                   </div>
 
