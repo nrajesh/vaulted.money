@@ -19,6 +19,8 @@ interface Props {
   payments: WaitingPayment[];
   onReview: (payment: WaitingPayment) => void;
   onDiscard: (id: string) => void;
+  /** Shows notes taken for one payment as payments of their own. */
+  onSplit: (payment: WaitingPayment) => void;
 }
 
 /** Written like every amount in the app; unreadable text stays as typed. */
@@ -34,7 +36,12 @@ const shownAmount = (payment: WaitingPayment) => {
 };
 
 /** Noted payments not yet in the ledger, set apart at the top of Transactions. */
-export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
+export const PaymentInboxTray = ({
+  payments,
+  onReview,
+  onDiscard,
+  onSplit,
+}: Props) => {
   const { t, i18n } = useTranslation();
   const [discarding, setDiscarding] = useState<WaitingPayment[]>([]);
   if (payments.length === 0) return null;
@@ -95,7 +102,17 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
                   {t("paymentInbox.repeats", {
                     count: payment.repeats.length + 1,
                     defaultValue: "Noted {{count}} times, shown once",
-                  })}
+                  })}{" "}
+                  <button
+                    type="button"
+                    className="touch-target font-medium text-foreground underline underline-offset-2"
+                    onClick={() => onSplit(payment)}
+                  >
+                    {t("paymentInbox.split", {
+                      count: payment.repeats.length + 1,
+                      defaultValue: "I paid {{count}} times",
+                    })}
+                  </button>
                 </div>
               )}
             </div>

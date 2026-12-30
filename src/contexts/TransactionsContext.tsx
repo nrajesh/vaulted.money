@@ -1,7 +1,12 @@
 import { compareForPicking } from "@/utils/accountOrder";
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
-import { atLocalNoon, parseStoredDate, toStoredDate } from "@/lib/utils";
+import {
+  formatDateToYYYYMMDD,
+  atLocalNoon,
+  parseStoredDate,
+  toStoredDate,
+} from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
 import {
   hasScheduleEnded,
@@ -19,6 +24,7 @@ import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 // import { useUser } from './UserContext'; // Replaced by useLedger
 import { useLedger } from "./LedgerContext";
 import { continuitySync } from "@/utils/continuitySync";
+import { onReturnToApp } from "@/utils/returnToApp";
 import { useContinuitySync } from "@/hooks/useContinuitySync";
 import {
   useQuery,
@@ -1646,6 +1652,12 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       // the whole transfer, so only the first one met in this pass may post it
       // (both still move to their next date), or it posted twice.
       const postedTransfers = new Set<string>();
+      // What schedules have already added, by schedule and day. The app can be
+      // closed after a payment was saved but before its schedule moved on; the
+      // next pass must then only move the schedule. Read once, when needed.
+      let postedBefore: Set<string> | null = null;
+      const postKey = (scheduleId: string, day: Date) =>
+        `${scheduleId} ${formatDateToYYYYMMDD(day)}`;
 
       for (const st of freshSchedules) {
         if (operationProgressRef.current) break; // Break loop if an operation is in progress
@@ -1756,8 +1768,17 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             singleSided: st.single_sided === true,
           };
 
+          postedBefore ??= new Set(
+            (await dataProvider.getTransactions(ledgerId))
+              .filter((t) => t.recurrence_id && t.is_scheduled_origin)
+              .map((t) =>
+                postKey(t.recurrence_id as string, parseStoredDate(t.date)),
+              ),
+          );
           const alreadyPosted =
-            !!st.transfer_id && postedTransfers.has(st.transfer_id);
+            (!!st.transfer_id && postedTransfers.has(st.transfer_id)) ||
+            postedBefore.has(postKey(st.id, nextDate)) ||
+            (!!pair && postedBefore.has(postKey(pair.id, nextDate)));
           if (st.transfer_id) postedTransfers.add(st.transfer_id);
           if (!alreadyPosted) await addTransaction(transactionPayload);
 
@@ -1803,14 +1824,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       if (isCurrent) await processScheduledTransactions();
     };
     // On the next turn, so the sync that coming back starts is under way.
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") setTimeout(run, 0);
-    };
+    const stopListening = onReturnToApp(() => setTimeout(run, 0));
     void run();
-    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       isCurrent = false;
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopListening();
     };
   }, [
     scheduledTransactions.length,
