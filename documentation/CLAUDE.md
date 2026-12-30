@@ -306,6 +306,9 @@ The same name can exist in several ledgers and mean different things. A query li
 **A transaction date is a day, saved as text with no time zone**
 Transaction and schedule dates are saved as `yyyy-MM-ddT12:00:00` (`toStoredDate`; a Dexie hook in `src/lib/storedDay.ts` applies it to every write). Never turn one into UTC text to read its day (`toISOString().slice`): use `formatDateToYYYYMMDD`. Tests must pass with `TZ=Pacific/Auckland`.
 
+**A due payment is posted once, even when a pass was cut short**
+The app can be closed between saving a due payment and moving its schedule on. `processScheduledTransactions` therefore looks for an entry of that schedule (or of the transfer's other half) on that day before it adds one. Keep `recurrence_id` and `is_scheduled_origin` on everything a schedule adds.
+
 **Entries of one day go by when they were saved**
 A date has no time, so sort with `newestFirst` / `oldestFirst` (`src/utils/transactionOrder.ts`), never by date alone. Running balances use the same order.
 
