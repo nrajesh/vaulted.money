@@ -969,6 +969,10 @@ describe(
         later(29);
         await mySync.syncNow();
         expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        // Old enough now, but only noted: deleting waits one day more.
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
         later(1);
         await mySync.syncNow();
         expect(billFiles(folder).sort()).toEqual([
@@ -1013,6 +1017,8 @@ describe(
         await theirSync.syncNow();
         later(31);
         await mySync.syncNow();
+        later(1);
+        await mySync.syncNow();
         expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
         // The partner did not delete it, but restores a backup that has it.
         theirs.attach(bill("old", "t1"), bytes(1));
@@ -1027,6 +1033,8 @@ describe(
         await mySync.syncNow();
         later(31);
         await mySync.syncNow();
+        later(1);
+        await mySync.syncNow();
         expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
         // Away all that time, with an edit of its own: the person is asked.
         theirs.edit((books) => ({ ...books, transactions: [coffee, salary] }));
@@ -1036,11 +1044,41 @@ describe(
         expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
       });
 
+      it("a bill that came back survives a device that has not heard of it", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        later(40);
+        // My cloud service still shows the folder as it was before the return.
+        const before = new Map(folder.files);
+        theirs.attach(bill("old", "t1"), bytes(1));
+        await theirSync.syncNow();
+        const after = folder.files.get(SYNC_FILE_NAME) as string;
+        folder.files.set(SYNC_FILE_NAME, before.get(SYNC_FILE_NAME) as string);
+        await mySync.syncNow();
+        // One late delivery is not enough to delete the file.
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        later(2);
+        await mySync.syncNow();
+        expect(billFiles(folder)).not.toContain("bills/vm-bill-old.json");
+        // The change arrives: the device that has the bill puts it back.
+        folder.files.set(SYNC_FILE_NAME, after);
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        await mySync.syncNow();
+        expect(mine.billFiles.has("old")).toBe(true);
+      });
+
       it("a file that cannot be deleted does not fail the sync and is tried again", async () => {
         const { folder, mine, mySync, later } = await pairWithClock();
         mine.removeBill("old");
         await mySync.syncNow();
         later(31);
+        await mySync.syncNow();
+        later(1);
         const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const failing = vi
           .spyOn(folder.io, "deleteBill")
