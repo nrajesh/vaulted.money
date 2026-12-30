@@ -12,7 +12,8 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "VaultedFolder"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "deleteBill", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "com.vaultedmoney.folder")
@@ -106,6 +107,43 @@ public class VaultedFolderPlugin: CAPPlugin, CAPBridgedPlugin {
                         }
                     }
                     if let failure = coordinationError ?? writeError { throw failure }
+                }
+                call.resolve()
+            } catch {
+                self.reject(call, error)
+            }
+        }
+    }
+
+    /// Only an attached bill's own file may ever be deleted.
+    private func isBillFile(_ name: String) -> Bool {
+        name.range(of: "\\Avm-bill-[A-Za-z0-9-]+\\.json\\z", options: .regularExpression) != nil
+    }
+
+    @objc func deleteBill(_ call: CAPPluginCall) {
+        guard let bookmark = call.getString("bookmark"),
+              let name = call.getString("name") else {
+            call.reject("bookmark and name are required.")
+            return
+        }
+        let subfolder = call.getString("subfolder")
+        queue.async {
+            do {
+                guard self.isBillFile(name) else { throw FolderError.badName }
+                try self.withFolder(bookmark: bookmark) { folder in
+                    let target = try self.fileURL(in: folder, name: name, subfolder: subfolder, create: false)
+                    var coordinationError: NSError?
+                    var deleteError: Error?
+                    NSFileCoordinator().coordinate(writingItemAt: target, options: .forDeleting, error: &coordinationError) { url in
+                        do {
+                            try FileManager.default.removeItem(at: url)
+                        } catch CocoaError.fileNoSuchFile {
+                            // Already gone.
+                        } catch {
+                            deleteError = error
+                        }
+                    }
+                    if let failure = coordinationError ?? deleteError { throw failure }
                 }
                 call.resolve()
             } catch {

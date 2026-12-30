@@ -11,7 +11,8 @@ import {
   DisplayPreferencesApplier,
   resetDisplayPreferencesCache,
 } from "@/hooks/useDisplayPreferences";
-import { helpCardsForPath } from "./helpTopics";
+import { GUIDE_SECTIONS, HELP_CARDS, helpCardsForPath } from "./helpTopics";
+import { KEEP_OLD_BILLS_DAYS } from "@/utils/continuitySync";
 
 vi.mock("@/hooks/useAiFeatures", () => ({
   useAiFeatures: () => ({ enabled: false, ready: true, setEnabled: vi.fn() }),
@@ -71,6 +72,18 @@ describe("HelpDrawer", () => {
     const dialog = await screen.findByRole("dialog", { name: "Help" });
     expect(within(dialog).getByText("Where your money lives")).toBeVisible();
     expect(within(dialog).getByText("Match your bank's balance")).toBeVisible();
+  });
+
+  it("explains syncing and what a backup holds where people look for them", () => {
+    expect(helpCardsForPath("/settings")).toContain("syncDevices");
+    expect(helpCardsForPath("/backup")).toContain("backupHolds");
+    // The days shown to people are the days the app waits.
+    for (const text of [
+      GUIDE_SECTIONS.sync.summary,
+      HELP_CARDS.syncDevices.body,
+    ]) {
+      expect(text).toContain(`${KEEP_OLD_BILLS_DAYS} days`);
+    }
   });
 
   it("previews the matching User Guide section in place", async () => {
@@ -157,6 +170,6 @@ describe("HelpDrawer", () => {
 describe("helpCardsForPath", () => {
   it("matches report sub-pages and falls back for unknown screens", () => {
     expect(helpCardsForPath("/reports/advanced")).toContain("reports");
-    expect(helpCardsForPath("/settings")).toEqual(["privacy", "ledgers"]);
+    expect(helpCardsForPath("/change-history")).toEqual(["privacy", "ledgers"]);
   });
 });

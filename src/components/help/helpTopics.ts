@@ -70,6 +70,12 @@ export const GUIDE_SECTIONS = {
     summary:
       "Your data lives only on this device, so keep a backup before clearing browser data, switching devices or importing a large file. Encrypt it if it will sit in the cloud.",
   },
+  sync: {
+    anchor: "syncing-between-devices",
+    title: "Syncing between devices",
+    summary:
+      "Each device reads and writes one folder that your own cloud service keeps in step. Set the same passphrase on each so the file is encrypted. The file of a bill you removed stays in that folder for 30 days, then goes.",
+  },
   localApi: {
     anchor: "local-api-desktop-app",
     title: "Connecting other apps",
@@ -208,6 +214,16 @@ export const HELP_CARDS = {
     title: "Back up before big changes",
     body: "Your data lives only on this device. Save a copy before switching devices or reinstalling.",
   },
+  backupHolds: {
+    guide: "attachments",
+    title: "What a backup holds",
+    body: "Every ledger and every bill still attached to a transaction. With bills it is a zip file. On a phone, the message afterwards says where it was saved.",
+  },
+  syncDevices: {
+    guide: "sync",
+    title: "Use it on several devices",
+    body: "Switch on Cross-device continuity on each device and choose the same cloud folder. Removed bills leave that folder after 30 days.",
+  },
   currencies: {
     guide: "core",
     title: "More than one currency",
@@ -257,7 +273,11 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
     paths: ["/ai-providers", "/connect-agent"],
     cards: ["aiOptional", "connectApps"],
   },
-  { paths: ["/backup", "/data-management"], cards: ["backup", "demo"] },
+  {
+    paths: ["/backup", "/data-management"],
+    cards: ["backup", "backupHolds", "demo"],
+  },
+  { paths: ["/settings"], cards: ["syncDevices", "privacy"] },
   { paths: ["/currencies"], cards: ["currencies"] },
   { paths: ["/ledgers"], cards: ["ledgers", "demo"] },
 ];

@@ -1,7 +1,11 @@
 import { ElectronAPI } from "./electron";
 import { getRunningQuickHide } from "@/lib/quickHide";
 
-import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
+import {
+  requireBillFile,
+  requireSyncSubfolder,
+  type SyncSubfolder,
+} from "./syncSubfolders";
 
 const fileSegments = (
   path: string,
@@ -61,4 +65,17 @@ export const writeElectronFile = async (
     ...fileSegments(path, filename, subfolder),
   );
   await electron.writeFile(fullPath, content);
+};
+
+export const deleteElectronFile = async (
+  path: string,
+  filename: string,
+  subfolder?: SyncSubfolder,
+): Promise<void> => {
+  const electron = (window as unknown as { electron?: ElectronAPI }).electron;
+  if (!electron?.deleteBillFile) throw new Error("Electron API not available");
+  const fullPath = await electron.joinPath(
+    ...fileSegments(path, requireBillFile(filename), subfolder),
+  );
+  await electron.deleteBillFile(fullPath);
 };

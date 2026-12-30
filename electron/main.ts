@@ -585,6 +585,14 @@ app.whenReady().then(() => {
     return await fs.promises.readFile(filePath, "utf-8");
   });
 
+  handleTrusted("delete-bill-file", async (_event, filePath: unknown) => {
+    if (!Security.isDeletableBillFile(filePath, authorizedBackupFolders)) {
+      throw new Error("Only an attached bill's file can be deleted");
+    }
+    // `force`: a file that is already gone is not an error.
+    await fs.promises.rm(filePath, { force: true });
+  });
+
   handleTrusted(
     "write-file",
     async (_event, filePath: string, content: string) => {

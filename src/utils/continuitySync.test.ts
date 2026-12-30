@@ -119,6 +119,13 @@ const makeFolder = () => {
       ) => {
         files.set(subfolder ? `${subfolder}/${name}` : name, content);
       },
+      deleteBill: async (
+        _folder: unknown,
+        name: string,
+        subfolder?: string,
+      ) => {
+        files.delete(subfolder ? `${subfolder}/${name}` : name);
+      },
     },
   };
 };
@@ -127,11 +134,12 @@ const startSync = (
   device: ReturnType<typeof makeDevice>,
   folder: ReturnType<typeof makeFolder>,
   passphrase: string | null = null,
+  now = () => new Date(2026, 10, 21, 15, 30, 5),
 ) => {
   const engine = createContinuitySync({
     io: folder.io,
     memory: device.memory,
-    now: () => new Date(2026, 10, 21, 15, 30, 5),
+    now,
   });
   const onLoaded = vi.fn();
   engine.configure({
@@ -932,6 +940,131 @@ describe(
       await theirSync.engine.syncNow();
       expect(theirs.bills).toEqual([]);
       expect(theirs.billFiles.size).toBe(0);
+    });
+
+    describe("files of removed bills", () => {
+      /** Two partners in step, with a clock the test moves. */
+      const pairWithClock = async () => {
+        let day = 0;
+        const now = () => new Date(2026, 10, 1 + day, 12);
+        const folder = makeFolder();
+        const mine = makeDevice({ transactions: [coffee, rent] });
+        const theirs = makeDevice({ transactions: [coffee, rent] });
+        const mySync = startSync(mine, folder, null, now).engine;
+        const theirSync = startSync(theirs, folder, null, now).engine;
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        mine.attach(bill("old", "t1"), bytes(1));
+        mine.attach(bill("kept", "t2"), bytes(2));
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        const later = (days: number) => (day += days);
+        return { folder, mine, theirs, mySync, theirSync, later };
+      };
+
+      it("a replaced bill's file stays 30 days, then goes; the others stay", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.attach(bill("new", "t1"), bytes(3));
+        await mySync.syncNow();
+        later(29);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder).sort()).toEqual([
+          "bills/vm-bill-kept.json",
+          "bills/vm-bill-new.json",
+        ]);
+        expect(mySync.getStatus().state).toBe("idle");
+      });
+
+      it("never deletes a file this device does not know", async () => {
+        const { folder, mySync, later } = await pairWithClock();
+        folder.files.set("bills/vm-bill-stranger.json", "{}");
+        folder.files.set("bills/holiday.json", "{}");
+        await mySync.syncNow();
+        later(400);
+        await mySync.syncNow();
+        expect(folder.files.has("bills/vm-bill-stranger.json")).toBe(true);
+        expect(folder.files.has("bills/holiday.json")).toBe(true);
+        expect(billFiles(folder)).toHaveLength(3);
+      });
+
+      it("a bill that comes back in time keeps its file, and the wait starts over", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(20);
+        mine.attach(bill("old", "t1"), bytes(1));
+        await mySync.syncNow();
+        later(20);
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(20);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a bill that comes back later is written to the folder again", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        // The partner did not delete it, but restores a backup that has it.
+        theirs.attach(bill("old", "t1"), bytes(1));
+        await theirSync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a device that was away and keeps its own books brings its bill files back", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        // Away all that time, with an edit of its own: the person is asked.
+        theirs.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+        await theirSync.syncNow();
+        expect(theirSync.getStatus().state).toBe("conflict");
+        await theirSync.resolveConflict("this-device");
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a file that cannot be deleted does not fail the sync and is tried again", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(31);
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const failing = vi
+          .spyOn(folder.io, "deleteBill")
+          .mockRejectedValueOnce(new Error("offline"));
+        await mySync.syncNow();
+        expect(mySync.getStatus().state).toBe("idle");
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        failing.mockRestore();
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        warn.mockRestore();
+      });
+
+      it("another folder starts with nothing to delete", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        mySync.forget();
+        later(31);
+        await mySync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
     });
 
     it("a file from an app before bills removes none", async () => {

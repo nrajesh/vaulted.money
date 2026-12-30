@@ -130,6 +130,39 @@ public class VaultedFolderPlugin extends Plugin {
         });
     }
 
+    /** Deletes an attached bill's own file; any other name is refused, and one already gone is fine. */
+    @PluginMethod
+    public void deleteBill(PluginCall call) {
+        String bookmark = call.getString("bookmark");
+        String name = call.getString("name");
+        String subfolder = call.getString("subfolder");
+        if (bookmark == null || name == null) {
+            call.reject("bookmark and name are required.");
+            return;
+        }
+        worker.execute(() -> {
+            try {
+                if (!name.matches("vm-bill-[A-Za-z0-9-]+\\.json")) {
+                    throw new FolderException("Invalid file name.", "bad_name");
+                }
+                DocumentFile file = inSubfolder(folder(bookmark), subfolder, false).findFile(name);
+                if (file != null && !file.delete()) {
+                    call.reject("Could not delete the file.", "io_failed");
+                    return;
+                }
+                call.resolve();
+            } catch (FolderException e) {
+                if (e.code.equals("not_found")) {
+                    call.resolve(); // No bills folder, so nothing to delete.
+                } else {
+                    call.reject(e.getMessage(), e.code);
+                }
+            } catch (Exception e) {
+                call.reject(e.getMessage(), "io_failed", e);
+            }
+        });
+    }
+
     private DocumentFile folder(String bookmark) throws FolderException {
         DocumentFile folder = DocumentFile.fromTreeUri(getContext(), Uri.parse(bookmark));
         if (folder == null || !folder.exists() || !folder.isDirectory()) {

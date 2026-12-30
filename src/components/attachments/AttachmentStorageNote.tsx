@@ -38,7 +38,7 @@ export const AttachmentStorageNote = () => {
             })}
             text={t("attachments.storageInfo", {
               defaultValue:
-                "Bills are copies kept in the app on this device. Deleting a transaction deletes its bill.",
+                "Bills are copies kept in the app on this device. Deleting a transaction deletes its bill. If you sync, its file leaves the sync folder after 30 days.",
             })}
           />
         </span>

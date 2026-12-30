@@ -236,6 +236,8 @@ These came from the owner's test of build 20 (26 December 2026): a receipt on a 
 
 **An import must tell sync.** After any import call `continuitySync.notifyChange()`, or `booksReplaced()` when it replaced everything. Left to find out later, sync asks about "changes on two devices" the person never made.
 
+**Old bill files leave the sync folder after 30 days, and only known ones.** `clearOldBillFiles` (`continuitySync.ts`) deletes the file of a bill no transaction has, 30 days after this device first saw that. A file this device never wrote or fetched may belong to a device whose `ledger.json` is still on its way: never delete by listing the folder. `requireBillFile`, the desktop's main process and both phone plugins allow deleting `vm-bill-<id>.json` only; keep the four in step.
+
 ---
 
 ## Security — lessons learned

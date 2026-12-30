@@ -101,6 +101,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Your data lives only on this device, so keep a backup before clearing browser data, switching devices or importing a large file. Encrypt it if it will sit in the cloud.",
         },
+        sync: {
+          title: "Syncing between devices",
+          summary:
+            "Each device reads and writes one folder that your own cloud service keeps in step. Set the same passphrase on each so the file is encrypted. The file of a bill you removed stays in that folder for 30 days, then goes.",
+        },
         localApi: {
           title: "Connecting other apps",
           summary:
@@ -200,6 +205,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Back up before big changes",
           body: "Your data lives only on this device. Save a copy before switching devices or reinstalling.",
+        },
+        backupHolds: {
+          title: "What a backup holds",
+          body: "Every ledger and every bill still attached to a transaction. With bills it is a zip file. On a phone, the message afterwards says where it was saved.",
+        },
+        syncDevices: {
+          title: "Use it on several devices",
+          body: "Switch on Cross-device continuity on each device and choose the same cloud folder. Removed bills leave that folder after 30 days.",
         },
         currencies: {
           title: "More than one currency",
@@ -311,6 +324,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Tus datos solo están en este dispositivo: haz una copia antes de borrar datos del navegador, cambiar de dispositivo o importar un archivo grande. Cífrala si va a estar en la nube.",
         },
+        sync: {
+          title: "Sincronizar entre dispositivos",
+          summary:
+            "Cada dispositivo lee y escribe en una carpeta que tu propio servicio en la nube mantiene al día. Pon la misma contraseña en todos para que el archivo vaya cifrado. El archivo de una factura eliminada sigue en esa carpeta 30 días y luego se borra.",
+        },
         localApi: {
           title: "Conectar otras apps",
           summary:
@@ -410,6 +428,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Haz copia antes de cambios grandes",
           body: "Tus datos solo están en este dispositivo. Guarda una copia antes de cambiar de dispositivo o reinstalar.",
+        },
+        backupHolds: {
+          title: "Qué contiene una copia",
+          body: "Todos los libros y todas las facturas que siguen adjuntas a una transacción. Con facturas es un archivo zip. En un teléfono, el mensaje posterior dice dónde se guardó.",
+        },
+        syncDevices: {
+          title: "Úsala en varios dispositivos",
+          body: "Activa Continuidad entre dispositivos en cada uno y elige la misma carpeta en la nube. Las facturas eliminadas salen de esa carpeta a los 30 días.",
         },
         currencies: {
           title: "Más de una moneda",
@@ -520,6 +546,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "你的数据只保存在本设备上，因此在清除浏览器数据、更换设备或导入大文件前请先备份。如果要存到云端，请加密。",
         },
+        sync: {
+          title: "在设备之间同步",
+          summary:
+            "每台设备都读写同一个文件夹，由你自己的云服务保持同步。请在每台设备上设置相同的密码短语，这样文件会被加密。已移除账单的文件会在该文件夹中保留 30 天，然后删除。",
+        },
         localApi: {
           title: "连接其他应用",
           summary:
@@ -619,6 +650,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "重大变更前先备份",
           body: "你的数据只保存在本设备。更换设备或重装前请保存一份副本。",
+        },
+        backupHolds: {
+          title: "备份包含什么",
+          body: "所有账本，以及仍附加在交易上的所有账单。有账单时，备份是 zip 文件。在手机上，完成后的消息会说明保存位置。",
+        },
+        syncDevices: {
+          title: "在多台设备上使用",
+          body: "在每台设备上打开“跨设备同步”，并选择同一个云文件夹。已移除的账单会在 30 天后从该文件夹中删除。",
         },
         currencies: {
           title: "多种货币",
@@ -730,6 +769,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Je gegevens staan alleen op dit apparaat. Maak dus een back-up voordat je browsergegevens wist, van apparaat wisselt of een groot bestand importeert. Versleutel hem als hij in de cloud komt.",
         },
+        sync: {
+          title: "Synchroniseren tussen apparaten",
+          summary:
+            "Elk apparaat leest en schrijft in één map die je eigen clouddienst bijhoudt. Stel op elk apparaat dezelfde wachtwoordzin in, dan is het bestand versleuteld. Het bestand van een verwijderde bon blijft 30 dagen in die map en gaat dan weg.",
+        },
         localApi: {
           title: "Andere apps koppelen",
           summary:
@@ -829,6 +873,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Maak een back-up voor grote wijzigingen",
           body: "Je gegevens staan alleen op dit apparaat. Bewaar een kopie voor je wisselt of opnieuw installeert.",
+        },
+        backupHolds: {
+          title: "Wat er in een back-up zit",
+          body: "Alle grootboeken en alle bonnen die nog bij een transactie horen. Met bonnen is het een zipbestand. Op een telefoon zegt de melding erna waar het is opgeslagen.",
+        },
+        syncDevices: {
+          title: "Gebruik het op meer apparaten",
+          body: "Zet Continuïteit tussen apparaten op elk apparaat aan en kies dezelfde cloudmap. Verwijderde bonnen gaan na 30 dagen uit die map.",
         },
         currencies: {
           title: "Meer dan één valuta",
@@ -940,6 +992,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "உங்கள் தரவு இந்தச் சாதனத்தில் மட்டுமே உள்ளது. உலாவித் தரவை அழிக்கும் முன், சாதனம் மாற்றும் முன், பெரிய கோப்பை இறக்கும் முன் காப்புப்பிரதி எடுக்கவும். மேகத்தில் வைத்தால் மறையாக்கவும்.",
         },
+        sync: {
+          title: "சாதனங்களுக்கு இடையே ஒத்திசைவு",
+          summary:
+            "உங்கள் சொந்த மேகச் சேவை ஒத்திசைக்கும் ஒரே கோப்புறையை ஒவ்வொரு சாதனமும் படித்து எழுதும். கோப்பு மறையாக்கப்பட, எல்லாச் சாதனங்களிலும் ஒரே கடவுச்சொற்றொடரை அமைக்கவும். நீக்கப்பட்ட பில்லின் கோப்பு அந்தக் கோப்புறையில் 30 நாட்கள் இருந்து பின் நீக்கப்படும்.",
+        },
         localApi: {
           title: "பிற பயன்பாடுகளை இணைத்தல்",
           summary:
@@ -1039,6 +1096,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "பெரிய மாற்றங்களுக்கு முன் காப்புப்பிரதி",
           body: "உங்கள் தரவு இந்தச் சாதனத்தில் மட்டுமே. சாதனம் மாற்றும் அல்லது மீண்டும் நிறுவும் முன் நகலைச் சேமியுங்கள்.",
+        },
+        backupHolds: {
+          title: "காப்புப்பிரதியில் என்ன இருக்கும்",
+          body: "எல்லாக் கணக்கேடுகளும், பரிவர்த்தனையுடன் இன்னும் இணைந்துள்ள எல்லாப் பில்களும். பில்கள் இருந்தால் அது zip கோப்பு. தொலைபேசியில், பின்னர் வரும் செய்தி எங்கே சேமிக்கப்பட்டது என்று சொல்லும்.",
+        },
+        syncDevices: {
+          title: "பல சாதனங்களில் பயன்படுத்துங்கள்",
+          body: "ஒவ்வொரு சாதனத்திலும் ‘சாதனங்களுக்கு இடையிலான தொடர்ச்சி’யை இயக்கி, ஒரே மேகக் கோப்புறையைத் தேர்ந்தெடுக்கவும். நீக்கிய பில்கள் 30 நாட்களுக்குப் பின் அந்தக் கோப்புறையிலிருந்து நீங்கும்.",
         },
         currencies: {
           title: "ஒன்றுக்கு மேற்பட்ட நாணயங்கள்",

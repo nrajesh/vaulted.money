@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld("electron", {
   readFile: (filePath: string) => ipcRenderer.invoke("read-file", filePath),
   writeFile: (filePath: string, content: string) =>
     ipcRenderer.invoke("write-file", filePath, content),
+  deleteBillFile: (filePath: string) =>
+    ipcRenderer.invoke("delete-bill-file", filePath),
   // A sandboxed preload cannot load Node's path module; main joins the paths.
   joinPath: (...paths: string[]) => ipcRenderer.invoke("path-join", ...paths),
   // Local REST API: the renderer executes requests the main process relays.
