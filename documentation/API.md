@@ -11,7 +11,7 @@ Prefer a terminal? The [command line guide](../cli/README.md) covers `vaulted`, 
 
 ## Quick start
 
-1. Open **Settings**, scroll to the **Local API** card (below Cross-Device Continuity, above About), switch it on, and copy the token. The card appears in every build, but it only has controls in the desktop app.
+1. Open **AI & agents**, switch on **Allow agents to connect**, and copy the token under **Local API → Advanced**. The section appears in every build, but it only has controls in the desktop app.
 2. Call it:
 
 ```bash
@@ -421,7 +421,7 @@ Anything running as your user on the same computer can read the token file, so t
 - Desktop only, and only while the app is running.
 - Scheduled-backup folders must be chosen in the app (they need an OS folder grant), so the API can pause, resume, retime and remove schedules but not create them.
 - Only one app instance serves the API; if the port is taken, pick another in Settings.
-- Cross-Device Continuity (shared sync folder) can only be configured in the app.
+- Cross-device continuity (shared sync folder) can only be configured in the app.
 - AI-based categorization needs a default AI provider and key in the app (the API never returns keys).
 
 ## How it works

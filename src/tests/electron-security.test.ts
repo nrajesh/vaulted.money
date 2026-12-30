@@ -6,6 +6,7 @@ import {
   loadAuthorizedFolders,
   saveAuthorizedFolders,
   isFolderAuthorized,
+  isDeletableBillFile,
   isSyncDirAuthorized,
 } from "../../electron/security";
 
@@ -71,5 +72,35 @@ describe("isSyncDirAuthorized", () => {
     expect(isSyncDirAuthorized("/data/sync/../bills", folders)).toBe(false);
     expect(isSyncDirAuthorized("/etc/bills", folders)).toBe(false);
     expect(isSyncDirAuthorized("", folders)).toBe(false);
+  });
+});
+
+describe("isDeletableBillFile", () => {
+  const folders = new Set([path.normalize("/sync")]);
+
+  it("allows a bill file in an authorised folder or its bills subfolder", () => {
+    expect(isDeletableBillFile("/sync/bills/vm-bill-a1.json", folders)).toBe(
+      true,
+    );
+    expect(isDeletableBillFile("/sync/vm-bill-a1.json", folders)).toBe(true);
+  });
+
+  it("refuses every other file, folder and path", () => {
+    for (const bad of [
+      "/sync/ledger.json",
+      "/sync/bills",
+      "/sync/bills/notes.json",
+      "/sync/bills/vm-bill-a1.json/../../ledger.json",
+      "/sync/other/vm-bill-a1.json",
+      "/sync/bills/deeper/vm-bill-a1.json",
+      "/elsewhere/vm-bill-a1.json",
+      "/sync/../elsewhere/vm-bill-a1.json",
+      "vm-bill-a1.json",
+      "",
+      undefined,
+      ["/sync/vm-bill-a1.json"],
+    ]) {
+      expect(isDeletableBillFile(bad, folders)).toBe(false);
+    }
   });
 });

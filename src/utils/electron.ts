@@ -16,6 +16,8 @@ export interface ElectronAPI {
   checkDirectoryAccess: (path: string) => Promise<boolean>;
   readFile: (path: string) => Promise<string>;
   writeFile: (path: string, content: string) => Promise<void>;
+  /** Optional: absent in desktop builds older than 2.8.0. */
+  deleteBillFile?: (path: string) => Promise<void>;
   joinPath: (...paths: string[]) => Promise<string>;
   // Local REST API (desktop only)
   onApiRequest: (handler: (id: string, request: unknown) => void) => () => void;

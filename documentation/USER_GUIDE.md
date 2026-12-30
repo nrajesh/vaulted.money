@@ -90,7 +90,7 @@ How bills are stored:
 
 ## Searching And Filtering
 
-The search box above your transactions, on the Dashboard, Analytics, Reports and Scheduled transactions screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
+The search box above your transactions, on the Overview, Charts, Reports and Scheduled transactions screens, understands plain sentences. Type what you want and the box lists what it understood, for example:
 
 - `groceries over 50 last month`
 - `corner roast cofee expenses since 2020` (typos are fine)
@@ -212,7 +212,7 @@ API keys stay local and are not exported in backups. You must re-enter keys on a
 
 Each provider card says where payee names go: **Local** (this computer or your home network) or **Cloud** (a company's servers). Before anything is sent to a provider's address (testing the connection, loading its models, or asking for category suggestions) the app shows a permission screen that names the provider and its address and lists what would be sent: payee names, category and sub-category names, and your API key with a short test message. Choose **Allow** or **Don't allow**; nothing is sent unless you allow it. Every card in **AI & agents** shows whether sending is allowed and has **Withdraw permission**; removing a provider or turning AI features off withdraws it too. Every bulk run also says how many payee names it is sending and to whom. Amounts, dates, accounts and notes are never sent, with one exception you ask for: **Ask AI** on a scanned bill sends the text read from that bill (including its amount and date), and the permission screen says so first.
 
-Everything AI is on one page, **AI & agents**, in the menu. It holds a master **AI features** switch and two bars you can open and close, each green when ready: **AI inside the app** (providers, their API keys and models, used by Auto-categorize) and **Chat with your data from an AI agent** (Claude, Codex or a local model, plus the Local API port and token). The two are independent: **Allow agents to connect** switches agent access and the Local API on and off, and does not affect AI inside the app. Connecting an agent needs the desktop app, so on the web that section says so. The local-model option is offered in the desktop app only. A phone or tablet has no model server of its own, and browsers do not let a website call a server on your own computer, so the website and the iOS and Android apps do not show it; they offer "Another OpenAI-compatible service" for hosted services instead. A model running on your own computer needs no API key: choose **Custom (OpenAI Compatible)**, enter its address, click **Load models** and select your model.
+Everything AI is on one page, **AI & agents**, in the menu. It holds a master **AI features** switch and two bars you can open and close, each green when ready: **AI inside the app** (providers, their API keys and models, used by Auto-categorize) and **Chat with your money using an external AI agent** (Claude, Codex or a local model, plus the Local API port and token). The two are independent: **Allow agents to connect** switches agent access and the Local API on and off, and does not affect AI inside the app. Connecting an agent needs the desktop app, so on the web that section says so. The local-model option is offered in the desktop app only. A phone or tablet has no model server of its own, and browsers do not let a website call a server on your own computer, so the website and the iOS and Android apps do not show it; they offer "Another OpenAI-compatible service" for hosted services instead. A model running on your own computer needs no API key: choose **Custom (OpenAI Compatible)**, enter its address, click **Load models** and select your model.
 
 **Settings** shows the open ledger's own settings first, then the ones that apply to every ledger on the device. Settings, AI & agents, Languages, Currencies and Backup also open with no ledger open: use the **Settings** button on the ledger screen.
 
@@ -254,7 +254,7 @@ Use backup exports before:
 
 Encrypted backups are recommended when the file may live in cloud storage or on a shared computer.
 
-**Attached bills in backups.** **Export backup** saves a `.json` file or, when you have attached bills, a `.zip`: the usual backup plus every bill. The message afterwards says how many bills are in it and, on a phone, where the file is. A `bills` folder in your sync folder can hold more files than that, because files of removed bills stay there (see sync below). Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept.
+**Attached bills in backups.** **Export backup** saves a `.json` file or, when you have attached bills, a `.zip`: the usual backup plus every bill. The message afterwards says how many bills are in it and, on a phone, where the file is. A `bills` folder in your sync folder can hold more files than that, because files of removed bills stay there for 30 days (see sync below). Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept.
 
 **Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
 
@@ -286,13 +286,13 @@ Things to know:
 
 ## Syncing Between Devices
 
-**Settings → Cross-Device Continuity** keeps devices in step through a folder that your own cloud service (iCloud Drive, Google Drive, Dropbox, Nextcloud) already syncs. There is no Vaulted Money server involved.
+**Settings → Cross-device continuity** keeps devices in step through a folder that your own cloud service (iCloud Drive, Google Drive, Dropbox, Nextcloud) already syncs. There is no Vaulted Money server involved.
 
 1. On each device, switch it on and choose the same folder. On the web this needs Chrome or Edge.
 2. Set the same **sync passphrase** on each device. The file (`ledger.json`) is encrypted on the device before your cloud service ever sees it. The passphrase stays on the device and is never put in a backup.
 3. Work as usual. Changes are written to the folder as you go and picked up when you open or return to the app on another device.
 
-**Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-Device Continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
+**Pull down to sync.** On a touch screen, pull down from the top of any screen and let go: this device's changes go to the folder and the other device's come in, and a short message says **Data updated** or **Already up to date**. Do the same on the other device to bring its copy up to date. It only works while Cross-device continuity is on, never starts while a sync is running, and leaves text fields and swipeable cards alone. It does not make a backup; backups keep their own schedule.
 
 When a sync brings in changes from another device, a short message says so.
 
@@ -300,7 +300,7 @@ If both devices changed since they last synced, the app asks which copy to keep,
 
 **Importing a backup while syncing.** With **Reset current data** ticked, the imported books replace the ones in the sync folder too, and so on your other devices, without a question; the folder's previous copy is kept as a `ledger-conflict-` file. Another device with changes of its own still asks before it takes them. Without that tick, the imported ledgers are added and synced like any other change.
 
-**Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once into a `bills` folder inside your sync folder, so `ledger.json` stays easy to find. Bill files that an earlier version left next to `ledger.json` are still read. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. Bill files of removed bills stay in the folder; you can delete old `vm-bill-` files there (in `bills`, or beside `ledger.json` for older ones) when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
+**Attached bills** sync too, so partners sharing a ledger see the same bills. Each bill travels in a file of its own (`vm-bill-<id>.json`, encrypted with the same passphrase), written once into a `bills` folder inside your sync folder, so `ledger.json` stays easy to find. Bill files that an earlier version left next to `ledger.json` are still read. Big photos may reach the other device a little after the transaction: until then the clip is there and the bill opens once it has arrived. Removing a bill on one device removes it on the other. The file of a removed or replaced bill stays in the folder for 30 days, in case you change your mind, and is then deleted by a device that knew the bill. Files no device knows are never deleted: if old `vm-bill-` files remain (in `bills`, or beside `ledger.json` for older ones), you can delete them yourself when no device is syncing. Every device needs this version of the app: an older one stops with "made by a newer version" instead of dropping the bills.
 
 If a device says the file is encrypted or the passphrase is wrong, enter the passphrase you set on the other device. If the passphrase is lost everywhere, choose an empty folder to start again.
 
@@ -374,8 +374,8 @@ Where a list shows as a table instead of cards, nothing swipes. Scheduled transa
 
 The **?** button at the top of every screen opens the help drawer.
 
-- **Help & display** shows short tips for the screen you are on, each with a preview of the matching part of this guide. It also holds the display settings: text size (Default, Large, Larger), high contrast, and reduce motion (which follows your device until you change it). These settings are saved on this device only.
-- **Ask AI** shows whether AI is switched on and set up, lists questions you can copy into an AI app connected to Vaulted Money (Mac app only), and links to the setup on **AI & agents**.
+- **Help & display** shows short tips for the screen you are on, each with a preview of the matching part of this guide. It also holds the display settings: text size (Default, Large, Larger, Huge, Largest), high contrast, and reduce motion (which follows your device until you change it). These settings are saved on this device only.
+- **Ask AI** shows whether AI is switched on and set up, lists questions you can copy into an AI app connected to Vaulted Money (desktop app only), and links to the setup on **AI & agents**.
 
 The small ⓘ buttons beside some page titles explain a feature in place. **Got it, hide this tip** hides one on this device; **Show hidden tips again** in the help drawer brings them back.
 

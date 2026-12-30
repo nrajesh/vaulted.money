@@ -78,7 +78,7 @@ Use this instead of running `pnpm dev` separately. The desktop command already s
 4. Go to Transactions.
 5. Add a transaction with a date, account, payee, category, and amount.
 6. Add a few more transactions or import a CSV from your bank.
-7. Visit Dashboard, Budgets, Analytics, and Reports to see what changed.
+7. Visit Overview, Budgets, Charts, and Reports to see what changed.
 8. Export a backup before relying on the data long term.
 
 ## What To Remember

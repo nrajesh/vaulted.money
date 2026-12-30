@@ -53,7 +53,7 @@ export const attachments: AreaTranslations = {
         "Attached bills: {{count}} files, {{size}} on this device.",
       storageInfoLabel: "About attached bills",
       storageInfo:
-        "Bills are copies kept in the app on this device. Deleting a transaction deletes its bill.",
+        "Bills are copies kept in the app on this device. Deleting a transaction deletes its bill. If you sync, its file leaves the sync folder after 30 days.",
     },
     helpDrawer: {
       guide: {
@@ -120,7 +120,7 @@ export const attachments: AreaTranslations = {
         "Facturas adjuntas: {{count}} archivos, {{size}} en este dispositivo.",
       storageInfoLabel: "Sobre las facturas adjuntas",
       storageInfo:
-        "Las facturas son copias guardadas en la app en este dispositivo. Al eliminar una transacción se elimina su factura.",
+        "Las facturas son copias guardadas en la app en este dispositivo. Al eliminar una transacción se elimina su factura. Si sincronizas, su archivo se borra de la carpeta de sincronización a los 30 días.",
     },
     helpDrawer: {
       guide: {
@@ -186,7 +186,7 @@ export const attachments: AreaTranslations = {
         "Bijgevoegde bonnen: {{count}} bestanden, {{size}} op dit apparaat.",
       storageInfoLabel: "Over bijgevoegde bonnen",
       storageInfo:
-        "Bonnen zijn kopieën die de app op dit apparaat bewaart. Een transactie verwijderen verwijdert ook de bon.",
+        "Bonnen zijn kopieën die de app op dit apparaat bewaart. Een transactie verwijderen verwijdert ook de bon. Als je synchroniseert, gaat het bestand na 30 dagen uit de synchronisatiemap.",
     },
     helpDrawer: {
       guide: {
@@ -245,7 +245,7 @@ export const attachments: AreaTranslations = {
       storage_other: "附加的账单：{{count}} 个文件，此设备上占用 {{size}}。",
       storageInfoLabel: "关于附加的账单",
       storageInfo:
-        "账单是保存在此设备上应用内的副本。删除交易会同时删除其账单。",
+        "账单是保存在此设备上应用内的副本。删除交易会同时删除其账单。如果使用同步，其文件会在 30 天后从同步文件夹中删除。",
     },
     helpDrawer: {
       guide: {
@@ -308,7 +308,7 @@ export const attachments: AreaTranslations = {
       storage_other: "இணைத்த பில்கள்: {{count}} கோப்புகள், இந்தச் சாதனத்தில் {{size}}.",
       storageInfoLabel: "இணைத்த பில்கள் பற்றி",
       storageInfo:
-        "பில்கள் இந்தச் சாதனத்தில் ஆப்பிற்குள் வைக்கப்படும் நகல்கள். பரிவர்த்தனையை நீக்கினால் அதன் பில்லும் நீங்கும்.",
+        "பில்கள் இந்தச் சாதனத்தில் ஆப்பிற்குள் வைக்கப்படும் நகல்கள். பரிவர்த்தனையை நீக்கினால் அதன் பில்லும் நீங்கும். ஒத்திசைத்தால், அதன் கோப்பு 30 நாட்களுக்குப் பின் ஒத்திசைவுக் கோப்புறையிலிருந்து நீங்கும்.",
     },
     helpDrawer: {
       guide: {

@@ -15,3 +15,16 @@ export const requireSyncSubfolder = (name: string): SyncSubfolder => {
   }
   return name as SyncSubfolder;
 };
+
+/**
+ * The only files sync may delete: one attached bill's file. Every adapter, the
+ * desktop's main process and both phone plugins check the name again, so
+ * nothing else in the person's folder can ever be removed.
+ */
+const BILL_FILE = /^vm-bill-[A-Za-z0-9-]+\.json$/;
+
+/** Throws unless `name` is an attached bill's file. */
+export const requireBillFile = (name: string): string => {
+  if (!BILL_FILE.test(name)) throw new Error(`Not a bill file: ${name}`);
+  return name;
+};

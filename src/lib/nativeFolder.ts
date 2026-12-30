@@ -25,6 +25,12 @@ export interface VaultedFolderPlugin {
   }): Promise<{
     content: string;
   }>;
+  /** Deletes an attached bill's file (`vm-bill-<id>.json`); other names are refused, a missing file is fine. */
+  deleteBill(options: {
+    bookmark: string;
+    name: string;
+    subfolder?: string;
+  }): Promise<void>;
   /** Android only: keep access to the picked folder across restarts. */
   persist(options: { bookmark: string }): Promise<void>;
 }
