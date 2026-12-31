@@ -218,13 +218,15 @@ const MobilePickerView = ({
   // Room under the last row, so it can be scrolled clear of the keyboard.
   const keyboardHeight = useKeyboardHeight();
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredOptions = normalizedQuery
-    ? options.filter(
-        (option) =>
-          option.label.toLowerCase().includes(normalizedQuery) ||
-          option.value.toLowerCase().includes(normalizedQuery),
-      )
-    : options;
+  // Options under a heading come after all others, wherever they were listed.
+  const filteredOptions = options
+    .filter(
+      (option) =>
+        !normalizedQuery ||
+        option.label.toLowerCase().includes(normalizedQuery) ||
+        option.value.toLowerCase().includes(normalizedQuery),
+    )
+    .sort((a, b) => Number(!!a.group) - Number(!!b.group));
   const canCreate =
     !!onCreate &&
     query.trim().length > 0 &&
