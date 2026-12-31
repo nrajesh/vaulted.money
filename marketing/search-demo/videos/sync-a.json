@@ -211,6 +211,14 @@
       "ms": 600
     },
     {
+      "do": "scrollTo",
+      "target": {
+        "css": "[role=dialog] button[type=submit]"
+      },
+      "block": "center",
+      "wait": 700
+    },
+    {
       "do": "click",
       "target": {
         "css": "[role=dialog] button[type=submit]"

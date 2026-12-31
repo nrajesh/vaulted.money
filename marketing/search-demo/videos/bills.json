@@ -31,6 +31,33 @@
    "wait": 2600
   },
   {
+   "do": "click",
+   "target": {
+    "role": "combobox"
+   }
+  },
+  {
+   "do": "type",
+   "text": "last 3 days ",
+   "delay": 40
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "option",
+    "name": "Date: "
+   },
+   "wait": 900
+  },
+  {
+   "do": "click",
+   "target": {
+    "role": "button",
+    "name": "^Done$"
+   },
+   "wait": 900
+  },
+  {
    "do": "mouse",
    "x": 1100,
    "y": 620
@@ -149,6 +176,13 @@
    "wait": 2200
   },
   {
+   "do": "waitFor",
+   "target": {
+    "text": "Added 3 transactions"
+   },
+   "timeout": 15000
+  },
+  {
    "do": "zoom",
    "z": 1,
    "ease": 0.9
@@ -157,7 +191,7 @@
    "do": "glowRows",
    "target": {
     "css": "tbody tr",
-    "hasText": "Greenleaf|Harbour|Corner"
+    "hasText": "GREENLEAF|HARBOUR|CORNER"
    }
   },
   {

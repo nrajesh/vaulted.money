@@ -51,7 +51,7 @@ is the frame at 25.6 s, 800 px wide.
 - **LM Studio:** the prompts are word for word and the table and tool calls are
   crops of real pictures of real local models. The windows around them are
   drawn, and the answers are shortened, as their title bars say.
-- **Terminal:** drawn; the reply is the real one, without its Type column and a
-  closed account.
+- **Terminal:** drawn; the reply is the real one, without its Type column and
+  closed accounts.
 - **Drawn by the film:** the coffee counter, the devices, the falling bill, the
   ring around the shared payment, the words and the end card.

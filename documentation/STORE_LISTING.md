@@ -182,7 +182,7 @@ Apple lets you publish these only after a version is live: open App Accessibilit
 
 ```
 1. SCREEN RECORDING
-Attached: recorded on a physical iPhone, with spoken commentary, from launch. It shows demo data, the dashboard, plain-English search, adding a transaction, budgets, the calendar, a CSV export, and the AI permission screen (see 7). There is no account, login, user-generated content or in-app purchase: it is a one-time paid download.
+Sent with an earlier version: recorded on a physical iPhone, with spoken commentary, from launch. It shows demo data, the dashboard, plain-English search, adding a transaction, budgets, the calendar, a CSV export, and the AI permission screen (see 7). There is no account, login, user-generated content or in-app purchase: it is a one-time paid download.
 
 2. PURPOSE AND AUDIENCE
 Vaulted Money is a private personal money manager for adults. It keeps transactions, accounts, budgets, recurring payments, a cash-flow calendar and reports on the device, with no account and no server.
@@ -246,7 +246,7 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 | Apple Watch                              | Leave empty (no Watch app)                                                               |                                                   |
 | Header and Search Results tab: Universal | `store-screenshots/out/appStoreHeader/universal.png` or `universal-swap.png` (5244×2950) | `node marketing/store-screenshots/header.mjs`     |
 
-- **To remake with the next release (after 2.7.0):** Accounts and Transactions look different (day headings with totals, next payment, red, orange and grey), and the demo ledger gained a red account, a closed account and a cottage booking. That touches every picture set and film that shows either screen. Films that type an amount on a phone also show the new row of + - × ÷ = keys, and Settings has a new "Typing amounts" card. The live 2.7.0 images match the 2.7.0 app, so leave them until then.
+- **Remade 31 December 2026 for 2.8.0 and uploaded the same day (see "Status of 2.8.0"):** the iPhone, iPhone Duo, iPad and Google Play screenshot sets and the App Store header. They show day headings with totals, the next payment on each account, and red, orange and closed accounts. The box about missed payments is answered before the pictures are taken. The preview video and every film were remade from 2.8.0 as well, except the Siri video, which is a recording of a real iPhone and still true.
 - **Remade 28 December 2026 for 2.7.0 and uploaded the same day (see "Status of 2.7.0"):** every screenshot set, the header, the preview video, the share card and all films. They match the current app, share one pretend date (Friday 18 December 2026) and one set of figures (`marketing/shared/pretend.json`), and keep the side menu out of frame. New: an image of payments waiting to be checked (last in the iPhone and Android phone sets) and store-only cuts of the film for Google Play and the Microsoft Store.
 - **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad 06 list and details side by side, and last the Calendar (06 on iPhone and the closed Duo, 07 on iPad and the open Duo). The iPhone ends with 07, "Paid? Note it now, sort it later." The open Duo set puts the closed and the open Duo together second, then search to Budgets (03–06) and the Calendar (07).
 - **7 December 2026 (later):** the subtitle became "Secure, private money tracker", the homepage line since 3 December ("money tracker" is what people search for; "Private Vault, Open Code" said nothing about money). The header image and the Google Play feature graphic say it too. The lens now shows only on phones, and the iPad and Duo images leave out the two callouts under the AI caption so the screen has room. Calendar days show the bare count, as on phones. The open-Duo set's second image now shows the closed and the open Duo together (list when closed, list and details when open), in place of the list-and-details image. The desktop set (folder `desktop`, was `mac`) shows the app on a plain laptop with a keyboard and no maker's marks, for Polar, the Microsoft Store and the website alike.
@@ -403,6 +403,13 @@ Comfier
 • Syncs when you return to the app
 • Plus security and usability updates under the hood
 ```
+
+**Status of 2.8.0 (31 December 2026):** the GitHub release `v2.8.0` is published.
+
+- **App Store:** submitted 31 December 2026, "Waiting for Review". Build 39 with every text above, checked on a freshly loaded page: the new header, 7 iPhone, 10 iPhone Duo and 7 iPad pictures, and the new preview (`app-preview-280.mp4`, cover image: the opening card). It goes live by itself after approval. 2.7.0 is the version on sale until then. Apple took about 15 minutes to process the preview; the cover image can only be chosen after that.
+- **Google Play:** sent for review 31 December 2026 (4 changes): Production 20800 (2.8.0) to everyone with the 2.8.0 notes, and the phone and both tablet screenshot sets (names such as `play-phone-01-280.png`; picture 4 of each set is unchanged, so Play kept its older name). The texts, icon, feature graphic and promo video are unchanged. No device lost support. Managed publishing is on, so approval publishes nothing until "Publish".
+- **Microsoft Store:** 2.7.0 is skipped. Still to do on the draft of submission 4: packages of 2.8.0 built on the Windows PC, the 2.8.0 notes for PC, the new `windowsStore` screenshots and the new trailer (`vaulted-money-film-windows.mp4`), then submit.
+- **YouTube and the Google Play promo video:** still the 2.7.0 cuts. The new films are in `marketing/showreel/final/` and `marketing/search-demo/final/`; the homepage plays them from the site once this is on `main`. YouTube cannot swap the file behind a link, so a new upload also means a new link in the playlist and on Google Play.
 
 ### Release notes for 2.7.0 [500]
 
@@ -692,6 +699,8 @@ On 14 December 2026 (2.5.0) the phone and both tablet sets were replaced with th
 Upload screenshots in headline order: 1 "Your money never leaves your device", 2 "Ask it like you'd say it", 3 "Your money. Your labels. Your rules.", 4 "AI when you want it", 5 "Every budget at a glance", 6 "Room to breathe on big screens" (tablets only), 7 "Bills on the calendar". The phone set skips 6 and ends with "Paid? Note it now, sort it later."
 
 **Remade 28 December 2026 for 2.7.0:** all three screenshot sets, sent for review that day. The feature graphic came out identical to the live one, so it was left alone. The promo video for Google Play is now its own cut, `marketing/showreel/final/vaulted-money-film-android.mp4`, which shows only an Android phone and tablet. It is on YouTube (public) since 28 December 2026: https://www.youtube.com/watch?v=v6S0qjEAXlI. The listing sent for review uses that address, in place of the film above, whose video is now unlisted. Do not delete the old video until 2.7.0 is published.
+
+**Remade 31 December 2026 for 2.8.0:** all three screenshot sets, sent for review that day. The feature graphic came out identical again and was left alone. Uploading a set at once shuffles its order: untick the pictures and tick them again in headline order, then press the attach button.
 
 ---
 

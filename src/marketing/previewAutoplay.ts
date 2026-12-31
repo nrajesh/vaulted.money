@@ -296,6 +296,26 @@ export function pretendNow(now: string | undefined, random: number) {
   };
 }
 
+/**
+ * The demo ledger has payments whose day passed, asked about at the top of
+ * Transactions. Skips them before the recording starts, so the box does not
+ * cover the list. The first press opens a question, the second answers it.
+ */
+async function skipMissedPayments(): Promise<void> {
+  domApi.navigate("/transactions");
+  await domApi.click("button", "Skip all");
+  await sleep(600);
+  Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '[role="alertdialog"] button, [role="dialog"] button',
+    ),
+  )
+    .find((button) => button.textContent?.trim() === "Skip all")
+    ?.click();
+  // Until the message with Undo has gone.
+  await sleep(9000);
+}
+
 /** Makes the demo data, opens "Home Budget", then plays the story. */
 export async function startPreviewAutoplay(): Promise<void> {
   const letTimeRun = pretendNow(
@@ -318,6 +338,7 @@ export async function startPreviewAutoplay(): Promise<void> {
     await sleep(200);
   }
   await sleep(2000);
+  await skipMissedPayments();
   mark("start");
   await runPreviewStory(PREVIEW_STORY, domApi);
 }

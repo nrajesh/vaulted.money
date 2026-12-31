@@ -25,6 +25,7 @@ import {
   SEED,
   hideSidebar,
   seedRandom,
+  skipMissedPayments,
 } from "../../shared/capture.mjs";
 import { findAntiGoals } from "../../shared/antiGoals.mjs";
 import { DEVICES } from "./capture.devices.mjs";
@@ -120,6 +121,7 @@ async function open(browser, device) {
       if (attempt === 3) throw error;
     }
   }
+  await skipMissedPayments(page, `${BASE}/transactions`);
   await page.evaluate(
     (t) => localStorage.setItem("vite-ui-theme", t),
     spec.theme,

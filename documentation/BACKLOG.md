@@ -31,7 +31,7 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 
 ## Found while filming (28 December 2026)
 
-- **Search films:** `marketing/search-demo` still names "CleanCo" and "FitLab Gym", which real companies use. Change them when those films are next made.
+- **Scan bills, while saving:** for a moment every row says "A purchase with the same date, payee and amount exists", because the check runs again on the entries just added (2.8.0, seen 31 December 2026). Stop checking once Add is pressed.
 - **Search on a phone:** with a long sentence and several filters understood, "Apply all" can sit above the visible part of the short suggestion list, so it has to be scrolled to.
 
 ## Accessibility still to finish
