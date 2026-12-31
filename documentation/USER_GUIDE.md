@@ -60,6 +60,8 @@ Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50
 
 **Colours for payments to come.** A payment that is still to come says how soon it is. It turns **orange** when it is due within 3 days, and **red** when it leaves its account below its limit at the end of that day (see [Account limits](#account-limits-and-closed-accounts)). The app looks a month ahead.
 
+## Scheduled Payments
+
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
 **Which day of the month.** A schedule that repeats every so many months or years also asks **On the**:
@@ -70,7 +72,7 @@ A transaction that comes back on a schedule has a **Repeats** setting (for examp
 
 The window shows the next three dates, so you can see that you picked the right thing. If you use the app on more than one device, update all of them to 2.8.0 or later: an older version does not know these choices and would use the plain day of the month.
 
-**Missed payments.** Scheduled payments are added when the app is open. If one came due while it was closed, it waits at the top of Transactions under **Missed payments**. **Add** records it on the day it was due, and **Skip** leaves it out (it asks first). **Add all** and **Skip all** answer every one at once. A payment you already typed in yourself for that day is not asked about, and a transfer is asked about once. With sync on, answering on one device is enough.
+**Missed payments.** Scheduled payments are added when the app is open. If one came due while it was closed, it waits at the top of Transactions under **Missed payments**. **Add** records it on the day it was due, and **Skip** leaves it out (it asks first). **Add all** and **Skip all** answer every one at once. A payment you already typed in yourself for that day is not asked about, and a transfer is asked about once. With sync on, answering on one device is enough. To try it without waiting, **Generate demo data**: every demo ledger has some.
 
 **Starting a schedule late.** A new schedule can start up to a year ago. When you save it, the app asks whether to record the payments it missed as well: **Record and schedule** adds them on their own days, **Only schedule** leaves them out (choose this if you entered them yourself). Either way the schedule carries on from its next date.
 
@@ -276,6 +278,17 @@ Encrypted backups are recommended when the file may live in cloud storage or on 
 **Attached bills in backups.** **Export backup** saves a `.json` file or, when you have attached bills, a `.zip`: the usual backup plus every bill. The message afterwards says how many bills are in it and, on a phone, where the file is. A `bills` folder in your sync folder can hold more files than that, because files of removed bills stay there for 30 days (see sync below). Encrypted exports and scheduled backups stay `.lock` files and carry the bills inside. **Import** takes `.json`, `.zip` and `.lock` files. If a bill in the file is missing, renamed or damaged, or its transaction is not in the backup, it is skipped and the import says how many; nothing else is affected. Older `.json` backups still restore (they have no bills); bills of transactions that come back are kept.
 
 **Scheduled backups** are always encrypted: you choose a password when you set one up, and you need it to restore any of its files. The password stays on this device and is never put in a backup or export, so after restoring onto another device, set the schedule up again there. A schedule made before this rule without a password is paused; delete it and create it again.
+
+### Demo data
+
+**Generate demo data** (under **Reset & demo**, or on the ledgers screen) replaces everything in the app with four made-up ledgers, dated so that they end today. Use it on a device without your own books, or save a backup first. Besides years of history, each ledger has something waiting:
+
+| Ledger           | Missed payments                                                      | Repeats worth opening                                                                                     |
+| ---------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Home Budget      | Three: a quarterly one, a transfer to savings and a one-time payment | The 31st, the second Tuesday, and a lesson that moves to the Friday before a weekend                      |
+| Child Budget     | Seven weeks of swimming lessons (**Show all**, **Add all**)          | The first Saturday, and the last day of the month                                                         |
+| Offshore         | One in rupees and a transfer from euros to rupees                    | The last weekday, the fourth Thursday once a year, and a service that moves to the Monday after a weekend |
+| Freelance Studio | A fee you receive and the accountant's bill                          | The last Friday, the first Monday every two months, and one that is due every day                         |
 
 ### Safety copies
 

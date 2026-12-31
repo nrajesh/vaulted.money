@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { generateDiverseDemoData } from "@/utils/demoDataGenerator";
+import { missedPayments } from "@/utils/missedPayments";
 import { handleApiRequest } from "./handleRequest";
 import type { ApiResponse, HttpMethod } from "./http";
 
@@ -98,6 +99,24 @@ describe("demo change history", () => {
 });
 
 describe("demo data in the real app", () => {
+  it("asks about missed payments in every ledger", async () => {
+    const waiting: Record<string, number> = {};
+    for (const { id, name } of ledgers) {
+      const payments = missedPayments(
+        await dataProvider.getScheduledTransactions(id),
+        await dataProvider.getTransactions(id),
+      );
+      waiting[name] = payments.length;
+    }
+    // A transfer is asked about once.
+    expect(waiting).toEqual({
+      "Home Budget": 3,
+      "Child Budget": 7,
+      Offshore: 2,
+      "Freelance Studio": 2,
+    });
+  });
+
   it("has budget history to ask about, with missed and skipped budgets", async () => {
     const history = await json<{
       data: {

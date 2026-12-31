@@ -308,17 +308,64 @@ describe("demo plan: scenarios", () => {
       // Only a weekend can come after it.
       expect(left, date).toBeLessThan(day.getDay() === 5 ? 3 : 1);
     }
+  });
 
-    const late = scheduled.filter((s) => s.missed_dates?.length);
-    expect(late).toHaveLength(1);
-    expect(late[0].missed_dates).toHaveLength(1);
-    const day = late[0].missed_dates![0];
-    expect(new Date(day).getTime()).toBeLessThan(NOW.getTime());
+  // Every ledger can be used to try them, whatever day the demo is made on.
+  it.each([
+    ["an ordinary day", new Date(2026, 9, 28, 15, 30)],
+    ["the last day of a year", new Date(2026, 11, 31, 9)],
+    ["a leap day", new Date(2032, 1, 29, 23)],
+    ["the first of a month", new Date(2027, 1, 1, 8)],
+  ])("has missed payments in every ledger, made on %s", (_day, now) => {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const made = buildDemoPlan(now, 7);
+    for (const plan of made) {
+      const waiting = plan.scheduled.filter((s) => s.missed_dates?.length);
+      expect(waiting.length, plan.ledger.name).toBeGreaterThan(0);
+      for (const s of plan.scheduled) {
+        const next = new Date(s.date).getTime();
+        if (!s.end_date) expect(next, s.key).toBeGreaterThan(today.getTime());
+        for (const day of s.missed_dates ?? []) {
+          const missed = new Date(day);
+          expect(missed.getTime(), s.key).toBeLessThan(today.getTime());
+          expect(missed.getTime(), s.key).toBeGreaterThan(
+            today.getTime() - 100 * 86_400_000,
+          );
+          // Nothing recorded it already, or there would be nothing to ask.
+          expect(
+            plan.transactions.some(
+              (t) => t.scheduleKey === s.key && t.date === day,
+            ),
+          ).toBe(false);
+        }
+      }
+    }
+    const of = (name: string) =>
+      made.find((plan) => plan.ledger.name === name)!.scheduled;
+    // More than the five that show at first.
     expect(
-      all((p) => p.transactions).some(
-        (t) => t.scheduleKey === late[0].key && t.date === day,
-      ),
-    ).toBe(false);
+      of("Child Budget").find((s) => s.key === "swimming")!.missed_dates,
+    ).toHaveLength(7);
+    // Both halves of a missed transfer, also between currencies.
+    const pot = of("Offshore").filter((s) => s.key.startsWith("repair-pot"));
+    expect(pot.map((s) => s.currency)).toEqual(["EUR", "INR"]);
+    expect(pot[0].missed_dates).toEqual(pot[1].missed_dates);
+    expect(pot[0].transfer_id).toBe(pot[1].transfer_id);
+    // Saturday moved to the Friday before and the Monday after.
+    const day = (name: string, key: string) =>
+      new Date(of(name).find((s) => s.key === key)!.date).getDay();
+    expect(day("Home Budget", "piano")).toBe(5);
+    expect(day("Offshore", "lift")).toBe(1);
+    expect(day("Home Budget", "book-club")).toBe(2);
+    expect(day("Child Budget", "comics")).toBe(6);
+    expect(day("Freelance Studio", "assistant")).toBe(5);
+  });
+
+  it("repeats on every kind of day the schedule window offers", () => {
+    const days = all((p) => p.scheduled).map((s) => s.repeat_on);
+    for (const place of ["first", "second", "fourth", "last"])
+      expect(days.some((day) => day?.startsWith(`${place}-`))).toBe(true);
+    expect(days).toContain("31");
   });
 
   it("replays schedules as flagged transactions", () => {

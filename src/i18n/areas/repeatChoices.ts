@@ -41,9 +41,24 @@ const words = (
     string
   >,
   arrange: Record<"start" | "done" | "hint", string>,
+  /** Help cards, each a title and a body. */
+  help: Record<"missedPayments" | "repeatDay" | "rearrange", string[]>,
+  /** The parts of the User Guide those cards preview. */
+  guide: Record<"schedules" | "order", string[]>,
 ) => ({
   scheduled: { repeatOn, missed },
   accounts: { arrange },
+  helpDrawer: {
+    cards: Object.fromEntries(
+      Object.entries(help).map(([id, [title, body]]) => [id, { title, body }]),
+    ),
+    guide: Object.fromEntries(
+      Object.entries(guide).map(([id, [title, summary]]) => [
+        id,
+        { title, summary },
+      ]),
+    ),
+  },
 });
 
 export const repeatChoicesWords: AreaTranslations = {
@@ -91,6 +106,30 @@ export const repeatChoicesWords: AreaTranslations = {
       done: "Done",
       hint: "Drag the dots to move an account.",
     },
+    {
+      missedPayments: [
+        "Payments you missed",
+        "If a scheduled payment came due while the app was closed, it waits at the top of Transactions. Add records it on its own day, Skip leaves it out.",
+      ],
+      repeatDay: [
+        "Pick the exact day",
+        "Under Repeats, On the sets a day such as the last weekday or the second Tuesday. A payment on the 31st uses the last day of a shorter month.",
+      ],
+      rearrange: [
+        "Change the order",
+        "On a phone or tablet, tap Rearrange at the bottom, drag the dots and tap Done. With a mouse, just drag the dots.",
+      ],
+    },
+    {
+      schedules: [
+        "Scheduled payments",
+        "A schedule adds its payment on the day it is due, when the app is open. One that came due while it was closed waits at the top of Transactions for Add or Skip. Monthly and yearly ones can fall on a day such as the last weekday.",
+      ],
+      order: [
+        "Changing the order of accounts",
+        "On a touch screen the dots show only after you tap Rearrange, so scrolling never moves an account. Tap Done when you are finished.",
+      ],
+    },
   ),
   es: words(
     {
@@ -136,6 +175,30 @@ export const repeatChoicesWords: AreaTranslations = {
       done: "Listo",
       hint: "Arrastra los puntos para mover una cuenta.",
     },
+    {
+      missedPayments: [
+        "Pagos que se te pasaron",
+        "Si un pago programado venció con la aplicación cerrada, espera arriba en Transacciones. Añadir lo registra en su día; Omitir lo deja fuera.",
+      ],
+      repeatDay: [
+        "Elige el día exacto",
+        "En la repetición, El fija un día como el último laborable o el segundo martes. Un pago del día 31 usa el último día de los meses más cortos.",
+      ],
+      rearrange: [
+        "Cambiar el orden",
+        "En un móvil o una tableta, toca Reordenar abajo, arrastra los puntos y toca Listo. Con un ratón, arrastra los puntos directamente.",
+      ],
+    },
+    {
+      schedules: [
+        "Pagos programados",
+        "Un pago programado se añade el día que vence, con la aplicación abierta. Si venció mientras estaba cerrada, espera arriba en Transacciones a que elijas Añadir u Omitir. Los mensuales y anuales pueden caer en un día como el último laborable.",
+      ],
+      order: [
+        "Cambiar el orden de las cuentas",
+        "En una pantalla táctil los puntos solo aparecen al tocar Reordenar, así que al desplazarte nunca mueves una cuenta. Toca Listo al terminar.",
+      ],
+    },
   ),
   zh: words(
     {
@@ -178,6 +241,30 @@ export const repeatChoicesWords: AreaTranslations = {
       start: "调整顺序",
       done: "完成",
       hint: "拖动圆点以移动账户。",
+    },
+    {
+      missedPayments: [
+        "错过的付款",
+        "如果计划付款到期时应用未打开，它会在“交易”顶部等待。“添加”会记在到期当天，“跳过”则不记录。",
+      ],
+      repeatDay: [
+        "选择确切的日期",
+        "在重复设置中，可以用“日期”选择最后一个工作日或第二个星期二等。31 日的付款在较短的月份使用当月最后一天。",
+      ],
+      rearrange: [
+        "调整账户顺序",
+        "在手机或平板上，点按底部的“调整顺序”，拖动圆点，然后点按“完成”。使用鼠标时直接拖动圆点即可。",
+      ],
+    },
+    {
+      schedules: [
+        "计划付款",
+        "应用打开时，计划付款会在到期当天自动添加。若到期时应用未打开，它会在“交易”顶部等待你选择“添加”或“跳过”。按月和按年的计划可以设在最后一个工作日等日子。",
+      ],
+      order: [
+        "调整账户顺序",
+        "在触摸屏上，点按“调整顺序”后才会显示圆点，因此滚动时不会移动账户。完成后点按“完成”。",
+      ],
     },
   ),
   nl: words(
@@ -224,6 +311,30 @@ export const repeatChoicesWords: AreaTranslations = {
       done: "Klaar",
       hint: "Sleep de puntjes om een rekening te verplaatsen.",
     },
+    {
+      missedPayments: [
+        "Gemiste betalingen",
+        "Viel een geplande betaling toen de app dicht was, dan wacht ze bovenaan Transacties. Toevoegen boekt haar op haar eigen dag, Overslaan laat haar weg.",
+      ],
+      repeatDay: [
+        "Kies de precieze dag",
+        "Bij de herhaling kies je met Op de een dag, zoals de laatste werkdag of de tweede dinsdag. Een betaling op de 31e gebruikt in kortere maanden de laatste dag.",
+      ],
+      rearrange: [
+        "De volgorde wijzigen",
+        "Tik op een telefoon of tablet onderaan op Volgorde wijzigen, sleep de puntjes en tik op Klaar. Met een muis sleep je de puntjes meteen.",
+      ],
+    },
+    {
+      schedules: [
+        "Geplande betalingen",
+        "Een geplande betaling wordt toegevoegd op de dag zelf, als de app open is. Viel ze toen de app dicht was, dan wacht ze bovenaan Transacties op Toevoegen of Overslaan. Maandelijkse en jaarlijkse kunnen op een dag vallen zoals de laatste werkdag.",
+      ],
+      order: [
+        "De volgorde van rekeningen wijzigen",
+        "Op een aanraakscherm verschijnen de puntjes pas als je op Volgorde wijzigen tikt, dus scrollen verplaatst nooit een rekening. Tik op Klaar als je klaar bent.",
+      ],
+    },
   ),
   ta: words(
     {
@@ -268,6 +379,30 @@ export const repeatChoicesWords: AreaTranslations = {
       start: "வரிசை மாற்று",
       done: "முடிந்தது",
       hint: "கணக்கை நகர்த்தப் புள்ளிகளை இழுக்கவும்.",
+    },
+    {
+      missedPayments: [
+        "தவறிய கட்டணங்கள்",
+        "செயலி மூடியிருந்தபோது ஒரு திட்டமிட்ட கட்டணத்தின் நாள் வந்தால், அது பரிவர்த்தனைகளின் மேலே காத்திருக்கும். சேர் என்பது அதை அதன் நாளில் பதிவு செய்யும்; தவிர் என்பது அதை விட்டுவிடும்.",
+      ],
+      repeatDay: [
+        "சரியான நாளைத் தேர்ந்தெடுக்கவும்",
+        "மீண்டும் வருவதில், கடைசி வேலை நாள் அல்லது இரண்டாம் செவ்வாய் போன்ற நாளை அமைக்கலாம். 31-ஆம் தேதி கட்டணம் குறைந்த நாட்கள் உள்ள மாதங்களில் கடைசி நாளைப் பயன்படுத்தும்.",
+      ],
+      rearrange: [
+        "வரிசையை மாற்றவும்",
+        "தொலைபேசி அல்லது டேப்லெட்டில் கீழே உள்ள வரிசை மாற்று என்பதைத் தட்டி, புள்ளிகளை இழுத்து, முடிந்தது என்பதைத் தட்டவும். மவுஸ் இருந்தால் புள்ளிகளை நேரடியாக இழுக்கவும்.",
+      ],
+    },
+    {
+      schedules: [
+        "திட்டமிட்ட கட்டணங்கள்",
+        "செயலி திறந்திருக்கும்போது, திட்டமிட்ட கட்டணம் அதன் நாளில் சேர்க்கப்படும். செயலி மூடியிருந்தபோது நாள் வந்திருந்தால், பரிவர்த்தனைகளின் மேலே சேர் அல்லது தவிர் என்ற உங்கள் தேர்வுக்குக் காத்திருக்கும். மாத, ஆண்டுக் கட்டணங்கள் கடைசி வேலை நாள் போன்ற நாளில் வரலாம்.",
+      ],
+      order: [
+        "கணக்குகளின் வரிசையை மாற்றுதல்",
+        "தொடுதிரையில் வரிசை மாற்று என்பதைத் தட்டிய பிறகே புள்ளிகள் தோன்றும்; எனவே உருட்டும்போது கணக்கு நகராது. முடித்ததும் முடிந்தது என்பதைத் தட்டவும்.",
+      ],
     },
   ),
 };

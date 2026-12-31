@@ -518,7 +518,21 @@ Each entry records why something was built the way it was, and what it cost.
     - **Decision**: A new schedule can start up to a year ago. Saving asks whether to record the missed days, then the schedule is saved with its next date.
     - **Consequences**:
         - **Pros**: Nothing is posted without being asked for, and recorded payments belong to the series.
-        - **Cons**: Editing a saved schedule still only moves it forward. The Local API never records missed days.
+        - **Cons**: Editing a saved schedule still only moves it forward.
+
+- **[2026-12] Payments missed while the app was closed wait for an answer**
+    - **Context**: There is no server, so nothing is posted while the app is closed. Such a day was passed over without a word, and people found a payment missing weeks later.
+    - **Decision**: The day is kept on the schedule (`missed_dates`) and Transactions asks: Add or Skip. It is never posted by itself, because the person may have typed it in, or not paid it.
+    - **Consequences**:
+        - **Pros**: Nothing is lost or invented, and the question syncs with the schedule, so one device answers for all.
+        - **Cons**: Days missed before this version are not known. A device on an older version does not ask.
+
+- **[2026-12] One rule works out every schedule date**
+    - **Context**: Adding a month to 31 January gave 3 March, and the schedule stayed on the 3rd. Screens, forecast and posting each did their own sums.
+    - **Decision**: `repeatRule.ts` works out every date. The day a schedule aims for (`repeat_on`) is saved apart from its next date.
+    - **Consequences**:
+        - **Pros**: Month ends, named days and weekends agree everywhere, also in the Local API.
+        - **Cons**: A device on an older version ignores the rule until it is updated.
 
 <!--
 Template for a new entry:
