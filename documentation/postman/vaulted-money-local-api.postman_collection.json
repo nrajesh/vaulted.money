@@ -8259,6 +8259,98 @@
           ]
         },
         {
+          "name": "Weekend rule on a named day -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"The error names the field\", () => {",
+                  "    pm.expect(pm.response.json().error.message).to.include(\"weekend_rule\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/scheduled-transactions/{{scheduledId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "ledgers",
+                "{{ledgerId}}",
+                "scheduled-transactions",
+                "{{scheduledId}}"
+              ]
+            },
+            "description": "weekend_rule moves a day of the month off a weekend. This schedule repeats on \"last-weekday\", which already says what it is, so the request is refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weekend_rule\": \"before\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/ledgers/{{ledgerId}}/scheduled-transactions/{{scheduledId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": [
+                    "ledgers",
+                    "{{ledgerId}}",
+                    "scheduled-transactions",
+                    "{{scheduledId}}"
+                  ]
+                },
+                "description": "weekend_rule moves a day of the month off a weekend. This schedule repeats on \"last-weekday\", which already says what it is, so the request is refused.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"weekend_rule\": \"before\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"bad_request\",\n    \"message\": \"\\\"weekend_rule\\\" needs a day of the month; this schedule repeats on \\\"last-weekday\\\"\"\n  }\n}"
+            }
+          ]
+        },
+        {
           "name": "Delete recurring transaction",
           "event": [
             {

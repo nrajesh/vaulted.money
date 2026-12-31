@@ -1375,6 +1375,41 @@ describe("scheduled transactions", () => {
       expect((await call("PATCH", url, body)).status).toBe(400);
   });
 
+  it("refuses a weekend rule on a named day instead of dropping it", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const made = await schedule(base, { repeat_on: "last-weekday" });
+    const url = `${base}/scheduled-transactions/${made.id}`;
+    for (const body of [
+      { weekend_rule: "before" },
+      { repeat_on: "first-monday", weekend_rule: "after" },
+    ]) {
+      const refused = await call("PATCH", url, body);
+      expect(refused.status).toBe(400);
+      expect(JSON.stringify(refused.body)).toContain("weekend_rule");
+    }
+    const { id: _id, next_date: _next, created_at: _at, ...copy } = made;
+    expect(
+      (
+        await call("POST", `${base}/scheduled-transactions`, {
+          ...copy,
+          weekend_rule: "before",
+        })
+      ).status,
+    ).toBe(400);
+
+    // Leaving the named day in the same request is fine, and so is naming a
+    // day later: the weekend rule then goes.
+    expect(
+      await ok(call("PATCH", url, { repeat_on: "31", weekend_rule: "before" })),
+    ).toMatchObject({ repeat_on: "31", weekend_rule: "before" });
+    expect(
+      await ok(call("PATCH", url, { repeat_on: "last-weekday" })),
+    ).toMatchObject({ repeat_on: "last-weekday", weekend_rule: null });
+    expect(
+      await ok(call("PATCH", url, { repeat_on: null, weekend_rule: "after" })),
+    ).toMatchObject({ weekend_rule: "after" });
+  });
+
   it("answers missed payments, one day or all", async () => {
     const ledger = await createLedger("EUR");
     const base = `/ledgers/${ledger.id}`;
@@ -1409,6 +1444,53 @@ describe("scheduled transactions", () => {
     expect(await ok(call("POST", url, { action: "add" }))).toMatchObject({
       settled: 0,
     });
+  });
+
+  it("does not add a missed payment that is already recorded", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const made = await schedule(base);
+    await db.scheduled_transactions.update(made.id, {
+      missed_dates: [
+        "2089-10-31T12:00:00",
+        "2089-11-30T12:00:00",
+        "2089-12-31T12:00:00",
+      ],
+    });
+    const entry = {
+      user_id: ledger.id,
+      account: "Bank",
+      vendor: "Landlord",
+      category: "Rent",
+      amount: -950,
+      currency: "EUR",
+      created_at: "2089-12-31T12:00:00.000Z",
+    };
+    await db.transactions.bulkAdd([
+      // Typed in by hand.
+      { ...entry, id: "hand", date: "2089-11-30T12:00:00" },
+      // Posted on another device, and its amount corrected there.
+      {
+        ...entry,
+        id: "synced",
+        date: "2089-12-31T12:00:00",
+        amount: -975,
+        recurrence_id: made.id,
+      },
+    ]);
+    expect(
+      await ok(
+        call("POST", `${base}/scheduled-transactions/${made.id}/missed`, {
+          action: "add",
+        }),
+      ),
+    ).toMatchObject({ settled: 3, schedule: { missed_dates: [] } });
+    const days = (await db.transactions.toArray()).map((t) => t.date).sort();
+    expect(days).toEqual([
+      "2089-10-31T12:00:00",
+      "2089-11-30T12:00:00",
+      "2089-12-31T12:00:00",
+    ]);
   });
 
   it("skips and deletes both sides of a transfer kept as two schedules", async () => {

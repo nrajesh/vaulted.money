@@ -5,7 +5,7 @@ import type {
 } from "@/types/dataProvider";
 import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 import { recordAdded } from "@/utils/changeHistory";
-import { notYetRecorded } from "@/utils/forecasting";
+import { recordedMatcher } from "@/utils/forecasting";
 
 /*
  * Scheduled payments whose day passed while the app was closed. They are kept
@@ -22,6 +22,10 @@ export interface MissedPayment {
   day: string;
 }
 
+const daysOf = (schedule: ScheduledTransaction) => [
+  ...new Set((schedule.missed_dates ?? []).map(formatDateToYYYYMMDD)),
+];
+
 const pairOf = (
   schedule: ScheduledTransaction,
   schedules: ScheduledTransaction[],
@@ -33,52 +37,67 @@ const pairOf = (
       other.id !== schedule.id,
   );
 
+/** Every missed day that is kept, a transfer's once. */
+const waitingPayments = (schedules: ScheduledTransaction[]): MissedPayment[] =>
+  schedules.flatMap((schedule) => {
+    const days = daysOf(schedule);
+    if (!days.length) return [];
+    const pair = pairOf(schedule, schedules);
+    // A transfer is two schedules; ask once, on the side the money leaves.
+    const asked = pair && schedule.amount > 0 ? daysOf(pair) : [];
+    return days
+      .filter((day) => !asked.includes(day))
+      .map((day) => ({ schedule, ...(pair && { pair }), day }));
+  });
+
+/**
+ * The ones that are not in the books after all: posted by the schedule or a
+ * transfer's other half (on another device, say), or typed in by hand. An
+ * entry typed in by hand stands for one payment, the first that fits.
+ */
+function notRecorded(
+  payments: MissedPayment[],
+  transactions: Transaction[],
+  schedules: ScheduledTransaction[],
+): MissedPayment[] {
+  const known = new Set(schedules.map(({ id }) => id));
+  const posted = new Set<string>();
+  const byHand: Transaction[] = [];
+  for (const entry of transactions) {
+    // What another schedule posted is that schedule's payment, however equal.
+    if (entry.recurrence_id && known.has(entry.recurrence_id))
+      posted.add(`${entry.recurrence_id} ${formatDateToYYYYMMDD(entry.date)}`);
+    else byHand.push(entry);
+  }
+  const isByHand = recordedMatcher(byHand);
+  return payments.filter(({ schedule, pair, day }) => {
+    if ([schedule.id, pair?.id].some((id) => posted.has(`${id} ${day}`)))
+      return false;
+    const payment = { ...schedule, date: toStoredDate(day) };
+    // A schedule made from a detected transfer can hold the bank's wording,
+    // and so can the entry when it came from a statement.
+    return !(
+      (pair && isByHand({ ...payment, vendor: pair.account })) ||
+      isByHand(payment)
+    );
+  });
+}
+
 /** The missed payments still to be answered, newest first. */
 export function missedPayments(
   schedules: ScheduledTransaction[],
   transactions: Transaction[],
   now: Date = new Date(),
 ): MissedPayment[] {
-  const waiting = schedules.filter((s) => s.missed_dates?.length);
-  if (!waiting.length) return [];
-
   const today = formatDateToYYYYMMDD(now);
-  const posted = new Set(
-    transactions.flatMap((entry) =>
-      entry.recurrence_id
-        ? [`${entry.recurrence_id} ${formatDateToYYYYMMDD(entry.date)}`]
-        : [],
-    ),
+  // Later than today only when the device's clock was ahead.
+  const open = waitingPayments(schedules).filter(({ day }) => day <= today);
+  if (!open.length) return [];
+  return notRecorded(open, transactions, schedules).sort(
+    (a, b) =>
+      b.day.localeCompare(a.day) ||
+      a.schedule.vendor.localeCompare(b.schedule.vendor),
   );
-  const open = waiting.flatMap((schedule) => {
-    const pair = pairOf(schedule, schedules);
-    // A transfer is two schedules; ask once.
-    if (pair && schedule.amount > 0 && pair.missed_dates?.length) return [];
-    return [...new Set(schedule.missed_dates!.map(formatDateToYYYYMMDD))]
-      .filter(
-        (day) =>
-          // Later than today only when the device's clock was ahead.
-          day <= today &&
-          ![schedule.id, pair?.id].some((id) => posted.has(`${id} ${day}`)),
-      )
-      .map((day) => ({ ...schedule, date: toStoredDate(day), schedule, pair }));
-  });
-  // One typed in by hand for the same day is not missing either.
-  const missing = notYetRecorded(
-    open as unknown as Transaction[],
-    transactions,
-  ) as unknown as typeof open;
-  return missing
-    .map(({ schedule, pair, date }) => ({
-      schedule,
-      ...(pair && { pair }),
-      day: formatDateToYYYYMMDD(date),
-    }))
-    .sort(
-      (a, b) =>
-        b.day.localeCompare(a.day) ||
-        a.schedule.vendor.localeCompare(b.schedule.vendor),
-    );
 }
 
 /** The entries one day of a schedule stands for: one, or a transfer's two. */
@@ -126,7 +145,8 @@ async function entriesFor(
 
 /**
  * Answers missed payments: `add` records each on the day it was due, otherwise
- * they are left out. Either way they are not asked about again. All or
+ * they are left out. Either way they are not asked about again. One that is
+ * already recorded is answered without adding it a second time. All or
  * nothing, so an entry can never be saved with its question still open.
  * What was added is one entry in Change history, where undo asks again.
  */
@@ -139,13 +159,39 @@ export async function settleMissed(
   const added: Transaction[] = [];
   const result = await dp.allOrNothing(async () => {
     let settled = 0;
+    // Looked up once, before anything is added: two equal payments answered
+    // together are two payments, not one recorded twice.
+    const recorded = new Set<string>();
+    if (add) {
+      const schedules = await dp.getScheduledTransactions(ledgerId);
+      const keysOf = ({ schedule, pair, day }: MissedPayment) =>
+        [schedule.id, pair?.id].map((id) => `${id} ${day}`);
+      const asked = new Set(
+        answers.map(({ scheduleId, day }) => `${scheduleId} ${day}`),
+      );
+      const isAsked = (payment: MissedPayment) =>
+        keysOf(payment).some((key) => asked.has(key));
+      const waiting = waitingPayments(schedules);
+      // An entry typed in by hand stands for an equal payment that was not
+      // asked about first: the list hides that one and shows the one answered.
+      const inOrder = [
+        ...waiting.filter((payment) => !isAsked(payment)),
+        ...waiting.filter(isAsked),
+      ];
+      const missing = new Set(
+        notRecorded(inOrder, await dp.getTransactions(ledgerId), schedules),
+      );
+      for (const payment of inOrder)
+        if (!missing.has(payment))
+          keysOf(payment).forEach((k) => recorded.add(k));
+    }
     for (const { scheduleId, day } of answers) {
       const schedules = await dp.getScheduledTransactions(ledgerId);
       const schedule = schedules.find((s) => s.id === scheduleId);
       const isDay = (date: string) => formatDateToYYYYMMDD(date) === day;
       if (!schedule?.missed_dates?.some(isDay)) continue;
       const pair = pairOf(schedule, schedules);
-      if (add) {
+      if (add && !recorded.has(`${scheduleId} ${day}`)) {
         for (const entry of await entriesFor(dp, schedule, pair, day))
           added.push(await dp.addTransaction(entry));
       }

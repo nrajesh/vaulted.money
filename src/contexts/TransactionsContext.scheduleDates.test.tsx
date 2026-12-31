@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { undoRun } from "@/utils/changeHistory";
-import { missedPayments } from "@/utils/missedPayments";
+import { missedPayments, settleMissed } from "@/utils/missedPayments";
 import { catchUp, clockWentBack } from "@/utils/scheduleUtils";
 import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -591,6 +591,47 @@ describe("payments missed while the app was closed", () => {
       expect(side.missed_dates).toEqual([]);
   });
 
+  it("adds both of two equal payments answered together", async () => {
+    await waiting();
+    await waiting();
+    const result = await opened(2);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
+  it("adds nothing for a transfer when one side was already posted", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    const out = await waiting({ ...pair, vendor: "Savings" });
+    const back = await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    await opened(1);
+    await provider.addTransaction({
+      user_id: "home",
+      account: "Savings",
+      vendor: "Checking",
+      category: "Transfer",
+      amount: 950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+      recurrence_id: back.id,
+    });
+    await settleMissed(
+      provider,
+      "home",
+      [{ scheduleId: out.id, day: "2026-12-26" }],
+      true,
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(1);
+    for (const side of await provider.getScheduledTransactions("home"))
+      expect(side.missed_dates).toEqual([]);
+  });
+
   it("lists what was added in Change history, and undo asks again", async () => {
     const pair = { category: "Transfer", transfer_id: "pair" };
     await waiting({ ...pair, vendor: "Savings" });
@@ -672,6 +713,86 @@ describe("payments missed while the app was closed", () => {
     );
     expect(result.current.missedPayments).toEqual([]);
   });
+
+  const byHand = (fields: object = {}) =>
+    provider.addTransaction({
+      user_id: "home",
+      account: "Checking",
+      vendor: "Harbour Rentals",
+      category: "Housing",
+      amount: -950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+      ...fields,
+    });
+
+  it("still asks when an equal schedule posted its own payment that day", async () => {
+    await waiting();
+    const other = await waiting({ date: "2027-03-26T12:00:00" });
+    await byHand({ recurrence_id: other.id, is_scheduled_origin: true });
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+  });
+
+  it("lets one entry typed in by hand stand for one payment only", async () => {
+    await waiting();
+    await waiting();
+    await byHand();
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+  });
+
+  it("adds the right number when equal payments are answered one by one", async () => {
+    const made = [await waiting(), await waiting()];
+    await opened(2);
+    await byHand();
+    for (const { id } of made)
+      await settleMissed(
+        provider,
+        "home",
+        [{ scheduleId: id, day: "2026-12-26" }],
+        true,
+      );
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+    for (const saved of await provider.getScheduledTransactions("home"))
+      expect(saved.missed_dates).toEqual([]);
+  });
+
+  it.each(["Savings", "TRF TO SAV 0042"])(
+    "knows a transfer that was recorded as %s, whatever the schedule calls it",
+    async (vendor) => {
+      const pair = { category: "Transfer", transfer_id: "pair" };
+      const out = await waiting({ ...pair, vendor: "TRF TO SAV 0042" });
+      await waiting({
+        ...pair,
+        account: "Savings",
+        vendor: "TRF FROM CHK 0017",
+        amount: 950,
+      });
+      await opened(1);
+      await byHand({ vendor });
+      const [schedules, entries] = await Promise.all([
+        provider.getScheduledTransactions("home"),
+        provider.getTransactions("home"),
+      ]);
+      expect(missedPayments(schedules, entries)).toEqual([]);
+      await settleMissed(
+        provider,
+        "home",
+        [{ scheduleId: out.id, day: "2026-12-26" }],
+        true,
+      );
+      expect(await provider.getTransactions("home")).toHaveLength(1);
+    },
+  );
 
   it("goes back to the 31st after a short month", async () => {
     await waiting({ date: "2026-11-30T12:00:00", frequency: "1m" });
