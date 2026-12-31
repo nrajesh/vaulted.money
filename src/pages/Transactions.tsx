@@ -207,6 +207,10 @@ const Transactions = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isRepairOpen, setIsRepairOpen] = useState(false);
+  const accountNames = React.useMemo(
+    () => (accounts ?? []).map(({ name }) => name),
+    [accounts],
+  );
   // A repair for transfers older versions saved wrongly; most people have none.
   const hasBrokenTransfers = React.useMemo(
     () => findBrokenTransfers(allTransactions, accounts).length > 0,
@@ -1292,6 +1296,7 @@ const Transactions = () => {
           <SearchFilterBar trailing={layoutToggle} showsOneEntry={!!targetId} />
           <MissedPaymentsTray
             payments={missedPayments}
+            accountNames={accountNames}
             onAnswer={settleMissedPayments}
           />
           <PaymentInboxTray

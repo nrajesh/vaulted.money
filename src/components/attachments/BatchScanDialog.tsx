@@ -23,7 +23,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -111,6 +113,8 @@ export const BatchScanDialog = ({
     () => allAccounts?.filter((a) => !a.closed),
     [allAccounts],
   );
+  const hiddenAccounts = (accounts ?? []).filter((a) => a.hidden);
+  const shownAccounts = (accounts ?? []).filter((a) => !a.hidden);
   const refreshAttachments = useRefreshAttachments();
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -522,11 +526,29 @@ export const BatchScanDialog = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(accounts ?? []).map((a) => (
+                    {shownAccounts.map((a) => (
                       <SelectItem key={a.name} value={a.name}>
                         {a.name}
                       </SelectItem>
                     ))}
+                    {hiddenAccounts.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>
+                          {t("accounts.hiddenGroup", {
+                            defaultValue: "Hidden accounts",
+                          })}
+                        </SelectLabel>
+                        {hiddenAccounts.map((a) => (
+                          <SelectItem
+                            key={a.name}
+                            value={a.name}
+                            className="text-muted-foreground"
+                          >
+                            {a.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

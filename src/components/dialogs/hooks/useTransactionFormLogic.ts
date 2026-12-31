@@ -83,11 +83,10 @@ export const useTransactionFormLogic = ({
 
   const [transactionType, setTransactionType] =
     useState<TransactionType>("expense");
-  const [accountCurrencySymbol, setAccountCurrencySymbol] = useState<string>(
-    currencySymbols[selectedCurrency] || selectedCurrency,
-  );
   const [activeAccountCurrencyCode, setActiveAccountCurrencyCode] =
     useState<string>(selectedCurrency);
+  const accountCurrencySymbol =
+    currencySymbols[activeAccountCurrencyCode] || activeAccountCurrencyCode;
   const [destinationAccountCurrency, setDestinationAccountCurrency] = useState<
     string | null
   >(null);
@@ -262,21 +261,8 @@ export const useTransactionFormLogic = ({
           recurrenceEndDate: "",
         });
       }
-      // Use a microtask/timeout to avoid cascading renders warning
-      Promise.resolve().then(() => {
-        setAccountCurrencySymbol(
-          currencySymbols[selectedCurrency] || selectedCurrency,
-        );
-      });
     }
-  }, [
-    isOpen,
-    isSchedule,
-    reset,
-    transactionToEdit,
-    currencySymbols,
-    selectedCurrency,
-  ]);
+  }, [isOpen, isSchedule, reset, transactionToEdit]);
 
   // Update Account Currency
   useEffect(() => {
@@ -288,19 +274,14 @@ export const useTransactionFormLogic = ({
             accountValue,
             activeLedger?.id || "",
           ));
-        setAccountCurrencySymbol(currencySymbols[currencyCode] || currencyCode);
         setActiveAccountCurrencyCode(currencyCode);
       } else {
-        setAccountCurrencySymbol(
-          currencySymbols[selectedCurrency] || selectedCurrency,
-        );
         setActiveAccountCurrencyCode(selectedCurrency);
       }
     };
     updateCurrencySymbol();
   }, [
     accountValue,
-    currencySymbols,
     accountCurrencyMap,
     dataProvider,
     activeLedger,
@@ -352,19 +333,46 @@ export const useTransactionFormLogic = ({
     convertBetweenCurrencies,
   ]);
 
+  // What really moved on the other side of a saved transfer between two
+  // currencies. Today's rate would show a figure nobody was ever charged.
+  const savedOtherAmount = useMemo(() => {
+    if (!transactionToEdit) return 0;
+    if (isSchedule) return transactionToEdit.receivingAmount ?? 0;
+    if (!isLinked) return 0;
+    const { transfer_id, account, date } = transactionToEdit;
+    const sides = allTransactions.filter(
+      (row) => row.transfer_id === transfer_id && row.account !== account,
+    );
+    // Repeats of an older schedule can share one link: take the same day's.
+    const day = date && formatDateToYYYYMMDD(date);
+    const other =
+      (day
+        ? sides.find((row) => formatDateToYYYYMMDD(row.date) === day)
+        : undefined) ?? sides[0];
+    return other && other.currency !== accountCurrencyMap.get(account ?? "")
+      ? other.amount
+      : 0;
+  }, [
+    transactionToEdit,
+    isSchedule,
+    isLinked,
+    allTransactions,
+    accountCurrencyMap,
+  ]);
+
   // Sync receivingAmount in form
   useEffect(() => {
     const saved = transactionToEdit;
-    // A schedule's agreed figure stays while nothing it depends on changes.
+    // The saved figure stays while nothing it depends on changes.
     if (
-      isSchedule &&
       isTransfer &&
-      saved?.receivingAmount &&
+      saved &&
+      savedOtherAmount &&
       Number(amountValue) === Math.abs(saved.amount ?? 0) &&
       accountValue === saved.account &&
       vendorValue === baselineVendor
     ) {
-      setValue("receivingAmount", Math.abs(saved.receivingAmount));
+      setValue("receivingAmount", Math.abs(savedOtherAmount));
     } else if (autoCalculatedReceivingAmount > 0) {
       setValue(
         "receivingAmount",
@@ -381,7 +389,7 @@ export const useTransactionFormLogic = ({
     destinationAccountCurrency,
     isTransfer,
     setValue,
-    isSchedule,
+    savedOtherAmount,
     transactionToEdit,
     amountValue,
     accountValue,

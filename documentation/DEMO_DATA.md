@@ -32,7 +32,7 @@
 
 ## Change history
 
-Home Budget has one sample "Categorize Missing" run over its newest everyday expenses, so **Actions → Change history** shows rows from both history and AI, with undo. `src/api/demoData.test.ts` checks it.
+Every ledger has one sample "Categorize Missing" run over its newest everyday expenses, so **Actions → Change history** shows rows from both history and AI, with undo. `src/api/demoData.test.ts` checks it.
 
 ## Keeping it meaningful
 

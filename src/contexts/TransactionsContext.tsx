@@ -16,6 +16,7 @@ import { syncTransferLeg } from "@/utils/transferSync";
 import {
   hasScheduleEnded,
   catchUp,
+  clockWentBack,
   movedTo,
   nextScheduleDate,
   isSkipped,
@@ -1681,6 +1682,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
 
       for (const st of freshSchedules) {
         if (operationProgressRef.current) break; // Break loop if an operation is in progress
+
+        const putRight = clockWentBack(st, today);
+        if (putRight) {
+          // The next pass goes on from the date it is back on.
+          await dataProvider.updateScheduledTransaction({ ...st, ...putRight });
+          processedCount++;
+          continue;
+        }
 
         // A plain "yyyy-MM-dd" is that day, not midnight UTC (which west of
         // UTC is the evening before and made today's occurrence look past).

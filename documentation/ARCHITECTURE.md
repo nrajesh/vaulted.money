@@ -526,6 +526,7 @@ Each entry records why something was built the way it was, and what it cost.
     - **Consequences**:
         - **Pros**: Nothing is lost or invented, and the question syncs with the schedule, so one device answers for all.
         - **Cons**: Days missed before this version are not known. A device on an older version does not ask.
+    - **When the clock was wrong**: A "missed" day later than today can only come from a device clock that ran ahead. It is not shown, and the schedule goes back to it (`clockWentBack`).
 
 - **[2026-12] One rule works out every schedule date**
     - **Context**: Adding a month to 31 January gave 3 March, and the schedule stayed on the 3rd. Screens, forecast and posting each did their own sums.

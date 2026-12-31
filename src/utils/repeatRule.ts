@@ -1,5 +1,9 @@
 import type { ScheduledTransaction } from "@/types/dataProvider";
-import { parseStoredDate, toStoredDate } from "@/lib/utils";
+import {
+  formatDateToYYYYMMDD,
+  parseStoredDate,
+  toStoredDate,
+} from "@/lib/utils";
 import { readInterval } from "@/utils/scheduleInterval";
 
 /*
@@ -169,19 +173,61 @@ export function startRule<T extends RepeatRule>(schedule: T, date: Date): T {
     : schedule;
 }
 
-/** The first day on or after `date` that the rule allows. */
+/** Whether `date` is the rule's day itself, before any move off a weekend. */
+const isOwnDay = (rule: RepeatRule, date: Date) =>
+  sameDay(
+    dayInMonth({ ...rule, weekend_rule: null }, monthOf(date), date),
+    date,
+  );
+
+/**
+ * The first day on or after `date` that the rule allows. Sunday the 17th with
+ * "Friday before" is Friday the 15th, not a day a month later.
+ */
 export function firstOnRule(date: Date, repeat: RepeatRule): Date {
   if (!isMonthBased(repeat.frequency)) return date;
   const rule = withDay(repeat, date);
   if (!rule.weekend_rule && !readRepeatOn(rule.repeat_on) && !repeat.repeat_on)
     return date;
   const month = monthOf(date);
+  if (isOwnDay(rule, date)) return dayInMonth(rule, month, date);
   const start = new Date(date).setHours(0, 0, 0, 0);
   for (const each of [month - 1, month, month + 1, month + 2]) {
     const found = dayInMonth(rule, each, date);
     if (found.getTime() >= start) return found;
   }
   return date;
+}
+
+/**
+ * The date a schedule starts on when another day of the month is picked for it
+ * (yyyy-MM-dd): in the same month, or the next month (for a yearly one, the
+ * next year) when that day has already passed. The 31st is the last day of a
+ * shorter month.
+ */
+export function dateOnDay(
+  from: string,
+  day: number,
+  yearly: boolean,
+  now: Date = new Date(),
+): string {
+  const [year, month] = from.split("-").map(Number);
+  const inMonth = (index: number) => {
+    const last = new Date(year, index + 1, 0).getDate();
+    return formatDateToYYYYMMDD(new Date(year, index, Math.min(day, last), 12));
+  };
+  const today = formatDateToYYYYMMDD(now);
+  const same = inMonth(month - 1);
+  return same < today && from >= today
+    ? inMonth(month - 1 + (yearly ? 12 : 1))
+    : same;
+}
+
+/** The first Monday, Tuesday... (0 is Sunday) on or after a date. */
+export function dateOnWeekday(from: string, weekday: number): string {
+  const date = parseStoredDate(from);
+  date.setDate(date.getDate() + ((weekday - date.getDay() + 7) % 7));
+  return formatDateToYYYYMMDD(date);
 }
 
 /**
@@ -206,7 +252,12 @@ export function settleRule<T extends RepeatRule & { date: string }>(
   const rule: RepeatRule = {
     frequency: schedule.frequency,
     repeat_on:
-      !repeat_on || (!named && moved && repeat_on === before.repeat_on)
+      !repeat_on ||
+      (!named &&
+        moved &&
+        repeat_on === before.repeat_on &&
+        !isOwnDay(schedule, date) &&
+        !sameDay(firstOnRule(date, schedule), date))
         ? String(date.getDate())
         : repeat_on,
     // A named day already says what it is.

@@ -38,7 +38,7 @@ export function repeatLabel(frequency: string, t: TFunction): string {
   });
 }
 
-/** "Monday", "Weekday (Mon to Fri)": a day a repeat can be set to. */
+/** "Monday", "Weekday": a day a repeat can be set to. */
 export function repeatDayName(
   day: RepeatDay,
   t: TFunction,
@@ -48,7 +48,7 @@ export function repeatDayName(
     return t("scheduled.repeatOn.day", { defaultValue: "Day" });
   if (day === "weekday")
     return t("scheduled.repeatOn.weekday", {
-      defaultValue: "Weekday (Mon to Fri)",
+      defaultValue: "Weekday",
     });
   if (day === "weekend")
     return t("scheduled.repeatOn.weekend", { defaultValue: "Weekend day" });
@@ -85,9 +85,7 @@ export function repeatText(
     fourth: t("scheduled.repeatOn.fourth", { defaultValue: "Fourth" }),
     last: t("scheduled.repeatOn.last", { defaultValue: "Last" }),
   };
-  const day = repeatDayName(named.day, t, language)
-    // "Weekday (Mon to Fri)" explains itself in the list only.
-    .replace(/\s*[(（].*[)）]$/, "");
+  const day = repeatDayName(named.day, t, language);
   const inside = (text: string) => text.toLocaleLowerCase();
   return t("scheduled.repeatOn.textNamed", {
     every,

@@ -1357,9 +1357,10 @@ describe("scheduled transactions", () => {
       repeat_on: "10",
       next_date: "2090-03-10",
     });
+    // 1 April 2090 is a Saturday, so it is paid on Friday 31 March.
     expect(
       await patch({ date: "2090-04-01", weekend_rule: "before" }),
-    ).toMatchObject({ weekend_rule: "before", next_date: "2090-05-01" });
+    ).toMatchObject({ weekend_rule: "before", next_date: "2090-03-31" });
     expect(await patch({ frequency: "2w" })).toMatchObject({
       repeat_on: null,
       weekend_rule: null,

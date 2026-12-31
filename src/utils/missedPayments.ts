@@ -4,6 +4,7 @@ import type {
   Transaction,
 } from "@/types/dataProvider";
 import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
+import { recordAdded } from "@/utils/changeHistory";
 import { notYetRecorded } from "@/utils/forecasting";
 
 /*
@@ -15,6 +16,8 @@ import { notYetRecorded } from "@/utils/forecasting";
 export interface MissedPayment {
   /** For a transfer, the side the money leaves. */
   schedule: ScheduledTransaction;
+  /** The other side of a transfer: the account and amount that arrive. */
+  pair?: ScheduledTransaction;
   /** yyyy-MM-dd */
   day: string;
 }
@@ -34,10 +37,12 @@ const pairOf = (
 export function missedPayments(
   schedules: ScheduledTransaction[],
   transactions: Transaction[],
+  now: Date = new Date(),
 ): MissedPayment[] {
   const waiting = schedules.filter((s) => s.missed_dates?.length);
   if (!waiting.length) return [];
 
+  const today = formatDateToYYYYMMDD(now);
   const posted = new Set(
     transactions.flatMap((entry) =>
       entry.recurrence_id
@@ -52,9 +57,11 @@ export function missedPayments(
     return [...new Set(schedule.missed_dates!.map(formatDateToYYYYMMDD))]
       .filter(
         (day) =>
+          // Later than today only when the device's clock was ahead.
+          day <= today &&
           ![schedule.id, pair?.id].some((id) => posted.has(`${id} ${day}`)),
       )
-      .map((day) => ({ ...schedule, date: toStoredDate(day), schedule }));
+      .map((day) => ({ ...schedule, date: toStoredDate(day), schedule, pair }));
   });
   // One typed in by hand for the same day is not missing either.
   const missing = notYetRecorded(
@@ -62,8 +69,9 @@ export function missedPayments(
     transactions,
   ) as unknown as typeof open;
   return missing
-    .map(({ schedule, date }) => ({
+    .map(({ schedule, pair, date }) => ({
       schedule,
+      ...(pair && { pair }),
       day: formatDateToYYYYMMDD(date),
     }))
     .sort(
@@ -120,6 +128,7 @@ async function entriesFor(
  * Answers missed payments: `add` records each on the day it was due, otherwise
  * they are left out. Either way they are not asked about again. All or
  * nothing, so an entry can never be saved with its question still open.
+ * What was added is one entry in Change history, where undo asks again.
  */
 export async function settleMissed(
   dp: DataProvider,
@@ -127,7 +136,8 @@ export async function settleMissed(
   answers: { scheduleId: string; day: string }[],
   add: boolean,
 ): Promise<{ settled: number }> {
-  return dp.allOrNothing(async () => {
+  const added: Transaction[] = [];
+  const result = await dp.allOrNothing(async () => {
     let settled = 0;
     for (const { scheduleId, day } of answers) {
       const schedules = await dp.getScheduledTransactions(ledgerId);
@@ -137,7 +147,7 @@ export async function settleMissed(
       const pair = pairOf(schedule, schedules);
       if (add) {
         for (const entry of await entriesFor(dp, schedule, pair, day))
-          await dp.addTransaction(entry);
+          added.push(await dp.addTransaction(entry));
       }
       for (const side of [schedule, pair]) {
         if (!side?.missed_dates) continue;
@@ -150,4 +160,7 @@ export async function settleMissed(
     }
     return { settled };
   });
+  if (added.length)
+    await recordAdded(dp, { ledgerId, action: "missed_payments" }, added);
+  return result;
 }

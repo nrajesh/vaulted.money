@@ -48,6 +48,42 @@ describe("MissedPaymentsTray", () => {
     );
   });
 
+  it("names both sides of a transfer, and shows what arrives", () => {
+    const schedule = {
+      ...one[0].schedule,
+      account: "Euro Hub",
+      vendor: "Flat Account",
+      amount: -120,
+      category: "Transfer",
+      remarks: "Repairs pot",
+      frequency: "1m",
+    } as ScheduledTransaction;
+    const pair = {
+      ...schedule,
+      id: "other",
+      account: "Flat Account",
+      vendor: "Euro Hub",
+      amount: 10500.45,
+      currency: "INR",
+    };
+    render(
+      <MissedPaymentsTray
+        payments={[{ schedule, pair, day: "2026-12-28" }]}
+        onAnswer={onAnswer}
+      />,
+    );
+    const row = screen.getByRole("listitem");
+    expect(row).toHaveTextContent("To Flat Account -€120.00");
+    expect(row).not.toHaveTextContent("Repairs pot");
+    const name = screen.getByRole("button", { name: /^To Flat Account/ });
+    fireEvent.click(name);
+    expect(name).toHaveAttribute("aria-expanded", "true");
+    expect(row).toHaveTextContent("Amount received₹10,500.45");
+    expect(row).toHaveTextContent("NotesRepairs pot");
+    expect(row).toHaveTextContent("RepeatsEvery month");
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
   it("asks before skipping", async () => {
     render(<MissedPaymentsTray payments={one} onAnswer={onAnswer} />);
     fireEvent.click(screen.getByRole("button", { name: /^Skip: Harbour/ }));
