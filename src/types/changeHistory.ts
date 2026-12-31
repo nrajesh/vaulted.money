@@ -11,7 +11,8 @@ export type ChangeAction =
   | "statement_import"
   | "generate_schedules"
   | "generate_budgets"
-  | "delete_all";
+  | "delete_all"
+  | "missed_payments";
 
 export type ChangeOutcome = "changed" | "no_changes" | "cancelled" | "failed";
 

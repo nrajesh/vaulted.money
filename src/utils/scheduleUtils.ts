@@ -196,6 +196,40 @@ export function catchUp(
   };
 }
 
+/**
+ * The way back from `catchUp` when the device's clock was ahead and is right
+ * again: a "missed" day that is still to come was never missed, so the
+ * schedule returns to it. Days in between that were answered or posted are
+ * not offered again. Null when there is nothing to put right.
+ */
+export function clockWentBack(
+  schedule: ScheduledTransaction,
+  now: Date = new Date(),
+): Partial<ScheduledTransaction> | null {
+  const today = formatDateToYYYYMMDD(now);
+  const days = (schedule.missed_dates ?? []).map(formatDateToYYYYMMDD);
+  const ahead = days.filter((day) => day > today).sort();
+  if (!ahead.length) return null;
+
+  const current = formatDateToYYYYMMDD(schedule.date);
+  const settled: string[] = [];
+  let day = parseStoredDate(ahead[0]);
+  const rule = startRule(schedule, day);
+  while (formatDateToYYYYMMDD(day) < current) {
+    if (!ahead.includes(formatDateToYYYYMMDD(day)))
+      settled.push(toStoredDate(formatDateToYYYYMMDD(day)));
+    if (schedule.frequency === "One-time") break;
+    day = nextScheduleDate(day, rule);
+  }
+  return {
+    date: toStoredDate(ahead[0]),
+    missed_dates: days.filter((each) => each <= today).map(toStoredDate),
+    ...(settled.length && {
+      ignored_dates: [...(schedule.ignored_dates ?? []), ...settled],
+    }),
+  };
+}
+
 /** What changes on a schedule when it moves to a later date. */
 export function movedTo(
   schedule: ScheduledTransaction,

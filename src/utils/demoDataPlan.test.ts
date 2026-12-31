@@ -562,6 +562,33 @@ describe("demo data names", () => {
   // Store screenshots and videos are made from the demo data, so it must not
   // show real companies' names (trademarks) or their products.
   const REAL_BRANDS = [
+    "SkillPath",
+    "TicketBay",
+    "RideNow",
+    "CityCab",
+    "ParkEasy",
+    "CleanCo",
+    "Wildlife Trust",
+    "Payback",
+    "Globex",
+    "Stark & Wayne",
+    "Initech",
+    "Acme",
+    "Northwind",
+    "TeleNord",
+    "PetPantry",
+    "Vectorly",
+    "StayFinder",
+    "Streamly",
+    "GameVault",
+    "SwiftRemit",
+    "Tunely",
+    "FitLab",
+    "Nordwind",
+    "SportHaus",
+    "Brightwell",
+    "Founders Table",
+    "Albrecht",
     "Lidl",
     "Aldi",
     "REWE",
@@ -682,6 +709,21 @@ describe("demo data names", () => {
         "i",
       ).test(text ?? ""),
     );
+
+  it("writes notes and names without long dashes", () => {
+    const shown = (plans as DemoLedgerPlan[]).flatMap((plan) => [
+      ...plan.accounts.flatMap((a) => [a.name, a.remarks]),
+      ...[...plan.transactions, ...plan.scheduled].flatMap((t) => [
+        t.vendor,
+        t.remarks,
+      ]),
+      ...plan.budgets.map((b) => b.goal_context),
+      ...(plan.unusedVendors ?? []),
+    ]);
+    expect(shown.filter((text) => /[\u2013\u2014]/.test(text ?? ""))).toEqual(
+      [],
+    );
+  });
 
   it("uses no real company or product names in accounts, payees or notes", () => {
     const found = new Set<string>();

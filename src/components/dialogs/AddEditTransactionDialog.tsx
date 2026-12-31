@@ -112,6 +112,8 @@ type PickerOption = {
   value: string;
   label: string;
   disabled?: boolean;
+  /** Heading it is listed under, after the ones without. */
+  group?: string;
 };
 
 const formatCompactDate = (value?: string) => {
@@ -282,21 +284,30 @@ const MobilePickerView = ({
           </div>
         ) : (
           <div className="divide-y">
-            {filteredOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                disabled={option.disabled}
-                onClick={() => onSelect(option.value)}
-                className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-45"
-              >
-                <span className="min-w-0 flex-1 break-words text-base">
-                  {option.label}
-                </span>
-                {value === option.value && (
-                  <Check className="h-4 w-4 shrink-0 text-primary" />
-                )}
-              </button>
+            {filteredOptions.map((option, index) => (
+              <React.Fragment key={option.value}>
+                {option.group &&
+                  option.group !== filteredOptions[index - 1]?.group && (
+                    <h3 className="bg-muted/40 px-4 py-2 text-sm font-medium text-muted-foreground">
+                      {option.group}
+                    </h3>
+                  )}
+                <button
+                  type="button"
+                  disabled={option.disabled}
+                  onClick={() => onSelect(option.value)}
+                  className="flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors enabled:hover:bg-muted/60 disabled:opacity-45"
+                >
+                  <span
+                    className={`min-w-0 flex-1 break-words text-base ${option.group ? "text-muted-foreground" : ""}`}
+                  >
+                    {option.label}
+                  </span>
+                  {value === option.value && (
+                    <Check className="h-4 w-4 shrink-0 text-primary" />
+                  )}
+                </button>
+              </React.Fragment>
             ))}
           </div>
         )}
@@ -849,6 +860,9 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
         return {
           value: acc,
           label: acc,
+          group: account?.hidden
+            ? t("accounts.hiddenGroup", { defaultValue: "Hidden accounts" })
+            : undefined,
           detail:
             account?.running_balance == null
               ? undefined
@@ -858,7 +872,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                 ),
         };
       }),
-    [allAccounts, accounts, accountValue, vendorValue, formatCurrency],
+    [allAccounts, accounts, accountValue, vendorValue, formatCurrency, t],
   );
   const baseVendorOptions = React.useMemo(
     () => allVendors.map((v) => ({ value: v, label: v })),
@@ -925,6 +939,32 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     vendorValue &&
     destinationAccountCurrency &&
     accountCurrencyMap.get(accountValue) !== destinationAccountCurrency;
+
+  const todaysRate =
+    autoCalculatedReceivingAmount > 0
+      ? t("dialogs.addEditTransaction.helper.atTodaysRate", {
+          amount: formatCurrency(
+            autoCalculatedReceivingAmount,
+            destinationAccountCurrency || "USD",
+          ),
+          defaultValue: "At today's rate: {{amount}}",
+        })
+      : null;
+  // The receiving side of a saved transfer shows what arrived first.
+  const sentLabel = t("dialogs.addEditTransaction.fields.amountSent", {
+    defaultValue: "Amount sent",
+  });
+  const receivedLabel = t("dialogs.addEditTransaction.fields.amountReceived", {
+    defaultValue: "Amount received",
+  });
+  const amountLabel = !showReceivingValueField
+    ? t("dialogs.addEditTransaction.fields.mobileAmount", {
+        defaultValue: "Amount",
+      })
+    : isIncomingLeg
+      ? receivedLabel
+      : sentLabel;
+  const otherAmountLabel = isIncomingLeg ? sentLabel : receivedLabel;
 
   const isFormLoading =
     isLoadingAccounts || isLoadingVendors || isLoadingCategories;
@@ -1616,10 +1656,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 <FormItem className="space-y-0">
                                   <div className="flex min-h-14 items-center gap-3 px-4 py-2">
                                     <FormLabel className="shrink-0 text-base font-medium">
-                                      {t(
-                                        "dialogs.addEditTransaction.fields.mobileAmount",
-                                        { defaultValue: "Amount" },
-                                      )}
+                                      {amountLabel}
                                     </FormLabel>
                                     <div className="flex min-w-0 flex-1 items-baseline justify-end gap-2">
                                       <span className="text-base text-muted-foreground">
@@ -1651,10 +1688,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     <FormItem className="space-y-0">
                                       <div className="flex min-h-14 items-center gap-3 px-4 py-2">
                                         <FormLabel className="shrink-0 text-base font-medium">
-                                          {t(
-                                            "dialogs.addEditTransaction.fields.mobileReceivingAmount",
-                                            { defaultValue: "Receiving" },
-                                          )}
+                                          {otherAmountLabel}
                                         </FormLabel>
                                         <div className="flex min-w-0 flex-1 items-baseline justify-end gap-2">
                                           <span className="text-base text-muted-foreground">
@@ -1678,11 +1712,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                         </div>
                                       </div>
                                       <FormDescription className="px-4 pb-2 text-xs">
-                                        Auto-calculated:{" "}
-                                        {formatCurrency(
-                                          autoCalculatedReceivingAmount,
-                                          destinationAccountCurrency || "USD",
-                                        )}
+                                        {todaysRate}
                                       </FormDescription>
                                       <FormMessage className="px-4 pb-2" />
                                     </FormItem>
@@ -1730,6 +1760,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                 row
                                 every={every}
                                 date={watchedStart}
+                                onDateChange={pickDate}
                                 onChange={(next) => {
                                   setEvery(next);
                                   form.clearErrors("recurrenceFrequency");
@@ -2077,17 +2108,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             name="amount"
                             render={({ field }) => (
                               <FormItem className="min-w-0">
-                                <FormLabel>
-                                  {showReceivingValueField
-                                    ? t(
-                                        "dialogs.addEditTransaction.fields.amountSent",
-                                        { defaultValue: "Amount sent" },
-                                      )
-                                    : t(
-                                        "dialogs.addEditTransaction.fields.mobileAmount",
-                                        { defaultValue: "Amount" },
-                                      )}
-                                </FormLabel>
+                                <FormLabel>{amountLabel}</FormLabel>
                                 <div className="relative">
                                   <span className="absolute left-0 top-0 flex h-10 items-center pl-3 text-muted-foreground pointer-events-none">
                                     {accountCurrencySymbol}
@@ -2112,12 +2133,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               name="receivingAmount"
                               render={({ field }) => (
                                 <FormItem className="min-w-0">
-                                  <FormLabel>
-                                    {t(
-                                      "dialogs.addEditTransaction.fields.amountReceived",
-                                      { defaultValue: "Amount received" },
-                                    )}
-                                  </FormLabel>
+                                  <FormLabel>{otherAmountLabel}</FormLabel>
                                   <div className="relative">
                                     <span className="absolute left-0 top-0 flex h-10 items-center pl-3 text-muted-foreground pointer-events-none">
                                       {currencySymbols[
@@ -2136,13 +2152,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                                     </FormControl>
                                   </div>
                                   <FormDescription>
-                                    This is the amount received in the
-                                    destination account's currency.
-                                    Auto-calculated:{" "}
-                                    {formatCurrency(
-                                      autoCalculatedReceivingAmount,
-                                      destinationAccountCurrency || "USD",
-                                    )}
+                                    {todaysRate}
                                   </FormDescription>
                                   <FormMessage />
                                 </FormItem>
@@ -2180,6 +2190,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                             <ScheduleRepeat
                               every={every}
                               date={watchedStart}
+                              onDateChange={pickDate}
                               onChange={(next) => {
                                 setEvery(next);
                                 form.clearErrors("recurrenceFrequency");

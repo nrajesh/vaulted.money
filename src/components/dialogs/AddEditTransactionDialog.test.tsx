@@ -118,6 +118,24 @@ describe("AddEditTransactionDialog", () => {
     );
   });
 
+  it("lists hidden accounts last, under their own heading", () => {
+    matchPhone(true);
+    const original = stubs.transactions.accounts;
+    stubs.transactions.accounts = [
+      { id: "a1", name: "Main", is_account: true, currency: "USD" },
+      { id: "a2", name: "Student", is_account: true, hidden: true },
+    ] as never;
+    open();
+    fireEvent.click(row(/^Account/));
+    const heading = screen.getByRole("heading", { name: "Hidden accounts" });
+    const follows = (name: string) =>
+      heading.compareDocumentPosition(screen.getByRole("button", { name })) &
+      Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(follows("Student")).toBeTruthy();
+    expect(follows("Main")).toBeFalsy();
+    stubs.transactions.accounts = original;
+  });
+
   it("offers no closed account, except to an entry already on it", () => {
     matchPhone(true);
     const accounts = [

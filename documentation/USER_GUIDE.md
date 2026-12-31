@@ -66,13 +66,15 @@ A transaction that comes back on a schedule has a **Repeats** setting (for examp
 
 **Which day of the month.** A schedule that repeats every so many months or years also asks **On the**:
 
-- **Day 30** (the day of its date) keeps that day. For the 29th, 30th and 31st, a shorter month uses its last day, and the next month goes back to the 30th.
-- **First**, **Second**, **Third**, **Fourth** or **Last**, together with a day: **Monday** to **Sunday**, **Day**, **Weekday (Mon to Fri)** or **Weekend day**. So the last weekday, or the second Tuesday.
-- **If it's a weekend** moves a payment that falls on a Saturday or Sunday to the **Friday before** or the **Monday after**. The month after, it is back on its own day.
+- **Date** with a number, **1** to **31**: the same day each time. For the 17th of every third month, set **Repeats** to 3 months and pick **Date** and **17**. The schedule's date moves along with your choice. For the 29th, 30th and 31st, a shorter month uses its last day, and the next month goes back to the 30th.
+- **First**, **Second**, **Third**, **Fourth** or **Last**, together with a day: **Monday** to **Sunday**, **Weekday** (Monday to Friday) or **Weekend day**. So the last weekday, or the second Tuesday. **Last** also has **Day**, the last day of the month.
+- **If it's a weekend** moves a payment that falls on a Saturday or Sunday to the **Friday before** or the **Monday after**. The month after, it is back on its own day. When a month ends on a Sunday, **Monday after** therefore gives the 1st of the next month. It works with any date, not only the 31st.
 
-The window shows the next three dates, so you can see that you picked the right thing. If you use the app on more than one device, update all of them to 2.8.0 or later: an older version does not know these choices and would use the plain day of the month.
+A schedule in weeks asks **On** for the day of the week instead.
 
-**Missed payments.** Scheduled payments are added when the app is open. If one came due while it was closed, it waits at the top of Transactions under **Missed payments**. **Add** records it on the day it was due, and **Skip** leaves it out (it asks first). **Add all** and **Skip all** answer every one at once. A payment you already typed in yourself for that day is not asked about, and a transfer is asked about once. With sync on, answering on one device is enough. To try it without waiting, **Generate demo data**: every demo ledger has some.
+The window shows the next three dates with their weekdays, so you can see that you picked the right thing. If you use the app on more than one device, update all of them to 2.8.0 or later: an older version does not know these choices and would use the plain day of the month.
+
+**Missed payments.** Scheduled payments are added when the app is open. If one came due while it was closed, it waits at the top of Transactions under **Missed payments**. Tap one to see its category, notes and how often it repeats, and what arrives on the other side of a transfer. **Add** records it on the day it was due, and **Skip** leaves it out (it asks first). **Add all** and **Skip all** answer every one at once. A payment you already typed in yourself for that day is not asked about, and a transfer is asked about once. With sync on, answering on one device is enough. What you added is listed in **Change history**; undoing it there puts the question back. To try it without waiting, **Generate demo data**: every demo ledger has some.
 
 **Starting a schedule late.** A new schedule can start up to a year ago. When you save it, the app asks whether to record the payments it missed as well: **Record and schedule** adds them on their own days, **Only schedule** leaves them out (choose this if you entered them yourself). Either way the schedule carries on from its next date.
 
@@ -157,7 +159,7 @@ Accounts that already exist are left unchanged. Any delimiter works (`,`, `;` or
 
 ## Account Limits And Closed Accounts
 
-Each account on the **Accounts** page shows its next payment of the coming week ("TeleNord in 2 days · €45.90"), or that nothing is due. Its colour tells you whether the money is there:
+Each account on the **Accounts** page shows its next payment of the coming week ("Funkelnetz in 2 days · €45.90"), or that nothing is due. Its colour tells you whether the money is there:
 
 - **Red**: the account is below its limit, or a payment of the next 7 days takes it there. The card says on which day and what is left.
 - **Orange**: it stays above the limit, but only just.
@@ -173,7 +175,7 @@ Each account on the **Accounts** page shows its next payment of the coming week 
 - **Reports** leave it out, with its transactions. **Include closed accounts** on the Reports pages brings it back, and so does picking it in the filter.
 - **Reopen account** in the same menu undoes it.
 
-Hiding is different: a hidden account only leaves the Accounts page, and counts everywhere else.
+Hiding is different: a hidden account only leaves the Accounts page, and counts everywhere else. When you pick an account for a transaction, hidden ones are listed last, under **Hidden accounts**.
 
 ## Changing The Order Of Accounts
 
@@ -249,7 +251,7 @@ Linking two selected transactions by hand also keeps their categories, as does e
 
 ## Change History
 
-**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup, transaction CSV imports and suggested schedules and budgets changed, newest first. It is also in the side menu under **More options**. The message after most of these also has **View changes**.
+**Transactions → Actions → Change history** lists what Categorize Missing, transfer linking, duplicate cleanup, transaction CSV imports, suggested schedules and budgets and added missed payments changed in the open ledger, newest first. It is also in the side menu under **More options**. The message after most of these also has **View changes**.
 
 - Open a run to see each transaction before and after. For Categorize Missing it says whether the answer came from your history or the AI, and which payees got no answer.
 - Tap a transaction to open it.

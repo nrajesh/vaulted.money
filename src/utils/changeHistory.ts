@@ -3,6 +3,7 @@
  * and after it, so every caller (screens and the Local API) records the same
  * way. Recording never blocks or fails the action itself.
  */
+import { formatDateToYYYYMMDD, toStoredDate } from "@/lib/utils";
 import type { DataProvider, Transaction } from "@/types/dataProvider";
 import { undoGenerated } from "@/utils/generatedHistory";
 import type {
@@ -56,6 +57,12 @@ export const toChangeRow = (
   currency: t.currency,
 });
 
+const addedRow = (t: Transaction): ChangeRow => ({
+  ...toChangeRow(t, "added"),
+  after: valuesOf(t),
+  remarks: t.remarks ?? "",
+});
+
 const diff = (
   before: Transaction[],
   after: Transaction[],
@@ -67,11 +74,7 @@ const diff = (
     const was = earlier.get(now.id);
     earlier.delete(now.id);
     if (!was) {
-      rows.push({
-        ...toChangeRow(now, "added"),
-        after: valuesOf(now),
-        remarks: now.remarks ?? "",
-      });
+      rows.push(addedRow(now));
     } else if (!sameValues(valuesOf(was), valuesOf(now))) {
       rows.push({
         ...toChangeRow(now, "changed"),
@@ -184,6 +187,39 @@ export const recordOutcome = (
   error?: string,
 ) => save(dp, meta, outcome, [], error);
 
+/** An action that only added the entries given, which it already knows. */
+export const recordAdded = (
+  dp: DataProvider,
+  meta: ChangeMeta,
+  added: Transaction[],
+) => save(dp, meta, "changed", added.map(addedRow));
+
+/** Undone missed payments wait for an answer again, on both sides. */
+async function askAgain(
+  dp: DataProvider,
+  ledgerId: string,
+  entries: Transaction[],
+) {
+  const schedules = await dp.getScheduledTransactions(ledgerId);
+  for (const schedule of schedules) {
+    const days = entries
+      .filter((entry) => {
+        const own = schedules.find((s) => s.id === entry.recurrence_id);
+        return (
+          own &&
+          (own.id === schedule.id ||
+            (!!own.transfer_id && own.transfer_id === schedule.transfer_id))
+        );
+      })
+      .map((entry) => toStoredDate(formatDateToYYYYMMDD(entry.date)));
+    if (!days.length) continue;
+    await dp.updateScheduledTransaction({
+      ...schedule,
+      missed_dates: [...new Set([...(schedule.missed_dates ?? []), ...days])],
+    });
+  }
+}
+
 /** Whether the transaction is still as the run left it. */
 const unchangedSince = (row: ChangeRow, now: Transaction) =>
   now.date === row.date &&
@@ -285,6 +321,12 @@ async function undoRows(
     done.add(row.transaction_id);
   }
   if (deletions.length) await dp.deleteMultipleTransactions(deletions);
+  if (run.action === "missed_payments")
+    await askAgain(
+      dp,
+      run.ledger_id,
+      deletions.map((id) => current.get(id)!),
+    );
 
   if (done.size) {
     const updated: ChangeRun = {

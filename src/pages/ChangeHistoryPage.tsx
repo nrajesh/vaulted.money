@@ -80,6 +80,9 @@ const ChangeHistoryPage = () => {
       delete_all: t("changeHistory.deletedAll", {
         defaultValue: "Delete all transactions",
       }),
+      missed_payments: t("changeHistory.missedPayments", {
+        defaultValue: "Missed payments",
+      }),
       generate_budgets: t("changeHistory.generatedBudgets", {
         defaultValue: "Suggested budgets",
       }),
@@ -279,7 +282,7 @@ const ChangeHistoryPage = () => {
         <p className="text-muted-foreground">
           {t("changeHistory.empty", {
             defaultValue:
-              "No changes yet. Categorize missing, transfer linking, duplicate cleanup and CSV imports show up here.",
+              "No changes in this ledger yet. Categorizing, linking transfers, duplicate cleanup, imports and added missed payments show up here.",
           })}
         </p>
       ) : (

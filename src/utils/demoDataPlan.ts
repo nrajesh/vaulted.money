@@ -706,7 +706,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     from: start,
     endDate: rentEnds,
     dayOfMonth: 1,
-    remarks: "Rent – flat on Lindenstraße (contract ended)",
+    remarks: "Rent, flat on Lindenstraße (contract ended)",
   });
   sim.recurring({
     key: "mortgage",
@@ -718,12 +718,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(rentEnds, 1, 1),
     dayOfMonth: 1,
-    remarks: "Mortgage – new home 🏡 (fixed rate until 2031)",
+    remarks: "Mortgage, new home 🏡 (fixed rate until 2031)",
   });
   sim.recurring({
     key: "salary",
     account: CHECK,
-    vendor: "Brightwell GmbH",
+    vendor: "Lichtkiesel GmbH",
     category: "Income",
     subCategory: "Salary",
     amount: (d) =>
@@ -738,12 +738,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     // against its spending whatever day the demo is opened.
     from: addMonthsClamped(start, 0, 1),
     dayOfMonth: 1,
-    remarks: "Salary – net (+ meal vouchers)",
+    remarks: "Salary, net (+ meal vouchers)",
   });
   sim.recurring({
     key: "salary2",
     account: CHECK,
-    vendor: "Northwind AG",
+    vendor: "Silberdachs AG",
     category: "Income",
     subCategory: "Salary",
     amount: (d) =>
@@ -756,7 +756,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 3),
     dayOfMonth: 3,
-    remarks: "Partner salary – net",
+    remarks: "Partner salary, net",
   });
   sim.recurring({
     key: "uk-sweep",
@@ -822,31 +822,31 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "netflix",
     account: CARD,
-    vendor: "Streamly",
+    vendor: "Flimmerbox",
     category: "Entertainment",
     subCategory: "Streaming",
     amount: (d) => -(d < addMonthsClamped(now, -24) ? 11.99 : 13.99),
     frequency: "Monthly",
     from: addMonthsClamped(start, 2, 12),
     dayOfMonth: 12,
-    remarks: "Streamly – premium plan",
+    remarks: "Flimmerbox, premium plan",
   });
   sim.recurring({
     key: "spotify",
     account: CARD,
-    vendor: "Tunely",
+    vendor: "Hummelton",
     category: "Entertainment",
     subCategory: "Streaming",
     amount: () => -16.99,
     frequency: "Monthly",
     from: addMonthsClamped(start, 6, 3),
     dayOfMonth: 3,
-    remarks: "Tunely Family 🎧",
+    remarks: "Hummelton Family 🎧",
   });
   sim.recurring({
     key: "gym",
     account: CARD,
-    vendor: "FitLab Gym",
+    vendor: "Muskelkater Gym",
     category: "Health",
     subCategory: "Gym",
     amount: () => -29.9,
@@ -859,7 +859,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "internet",
     account: CHECK,
-    vendor: "TeleNord",
+    vendor: "Funkelnetz",
     category: "Utilities",
     subCategory: "Internet",
     amount: (d) => -round2(34.95 * (d < addMonthsClamped(now, -30) ? 1 : 1.2)),
@@ -871,26 +871,26 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "phone",
     account: CHECK,
-    vendor: "Volta Mobile",
+    vendor: "Kabelsalat Mobile",
     category: "Utilities",
     subCategory: "Phone",
     amount: () => -24.99,
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 18),
     dayOfMonth: 18,
-    remarks: "Mobile plan – 20 GB",
+    remarks: "Mobile plan, 20 GB",
   });
   sim.recurring({
     key: "electricity",
     account: CHECK,
-    vendor: "Nordlicht Energy",
+    vendor: "Gluehwurm Energy",
     category: "Utilities",
     subCategory: "Electricity",
     amount: (d) => -round2(72 * winter(d.getMonth()) * sim.inflation(d)),
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 20),
     dayOfMonth: 20,
-    remarks: "Electricity – advance payment",
+    remarks: "Electricity, advance payment",
   });
   sim.recurring({
     key: "water",
@@ -902,12 +902,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "3m",
     from: addMonthsClamped(start, 1, 10),
     dayOfMonth: 10,
-    remarks: "Water & waste – quarterly",
+    remarks: "Water & waste, quarterly",
   });
   sim.recurring({
     key: "cleaner",
     account: CHECK,
-    vendor: "CleanCo",
+    vendor: "Sudsworth Cleaning",
     category: "Home Services",
     subCategory: "Cleaning",
     amount: (d) => -round2(55 * sim.inflation(d)),
@@ -925,23 +925,23 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     amount: (d) => -round2(32 * sim.inflation(d)),
     frequency: "Weekly",
     from: addMonthsClamped(start, 4, 1),
-    remarks: "Saturday market – veg, eggs & cheese",
+    remarks: "Saturday market, veg, eggs & cheese",
   });
   sim.recurring({
     key: "car-insurance",
     account: CHECK,
-    vendor: "Hanse Car Insurance",
+    vendor: "Kotfluegel Car Insurance",
     category: "Transport",
     subCategory: "Car Insurance",
     amount: (d) => -round2(612 * sim.inflation(d)),
     frequency: "Yearly",
     from: addMonthsClamped(start, 2, 15),
-    remarks: "Car insurance – annual (−15% no-claims bonus)",
+    remarks: "Car insurance, annual (−15% no-claims bonus)",
   });
   sim.recurring({
     key: "home-insurance",
     account: CHECK,
-    vendor: "Allegra Insurance",
+    vendor: "Regenschirm Insurance",
     category: "Housing",
     subCategory: "Insurance",
     amount: () => -184,
@@ -958,12 +958,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     amount: (d) => -round2(1450 * sim.inflation(d)),
     frequency: "Yearly",
     from: addMonthsClamped(start, 4, 10),
-    remarks: "Income tax – final payment",
+    remarks: "Income tax, final payment",
   });
   sim.recurring({
     key: "dentist",
     account: CHECK,
-    vendor: "Smile Dental",
+    vendor: "Zahnfee Dental",
     category: "Health",
     subCategory: "Dentist",
     amount: () => -85,
@@ -983,8 +983,8 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.card,
       vendors: [
         ["Lindenhof Market", 6],
-        ["Albrecht Foods", 4],
-        ["ALBRECHT FOODS", 0.3],
+        ["Dillkraut Foods", 4],
+        ["DILLKRAUT FOODS", 0.3],
         ["Rhein Grocer", 5],
         ["Eichen Markt", 3],
       ],
@@ -994,8 +994,8 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         "-20% coupon applied",
         "Stock-up: pasta × 6, tinned tomatoes × 12",
         "=split with flatmate (50/50)",
-        "Receipt #4821 – returned a damaged jar",
-        "Dinner for 6 – “risotto & salad”",
+        "Receipt #4821, returned a damaged jar",
+        "Dinner for 6, “risotto & salad”",
       ],
       remarkRate: 0.3,
       weekday: weekend,
@@ -1042,7 +1042,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       ],
       remarks: [
         "Anniversary dinner 🥂",
-        "Team lunch – split 4 ways",
+        "Team lunch, split 4 ways",
         "Zoë's birthday 🎂",
         "Date night ❤️",
         "Brunch w/ Sam & Alex",
@@ -1076,7 +1076,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 38,
       pay: payMix.card,
       vendors: [
-        ["Swiftbite", 4],
+        ["Nibblewagen", 4],
         ["DashDine", 3],
         ["Mac's Burgers", 2],
         ["Macs Burgers", 0.3],
@@ -1109,13 +1109,13 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 82,
       pay: payMix.cardHeavy,
       vendors: [
-        ["Northstar Fuel", 4],
+        ["Tankwart Fuel", 4],
         ["Autobahn Fuel", 3],
-        ["Horizon Fuel", 2],
+        ["Kilometerstein Fuel", 2],
       ],
       remarks: [
         "Full tank ⛽ 42.3 L @ 1.79 €/L",
-        "Motorway services – quick top-up",
+        "Motorway services, quick top-up",
       ],
       remarkRate: 0.3,
     },
@@ -1128,7 +1128,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.cashy,
       vendors: [
         ["City Transit", 4],
-        ["RailNord", 2],
+        ["Schienenfuchs Rail", 2],
       ],
       remarks: ["Day ticket", "Train to Hamburg 🚆"],
       remarkRate: 0.2,
@@ -1141,10 +1141,10 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 18,
       pay: payMix.cashy,
       vendors: [
-        ["ParkEasy", 3],
+        ["Pebblelot Parking", 3],
         ["City Garage", 1],
       ],
-      remarks: ["Airport P3 – 2 days"],
+      remarks: ["Airport P3, 2 days"],
       remarkRate: 0.1,
     },
     {
@@ -1155,8 +1155,8 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 48,
       pay: payMix.card,
       vendors: [
-        ["RideNow", 3],
-        ["CityCab", 2],
+        ["Larkway Rides", 3],
+        ["Marigold Cabs", 2],
       ],
       remarks: ["Late taxi home 🌙"],
       remarkRate: 0.4,
@@ -1184,9 +1184,9 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.card,
       vendors: [
         ["Apotheke am Markt", 3],
-        ["DrogeriePlus", 1],
+        ["Seifenblase Drogerie", 1],
       ],
-      remarks: ["Rx #A-2041 – amoxicillin 500 mg", "Cold & flu pack 🤧"],
+      remarks: ["Rx #A-2041, amoxicillin 500 mg", "Cold & flu pack 🤧"],
       remarkRate: 0.35,
       seasonal: winter,
     },
@@ -1198,7 +1198,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 160,
       pay: payMix.card,
       vendors: [["Dr. Okafor & Partners", 1]],
-      remarks: ["Co-pay – specialist referral"],
+      remarks: ["Co-pay, specialist referral"],
       remarkRate: 0.5,
     },
     {
@@ -1209,7 +1209,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 32,
       pay: payMix.card,
       vendors: [
-        ["Starlight Cinema", 3],
+        ["Popcornia Cinema", 3],
         ["Kino Lumière", 1],
       ],
       remarks: ["Desert epic, big screen 🎬"],
@@ -1224,9 +1224,9 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 70,
       pay: payMix.card,
       vendors: [
-        ["GameShelf", 3],
-        ["GameVault Store", 2],
-        ["PixelPlay Store", 1],
+        ["Meeplewood", 3],
+        ["Pixeltroll Games", 2],
+        ["Pixelmoor Store", 1],
       ],
       remarks: ["Summer sale 🎮 (-60%)"],
       remarkRate: 0.3,
@@ -1240,10 +1240,10 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 190,
       pay: payMix.card,
       vendors: [
-        ["TicketBay", 2],
+        ["Fernlight Tickets", 2],
         ["TixHall", 2],
       ],
-      remarks: ["Front row 🎸 – 2 tickets (+ €6.50 fee)"],
+      remarks: ["Front row 🎸, 2 tickets (+ €6.50 fee)"],
       remarkRate: 0.7,
     },
     {
@@ -1268,12 +1268,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 140,
       pay: payMix.cardHeavy,
       vendors: [
-        ["Zelia", 3],
+        ["Kleiderfink", 3],
         ["Hanne & Moss", 3],
-        ["Basics & Co.", 2],
-        ["SportHaus", 2],
+        ["Sock & Button", 2],
+        ["Turnbeutel Sports", 2],
       ],
-      remarks: ["-30% sale 👟", "Winter jacket – size M"],
+      remarks: ["-30% sale 👟", "Winter jacket, size M"],
       remarkRate: 0.3,
       seasonal: (m) => (m === 10 || m === 0 || m === 6 ? 2 : 0.8),
     },
@@ -1289,7 +1289,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Bauhof DIY", 2],
         ["Werkhof DIY", 2],
       ],
-      remarks: ["Shelf & brackets – “FJORD”", "Paint 5 L + brushes"],
+      remarks: ["Shelf & brackets, “FJORD”", "Paint 5 L + brushes"],
       remarkRate: 0.4,
     },
     {
@@ -1303,12 +1303,12 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Amberline", 6],
         ["AMBERLINE", 0.4],
         ["Modehaus Online", 3],
-        ["BidBazaar", 1],
+        ["Gavelgoose", 1],
       ],
       remarks: [
         "@home office desk accessories",
-        "+ cashback €2.50 (Payback)",
-        "Order #302-9913 – sale day 🛒",
+        "+ cashback €2.50 (loyalty card)",
+        "Order #302-9913, sale day 🛒",
       ],
       remarkRate: 0.3,
     },
@@ -1320,10 +1320,10 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 90,
       pay: payMix.card,
       vendors: [
-        ["Craftly", 2],
+        ["Knotwick Crafts", 2],
         ["Paper & Ribbon Cards", 1],
       ],
-      remarks: ["Gift for Mum 🎁", "Wedding present – registry"],
+      remarks: ["Gift for Mum 🎁", "Wedding present, registry"],
       remarkRate: 0.6,
       seasonal: (m) => (m === 11 ? 5 : 0.8),
     },
@@ -1334,7 +1334,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       min: 14,
       max: 55,
       pay: payMix.card,
-      vendors: [["PetPantry", 1]],
+      vendors: [["Pawsley Pet Food", 1]],
       remarks: ["Biscuit's grain-free food 🐶"],
       remarkRate: 0.3,
     },
@@ -1358,7 +1358,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.cashy,
       vendors: [
         ["Salon Bella", 2],
-        ["Barber & Co.", 2],
+        ["Barber Bartholdy", 2],
       ],
       remarks: ["Cut + beard trim ✂️"],
       remarkRate: 0.3,
@@ -1372,7 +1372,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.card,
       vendors: [
         ["Parfumerie Belle", 2],
-        ["DrogeriePlus", 3],
+        ["Seifenblase Drogerie", 3],
       ],
       remarks: ["Sunscreen SPF 50+"],
       remarkRate: 0.2,
@@ -1387,9 +1387,9 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.checking,
       vendors: [
         ["Handyman Hans", 2],
-        ["Plumber – Rohr & Sohn", 1],
+        ["Plumber Rohr & Sohn", 1],
       ],
-      remarks: ["Plumber – kitchen <urgent>", "Fix balcony door"],
+      remarks: ["Plumber: kitchen <urgent>", "Fix balcony door"],
       remarkRate: 0.8,
     },
     {
@@ -1412,11 +1412,11 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 180,
       pay: payMix.card,
       vendors: [
-        ["SkillPath", 3],
-        ["LearnLoop", 2],
+        ["Quickthorn Courses", 3],
+        ["Inkwell Owl Courses", 2],
         ["Volkshochschule", 1],
       ],
-      remarks: ["Spanish A2 – evening class 🇪🇸", "Python for data analysis"],
+      remarks: ["Spanish A2, evening class 🇪🇸", "Python for data analysis"],
       remarkRate: 0.7,
     },
     {
@@ -1428,7 +1428,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       pay: payMix.card,
       vendors: [
         ["Relief Fund", 2],
-        ["Wildlife Trust", 2],
+        ["Hedgehog Haven Fund", 2],
         ["Health Aid Fund", 1],
       ],
       remarks: ["Monthly donation ❤️", "Emergency appeal"],
@@ -1443,7 +1443,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 9,
       pay: payMix.checking,
       vendors: [["Stadtbank", 1]],
-      remarks: ["Account fee – quarterly", "Overdraft interest"],
+      remarks: ["Account fee, quarterly", "Overdraft interest"],
       remarkRate: 0.5,
     },
   ]);
@@ -1465,7 +1465,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CHECK,
-        "Brightwell GmbH",
+        "Lichtkiesel GmbH",
         "Income",
         "Bonus",
         sim.between(1800, 3200),
@@ -1485,11 +1485,11 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         UK,
-        "Albion Pension",
+        "Teacup Pension",
         "Income",
         "Pension",
         sim.between(610, 660),
-        "UK pension – quarterly 🇬🇧",
+        "UK pension, quarterly 🇬🇧",
       );
     }
   });
@@ -1502,16 +1502,16 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(trip, -45),
       CARD,
-      "Nordwind Air",
+      "Möwenflug Air",
       "Travel",
       "Flights",
       -sim.between(380, 760) * sim.inflation(trip),
-      "✈️ FRA → LIS – 2 passengers",
+      "✈️ FRA → LIS, 2 passengers",
     );
     sim.add(
       addDays(trip, -30),
       CARD,
-      "StayFinder",
+      "Cosynook Stays",
       "Travel",
       "Hotels",
       -hotelDaily * nights,
@@ -1524,7 +1524,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Travel",
       "Car Rental",
       -sim.between(210, 360),
-      "Compact car – full insurance",
+      "Compact car, full insurance",
     );
     for (let i = 0; i < nights; i++) {
       const day = addDays(trip, i);
@@ -1570,7 +1570,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Travel",
       "Hotels",
       -sim.between(190, 260),
-      "London – Christmas markets 🎄",
+      "London, Christmas markets 🎄",
     );
     sim.add(
       addDays(uk, 1),
@@ -1584,7 +1584,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     sim.add(
       addDays(uk, 1),
       UK,
-      "Cityline Transit",
+      "Penny Loop Transit",
       "Transport",
       "Public Transport",
       -sim.between(12, 28),
@@ -1610,7 +1610,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     "Shopping",
     "Clothing",
     -59.99,
-    "Jacket – size M",
+    "Jacket, size M",
   );
   sim.add(
     addDays(jacket, 1),
@@ -1619,7 +1619,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     "Income",
     "Refund",
     59.99,
-    "RMA #9921 – returned (refund to checking) – looks like a transfer, but isn't",
+    "RMA #9921, returned (refund to checking), looks like a transfer, but isn't",
   );
   sim.add(
     addMonthsClamped(now, -2, 6),
@@ -1628,7 +1628,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     "Shopping",
     "Online",
     24.5,
-    "Refund – headphones returned 🎧",
+    "Refund: headphones returned 🎧",
   );
 
   // ---- Data-quality cases the clean-up tools exist for ----
@@ -1641,7 +1641,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Uncategorized",
       null,
       -sim.between(14, 60),
-      "Imported from bank CSV – needs a category",
+      "Imported from bank CSV, needs a category",
     );
   }
   // A payee that has never been categorised and has no history to copy from:
@@ -1661,7 +1661,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Uncategorized",
       null,
       amount,
-      "Imported from bank CSV – needs a category",
+      "Imported from bank CSV, needs a category",
     );
   }
   // Double-posted by a flaky bank feed: the schedule already produced this
@@ -1669,11 +1669,11 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.add(
     addMonthsClamped(now, -4, 12),
     CARD,
-    "Streamly",
+    "Flimmerbox",
     "Entertainment",
     "Streaming",
     -13.99,
-    "Streamly – premium plan",
+    "Flimmerbox, premium plan",
     { is_scheduled_origin: true, scheduleKey: "netflix" },
   );
 
@@ -1692,7 +1692,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         CARD,
         bill,
         bill,
-        `Card statement ${previousMonth.toLocaleString("en", { month: "short", year: "numeric" })} – paid in full`,
+        `Card statement ${previousMonth.toLocaleString("en", { month: "short", year: "numeric" })}, paid in full`,
       );
     }
   }
@@ -1852,7 +1852,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       is_goal: true,
       target_date: addMonthsClamped(now, 13).toISOString(),
       monthly_contribution: 400,
-      goal_context: "Emergency fund – 6 months of expenses",
+      goal_context: "Emergency fund, 6 months of expenses",
     },
     {
       category_name: BROKER,
@@ -1875,13 +1875,13 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.planned({
     key: "windows",
     account: CHECK,
-    vendor: "Klarblick Window Cleaning",
+    vendor: "Blitzeblank Window Cleaning",
     category: "Housing",
     subCategory: "Maintenance",
     amount: -48,
     frequency: "3m",
     missed: [addDays(now, -5)],
-    remarks: "Windows – every three months",
+    remarks: "Windows, every three months",
   });
   sim.planned({
     key: "holiday-pot",
@@ -1906,25 +1906,25 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.planned({
     key: "storage",
     account: CHECK,
-    vendor: "Lagerfuchs Storage",
+    vendor: "Kistenkobold Storage",
     category: "Housing",
     subCategory: "Maintenance",
     amount: -39,
     frequency: "Monthly",
     repeatOn: "31",
-    remarks: "Storage unit – last day in shorter months",
+    remarks: "Storage unit: last day in shorter months",
   });
   sim.planned({
     key: "piano",
     account: CHECK,
-    vendor: "Music School Allegretto",
+    vendor: "Music School Klimperkasten",
     category: "Education",
     subCategory: "Courses",
     amount: -72,
     frequency: "Monthly",
     repeatOn: sim.saturdaySoon(),
     weekendRule: "before",
-    remarks: "Piano lessons 🎹 – the Friday before a weekend",
+    remarks: "Piano lessons 🎹, the Friday before a weekend",
   });
   sim.planned({
     key: "book-club",
@@ -1935,7 +1935,7 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     amount: -8,
     frequency: "Monthly",
     repeatOn: "second-tuesday",
-    remarks: "Book club – every second Tuesday of the month",
+    remarks: "Book club, every second Tuesday of the month",
   });
 
   return {
@@ -2018,14 +2018,14 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "music",
     account: ALLOW,
-    vendor: "Tunely",
+    vendor: "Hummelton",
     category: "Entertainment",
     subCategory: "Streaming",
     amount: () => -5.99,
     frequency: "Monthly",
     from: addMonthsClamped(start, 4, 9),
     dayOfMonth: 9,
-    remarks: "Tunely Student/Kids plan",
+    remarks: "Hummelton Student/Kids plan",
   });
   sim.recurring({
     key: "piggy",
@@ -2055,7 +2055,7 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         ["Bäckerei Schmidt", 2],
         ["Ice Cream Luigi 🍦", 2],
       ],
-      remarks: ["Gummy bears 🍬", "Ice cream – 2 scoops!"],
+      remarks: ["Gummy bears 🍬", "Ice cream, 2 scoops!"],
       remarkRate: 0.3,
       weekday: weekend,
     },
@@ -2067,11 +2067,11 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 20,
       pay: [[ALLOW, 1]],
       vendors: [
-        ["GameShelf", 2],
-        ["PixelPlay Store", 2],
-        ["BlockWorld", 2],
+        ["Meeplewood", 2],
+        ["Pixelmoor Store", 2],
+        ["Blockenheim", 2],
       ],
-      remarks: ["Game gems 💎 (ask first!)", "BlockWorld skin pack"],
+      remarks: ["Game gems 💎 (ask first!)", "Blockenheim skin pack"],
       remarkRate: 0.5,
     },
     {
@@ -2081,8 +2081,8 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       min: 6,
       max: 14,
       pay: [[ALLOW, 1]],
-      vendors: [["Starlight Cinema", 1]],
-      remarks: ["Birthday party – superheroes 🦸"],
+      vendors: [["Popcornia Cinema", 1]],
+      remarks: ["Birthday party, superheroes 🦸"],
       remarkRate: 0.4,
       weekday: weekend,
     },
@@ -2123,10 +2123,10 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 38,
       pay: [[ALLOW, 1]],
       vendors: [
-        ["SportHaus", 2],
+        ["Turnbeutel Sports", 2],
         ["Football Club FC Nord", 1],
       ],
-      remarks: ["Football boots ⚽ – size 36", "Club fee (+ jersey)"],
+      remarks: ["Football boots ⚽, size 36", "Club fee (+ jersey)"],
       remarkRate: 0.5,
     },
     {
@@ -2154,7 +2154,7 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         "Income",
         "Gift",
         sim.between(50, 120),
-        "Birthday money 🎂 – from the grandparents",
+        "Birthday money 🎂, from the grandparents",
       );
     }
     if (d.getMonth() === 11 && d.getDate() === 24) {
@@ -2261,9 +2261,9 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         is_active: true,
       },
       {
-        category_name: "GameShelf",
+        category_name: "Meeplewood",
         budget_scope: "vendor",
-        budget_scope_name: "GameShelf",
+        budget_scope_name: "Meeplewood",
         target_amount: 15,
         currency: "EUR",
         start_date: monthStart,
@@ -2345,7 +2345,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "rent-in",
     account: FLAT,
-    vendor: "Tenant – R. Iyer",
+    vendor: "Tenant R. Iyer",
     category: "Income",
     subCategory: "Rental",
     amount: (d) => {
@@ -2387,7 +2387,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     amount: (d) => -round2(17800 * sim.inflation(d)),
     frequency: "Yearly",
     from: addMonthsClamped(start, 3, 20),
-    remarks: "Property tax – annual (5% early-bird discount)",
+    remarks: "Property tax, annual (5% early-bird discount)",
   });
   // Money flows from the euro side to India: a quarterly EUR → INR remittance
   // (a few euros are lost to the transfer fee), which covers family support.
@@ -2409,7 +2409,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "hub-income",
     account: HUB,
-    vendor: "Brightwell GmbH",
+    vendor: "Lichtkiesel GmbH",
     category: "Income",
     subCategory: "Salary",
     amount: (d) =>
@@ -2428,7 +2428,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "family",
     account: FLAT,
-    vendor: "Family – Mumbai",
+    vendor: "Family in Mumbai",
     category: "Family",
     subCategory: "Support",
     amount: (d) => -round2(24000 * sim.inflation(d)),
@@ -2452,7 +2452,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "fd-interest",
     account: OSAVE,
-    vendor: "Konkan Bank",
+    vendor: "Nariyal Bank",
     category: "Income",
     subCategory: "Interest",
     amount: (d) =>
@@ -2471,8 +2471,8 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       max: 22000,
       pay: [[FLAT, 1]],
       vendors: [
-        ["Local Contractor – Mr. Shah", 2],
-        ["HomeHelp Services", 1],
+        ["Local Contractor Mr. Shah", 2],
+        ["Chhota Kaam Home Help", 1],
       ],
       remarks: ["Leaking tap 🚰 + new washer", "Repaint after tenant left 🎨"],
       remarkRate: 0.9,
@@ -2484,8 +2484,8 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       min: 900,
       max: 3100,
       pay: [[FLAT, 1]],
-      vendors: [["Coastal Power Co.", 1]],
-      remarks: ["Common area – summer AC load"],
+      vendors: [["Jaltarang Power", 1]],
+      remarks: ["Common area, summer AC load"],
       remarkRate: 0.2,
       seasonal: (m) => (m >= 3 && m <= 5 ? 1.8 : 1),
     },
@@ -2496,7 +2496,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       min: 25,
       max: 240,
       pay: [[FLAT, 1]],
-      vendors: [["Konkan Bank", 1]],
+      vendors: [["Nariyal Bank", 1]],
       remarks: ["NEFT charges + GST 18%"],
       remarkRate: 0.5,
     },
@@ -2507,8 +2507,8 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       min: 12000,
       max: 34000,
       pay: [[FLAT, 1]],
-      vendors: [["Prime Realty Brokers", 1]],
-      remarks: ["Broker fee – one month's rent"],
+      vendors: [["Gulmohar Realty Brokers", 1]],
+      remarks: ["Broker fee, one month's rent"],
       remarkRate: 1,
     },
   ]);
@@ -2522,17 +2522,17 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 12),
     dayOfMonth: 12,
-    remarks: "Cross-border tax advice (India–Germany DTAA)",
+    remarks: "Cross-border tax advice (India and Germany DTAA)",
   });
   for (let y = start.getFullYear(); y <= now.getFullYear(); y++) {
     sim.add(
       new Date(y, 10, 20),
       HUB,
-      "Golden Falcon Air",
+      "Saffron Kite Air",
       "Travel",
       "Flights",
       -sim.between(690, 980),
-      "✈️ FRA → BOM – annual visit to check on the flat",
+      "✈️ FRA → BOM, annual visit to check on the flat",
     );
     sim.add(
       new Date(y, 2, 31),
@@ -2553,7 +2553,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         HUB,
-        "SwiftRemit",
+        "Kitebridge Remittance",
         "Fees",
         "FX Fees",
         -sim.between(8, 24),
@@ -2591,25 +2591,25 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.planned({
     key: "lift",
     account: FLAT,
-    vendor: "Pragati Lift Service",
+    vendor: "Upar Neeche Lift Service",
     category: "Housing",
     subCategory: "Maintenance",
     amount: -950,
     frequency: "Monthly",
     repeatOn: sim.saturdaySoon(),
     weekendRule: "after",
-    remarks: "Lift service – the Monday after a weekend",
+    remarks: "Lift service, the Monday after a weekend",
   });
   sim.planned({
     key: "building-insurance",
     account: FLAT,
-    vendor: "Neelam General Insurance",
+    vendor: "Chhatri Building Insurance",
     category: "Housing",
     subCategory: "Maintenance",
     amount: -6400,
     frequency: "Yearly",
     repeatOn: "fourth-thursday",
-    remarks: "Building insurance – fourth Thursday, once a year",
+    remarks: "Building insurance, fourth Thursday, once a year",
   });
 
   return {
@@ -2630,7 +2630,7 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       Fees: ["Bank Fees", "FX Fees", "Filing Fees"],
       Transfer: [],
     },
-    unusedVendors: ["Previous Tenant – K. Nair"],
+    unusedVendors: ["Previous Tenant K. Nair"],
     transactions: sim.transactions,
     scheduled: sim.scheduled,
     budgets: [
@@ -2740,11 +2740,11 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   const sim = new Sim("studio", now, start, rng, accounts, clock);
 
   const clients = [
-    ["Acme Corp", 4],
-    ["Globex", 3],
-    ["Initech", 2],
-    ["Umbrella Labs", 1],
-    ["Stark & Wayne LLP", 1],
+    ["Merrowdale Tools", 4],
+    ["Tamsin Row Media", 3],
+    ["Brindlecote Systems", 2],
+    ["Cobblewick Labs", 1],
+    ["Fennimore & Thrupp LLP", 1],
   ] as const;
   let invoiceNo = 0;
   let lastYear = start.getFullYear();
@@ -2763,7 +2763,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "retainer",
     account: BANK,
-    vendor: "Globex",
+    vendor: "Tamsin Row Media",
     category: "Income",
     subCategory: "Retainer",
     amount: (d) =>
@@ -2775,25 +2775,25 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(start, 1, 1),
     dayOfMonth: 1,
-    remarks: "Retainer – design support (net 0)",
+    remarks: "Retainer: design support (net 0)",
   });
   sim.recurring({
     key: "cowork",
     account: CARD,
-    vendor: "CoDesk Hot Desk",
+    vendor: "Deskling Hot Desk",
     category: "Office",
     subCategory: "Coworking",
     amount: () => -290,
     frequency: "Monthly",
     from: addMonthsClamped(start, 0, 1),
     dayOfMonth: 1,
-    remarks: "Hot desk – 1 seat",
+    remarks: "Hot desk, 1 seat",
   });
   for (const [key, vendor, price] of [
     ["figma", "Framewise", 15],
-    ["adobe", "Pixelforge Studio Suite", 59.99],
-    ["github", "CodeHarbor", 4],
-    ["notion", "Notebox", 10],
+    ["adobe", "Brushfeather Studio Suite", 59.99],
+    ["github", "Commitwick", 4],
+    ["notion", "Jotterwick", 10],
   ] as const) {
     sim.recurring({
       key,
@@ -2811,7 +2811,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "draw",
     account: BANK,
-    vendor: "Personal Account – Sam",
+    vendor: "Personal Account (Sam)",
     category: "Owner Draw",
     subCategory: "Monthly Draw",
     amount: (d) =>
@@ -2822,12 +2822,12 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "Monthly",
     from: addMonthsClamped(start, 1, 28),
     dayOfMonth: 28,
-    remarks: "Owner's draw – paying myself 💸",
+    remarks: "Owner's draw, paying myself 💸",
   });
   sim.recurring({
     key: "accountant",
     account: BANK,
-    vendor: "Brown & Partners CPA",
+    vendor: "Pennywhistle & Partners CPA",
     category: "Professional Fees",
     subCategory: "Accounting",
     amount: () => -450,
@@ -2841,7 +2841,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "liability",
     account: BANK,
-    vendor: "Harbour Business Insurance",
+    vendor: "Lantern Quay Business Insurance",
     category: "Insurance",
     subCategory: "Liability",
     amount: () => -612,
@@ -2852,7 +2852,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.recurring({
     key: "old-tool",
     account: CARD,
-    vendor: "Vectorly",
+    vendor: "Curvewright",
     category: "Software",
     subCategory: "Subscriptions",
     amount: () => -12,
@@ -2860,7 +2860,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     from: addMonthsClamped(start, 0, 9),
     endDate: addMonthsClamped(now, -15),
     dayOfMonth: 9,
-    remarks: "Vectorly (replaced by Framewise)",
+    remarks: "Curvewright (replaced by Framewise)",
   });
 
   // Irregular client invoices: net-30, sometimes late, numbered per year.
@@ -2883,14 +2883,14 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         "Income",
         "Invoices",
         gross,
-        `INV-${d.getFullYear()}-${String(invoiceNo).padStart(3, "0")} – ${client}${late ? " (paid 18 days late 😬)" : ""}`,
+        `INV-${d.getFullYear()}-${String(invoiceNo).padStart(3, "0")}, ${client}${late ? " (paid 18 days late 😬)" : ""}`,
       );
     }
     if (d.getDay() === 3 && sim.chance(0.5 * sim.activity(d))) {
       sim.add(
         d,
         CARD,
-        sim.pick(["Corner Roast Coffee", "Honest Loaf", "Juice Junction"]),
+        sim.pick(["Corner Roast Coffee", "Honest Loaf", "Pulp & Pip Juice"]),
         "Meals",
         "Working Lunch",
         -sim.between(9, 24),
@@ -2901,33 +2901,33 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       sim.add(
         d,
         CARD,
-        sim.pick(["Chez Louis", "Umi House", "The Oak Grill"]),
+        sim.pick(["Chez Louis", "Umi House", "The Gilded Turnip"]),
         "Meals",
         "Client Dinner",
         -sim.between(95, 320),
-        `Client dinner – ${sim.pickWeighted(clients)} (50% deductible)`,
+        `Client dinner: ${sim.pickWeighted(clients)} (50% deductible)`,
       );
     }
     if (sim.chance(0.025 * sim.activity(d))) {
       sim.add(
         d,
         CARD,
-        sim.pick(["Blue Heron Air", "Skylark Air", "Prairie Rail"]),
+        sim.pick(["Gooseberry Air", "Thistledown Air", "Prairie Rail"]),
         "Travel",
         "Client Visits",
         -sim.between(140, 780),
-        "Site visit ✈️ – kickoff workshop",
+        "Site visit ✈️, kickoff workshop",
       );
     }
     if (d.getDate() === 20 && sim.chance(0.5)) {
       sim.add(
         d,
         CARD,
-        sim.pick(["WorkCircle Ads", "SearchBeam Ads"]),
+        sim.pick(["Paperclip Lane Ads", "Lampfinder Ads"]),
         "Marketing",
         "Ads",
         -sim.between(150, 600),
-        "Campaign #7 – “Brand refresh” (CPC $2.40)",
+        "Campaign #7, “Brand refresh” (CPC $2.40)",
       );
     }
   });
@@ -2944,20 +2944,20 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   sim.add(
     addMonthsClamped(now, -9, 17),
     BANK,
-    "Initech",
+    "Brindlecote Systems",
     "Income",
     "Invoices",
     -820,
-    "Chargeback – disputed deliverable ⚠️",
+    "Chargeback: disputed deliverable ⚠️",
   );
   sim.add(
     addMonthsClamped(now, -5, 4),
     CARD,
-    "Pixelforge Studio Suite",
+    "Brushfeather Studio Suite",
     "Software",
     "Subscriptions",
     59.99,
-    "Refund – double charge",
+    "Refund: double charge",
   );
 
   // Quarterly: set aside 25% of what came in, then pay the estimated tax.
@@ -3001,7 +3001,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
   ) {
     const bill = sim.monthlySpend(CARD, addMonthsClamped(m, -1, 1));
     if (bill > 0)
-      sim.transfer(m, BANK, CARD, bill, bill, "Business card – paid in full");
+      sim.transfer(m, BANK, CARD, bill, bill, "Business card, paid in full");
   }
   const monthStart = new Date(
     now.getFullYear(),
@@ -3040,18 +3040,18 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     amount: -380,
     frequency: "Monthly",
     repeatOn: "last-friday",
-    remarks: "Virtual assistant – last Friday",
+    remarks: "Virtual assistant, last Friday",
   });
   sim.planned({
     key: "meetup",
     account: CARD,
-    vendor: "Founders Table",
+    vendor: "Paperplane Meet-up",
     category: "Meals",
     subCategory: "Client Dinner",
     amount: -45,
     frequency: "2m",
     repeatOn: "first-monday",
-    remarks: "Meet-up dinner – first Monday, every two months",
+    remarks: "Meet-up dinner, first Monday, every two months",
   });
 
   return {
@@ -3076,7 +3076,7 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
       "Owner Draw": ["Monthly Draw"],
       Transfer: [],
     },
-    unusedVendors: ["Mailfinch"],
+    unusedVendors: ["Wrenpost Mailer"],
     transactions: sim.transactions,
     scheduled: sim.scheduled,
     budgets: [
@@ -3103,9 +3103,9 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
         is_active: true,
       },
       {
-        category_name: "CoDesk Hot Desk",
+        category_name: "Deskling Hot Desk",
         budget_scope: "vendor",
-        budget_scope_name: "CoDesk Hot Desk",
+        budget_scope_name: "Deskling Hot Desk",
         target_amount: 300,
         currency: "USD",
         start_date: monthStart,
