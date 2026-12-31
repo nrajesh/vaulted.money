@@ -33,6 +33,8 @@
     "showreel": "node marketing/showreel/vault/render.mjs",
     "showreel:draft": "node marketing/showreel/vault/render.mjs --draft",
     "showreel:capture": "node marketing/showreel/vault/capture.mjs",
+    "pocketdesk": "node marketing/showreel/pocket-desk/render.mjs",
+    "pocketdesk:capture": "node marketing/showreel/pocket-desk/capture.mjs",
     "marketing:preview": "node marketing/app-preview/record.mjs && node marketing/app-preview/compose.mjs",
     "electron:build:win": "pnpm run build:app && pnpm run electron:compile && electron-builder --win --publish never",
     "electron:build:linux": "pnpm run build:app && pnpm run electron:compile && electron-builder --linux --publish never",
