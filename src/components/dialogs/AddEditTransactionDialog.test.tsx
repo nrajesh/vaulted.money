@@ -118,6 +118,63 @@ describe("AddEditTransactionDialog", () => {
     );
   });
 
+  it("lists hidden accounts last, under their own heading", () => {
+    matchPhone(true);
+    const original = stubs.transactions.accounts;
+    stubs.transactions.accounts = [
+      { id: "a2", name: "Business Card", is_account: true, hidden: true },
+      { id: "a1", name: "Main", is_account: true, currency: "USD" },
+      { id: "a3", name: "Old Card", is_account: true, hidden: true },
+      { id: "a4", name: "Savings", is_account: true, currency: "USD" },
+    ] as never;
+    open();
+    fireEvent.click(row(/^Account/));
+    const heading = screen.getByRole("heading", { name: "Hidden accounts" });
+    const follows = (name: string) =>
+      heading.compareDocumentPosition(screen.getByRole("button", { name })) &
+      Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(follows("Business Card")).toBeTruthy();
+    expect(follows("Old Card")).toBeTruthy();
+    expect(follows("Main")).toBeFalsy();
+    expect(follows("Savings")).toBeFalsy();
+    stubs.transactions.accounts = original;
+  });
+
+  it("offers no closed account, except to an entry already on it", () => {
+    matchPhone(true);
+    const accounts = [
+      { id: "a1", name: "Main", is_account: true, currency: "USD" },
+      {
+        id: "a2",
+        name: "Old",
+        is_account: true,
+        currency: "USD",
+        closed: true,
+      },
+    ];
+    stubs.transactions.accounts = accounts as never[];
+    const { unmount } = open();
+    fireEvent.click(row(/^Account/));
+    expect(screen.getByRole("button", { name: /^Main/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Old/ })).toBeNull();
+    unmount();
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <AddEditTransactionDialog
+            isOpen
+            onOpenChange={vi.fn()}
+            transactionToEdit={{ ...copy, account: "Old" }}
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(row(/^Account/));
+    expect(screen.getByRole("button", { name: /^Old/ })).toBeInTheDocument();
+    stubs.transactions.accounts = [];
+  });
+
   it("shows each missing field's message under that field", async () => {
     matchPhone(true);
     open();

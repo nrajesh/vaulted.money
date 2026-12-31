@@ -15,9 +15,9 @@ export const dataManagementScreen: AreaTranslations = {
         importantTitle: "Important",
         importantBody:
           "Clearing your browser data deletes your records. Export backups regularly.",
-        exportJson: "Export JSON",
+        exportBackup: "Export backup",
         exportEncrypted: "Export encrypted",
-        importJson: "Import JSON",
+        importBackup: "Import backup",
       },
       reset: {
         title: "Reset all data",
@@ -43,10 +43,15 @@ export const dataManagementScreen: AreaTranslations = {
       export: {
         description: "Vaulted Money Full Backup (All Ledgers)",
         descriptionEncrypted: "Vaulted Money Full Backup (Encrypted)",
-        saved: "File saved successfully!",
-        started: "Export file download started.",
+        backupSaved: "Backup saved.",
+        savedWithBills_one: "Backup saved with {{count}} attached bill.",
+        savedWithBills_other: "Backup saved with {{count}} attached bills.",
+        inDownloads: "Backup sent to your browser's downloads: {{name}}",
+        billsLeftOut_one:
+          "{{count}} attached bill is not on this device yet, so it is not in the backup.",
+        billsLeftOut_other:
+          "{{count}} attached bills are not on this device yet, so they are not in the backup.",
         failed: "Export failed: {{message}}",
-        encryptedSaved: "Encrypted file saved successfully!",
         encryptionFailed: "Encryption failed: {{message}}",
       },
       import: {
@@ -78,9 +83,9 @@ export const dataManagementScreen: AreaTranslations = {
         importantTitle: "Importante",
         importantBody:
           "Borrar los datos del navegador elimina tus registros. Exporta copias de seguridad con regularidad.",
-        exportJson: "Exportar JSON",
+        exportBackup: "Exportar copia",
         exportEncrypted: "Exportar cifrado",
-        importJson: "Importar JSON",
+        importBackup: "Importar copia",
       },
       reset: {
         title: "Restablecer todos los datos",
@@ -108,10 +113,18 @@ export const dataManagementScreen: AreaTranslations = {
           "Copia de seguridad completa de Vaulted Money (todos los libros)",
         descriptionEncrypted:
           "Copia de seguridad completa de Vaulted Money (cifrada)",
-        saved: "¡Archivo guardado correctamente!",
-        started: "Se inició la descarga del archivo exportado.",
+        backupSaved: "Copia de seguridad guardada.",
+        savedWithBills_one:
+          "Copia de seguridad guardada con {{count}} factura adjunta.",
+        savedWithBills_other:
+          "Copia de seguridad guardada con {{count}} facturas adjuntas.",
+        inDownloads:
+          "Copia de seguridad enviada a las descargas del navegador: {{name}}",
+        billsLeftOut_one:
+          "{{count}} factura adjunta aún no está en este dispositivo, así que no está en la copia.",
+        billsLeftOut_other:
+          "{{count}} facturas adjuntas aún no están en este dispositivo, así que no están en la copia.",
         failed: "Error al exportar: {{message}}",
-        encryptedSaved: "¡Archivo cifrado guardado correctamente!",
         encryptionFailed: "Error al cifrar: {{message}}",
       },
       import: {
@@ -141,9 +154,9 @@ export const dataManagementScreen: AreaTranslations = {
         description: "立即将数据导出为本地文件，或从之前的备份恢复。",
         importantTitle: "重要提示",
         importantBody: "清除浏览器数据会删除您的记录。请定期导出备份。",
-        exportJson: "导出 JSON",
+        exportBackup: "导出备份",
         exportEncrypted: "导出加密文件",
-        importJson: "导入 JSON",
+        importBackup: "导入备份",
       },
       reset: {
         title: "重置所有数据",
@@ -166,10 +179,15 @@ export const dataManagementScreen: AreaTranslations = {
       export: {
         description: "Vaulted Money 完整备份（所有账本）",
         descriptionEncrypted: "Vaulted Money 完整备份（已加密）",
-        saved: "文件保存成功！",
-        started: "导出文件已开始下载。",
+        backupSaved: "备份已保存。",
+        savedWithBills_one: "备份已保存，包含 {{count}} 张附加账单。",
+        savedWithBills_other: "备份已保存，包含 {{count}} 张附加账单。",
+        inDownloads: "备份已发送到浏览器的下载：{{name}}",
+        billsLeftOut_one:
+          "{{count}} 张附加账单尚未到达此设备，因此不在备份中。",
+        billsLeftOut_other:
+          "{{count}} 张附加账单尚未到达此设备，因此不在备份中。",
         failed: "导出失败：{{message}}",
-        encryptedSaved: "加密文件保存成功！",
         encryptionFailed: "加密失败：{{message}}",
       },
       import: {
@@ -200,9 +218,9 @@ export const dataManagementScreen: AreaTranslations = {
         importantTitle: "Belangrijk",
         importantBody:
           "Als je je browsergegevens wist, ben je je administratie kwijt. Exporteer regelmatig een back-up.",
-        exportJson: "JSON exporteren",
+        exportBackup: "Back-up exporteren",
         exportEncrypted: "Versleuteld exporteren",
-        importJson: "JSON importeren",
+        importBackup: "Back-up importeren",
       },
       reset: {
         title: "Alle gegevens resetten",
@@ -229,10 +247,16 @@ export const dataManagementScreen: AreaTranslations = {
         description: "Volledige back-up van Vaulted Money (alle grootboeken)",
         descriptionEncrypted:
           "Volledige back-up van Vaulted Money (versleuteld)",
-        saved: "Bestand succesvol opgeslagen!",
-        started: "Download van het exportbestand gestart.",
+        backupSaved: "Back-up opgeslagen.",
+        savedWithBills_one: "Back-up opgeslagen met {{count}} bijgevoegde bon.",
+        savedWithBills_other:
+          "Back-up opgeslagen met {{count}} bijgevoegde bonnen.",
+        inDownloads: "Back-up staat bij de downloads van je browser: {{name}}",
+        billsLeftOut_one:
+          "{{count}} bijgevoegde bon staat nog niet op dit apparaat en zit dus niet in de back-up.",
+        billsLeftOut_other:
+          "{{count}} bijgevoegde bonnen staan nog niet op dit apparaat en zitten dus niet in de back-up.",
         failed: "Exporteren mislukt: {{message}}",
-        encryptedSaved: "Versleuteld bestand succesvol opgeslagen!",
         encryptionFailed: "Versleutelen mislukt: {{message}}",
       },
       import: {
@@ -265,9 +289,9 @@ export const dataManagementScreen: AreaTranslations = {
         importantTitle: "முக்கியம்",
         importantBody:
           "உலாவித் தரவை அழித்தால் உங்கள் பதிவுகள் நீங்கிவிடும். தவறாமல் காப்புப்பிரதிகளை ஏற்றுமதி செய்யவும்.",
-        exportJson: "JSON ஏற்றுமதி",
+        exportBackup: "காப்புப் பிரதி ஏற்றுமதி",
         exportEncrypted: "குறியாக்கத்துடன் ஏற்றுமதி",
-        importJson: "JSON இறக்குமதி",
+        importBackup: "காப்புப் பிரதி இறக்குமதி",
       },
       reset: {
         title: "எல்லா தரவையும் மீட்டமை",
@@ -293,10 +317,18 @@ export const dataManagementScreen: AreaTranslations = {
       export: {
         description: "Vaulted Money முழு காப்புப் பிரதி (அனைத்துப் பேரேடுகள்)",
         descriptionEncrypted: "Vaulted Money முழு காப்புப் பிரதி (குறியாக்கம்)",
-        saved: "கோப்பு வெற்றிகரமாகச் சேமிக்கப்பட்டது!",
-        started: "ஏற்றுமதிக் கோப்பின் பதிவிறக்கம் தொடங்கியது.",
+        backupSaved: "காப்புப் பிரதி சேமிக்கப்பட்டது.",
+        savedWithBills_one:
+          "{{count}} இணைக்கப்பட்ட பில்லுடன் காப்புப் பிரதி சேமிக்கப்பட்டது.",
+        savedWithBills_other:
+          "{{count}} இணைக்கப்பட்ட பில்களுடன் காப்புப் பிரதி சேமிக்கப்பட்டது.",
+        inDownloads:
+          "காப்புப் பிரதி உங்கள் உலாவியின் பதிவிறக்கங்களுக்கு அனுப்பப்பட்டது: {{name}}",
+        billsLeftOut_one:
+          "{{count}} இணைக்கப்பட்ட பில் இன்னும் இந்தச் சாதனத்தில் இல்லை, எனவே அது காப்புப் பிரதியில் இல்லை.",
+        billsLeftOut_other:
+          "{{count}} இணைக்கப்பட்ட பில்கள் இன்னும் இந்தச் சாதனத்தில் இல்லை, எனவே அவை காப்புப் பிரதியில் இல்லை.",
         failed: "ஏற்றுமதி தோல்வியடைந்தது: {{message}}",
-        encryptedSaved: "குறியாக்கக் கோப்பு வெற்றிகரமாகச் சேமிக்கப்பட்டது!",
         encryptionFailed: "குறியாக்கம் தோல்வியடைந்தது: {{message}}",
       },
       import: {

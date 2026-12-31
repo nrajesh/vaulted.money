@@ -44,22 +44,27 @@ export function useIsMobile() {
  */
 const COMPACT_QUERY = `${MOBILE_QUERY}, (max-height: 500px)`;
 
-export function useIsCompactScreen() {
+export const useIsCompactScreen = () => useMediaQuery(COMPACT_QUERY);
+
+/** A finger rather than a mouse, or a phone-sized window (see `globals.css`). */
+export const useIsTouchScreen = () =>
+  useMediaQuery(`(pointer: coarse), ${MOBILE_QUERY}`);
+
+function useMediaQuery(query: string) {
   const read = () =>
     typeof window.matchMedia === "function"
-      ? window.matchMedia(COMPACT_QUERY).matches
+      ? window.matchMedia(query).matches
       : isMobileViewport();
-  const [isCompact, setIsCompact] = React.useState<boolean>(read);
+  const [matches, setMatches] = React.useState<boolean>(read);
 
   React.useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(COMPACT_QUERY);
-    setIsCompact(mql.matches);
-    const onChange = (event: MediaQueryListEvent) =>
-      setIsCompact(event.matches);
+    const mql = window.matchMedia(query);
+    setMatches(mql.matches);
+    const onChange = (event: MediaQueryListEvent) => setMatches(event.matches);
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
-  }, []);
+  }, [query]);
 
-  return isCompact;
+  return matches;
 }

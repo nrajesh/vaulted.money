@@ -52,7 +52,7 @@ import {
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
-import { repeatLabel } from "@/utils/repeatLabel";
+import { repeatText } from "@/utils/repeatLabel";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
@@ -264,70 +264,6 @@ export function ScheduledTransactionsTable({
 
   return (
     <div className="space-y-4">
-      {/* Bulk Toolbar */}
-      <div
-        className={`app-table-toolbar ${
-          selectedIds.size > 0
-            ? "app-table-toolbar-active"
-            : // Nothing selected: an empty "0 selected" bar only takes space.
-              "app-table-toolbar-idle hidden"
-        }`}
-      >
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="px-1 text-sm font-medium">
-              {t("scheduled.table.selected", {
-                count: selectedIds.size,
-                defaultValue: "{{count}} selected",
-              })}
-            </span>
-            <div className="h-4 w-px bg-border" />
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setSelectedIds(new Set())}
-              disabled={selectedIds.size === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
-              title={t("scheduled.table.clearSelection", {
-                defaultValue: "Clear selection",
-              })}
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">
-                {t("scheduled.table.clearSelection", {
-                  defaultValue: "Clear selection",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("scheduled.table.clear", { defaultValue: "Clear" })}
-              </span>
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={handleBulkDelete}
-              disabled={selectedIds.size === 0}
-              className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
-              title={t("scheduled.table.deleteSelected", {
-                defaultValue: "Delete selected",
-              })}
-            >
-              <Trash className="h-4 w-4" />
-              <span className="sr-only">
-                {t("scheduled.table.deleteSelected", {
-                  defaultValue: "Delete selected",
-                })}
-              </span>
-              <span className="hidden sm:inline sm:ml-1">
-                {t("scheduled.table.delete", { defaultValue: "Delete" })}
-              </span>
-            </Button>
-          </div>
-        </div>
-      </div>
-
       <div className="space-y-4">
         {/* Mobile View */}
         <div className="block md:hidden space-y-4">
@@ -372,11 +308,11 @@ export function ScheduledTransactionsTable({
                   {({ menuButton }) => (
                     <div
                       data-select-row=""
-                      className={`app-mobile-row p-3 bg-white/50 backdrop-blur-sm dark:bg-black/20 ${
+                      className={`app-mobile-row p-3 ${
                         selectedIds.has(transaction.id)
                           ? "app-row-selected"
                           : ""
-                      } ${isEnded(transaction) ? "italic bg-slate-50/50 dark:bg-slate-900/50" : ""} ${onEdit ? "cursor-pointer" : ""}`}
+                      } ${isEnded(transaction) ? "italic" : ""} ${onEdit ? "cursor-pointer" : ""}`}
                       // A tap opens the bill, as a transaction card does.
                       onClick={(e) => {
                         if (
@@ -447,7 +383,7 @@ export function ScheduledTransactionsTable({
                             </span>
                             <span>
                               {transaction.frequency
-                                ? repeatLabel(transaction.frequency, t)
+                                ? repeatText(transaction, t, i18n.language)
                                 : t("scheduled.table.na", {
                                     defaultValue: "N/A",
                                   })}
@@ -595,7 +531,7 @@ export function ScheduledTransactionsTable({
                               date instead. */}
                             <div className="min-[1100px]:hidden text-xs font-normal text-slate-500 dark:text-slate-400">
                               {transaction.frequency
-                                ? repeatLabel(transaction.frequency, t)
+                                ? repeatText(transaction, t, i18n.language)
                                 : t("scheduled.table.na", {
                                     defaultValue: "N/A",
                                   })}
@@ -603,7 +539,7 @@ export function ScheduledTransactionsTable({
                           </TableCell>
                           <TableCell className="hidden min-[1100px]:table-cell text-slate-500 dark:text-slate-400 text-sm">
                             {transaction.frequency
-                              ? repeatLabel(transaction.frequency, t)
+                              ? repeatText(transaction, t, i18n.language)
                               : t("scheduled.table.na", {
                                   defaultValue: "N/A",
                                 })}
@@ -821,9 +757,77 @@ export function ScheduledTransactionsTable({
           </Table>
         </div>
       </div>
-      {totalPages > 1 && (
-        <div className="pager-dock flex justify-center pr-16 md:pr-0">
-          <Pagination>
+      <div
+        className={cn(
+          "pager-dock space-y-2",
+          totalPages <= 1 && selectedIds.size === 0 && "hidden",
+        )}
+      >
+        {/* Below the list, so that ticking a row never moves the rows. */}
+        <div
+          className={`app-table-toolbar ${
+            selectedIds.size > 0
+              ? "app-table-toolbar-active"
+              : // Nothing selected: an empty "0 selected" bar only takes space.
+                "app-table-toolbar-idle hidden"
+          }`}
+        >
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span aria-live="polite" className="px-1 text-sm font-medium">
+                {t("scheduled.table.selected", {
+                  count: selectedIds.size,
+                  defaultValue: "{{count}} selected",
+                })}
+              </span>
+              <div className="h-4 w-px bg-border" />
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedIds(new Set())}
+                disabled={selectedIds.size === 0}
+                className="h-10 w-10 p-0 disabled:pointer-events-none disabled:opacity-45 sm:h-9 sm:w-auto sm:px-3"
+                title={t("scheduled.table.clearSelection", {
+                  defaultValue: "Clear selection",
+                })}
+              >
+                <X className="h-4 w-4" />
+                <span className="sr-only">
+                  {t("scheduled.table.clearSelection", {
+                    defaultValue: "Clear selection",
+                  })}
+                </span>
+                <span className="hidden sm:inline sm:ml-1">
+                  {t("scheduled.table.clear", { defaultValue: "Clear" })}
+                </span>
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={handleBulkDelete}
+                disabled={selectedIds.size === 0}
+                className="h-10 w-10 p-0 disabled:pointer-events-none disabled:border disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 sm:h-9 sm:w-auto sm:px-3"
+                title={t("scheduled.table.deleteSelected", {
+                  defaultValue: "Delete selected",
+                })}
+              >
+                <Trash className="h-4 w-4" />
+                <span className="sr-only">
+                  {t("scheduled.table.deleteSelected", {
+                    defaultValue: "Delete selected",
+                  })}
+                </span>
+                <span className="hidden sm:inline sm:ml-1">
+                  {t("scheduled.table.delete", { defaultValue: "Delete" })}
+                </span>
+              </Button>
+            </div>
+          </div>
+        </div>
+        {totalPages > 1 && (
+          <Pagination className="justify-center pr-16 md:pr-0">
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
@@ -856,8 +860,8 @@ export function ScheduledTransactionsTable({
               </PaginationItem>
             </PaginationContent>
           </Pagination>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

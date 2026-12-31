@@ -20,6 +20,10 @@ import {
   CURRENCIES_CHANGED_EVENT,
   readCurrencyState,
 } from "@/api/currencySettings";
+import {
+  amountDecimals,
+  useAmountPreferences,
+} from "@/hooks/useAmountPreferences";
 
 interface CurrencyContextType {
   selectedCurrency: string;
@@ -240,19 +244,22 @@ export const CurrencyProvider = ({ children }: { children: ReactNode }) => {
     [exchangeRatesState],
   );
 
+  const amountPreferences = useAmountPreferences();
   const formatCurrency = useCallback(
     (amount: number, currencyCode?: string): string => {
+      const displayCurrency = currencyCode || selectedCurrency;
+      // Yen has no decimals and dinar has three; Settings can ask for more.
+      const decimals = amountDecimals(displayCurrency, amountPreferences);
       // Normalize -0 or effectively zero values to 0 to prevent -€0.00
-      if (Math.abs(amount) < 0.005) {
+      if (Math.abs(amount) < 0.5 / 10 ** decimals) {
         amount = 0;
       }
-      const displayCurrency = currencyCode || selectedCurrency;
       const symbol = allCurrencySymbols[displayCurrency] || displayCurrency;
       // Sign first, then the symbol: "-€1,380.00", not "€-1,380.00".
       const sign = amount < 0 ? "-" : "";
-      return `${sign}${symbol}${Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      return `${sign}${symbol}${Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
     },
-    [selectedCurrency, allCurrencySymbols],
+    [selectedCurrency, allCurrencySymbols, amountPreferences],
   );
 
   const value = React.useMemo(

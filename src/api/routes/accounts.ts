@@ -26,6 +26,8 @@ const createSchema = z.object({
   credit_limit: z.number().finite().nonnegative().optional(),
   remarks: z.string().optional(),
   hidden: z.boolean().optional(),
+  closed: z.boolean().optional(),
+  min_balance: z.number().finite().nullish(),
   sort_order: z.number().int().nonnegative().optional(),
 });
 const patchSchema = createSchema
@@ -41,6 +43,8 @@ const bulkChangeSchema = z
     starting_balance: z.number().finite().optional(),
     credit_limit: z.number().finite().nonnegative().nullish(),
     hidden: z.boolean().optional(),
+    closed: z.boolean().optional(),
+    min_balance: z.number().finite().nullish(),
     sort_order: z.number().int().nonnegative().optional(),
   })
   .strict();
@@ -92,6 +96,13 @@ async function updateManyAccounts(ctx: RouteContext) {
       }
       if (update.hidden !== undefined && update.hidden !== account.hidden)
         change.hidden = update.hidden;
+      if (update.closed !== undefined && update.closed !== account.closed)
+        change.closed = update.closed;
+      if (
+        update.min_balance !== undefined &&
+        update.min_balance !== account.min_balance
+      )
+        change.min_balance = update.min_balance ?? undefined;
       if (
         update.sort_order !== undefined &&
         update.sort_order !== account.sort_order
@@ -117,7 +128,7 @@ async function updateManyAccounts(ctx: RouteContext) {
     changes: changes.map(({ account, change }) => ({
       id: account.id,
       name: account.name,
-      // Fields set back to "no credit limit" read as null.
+      // Fields set back to "no limit" read as null.
       changes: Object.fromEntries(
         Object.entries(change).map(([key, value]) => [key, value ?? null]),
       ),
@@ -192,6 +203,8 @@ export const accountRoutes: RouteDef[] = [
           type: input.type,
           creditLimit: input.credit_limit,
           hidden: input.hidden,
+          closed: input.closed,
+          minBalance: input.min_balance ?? undefined,
         },
       );
       if (input.sort_order !== undefined && vendorId) {
@@ -209,7 +222,7 @@ export const accountRoutes: RouteDef[] = [
     method: "PATCH",
     path: "/ledgers/:ledgerId/accounts",
     summary:
-      "Bulk edit accounts: change the type, currency, starting balance, credit limit, hidden flag or order of many accounts at once, same as Edit selected on the Accounts page (a new currency propagates to their transactions). Body: {updates: [{id, type?, currency?, starting_balance?, credit_limit?, hidden?, sort_order?}], dry_run?}",
+      "Bulk edit accounts: change the type, currency, starting balance, credit limit, warning limit, hidden or closed flag, or order of many accounts at once, same as Edit selected on the Accounts page (a new currency propagates to their transactions). Body: {updates: [{id, type?, currency?, starting_balance?, credit_limit?, hidden?, closed?, min_balance?, sort_order?}], dry_run?}",
     body: bulkPatchSchema,
     handler: updateManyAccounts,
   },
@@ -243,6 +256,10 @@ export const accountRoutes: RouteDef[] = [
           credit_limit: patch.credit_limit ?? undefined,
         }),
         ...(patch.hidden !== undefined && { hidden: patch.hidden }),
+        ...(patch.closed !== undefined && { closed: patch.closed }),
+        ...(patch.min_balance !== undefined && {
+          min_balance: patch.min_balance ?? undefined,
+        }),
         ...(patch.sort_order !== undefined && {
           sort_order: patch.sort_order,
         }),

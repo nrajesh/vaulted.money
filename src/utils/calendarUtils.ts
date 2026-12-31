@@ -1,14 +1,7 @@
-import {
-  addDays,
-  addWeeks,
-  addMonths,
-  addYears,
-  isBefore,
-  parseISO,
-  startOfDay,
-} from "date-fns";
+import { isAfter, isBefore, parseISO, startOfDay } from "date-fns";
 import { ScheduledTransaction } from "@/types/dataProvider";
-import { isSkipped } from "@/utils/scheduleUtils";
+import { nextScheduleDate, startRule } from "@/utils/repeatRule";
+import { hasScheduleEnded, isSkipped } from "@/utils/scheduleUtils";
 
 export interface ScheduledOccurrence {
   original: ScheduledTransaction;
@@ -38,7 +31,13 @@ export const generateScheduledOccurrences = (
 
     // Safety break
     let limit = 0;
-    while (isBefore(current, end) && limit < 1000) {
+    const rule = startRule(t, current);
+    // The last day of the range and the schedule's own end date both count.
+    while (
+      !isAfter(current, end) &&
+      !hasScheduleEnded(t.end_date, current) &&
+      limit < 1000
+    ) {
       if (!isBefore(current, start) && !isSkipped(t.ignored_dates, current)) {
         occurrences.push({
           original: t,
@@ -47,42 +46,8 @@ export const generateScheduledOccurrences = (
         });
       }
 
-      // Advance date
-      switch (t.frequency) {
-        case "Daily":
-          current = addDays(current, 1);
-          break;
-        case "Weekly":
-          current = addWeeks(current, 1);
-          break;
-        case "Monthly":
-          current = addMonths(current, 1);
-          break;
-        case "Yearly":
-          current = addYears(current, 1);
-          break;
-        default:
-          // Handle "2w", "1y" etc?
-          // For now assume standard simple frequencies or single occurrence
-          if (t.frequency === "One-time") {
-            limit = 1001; // Exit
-          } else {
-            // Try to parse number + unit
-            const match = t.frequency.match(/^(\d+)([dwmy])$/);
-            if (match) {
-              const val = parseInt(match[1]);
-              const unit = match[2];
-              if (unit === "d") current = addDays(current, val);
-              else if (unit === "w") current = addWeeks(current, val);
-              else if (unit === "m") current = addMonths(current, val);
-              else if (unit === "y") current = addYears(current, val);
-              else limit = 1001;
-            } else {
-              limit = 1001; // Unknown frequency
-            }
-          }
-          break;
-      }
+      if (t.frequency === "One-time") break;
+      current = nextScheduleDate(current, rule);
       limit++;
     }
   });

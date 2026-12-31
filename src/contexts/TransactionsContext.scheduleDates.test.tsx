@@ -4,6 +4,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { undoRun } from "@/utils/changeHistory";
+import { missedPayments } from "@/utils/missedPayments";
+import { catchUp, clockWentBack } from "@/utils/scheduleUtils";
+import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { TransactionsProvider, useTransactions } from "./TransactionsContext";
 
@@ -27,8 +31,9 @@ vi.mock("./LedgerContext", () => ({
     refreshLedgers: vi.fn(),
   }),
 }));
+const { triggerExport } = vi.hoisted(() => ({ triggerExport: vi.fn() }));
 vi.mock("@/hooks/useContinuitySync", () => ({
-  useContinuitySync: () => ({ triggerExport: vi.fn() }),
+  useContinuitySync: () => ({ triggerExport }),
 }));
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -93,6 +98,185 @@ describe("schedules that start today, west of UTC", () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(await provider.getTransactions("home")).toHaveLength(0);
   });
+});
+
+/* Added before the first sync, a due payment looked like an edit made here. */
+describe("due payments and sync", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+  });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    // Let the last pass finish before the next test clears the tables.
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  });
+
+  it("adds a due payment only once the first sync is done", async () => {
+    let syncDone = () => {};
+    const firstSync = new Promise<void>((resolve) => {
+      syncDone = resolve;
+    });
+    vi.spyOn(continuitySync, "whenCaughtUp").mockReturnValue(firstSync);
+    await schedule(new Date().toISOString());
+    renderHook(() => useTransactions(), { wrapper });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    syncDone();
+    await waitFor(async () =>
+      expect(await provider.getTransactions("home")).toHaveLength(1),
+    );
+  });
+
+  /* Closed after the entry was saved, but before its schedule moved on. */
+  it("does not add a payment again that is already in the books", async () => {
+    await schedule(new Date().toISOString());
+    const [due] = await provider.getScheduledTransactions("home");
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(moved.date).not.toBe(due.date);
+    });
+    first.unmount();
+    await provider.updateScheduledTransaction(due);
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(moved.date).not.toBe(due.date);
+    });
+    expect(await provider.getTransactions("home")).toHaveLength(1);
+  });
+
+  it("does not add a transfer again when only its second half is still due", async () => {
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Broker", true, "home");
+    const half = (account: string, vendor: string, amount: number) =>
+      provider.addScheduledTransaction({
+        user_id: "home",
+        account,
+        vendor,
+        category: "Transfer",
+        amount,
+        currency: "EUR",
+        date: new Date().toISOString(),
+        frequency: "1m",
+        transfer_id: "pair",
+      });
+    await half("Checking", "Broker", -2000);
+    await half("Broker", "Checking", 2000);
+    const before = await provider.getScheduledTransactions("home");
+    const allMoved = async () => {
+      const now = await provider.getScheduledTransactions("home");
+      expect(now.every((row) => row.date !== before[0].date)).toBe(true);
+    };
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(allMoved);
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+    first.unmount();
+    const [posted] = await provider.getTransactions("home");
+    const other = before.find((row) => row.id !== posted.recurrence_id);
+    await provider.updateScheduledTransaction(other!);
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(allMoved);
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
+  /* On a slow phone the schedules are read before the accounts. */
+  it("adds both sides of a transfer when the accounts load last", async () => {
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Broker", true, "home");
+    await schedule(new Date().toISOString());
+    const read = provider.getAllAccounts.bind(provider);
+    vi.spyOn(provider, "getAllAccounts").mockImplementation(async (id) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return read(id);
+    });
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(new Date(moved.date) > new Date(Date.now() + 864e5)).toBe(true);
+    });
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
+  it("adds a payment that fell due while the app stayed open", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 21, 20));
+      await schedule("2026-12-22");
+      const view = renderHook(() => useTransactions(), { wrapper });
+      await waitFor(() =>
+        expect(view.result.current.scheduledTransactions).toHaveLength(1),
+      );
+      vi.setSystemTime(new Date(2026, 11, 22, 8));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await waitFor(async () =>
+        expect(await provider.getTransactions("home")).toHaveLength(1),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+/* It has one date only; it used to come back every month (Local API, CLI). */
+describe("one-time schedules", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 21, 8));
+  });
+  afterEach(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["is added once on its day", "2026-12-21", 1],
+    ["is not added later when its day was missed", "2026-12-10", 0],
+  ])("%s", async (_label, date, entries) => {
+    await schedule(date, "One-time");
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(formatDateToYYYYMMDD(moved.date)).not.toBe(date);
+    });
+    first.unmount();
+
+    const [moved] = await provider.getScheduledTransactions("home");
+    vi.setSystemTime(new Date(`${formatDateToYYYYMMDD(moved.date)}T12:00:00`));
+    renderHook(() => useTransactions(), { wrapper });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(await provider.getTransactions("home")).toHaveLength(entries);
+  });
+});
+
+it("tells sync when a date is skipped", async () => {
+  await db.open();
+  await Promise.all(db.tables.map((table) => table.clear()));
+  const day = new Date();
+  day.setDate(day.getDate() + 5);
+  await schedule(day.toISOString());
+  const { result } = renderHook(() => useTransactions(), { wrapper });
+  await waitFor(() =>
+    expect(result.current.scheduledTransactions).toHaveLength(1),
+  );
+  const [saved] = result.current.scheduledTransactions;
+  triggerExport.mockClear();
+  await act(() =>
+    result.current.deleteMultipleTransactions([
+      {
+        id: `proj_${saved.id}_1`,
+        is_projected: true,
+        recurrence_id: saved.id,
+        date: saved.date,
+      },
+    ]),
+  );
+  const [skipped] = await provider.getScheduledTransactions("home");
+  expect(skipped.ignored_dates).toHaveLength(1);
+  expect(triggerExport).toHaveBeenCalled();
 });
 
 /* A payee that shares an account's name: a transfer, or a normal payment. */
@@ -247,4 +431,304 @@ describe("repeating transfers between currencies", () => {
       ]);
     });
   });
+});
+
+/* A schedule entered a few days late, with its missed payment recorded too. */
+describe("schedules entered late", () => {
+  afterEach(() => new Promise((resolve) => setTimeout(resolve, 400)));
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Savings", true, "home");
+  });
+
+  const add = async (vendor: string, singleSided: boolean) => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() => expect(result.current.accounts).toHaveLength(2));
+    await act(() =>
+      result.current.addScheduledTransaction({
+        user_id: "home",
+        account: "Checking",
+        vendor,
+        category: "Bills",
+        amount: -40,
+        currency: "EUR",
+        date: "2099-01-27T12:00:00",
+        frequency: "1m",
+        single_sided: singleSided,
+        recordDates: ["2026-11-27", "2026-12-27"],
+      }),
+    );
+    return {
+      transactions: await provider.getTransactions("home"),
+      schedules: await provider.getScheduledTransactions("home"),
+    };
+  };
+
+  it("records each missed payment as part of the series", async () => {
+    const { transactions, schedules } = await add("Landlord", true);
+    expect(schedules).toHaveLength(1);
+    expect(schedules[0]).not.toHaveProperty("recordDates");
+    expect(transactions.map((entry) => entry.date).sort()).toEqual([
+      "2026-11-27T12:00:00",
+      "2026-12-27T12:00:00",
+    ]);
+    for (const entry of transactions)
+      expect(entry).toMatchObject({
+        amount: -40,
+        vendor: "Landlord",
+        recurrence_id: schedules[0].id,
+      });
+  });
+
+  it("records both sides of a missed transfer", async () => {
+    const { transactions, schedules } = await add("Savings", false);
+    expect(schedules).toHaveLength(2);
+    expect(transactions).toHaveLength(4);
+    expect(transactions.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
+  });
+});
+
+/* A due day that passed while the app was closed used to vanish. */
+describe("payments missed while the app was closed", () => {
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Savings", true, "home");
+  });
+  afterEach(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    vi.useRealTimers();
+  });
+
+  /** A schedule made well before the days it missed. */
+  const waiting = async (fields: object = {}) => {
+    vi.setSystemTime(new Date(2026, 5, 1, 9));
+    const made = await provider.addScheduledTransaction({
+      user_id: "home",
+      account: "Checking",
+      vendor: "Harbour Rentals",
+      category: "Housing",
+      amount: -950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+      frequency: "3m",
+      ...fields,
+    });
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    return made;
+  };
+  const opened = async (count: number) => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() =>
+      expect(result.current.missedPayments).toHaveLength(count),
+    );
+    return result;
+  };
+  const days = async () =>
+    (await provider.getScheduledTransactions("home")).map((s) =>
+      formatDateToYYYYMMDD(s.date),
+    );
+
+  it("asks, and adds the payment on the day it was due", async () => {
+    const made = await waiting();
+    const result = await opened(1);
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    expect(await days()).toEqual(["2027-03-26"]);
+    triggerExport.mockClear();
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const entries = await provider.getTransactions("home");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      date: "2026-12-26T12:00:00",
+      amount: -950,
+      recurrence_id: made.id,
+      is_scheduled_origin: true,
+    });
+    expect(triggerExport).toHaveBeenCalled();
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+  });
+
+  it("leaves a skipped one out and does not ask again", async () => {
+    await waiting();
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, false),
+    );
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    const [saved] = await provider.getScheduledTransactions("home");
+    expect(saved.missed_dates).toEqual([]);
+  });
+
+  it("asks once for a transfer and adds both sides", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    await waiting({ ...pair, vendor: "Savings" });
+    await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    const result = await opened(1);
+    expect(result.current.missedPayments[0].schedule.amount).toBe(-950);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const entries = await provider.getTransactions("home");
+    expect(entries).toHaveLength(2);
+    expect(entries[0].transfer_id).toBe(entries[1].transfer_id);
+    expect(entries.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
+    for (const side of await provider.getScheduledTransactions("home"))
+      expect(side.missed_dates).toEqual([]);
+  });
+
+  it("lists what was added in Change history, and undo asks again", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    await waiting({ ...pair, vendor: "Savings" });
+    await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const [run] = await provider.listChangeRuns("home");
+    expect(run).toMatchObject({ action: "missed_payments", undoable: true });
+    expect(run.rows.map((row) => row.kind)).toEqual(["added", "added"]);
+
+    expect(await undoRun(provider, run.id)).toEqual({ undone: 2, skipped: 0 });
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    const schedules = await provider.getScheduledTransactions("home");
+    expect(schedules.map((side) => side.missed_dates)).toEqual([
+      ["2026-12-26T12:00:00"],
+      ["2026-12-26T12:00:00"],
+    ]);
+    expect(missedPayments(schedules, [], new Date(2026, 11, 28))).toHaveLength(
+      1,
+    );
+  });
+
+  it("writes nothing in Change history for a skip", async () => {
+    await waiting();
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, false),
+    );
+    expect(await provider.listChangeRuns("home")).toEqual([]);
+  });
+
+  it("takes back days missed only because the clock ran ahead", async () => {
+    await waiting({ date: "2026-12-26T12:00:00", frequency: "1d" });
+    vi.setSystemTime(new Date(2027, 0, 5, 9));
+    const { unmount } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => expect(await days()).toEqual(["2027-01-06"]));
+    unmount();
+
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    // The 26th and 27th really passed; the days after the 28th did not.
+    const result = await opened(3);
+    expect(result.current.missedPayments.map(({ day }) => day)).toEqual([
+      "2026-12-28",
+      "2026-12-27",
+      "2026-12-26",
+    ]);
+    await waitFor(async () => expect(await days()).toEqual(["2026-12-29"]));
+  });
+
+  it("asks about a one-time payment too, which then has ended", async () => {
+    await waiting({ frequency: "One-time" });
+    await opened(1);
+    const [saved] = await provider.getScheduledTransactions("home");
+    expect(formatDateToYYYYMMDD(saved.end_date!)).toBe("2026-12-26");
+  });
+
+  it("does not ask about one that was typed in by hand", async () => {
+    await waiting();
+    await provider.addTransaction({
+      user_id: "home",
+      account: "Checking",
+      vendor: "Harbour Rentals",
+      category: "Housing",
+      amount: -950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+    });
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => expect(await days()).toEqual(["2027-03-26"]));
+    await waitFor(() =>
+      expect(result.current.transactions.length).toBeGreaterThan(0),
+    );
+    expect(result.current.missedPayments).toEqual([]);
+  });
+
+  it("goes back to the 31st after a short month", async () => {
+    await waiting({ date: "2026-11-30T12:00:00", frequency: "1m" });
+    await provider.updateScheduledTransaction({
+      ...(await provider.getScheduledTransactions("home"))[0],
+      repeat_on: "31",
+    });
+    await opened(1);
+    expect(await days()).toEqual(["2026-12-31"]);
+  });
+});
+
+it("never asks about days from before the schedule was made", () => {
+  const made = {
+    id: "s",
+    user_id: "home",
+    account: "Checking",
+    vendor: "Gym",
+    category: "Health",
+    amount: -30,
+    currency: "EUR",
+    date: "2026-09-05T12:00:00",
+    frequency: "1m",
+    created_at: "2026-11-20T09:00:00.000Z",
+    ignored_dates: [],
+  };
+  const now = new Date(2026, 11, 28, 9);
+  expect(catchUp(made, now).missed_dates).toEqual(["2026-12-05T12:00:00"]);
+  const skipped = { ...made, ignored_dates: ["2026-12-05T12:00:00"] };
+  expect(catchUp(skipped, now)).not.toHaveProperty("missed_dates");
+});
+
+it("does not offer again what was answered while the clock ran ahead", () => {
+  const schedule = {
+    id: "s",
+    user_id: "home",
+    account: "Checking",
+    vendor: "Backups",
+    category: "Software",
+    amount: -1.5,
+    currency: "EUR",
+    date: "2027-01-05T12:00:00",
+    frequency: "1d",
+    created_at: "2026-11-20T09:00:00.000Z",
+    // The 3rd was answered already.
+    missed_dates: [
+      "2026-12-30T12:00:00",
+      "2027-01-02T12:00:00",
+      "2027-01-04T12:00:00",
+    ],
+  };
+  const now = new Date(2026, 11, 31, 9);
+  expect(missedPayments([schedule], [], now)).toHaveLength(1);
+  expect(clockWentBack(schedule, now)).toEqual({
+    date: "2027-01-02T12:00:00",
+    missed_dates: ["2026-12-30T12:00:00"],
+    ignored_dates: ["2027-01-03T12:00:00"],
+  });
+  expect(clockWentBack(schedule, new Date(2027, 0, 5))).toBeNull();
 });

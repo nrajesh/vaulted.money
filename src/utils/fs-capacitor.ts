@@ -2,7 +2,11 @@ import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { FilePicker } from "@capawesome/capacitor-file-picker";
 import { Capacitor } from "@capacitor/core";
 import { VaultedFolder, packFolder, unpackFolder } from "@/lib/nativeFolder";
-import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
+import {
+  requireBillFile,
+  requireSyncSubfolder,
+  type SyncSubfolder,
+} from "./syncSubfolders";
 
 /**
  * Wrapper for the Native Capacitor File System API (iOS/Android)
@@ -106,4 +110,29 @@ export const writeCapacitorFile = async (
     encoding: Encoding.UTF8,
     recursive: true,
   });
+};
+
+export const deleteCapacitorFile = async (
+  stored: string,
+  filename: string,
+  subfolder?: SyncSubfolder,
+): Promise<void> => {
+  requireBillFile(filename);
+  if (subfolder) requireSyncSubfolder(subfolder);
+  const { path, bookmark } = unpackFolder(stored);
+  if (bookmark) {
+    await VaultedFolder.deleteBill({ bookmark, name: filename, subfolder });
+    return;
+  }
+  const relative = subfolder ? `${subfolder}/${filename}` : filename;
+  const target =
+    path && path !== "NATIVE_DOCUMENTS_DIRECTORY"
+      ? { path: `${path}/${relative}` }
+      : { path: relative, directory: Directory.Documents };
+  try {
+    await Filesystem.stat(target);
+  } catch {
+    return; // Already gone.
+  }
+  await Filesystem.deleteFile(target);
 };

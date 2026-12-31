@@ -23,6 +23,7 @@ Generated outputs that must stay out of git:
 | `marketing/store-screenshots/out/`                                             | `pnpm marketing:screenshots`                                                  |
 | `marketing/app-preview/out/`                                                   | `pnpm marketing:preview`                                                      |
 | `marketing/showreel/vault/out/`                                                | `pnpm showreel:capture`, then `pnpm showreel`                                 |
+| `marketing/showreel/pocket-desk/out/`                                          | `pnpm pocketdesk:capture`, then `pnpm pocketdesk`                             |
 | `node_modules/`, `.cache/`                                                     | `pnpm install`                                                                |
 | `android/app/src/main/assets/public/`                                          | `cap sync android`                                                            |
 | `ios/App/App/public/`                                                          | `cap sync ios`                                                                |
@@ -145,7 +146,13 @@ The sidebar and the phone bottom bar render from `src/components/navigation/navC
 The text-size setting scales every `rem`, so a layout that fits at default can overflow at Larger. `Button` never wraps (`whitespace-nowrap`): give long labels `h-auto whitespace-normal`. Let names wrap (`break-words`) rather than truncate (except account and transaction rows, below), keep fixed-width columns from starving a name column (let them wrap below it), and keep phone top-bar icon buttons in `px` so the title beside them keeps its room.
 
 **Account and transaction rows are all the same height**
-Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap.
+Each name, payee and notes line is cut to one line with "…" (`truncate`), a line is kept when there are no notes, and amounts are never cut. Opening the card or row shows everything in full. Vendors and categories still wrap. The exceptions are the line that says how soon a payment is and the warning (`app-warn-text`): the warning wraps and is never cut, because it is the reason the card is coloured.
+
+**One card look: `app-card`**
+`Card`, `ThemedCard` and `app-mobile-row` share one rule in `globals.css` for corners, outline and background. Do not give a card its own `border-*` or `bg-*` colour. Colour is for a warning (`app-warn-red`, `app-warn-amber`), a closed account (`app-closed`) and a selected row (`app-row-selected`). Budgets, Overview and Scheduled each had their own version, and it showed on a real phone.
+
+**A control in a phone form marks its own box**
+Phone add and edit windows (`phoneSheet`) get the transaction form's rows from `.phone-fields` in `globals.css`. A control that wraps its input in a `div` puts `data-field-value` on that `div`; without it the value drops below the label with no outline and looks like plain text (2.8.0, Edit account). Two controls side by side also take `data-field-boxes`. Use `DateInput` for dates: an iPhone draws an empty date box as nothing.
 
 **Close buttons and phone pickers are 44px**
 The dialog close button (`ui/dialog.tsx`) and the sheet's are 44px (`h-11 w-11`) with a 16px icon, and `DialogHeader` keeps right padding so a title never runs under it. In the phone form rows of the transaction dialog the label keeps its width and the value takes the rest and wraps. Amounts use `whitespace-nowrap tabular-nums`, so a minus sign or a decimal part is never split from the figure.
@@ -156,14 +163,26 @@ iPhone Duo keeps its status bar on the right edge (84pt) and iPhones turned side
 **Plain CSS beats Tailwind utilities**
 In Tailwind 4, CSS outside a layer wins over every utility class. Put shared component rules (such as `.touch-target`) in `@layer components` so classes like `absolute` still apply; leave only deliberate overrides (the display settings in `globals.css`) unlayered.
 
-**Amount fields are `type="number"`, and take a comma**
-A phone's keypad offers the decimal key of the phone's region, but a number field accepts only the mark of the page's language, so on a European iPhone 4,5 became 45. `src/utils/decimalComma.ts` listens on the whole document and fixes every `<input type="number">`; do not use a text field for an amount, and do not add a second comma handler. Check amount fields in a simulator started with `-AppleLocale en_NL`: jsdom cannot show this.
+**Every amount goes through `AmountInput`**
+`ui/amount-input.tsx` is a text box with the decimal keypad, because a number box can hold neither a sum (`12.50+8.20`) nor the device's own decimal mark. Its rules are in `src/utils/amountEntry.ts`; do not read an amount anywhere else. Give it `currency` (it sets the decimals) and `negative` for balances and limits. `onChange` passes the worked-out amount as plain text, or "" while there is none. Its row of keys is drawn on the page itself, above a phone's keypad. Do not select the amount on focus on a touch screen: an iPhone then cannot place the caret. Check the keypad on a simulated or real iPhone; a browser shows neither the bar above it nor how iOS slides the page.
+
+**Number fields take a comma**
+Rates and percentages stay `type="number"`. A phone's keypad offers the decimal key of the phone's region, but a number field accepts only the mark of the page's language, so on a European iPhone 4,5 became 45. `src/utils/decimalComma.ts` listens on the whole document and fixes every such field; do not add a second comma handler. Check either kind in a simulator started with `-AppleLocale en_NL`: jsdom cannot show this.
+
+**Shown amounts have the currency's own decimals**
+Use `formatCurrency` or `amountText`, never a fixed 2: yen has none and the Kuwaiti dinar three, and Settings can ask for more (`amountDecimals`). Round a worked-out amount with `roundAmount(amount, currency)`, never `Math.round(x * 100) / 100`.
 
 **Combobox (cmdk) interaction**
 `Combobox` fields render as `<input>` elements, not `button[role='combobox']`. Target them by placeholder text (e.g. `"Search accounts..."`). Select results via `role="option"` or `[cmdk-item]`.
 
 **One tap-target rule: `.touch-target` (48px)**
 `.touch-target` (`globals.css`, `@layer components`) gives any small control an invisible hit area of at least 48px (Android 48dp; iOS asks 44pt), centred on it, on touch screens and at phone widths. Put it on checkboxes, inline icon links and icon buttons; `Button size="icon"` already has it. It only works as a hit area, so `getBoundingClientRect` still reports the control's own size; check with `document.elementFromPoint` 24px from its centre. Where two small controls sit within 44px of each other, give them a `gap-1` or more so the areas do not fight, and leave the class off dense desktop tables.
+
+**Tap areas must not cover a neighbour, and a tick must not move the list**
+On Accounts the drag handle's 48px area lay over half of the checkbox, and the selection bar appeared above the list, so the second tap landed on another row. Two small controls side by side take `touch-target-start` (with the higher z-index) and `touch-target-end`; every `Checkbox` has a 36px area of its own. The selection bar sits in the `pager-dock` below the list. In `EntityCardGrid` a tick shows at once and the cards redraw afterwards (`useDeferredValue`).
+
+**One calendar, and one way to open a searchable list on a phone**
+Arrows, month and year lists and swiping live in `ui/calendar.tsx`; never position its month caption over the arrows. `PopoverContent` limits its own height to the room on screen, and the search box opens its panel at the top of a phone's screen, clear of the keyboard. An iPhone's keyboard covers the page without making it shorter: use `useKeyboardHeight` for a list that runs to the bottom of the screen (`Combobox` and the transaction form's pickers do).
 
 **Card grids: no card inside a card, `items-start`, columns for groups, expandable tall cards**
 A grid of cards of different heights gets `items-start` (stretching leaves empty space inside the short ones). A list grouped under headings flows in CSS columns (`md:columns-2`, with `break-inside-avoid` on each group and card) instead of one grid per group, so a group of one card does not leave half a row empty. Do not wrap a list of cards in another card. A card much taller than its neighbours (a savings goal among budgets) sits closed (name, amount, bar) behind a real expand button, so rows stay level; see "Card Grids With Unequal Cards" in `documentation/UI_UX_STANDARDS.md`. Show a short list whole rather than in pages: Budgets once showed three per page, and Select All then deleted budgets nobody had seen.
@@ -173,6 +192,8 @@ A grid of cards of different heights gets `items-start` (stretching leaves empty
 ## Gestures — lessons learned
 
 These came from adding swipe and long press to phone cards (2.1).
+
+**A drag shows where it lands.** Reordering goes through `useCardReorder`: the card follows the finger, its neighbours slide aside, and it stays where it was dropped until the saved order arrives. Its place is moved with styles, not by redrawing the list.
 
 **New card lists use `SwipeableCard`.** Build one `CardAction` list per card and pass it to `leftAction`, `rightAction` and `menuActions`, so the swipe and the menu can never differ. Do not write another pointer handler for a list.
 
@@ -187,6 +208,8 @@ These came from adding swipe and long press to phone cards (2.1).
 **A long press swallows the lift's click page-wide.** The menu can open under the finger, and the click the phone sends on lift would pick the menu item there. `useSwipeGesture` drops that one click anywhere on the page; keep it.
 
 **A wrapped card still has to fit its column.** A grid item that holds a `SwipeableCard` needs `min-w-0`, and the name inside takes the room that is left (`min-w-0 flex-1`, `break-words`, the amount wrapping below it), or at Larger text on a 360px phone the card overflows and the shell cuts off its right side. The card's Edit and Delete buttons stay in its top right corner (`self-start`, no `flex-wrap` on the row); they never drop onto a row of their own.
+
+**On a touch screen, reordering is off until asked for.** The handles on Accounts were caught while scrolling. `EntityManagementPage` shows them only after **Rearrange** in the bar at the bottom; a mouse keeps them.
 
 **The sliding layer is opaque.** Give `SwipeableCard` the card's radius (`className`) and the colour the card sits on (`contentClassName`), or a rectangle of the wrong colour shows behind it.
 
@@ -215,6 +238,12 @@ These came from the owner's test of build 20 (26 December 2026): a receipt on a 
 **Test scanning on a photo, not on text.** The text rules were fine; the reader never got the text. Every platform uses the same reader (PP-OCRv6 through `onnxruntime-web`, `src/utils/billScan/photoReader.ts`), so a fix reaches all of them. Measure a change on a set of public receipt photos (CORD v2), with part of the set kept aside, never on one bill. Try a very large photo (30 megapixels or more) on Android as well: its web view refuses `image.decode()` on those, so open pictures through `withDecodedImage` only. Never commit a real receipt: keep the text it gave, with names and numbers changed.
 
 **An import must tell sync.** After any import call `continuitySync.notifyChange()`, or `booksReplaced()` when it replaced everything. Left to find out later, sync asks about "changes on two devices" the person never made.
+
+**What the app changes by itself waits for the sync.** A due payment added on opening, before the first sync was done, counted as an edit made on that phone, and the owner was asked which copy to keep. Await `continuitySync.whenCaughtUp()` before any write nobody asked for. It resolves at once with sync off and after 20 seconds at most.
+
+**"Back in the app" is `onReturnToApp`, not `visibilitychange` alone.** The desktop window sets `backgroundThrottling: false`, so it counts as visible all the time and a computer left open never fetched a phone's changes. `src/utils/returnToApp.ts` listens for the window's focus as well.
+
+**Old bill files leave the sync folder after 30 days, and only known ones.** `clearOldBillFiles` (`continuitySync.ts`) deletes the file of a bill no transaction has, 30 days after this device first saw that, and not before a second sync at least a day later finds the same: after weeks away, the first sync may run before the news that the bill came back. A device that puts a bill back keeps checking its file (`checkReturnedBills`) and writes it again when another device deleted it. A file this device never wrote or fetched may belong to a device whose `ledger.json` is still on its way: never delete by listing the folder. `requireBillFile`, the desktop's main process and both phone plugins allow deleting `vm-bill-<id>.json` only; keep the four in step.
 
 ---
 
@@ -282,11 +311,29 @@ The same name can exist in several ledgers and mean different things. A query li
 **A transaction date is a day, saved as text with no time zone**
 Transaction and schedule dates are saved as `yyyy-MM-ddT12:00:00` (`toStoredDate`; a Dexie hook in `src/lib/storedDay.ts` applies it to every write). Never turn one into UTC text to read its day (`toISOString().slice`): use `formatDateToYYYYMMDD`. Tests must pass with `TZ=Pacific/Auckland`.
 
+**Dates of a schedule come from `src/utils/repeatRule.ts` only**
+31 January once became 3 March and stayed there. Never add months to a schedule's date yourself: use `nextScheduleDate(date, rule)`, with the rule from `startRule` when you go through several dates, and `settleRule` when saving. `repeat_on` holds the day it aims for ("31", "last-weekday"), because the date itself may be a shortened or moved one.
+
+**A due day that passed is asked about, never dropped**
+`catchUp` keeps it in the schedule's `missed_dates`, so it syncs, and `src/utils/missedPayments.ts` asks at the top of Transactions. Answer through `settleMissed`, which changes both sides of a transfer or nothing.
+
+**A due payment is posted once, even when a pass was cut short**
+The app can be closed between saving a due payment and moving its schedule on. `processScheduledTransactions` therefore looks for an entry of that schedule (or of the transfer's other half) on that day before it adds one. Keep `recurrence_id` and `is_scheduled_origin` on everything a schedule adds.
+
+**Entries of one day go by when they were saved**
+A date has no time, so sort with `newestFirst` / `oldestFirst` (`src/utils/transactionOrder.ts`), never by date alone. Running balances use the same order.
+
+**The transaction window stays mounted between openings**
+Effects in `useTransactionFormLogic` first run with the last entry's payee and type. Compare with `getValues` before writing; Duplicate lost its category this way.
+
 **Sub-category budgets match by name in any category**
 Rename or delete a `sub_category` budget only when no other sub-category in the ledger still has that name.
 
 **Merges delete the merged-away schedules and budgets**
 A merge moves past transactions to the target. It then deletes the sources together with their recurring transactions and budgets, because there is no telling which duplicate's schedule or budget the user still wants. This was the owner's decision. Do not change merges to move them instead. A merge into a target that doesn't exist throws, and a target listed among its own sources is ignored.
+
+**One place decides about warnings, and closed accounts**
+`src/utils/accountOutlook.ts` works out every red and orange mark on Accounts and Transactions and the alerts in Reports; it needs real balances, never a filtered list; do not compare a balance with 0 in a screen. A list that offers an account for a new entry leaves out `closed` ones but keeps the one an existing entry already has; search and filters keep them all. Count a payment that is already recorded ahead once (`notYetRecorded`), and a One-time schedule on its own date only.
 
 **Ledger names are unique**
 Ledgers are separate books to the user. `addLedger` and `updateLedger` refuse a name another ledger has, ignoring case and spaces. They check only when the name changes, so ledgers that already share a name still open.
@@ -335,7 +382,7 @@ User-visible text goes through `t("key", { defaultValue })` and every key is add
 - **Never hard-code a date or year** in demo data. Derive everything from the `now` the plan is given; the tests run it with several different "today" values.
 - Keep it deterministic for a seed, and keep balances believable (no overdrawn cash accounts, cards within their limit).
 - **Pictures and films share one pretend date and one set of figures** (`marketing/shared/pretend.json`). Never film on today's date: the next picture would disagree with it.
-- **No real company or product names** (payees or notes): store screenshots and videos are made from the demo, and real brands are trademarks. Invent names; `src/utils/demoDataPlan.test.ts` lists the ones to avoid.
+- **No real company or product names** (payees or notes): store screenshots and videos are made from the demo, and real brands are trademarks. Invent names and search the web for them first: nearly every catchy single word (Streamly, SkillPath) turned out to be a real company, so use odd ones (Flimmerbox). No dashes between words either; `src/utils/demoDataPlan.test.ts` lists the ones to avoid.
 
 ---
 

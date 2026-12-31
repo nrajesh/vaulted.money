@@ -171,7 +171,8 @@ Use these shared classes before adding new surface styles:
 - `app-action-panel` for page actions.
 - `app-filter-panel` for search and filters.
 - `app-table-shell` for bordered data surfaces.
-- `app-mobile-row` for mobile row cards.
+- `app-card` for every card (`Card` and `ThemedCard` already have it): corners, outline and background.
+- `app-mobile-row` for mobile row cards: the same look with padding.
 - `app-row-selected` for selected row/card state.
 - `app-section-header` and `app-section-title` for section cards.
 
@@ -189,6 +190,7 @@ Before shipping a module screen, check:
 - Mobile bulk actions do not create horizontal scrolling.
 - Phone cards use `SwipeableCard`, with a visible "…" or inline buttons as well (see Gestures).
 - Selected mobile rows/cards have a full perimeter highlight.
+- `app-warn-red`, `app-warn-amber` and `app-closed` tint a card or row, with `app-warn-text` for the sentence that says why. Never use the tint without that sentence: colour alone says nothing to many people. All is well has no colour.
 - Section headings are smaller than page headings.
 - Section headers use the same border treatment.
 

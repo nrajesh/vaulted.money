@@ -25,6 +25,23 @@ export function formatDisplayDate(
   }
 }
 
+/** A day as a list heading: "Tue, 29 Dec 2026". */
+export function formatDayHeading(day: string, language: string): string {
+  const date = new Date(`${day.slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  };
+  try {
+    return new Intl.DateTimeFormat(language, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+}
+
 const monthYear = (date: Date, language: string, withYear: boolean) => {
   const options: Intl.DateTimeFormatOptions = withYear
     ? { month: "short", year: "numeric" }

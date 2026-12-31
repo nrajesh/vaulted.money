@@ -1,12 +1,15 @@
 import * as React from "react";
 import { useTransactions } from "@/contexts/TransactionsContext";
-import { slugify, formatDateToYYYYMMDD } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
 import {
   isWithinDateRange,
   matchesTransactionText,
 } from "@/utils/searchFilters";
-import { projectScheduledTransactions } from "@/utils/forecasting";
+import {
+  notYetRecorded,
+  projectScheduledTransactions,
+} from "@/utils/forecasting";
 
 import { Transaction } from "@/types/dataProvider";
 import { countsAsSpendingOrIncome } from "@/utils/spendingTotals";
@@ -61,26 +64,7 @@ export const useTransactionData = ({
       projectionHorizon,
     );
 
-    // Dedup: Filter out projected transactions that have a matching REAL transaction
-    // Match criteria: Same Day, Same Amount, Same Vendor (or Account if transfer)
-    const validProjected = projectedTransactions.filter((p) => {
-      const pDate = formatDateToYYYYMMDD(p.date);
-      const pVendor = (p.vendor || "").toLowerCase().trim();
-      const pAmount = p.amount;
-
-      // Check if ANY real transaction matches
-      const hasMatch = transactions.some((t) => {
-        const tDate = formatDateToYYYYMMDD(t.date);
-        const tVendor = (t.vendor || "").toLowerCase().trim();
-        return (
-          tDate === pDate &&
-          Math.abs(t.amount - pAmount) < 0.01 &&
-          tVendor === pVendor
-        );
-      });
-
-      return !hasMatch;
-    });
+    const validProjected = notYetRecorded(projectedTransactions, transactions);
 
     return [...transactions, ...validProjected].sort(
       (a: Transaction, b: Transaction) =>

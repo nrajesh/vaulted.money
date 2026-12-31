@@ -27,9 +27,11 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 - **App lock:** Face ID and fingerprint, passcode or screen-lock fallback, removing and re-enrolling each, one Android 8 to 10 phone if available, the cover over open dialogs, and the cover's look in light and dark (`PrivacyCover`).
 - **Quick hide:** a Mac with Touch ID (cancel, wrong finger, lockout, lid closed on a dock, password fallback), a Mac without it, Windows, Linux, and the website passkey in Chrome, Safari and Firefox (set up, unlock, delete the passkey, "Erase and start fresh", restore a backup).
 - **Feedback email:** the mail link on phones and in the desktop app.
+- **Amount boxes:** the + - × ÷ = row on an iPhone and an Android phone (just above the keypad, the keypad stays open after a tap, turned sideways, in a window that scrolls), a comma-only keypad, and pasting an amount.
 
 ## Found while filming (28 December 2026)
 
+- **Search films:** `marketing/search-demo` still names "CleanCo" and "FitLab Gym", which real companies use. Change them when those films are next made.
 - **Search on a phone:** with a long sentence and several filters understood, "Apply all" can sit above the visible part of the short suggestion list, so it has to be scrolled to.
 
 ## Accessibility still to finish
@@ -66,4 +68,5 @@ Trimmed on 26 December 2026. The plan (written as 2.6.2, released as 2.7.0) is `
 
 ## Known limits
 
+- PDF bank statements in a currency with three decimals (Kuwaiti dinar) are not read: the reader looks for amounts with two. Use the bank's CSV file.
 - Dates imported on the Transactions screen before the 2.7.0 fix may have day and month swapped (days 1 to 12). There is no automatic repair; re-import the file.

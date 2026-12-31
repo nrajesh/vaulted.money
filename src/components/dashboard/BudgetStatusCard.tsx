@@ -26,7 +26,7 @@ export const BudgetStatusCard = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 h-full flex items-center justify-center">
+      <div className="app-card p-6 h-full flex items-center justify-center">
         <div className="animate-pulse flex flex-col items-center">
           <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded mb-4"></div>
           <div className="h-8 w-16 bg-slate-200 dark:bg-slate-800 rounded"></div>
@@ -37,7 +37,7 @@ export const BudgetStatusCard = () => {
 
   if (!hasBudgets) {
     return (
-      <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition duration-300 h-full flex flex-col justify-center items-center text-center">
+      <div className="app-card p-6 relative overflow-hidden group hover:shadow-md transition duration-300 h-full flex flex-col justify-center items-center text-center">
         <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-full mb-3">
           <PlusCircle className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
         </div>
@@ -66,7 +66,7 @@ export const BudgetStatusCard = () => {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group hover:shadow-md transition duration-300 md:h-full flex flex-col">
+    <div className="app-card p-6 relative overflow-hidden group hover:shadow-md transition duration-300 md:h-full flex flex-col">
       {/* Background Indicator */}
       <div className={`absolute top-0 right-0 p-2 opacity-50`}>
         {isOverBudget ? (

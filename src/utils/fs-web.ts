@@ -1,4 +1,8 @@
-import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
+import {
+  requireBillFile,
+  requireSyncSubfolder,
+  type SyncSubfolder,
+} from "./syncSubfolders";
 
 /**
  * Wrapper for the Web File System Access API
@@ -66,4 +70,23 @@ export const writeWebFile = async (
   const writable = await fileHandle.createWritable();
   await writable.write(content);
   await writable.close();
+};
+
+export const deleteWebFile = async (
+  handle: FileSystemDirectoryHandle,
+  filename: string,
+  subfolder?: SyncSubfolder,
+): Promise<void> => {
+  requireBillFile(filename);
+  try {
+    const directory = subfolder
+      ? await handle.getDirectoryHandle(requireSyncSubfolder(subfolder), {
+          create: false,
+        })
+      : handle;
+    await directory.removeEntry(filename);
+  } catch (error) {
+    // Already gone, or the subfolder is.
+    if ((error as Error)?.name !== "NotFoundError") throw error;
+  }
 };

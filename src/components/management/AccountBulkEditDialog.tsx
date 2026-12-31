@@ -15,9 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Combobox } from "@/components/ui/combobox";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -60,8 +61,8 @@ interface AccountBulkEditDialogProps {
 }
 
 /**
- * Accounts > select > Edit: change the type, currency, starting balance and
- * (for credit cards) credit limit of several accounts at once. "For all"
+ * Accounts > select > Edit: change the type, currency, starting balance,
+ * visibility and (for credit cards) credit limit of several accounts at once. "For all"
  * fills a field in every row; each row can still be changed on its own.
  * Saved in one go with `updateManyAccountDetails`, as the Local API's
  * `PATCH /ledgers/{id}/accounts` does.
@@ -79,6 +80,7 @@ const AccountBulkEditDialog = ({
   const dataProvider = useDataProvider();
   const [rows, setRows] = React.useState<Record<string, AccountBulkRow>>({});
   const [isSaving, setIsSaving] = React.useState(false);
+  const fields = React.useRef<HTMLDivElement>(null);
 
   // Start from the accounts' current values each time the dialog opens.
   React.useEffect(() => {
@@ -111,6 +113,12 @@ const AccountBulkEditDialog = ({
     creditLimit: t("accountBulkEdit.fields.creditLimit", {
       defaultValue: "Credit limit",
     }),
+    visibility: t("accountBulkEdit.fields.visibility", {
+      defaultValue: "Visibility",
+    }),
+    hidden: t("accounts.hidden", { defaultValue: "Hidden" }),
+    closed: t("accountLimits.closed", { defaultValue: "Closed" }),
+    warnBelow: t("accountLimits.warnBelow", { defaultValue: "Warn me below" }),
   };
   const fieldFor = (field: string, name: string) =>
     t("accountBulkEdit.fieldFor", {
@@ -156,6 +164,14 @@ const AccountBulkEditDialog = ({
 
   const save = async () => {
     if (!activeLedger || hasInvalid) return;
+    // An amount that cannot be read passes on "", which would clear a limit.
+    const unreadable = Array.from(
+      fields.current?.querySelectorAll("input") ?? [],
+    ).find((input) => !input.checkValidity());
+    if (unreadable) {
+      unreadable.reportValidity();
+      return;
+    }
     if (updates.length === 0) {
       onClose();
       return;
@@ -214,12 +230,15 @@ const AccountBulkEditDialog = ({
           <DialogDescription>
             {t("accountBulkEdit.intro", {
               defaultValue:
-                "Set a type or currency for all of them, or change each account below. Names are changed one at a time with Edit.",
+                "Set a type, currency or visibility for all of them, or change each account below. Names are changed one at a time with Edit.",
             })}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <div
+          ref={fields}
+          className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 sm:px-6"
+        >
           <section
             aria-labelledby="account-bulk-all"
             className="grid gap-3 rounded-xl border border-border/70 bg-muted/40 p-3 sm:grid-cols-2"
@@ -283,6 +302,35 @@ const AccountBulkEditDialog = ({
                   defaultValue: "Search currency...",
                 })}
               />
+            </div>
+            <div data-form-item="" className="grid gap-1.5">
+              <Label htmlFor="account-bulk-all-visibility">
+                {fieldLabels.visibility}
+              </Label>
+              <Select
+                value={KEEP}
+                onValueChange={(value) => {
+                  if (value !== KEEP) setAll({ hidden: value === "hidden" });
+                }}
+              >
+                <SelectTrigger
+                  id="account-bulk-all-visibility"
+                  aria-label={fieldForAll(fieldLabels.visibility)}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={KEEP}>
+                    {t("accountBulkEdit.choose", {
+                      defaultValue: "Choose to set all",
+                    })}
+                  </SelectItem>
+                  <SelectItem value="shown">
+                    {t("accountBulkEdit.shown", { defaultValue: "Shown" })}
+                  </SelectItem>
+                  <SelectItem value="hidden">{fieldLabels.hidden}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </section>
 
@@ -377,20 +425,19 @@ const AccountBulkEditDialog = ({
                           defaultValue: "Starting balance",
                         })}
                       </Label>
-                      <Input
+                      <AmountInput
                         id={`${prefix}-balance`}
                         aria-label={fieldFor(
                           fieldLabels.startingBalance,
                           account.name,
                         )}
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
+                        negative
+                        currency={row.currency}
                         value={row.startingBalance}
                         aria-invalid={balanceInvalid}
-                        onChange={(event) =>
+                        onChange={(amount) =>
                           setRow(account.id, {
-                            startingBalance: event.target.value,
+                            startingBalance: amount,
                           })
                         }
                         className="tabular-nums"
@@ -410,24 +457,21 @@ const AccountBulkEditDialog = ({
                             defaultValue: "Credit limit",
                           })}
                         </Label>
-                        <Input
+                        <AmountInput
                           id={`${prefix}-limit`}
                           aria-label={fieldFor(
                             fieldLabels.creditLimit,
                             account.name,
                           )}
-                          type="number"
-                          inputMode="decimal"
-                          step="0.01"
-                          min="0"
+                          currency={row.currency}
                           value={row.creditLimit}
                           aria-invalid={limitInvalid}
                           placeholder={t("accountBulkEdit.noLimit", {
                             defaultValue: "No limit",
                           })}
-                          onChange={(event) =>
+                          onChange={(amount) =>
                             setRow(account.id, {
-                              creditLimit: event.target.value,
+                              creditLimit: amount,
                             })
                           }
                           className="tabular-nums"
@@ -441,7 +485,47 @@ const AccountBulkEditDialog = ({
                         )}
                       </div>
                     )}
+                    <div data-form-item="" className="grid gap-1.5">
+                      <Label htmlFor={`${prefix}-floor`}>
+                        {fieldLabels.warnBelow}
+                      </Label>
+                      <AmountInput
+                        id={`${prefix}-floor`}
+                        aria-label={fieldFor(
+                          fieldLabels.warnBelow,
+                          account.name,
+                        )}
+                        negative
+                        currency={row.currency}
+                        value={row.minBalance}
+                        placeholder={t("accountLimits.warnBelowEmpty", {
+                          defaultValue: "Automatic",
+                        })}
+                        onChange={(amount) =>
+                          setRow(account.id, { minBalance: amount })
+                        }
+                        className="tabular-nums"
+                      />
+                    </div>
                   </div>
+                  {(["hidden", "closed"] as const).map((field) => (
+                    <div
+                      key={field}
+                      className="mt-3 flex min-h-11 items-center justify-between gap-3"
+                    >
+                      <Label htmlFor={`${prefix}-${field}`}>
+                        {fieldLabels[field]}
+                      </Label>
+                      <Switch
+                        id={`${prefix}-${field}`}
+                        aria-label={fieldFor(fieldLabels[field], account.name)}
+                        checked={row[field]}
+                        onCheckedChange={(on) =>
+                          setRow(account.id, { [field]: on })
+                        }
+                      />
+                    </div>
+                  ))}
                 </li>
               );
             })}

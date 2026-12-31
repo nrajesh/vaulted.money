@@ -12,6 +12,10 @@ export interface AccountBulkRow {
   currency: string;
   startingBalance: string;
   creditLimit: string;
+  hidden: boolean;
+  closed: boolean;
+  /** Empty for "not set". */
+  minBalance: string;
 }
 
 export const rowFromAccount = (account: Payee): AccountBulkRow => ({
@@ -22,6 +26,12 @@ export const rowFromAccount = (account: Payee): AccountBulkRow => ({
     account.credit_limit === undefined || account.credit_limit === null
       ? ""
       : String(account.credit_limit),
+  hidden: !!account.hidden,
+  closed: !!account.closed,
+  minBalance:
+    account.min_balance === undefined || account.min_balance === null
+      ? ""
+      : String(account.min_balance),
 });
 
 export const parseAccountNumber = (text: string): number | null => {
@@ -44,6 +54,12 @@ export function accountBulkChange(
   if (row.type !== before.type) changes.type = row.type;
   if (row.currency && row.currency !== before.currency)
     changes.currency = row.currency;
+  if (row.hidden !== before.hidden) changes.hidden = row.hidden;
+  if (row.closed !== before.closed) changes.closed = row.closed;
+  const floor = parseAccountNumber(row.minBalance);
+  if (Number.isNaN(floor)) return "invalid";
+  if ((floor ?? undefined) !== (account.min_balance ?? undefined))
+    changes.min_balance = floor ?? undefined;
   const balance = parseAccountNumber(row.startingBalance);
   if (balance === null || Number.isNaN(balance)) return "invalid";
   if (balance !== (account.starting_balance ?? 0))

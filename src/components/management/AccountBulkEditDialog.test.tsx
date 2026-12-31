@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AccountBulkEditDialog from "./AccountBulkEditDialog";
-import { accountBulkChange } from "@/utils/accountBulkEdit";
+import { accountBulkChange, rowFromAccount } from "@/utils/accountBulkEdit";
 import type { Payee } from "@/components/dialogs/AddEditPayeeDialog";
 
 const updateManyAccountDetails = vi.fn().mockResolvedValue(undefined);
@@ -56,6 +56,9 @@ describe("accountBulkChange", () => {
       currency: "EUR",
       startingBalance: "3.7",
       creditLimit: "",
+      hidden: false,
+      closed: false,
+      minBalance: "",
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({});
     expect(
@@ -69,6 +72,9 @@ describe("accountBulkChange", () => {
       currency: "EUR",
       startingBalance: "3.7",
       creditLimit: "3750",
+      hidden: false,
+      closed: false,
+      minBalance: "",
     };
     expect(accountBulkChange(accounts[0], row)).toEqual({
       type: "Credit Card",
@@ -83,6 +89,27 @@ describe("accountBulkChange", () => {
     expect(
       accountBulkChange(accounts[0], { ...row, startingBalance: "" }),
     ).toBe("invalid");
+  });
+
+  it("closes an account and sets or clears its limit", () => {
+    const row = rowFromAccount(accounts[0]);
+    expect(
+      accountBulkChange(accounts[0], {
+        ...row,
+        closed: true,
+        minBalance: "250",
+      }),
+    ).toEqual({ closed: true, min_balance: 250 });
+    const limited = account({ closed: true, min_balance: 250 });
+    const change = accountBulkChange(limited, {
+      ...rowFromAccount(limited),
+      minBalance: "",
+    });
+    // Present but empty: that is what clears a stored limit.
+    expect(change).toHaveProperty("min_balance", undefined);
+    expect(accountBulkChange(accounts[0], { ...row, minBalance: "1e" })).toBe(
+      "invalid",
+    );
   });
 });
 
@@ -137,6 +164,49 @@ describe("AccountBulkEditDialog", () => {
         changes: { type: "Credit Card", credit_limit: 3750 },
       },
     ]);
+  });
+
+  it("hides all of them, except one that is kept", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(
+      screen.getByRole("combobox", { name: "Visibility for all accounts" }),
+    );
+    await user.click(screen.getByRole("option", { name: "Hidden" }));
+    const kept = screen.getByRole("switch", { name: "Hidden for ABN Amro CC" });
+    expect(kept).toBeChecked();
+    await user.click(kept);
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(updateManyAccountDetails).toHaveBeenCalledWith("ledger-1", [
+        { vendorId: "v1", changes: { hidden: true } },
+      ]),
+    );
+  });
+
+  it("will not clear a limit because the new one cannot be read", async () => {
+    const user = userEvent.setup();
+    render(
+      <AccountBulkEditDialog
+        isOpen
+        onClose={vi.fn()}
+        accounts={[account({ min_balance: 250 })]}
+        onSaved={vi.fn()}
+      />,
+    );
+    const limit = screen.getByLabelText(/^Warn .* for ABN Checking$/i);
+    await user.clear(limit);
+    await user.type(limit, "12.50.5");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(updateManyAccountDetails).not.toHaveBeenCalled();
+    await user.clear(limit);
+    await user.type(limit, "300");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(updateManyAccountDetails).toHaveBeenCalledWith("ledger-1", [
+        { vendorId: "v1", changes: { min_balance: 300 } },
+      ]),
+    );
   });
 
   it("will not save an empty balance", async () => {

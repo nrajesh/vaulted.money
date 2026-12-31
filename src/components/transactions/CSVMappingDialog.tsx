@@ -534,7 +534,7 @@ const CSVMappingDialog = ({
                                   {header}
                                 </span>
                                 <span className="break-words text-sm text-foreground">
-                                  {String(row[header] ?? "") || "—"}
+                                  {String(row[header] ?? "") || "-"}
                                 </span>
                               </div>
                             ))}

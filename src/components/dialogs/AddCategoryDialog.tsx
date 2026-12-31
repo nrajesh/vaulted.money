@@ -72,7 +72,7 @@ const AddCategoryDialog: React.FC<AddCategoryDialogProps> = ({
           save: { form: formId, disabled: isSubmitting },
         }}
       >
-        <DialogHeader>
+        <DialogHeader data-wide-only="">
           <DialogTitle>Add category</DialogTitle>
           <DialogDescription>
             Create a new category to organize your transactions.

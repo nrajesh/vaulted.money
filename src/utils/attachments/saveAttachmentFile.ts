@@ -1,17 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
-import { offerToShare } from "@/utils/shareSaved";
-import { showSuccess } from "@/utils/toast";
-
-const toBase64 = (data: ArrayBuffer) => {
-  const bytes = new Uint8Array(data);
-  let binary = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-};
+import { shareAndSayWhere } from "@/utils/shareSaved";
+import { bytesToBase64 } from "@/utils/bytesToBase64";
 
 /**
  * Saves an attachment's file where the person can find it: Documents on
@@ -26,11 +16,10 @@ export const saveAttachmentFile = async (
   if (Capacitor.isNativePlatform()) {
     const written = await Filesystem.writeFile({
       path: fileName,
-      data: toBase64(data),
+      data: bytesToBase64(new Uint8Array(data)),
       directory: Directory.Documents,
     });
-    showSuccess(savedMessage);
-    await offerToShare(written?.uri);
+    await shareAndSayWhere(written?.uri, savedMessage);
     return;
   }
   const url = URL.createObjectURL(new Blob([data], { type: mimeType }));

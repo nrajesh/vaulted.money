@@ -41,7 +41,7 @@ Close PowerShell and open it again after winget installs anything, so it finds t
 $ProgressPreference = 'SilentlyContinue'
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 npm install -g pnpm@10.10.0
-$v = '2.5.0'
+$v = '2.7.0'
 cd $HOME
 Invoke-WebRequest "https://github.com/nrajesh/vaulted.money/archive/refs/tags/v$v.zip" -OutFile "vm-$v.zip"
 Expand-Archive "vm-$v.zip" -DestinationPath . -Force

@@ -328,3 +328,52 @@ describe("invoices", () => {
     expect(fields.amount?.value).toBe(121);
   });
 });
+
+describe("bills in a currency with three decimals", () => {
+  const amountOf = (text: string, currency?: string) =>
+    extractBillFields(text, { currency }).amount;
+
+  it.each([
+    ["Coffee 1.250\nCake 2.000\nTotal KWD 3.250", 3.25],
+    ["Item 1.750\nTotal 12.500 KD", 12.5],
+    ["Sofa 1,234.500\nLamp 10.250\nTotal BHD 1,244.750", 1244.75],
+    ["Rent 1234.500\nTotal OMR 1234.500", 1234.5],
+    ["Café 3,200\nTotal 1.003,200 TND", 1003.2],
+  ])("reads %j", (text, value) => {
+    expect(amountOf(text)).toMatchObject({ value, confidence: "high" });
+  });
+
+  it("checks the total against subtotal plus tax to the last digit", () => {
+    const text = "Subtotal 10.125\nVAT 5% 0.506\nTotal BHD 10.631";
+    expect(amountOf(text)).toMatchObject({ value: 10.631, confidence: "high" });
+  });
+
+  it("asks about a comma that may be a misread dot", () => {
+    const text = "Tea 1.250\nBread 0.500\nTotal KWD 12,500";
+    expect(amountOf(text)).toMatchObject({ confidence: "low" });
+  });
+
+  it.each([
+    "Plank KD 1200\nTotal EUR 38.000",
+    "Plank 1200 KD\nTotal 38.000 CHF",
+    "Plank KD 1200\nTotal Rp 38.000",
+    "Plank KD 1200\nTotal 38.000",
+  ])("does not take a product code KD for dinar: %j", (text) => {
+    expect(amountOf(text)?.value).toBe(38000);
+  });
+
+  it("reads a KD bill with whole prices by the ledger's currency", () => {
+    expect(amountOf("Tea KD 2\nTotal 12.500", "KWD")?.value).toBe(12.5);
+  });
+
+  it("does not take a product code for a currency", () => {
+    const text = "Plank KD 1200\nTotal € 38.000";
+    expect(amountOf(text)?.value).toBe(38000);
+  });
+
+  it("goes by the ledger's currency only when the bill names none", () => {
+    expect(amountOf("Tea 1.250\nTotal 12.500", "KWD")?.value).toBe(12.5);
+    expect(amountOf("Tea 1.250\nTotal 12.500")?.value).toBe(12500);
+    expect(amountOf("Tee 2,50\nTotal € 12.500,00", "KWD")?.value).toBe(12500);
+  });
+});

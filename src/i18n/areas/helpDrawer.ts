@@ -71,6 +71,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Each transaction has a date, account, payee, category and amount. Spending is stored as a negative amount and income as positive.",
         },
+        limits: {
+          title: "Limits and closed accounts",
+          summary:
+            "Edit an account to set Warn me below or to close it. An account turns red when it is under its limit, or when a payment of the coming week takes it there. Left empty the limit is 0, or a card's credit limit.",
+        },
         search: {
           title: "Searching in plain words",
           summary:
@@ -95,6 +100,11 @@ export const helpDrawer: AreaTranslations = {
           title: "Backups",
           summary:
             "Your data lives only on this device, so keep a backup before clearing browser data, switching devices or importing a large file. Encrypt it if it will sit in the cloud.",
+        },
+        sync: {
+          title: "Syncing between devices",
+          summary:
+            "Each device reads and writes one folder that your own cloud service keeps in step. Set the same passphrase on each so the file is encrypted. The file of a bill you removed stays in that folder for 30 days, then goes.",
         },
         localApi: {
           title: "Connecting other apps",
@@ -128,6 +138,14 @@ export const helpDrawer: AreaTranslations = {
           title: "Where your money lives",
           body: "Add each bank account, card and cash wallet. Every transaction belongs to one account.",
         },
+        accountColours: {
+          title: "What the colours mean",
+          body: "Red: below its limit now or within a week. Orange: getting close. Grey: closed. Set the limit with Warn me below when you edit an account.",
+        },
+        dayTotals: {
+          title: "Each day added up",
+          body: "A day shows its total, without transfers. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
+        },
         reconcile: {
           title: "Match your bank's balance",
           body: "If a balance is off, Actions, then Reconcile balance, adds one adjustment to fix it.",
@@ -144,9 +162,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Read the calendar",
           body: "Each day shows money in and out. Open a day to see the transactions behind it.",
         },
+        typeAmounts: {
+          title: "Do the sum in the box",
+          body: "Type 12.50+8.20 as an amount and the result is saved. Settings, Typing amounts, can fill in the decimals: 1234 becomes 12.34.",
+        },
         repeats: {
           title: "Add it once, it repeats",
-          body: "Set how often a bill or payday repeats. Auto-Schedule can find them in your history.",
+          body: "Set how often a bill or payday repeats. Starting it late is fine: you choose whether the missed payments are recorded too.",
         },
         reports: {
           title: "Simple or detailed",
@@ -183,6 +205,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Back up before big changes",
           body: "Your data lives only on this device. Save a copy before switching devices or reinstalling.",
+        },
+        backupHolds: {
+          title: "What a backup holds",
+          body: "Every ledger and every bill still attached to a transaction. With bills it is a zip file. On a phone, the message afterwards says where it was saved.",
+        },
+        syncDevices: {
+          title: "Use it on several devices",
+          body: "Switch on Cross-device continuity on each device and choose the same cloud folder. Removed bills leave that folder after 30 days.",
         },
         currencies: {
           title: "More than one currency",
@@ -264,6 +294,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Cada transacción tiene fecha, cuenta, beneficiario, categoría e importe. Los gastos se guardan en negativo y los ingresos en positivo.",
         },
+        limits: {
+          title: "Límites y cuentas cerradas",
+          summary:
+            "Edita una cuenta para fijar «Avisarme por debajo de» o cerrarla. Se pone roja cuando está por debajo de su límite o cuando un pago de la próxima semana la lleva ahí. Si lo dejas vacío, el límite es 0 o el límite de crédito de la tarjeta.",
+        },
         search: {
           title: "Buscar con tus palabras",
           summary:
@@ -288,6 +323,11 @@ export const helpDrawer: AreaTranslations = {
           title: "Copias de seguridad",
           summary:
             "Tus datos solo están en este dispositivo: haz una copia antes de borrar datos del navegador, cambiar de dispositivo o importar un archivo grande. Cífrala si va a estar en la nube.",
+        },
+        sync: {
+          title: "Sincronizar entre dispositivos",
+          summary:
+            "Cada dispositivo lee y escribe en una carpeta que tu propio servicio en la nube mantiene al día. Pon la misma contraseña en todos para que el archivo vaya cifrado. El archivo de una factura eliminada sigue en esa carpeta 30 días y luego se borra.",
         },
         localApi: {
           title: "Conectar otras apps",
@@ -321,6 +361,14 @@ export const helpDrawer: AreaTranslations = {
           title: "Dónde está tu dinero",
           body: "Añade cada cuenta, tarjeta y efectivo. Cada transacción pertenece a una cuenta.",
         },
+        accountColours: {
+          title: "Qué significan los colores",
+          body: "Rojo: por debajo del límite ahora o en una semana. Naranja: se acerca. Gris: cerrada. Fija el límite con «Avisarme por debajo de» al editar una cuenta.",
+        },
+        dayTotals: {
+          title: "Cada día, sumado",
+          body: "Cada día muestra su total, sin transferencias. Un pago pendiente es naranja si vence en 3 días, y rojo si deja su cuenta por debajo del límite.",
+        },
         reconcile: {
           title: "Iguala el saldo del banco",
           body: "Si un saldo no cuadra, Acciones y luego Conciliar saldo añade un ajuste.",
@@ -337,9 +385,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Cómo leer el calendario",
           body: "Cada día muestra lo que entra y sale. Abre un día para ver sus transacciones.",
         },
+        typeAmounts: {
+          title: "Haz la suma en la casilla",
+          body: "Escribe 12,50+8,20 como importe y se guarda el resultado. En Ajustes, Escribir importes puede completar los decimales: 1234 pasa a ser 12,34.",
+        },
         repeats: {
           title: "Añádelo una vez y se repite",
-          body: "Indica cada cuánto se repite una factura o nómina. Auto-programar puede encontrarlas en tu historial.",
+          body: "Indica cada cuánto se repite una factura o una nómina. Puedes empezar tarde: tú decides si se registran también los pagos pendientes.",
         },
         reports: {
           title: "Sencillos o detallados",
@@ -376,6 +428,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Haz copia antes de cambios grandes",
           body: "Tus datos solo están en este dispositivo. Guarda una copia antes de cambiar de dispositivo o reinstalar.",
+        },
+        backupHolds: {
+          title: "Qué contiene una copia",
+          body: "Todos los libros y todas las facturas que siguen adjuntas a una transacción. Con facturas es un archivo zip. En un teléfono, el mensaje posterior dice dónde se guardó.",
+        },
+        syncDevices: {
+          title: "Úsala en varios dispositivos",
+          body: "Activa Continuidad entre dispositivos en cada uno y elige la misma carpeta en la nube. Las facturas eliminadas salen de esa carpeta a los 30 días.",
         },
         currencies: {
           title: "Más de una moneda",
@@ -456,6 +516,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "每笔交易都有日期、账户、收款方、类别和金额。支出记为负数，收入记为正数。",
         },
+        limits: {
+          title: "限额与已关闭账户",
+          summary:
+            "编辑账户即可设置“低于此金额时提醒我”或关闭账户。余额低于限额，或未来一周的付款会使其低于限额时，账户显示为红色。留空时限额为 0，信用卡则为其信用额度。",
+        },
         search: {
           title: "用日常语言搜索",
           summary:
@@ -480,6 +545,11 @@ export const helpDrawer: AreaTranslations = {
           title: "备份",
           summary:
             "你的数据只保存在本设备上，因此在清除浏览器数据、更换设备或导入大文件前请先备份。如果要存到云端，请加密。",
+        },
+        sync: {
+          title: "在设备之间同步",
+          summary:
+            "每台设备都读写同一个文件夹，由你自己的云服务保持同步。请在每台设备上设置相同的密码短语，这样文件会被加密。已移除账单的文件会在该文件夹中保留 30 天，然后删除。",
         },
         localApi: {
           title: "连接其他应用",
@@ -513,6 +583,14 @@ export const helpDrawer: AreaTranslations = {
           title: "钱存放在哪里",
           body: "添加每个银行账户、卡和现金。每笔交易都属于一个账户。",
         },
+        accountColours: {
+          title: "颜色的含义",
+          body: "红色：现在或一周内低于限额。橙色：接近限额。灰色：已关闭。编辑账户时用“低于此金额时提醒我”设置限额。",
+        },
+        dayTotals: {
+          title: "每日合计",
+          body: "每天显示合计，不含转账。未来的付款在 3 天内到期时为橙色，会使账户低于限额时为红色。",
+        },
         reconcile: {
           title: "与银行余额一致",
           body: "如果余额不对，“操作”中的“对账”会添加一笔调整来修正。",
@@ -529,9 +607,13 @@ export const helpDrawer: AreaTranslations = {
           title: "查看日历",
           body: "每天显示资金进出。打开某一天可查看对应的交易。",
         },
+        typeAmounts: {
+          title: "在金额框里直接计算",
+          body: "金额可输入 12.50+8.20，保存的是结果。在“设置”的“输入金额”中可自动填入小数位：1234 变为 12.34。",
+        },
         repeats: {
           title: "添加一次，自动重复",
-          body: "设置账单或发薪日的重复频率。“自动安排”可以从历史记录中找到它们。",
+          body: "设置账单或工资多久重复一次。晚些开始也没关系：您可以选择是否同时记录错过的付款。",
         },
         reports: {
           title: "简单或详细",
@@ -568,6 +650,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "重大变更前先备份",
           body: "你的数据只保存在本设备。更换设备或重装前请保存一份副本。",
+        },
+        backupHolds: {
+          title: "备份包含什么",
+          body: "所有账本，以及仍附加在交易上的所有账单。有账单时，备份是 zip 文件。在手机上，完成后的消息会说明保存位置。",
+        },
+        syncDevices: {
+          title: "在多台设备上使用",
+          body: "在每台设备上打开“跨设备同步”，并选择同一个云文件夹。已移除的账单会在 30 天后从该文件夹中删除。",
         },
         currencies: {
           title: "多种货币",
@@ -649,6 +739,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "Elke transactie heeft een datum, rekening, begunstigde, categorie en bedrag. Uitgaven worden negatief opgeslagen en inkomsten positief.",
         },
+        limits: {
+          title: "Limieten en gesloten rekeningen",
+          summary:
+            "Bewerk een rekening om 'Waarschuw me onder' in te stellen of haar te sluiten. Ze wordt rood als ze onder haar limiet staat, of als een betaling van de komende week haar daar brengt. Leeg is de limiet 0, of de kredietlimiet van een kaart.",
+        },
         search: {
           title: "Zoeken in gewone taal",
           summary:
@@ -673,6 +768,11 @@ export const helpDrawer: AreaTranslations = {
           title: "Back-ups",
           summary:
             "Je gegevens staan alleen op dit apparaat. Maak dus een back-up voordat je browsergegevens wist, van apparaat wisselt of een groot bestand importeert. Versleutel hem als hij in de cloud komt.",
+        },
+        sync: {
+          title: "Synchroniseren tussen apparaten",
+          summary:
+            "Elk apparaat leest en schrijft in één map die je eigen clouddienst bijhoudt. Stel op elk apparaat dezelfde wachtwoordzin in, dan is het bestand versleuteld. Het bestand van een verwijderde bon blijft 30 dagen in die map en gaat dan weg.",
         },
         localApi: {
           title: "Andere apps koppelen",
@@ -706,6 +806,14 @@ export const helpDrawer: AreaTranslations = {
           title: "Waar je geld staat",
           body: "Voeg elke bankrekening, kaart en portemonnee toe. Elke transactie hoort bij één rekening.",
         },
+        accountColours: {
+          title: "Wat de kleuren betekenen",
+          body: "Rood: nu of binnen een week onder de limiet. Oranje: bijna. Grijs: gesloten. Stel de limiet in met 'Waarschuw me onder' als je een rekening bewerkt.",
+        },
+        dayTotals: {
+          title: "Elke dag opgeteld",
+          body: "Een dag toont zijn totaal, zonder overboekingen. Een komende betaling is oranje als ze binnen 3 dagen valt, en rood als ze haar rekening onder de limiet brengt.",
+        },
         reconcile: {
           title: "Klopt het saldo met je bank?",
           body: "Klopt een saldo niet, dan voegt Acties, dan Saldo afstemmen, één correctie toe.",
@@ -722,9 +830,13 @@ export const helpDrawer: AreaTranslations = {
           title: "Zo lees je de kalender",
           body: "Elke dag toont geld in en uit. Open een dag om de transacties te zien.",
         },
+        typeAmounts: {
+          title: "Reken in het bedragvak",
+          body: "Typ 12,50+8,20 als bedrag en de uitkomst wordt opgeslagen. Bij Instellingen kan Bedragen typen de decimalen invullen: 1234 wordt 12,34.",
+        },
         repeats: {
           title: "Eén keer toevoegen, het herhaalt zich",
-          body: "Geef aan hoe vaak een rekening of salaris terugkomt. Automatisch plannen vindt ze in je geschiedenis.",
+          body: "Stel in hoe vaak een rekening of salaris terugkomt. Later beginnen kan ook: je kiest of de gemiste betalingen worden vastgelegd.",
         },
         reports: {
           title: "Eenvoudig of gedetailleerd",
@@ -761,6 +873,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "Maak een back-up voor grote wijzigingen",
           body: "Je gegevens staan alleen op dit apparaat. Bewaar een kopie voor je wisselt of opnieuw installeert.",
+        },
+        backupHolds: {
+          title: "Wat er in een back-up zit",
+          body: "Alle grootboeken en alle bonnen die nog bij een transactie horen. Met bonnen is het een zipbestand. Op een telefoon zegt de melding erna waar het is opgeslagen.",
+        },
+        syncDevices: {
+          title: "Gebruik het op meer apparaten",
+          body: "Zet Continuïteit tussen apparaten op elk apparaat aan en kies dezelfde cloudmap. Verwijderde bonnen gaan na 30 dagen uit die map.",
         },
         currencies: {
           title: "Meer dan één valuta",
@@ -842,6 +962,11 @@ export const helpDrawer: AreaTranslations = {
           summary:
             "ஒவ்வொரு பரிவர்த்தனைக்கும் தேதி, கணக்கு, பெறுநர், வகை, தொகை உண்டு. செலவு எதிர்மறைத் தொகையாகவும் வரவு நேர்மறையாகவும் சேமிக்கப்படும்.",
         },
+        limits: {
+          title: "வரம்புகளும் மூடிய கணக்குகளும்",
+          summary:
+            "ஒரு கணக்கைத் திருத்தி “இதற்குக் கீழே சென்றால் எச்சரி” அமைக்கலாம் அல்லது அதை மூடலாம். இருப்பு வரம்புக்குக் கீழே இருந்தால், அல்லது வரும் வாரக் கட்டணம் அதைக் கீழே கொண்டு சென்றால் கணக்கு சிவப்பாகும். காலியாக விட்டால் வரம்பு 0, அல்லது அட்டையின் கடன் வரம்பு.",
+        },
         search: {
           title: "எளிய சொற்களில் தேடல்",
           summary:
@@ -866,6 +991,11 @@ export const helpDrawer: AreaTranslations = {
           title: "காப்புப்பிரதிகள்",
           summary:
             "உங்கள் தரவு இந்தச் சாதனத்தில் மட்டுமே உள்ளது. உலாவித் தரவை அழிக்கும் முன், சாதனம் மாற்றும் முன், பெரிய கோப்பை இறக்கும் முன் காப்புப்பிரதி எடுக்கவும். மேகத்தில் வைத்தால் மறையாக்கவும்.",
+        },
+        sync: {
+          title: "சாதனங்களுக்கு இடையே ஒத்திசைவு",
+          summary:
+            "உங்கள் சொந்த மேகச் சேவை ஒத்திசைக்கும் ஒரே கோப்புறையை ஒவ்வொரு சாதனமும் படித்து எழுதும். கோப்பு மறையாக்கப்பட, எல்லாச் சாதனங்களிலும் ஒரே கடவுச்சொற்றொடரை அமைக்கவும். நீக்கப்பட்ட பில்லின் கோப்பு அந்தக் கோப்புறையில் 30 நாட்கள் இருந்து பின் நீக்கப்படும்.",
         },
         localApi: {
           title: "பிற பயன்பாடுகளை இணைத்தல்",
@@ -899,6 +1029,14 @@ export const helpDrawer: AreaTranslations = {
           title: "உங்கள் பணம் இருக்கும் இடம்",
           body: "ஒவ்வொரு வங்கிக் கணக்கு, அட்டை, ரொக்கத்தையும் சேர்க்கவும். ஒவ்வொரு பரிவர்த்தனையும் ஒரு கணக்கைச் சேர்ந்தது.",
         },
+        accountColours: {
+          title: "நிறங்களின் பொருள்",
+          body: "சிவப்பு: இப்போது அல்லது ஒரு வாரத்தில் வரம்புக்குக் கீழே. ஆரஞ்சு: வரம்பை நெருங்குகிறது. சாம்பல்: மூடப்பட்டது. கணக்கைத் திருத்தும்போது “இதற்குக் கீழே சென்றால் எச்சரி” மூலம் வரம்பை அமைக்கவும்.",
+        },
+        dayTotals: {
+          title: "ஒவ்வொரு நாளின் கூட்டல்",
+          body: "ஒவ்வொரு நாளும் அதன் மொத்தத்தைக் காட்டும், இடமாற்றங்கள் இல்லாமல். வரவிருக்கும் கட்டணம் 3 நாட்களுக்குள் என்றால் ஆரஞ்சு, கணக்கை வரம்புக்குக் கீழே கொண்டு சென்றால் சிவப்பு.",
+        },
         reconcile: {
           title: "வங்கி இருப்புடன் பொருத்துங்கள்",
           body: "இருப்பு தவறினால், செயல்கள், பின் இருப்பைச் சரிபார், ஒரு சரிசெய்தலைச் சேர்க்கும்.",
@@ -915,9 +1053,13 @@ export const helpDrawer: AreaTranslations = {
           title: "நாள்காட்டியைப் படிப்பது",
           body: "ஒவ்வொரு நாளும் வரவு, செலவைக் காட்டும். பரிவர்த்தனைகளைப் பார்க்க ஒரு நாளைத் திறக்கவும்.",
         },
+        typeAmounts: {
+          title: "தொகைப் பெட்டியிலேயே கணக்கிடுங்கள்",
+          body: "தொகையாக 12.50+8.20 என உள்ளிட்டால் விடை சேமிக்கப்படும். அமைப்புகளில் உள்ள தொகைகளை உள்ளிடுதல் தசமங்களை நிரப்பும்: 1234 என்பது 12.34 ஆகும்.",
+        },
         repeats: {
           title: "ஒருமுறை சேர்த்தால் மீண்டும் வரும்",
-          body: "கட்டணம் அல்லது சம்பளம் எத்தனை முறை வரும் என அமைக்கவும். தானாக திட்டமிடு உங்கள் வரலாற்றில் அவற்றைக் கண்டறியும்.",
+          body: "ஒரு பில் அல்லது சம்பளம் எவ்வளவு அடிக்கடி வரும் என அமைக்கவும். தாமதமாகத் தொடங்கலாம்: தவறிய கட்டணங்களையும் பதிவு செய்வதா என நீங்களே முடிவு செய்யலாம்.",
         },
         reports: {
           title: "எளிமையானவை அல்லது விரிவானவை",
@@ -954,6 +1096,14 @@ export const helpDrawer: AreaTranslations = {
         backup: {
           title: "பெரிய மாற்றங்களுக்கு முன் காப்புப்பிரதி",
           body: "உங்கள் தரவு இந்தச் சாதனத்தில் மட்டுமே. சாதனம் மாற்றும் அல்லது மீண்டும் நிறுவும் முன் நகலைச் சேமியுங்கள்.",
+        },
+        backupHolds: {
+          title: "காப்புப்பிரதியில் என்ன இருக்கும்",
+          body: "எல்லாக் கணக்கேடுகளும், பரிவர்த்தனையுடன் இன்னும் இணைந்துள்ள எல்லாப் பில்களும். பில்கள் இருந்தால் அது zip கோப்பு. தொலைபேசியில், பின்னர் வரும் செய்தி எங்கே சேமிக்கப்பட்டது என்று சொல்லும்.",
+        },
+        syncDevices: {
+          title: "பல சாதனங்களில் பயன்படுத்துங்கள்",
+          body: "ஒவ்வொரு சாதனத்திலும் ‘சாதனங்களுக்கு இடையிலான தொடர்ச்சி’யை இயக்கி, ஒரே மேகக் கோப்புறையைத் தேர்ந்தெடுக்கவும். நீக்கிய பில்கள் 30 நாட்களுக்குப் பின் அந்தக் கோப்புறையிலிருந்து நீங்கும்.",
         },
         currencies: {
           title: "ஒன்றுக்கு மேற்பட்ட நாணயங்கள்",

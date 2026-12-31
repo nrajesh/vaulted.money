@@ -104,6 +104,24 @@ describe("vaulted command line", () => {
     expect(accounts.out).toMatch(/Bank\s+Checking\s+-4\.50\s+EUR/);
   });
 
+  it("shows a balance with the decimals its currency has", async () => {
+    await dataProvider.addLedger({
+      name: "Gulf",
+      currency: "KWD",
+      icon: "wallet",
+      short_name: "",
+    });
+    const add = (amount: string) =>
+      vaulted(
+        ...["add", "--ledger", "Gulf", "--account", "Main", "--payee", "Shop"],
+        ...["--category", "Food", "--amount", amount],
+      );
+    expect((await add("-1.234")).out).toContain("Added -1.234");
+    await add("-2.002");
+    const accounts = await vaulted("accounts", "--ledger", "Gulf");
+    expect(accounts.out).toMatch(/-3\.236\s+KWD/);
+  });
+
   it("asks which ledger when there are several", async () => {
     await dataProvider.addLedger({
       name: "Studio",

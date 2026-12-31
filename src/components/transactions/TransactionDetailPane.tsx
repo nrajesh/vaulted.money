@@ -1,3 +1,4 @@
+import { newestFirst } from "@/utils/transactionOrder";
 import { categoryPathLabel } from "@/utils/categoryPath";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -77,7 +78,7 @@ export function TransactionDetailPane({
           item.id !== transaction.id &&
           !item.is_projected,
       )
-      .sort((a, b) => b.date.localeCompare(a.date))
+      .sort(newestFirst)
       .slice(0, PAYEE_HISTORY_LIMIT);
   }, [allTransactions, transaction]);
 

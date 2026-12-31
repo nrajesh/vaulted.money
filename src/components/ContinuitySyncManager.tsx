@@ -20,6 +20,7 @@ import {
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { continuitySync, type CopySummary } from "@/utils/continuitySync";
+import { onReturnToApp } from "@/utils/returnToApp";
 import { formatDisplayDate } from "@/utils/dateFormat";
 import { useSafetyBackupWarning } from "@/hooks/useSafetyBackupWarning";
 import {
@@ -76,6 +77,10 @@ export const ContinuitySyncManager = () => {
     !needsPermission;
 
   useEffect(() => {
+    if (!isReady) {
+      continuitySync.starting();
+      return;
+    }
     if (!enabled) {
       continuitySync.configure(null);
       return;
@@ -102,10 +107,10 @@ export const ContinuitySyncManager = () => {
     });
     void continuitySync.syncNow();
 
-    const onVisibility = () => void continuitySync.syncNow();
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    const sync = () => void continuitySync.syncNow();
+    return onReturnToApp(sync, sync);
   }, [
+    isReady,
     enabled,
     config.syncDirectoryHandle,
     passphrase,

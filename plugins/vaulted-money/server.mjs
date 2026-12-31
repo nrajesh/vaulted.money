@@ -32,7 +32,19 @@ import { pathToFileURL } from "node:url";
 const clean = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== ""));
 const text = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] });
 const fail = (message) => ({ isError: true, content: [{ type: "text", text: message }] });
-const round = (n) => Math.round(n * 100) / 100;
+/** How many decimals a currency has: 2 for euro, 0 for yen, 3 for dinar. */
+const decimalsOf = (currency) => {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    return 2; // None given, or one the person made up.
+  }
+};
+/** An amount with the decimals of its currency; of several, the most any has. */
+const round = (n, ...currencies) => {
+  const unit = 10 ** Math.max(...(currencies.length ? currencies : [undefined]).map(decimalsOf));
+  return Math.round(n * unit) / unit || 0;
+};
 const pad2 = (n) => String(n).padStart(2, "0");
 /** YYYY-MM-DD in the computer's local time zone. */
 const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -211,38 +223,41 @@ export function scoreOperation(queryWords, { method, path, summary, tags }) {
 export const normName = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 /** A real calendar day written YYYY-MM-DD (rejects 2026-02-30). */
 export const isCalendarDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
-const cents = (n) => Math.round(n * 100) / 100;
 
 /**
- * Month-by-month loan payoff, rounded to the cent each month like a lender
+ * Month-by-month loan payoff, rounded to the currency's smallest coin each month like a lender
  * does. Models are unreliable at this arithmetic, so it is done here.
  * Returns `never: true` when the payment does not even cover the interest.
  */
-export function projectPayoff({ balance, annualRatePct, monthlyPayment }, now = new Date()) {
+export function projectPayoff({ balance, annualRatePct, monthlyPayment, currency }, now = new Date()) {
+  const cents = (n) => round(n, currency);
+  // Less than half the smallest coin is nothing left to pay.
+  const nothing = 0.4 / 10 ** decimalsOf(currency);
   const monthlyRate = annualRatePct / 100 / 12;
   if (balance <= 0) return { never: false, months: 0, total_interest: 0, total_paid: 0, payoff_month: ymd(now).slice(0, 7) };
   if (!(monthlyPayment > balance * monthlyRate)) return { never: true, months: null, monthly_interest_at_start: cents(balance * monthlyRate) };
   let remaining = balance, interest = 0, months = 0;
-  while (remaining > 0.004 && months < 1200) {
+  while (remaining > nothing && months < 1200) {
     const accrued = cents(remaining * monthlyRate);
     interest += accrued;
     remaining = cents(remaining + accrued - Math.min(monthlyPayment, remaining + accrued));
     months++;
   }
-  if (remaining > 0.004) return { never: true, months: null, monthly_interest_at_start: cents(balance * monthlyRate) };
+  if (remaining > nothing) return { never: true, months: null, monthly_interest_at_start: cents(balance * monthlyRate) };
   const end = new Date(now.getFullYear(), now.getMonth() + months, 1);
   return { never: false, months, total_interest: cents(interest), total_paid: cents(balance + interest), payoff_month: `${end.getFullYear()}-${pad2(end.getMonth() + 1)}` };
 }
 
-/** The smallest monthly payment (to the cent) that clears the loan within `months`. */
-export function requiredPayment({ balance, annualRatePct, months }) {
+/** The smallest monthly payment that clears the loan within `months`. */
+export function requiredPayment({ balance, annualRatePct, months, currency }) {
+  const unit = 10 ** decimalsOf(currency);
   const monthlyRate = annualRatePct / 100 / 12;
-  let payment = Math.ceil((monthlyRate === 0 ? balance / months : (balance * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months))) * 100) / 100;
-  // Rounding each month can leave a few cents over: step up until it clears in time.
+  let payment = Math.ceil((monthlyRate === 0 ? balance / months : (balance * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months))) * unit) / unit;
+  // Rounding each month can leave a few coins over: step up until it clears in time.
   for (let i = 0; i < 100; i++) {
-    const result = projectPayoff({ balance, annualRatePct, monthlyPayment: payment });
+    const result = projectPayoff({ balance, annualRatePct, monthlyPayment: payment, currency });
     if (!result.never && result.months <= months) break;
-    payment = cents(payment + 0.01);
+    payment = round(payment + 1 / unit, currency);
   }
   return payment;
 }
@@ -406,7 +421,7 @@ export function createServer({
         const out = [];
         for (const l of ledgers) {
           const accounts = (await api("GET", `/ledgers/${l.id}/accounts`)).json?.data ?? [];
-          out.push({ ledger: l.name, id: l.id, currency: l.currency, accounts: accounts.map((a) => ({ name: a.name, type: a.type, currency: a.currency, balance: round(a.balance ?? 0) })) });
+          out.push({ ledger: l.name, id: l.id, currency: l.currency, accounts: accounts.map((a) => ({ name: a.name, type: a.type, currency: a.currency, balance: round(a.balance ?? 0, a.currency) })) });
         }
         return text(out);
       },
@@ -423,7 +438,7 @@ export function createServer({
         if (!r.ok) return apiError(r);
         const top = a.top ?? 8;
         const j = r.json;
-        const pick = (rows, key) => rows.filter((x) => x.expenses > 0).slice(0, top).map((x) => ({ [key]: x[key], spent: round(x.expenses), share_pct: x.share, count: x.count }));
+        const pick = (rows, key) => rows.filter((x) => x.expenses > 0).slice(0, top).map((x) => ({ [key]: x[key], spent: round(x.expenses, j.currency), share_pct: x.share, count: x.count }));
         return text({ ledger: l.name, today: ymd(now()), period: range, currency: j.currency, totals: j.totals, by_category: pick(j.byCategory, "category"), by_vendor: pick(j.byVendor, "vendor"), by_account: pick(j.byAccount ?? [], "account"), series: j.series });
       },
     },
@@ -441,7 +456,7 @@ export function createServer({
         query.limit = Math.min(query.limit ?? 20, 100);
         const r = await api("GET", `/ledgers/${l.id}/transactions`, { query });
         if (!r.ok) return apiError(r);
-        const sum = round(r.json.data.reduce((s, t) => s + t.amount, 0));
+        const sum = round(r.json.data.reduce((s, t) => s + t.amount, 0), ...new Set(r.json.data.map((t) => t.currency)));
         return text({ ledger: l.name, today: ymd(now()), period: range ?? "all dates unless from/to given", total_matches: r.json.total, shown: r.json.data.length, sum_of_shown: sum, transactions: r.json.data.map((t) => clean({ id: t.id, date: t.date?.slice(0, 10), amount: t.amount, currency: t.currency, account: t.account, vendor: t.vendor, category: t.category, sub_category: t.sub_category, remarks: t.remarks, has_attachment: t.has_attachment || undefined })) });
       },
     },
@@ -457,7 +472,7 @@ export function createServer({
         if (!i.ok) return apiError(i);
         return text({
           ledger: l.name,
-          budgets: (b.json.data ?? []).filter((x) => x.is_active).map((x) => clean({ name: x.category_name ?? x.budget_scope_name, scope: x.budget_scope, target: x.target_amount, spent: round(x.spent_amount ?? 0), frequency: x.frequency, currency: x.currency, goal: x.is_goal || undefined })),
+          budgets: (b.json.data ?? []).filter((x) => x.is_active).map((x) => clean({ name: x.category_name ?? x.budget_scope_name, scope: x.budget_scope, target: x.target_amount, spent: round(x.spent_amount ?? 0, x.currency), frequency: x.frequency, currency: x.currency, goal: x.is_goal || undefined })),
           budget_health: i.json.budgets,
           biggest_vendor_changes: (i.json.trends?.vendors ?? []).slice(0, 5),
           biggest_account_changes: (i.json.trends?.accounts ?? []).slice(0, 3),
@@ -579,7 +594,7 @@ export function createServer({
           const n = normName(name);
           if (n && n.includes(wanted)) found.push({ exact: n === wanted, match: clean({ type, name, ...details }) });
         };
-        for (const x of accounts) consider("account", x.name, { id: x.id, account_type: x.type, currency: x.currency, balance: round(x.balance ?? 0) });
+        for (const x of accounts) consider("account", x.name, { id: x.id, account_type: x.type, currency: x.currency, balance: round(x.balance ?? 0, x.currency) });
         for (const x of vendors) consider("vendor", x.name, { id: x.id });
         for (const c of categories) {
           consider("category", c.name, { id: c.id, sub_categories: c.sub_categories?.length });
@@ -633,7 +648,10 @@ export function createServer({
         const known = (list) => new Set(list.map((x) => normName(x.name)));
         const knownAccounts = known(accounts), knownVendors = known(vendors), knownCategories = known(categories);
         const unseen = (field, set) => [...new Map(rows.filter((r) => r[field] && !set.has(normName(r[field]))).map((r) => [normName(r[field]), r[field]])).values()];
-        const key = (r) => `${String(r.date).slice(0, 10)}|${normName(r.account)}|${normName(r.vendor)}|${cents(r.amount)}`;
+        const accountCurrency = new Map(accounts.map((x) => [normName(x.name), x.currency]));
+        const currencyOf = (r) => accountCurrency.get(normName(r.account)) ?? r.currency ?? l.currency;
+        const currencies = new Set(rows.map(currencyOf));
+        const key = (r) => `${String(r.date).slice(0, 10)}|${normName(r.account)}|${normName(r.vendor)}|${round(r.amount, currencyOf(r))}`;
         const seen = new Set(existing.map(key));
         const duplicates = rows.filter((r) => seen.has(key(r)));
         const toAdd = a.skip_duplicates === true ? rows.filter((r) => !seen.has(key(r))) : rows;
@@ -643,8 +661,8 @@ export function createServer({
           const newVendors = unseen("vendor", knownVendors);
           return text({
             ledger: l.name, dry_run: true, rows: rows.length, date_range: { from: dates[0], to: dates.at(-1) },
-            total_income: cents(rows.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0)),
-            total_expenses: cents(-rows.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0)),
+            total_income: round(rows.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0), ...currencies),
+            total_expenses: round(-rows.filter((r) => r.amount < 0).reduce((s, r) => s + r.amount, 0), ...currencies),
             new_accounts: unseen("account", knownAccounts), new_categories: unseen("category", knownCategories),
             new_vendors: { count: newVendors.length, examples: newVendors.slice(0, 10) },
             possible_duplicates: { count: duplicates.length, examples: duplicates.slice(0, 5), checked_against: existing.length },
@@ -690,8 +708,11 @@ export function createServer({
         const extra = a.extra_monthly === undefined ? 0 : num(a.extra_monthly, "extra_monthly", 0, 1e9);
         const target = a.target_months === undefined ? 24 : num(a.target_months, "target_months", 1, 600);
         const at = now();
-        const scenario = (monthlyPayment) => projectPayoff({ balance, annualRatePct: rate, monthlyPayment }, at);
-        const needed = requiredPayment({ balance, annualRatePct: rate, months: Math.round(target) });
+        // Without the app the sums still work, to two decimals.
+        const currency = await resolveLedger(a.ledger).then((l) => l.currency, () => undefined);
+        const cents = (n) => round(n, currency);
+        const scenario = (monthlyPayment) => projectPayoff({ balance, annualRatePct: rate, monthlyPayment, currency }, at);
+        const needed = requiredPayment({ balance, annualRatePct: rate, months: Math.round(target), currency });
         const out = { today: ymd(at), inputs: { balance, annual_rate_pct: rate, monthly_payment: payment }, current_payment: { monthly_payment: payment, ...scenario(payment) } };
         if (extra > 0) out.with_extra = { monthly_payment: cents(payment + extra), extra, ...scenario(payment + extra) };
         out.to_clear_in_target = { target_months: Math.round(target), monthly_payment_needed: needed, extra_needed_per_month: cents(Math.max(0, needed - payment)), ...scenario(needed) };

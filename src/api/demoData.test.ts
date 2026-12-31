@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/dexieDB";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { generateDiverseDemoData } from "@/utils/demoDataGenerator";
+import { missedPayments } from "@/utils/missedPayments";
 import { handleApiRequest } from "./handleRequest";
 import type { ApiResponse, HttpMethod } from "./http";
 
@@ -82,6 +83,8 @@ describe("demo change history", () => {
       "categorize",
       "generate_budgets",
     ]);
+    for (const ledger of await dataProvider.getLedgers())
+      expect(await dataProvider.listChangeRuns(ledger.id)).not.toEqual([]);
     const run = runs.find((r) => r.action === "categorize")!;
     expect(run).toMatchObject({ action: "categorize", outcome: "changed" });
     expect(run.rows.length).toBeGreaterThanOrEqual(3);
@@ -98,6 +101,24 @@ describe("demo change history", () => {
 });
 
 describe("demo data in the real app", () => {
+  it("asks about missed payments in every ledger", async () => {
+    const waiting: Record<string, number> = {};
+    for (const { id, name } of ledgers) {
+      const payments = missedPayments(
+        await dataProvider.getScheduledTransactions(id),
+        await dataProvider.getTransactions(id),
+      );
+      waiting[name] = payments.length;
+    }
+    // A transfer is asked about once.
+    expect(waiting).toEqual({
+      "Home Budget": 3,
+      "Child Budget": 7,
+      Offshore: 2,
+      "Freelance Studio": 2,
+    });
+  });
+
   it("has budget history to ask about, with missed and skipped budgets", async () => {
     const history = await json<{
       data: {
@@ -136,6 +157,7 @@ describe("demo data in the real app", () => {
         "Investment",
         "Other",
         "Savings",
+        "Savings", // the closed one
       ].sort(),
     );
     const checking = accounts.data.find((a) => a.name === "Joint Checking")!;
@@ -190,7 +212,7 @@ describe("demo data in the real app", () => {
     );
     const groups = result.data.map((g) => g.names.join("|"));
     for (const expected of [
-      /Albrecht/i,
+      /Dillkraut/i,
       /Amberline/i,
       /Mac.?s Burgers/i,
       /Caf.? Roma/i,

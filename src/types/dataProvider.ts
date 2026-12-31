@@ -108,6 +108,10 @@ export interface Account {
   credit_limit?: number;
   /** Left off the Accounts page unless asked for; counted everywhere else. */
   hidden?: boolean;
+  /** No longer in use: not offered for new entries, optional in reports. */
+  closed?: boolean;
+  /** Warn when the balance will go below this; see `accountLimit`. */
+  min_balance?: number;
   /** Place within its type, as the person arranged it. */
   sort_order?: number;
 }
@@ -143,7 +147,16 @@ export interface ScheduledTransaction {
   remarks?: string | null;
   created_at: string;
   last_processed?: string | null;
+  /**
+   * The day of a repeat in months or years: "31" (the last day of a shorter
+   * month) or "last-weekday"; see `repeatRule.ts`. Without it, `date`'s day.
+   */
+  repeat_on?: string | null;
+  /** Moves a day that falls on a weekend to the Friday before or Monday after. */
+  weekend_rule?: "before" | "after" | null;
   ignored_dates?: string[]; // Array of ISO date strings to skip
+  /** Days that passed without the app open; the person is asked about them. */
+  missed_dates?: string[];
   transfer_id?: string | null;
   /**
    * True for a schedule whose payee shares an account's name but is a normal
@@ -231,6 +244,8 @@ export interface AccountDetailsChanges {
   remarks?: string;
   credit_limit?: number;
   hidden?: boolean;
+  closed?: boolean;
+  min_balance?: number;
   sort_order?: number;
 }
 
@@ -354,6 +369,12 @@ export interface DataProvider {
     },
   ): Promise<TidyUpResult>;
 
+  /**
+   * Runs several of these calls as one step: when one fails, none of their
+   * changes are kept. `work` may only wait for calls to this provider.
+   */
+  allOrNothing<T>(work: () => Promise<T>): Promise<T>;
+
   // Scheduled Transactions
   getScheduledTransactions(ledgerId: string): Promise<ScheduledTransaction[]>;
   getScheduledTransactionById(
@@ -388,6 +409,8 @@ export interface DataProvider {
       type?: Account["type"];
       creditLimit?: number;
       hidden?: boolean;
+      closed?: boolean;
+      minBalance?: number;
     },
   ): Promise<string | null>;
   checkIfPayeeIsAccount(name: string, ledgerId: string): Promise<boolean>;

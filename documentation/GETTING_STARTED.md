@@ -15,19 +15,19 @@ Vaulted Money is like a notebook for your money, but searchable and visual. A le
 
 ## What it can do
 
-| Area         | In plain words                                                                                |
-| ------------ | --------------------------------------------------------------------------------------------- |
-| Ledgers      | Keep separate money books, such as Personal, Business or Joint.                               |
-| Transactions | Record money coming in or going out.                                                          |
-| Accounts     | Track where money lives: checking, savings, cash or credit.                                   |
-| Categories   | Say what the money was for.                                                                   |
-| Budgets      | Set limits or goals and see progress.                                                         |
-| Imports      | Bring in bank CSV exports.                                                                    |
-| Search       | Type "groceries over 50 last month" and pick what it understood.                              |
-| Reports      | See income, spending, net worth and trends.                                                   |
-| Backups      | Export JSON or encrypted backups. Safety copies are made before imports, AI changes and sync. |
-| Sync         | Keep devices in step through your own cloud folder, encrypted with your passphrase.           |
-| Optional AI  | Use your own API key, or a model on your own computer, to suggest categories.                 |
+| Area         | In plain words                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| Ledgers      | Keep separate money books, such as Personal, Business or Joint.                             |
+| Transactions | Record money coming in or going out.                                                        |
+| Accounts     | Track where money lives: checking, savings, cash or credit.                                 |
+| Categories   | Say what the money was for.                                                                 |
+| Budgets      | Set limits or goals and see progress.                                                       |
+| Imports      | Bring in bank CSV exports.                                                                  |
+| Search       | Type "groceries over 50 last month" and pick what it understood.                            |
+| Reports      | See income, spending, net worth and trends.                                                 |
+| Backups      | Save backups, encrypted or not. Safety copies are made before imports, AI changes and sync. |
+| Sync         | Keep devices in step through your own cloud folder, encrypted with your passphrase.         |
+| Optional AI  | Use your own API key, or a model on your own computer, to suggest categories.               |
 
 You don't need to install anything to try it: open [vaulted.money](https://vaulted.money/ledgers?demo=1) for a ledger full of demo data. To install it on a computer or phone, see [Install and check your download](INSTALL.md). The rest of this page is for running it from source.
 
@@ -78,7 +78,7 @@ Use this instead of running `pnpm dev` separately. The desktop command already s
 4. Go to Transactions.
 5. Add a transaction with a date, account, payee, category, and amount.
 6. Add a few more transactions or import a CSV from your bank.
-7. Visit Dashboard, Budgets, Analytics, and Reports to see what changed.
+7. Visit Overview, Budgets, Charts, and Reports to see what changed.
 8. Export a backup before relying on the data long term.
 
 ## What To Remember

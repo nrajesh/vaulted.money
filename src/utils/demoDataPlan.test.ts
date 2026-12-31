@@ -142,6 +142,29 @@ describe("demo plan: scenarios", () => {
     expect(all((p) => p.accounts).some((a) => a.hidden)).toBe(true);
   });
 
+  it("has a closed account nothing is booked on, and one with a limit", () => {
+    for (const plan of plans) {
+      for (const { name } of plan.accounts.filter((a) => a.closed)) {
+        const entries = [...plan.transactions, ...plan.scheduled];
+        expect(entries.some((t) => t.account === name)).toBe(false);
+      }
+    }
+    expect(all((p) => p.accounts).some((a) => a.closed)).toBe(true);
+    expect(all((p) => p.accounts).some((a) => a.minBalance)).toBe(true);
+  });
+
+  it("has a coming payment that takes its account below the limit", () => {
+    const [home] = plans;
+    const payment = home.scheduled.find((s) => s.key === "cottage")!;
+    const account = home.accounts.find((a) => a.name === payment.account)!;
+    const balance = home.transactions
+      .filter((t) => t.account === account.name)
+      .reduce((sum, t) => sum + t.amount, account.startingBalance);
+    expect(balance).toBeGreaterThan(account.minBalance!);
+    expect(balance + payment.amount).toBeLessThan(account.minBalance!);
+    expect(balance + payment.amount).toBeGreaterThan(0);
+  });
+
   it("uses every account type", () => {
     const types = new Set(all((p) => p.accounts).map((a) => a.type));
     expect([...types].sort()).toEqual(
@@ -267,6 +290,82 @@ describe("demo plan: scenarios", () => {
     for (const s of scheduled.filter((s) => !s.end_date)) {
       expect(new Date(s.date).getTime(), s.key).toBeGreaterThan(NOW.getTime());
     }
+  });
+
+  it("has a salary on the last weekday and a payment that was missed", () => {
+    const scheduled = all((p) => p.scheduled);
+    const salary = scheduled.find((s) => s.repeat_on === "last-weekday")!;
+    const paid = all((p) => p.transactions).filter(
+      (t) => t.scheduleKey === salary.key,
+    );
+    expect(paid.length).toBeGreaterThan(12);
+    for (const { date } of [...paid, salary]) {
+      const day = new Date(date);
+      const left =
+        new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate() -
+        day.getDate();
+      expect([1, 2, 3, 4, 5], date).toContain(day.getDay());
+      // Only a weekend can come after it.
+      expect(left, date).toBeLessThan(day.getDay() === 5 ? 3 : 1);
+    }
+  });
+
+  // Every ledger can be used to try them, whatever day the demo is made on.
+  it.each([
+    ["an ordinary day", new Date(2026, 9, 28, 15, 30)],
+    ["the last day of a year", new Date(2026, 11, 31, 9)],
+    ["a leap day", new Date(2032, 1, 29, 23)],
+    ["the first of a month", new Date(2027, 1, 1, 8)],
+  ])("has missed payments in every ledger, made on %s", (_day, now) => {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const made = buildDemoPlan(now, 7);
+    for (const plan of made) {
+      const waiting = plan.scheduled.filter((s) => s.missed_dates?.length);
+      expect(waiting.length, plan.ledger.name).toBeGreaterThan(0);
+      for (const s of plan.scheduled) {
+        const next = new Date(s.date).getTime();
+        if (!s.end_date) expect(next, s.key).toBeGreaterThan(today.getTime());
+        for (const day of s.missed_dates ?? []) {
+          const missed = new Date(day);
+          expect(missed.getTime(), s.key).toBeLessThan(today.getTime());
+          expect(missed.getTime(), s.key).toBeGreaterThan(
+            today.getTime() - 100 * 86_400_000,
+          );
+          // Nothing recorded it already, or there would be nothing to ask.
+          expect(
+            plan.transactions.some(
+              (t) => t.scheduleKey === s.key && t.date === day,
+            ),
+          ).toBe(false);
+        }
+      }
+    }
+    const of = (name: string) =>
+      made.find((plan) => plan.ledger.name === name)!.scheduled;
+    // More than the five that show at first.
+    expect(
+      of("Child Budget").find((s) => s.key === "swimming")!.missed_dates,
+    ).toHaveLength(7);
+    // Both halves of a missed transfer, also between currencies.
+    const pot = of("Offshore").filter((s) => s.key.startsWith("repair-pot"));
+    expect(pot.map((s) => s.currency)).toEqual(["EUR", "INR"]);
+    expect(pot[0].missed_dates).toEqual(pot[1].missed_dates);
+    expect(pot[0].transfer_id).toBe(pot[1].transfer_id);
+    // Saturday moved to the Friday before and the Monday after.
+    const day = (name: string, key: string) =>
+      new Date(of(name).find((s) => s.key === key)!.date).getDay();
+    expect(day("Home Budget", "piano")).toBe(5);
+    expect(day("Offshore", "lift")).toBe(1);
+    expect(day("Home Budget", "book-club")).toBe(2);
+    expect(day("Child Budget", "comics")).toBe(6);
+    expect(day("Freelance Studio", "assistant")).toBe(5);
+  });
+
+  it("repeats on every kind of day the schedule window offers", () => {
+    const days = all((p) => p.scheduled).map((s) => s.repeat_on);
+    for (const place of ["first", "second", "fourth", "last"])
+      expect(days.some((day) => day?.startsWith(`${place}-`))).toBe(true);
+    expect(days).toContain("31");
   });
 
   it("replays schedules as flagged transactions", () => {
@@ -463,6 +562,33 @@ describe("demo data names", () => {
   // Store screenshots and videos are made from the demo data, so it must not
   // show real companies' names (trademarks) or their products.
   const REAL_BRANDS = [
+    "SkillPath",
+    "TicketBay",
+    "RideNow",
+    "CityCab",
+    "ParkEasy",
+    "CleanCo",
+    "Wildlife Trust",
+    "Payback",
+    "Globex",
+    "Stark & Wayne",
+    "Initech",
+    "Acme",
+    "Northwind",
+    "TeleNord",
+    "PetPantry",
+    "Vectorly",
+    "StayFinder",
+    "Streamly",
+    "GameVault",
+    "SwiftRemit",
+    "Tunely",
+    "FitLab",
+    "Nordwind",
+    "SportHaus",
+    "Brightwell",
+    "Founders Table",
+    "Albrecht",
     "Lidl",
     "Aldi",
     "REWE",
@@ -583,6 +709,21 @@ describe("demo data names", () => {
         "i",
       ).test(text ?? ""),
     );
+
+  it("writes notes and names without long dashes", () => {
+    const shown = (plans as DemoLedgerPlan[]).flatMap((plan) => [
+      ...plan.accounts.flatMap((a) => [a.name, a.remarks]),
+      ...[...plan.transactions, ...plan.scheduled].flatMap((t) => [
+        t.vendor,
+        t.remarks,
+      ]),
+      ...plan.budgets.map((b) => b.goal_context),
+      ...(plan.unusedVendors ?? []),
+    ]);
+    expect(shown.filter((text) => /[\u2013\u2014]/.test(text ?? ""))).toEqual(
+      [],
+    );
+  });
 
   it("uses no real company or product names in accounts, payees or notes", () => {
     const found = new Set<string>();

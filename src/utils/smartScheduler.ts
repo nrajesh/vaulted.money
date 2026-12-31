@@ -10,6 +10,8 @@ import {
   subYears,
 } from "date-fns";
 import { v4 as uuidv4 } from "uuid";
+import { isLinkedTransfer } from "@/utils/transferCounterparty";
+import { isTransferCategory } from "@/utils/spendingTotals";
 
 /** A suggestion plus how sure the detector is (0 to 1). */
 export interface DetectedSchedule extends ScheduledTransaction {
@@ -173,10 +175,72 @@ const nextOccurrence = (
   return next;
 };
 
+const calendarDay = (date: string): string => {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+/**
+ * Money moved between two of the person's own accounts, as the row it left
+ * with and the row it arrived with. Two kinds count: rows linked as a transfer,
+ * and rows nobody linked that have no payee, when exactly one other account
+ * received the same amount on the same day (how banks export a loan payment).
+ */
+const findTransfers = (rows: Transaction[]): Map<Transaction, Transaction> => {
+  const arrivals = new Map<string, Transaction[]>();
+  const add = (key: string, row: Transaction) => {
+    const list = arrivals.get(key);
+    if (list) list.push(row);
+    else arrivals.set(key, [row]);
+  };
+  const looseKey = (row: Transaction) =>
+    [calendarDay(row.date), Math.abs(row.amount).toFixed(3), row.currency].join(
+      "\u0000",
+    );
+  const loose = (row: Transaction) =>
+    !isLinkedTransfer(row) && !row.vendor?.trim();
+
+  rows.forEach((row) => {
+    if (row.amount <= 0) return;
+    if (isLinkedTransfer(row)) add(row.transfer_id as string, row);
+    else if (loose(row)) add(looseKey(row), row);
+  });
+
+  const pairs = new Map<Transaction, Transaction>();
+  const taken = new Set<Transaction>();
+  rows.forEach((row) => {
+    if (row.amount >= 0) return;
+    let found: Transaction | undefined;
+    if (isLinkedTransfer(row)) {
+      const others = (arrivals.get(row.transfer_id as string) ?? []).filter(
+        (other) => other.account !== row.account && !taken.has(other),
+      );
+      // Repeats of one scheduled transfer can all carry the same link.
+      found =
+        others.find(
+          (other) => calendarDay(other.date) === calendarDay(row.date),
+        ) ?? (others.length === 1 ? others[0] : undefined);
+    } else if (loose(row)) {
+      const others = (arrivals.get(looseKey(row)) ?? []).filter(
+        (other) => other.account !== row.account && !taken.has(other),
+      );
+      // With two accounts to choose from there is no telling which it was.
+      if (new Set(others.map((other) => other.account)).size === 1)
+        found = others[0];
+    }
+    if (!found) return;
+    pairs.set(row, found);
+    taken.add(found);
+  });
+  return pairs;
+};
+
 /**
  * Suggests scheduled transactions from repeating history.
  *
- * Transactions with the same payee, category, sub-category, account and
+ * Money moved between two own accounts is suggested as a transfer: two
+ * suggestions, one per account, that share a `transfer_id`. Other
+ * transactions with the same payee, category, sub-category, account and
  * remarks form a group. A group is suggested only when its dates follow
  * weekly, every-2-weeks, monthly, quarterly or yearly spacing (judged by how
  * regular the gaps are), its amounts are consistent for its kind of category,
@@ -193,20 +257,48 @@ export const detectRecurringPatterns = (
   const oneYearAgo = subYears(today, 1);
   const threeYearsAgo = subYears(today, 3);
 
+  // History only: a future-dated entry is not a past payment.
+  const history = transactions.filter(
+    (t) =>
+      new Date(t.date) >= threeYearsAgo &&
+      differenceInCalendarDays(new Date(t.date), today) <= 0,
+  );
+  const transfers = findTransfers(history);
+  const arrived = new Set(transfers.values());
+
+  // One payment that was left without a category must not end a series, so it
+  // takes the category this payee had last on the same account.
+  const payeeKey = (t: Transaction) =>
+    [t.vendor?.trim(), t.account?.trim(), (t.remarks || "").trim()].join(
+      "\u0000",
+    );
+  const lastCategorised = new Map<string, Transaction>();
+  history.forEach((t) => {
+    if (!t.category?.trim()) return;
+    const known = lastCategorised.get(payeeKey(t));
+    if (!known || known.date < t.date) lastCategorised.set(payeeKey(t), t);
+  });
+
   const groups = new Map<string, Transaction[]>();
-  transactions.forEach((t) => {
-    const when = new Date(t.date);
-    // History only: a future-dated entry is not a past payment.
-    if (when < threeYearsAgo || differenceInCalendarDays(when, today) > 0)
-      return;
+  history.forEach((t) => {
+    if (arrived.has(t)) return; // judged by the row it left with
+    const other = transfers.get(t);
+    const labelled = t.category?.trim()
+      ? t
+      : (lastCategorised.get(payeeKey(t)) ?? t);
     // Amount stays out of the key so varying payments still group together.
     // Remarks stay in so differently labelled subscriptions stay apart.
     const key = [
-      t.vendor?.trim(),
-      t.category?.trim(),
-      t.sub_category?.trim() || "",
+      ...(other
+        ? [other.account.trim(), "Transfer", ""]
+        : [
+            t.vendor?.trim(),
+            labelled.category?.trim(),
+            labelled.sub_category?.trim() || "",
+          ]),
       t.account?.trim(),
       (t.remarks || "").trim(),
+      other ? "transfer" : "",
     ].join("\u0000");
     const list = groups.get(key);
     if (list) list.push(t);
@@ -216,16 +308,21 @@ export const detectRecurringPatterns = (
   const suggestions: DetectedSchedule[] = [];
 
   groups.forEach((all, key) => {
-    const [vendor, category, subCategory, account] = key.split("\u0000");
+    const [vendor, category, subCategory, account, , kind] =
+      key.split("\u0000");
+    const isTransfer = kind === "transfer";
 
     if (!vendor || vendor.toLowerCase() === "unknown") return;
 
-    const alreadyScheduled = existingScheduled.some(
-      (s) =>
-        sameText(s.vendor, vendor) &&
-        sameText(s.account, account) &&
-        sameText(s.category, category) &&
-        sameText(s.sub_category, subCategory),
+    const alreadyScheduled = existingScheduled.some((s) =>
+      isTransfer
+        ? (isLinkedTransfer(s) || isTransferCategory(s.category)) &&
+          ((sameText(s.vendor, vendor) && sameText(s.account, account)) ||
+            (sameText(s.vendor, account) && sameText(s.account, vendor)))
+        : sameText(s.vendor, vendor) &&
+          sameText(s.account, account) &&
+          sameText(s.category, category) &&
+          sameText(s.sub_category, subCategory),
     );
     if (alreadyScheduled) return;
 
@@ -236,8 +333,7 @@ export const detectRecurringPatterns = (
       return [...list]
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
         .filter((t) => {
-          const d = new Date(t.date);
-          const dayKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+          const dayKey = calendarDay(t.date);
           if (seen.has(dayKey)) return false;
           seen.add(dayKey);
           return true;
@@ -315,7 +411,7 @@ export const detectRecurringPatterns = (
     const nextDate = nextOccurrence(lastDate, rule, baselineDay, today);
     const latest = used[used.length - 1];
 
-    suggestions.push({
+    const suggestion: DetectedSchedule = {
       id: `suggested-${uuidv4()}`,
       user_id: used[0].user_id,
       account,
@@ -328,7 +424,26 @@ export const detectRecurringPatterns = (
       frequency: rule.frequency,
       created_at: new Date().toISOString(),
       confidence: Math.round(confidence * 100) / 100,
-    });
+    };
+    const receiving = isTransfer ? transfers.get(latest) : undefined;
+    if (!receiving) {
+      suggestions.push(suggestion);
+      return;
+    }
+    const transferId = uuidv4();
+    suggestions.push(
+      { ...suggestion, transfer_id: transferId },
+      {
+        ...suggestion,
+        id: `suggested-${uuidv4()}`,
+        transfer_id: transferId,
+        account: vendor,
+        vendor: account,
+        // Its own amount: the two accounts can differ in currency.
+        amount: receiving.amount,
+        currency: receiving.currency,
+      },
+    );
   });
 
   return suggestions;

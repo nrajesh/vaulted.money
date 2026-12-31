@@ -39,6 +39,23 @@ describe("computeRunningBalances", () => {
     expect(balances.get("second")).toBe(15);
   });
 
+  it("keeps the third decimal of a currency that has one", () => {
+    const dinar = { currency: "KWD" };
+    const balances = computeRunningBalances(
+      [
+        { ...tx("a", "Main", 1.234, "2026-01-01"), ...dinar },
+        { ...tx("b", "Main", 1.234, "2026-01-02"), ...dinar },
+        {
+          ...tx("p", "Main", -0.004, "2026-06-01"),
+          ...dinar,
+          is_projected: true,
+        },
+      ],
+      new Map(),
+    );
+    expect([...balances.values()]).toEqual([1.234, 2.468, 2.464]);
+  });
+
   it("keeps forecasts out of real balances and avoids decimal drift", () => {
     const balances = computeRunningBalances(
       [

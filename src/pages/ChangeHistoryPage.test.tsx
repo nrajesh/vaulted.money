@@ -76,12 +76,16 @@ beforeEach(async () => {
 describe("Change history", () => {
   it("says when there is nothing yet", async () => {
     open();
-    expect(await screen.findByText(/No changes yet/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/No changes in this ledger yet/),
+    ).toBeInTheDocument();
   });
 
   it("shows a run saved while the page is already open, without leaving it", async () => {
     open();
-    expect(await screen.findByText(/No changes yet/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/No changes in this ledger yet/),
+    ).toBeInTheDocument();
     // A cleanup finishes elsewhere (Remove duplicates, categorize, ...).
     await categorized("Fresh");
     expect(await screen.findByText(/Categorize missing/)).toBeInTheDocument();

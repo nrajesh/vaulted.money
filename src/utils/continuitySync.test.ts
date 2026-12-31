@@ -119,6 +119,13 @@ const makeFolder = () => {
       ) => {
         files.set(subfolder ? `${subfolder}/${name}` : name, content);
       },
+      deleteBill: async (
+        _folder: unknown,
+        name: string,
+        subfolder?: string,
+      ) => {
+        files.delete(subfolder ? `${subfolder}/${name}` : name);
+      },
     },
   };
 };
@@ -127,11 +134,12 @@ const startSync = (
   device: ReturnType<typeof makeDevice>,
   folder: ReturnType<typeof makeFolder>,
   passphrase: string | null = null,
+  now = () => new Date(2026, 10, 21, 15, 30, 5),
 ) => {
   const engine = createContinuitySync({
     io: folder.io,
     memory: device.memory,
-    now: () => new Date(2026, 10, 21, 15, 30, 5),
+    now,
   });
   const onLoaded = vi.fn();
   engine.configure({
@@ -934,6 +942,169 @@ describe(
       expect(theirs.billFiles.size).toBe(0);
     });
 
+    describe("files of removed bills", () => {
+      /** Two partners in step, with a clock the test moves. */
+      const pairWithClock = async () => {
+        let day = 0;
+        const now = () => new Date(2026, 10, 1 + day, 12);
+        const folder = makeFolder();
+        const mine = makeDevice({ transactions: [coffee, rent] });
+        const theirs = makeDevice({ transactions: [coffee, rent] });
+        const mySync = startSync(mine, folder, null, now).engine;
+        const theirSync = startSync(theirs, folder, null, now).engine;
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        mine.attach(bill("old", "t1"), bytes(1));
+        mine.attach(bill("kept", "t2"), bytes(2));
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        const later = (days: number) => (day += days);
+        return { folder, mine, theirs, mySync, theirSync, later };
+      };
+
+      it("a replaced bill's file stays 30 days, then goes; the others stay", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.attach(bill("new", "t1"), bytes(3));
+        await mySync.syncNow();
+        later(29);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        // Old enough now, but only noted: deleting waits one day more.
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder).sort()).toEqual([
+          "bills/vm-bill-kept.json",
+          "bills/vm-bill-new.json",
+        ]);
+        expect(mySync.getStatus().state).toBe("idle");
+      });
+
+      it("never deletes a file this device does not know", async () => {
+        const { folder, mySync, later } = await pairWithClock();
+        folder.files.set("bills/vm-bill-stranger.json", "{}");
+        folder.files.set("bills/holiday.json", "{}");
+        await mySync.syncNow();
+        later(400);
+        await mySync.syncNow();
+        expect(folder.files.has("bills/vm-bill-stranger.json")).toBe(true);
+        expect(folder.files.has("bills/holiday.json")).toBe(true);
+        expect(billFiles(folder)).toHaveLength(3);
+      });
+
+      it("a bill that comes back in time keeps its file, and the wait starts over", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(20);
+        mine.attach(bill("old", "t1"), bytes(1));
+        await mySync.syncNow();
+        later(20);
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(20);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a bill that comes back later is written to the folder again", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        // The partner did not delete it, but restores a backup that has it.
+        theirs.attach(bill("old", "t1"), bytes(1));
+        await theirSync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a device that was away and keeps its own books brings its bill files back", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        later(1);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        // Away all that time, with an edit of its own: the person is asked.
+        theirs.edit((books) => ({ ...books, transactions: [coffee, salary] }));
+        await theirSync.syncNow();
+        expect(theirSync.getStatus().state).toBe("conflict");
+        await theirSync.resolveConflict("this-device");
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+
+      it("a bill that came back survives a device that has not heard of it", async () => {
+        const { folder, mine, theirs, mySync, theirSync, later } =
+          await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        later(40);
+        // My cloud service still shows the folder as it was before the return.
+        const before = new Map(folder.files);
+        theirs.attach(bill("old", "t1"), bytes(1));
+        await theirSync.syncNow();
+        const after = folder.files.get(SYNC_FILE_NAME) as string;
+        folder.files.set(SYNC_FILE_NAME, before.get(SYNC_FILE_NAME) as string);
+        await mySync.syncNow();
+        // One late delivery is not enough to delete the file.
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        later(2);
+        await mySync.syncNow();
+        expect(billFiles(folder)).not.toContain("bills/vm-bill-old.json");
+        // The change arrives: the device that has the bill puts it back.
+        folder.files.set(SYNC_FILE_NAME, after);
+        await mySync.syncNow();
+        await theirSync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        await mySync.syncNow();
+        expect(mine.billFiles.has("old")).toBe(true);
+      });
+
+      it("a file that cannot be deleted does not fail the sync and is tried again", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        later(1);
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const failing = vi
+          .spyOn(folder.io, "deleteBill")
+          .mockRejectedValueOnce(new Error("offline"));
+        await mySync.syncNow();
+        expect(mySync.getStatus().state).toBe("idle");
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+        failing.mockRestore();
+        await mySync.syncNow();
+        expect(billFiles(folder)).toEqual(["bills/vm-bill-kept.json"]);
+        warn.mockRestore();
+      });
+
+      it("another folder starts with nothing to delete", async () => {
+        const { folder, mine, mySync, later } = await pairWithClock();
+        mine.removeBill("old");
+        await mySync.syncNow();
+        mySync.forget();
+        later(31);
+        await mySync.syncNow();
+        later(31);
+        await mySync.syncNow();
+        expect(billFiles(folder)).toContain("bills/vm-bill-old.json");
+      });
+    });
+
     it("a file from an app before bills removes none", async () => {
       const { folder, mine, mySync } = await pair();
       mine.attach(bill("b1", "t1"), bytes(1));
@@ -975,3 +1146,102 @@ describe(
     });
   },
 );
+
+describe("changes the app makes by itself", () => {
+  /** Two devices in step; the other one then adds a salary. */
+  const twoDevices = async () => {
+    const folder = makeFolder();
+    const mine = makeDevice({ transactions: [coffee] });
+    const other = makeDevice({ transactions: [coffee] });
+    await startSync(mine, folder).engine.syncNow();
+    const second = startSync(other, folder).engine;
+    await second.syncNow();
+    other.edit((b) => ({ transactions: [...b.transactions, salary] }));
+    await second.syncNow();
+    return { folder, mine };
+  };
+  const settingsFor = (device: ReturnType<typeof makeDevice>) => ({
+    dataProvider: device.dataProvider,
+    folder: "shared",
+    passphrase: null,
+    onLoaded: vi.fn(),
+  });
+
+  it("wait for the other device's changes when the app opens", async () => {
+    const { folder, mine } = await twoDevices();
+    const engine = createContinuitySync({ io: folder.io, memory: mine.memory });
+    engine.starting();
+    const duePayment = engine.whenCaughtUp().then(() => {
+      mine.edit((b) => ({ transactions: [...b.transactions, rent] }));
+    });
+    // The settings are read a little later.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(mine.books.transactions).toEqual([coffee]);
+    engine.configure(settingsFor(mine));
+    void engine.syncNow();
+    await duePayment;
+    await engine.syncNow();
+    expect(engine.getStatus().state).toBe("idle");
+    expect(mine.books.transactions).toEqual([coffee, salary, rent]);
+    expect([...folder.files.keys()]).toEqual([SYNC_FILE_NAME]);
+  });
+
+  it("go ahead with sync off", async () => {
+    const engine = createContinuitySync({
+      memory: makeDevice({ transactions: [] }).memory,
+    });
+    await engine.whenCaughtUp(60_000);
+    engine.starting();
+    const waiting = engine.whenCaughtUp(60_000);
+    engine.configure(null);
+    await waiting;
+  });
+
+  it("go ahead when the folder does not answer in time", async () => {
+    const device = makeDevice({ transactions: [coffee] });
+    const engine = createContinuitySync({
+      io: { read: () => new Promise(() => {}), write: async () => {} },
+      memory: device.memory,
+    });
+    engine.configure(settingsFor(device));
+    void engine.syncNow();
+    await engine.whenCaughtUp(10);
+    expect(engine.getStatus().state).toBe("syncing");
+  });
+});
+
+describe("three devices on one folder", () => {
+  it("passes changes along a phone, another phone and a computer", async () => {
+    const folder = makeFolder();
+    const devices = [1, 2, 3].map(() => makeDevice({ transactions: [coffee] }));
+    const engines = devices.map(
+      (device) => startSync(device, folder, "same words").engine,
+    );
+    for (const engine of engines) await engine.syncNow();
+    const [iphone, android, windows] = devices;
+
+    iphone.edit((b) => ({ transactions: [...b.transactions, rent] }));
+    await engines[0].syncNow();
+    // Android fetches it, adds its own, and the computer gets both.
+    await engines[1].syncNow();
+    android.edit((b) => ({ transactions: [...b.transactions, salary] }));
+    await engines[1].syncNow();
+    await engines[2].syncNow();
+    expect(windows.books.transactions).toEqual([coffee, rent, salary]);
+
+    // And back again: a removal on the computer reaches both phones.
+    windows.edit((b) => ({
+      transactions: b.transactions.filter((t) => t.id !== coffee.id),
+    }));
+    await engines[2].syncNow();
+    await engines[0].syncNow();
+    await engines[1].syncNow();
+    for (const device of devices) {
+      expect(device.books.transactions).toEqual([rent, salary]);
+    }
+    for (const engine of engines) {
+      expect(engine.getStatus().state).toBe("idle");
+    }
+    expect([...folder.files.keys()]).toEqual([SYNC_FILE_NAME]);
+  });
+});

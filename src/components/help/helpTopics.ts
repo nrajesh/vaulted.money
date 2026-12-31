@@ -28,6 +28,24 @@ export const GUIDE_SECTIONS = {
     summary:
       "Each transaction has a date, account, payee, category and amount. Spending is stored as a negative amount and income as positive.",
   },
+  limits: {
+    anchor: "account-limits-and-closed-accounts",
+    title: "Limits and closed accounts",
+    summary:
+      "Edit an account to set Warn me below or to close it. An account turns red when it is under its limit, or when a payment of the coming week takes it there. Left empty the limit is 0, or a card's credit limit.",
+  },
+  schedules: {
+    anchor: "scheduled-payments",
+    title: "Scheduled payments",
+    summary:
+      "A schedule adds its payment on the day it is due, when the app is open. One that came due while it was closed waits at the top of Transactions for Add or Skip. Monthly and yearly ones can fall on a day such as the last weekday.",
+  },
+  order: {
+    anchor: "changing-the-order-of-accounts",
+    title: "Changing the order of accounts",
+    summary:
+      "On a touch screen the dots show only after you tap Rearrange, so scrolling never moves an account. Tap Done when you are finished.",
+  },
   search: {
     anchor: "searching-and-filtering",
     title: "Searching in plain words",
@@ -63,6 +81,12 @@ export const GUIDE_SECTIONS = {
     title: "Backups",
     summary:
       "Your data lives only on this device, so keep a backup before clearing browser data, switching devices or importing a large file. Encrypt it if it will sit in the cloud.",
+  },
+  sync: {
+    anchor: "syncing-between-devices",
+    title: "Syncing between devices",
+    summary:
+      "Each device reads and writes one folder that your own cloud service keeps in step. Set the same passphrase on each so the file is encrypted. The file of a bill you removed stays in that folder for 30 days, then goes.",
   },
   localApi: {
     anchor: "local-api-desktop-app",
@@ -102,6 +126,11 @@ export const HELP_CARDS = {
     title: "Add a transaction",
     body: "Use the + button. Pick the account and payee, then the category it was for.",
   },
+  typeAmounts: {
+    guide: "transactions",
+    title: "Do the sum in the box",
+    body: "Type 12.50+8.20 as an amount and the result is saved. Settings, Typing amounts, can fill in the decimals: 1234 becomes 12.34.",
+  },
   attachBill: {
     guide: "attachments",
     title: "Keep the bill with it",
@@ -116,6 +145,16 @@ export const HELP_CARDS = {
     guide: "core",
     title: "Where your money lives",
     body: "Add each bank account, card and cash wallet. Every transaction belongs to one account.",
+  },
+  accountColours: {
+    guide: "limits",
+    title: "What the colours mean",
+    body: "Red: below its limit now or within a week. Orange: getting close. Grey: closed. Set the limit with Warn me below when you edit an account.",
+  },
+  dayTotals: {
+    guide: "transactions",
+    title: "Each day added up",
+    body: "A day shows its total, without transfers. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
   },
   reconcile: {
     guide: null,
@@ -140,7 +179,22 @@ export const HELP_CARDS = {
   repeats: {
     guide: "transactions",
     title: "Add it once, it repeats",
-    body: "Set how often a bill or payday repeats. Auto-Schedule can find them in your history.",
+    body: "Set how often a bill or payday repeats. Starting it late is fine: you choose whether the missed payments are recorded too.",
+  },
+  missedPayments: {
+    guide: "schedules",
+    title: "Payments you missed",
+    body: "If a scheduled payment came due while the app was closed, it waits at the top of Transactions. Add records it on its own day, Skip leaves it out.",
+  },
+  repeatDay: {
+    guide: "schedules",
+    title: "Pick the exact day",
+    body: "Under Repeats, On the sets a day such as the last weekday or the second Tuesday. A payment on the 31st uses the last day of a shorter month.",
+  },
+  rearrange: {
+    guide: "order",
+    title: "Change the order",
+    body: "On a phone or tablet, tap Rearrange at the bottom, drag the dots and tap Done. With a mouse, just drag the dots.",
   },
   reports: {
     guide: "budgets",
@@ -187,6 +241,16 @@ export const HELP_CARDS = {
     title: "Back up before big changes",
     body: "Your data lives only on this device. Save a copy before switching devices or reinstalling.",
   },
+  backupHolds: {
+    guide: "attachments",
+    title: "What a backup holds",
+    body: "Every ledger and every bill still attached to a transaction. With bills it is a zip file. On a phone, the message afterwards says where it was saved.",
+  },
+  syncDevices: {
+    guide: "sync",
+    title: "Use it on several devices",
+    body: "Switch on Cross-device continuity on each device and choose the same cloud folder. Removed bills leave that folder after 30 days.",
+  },
   currencies: {
     guide: "core",
     title: "More than one currency",
@@ -214,12 +278,26 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
   { paths: ["/dashboard"], cards: ["glance", "search"] },
   {
     paths: ["/transactions"],
-    cards: ["addTransaction", "attachBill", "search", "importBank"],
+    cards: [
+      "addTransaction",
+      "missedPayments",
+      "dayTotals",
+      "typeAmounts",
+      "attachBill",
+      "search",
+      "importBank",
+    ],
   },
-  { paths: ["/accounts"], cards: ["accounts", "reconcile"] },
+  {
+    paths: ["/accounts"],
+    cards: ["accounts", "accountColours", "rearrange", "reconcile"],
+  },
   { paths: ["/budgets"], cards: ["setBudget", "smartBudget"] },
   { paths: ["/calendar"], cards: ["calendar", "repeats"] },
-  { paths: ["/scheduled"], cards: ["repeats", "calendar"] },
+  {
+    paths: ["/scheduled"],
+    cards: ["repeats", "repeatDay", "missedPayments", "calendar"],
+  },
   { paths: ["/reports/*"], cards: ["reports", "search"] },
   { paths: ["/insights"], cards: ["insights", "setBudget"] },
   { paths: ["/analytics"], cards: ["charts", "search"] },
@@ -229,7 +307,11 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
     paths: ["/ai-providers", "/connect-agent"],
     cards: ["aiOptional", "connectApps"],
   },
-  { paths: ["/backup", "/data-management"], cards: ["backup", "demo"] },
+  {
+    paths: ["/backup", "/data-management"],
+    cards: ["backup", "backupHolds", "demo"],
+  },
+  { paths: ["/settings"], cards: ["syncDevices", "privacy"] },
   { paths: ["/currencies"], cards: ["currencies"] },
   { paths: ["/ledgers"], cards: ["ledgers", "demo"] },
 ];

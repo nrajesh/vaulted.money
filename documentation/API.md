@@ -11,7 +11,7 @@ Prefer a terminal? The [command line guide](../cli/README.md) covers `vaulted`, 
 
 ## Quick start
 
-1. Open **Settings**, scroll to the **Local API** card (below Cross-Device Continuity, above About), switch it on, and copy the token. The card appears in every build, but it only has controls in the desktop app.
+1. Open **AI & agents**, switch on **Allow agents to connect**, and copy the token under **Local API → Advanced**. The section appears in every build, but it only has controls in the desktop app.
 2. Call it:
 
 ```bash
@@ -49,6 +49,7 @@ Ledger data is addressed explicitly (`/ledgers/{ledgerId}/...`); the API never d
 **Dates.** A transaction or schedule date is a calendar day with no time zone. Send `YYYY-MM-DD`; replies give `YYYY-MM-DDT12:00:00` (no `Z`), so the day is the same wherever it is read. A full timestamp is accepted and counts as the day it is on the computer running the app.
 
 Transactions, recurring transactions and budgets refer to accounts, vendors, categories and sub-categories by **name**. Renames and deletes therefore update or remove those records too, but only in the ledger in the path: another ledger that uses the same name is never changed. A rename to a name already in use returns `409` and changes nothing. The app's own edit and delete buttons do exactly the same.
+**Decimals.** Worked-out amounts (balances, totals, averages) are rounded to the decimals of their currency: 2 for euro, 0 for yen, 3 for Kuwaiti dinar, or more if Settings asks for more. Percentages have 2.
 
 ### While the app is hidden
 
@@ -73,14 +74,16 @@ Under `/ledgers/{ledgerId}/accounts`. Accounts include a `balance` (starting bal
 
 |                                 |                                                                                                                                                                                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET` · `POST`                  | list · create `{name, currency, starting_balance?, type?, credit_limit?, remarks?, hidden?, sort_order?}`                                                                                                                                              |
+| `GET` · `POST`                  | list · create `{name, currency, starting_balance?, type?, credit_limit?, remarks?, hidden?, closed?, min_balance?, sort_order?}`                                                                                                                       |
 | `GET/PATCH/DELETE /{accountId}` | A new name propagates to the account's transactions, recurring transactions and budgets; a new currency to its transactions and recurring transactions. Deleting keeps past transactions but removes the account's recurring transactions and budgets. |
 
 `type` is one of `Checking`, `Savings`, `Credit Card`, `Investment`, `Other`.
 
 `hidden` leaves an account off the Accounts page until **Show hidden**; its transactions still count everywhere. `sort_order` (0 or more) is its place among accounts of the same type, as **Move up** and **Move down** set it.
 
-**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750, "hidden": false}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
+`closed` marks an account that is no longer used: the app shows it in grey, no longer offers it for new entries and leaves it out of Reports. The API still accepts transactions on it. `min_balance` is **Warn me below**: the app marks the account when its balance, or a payment of the coming week, goes under it. `null` means the app's own limit (0, or a credit card's credit limit); send `null` in a `PATCH` to go back to that.
+
+**Bulk edit.** `PATCH /ledgers/{ledgerId}/accounts` changes several accounts at once, as **Edit selected** on the Accounts page does. Send `{"updates": [{"id": "…", "type": "Credit Card", "currency": "EUR", "starting_balance": -111.97, "credit_limit": 3750, "hidden": false, "closed": false, "min_balance": 250}], "dry_run": false}`. Each update names an account `id` and only the fields to change. `credit_limit: null` or `min_balance: null` clears a limit. A new currency is copied to that account's transactions and recurring transactions, as a single `PATCH` does. Names and remarks are changed one account at a time, so they are refused here (`400`), like any other unknown field. The change is all or nothing:
 
 - an id that is not an account of this ledger: `404`;
 - an id listed twice, or an empty `updates` list: `400`;
@@ -186,19 +189,23 @@ It reads names from the ledger's own accounts, vendors, categories and sub-categ
 
 ### Recurring (scheduled) transactions
 
-Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, as in the app's dialog: the schedule then carries on from its next date on or after today (earlier dates are not added). `end_date` must not be before `date`; send `end_date: null` to remove an end.
+Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, as in the app's dialog: the schedule then carries on from its next date on or after today (earlier dates are not added; those on or after the day the schedule was made are kept in `missed_dates`). `end_date` must not be before `date`; send `end_date: null` to remove an end.
 
-|                                   |                                                                                                                                                                                                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?, single_sided?}`                                                                                              |
-| `GET/PATCH/DELETE /{scheduledId}` | Responses include `next_date`, the next day it comes back (`null` when none are left). Deleting a schedule keeps the transactions it already created; of a transfer, both sides go.                                                             |
-| `POST /{scheduledId}/skip`        | `{date?}`: skip one occurrence, the next one when `date` is left out (the app's **Skip date**). A day the schedule doesn't have, or a one-time or ended schedule, is a `400`. Of a transfer, both sides skip it.                                |
-| `GET /suggestions`                | Recurring transactions found in the last year of history (three or more regular payments with the same payee, category and account, and no schedule yet), as **Auto-Schedule** does. Changes nothing; send a suggestion to `POST` to create it. |
+|                                   |                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET` · `POST`                    | list · create `{date, amount, account, vendor, category, frequency, sub_category?, end_date?, remarks?, currency?, ignored_dates?, single_sided?, repeat_on?, weekend_rule?}`                                                                                                                                                                                                           |
+| `GET/PATCH/DELETE /{scheduledId}` | Responses include `next_date`, the next day it comes back (`null` when none are left). Deleting a schedule keeps the transactions it already created; of a transfer, both sides go.                                                                                                                                                                                                     |
+| `POST /{scheduledId}/skip`        | `{date?}`: skip one occurrence, the next one when `date` is left out (the app's **Skip date**). A day the schedule doesn't have, or a one-time or ended schedule, is a `400`. Of a transfer, both sides skip it.                                                                                                                                                                        |
+| `POST /{scheduledId}/missed`      | `{action: "add"\|"skip", date?}`: answer the days in `missed_dates`, all of them when `date` is left out (**Missed payments** in the app). `add` records each on the day it was due. Returns `{settled, schedule}`. A day not in the list is a `400`.                                                                                                                                   |
+| `GET /suggestions`                | Recurring transactions found in the last year of history (three or more regular payments with the same payee, category and account, and no schedule yet), as **Auto-Schedule** does. Changes nothing; send a suggestion to `POST` to create it. Money moved between two of your accounts, also when nobody linked it and it has no payee, is one suggestion from the account it leaves. |
 
 - In the app, skipping or deleting one part of a schedule asks **Skip date** or **Delete series**. The API never asks: a script chooses by calling `skip` or `DELETE`. The command line's `vaulted skip` does ask.
 - `date` is the day the schedule is counted from; `next_date` is the next one after skipped days. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
 - A schedule whose `vendor` has the same name as an account is posted as a transfer between the two accounts. Send `single_sided: true` to post it as a normal payment instead, as the app's **Transfer between my accounts** switch does when it is off (responses carry the field only when it is true).
-- `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
+- `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1). A `One-time` schedule posts on its own date only and is then ended.
+- `repeat_on` (frequencies in months or years) names the day: `"1"` to `"31"`, which is the last day of a shorter month, or `first`, `second`, `third`, `fourth` or `last` with a weekday name, `day`, `weekday` (Monday to Friday) or `weekend`, such as `"first-monday"` or `"last-weekday"`. `date` moves to the first such day on or after it. Without it the day of `date` counts, and the app fills it in for the 29th to 31st. A new `date` sent without `repeat_on` takes its own day of the month along. `null` clears it.
+- `weekend_rule`: `"before"` moves a day of the month that falls on a weekend to the Friday before, `"after"` to the Monday after. This holds for `date` too: Sunday 17 January with `"before"` is saved as Friday 15 January.
+- `missed_dates` lists the due days that passed while the app was closed. They are not posted until someone answers them in the app or through `/missed`.
 - Accounts, vendors and categories that do not exist yet are created; `currency` defaults to the account's.
 
 ### Budgets
@@ -304,15 +311,15 @@ Passwords are never accepted in the URL; use `POST` for encrypted exports.
 
 API versions of the maintenance buttons in the app. **Every operation that changes data accepts `dry_run: true` to preview it, and deletions also need `confirm_delete: true`.** Do the dry run first, read the result, then repeat without it.
 
-| App button                                         | Endpoint                                                                                                                              | Body                                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                                                   |
-| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                                    |
-| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                                            |
-| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}`                     |
-| Accounts → select → **Edit selected**              | `PATCH /ledgers/{id}/accounts`                                                                                                        | `{updates:[{id, type?, currency?, starting_balance?, credit_limit?}], dry_run?}` |
-| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                                          |
-| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                                              |
+| App button                                         | Endpoint                                                                                                                              | Body                                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Transactions → **Detect transfers**                | `POST /ledgers/{id}/transactions/detect-transfers`                                                                                    | `{dry_run?, keep_categories?}`                                                                                   |
+| Transactions → **Cleanup duplicates**              | `POST /ledgers/{id}/transactions/cleanup-duplicates`                                                                                  | `{dry_run?, confirm_delete?}`                                                                                    |
+| Transactions → **Categorize missing**              | `POST /ledgers/{id}/transactions/categorize-missing`                                                                                  | `{dry_run?, use_ai?}`                                                                                            |
+| Accounts → **Reconcile balance**                   | `POST /ledgers/{id}/accounts/reconcile`                                                                                               | `{adjustments:[{account, actual_balance}], date?, dry_run?}`                                                     |
+| Accounts → select → **Edit selected**              | `PATCH /ledgers/{id}/accounts`                                                                                                        | `{updates:[{id, type?, currency?, starting_balance?, credit_limit?, hidden?, closed?, min_balance?}], dry_run?}` |
+| Accounts / Vendors / Categories → **De-duplicate** | `GET …/accounts\|vendors\|categories/duplicates` (suggestions), then `POST …/accounts/merge`, `…/vendors/merge`, `…/categories/merge` | `{target, sources:[…]}`                                                                                          |
+| Vendors / Categories → **Cleanup unused**          | `GET …/vendors\|categories/unused`, then `POST …/vendors\|categories/cleanup`                                                         | `{ids?, dry_run?, confirm_delete?}`                                                                              |
 
 How each behaves:
 
@@ -327,7 +334,7 @@ How each behaves:
 
 ### Change history
 
-What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions, batch bill scans in the app, `action` `bill_scan`, and bank statement PDF imports in the app, `action` `statement_import`), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
+What bulk actions changed (categorize, transfer linking, duplicate cleanup, transaction CSV imports, deleting all transactions, batch bill scans in the app, `action` `bill_scan`, bank statement PDF imports in the app, `action` `statement_import`, and missed payments that were added, `action` `missed_payments`), whether they ran in the app or through the API. A `dry_run` records nothing. Undo is only in the app, under **Transactions → Actions → Change history**. The history is per device: it is not in backups, exports or sync, and a restore clears it. The newest 50 runs and at most 20,000 transactions are kept per ledger.
 
 | Endpoint                            | Result                                                                                                                                                                                                                                                                                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -388,7 +395,7 @@ These are computed on demand from the ledger's data. Every one accepts the same 
 | `GET /ledgers/{id}/analytics`      | `from`, `to`, `group_by=day\|week\|month` (default `month`), `currency`, `include_transfers`. Totals, spend by category/vendor/account, and a time series. Future-dated transactions are excluded. Transfers (category `Transfer`, in any capitalisation) are left out unless `include_transfers=true`, the same rule as the app's Overview, Reports and Charts. |
 | `GET /ledgers/{id}/insights`       | Budget health (`good`/`warning`/`critical`) and the biggest vendor-spending and account-activity changes over the latest 30 days versus the 30 before.                                                                                                                                                                                                           |
 | `GET /reports`                     | report types                                                                                                                                                                                                                                                                                                                                                     |
-| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency`. `income-expense` and `trends` leave out transfers (category `Transfer`).                                                                                                                                                                          |
+| `GET /ledgers/{id}/reports/{type}` | `income-expense`, `net-worth` (`to` = as-of date), `trends` (monthly series). Accept `from`, `to`, `currency` and `include_closed` (`false` leaves out closed accounts with their transactions, as the Reports pages do; default `true`). `income-expense` and `trends` leave out transfers (category `Transfer`).                                               |
 
 `currency` defaults to the ledger's currency; amounts are converted with the exchange rates stored in the app.
 
@@ -418,7 +425,7 @@ Anything running as your user on the same computer can read the token file, so t
 - Desktop only, and only while the app is running.
 - Scheduled-backup folders must be chosen in the app (they need an OS folder grant), so the API can pause, resume, retime and remove schedules but not create them.
 - Only one app instance serves the API; if the port is taken, pick another in Settings.
-- Cross-Device Continuity (shared sync folder) can only be configured in the app.
+- Cross-device continuity (shared sync folder) can only be configured in the app.
 - AI-based categorization needs a default AI provider and key in the app (the API never returns keys).
 
 ## How it works

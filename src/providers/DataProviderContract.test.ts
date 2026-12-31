@@ -611,6 +611,38 @@ describe("DataProvider contract", () => {
       expect(await stored()).toMatchObject({ hidden: false, sort_order: 2 });
     });
 
+    it("closes an account and sets, then clears, its limit", async () => {
+      const home = await seedLedger(provider, LEDGER);
+      const stored = () =>
+        provider
+          .getAllAccounts(LEDGER)
+          .then((all) => all.find((a) => a.id === home.account.account_id));
+
+      await provider.updateManyAccountDetails(LEDGER, [
+        {
+          vendorId: home.account.id,
+          changes: { closed: true, min_balance: 250 },
+        },
+      ]);
+      expect(await stored()).toMatchObject({ closed: true, min_balance: 250 });
+      await provider.updateAccountDetails(home.account.id, {
+        closed: false,
+        min_balance: undefined,
+      });
+      expect((await stored())?.closed).toBe(false);
+      expect((await stored())?.min_balance).toBeUndefined();
+    });
+
+    it("creates an account that is closed or has a limit of 0", async () => {
+      await provider.ensurePayeeExists("Old", true, LEDGER, {
+        currency: "EUR",
+        closed: true,
+        minBalance: 0,
+      });
+      const [old] = await provider.getAllAccounts(LEDGER);
+      expect(old).toMatchObject({ closed: true, min_balance: 0 });
+    });
+
     it("changes nothing when one id is not an account of the ledger", async () => {
       const home = await seedLedger(provider, LEDGER);
       const other = await seedLedger(provider, OTHER_LEDGER);
@@ -2368,5 +2400,25 @@ describe("deleting a schedule", () => {
     expect((await provider.getTransactionById(saved.id))?.recurrence_id).toBe(
       schedule.id,
     );
+  });
+});
+
+describe("all or nothing", () => {
+  it("keeps every change, or none when one step fails", async () => {
+    await resetStorage();
+    const provider = createProvider();
+    const add = () => provider.addTransaction(newTransaction());
+    await provider.allOrNothing(async () => {
+      await add();
+      await add();
+    });
+    expect(await provider.getTransactions(LEDGER)).toHaveLength(2);
+    await expect(
+      provider.allOrNothing(async () => {
+        await add();
+        throw new Error("stopped");
+      }),
+    ).rejects.toThrow("stopped");
+    expect(await provider.getTransactions(LEDGER)).toHaveLength(2);
   });
 });

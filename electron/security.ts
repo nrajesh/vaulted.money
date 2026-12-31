@@ -60,6 +60,23 @@ export function isSyncDirAuthorized(
   );
 }
 
+/**
+ * True only for an attached bill's own file (`vm-bill-<id>.json`) in an
+ * authorised folder or its `bills` subfolder: the one kind of file the page
+ * may ask to delete.
+ */
+export function isDeletableBillFile(
+  filePath: unknown,
+  authorizedFolders: Set<string>,
+): filePath is string {
+  if (typeof filePath !== "string") return false;
+  const normalized = path.normalize(filePath);
+  return (
+    /^vm-bill-[A-Za-z0-9-]+\.json$/.test(path.basename(normalized)) &&
+    isSyncDirAuthorized(path.dirname(normalized), authorizedFolders)
+  );
+}
+
 export function isFolderAuthorized(
   folder: string,
   authorizedFolders: Set<string>,

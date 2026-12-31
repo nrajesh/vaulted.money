@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
+import { useCardReorder } from "@/hooks/useCardReorder";
 
 /**
  * One column of an entity list. On a card, the "name" column is the title,
@@ -37,6 +38,18 @@ export interface ColumnDefinition<T> {
   unit?: boolean;
 }
 
+/** What a card says about itself: a line or two, and a colour. */
+export interface CardStatus {
+  tone: "red" | "amber" | "closed" | null;
+  lines: React.ReactNode;
+}
+
+const TONES = {
+  red: "app-warn-red",
+  amber: "app-warn-amber",
+  closed: "app-closed",
+};
+
 export interface EntityListProps<T extends { id: string; name: string }> {
   data: T[];
   columns: ColumnDefinition<T>[];
@@ -48,7 +61,7 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   isEditing: (id: string) => boolean;
   isUpdating: boolean;
   isDeletable?: (item: T) => boolean;
-  groupBy?: keyof T;
+  groupBy?: keyof T | ((item: T) => string);
   /** Display text for a group heading; defaults to the raw value. */
   groupLabel?: (value: string) => string;
   /**
@@ -63,6 +76,8 @@ export interface EntityListProps<T extends { id: string; name: string }> {
   onReorder?: (id: string, targetId: string) => void;
   /** A small mark after the name. */
   badge?: (item: T) => React.ReactNode;
+  /** Lines under the figure, and the card's colour. Needs `uniformRows`. */
+  status?: (item: T) => CardStatus;
 }
 
 const plain = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
@@ -76,6 +91,49 @@ const rendered = <T,>(col: ColumnDefinition<T>, item: T): React.ReactNode =>
 const isBlank = (value: React.ReactNode) =>
   value === null || value === undefined || value === "" || value === "-";
 
+/** The rows ticked right now, read by the checkboxes alone. */
+const TickedRows = React.createContext<{
+  rows: string[];
+  onTick: (id: string, checked: boolean) => void;
+}>({ rows: [], onTick: () => {} });
+
+const CardCheckbox = ({
+  id,
+  ...props
+}: { id: string } & Omit<React.ComponentProps<typeof Checkbox>, "id">) => {
+  const { rows, onTick } = React.useContext(TickedRows);
+  return (
+    <Checkbox
+      {...props}
+      checked={rows.includes(id)}
+      onCheckedChange={(checked) => onTick(id, checked === true)}
+    />
+  );
+};
+
+/**
+ * Ticking has to keep up with a quick thumb. Redrawing sixty cards for each
+ * tick did not, so a tick shows at once and the cards follow (their outline,
+ * their menus) in a redraw that the next tap may interrupt.
+ */
+export const EntityCardGrid = <T extends { id: string; name: string }>(
+  props: EntityListProps<T>,
+) => {
+  const list = React.useDeferredValue(props);
+  const { selectedRows, handleRowSelect } = props;
+  const ticked = React.useMemo(
+    () => ({ rows: selectedRows, onTick: handleRowSelect }),
+    [selectedRows, handleRowSelect],
+  );
+  return (
+    <TickedRows.Provider value={ticked}>
+      <CardList list={list as unknown as EntityListProps<ListItem>} />
+    </TickedRows.Provider>
+  );
+};
+
+type ListItem = { id: string; name: string };
+
 /**
  * Accounts, payees and categories as cards, at every screen size: a name, one
  * figure and one quiet line. Clicking a card opens its details, where every
@@ -86,12 +144,11 @@ const isBlank = (value: React.ReactNode) =>
  * both. Cards that cannot be deleted (whose Edit is disabled too) do not
  * swipe, and nothing swipes while rows are selected.
  */
-export const EntityCardGrid = <T extends { id: string; name: string }>({
+const EntityCards = <T extends ListItem>({
   data,
   columns,
   isLoading,
   selectedRows,
-  handleRowSelect,
   handleEditClick,
   handleDeleteClick,
   isEditing,
@@ -102,6 +159,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   uniformRows = false,
   extraActions,
   badge,
+  status,
   onReorder,
 }: EntityListProps<T>) => {
   const { t } = useTranslation();
@@ -113,12 +171,17 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
   const meta = columns.filter((c) => c.card === "meta");
   const detailColumns = columns.filter((c) => c.accessor !== "name");
 
+  const handle = useCardReorder(onReorder, data.map((item) => item.id).join());
+
   // Groups keep the order of the data (the page sorts it).
   const groups = React.useMemo(() => {
     if (!groupBy) return [{ key: "", items: data }];
     const byKey = new Map<string, T[]>();
     for (const item of data) {
-      const key = String(item[groupBy] ?? "");
+      const key =
+        typeof groupBy === "function"
+          ? groupBy(item)
+          : String(item[groupBy] ?? "");
       byKey.set(key, [...(byKey.get(key) ?? []), item]);
     }
     return [...byKey].map(([key, items]) => ({ key, items }));
@@ -143,6 +206,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     const selected = selectedRows.includes(item.id);
     const editing = isEditing(item.id);
     const deletable = isDeletable(item);
+    const { tone, lines } = status?.(item) ?? { tone: null, lines: null };
     const metaValues = meta
       .map((col) => ({ col, value: plain(col, item) }))
       .filter(({ value }) => !isBlank(value));
@@ -214,15 +278,15 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
         >
           {({ menuButton }) => (
             <div
-              className={`app-mobile-row relative flex items-center gap-3 ${groupBy ? "" : "h-full"} ${
-                selected ? "app-row-selected" : ""
-              }`}
+              className={cn(
+                "app-mobile-row relative flex items-center gap-3",
+                !groupBy && "h-full",
+                tone && TONES[tone],
+                selected && "app-row-selected",
+              )}
             >
-              <Checkbox
-                checked={selected}
-                onCheckedChange={(checked) =>
-                  handleRowSelect(item.id, Boolean(checked))
-                }
+              <CardCheckbox
+                id={item.id}
                 // Named after the item, so a screen reader can tell the
                 // checkboxes of a selection apart.
                 aria-label={t("management.actions.selectItem", {
@@ -230,7 +294,10 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                   defaultValue: "Select {{name}}",
                 })}
                 disabled={!deletable}
-                className="touch-target relative z-10 shrink-0"
+                className={cn(
+                  "touch-target relative z-20 shrink-0",
+                  onReorder && "touch-target-start",
+                )}
               />
               {/* The Edit and Delete buttons stay in the top right corner at
                 every text size (they used to wrap onto a row of their own at
@@ -242,18 +309,8 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                   tabIndex={-1}
                   aria-hidden="true"
                   data-drag-handle=""
-                  className="touch-target relative z-10 -mx-1 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
-                  onPointerDown={(event) =>
-                    event.currentTarget.setPointerCapture?.(event.pointerId)
-                  }
-                  onPointerUp={(event) => {
-                    const target = document
-                      .elementFromPoint(event.clientX, event.clientY)
-                      ?.closest<HTMLElement>("[data-reorder-id]")
-                      ?.dataset.reorderId;
-                    if (target && target !== item.id)
-                      onReorder(item.id, target);
-                  }}
+                  className="touch-target touch-target-end relative z-10 shrink-0 cursor-grab touch-none border-0 bg-transparent p-0 text-muted-foreground active:cursor-grabbing"
+                  {...handle}
                 >
                   <GripVertical className="h-4 w-4" />
                 </button>
@@ -278,6 +335,7 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
                       )}
                       <span className="min-w-0 truncate">{metaLine}</span>
                     </p>
+                    {lines && <div className="mt-1 space-y-0.5">{lines}</div>}
                   </>
                 ) : (
                   <>
@@ -483,3 +541,9 @@ export const EntityCardGrid = <T extends { id: string; name: string }>({
     </div>
   );
 };
+
+/** Redrawn only when the list it is given changes, not on every tick. */
+const CardList = React.memo(({ list }: { list: EntityListProps<ListItem> }) => (
+  <EntityCards {...list} />
+));
+CardList.displayName = "CardList";

@@ -37,6 +37,7 @@ import { usePriorityNav } from "@/hooks/usePriorityNav";
 import SiteFooter from "@/components/SiteFooter";
 import BrandLockup from "@/components/BrandLockup";
 import HomeDemoCards from "@/components/homepage/HomeDemoCards";
+import { PocketAndDesk } from "@/components/homepage/PocketAndDesk";
 import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
 import productFilm from "../../marketing/showreel/final/vaulted-money-film.mp4";
 import productFilmPoster from "@/assets/product-film-poster.webp";
@@ -640,6 +641,7 @@ const HomePage = () => {
               defaultValue: "How it differs",
             })}
           </h2>
+          <PocketAndDesk />
           <ul className="divide-y divide-table-rule border-y border-table-rule">
             {[
               {

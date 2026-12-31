@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Transaction } from "@/data/finance-data";
+import { roundAmount } from "@/lib/utils";
 
 interface UseTransactionPairingResult {
   pairedTransactionIds: Set<string>;
@@ -13,7 +14,7 @@ export const useTransactionPairing = (
     const usedIds = new Set<string>();
 
     // optimized grouping: date -> amount -> list of transactions
-    // Inner key is string representation of absolute amount to 2 decimals
+    // Inner key is string representation of the absolute amount
     const groups: Record<string, Record<string, Transaction[]>> = {};
 
     // 1. Group transactions by Date and Absolute Amount
@@ -26,8 +27,8 @@ export const useTransactionPairing = (
       const day = String(d.getDate()).padStart(2, "0");
       const dateKey = `${year}-${month}-${day}`;
 
-      // Amount key: string with 2 decimals
-      const amountKey = Math.abs(t.amount).toFixed(2);
+      // Amount key: rounded to the currency's own decimals
+      const amountKey = String(roundAmount(Math.abs(t.amount), t.currency));
 
       if (!groups[dateKey]) groups[dateKey] = {};
       if (!groups[dateKey][amountKey]) groups[dateKey][amountKey] = [];

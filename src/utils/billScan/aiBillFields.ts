@@ -1,6 +1,7 @@
-import { toStoredDate } from "@/lib/utils";
+import { roundAmount, toStoredDate } from "@/lib/utils";
 import type { AIProvider } from "@/types/dataProvider";
 import { askAiProvider, parseAiJson } from "@/hooks/useAutoCategorize";
+import { roundTo } from "@/utils/amountEntry";
 import type { BillFields } from "./extractBillFields";
 
 /**
@@ -58,6 +59,12 @@ export const fieldsFromAiAnswer = (
   const fields: BillFields & { currency?: string } = {};
   const date = isoNoon(answer.date);
   if (date) fields.date = { value: date, confidence: "high" };
+  if (
+    typeof answer.currency === "string" &&
+    /^[A-Z]{3}$/.test(answer.currency.trim().toUpperCase())
+  ) {
+    fields.currency = answer.currency.trim().toUpperCase();
+  }
   const amount =
     typeof answer.amount === "number"
       ? answer.amount
@@ -66,7 +73,10 @@ export const fieldsFromAiAnswer = (
         : NaN;
   if (Number.isFinite(amount) && amount > 0) {
     fields.amount = {
-      value: Math.abs(Math.round(amount * 100) / 100),
+      // Without a currency, keep the most any has.
+      value: fields.currency
+        ? roundAmount(amount, fields.currency)
+        : roundTo(amount, 3),
       confidence: "high",
       ambiguous: false,
     };
@@ -77,12 +87,6 @@ export const fieldsFromAiAnswer = (
       confidence: "low",
       isNew: true,
     };
-  }
-  if (
-    typeof answer.currency === "string" &&
-    /^[A-Z]{3}$/.test(answer.currency.trim().toUpperCase())
-  ) {
-    fields.currency = answer.currency.trim().toUpperCase();
   }
   return fields;
 };

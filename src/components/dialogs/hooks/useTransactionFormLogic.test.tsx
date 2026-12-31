@@ -50,6 +50,152 @@ vi.mock("@/context/DataProviderContext", () => ({
   useDataProvider: () => mockDataProvider,
 }));
 
+type FormTarget = Parameters<
+  typeof useTransactionFormLogic
+>[0]["transactionToEdit"];
+
+// The window stays mounted between openings, so what it held last time must
+// not leak into the entry it opens with next.
+describe("opening the window again for a duplicate", () => {
+  const day = "2026-12-01T12:00:00";
+  const openings: Record<string, FormTarget> = {
+    "a new entry": null,
+    "a payment": {
+      id: "p1",
+      vendor: "Plumber",
+      account: "Account 1",
+      category: "Housing",
+      sub_category: "Repairs",
+      amount: -5,
+      date: day,
+    },
+    "a transfer": {
+      id: "t1",
+      transfer_id: "link",
+      vendor: "Account 2",
+      account: "Account 1",
+      category: "Transfer",
+      amount: -50,
+      date: day,
+    },
+    "a transfer with its own category": {
+      id: "t2",
+      transfer_id: "link2",
+      vendor: "Account 2",
+      account: "Account 1",
+      category: "Savings",
+      sub_category: "House",
+      amount: -50,
+      date: day,
+    },
+  };
+  const copies: Record<string, FormTarget> = {
+    "a payment": {
+      vendor: "Hillside",
+      account: "Account 1",
+      category: "Housing",
+      sub_category: "Rent",
+      amount: -900,
+      date: day,
+      singleSided: true,
+    },
+    "a payment to a payee named like an account": {
+      vendor: "Account 2",
+      account: "Account 1",
+      category: "Fees",
+      sub_category: "Bank",
+      amount: -9,
+      date: day,
+      singleSided: true,
+    },
+    "a transfer with its own category": {
+      transfer_id: "link2",
+      vendor: "Account 2",
+      account: "Account 1",
+      category: "Savings",
+      sub_category: "House",
+      amount: -50,
+      date: day,
+      singleSided: false,
+    },
+    "a payment without a category": {
+      vendor: "Hillside",
+      account: "Account 1",
+      category: "",
+      sub_category: "",
+      amount: -900,
+      date: day,
+      singleSided: true,
+    },
+  };
+
+  beforeEach(() => {
+    mockTransactions.length = 0;
+    mockTransactions.push({
+      id: "old",
+      vendor: "Plumber",
+      category: "Housing",
+      sub_category: "Repairs",
+      date: "2026-03-01",
+      amount: -5,
+    });
+  });
+
+  const reopen = async (
+    first: FormTarget,
+    next: FormTarget,
+    typedPayee?: string,
+    isSchedule = false,
+  ) => {
+    const { result, rerender } = renderHook(
+      (props: { isOpen: boolean; transactionToEdit: FormTarget }) =>
+        useTransactionFormLogic({ ...props, isSchedule }),
+      { initialProps: { isOpen: true, transactionToEdit: first } },
+    );
+    await act(async () => {});
+    if (typedPayee)
+      await act(async () => result.current.form.setValue("vendor", typedPayee));
+    await act(async () =>
+      rerender({ isOpen: false, transactionToEdit: first }),
+    );
+    await act(async () => rerender({ isOpen: true, transactionToEdit: next }));
+    return result;
+  };
+
+  for (const isSchedule of [false, true])
+    for (const [before, first] of Object.entries(openings))
+      for (const [what, next] of Object.entries(copies))
+        it(`keeps the category of ${what} after ${before}${isSchedule ? ", as a schedule" : ""}`, async () => {
+          const result = await reopen(first, next, undefined, isSchedule);
+          expect(result.current.form.getValues()).toMatchObject({
+            vendor: next?.vendor,
+            category: next?.category,
+            sub_category: next?.sub_category,
+          });
+        });
+
+  it("does not carry over the category filled in for the last payee", async () => {
+    const result = await reopen(
+      null,
+      copies["a payment without a category"],
+      "Plumber",
+    );
+    expect(result.current.form.getValues("category")).toBe("");
+  });
+
+  it("keeps the copied category when the copy gets another payee", async () => {
+    // "Housing" was filled in for the plumber last time; here it was copied.
+    const result = await reopen(null, copies["a payment"], "Plumber");
+    await act(async () =>
+      result.current.form.setValue("vendor", "New landlord"),
+    );
+    expect(result.current.form.getValues()).toMatchObject({
+      category: "Housing",
+      sub_category: "Rent",
+    });
+  });
+});
+
 describe("useTransactionFormLogic", () => {
   beforeEach(() => {
     vi.clearAllMocks();

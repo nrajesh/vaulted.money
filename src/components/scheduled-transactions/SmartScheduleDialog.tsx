@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
@@ -40,8 +40,17 @@ interface SuggestedSchedule extends DetectedSchedule {
 }
 
 /** The suggestion as a schedule record, without the screen's own fields. */
-function stripSuggestionState(item: SuggestedSchedule): ScheduledTransaction {
+function stripSuggestionState(
+  item: SuggestedSchedule,
+  isAccount: (name: string) => boolean,
+): ScheduledTransaction {
   const copy: Partial<SuggestedSchedule> = { ...item };
+  // Only a linked pair posts as one transfer. Any other schedule whose payee
+  // is named like an account is a payment, or it would post both sides.
+  if (!item.isPaired) {
+    copy.transfer_id = null;
+    if (isAccount(item.vendor)) copy.single_sided = true;
+  }
   delete copy.isSelected;
   delete copy.linkedWith;
   delete copy.isPaired;
@@ -55,7 +64,7 @@ export function SmartScheduleDialog({
   onClose,
   onSave,
 }: SmartScheduleDialogProps) {
-  const { transactions, scheduledTransactions } = useTransactions();
+  const { transactions, scheduledTransactions, accounts } = useTransactions();
   const dataProvider = useDataProvider();
   const { activeLedger } = useLedger();
   const { t } = useTranslation();
@@ -81,50 +90,29 @@ export function SmartScheduleDialog({
           isSelected: p.confidence >= LIKELY_CONFIDENCE,
         }));
 
-        // --- Pairing Logic ---
-        // Find potential pairs: Same Date, Inverse Amount, "Transfer" related?
-        // Or just inverse amount and same frequency/next-date?
-        // Let's be strict: Category "Transfer" OR just inverse amounts on same day.
-        const processedIds = new Set<string>();
-
-        for (let i = 0; i < enriched.length; i++) {
-          if (processedIds.has(enriched[i].id)) continue;
-
-          const itemA = enriched[i];
-          // Look for match
-          for (let j = i + 1; j < enriched.length; j++) {
-            if (processedIds.has(enriched[j].id)) continue;
-            const itemB = enriched[j];
-
-            // Check 1: Frequency & Date match
-            if (itemA.frequency !== itemB.frequency) continue;
-            if (itemA.date.split("T")[0] !== itemB.date.split("T")[0]) continue;
-
-            // Check 2: Inverse Amount (approximate)
-            if (Math.abs(itemA.amount + itemB.amount) < 0.01) {
-              // Match found!
-              // Create Link
-              enriched[i].linkedWith = itemB.id;
-              enriched[i].isPaired = true;
-              enriched[j].linkedWith = itemA.id;
-              enriched[j].isPaired = true;
-
-              processedIds.add(itemA.id);
-              processedIds.add(itemB.id);
-              break; // Pair found, stop looking for A
-            }
-          }
+        // The two sides of one transfer share a link: ticked, edited and
+        // saved together.
+        for (const item of enriched) {
+          const other = enriched.find(
+            (s) =>
+              s !== item &&
+              !!s.transfer_id &&
+              s.transfer_id === item.transfer_id,
+          );
+          if (!other) continue;
+          item.linkedWith = other.id;
+          item.isPaired = true;
         }
 
-        // Sort so pairs are adjacent?
-        // We can group them in rendering or just sort by Date then ID?
         enriched.sort((a, b) => {
-          // Likely matches first, then by date, positive amounts first.
+          // Likely matches first, then by date, money in first.
           const aLikely = a.confidence >= LIKELY_CONFIDENCE;
           const bLikely = b.confidence >= LIKELY_CONFIDENCE;
           if (aLikely !== bLikely) return aLikely ? -1 : 1;
           if (a.date !== b.date) return a.date.localeCompare(b.date);
-          return b.amount - a.amount;
+          // The two sides of a transfer stay together.
+          const link = (a.transfer_id ?? "").localeCompare(b.transfer_id ?? "");
+          return link || b.amount - a.amount;
         });
 
         setSuggestions(enriched);
@@ -197,7 +185,9 @@ export function SmartScheduleDialog({
             }
 
             // Keep only the stored schedule fields (drop the screen's own state).
-            const payload = stripSuggestionState(item);
+            const payload = stripSuggestionState(item, (name) =>
+              accounts.some((account) => account.name === name),
+            );
 
             await dataProvider.addScheduledTransaction({
               ...payload,
@@ -306,7 +296,7 @@ export function SmartScheduleDialog({
   };
 
   const updateAmount = (index: number, amount: string) => {
-    const val = parseFloat(amount);
+    const val = Number(amount);
     if (!isNaN(val)) {
       const newSuggestions = [...suggestions];
       newSuggestions[index].amount = val;
@@ -317,7 +307,12 @@ export function SmartScheduleDialog({
         const partnerIndex = newSuggestions.findIndex(
           (s) => s.id === newSuggestions[index].linkedWith,
         );
-        if (partnerIndex !== -1) {
+        // In another currency the other side keeps its own amount.
+        if (
+          partnerIndex !== -1 &&
+          newSuggestions[partnerIndex].currency ===
+            newSuggestions[index].currency
+        ) {
           newSuggestions[partnerIndex].amount = -val; // Inverse
         }
       }
@@ -416,7 +411,7 @@ export function SmartScheduleDialog({
                       <div
                         className={`grid grid-cols-[auto_minmax(0,1fr)_7rem] gap-x-3 gap-y-1 p-3 sm:grid-cols-12 sm:gap-4 sm:p-4 items-center border-b last:border-0 ${item.isSelected ? "bg-card" : "bg-muted/40"} ${item.isPaired ? "border-l-4 border-l-blue-500" : ""}`}
                       >
-                        <div className="row-span-3 flex flex-col items-center justify-center gap-1 sm:col-span-1 sm:row-span-1">
+                        <div className="row-span-3 flex flex-col items-center justify-center gap-2 sm:col-span-1 sm:row-span-1">
                           <Checkbox
                             aria-label={t("scheduled.smart.selectOne", {
                               number: idx + 1,
@@ -512,10 +507,14 @@ export function SmartScheduleDialog({
                           </span>
                         </div>
                         <div className="col-start-3 row-start-1 sm:col-span-2 sm:col-start-auto sm:row-start-auto">
-                          <Input
-                            type="number"
+                          <AmountInput
+                            aria-label={t("scheduled.smart.amount", {
+                              defaultValue: "Amount",
+                            })}
+                            negative
+                            currency={item.currency}
                             value={item.amount}
-                            onChange={(e) => updateAmount(idx, e.target.value)}
+                            onChange={(amount) => updateAmount(idx, amount)}
                             className="h-8 text-right"
                           />
                         </div>
@@ -535,7 +534,9 @@ export function SmartScheduleDialog({
           <Button
             onClick={handleCreateSchedules}
             disabled={
-              isSaving || suggestions.filter((s) => s.isSelected).length === 0
+              isSaving ||
+              !suggestions.some((s) => s.isSelected) ||
+              suggestions.some((s) => s.isSelected && !s.amount)
             }
           >
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

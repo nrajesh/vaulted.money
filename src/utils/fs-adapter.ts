@@ -5,21 +5,28 @@ import {
   verifyWebPermission,
   readWebFile,
   writeWebFile,
+  deleteWebFile,
 } from "./fs-web";
 import {
   getElectronDirectoryPath,
   verifyElectronPermission,
   readElectronFile,
   writeElectronFile,
+  deleteElectronFile,
 } from "./fs-electron";
 import {
   getCapacitorDirectoryHandle,
   verifyCapacitorPermission,
   readCapacitorFile,
   writeCapacitorFile,
+  deleteCapacitorFile,
 } from "./fs-capacitor";
 
-import { requireSyncSubfolder, type SyncSubfolder } from "./syncSubfolders";
+import {
+  requireBillFile,
+  requireSyncSubfolder,
+  type SyncSubfolder,
+} from "./syncSubfolders";
 
 export const selectSyncDirectory = async (): Promise<unknown> => {
   if (Capacitor.isNativePlatform()) {
@@ -94,6 +101,27 @@ export const writeSyncFile = async (
       handleOrPath as FileSystemDirectoryHandle,
       filename,
       content,
+      subfolder,
+    );
+  }
+};
+
+/** Deletes one attached bill's file; any other name throws. A file that is already gone is fine. */
+export const deleteSyncBillFile = async (
+  handleOrPath: unknown,
+  filename: string,
+  subfolder?: SyncSubfolder,
+): Promise<void> => {
+  requireBillFile(filename);
+  if (subfolder) requireSyncSubfolder(subfolder);
+  if (Capacitor.isNativePlatform()) {
+    await deleteCapacitorFile(handleOrPath as string, filename, subfolder);
+  } else if (isElectron()) {
+    await deleteElectronFile(handleOrPath as string, filename, subfolder);
+  } else {
+    await deleteWebFile(
+      handleOrPath as FileSystemDirectoryHandle,
+      filename,
       subfolder,
     );
   }

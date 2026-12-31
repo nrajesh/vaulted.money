@@ -33,7 +33,7 @@ export const ConsolidatedMetricsCard = ({
     period ??
     monthName.charAt(0).toLocaleUpperCase(i18n.language) + monthName.slice(1);
   return (
-    <div className="bg-white dark:bg-slate-900/50 backdrop-blur-xl rounded-2xl p-4 md:p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+    <div className="app-card p-4 md:p-6">
       <h2 className="app-muted-label text-sm font-semibold mb-2 md:mb-6">
         {t("dashboard.overview.title", {
           month,

@@ -1,4 +1,6 @@
+import { roundAmount } from "@/lib/utils";
 import type { Transaction } from "@/types/dataProvider";
+import { oldestFirst } from "@/utils/transactionOrder";
 
 /**
  * The balance of an account right after each of its transactions.
@@ -14,44 +16,30 @@ import type { Transaction } from "@/types/dataProvider";
  * balances would change with the filter.
  */
 export function computeRunningBalances(
-  transactions: Pick<
+  transactions: (Pick<
     Transaction,
     "id" | "account" | "amount" | "date" | "created_at" | "is_projected"
-  >[],
+  > & { currency?: string })[],
   startingBalances: ReadonlyMap<string, number>,
 ): Map<string, number> {
   const key = (account: string) => (account || "").trim().toLowerCase();
-  const time = (value: string) => {
-    const parsed = new Date(value).getTime();
-    return Number.isNaN(parsed) ? 0 : parsed;
-  };
-
-  // The calendar day is read from the stored text, so two rows of one day
-  // are ordered by when they were saved whatever time of day they carry.
-  const dayOf = (value: string) => value.slice(0, 10);
-  const ordered = [...transactions].sort(
-    (a, b) =>
-      dayOf(a.date).localeCompare(dayOf(b.date)) ||
-      time(a.created_at) - time(b.created_at) ||
-      time(a.date) - time(b.date) ||
-      a.id.localeCompare(b.id),
-  );
+  const ordered = [...transactions].sort(oldestFirst);
 
   const running = new Map<string, number>();
   const forecast = new Map<string, number>();
-  // Cents, so a long list of amounts does not drift (0.1 + 0.2).
-  const cents = (value: number) => Math.round(value * 100) / 100;
   const result = new Map<string, number>();
   for (const transaction of ordered) {
     const account = key(transaction.account);
+    // Rounded each time, so a long list of amounts does not drift.
+    const round = (value: number) => roundAmount(value, transaction.currency);
     const real = running.get(account) ?? startingBalances.get(account) ?? 0;
     const due = forecast.get(account) ?? 0;
     if (transaction.is_projected) {
-      const total = cents(due + transaction.amount);
+      const total = round(due + transaction.amount);
       forecast.set(account, total);
-      result.set(transaction.id, cents(real + total));
+      result.set(transaction.id, round(real + total));
     } else {
-      const after = cents(real + transaction.amount);
+      const after = round(real + transaction.amount);
       running.set(account, after);
       result.set(transaction.id, after);
     }

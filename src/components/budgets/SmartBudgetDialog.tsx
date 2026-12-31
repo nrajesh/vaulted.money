@@ -279,7 +279,7 @@ export function SmartBudgetDialog({
   };
 
   const updateAmount = (index: number, amount: string) => {
-    const val = parseFloat(amount);
+    const val = Number(amount);
     if (!isNaN(val)) {
       const newSuggestions = [...suggestions];
       newSuggestions[index].proposedAmount = val;
@@ -438,7 +438,8 @@ export function SmartBudgetDialog({
                               defaultValue: "Budget",
                             })}
                             value={item.proposedAmount}
-                            onChange={(e) => updateAmount(idx, e.target.value)}
+                            currency={activeLedger?.currency}
+                            onChange={(amount) => updateAmount(idx, amount)}
                             className="h-10 text-right tabular-nums sm:h-8"
                           />
                         </div>
@@ -458,7 +459,9 @@ export function SmartBudgetDialog({
           <Button
             onClick={handleCreateBudgets}
             disabled={
-              isSaving || suggestions.filter((s) => s.isSelected).length === 0
+              isSaving ||
+              !suggestions.some((s) => s.isSelected) ||
+              suggestions.some((s) => s.isSelected && !s.proposedAmount)
             }
           >
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

@@ -12,30 +12,39 @@ import {
 import { sha256Hex } from "./attachments/hash";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
-import { showSuccess } from "./toast";
-import { offerToShare } from "./shareSaved";
+import { shareAndSayWhere } from "./shareSaved";
+import { bytesToBase64 } from "./bytesToBase64";
 import { SafetyBackupFailedError, withSafetyBackup } from "./safetyBackup";
 
 /**
  * Save content to a file, using File System Access API if available,
- * falling back to legacy download.
+ * falling back to legacy download. Bytes are saved as they are (a zip).
+ *
+ * On a phone this also says where the file went, under `savedTitle` when
+ * given, so the caller must not show a message of its own there.
  */
 export const saveFile = async (
   filename: string,
-  content: string,
+  content: string | Uint8Array,
   description: string,
+  savedTitle?: string,
 ): Promise<boolean> => {
+  const isText = typeof content === "string";
   try {
     // Native Mobile Save Route (Bypasses Blob URLs)
     if (Capacitor.isNativePlatform()) {
       const written = await Filesystem.writeFile({
         path: filename,
-        data: content,
+        data: isText ? content : bytesToBase64(content),
         directory: Directory.Documents,
-        encoding: Encoding.UTF8,
+        // Without an encoding the data is read as base64.
+        ...(isText ? { encoding: Encoding.UTF8 } : {}),
       });
-      showSuccess(savedLocationMessage(filename));
-      await offerToShare(written?.uri);
+      await shareAndSayWhere(
+        written?.uri,
+        savedLocationMessage(filename),
+        savedTitle,
+      );
       return true;
     }
 
@@ -48,10 +57,12 @@ export const saveFile = async (
         types: [
           {
             description: description,
-            accept: {
-              "application/json": [".json", ".lock"],
-              "text/csv": [".csv"],
-            },
+            accept: isText
+              ? {
+                  "application/json": [".json", ".lock"],
+                  "text/csv": [".csv"],
+                }
+              : { "application/zip": [".zip"] },
           },
         ],
       });
@@ -76,7 +87,10 @@ export const saveFile = async (
       : "application/octet-stream";
 
     const BOM = filename.endsWith(".csv") ? "\uFEFF" : "";
-    const file = new Blob([BOM + content], { type: mimeType });
+    const file = new Blob(
+      [isText ? BOM + content : (content as Uint8Array<ArrayBuffer>)],
+      { type: mimeType },
+    );
     const url = URL.createObjectURL(file);
 
     element.href = url;
@@ -122,12 +136,17 @@ export const generateBackupData = async (dataProvider: DataProvider) => {
  * A full backup as a file to save (spec 036). Without attached bills it is the
  * usual JSON; with bills it is a zip (backup.json, manifest.json and the
  * files). With a password both become the usual encrypted text file, the zip
- * carried inside, so `.lock` files and scheduled backups stay text.
+ * carried inside, so `.lock` files and scheduled backups stay text. `bills`
+ * is how many bills the file holds.
  */
 export const buildBackupFile = async (
   dataProvider: DataProvider,
   options: { password?: string; pretty?: boolean } = {},
-): Promise<{ content: string | Uint8Array; extension: string }> => {
+): Promise<{
+  content: string | Uint8Array;
+  extension: string;
+  bills: number;
+}> => {
   const envelope = await generateBackupData(dataProvider);
   const bills = await dataProvider.exportAttachments();
   if (bills.length === 0) {
@@ -136,8 +155,9 @@ export const buildBackupFile = async (
       ? {
           content: await encryptData(json, options.password),
           extension: "lock",
+          bills: 0,
         }
-      : { content: json, extension: "json" };
+      : { content: json, extension: "json", bills: 0 };
   }
   const withHashes: BackupAttachment[] = [];
   for (const bill of bills) {
@@ -151,8 +171,9 @@ export const buildBackupFile = async (
           options.password,
         ),
         extension: "lock",
+        bills: bills.length,
       }
-    : { content: zip, extension: "zip" };
+    : { content: zip, extension: "zip", bills: bills.length };
 };
 
 /**

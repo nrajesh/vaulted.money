@@ -26,7 +26,13 @@ Secure, private money tracker
 
 ### Promotional Text [170]
 
-In use from 2.5.0 (14 December 2026):
+In use from 2.7.0 (set by the owner, seen live on 28 December 2026):
+
+```
+New year, new budget. Scan bills, import bank statement PDFs and plan every month right on your device. No sign-up, no cloud, no ads. AI only when you ask.
+```
+
+Used from 2.5.0 (14 December 2026):
 
 ```
 New: scan a pile of bills and import bank statement PDFs, read right on your device. Still no sign-up, no cloud, no ads, and AI only when you ask.
@@ -240,7 +246,8 @@ Where each file goes on the version page, tab **App Previews and Screenshots**. 
 | Apple Watch                              | Leave empty (no Watch app)                                                               |                                                   |
 | Header and Search Results tab: Universal | `store-screenshots/out/appStoreHeader/universal.png` or `universal-swap.png` (5244×2950) | `node marketing/store-screenshots/header.mjs`     |
 
-- **Remade 28 December 2026 for 2.7.0, not uploaded to any store yet:** every screenshot set, the header, the preview video, the share card and all films. They match the current app, share one pretend date (Friday 18 December 2026) and one set of figures (`marketing/shared/pretend.json`), and keep the side menu out of frame. New: an image of payments waiting to be checked (last in the iPhone and Android phone sets) and store-only cuts of the film for Google Play and the Microsoft Store. Upload them with the 2.7.0 submission and write here what was sent and when.
+- **To remake with the next release (after 2.7.0):** Accounts and Transactions look different (day headings with totals, next payment, red, orange and grey), and the demo ledger gained a red account, a closed account and a cottage booking. That touches every picture set and film that shows either screen. Films that type an amount on a phone also show the new row of + - × ÷ = keys, and Settings has a new "Typing amounts" card. The live 2.7.0 images match the 2.7.0 app, so leave them until then.
+- **Remade 28 December 2026 for 2.7.0 and uploaded the same day (see "Status of 2.7.0"):** every screenshot set, the header, the preview video, the share card and all films. They match the current app, share one pretend date (Friday 18 December 2026) and one set of figures (`marketing/shared/pretend.json`), and keep the side menu out of frame. New: an image of payments waiting to be checked (last in the iPhone and Android phone sets) and store-only cuts of the film for Google Play and the Microsoft Store.
 - **What each image shows:** 01 Overview, 02 plain-English search, 03 Accounts, 04 AI & agents, 05 Budgets, then on iPad 06 list and details side by side, and last the Calendar (06 on iPhone and the closed Duo, 07 on iPad and the open Duo). The iPhone ends with 07, "Paid? Note it now, sort it later." The open Duo set puts the closed and the open Duo together second, then search to Budgets (03–06) and the Calendar (07).
 - **7 December 2026 (later):** the subtitle became "Secure, private money tracker", the homepage line since 3 December ("money tracker" is what people search for; "Private Vault, Open Code" said nothing about money). The header image and the Google Play feature graphic say it too. The lens now shows only on phones, and the iPad and Duo images leave out the two callouts under the AI caption so the screen has room. Calendar days show the bare count, as on phones. The open-Duo set's second image now shows the closed and the open Duo together (list when closed, list and details when open), in place of the list-and-details image. The desktop set (folder `desktop`, was `mac`) shows the app on a plain laptop with a keyboard and no maker's marks, for Polar, the Microsoft Store and the website alike.
 - **Remade 6 December 2026** after the UI and wording audit (More menu, sidebar, settings tabs, "Repeats", invented payees). Each image now enlarges the feature it is about in a ringed lens over a soft teal and amber glow. The header and the preview video were remade too. Uploaded to Google Play on 7 December 2026 (see Graphics below); not yet to the App Store, whose review was still running. The Google Play promo video is now the new film; the old YouTube videos are unlisted.
@@ -345,6 +352,58 @@ First release on Google Play.
 • English, Spanish, Chinese, Dutch and Tamil. Possibility to port your own language
 ```
 
+### Release notes for 2.8.0 [500]
+
+Same text for the App Store and Google Play; the Microsoft Store gets the PC version. Polar uses the GitHub release notes. The version is 2.8.0: Android `versionCode` 20800, iOS build 39.
+
+**App Store and Google Play**
+
+```
+Your calculator can take the day off.
+
+Amounts
+• Type 12.50+8.20 in the box, get the sum
+• The right decimals for every currency
+
+Scheduled
+• Repeat on the 17th, or the last Friday
+• Weekend? Move it to Friday or Monday
+• Missed one? Add it, skip it or undo it
+
+Accounts
+• A warning before you dip below your limit
+• Close old accounts, keep their history
+• Daily totals, to see which day did it
+
+Comfier
+• Syncs when you open the app
+• Plus security and usability updates under the hood
+```
+
+**Microsoft Store**
+
+```
+Your calculator can take the day off.
+
+Amounts
+• Type 12.50+8.20 in the box, get the sum
+• The right decimals for every currency
+
+Scheduled
+• Repeat on the 17th, or the last Friday
+• Weekend? Move it to Friday or Monday
+• Missed one? Add it, skip it or undo it
+
+Accounts
+• A warning before you dip below your limit
+• Close old accounts, keep their history
+• Daily totals, to see which day did it
+
+Comfier
+• Syncs when you return to the app
+• Plus security and usability updates under the hood
+```
+
 ### Release notes for 2.7.0 [500]
 
 The App Store and Google Play get their own text, because Siri is iPhone only and Apple rejects mentions of Android. The Microsoft Store gets a PC version. Polar uses the GitHub release notes. The version is 2.7.0: Android `versionCode` 20700, iOS build 30.
@@ -445,6 +504,14 @@ Clearer
 • Messages disappear on their own
 • Plus security and usability updates under the hood
 ```
+
+**Status of 2.7.0 (28 December 2026):** the GitHub release `v2.7.0` is published. Every field was checked on a freshly loaded page.
+
+- **App Store:** waiting for review (submitted 28 December 2026): build 30, the description, What's New, keywords and review notes for 2.7.0, seven iPhone, ten iPhone Duo and seven iPad pictures, the new header and the new preview video with its opening card as the poster frame. Set to go live automatically after approval (owner's choice; it was manual before).
+- **Apple featuring nomination:** submitted 28 December 2026 as "Vaulted Money v2.7.0: private money, less typing" (App Enhancements). The dates were changed the same day to 29 December 2026 to 5 January 2027, because the app goes live as soon as it is approved.
+- **Google Play:** in review (sent 28 December 2026, 6 changes): Production 20700 (2.7.0) with the 2.7.0 notes, the full description, phone and both tablet screenshot sets, and the Android film. Managed publishing is on, so approval publishes nothing until "Publish". One warning: a larger download; no device lost support. **Update 29 December 2026:** Play Console shows nothing in review and "Last published on December 28, 2026", so 2.7.0 is live. A test build of 2.8.0 (version code 20790) is on **internal testing** for two testers; 20800 is kept for the release. 20791 and 20792 were built but not uploaded. **Update 31 December 2026:** 20794 (the same code as iPhone build 38 on TestFlight) is live on internal testing, after 20793 earlier that day.
+- **Microsoft Store:** submission 4 is a draft, not submitted. Saved: the description ("Scheduled transactions and a calendar for repeating payments"), the 2.7.0 notes for PC, the screenshots, hero picture and trailer. Still to do: replace the 2.6.0 packages with 2.7.0 ones built on the Windows PC, then submit. After certification it waits for "Publish now".
+- **YouTube:** 13 new videos are public since 28 December 2026, and the playlist the homepage links to holds only current ones. The six demos of 14 December 2026 they replace are private. **31 December 2026:** "Phone for every day, desktop for big ideas" (https://youtu.be/X25UXBXZrXg, the wide `marketing/showreel/final/vaulted-money-pocket-desk.mp4`) is public and in the playlist. The vertical cut is not uploaded.
 
 **Status of 2.6.1 (26 December 2026):** done in the App Store and Google Play; the Microsoft Store packages wait for the Windows PC. the GitHub release `v2.6.1` is published (on `main` commit `c4e19b0f`) and Polar has the Mac and Linux files. The pictures, name, subtitle and keywords are unchanged: the iPhone and iPad slots keep the 2.6.0 pictures.
 
@@ -624,7 +691,7 @@ On 14 December 2026 (2.5.0) the phone and both tablet sets were replaced with th
 
 Upload screenshots in headline order: 1 "Your money never leaves your device", 2 "Ask it like you'd say it", 3 "Your money. Your labels. Your rules.", 4 "AI when you want it", 5 "Every budget at a glance", 6 "Room to breathe on big screens" (tablets only), 7 "Bills on the calendar". The phone set skips 6 and ends with "Paid? Note it now, sort it later."
 
-**Remade 28 December 2026 for 2.7.0, not uploaded yet:** all three screenshot sets and the feature graphic. The promo video for Google Play is now its own cut, `marketing/showreel/final/vaulted-money-film-android.mp4`, which shows only an Android phone and tablet: upload it to YouTube and put its address in the listing, in place of the film above.
+**Remade 28 December 2026 for 2.7.0:** all three screenshot sets, sent for review that day. The feature graphic came out identical to the live one, so it was left alone. The promo video for Google Play is now its own cut, `marketing/showreel/final/vaulted-money-film-android.mp4`, which shows only an Android phone and tablet. It is on YouTube (public) since 28 December 2026: https://www.youtube.com/watch?v=v6S0qjEAXlI. The listing sent for review uses that address, in place of the film above, whose video is now unlisted. Do not delete the old video until 2.7.0 is published.
 
 ---
 
@@ -643,7 +710,7 @@ Windows packages for the Microsoft Store, published by Imaginest. Account, packa
 
 Backup note for the end of the description: "Your data is stored only on this PC. Make a backup (Backup in the menu) before you uninstall the app or move to a new PC, because uninstalling removes the app's data."
 
-**Images and video, made 28 December 2026 for 2.7.0, not uploaded yet:** the three `windowsStore` screenshots, and a trailer that shows only a Windows window, `marketing/showreel/final/vaulted-money-film-windows.mp4` (1920×1080, 49 seconds). Never use the main film here: it shows other systems' devices (policy 10.1.1.3).
+**Images and video, made 28 December 2026 for 2.7.0, saved in the draft of submission 4:** the three `windowsStore` screenshots, a 16:9 hero picture (3840×2160, the shield and two Windows windows, without the app's name, which Microsoft requires before a trailer can play at the top), and a trailer that shows only a Windows window, `marketing/showreel/final/vaulted-money-film-windows.mp4` (1920×1080, 49 seconds; the uploaded copy is compressed to 9 MB), with its closing card as the thumbnail. Never use the main film here: it shows other systems' devices (policy 10.1.1.3).
 
 ## Desktop app on Polar
 
@@ -660,7 +727,9 @@ The desktop app for macOS and Linux is sold only through Polar; Windows is sold 
 | Licence keys | None. The app is MIT-licensed and free to build, and there is no Vaulted Money licensing or update server, so there is no in-app licence check |
 | Updates      | Buyers download new versions from their Polar customer portal. There is no automatic in-app updater, because it would have to phone home       |
 
-Description: One-time purchase of the Vaulted Money desktop app for macOS and Linux. Private and offline: your data stays on your computer.
+Description: One-time purchase of the Vaulted Money desktop app for macOS and Linux. Private and offline: your data stays on your computer. On Windows, get Vaulted Money from the Microsoft Store. (Then the YouTube link and "Which file do I download?", a list of the Mac and Linux files.)
+
+Pictures and film (28 December 2026, for 2.7.0): the three pictures of the `desktop` screenshot set, in order, then the app icon. Polar takes pictures only, no video, so the description links to the YouTube playlist, which opens with the main film: https://www.youtube.com/playlist?list=PLPfgQfQ1__k8. Pictures 2 and 3 were redrawn that day without a pale frame around the laptop; use a fresh `pnpm marketing:screenshots --set desktop`, not the copies in the 2.7.0 release zip.
 
 ### Price check (sandbox, checked 22 Nov 2026)
 

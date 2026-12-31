@@ -1,0 +1,340 @@
+/* "Pocket and desk": a 1920×1080 stage, or 1080×1920 with .tall. */
+:root {
+  --teal: #86dede;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --serif: "Instrument Serif", serif;
+  --mono: "JetBrains Mono", monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #000;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--display);
+  color: #fff;
+  background:
+    radial-gradient(80% 60% at 50% 110%, #12606b 0%, transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, #142844 0%, #0a1322 70%);
+}
+#stage > * {
+  position: absolute;
+}
+
+/* Words: left of the picture, or above it in the vertical cut. */
+.cap {
+  z-index: 5;
+  left: 90px;
+  top: 0;
+  width: 760px;
+  height: 1080px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tall .cap {
+  left: 60px;
+  top: 296px;
+  width: 828px;
+  height: auto;
+}
+.cap h1 {
+  margin: 0;
+  font-size: 104px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.tall .cap h1 {
+  font-size: 108px;
+}
+.cap h1 span {
+  display: block;
+}
+.cap h1 .accent {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--teal);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+  font-size: 34px;
+  font-weight: 650;
+}
+.brand .logo-svg {
+  width: 48px;
+  height: 54px;
+}
+.brand i {
+  font-style: normal;
+  padding: 5px 18px;
+  border: 2px solid rgba(134, 222, 222, 0.55);
+  border-radius: 99px;
+  color: #dff7f7;
+  font-size: 28px;
+}
+.notes {
+  position: relative;
+  height: 116px;
+  margin-top: 30px;
+}
+.notes p {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  font-size: 46px;
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #dbe7f5;
+  text-wrap: balance;
+}
+/* Keeps the words readable over a picture that is pushed in close. */
+#band {
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 800px;
+  background: linear-gradient(#0f1f37 82%, rgba(15, 31, 55, 0));
+}
+#stage:not(.tall) #band {
+  display: none;
+}
+
+/* The drawn counter */
+#kiosk svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Devices */
+.device {
+  background: #0b0f17;
+  box-shadow:
+    0 0 0 2px #3a4456,
+    0 40px 90px rgba(0, 0, 0, 0.5);
+  backface-visibility: hidden;
+}
+.device canvas {
+  display: block;
+  width: 100%;
+}
+.phone {
+  padding: 12px;
+  border-radius: 76px;
+}
+.phone canvas {
+  border-radius: 64px;
+}
+.phone .island {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 126px;
+  height: 36px;
+  margin-left: -63px;
+  border-radius: 18px;
+  background: #000;
+}
+.laptop {
+  padding: 10px;
+  border-radius: 20px;
+}
+.laptop canvas {
+  border-radius: 0 0 11px 11px;
+}
+.bar {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  border-radius: 11px 11px 0 0;
+  background: #151922;
+}
+.bar b {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.bar b:nth-child(2) {
+  background: #febc2e;
+}
+.bar b:nth-child(3) {
+  background: #28c840;
+}
+.deck {
+  position: absolute;
+  left: -7%;
+  top: 100%;
+  width: 114%;
+  height: 34px;
+  border-radius: 4px 4px 14px 14px;
+  clip-path: polygon(1.5% 0, 98.5% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#e1e4e8, #adb5bd);
+}
+#bill {
+  z-index: 3;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Windows of the desktop scenes */
+.win {
+  z-index: 3;
+  width: 980px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 2px rgba(148, 170, 200, 0.35),
+    0 50px 110px rgba(0, 0, 0, 0.55);
+}
+.win .bar {
+  height: 60px;
+  border-radius: 0;
+  padding: 0 24px;
+  gap: 11px;
+  font-size: 25px;
+  font-weight: 600;
+  color: #c4d0e0;
+}
+.win .bar span {
+  margin-left: 14px;
+}
+.win .bar em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--teal);
+}
+.chat {
+  padding: 32px 36px 36px;
+  background: #fff;
+  color: #14181f;
+}
+.chat .bubble {
+  margin: 0 0 28px 90px;
+  padding: 20px 28px;
+  min-height: 1em;
+  border-radius: 26px;
+  background: #e6e6e6;
+  font-size: 34px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.chat .bubble u {
+  text-decoration: none;
+  visibility: hidden;
+}
+.chat .crop {
+  display: block;
+  width: 100%;
+}
+.term {
+  height: 560px;
+  padding: 30px 36px;
+  background: #0b111d;
+  font: 500 35px/1.62 var(--mono);
+  white-space: pre;
+}
+.term .cmd {
+  color: #fff;
+}
+.term .cmd::before {
+  content: "$ ";
+  color: #6ee7a8;
+}
+.term .row {
+  color: #a5c8ff;
+}
+
+/* End card: the same as the main film's (../vault/film.css). */
+#end {
+  z-index: 6;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tall #end {
+  bottom: auto;
+  top: 330px;
+  height: 860px;
+}
+#end .logo-svg {
+  width: 250px;
+  height: 284px;
+}
+#end h2 {
+  margin: 22px 0 0;
+  font-size: 120px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+#end h2 em {
+  font-style: normal;
+  color: var(--teal);
+}
+#end .tag {
+  margin-top: 30px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 88px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+#end .tag span {
+  display: inline-block;
+}
+#end .tag .b {
+  color: var(--teal);
+}
+#end .badges {
+  margin-top: 36px;
+  display: flex;
+  gap: 16px;
+  font-size: 30px;
+  font-weight: 600;
+}
+#end .badges span {
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 2px solid;
+}
+#end .badges span:nth-child(1) {
+  border-color: rgba(126, 224, 170, 0.68);
+  color: #8ee4b3;
+}
+#end .badges span:nth-child(2) {
+  border-color: rgba(99, 196, 255, 0.68);
+  color: #7ccfff;
+}
+#end .badges span:nth-child(3) {
+  border-color: rgba(247, 199, 77, 0.72);
+  color: #ffd35f;
+}
+#end .action {
+  margin-top: 40px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #dbe7f5;
+}
+.tall #end .tag {
+  font-size: 80px;
+}
+#black {
+  z-index: 7;
+  inset: 0;
+  background: #000;
+}

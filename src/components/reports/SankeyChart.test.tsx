@@ -96,6 +96,12 @@ describe("SankeyChart", () => {
     expect(items[3]).toHaveTextContent("Checking to Transfer out");
   });
 
+  it("draws the chart on a phone turned sideways", () => {
+    width.value = 560;
+    render(<SankeyChart transactions={transactions} accounts={accounts} />);
+    expect(screen.getByTestId("sankey-chart")).toBeInTheDocument();
+  });
+
   it("keeps the chart on a wide screen", () => {
     width.value = 900;
     render(<SankeyChart transactions={transactions} accounts={accounts} />);

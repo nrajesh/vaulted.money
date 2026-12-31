@@ -1,6 +1,14 @@
 import { toStoredDate } from "@/lib/utils";
 import { formatDateToYYYYMMDD, parseStoredDate } from "@/lib/utils";
 import type { ScheduledTransaction } from "@/types/dataProvider";
+import {
+  nextScheduleDate,
+  settleRule,
+  startRule,
+  type RepeatRule,
+} from "@/utils/repeatRule";
+
+export { nextScheduleDate };
 
 /**
  * True when a recurring transaction's next occurrence falls after its end
@@ -58,7 +66,7 @@ export function applyOccurrenceEditToSchedule(
   // quarterly or "3m" schedule quietly changed. The schedule keeps its own.
   const keepsOwnFrequency =
     !edit.recurrenceFrequency || edit.recurrenceFrequency === "None";
-  return {
+  return settleRule({
     ...schedule,
     account: edit.account,
     vendor: edit.vendor,
@@ -70,60 +78,7 @@ export function applyOccurrenceEditToSchedule(
       ? schedule.frequency
       : (edit.recurrenceFrequency as ScheduledTransaction["frequency"]),
     end_date: edit.recurrenceEndDate || null,
-  };
-}
-
-/** Moves a schedule on by one interval: "Monthly", "Quarterly", "3m" and so on. */
-export function nextScheduleDate(currentDate: Date, frequency: string): Date {
-  const newDate = new Date(currentDate);
-  let intervalValue = 1;
-  let intervalUnit = "m";
-
-  if (frequency === "Quarterly") {
-    intervalValue = 3;
-  } else if (["Daily", "Weekly", "Monthly", "Yearly"].includes(frequency)) {
-    switch (frequency) {
-      case "Daily":
-        intervalUnit = "d";
-        break;
-      case "Weekly":
-        intervalUnit = "w";
-        break;
-      case "Monthly":
-        intervalUnit = "m";
-        break;
-      case "Yearly":
-        intervalUnit = "y";
-        break;
-    }
-  } else {
-    const match = frequency.match(/^(\d+)([dwmy])$/);
-    if (match) {
-      // A zero interval would return the same date forever, and the caller
-      // loops until the date reaches today, which would hang the app on launch.
-      intervalValue = Math.max(1, parseInt(match[1], 10));
-      intervalUnit = match[2];
-    }
-  }
-
-  switch (intervalUnit) {
-    case "d":
-      newDate.setDate(newDate.getDate() + intervalValue);
-      break;
-    case "w":
-      newDate.setDate(newDate.getDate() + intervalValue * 7);
-      break;
-    case "m":
-      newDate.setMonth(newDate.getMonth() + intervalValue);
-      break;
-    case "y":
-      newDate.setFullYear(newDate.getFullYear() + intervalValue);
-      break;
-    default:
-      newDate.setMonth(newDate.getMonth() + 1);
-      break;
-  }
-  return newDate;
+  });
 }
 
 /** The words the transaction window uses, as a schedule stores them. */
@@ -153,20 +108,139 @@ export function planSchedule(
     endDate?: string | null;
   },
   now: Date = new Date(),
-): { date: string; frequency: string; end_date: string | null } | null {
+):
+  | ({ date: string; end_date: string | null } & Pick<
+      ScheduledTransaction,
+      "frequency" | "repeat_on"
+    >)
+  | null {
   const frequency = REPEAT_FREQUENCIES[entry.frequency ?? ""];
   if (!frequency) return null;
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const first = parseStoredDate(entry.date);
-  let next = nextScheduleDate(first, frequency);
-  while (next < today) next = nextScheduleDate(next, frequency);
+  const rule: RepeatRule = startRule({ frequency }, first);
+  let next = nextScheduleDate(first, rule);
+  while (next < today) next = nextScheduleDate(next, rule);
 
   if (hasScheduleEnded(entry.endDate, next)) return null;
   return {
     date: toStoredDate(next.toISOString()),
     frequency,
+    ...(rule.repeat_on && { repeat_on: rule.repeat_on }),
     end_date: entry.endDate || null,
+  };
+}
+
+/** How far back a new schedule can start. */
+export const LATEST_START_MONTHS_AGO = 12;
+
+/**
+ * A schedule entered late: the days it already missed, and the first one that
+ * is today or later (null when it ends before that). Missed days are never
+ * posted by themselves; the window asks whether to record them.
+ */
+export function missedDates(
+  entry: RepeatRule & { date: string; endDate?: string | null },
+  now: Date = new Date(),
+): { missed: string[]; next: string | null } {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const missed: string[] = [];
+  let day = parseStoredDate(entry.date);
+  const rule = startRule(entry, day);
+  while (day < today) {
+    if (hasScheduleEnded(entry.endDate, day)) return { missed, next: null };
+    missed.push(formatDateToYYYYMMDD(day));
+    day = nextScheduleDate(day, rule);
+  }
+  return {
+    missed,
+    next: hasScheduleEnded(entry.endDate, day)
+      ? null
+      : formatDateToYYYYMMDD(day),
+  };
+}
+
+/**
+ * What changes on a schedule whose date has passed: it moves on to today or
+ * later, and the days it missed (the app was not opened) are kept, so the
+ * person can be asked about them. Nothing is posted here. Days from before the
+ * schedule was made, and more than a year ago, were never waited for.
+ */
+export function catchUp(
+  schedule: ScheduledTransaction,
+  now: Date = new Date(),
+): Partial<ScheduledTransaction> {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const made = schedule.created_at
+    ? new Date(schedule.created_at)
+    : new Date(0);
+  made.setHours(0, 0, 0, 0);
+  const oldest = new Date(today);
+  oldest.setMonth(oldest.getMonth() - LATEST_START_MONTHS_AGO);
+
+  let day = parseStoredDate(schedule.date);
+  const rule = startRule(schedule, day);
+  const missed: string[] = [];
+  while (day < today && !hasScheduleEnded(schedule.end_date, day)) {
+    if (day >= made && day >= oldest && !isSkipped(schedule.ignored_dates, day))
+      missed.push(toStoredDate(day.toISOString()));
+    day = nextScheduleDate(day, rule);
+    if (schedule.frequency === "One-time") break;
+  }
+  return {
+    ...movedTo(schedule, day),
+    ...(missed.length && {
+      missed_dates: [...new Set([...(schedule.missed_dates ?? []), ...missed])],
+    }),
+  };
+}
+
+/**
+ * The way back from `catchUp` when the device's clock was ahead and is right
+ * again: a "missed" day that is still to come was never missed, so the
+ * schedule returns to it. Days in between that were answered or posted are
+ * not offered again. Null when there is nothing to put right.
+ */
+export function clockWentBack(
+  schedule: ScheduledTransaction,
+  now: Date = new Date(),
+): Partial<ScheduledTransaction> | null {
+  const today = formatDateToYYYYMMDD(now);
+  const days = (schedule.missed_dates ?? []).map(formatDateToYYYYMMDD);
+  const ahead = days.filter((day) => day > today).sort();
+  if (!ahead.length) return null;
+
+  const current = formatDateToYYYYMMDD(schedule.date);
+  const settled: string[] = [];
+  let day = parseStoredDate(ahead[0]);
+  const rule = startRule(schedule, day);
+  while (formatDateToYYYYMMDD(day) < current) {
+    if (!ahead.includes(formatDateToYYYYMMDD(day)))
+      settled.push(toStoredDate(formatDateToYYYYMMDD(day)));
+    if (schedule.frequency === "One-time") break;
+    day = nextScheduleDate(day, rule);
+  }
+  return {
+    date: toStoredDate(ahead[0]),
+    missed_dates: days.filter((each) => each <= today).map(toStoredDate),
+    ...(settled.length && {
+      ignored_dates: [...(schedule.ignored_dates ?? []), ...settled],
+    }),
+  };
+}
+
+/** What changes on a schedule when it moves to a later date. */
+export function movedTo(
+  schedule: ScheduledTransaction,
+  next: Date,
+): Partial<ScheduledTransaction> {
+  const { repeat_on } = startRule(schedule, parseStoredDate(schedule.date));
+  return {
+    date: toStoredDate(next.toISOString()),
+    ...(repeat_on && { repeat_on }),
+    // A one-time schedule has no date after its own, so it ends there.
+    ...(schedule.frequency === "One-time" && { end_date: schedule.date }),
   };
 }
 
@@ -176,6 +250,8 @@ export type ScheduleFormValues = Partial<ScheduledTransaction> & {
   frequency_unit?: string;
   recurrence_end_date?: string;
   receivingAmount?: number;
+  /** Days already missed that are to be recorded as transactions. */
+  recordDates?: string[];
 };
 
 /**
@@ -185,22 +261,26 @@ export type ScheduleFormValues = Partial<ScheduledTransaction> & {
 export function scheduleFromForm(
   values: ScheduleFormValues,
   accounts: { name: string; currency?: string | null }[],
-): Omit<ScheduledTransaction, "id" | "created_at"> & {
-  receivingAmount?: number;
-} {
+  /** The saved schedule, when one is edited. */
+  before?: ScheduledTransaction | null,
+): Omit<ScheduledTransaction, "id" | "created_at"> &
+  Pick<ScheduleFormValues, "receivingAmount" | "recordDates"> {
   const { frequency_value, frequency_unit, recurrence_end_date, ...rest } =
     values;
-  return {
-    ...rest,
-    // The form gives a plain day; keep it at local noon so it stays that day
-    // when the processing reads it in another time zone.
-    date: values.date ? toStoredDate(values.date) : values.date,
-    frequency: `${frequency_value}${frequency_unit}`,
-    // The form calls it recurrence_end_date; a schedule stores end_date.
-    // An empty box clears the end, so the schedule runs on.
-    end_date: recurrence_end_date || null,
-    currency:
-      accounts.find((account) => account.name === values.account)?.currency ||
-      "USD",
-  } as Omit<ScheduledTransaction, "id" | "created_at">;
+  return settleRule(
+    {
+      ...rest,
+      // The form gives a plain day; keep it at local noon so it stays that day
+      // when the processing reads it in another time zone.
+      date: values.date ? toStoredDate(values.date) : values.date,
+      frequency: `${frequency_value}${frequency_unit}`,
+      // The form calls it recurrence_end_date; a schedule stores end_date.
+      // An empty box clears the end, so the schedule runs on.
+      end_date: recurrence_end_date || null,
+      currency:
+        accounts.find((account) => account.name === values.account)?.currency ||
+        "USD",
+    } as Omit<ScheduledTransaction, "id" | "created_at">,
+    before ?? undefined,
+  );
 }

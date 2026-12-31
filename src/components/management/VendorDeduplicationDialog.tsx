@@ -144,7 +144,7 @@ const VendorDeduplicationDialog: React.FC<VendorReconciliationDialogProps> = ({
                       />
                       <Label
                         htmlFor={`dup-${v.id}`}
-                        className="cursor-pointer font-normal"
+                        className="min-w-0 flex-1 cursor-pointer break-words py-2 font-normal"
                       >
                         {v.name}
                       </Label>

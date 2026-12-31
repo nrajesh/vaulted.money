@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useTransactionFormLogic } from "./useTransactionFormLogic";
 
@@ -16,7 +16,10 @@ const stable = vi.hoisted(() => ({
   },
   currency: {
     currencySymbols: { EUR: "€" } as Record<string, string>,
-    convertBetweenCurrencies: (amount: number) => amount,
+    convertBetweenCurrencies: ((amount) => amount) as (
+      amount: number,
+      from?: string,
+    ) => number,
     selectedCurrency: "EUR",
   },
   ledger: { activeLedger: { id: "home" } },
@@ -117,5 +120,62 @@ describe("the type a transaction form opens with", () => {
     } finally {
       stable.transactions.transactions = [];
     }
+  });
+});
+
+describe("a saved transfer between two currencies", () => {
+  const link = { transfer_id: "x", category: "Transfer", date: "2026-12-28" };
+  const euros = {
+    ...link,
+    id: "out",
+    account: "Hub",
+    vendor: "Flat",
+    amount: -120,
+    currency: "EUR",
+  };
+  const rupees = {
+    ...link,
+    id: "in",
+    account: "Flat",
+    vendor: "Hub",
+    amount: 10500.45,
+    currency: "INR",
+  };
+
+  beforeEach(() => {
+    stable.transactions.accountCurrencyMap.set("Hub", "EUR").set("Flat", "INR");
+    stable.transactions.transactions = [euros, rupees];
+    stable.currency.currencySymbols.INR = "₹";
+    // Today's rate, not the one of the day itself.
+    stable.currency.convertBetweenCurrencies = (amount, from) =>
+      from === "EUR" ? amount * 90.76 : amount / 90.76;
+  });
+  afterEach(() => {
+    stable.transactions.transactions = [];
+    stable.currency.convertBetweenCurrencies = (amount) => amount;
+  });
+
+  it.each([
+    [euros, 10500.45, "€"],
+    [rupees, 120, "₹"],
+  ])("shows what really moved on both sides", async (edit, other, symbol) => {
+    const view = open(edit);
+    await waitFor(() =>
+      expect(view.result.current.form.getValues("receivingAmount")).toBe(other),
+    );
+    expect(view.result.current.accountCurrencySymbol).toBe(symbol);
+    // Opened again: the currency sign used to fall back to the ledger's.
+    view.rerender({ edit: { ...edit } });
+    await act(async () => {});
+    expect(view.result.current.accountCurrencySymbol).toBe(symbol);
+    expect(view.result.current.form.getValues("receivingAmount")).toBe(other);
+  });
+
+  it("works it out again once the amount is changed", async () => {
+    const view = open(euros);
+    await act(async () => view.result.current.form.setValue("amount", 100));
+    await waitFor(() =>
+      expect(view.result.current.form.getValues("receivingAmount")).toBe(9076),
+    );
   });
 });

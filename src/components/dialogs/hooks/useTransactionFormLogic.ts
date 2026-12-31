@@ -8,6 +8,8 @@ import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { amountDecimals } from "@/hooks/useAmountPreferences";
+import { roundTo } from "@/utils/amountEntry";
 import { useLedger } from "@/contexts/LedgerContext";
 import { transferCounterpartyAccount } from "@/utils/transferCounterparty";
 import { historicalMapping } from "@/hooks/useAutoCategorize";
@@ -81,11 +83,10 @@ export const useTransactionFormLogic = ({
 
   const [transactionType, setTransactionType] =
     useState<TransactionType>("expense");
-  const [accountCurrencySymbol, setAccountCurrencySymbol] = useState<string>(
-    currencySymbols[selectedCurrency] || selectedCurrency,
-  );
   const [activeAccountCurrencyCode, setActiveAccountCurrencyCode] =
     useState<string>(selectedCurrency);
+  const accountCurrencySymbol =
+    currencySymbols[activeAccountCurrencyCode] || activeAccountCurrencyCode;
   const [destinationAccountCurrency, setDestinationAccountCurrency] = useState<
     string | null
   >(null);
@@ -146,6 +147,15 @@ export const useTransactionFormLogic = ({
   const startingTypeRef = useRef(startingType);
   startingTypeRef.current = startingType;
 
+  // The window stays mounted while closed. Set the new entry's type while
+  // rendering, so no effect below runs with the type it showed last time.
+  const opened = isOpen ? (transactionToEdit ?? null) : undefined;
+  const [previousOpened, setPreviousOpened] = useState<typeof opened>();
+  if (opened !== previousOpened) {
+    setPreviousOpened(opened);
+    if (opened !== undefined) setTransactionType(startingType());
+  }
+
   // The other side of a saved transfer was made with it, so a saved entry
   // neither becomes a transfer nor stops being one.
   const lockedType = !isSaved ? null : isLinked ? "transfer" : "not-transfer";
@@ -187,10 +197,19 @@ export const useTransactionFormLogic = ({
   const schedulesRef = useRef(scheduledTransactions);
   schedulesRef.current = scheduledTransactions;
 
+  // What the fill-in of the payee's usual category last wrote, so a later
+  // payee change can replace or clear it without touching anything the user
+  // typed, picked or copied.
+  const filledIn = useRef<{ category: string; subCategory: string } | null>(
+    null,
+  );
+
   // Reset Form on Open/Edit Change
   useEffect(() => {
     if (isOpen) {
       setTransactionType(startingTypeRef.current());
+      // Nothing is filled in yet: what the last entry was given is not ours.
+      filledIn.current = null;
       if (transactionToEdit) {
         // Repeats comes from the schedule the row belongs to. A row linked to
         // none does not repeat, whatever was once typed on it.
@@ -242,21 +261,8 @@ export const useTransactionFormLogic = ({
           recurrenceEndDate: "",
         });
       }
-      // Use a microtask/timeout to avoid cascading renders warning
-      Promise.resolve().then(() => {
-        setAccountCurrencySymbol(
-          currencySymbols[selectedCurrency] || selectedCurrency,
-        );
-      });
     }
-  }, [
-    isOpen,
-    isSchedule,
-    reset,
-    transactionToEdit,
-    currencySymbols,
-    selectedCurrency,
-  ]);
+  }, [isOpen, isSchedule, reset, transactionToEdit]);
 
   // Update Account Currency
   useEffect(() => {
@@ -268,19 +274,14 @@ export const useTransactionFormLogic = ({
             accountValue,
             activeLedger?.id || "",
           ));
-        setAccountCurrencySymbol(currencySymbols[currencyCode] || currencyCode);
         setActiveAccountCurrencyCode(currencyCode);
       } else {
-        setAccountCurrencySymbol(
-          currencySymbols[selectedCurrency] || selectedCurrency,
-        );
         setActiveAccountCurrencyCode(selectedCurrency);
       }
     };
     updateCurrencySymbol();
   }, [
     accountValue,
-    currencySymbols,
     accountCurrencyMap,
     dataProvider,
     activeLedger,
@@ -332,32 +333,63 @@ export const useTransactionFormLogic = ({
     convertBetweenCurrencies,
   ]);
 
+  // What really moved on the other side of a saved transfer between two
+  // currencies. Today's rate would show a figure nobody was ever charged.
+  const savedOtherAmount = useMemo(() => {
+    if (!transactionToEdit) return 0;
+    if (isSchedule) return transactionToEdit.receivingAmount ?? 0;
+    if (!isLinked) return 0;
+    const { transfer_id, account, date } = transactionToEdit;
+    const sides = allTransactions.filter(
+      (row) => row.transfer_id === transfer_id && row.account !== account,
+    );
+    // Repeats of an older schedule can share one link: take the same day's.
+    const day = date && formatDateToYYYYMMDD(date);
+    const other =
+      (day
+        ? sides.find((row) => formatDateToYYYYMMDD(row.date) === day)
+        : undefined) ?? sides[0];
+    return other && other.currency !== accountCurrencyMap.get(account ?? "")
+      ? other.amount
+      : 0;
+  }, [
+    transactionToEdit,
+    isSchedule,
+    isLinked,
+    allTransactions,
+    accountCurrencyMap,
+  ]);
+
   // Sync receivingAmount in form
   useEffect(() => {
     const saved = transactionToEdit;
-    // A schedule's agreed figure stays while nothing it depends on changes.
+    // The saved figure stays while nothing it depends on changes.
     if (
-      isSchedule &&
       isTransfer &&
-      saved?.receivingAmount &&
+      saved &&
+      savedOtherAmount &&
       Number(amountValue) === Math.abs(saved.amount ?? 0) &&
       accountValue === saved.account &&
       vendorValue === baselineVendor
     ) {
-      setValue("receivingAmount", Math.abs(saved.receivingAmount));
+      setValue("receivingAmount", Math.abs(savedOtherAmount));
     } else if (autoCalculatedReceivingAmount > 0) {
       setValue(
         "receivingAmount",
-        parseFloat(autoCalculatedReceivingAmount.toFixed(2)),
+        roundTo(
+          autoCalculatedReceivingAmount,
+          amountDecimals(destinationAccountCurrency),
+        ),
       );
     } else if (isTransfer) {
       setValue("receivingAmount", 0);
     }
   }, [
     autoCalculatedReceivingAmount,
+    destinationAccountCurrency,
     isTransfer,
     setValue,
-    isSchedule,
+    savedOtherAmount,
     transactionToEdit,
     amountValue,
     accountValue,
@@ -367,6 +399,9 @@ export const useTransactionFormLogic = ({
 
   // Auto set Category to Transfer
   useEffect(() => {
+    // Just reset: this render still has the last entry's payee. The next one
+    // runs this again with the right one.
+    if (getValues("vendor") !== vendorValue) return;
     if (isTransfer) {
       const current = getValues("category");
       if (!keptCategory) {
@@ -378,7 +413,7 @@ export const useTransactionFormLogic = ({
     } else if (getValues("category") === "Transfer") {
       setValue("category", "");
     }
-  }, [isTransfer, keptCategory, setValue, getValues]);
+  }, [isTransfer, keptCategory, vendorValue, setValue, getValues]);
 
   // Fill the payee's usual category when the payee is chosen. The lookup reads
   // only this device's own history, so it needs no AI provider. It never
@@ -391,13 +426,10 @@ export const useTransactionFormLogic = ({
       ),
     [allTransactions],
   );
-  // What this fill-in last wrote, so a later payee change can replace or clear
-  // it without touching anything the user typed or picked themselves.
-  const filledIn = useRef<{ category: string; subCategory: string } | null>(
-    null,
-  );
   useEffect(() => {
     if (!vendorValue || isTransfer) return;
+    // As above: the payee of the last entry says nothing about this one.
+    if (getValues("vendor") !== vendorValue) return;
     if (transactionToEdit && vendorValue === baselineVendor) return;
 
     const category = getValues("category") || "";

@@ -5,6 +5,8 @@
  * or a duplicate.
  */
 
+import { currencyDecimals } from "@/utils/amountEntry";
+
 export interface MaintenanceTransaction {
   id: string;
   date: string;
@@ -94,7 +96,10 @@ export function findTransferPairs<T extends MaintenanceTransaction>(
 
       // Strict match: same currency, amounts cancel out
       const isStrictMatch =
-        t1.currency === t2.currency && Math.abs(t1.amount + t2.amount) <= 0.01;
+        t1.currency === t2.currency &&
+        // A cent apart at most, or a thousandth for a dinar.
+        Math.abs(t1.amount + t2.amount) <=
+          Math.min(0.01, 10 ** -currencyDecimals(t1.currency));
 
       // Heuristic match: cross-currency or loosely described transfers
       const cat1 = (t1.category || "").toLowerCase();

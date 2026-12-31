@@ -4,21 +4,30 @@ export interface OrderedAccount {
   type?: string | null;
   sort_order?: number;
   hidden?: boolean;
+  closed?: boolean;
 }
 
+/** The group an account is listed under: its type, or Closed. */
+export const CLOSED_GROUP = "Closed";
+export const accountGroup = (account: OrderedAccount) =>
+  account.closed ? CLOSED_GROUP : account.type || "Other";
+
 /**
- * By type, then the order the person chose (accounts never moved come after
+ * Closed ones last, then by type, then the order the person chose (accounts never moved come after
  * the moved ones, by name).
  */
 export const compareAccounts = (a: OrderedAccount, b: OrderedAccount) =>
-  (a.type || "Other").localeCompare(b.type || "Other") ||
+  Number(!!a.closed) - Number(!!b.closed) ||
+  accountGroup(a).localeCompare(accountGroup(b)) ||
   (a.sort_order ?? Number.MAX_SAFE_INTEGER) -
     (b.sort_order ?? Number.MAX_SAFE_INTEGER) ||
   a.name.localeCompare(b.name);
 
-/** Pickers follow the same order, with hidden accounts last. */
+/** Pickers follow the same order, with hidden and then closed ones last. */
 export const compareForPicking = (a: OrderedAccount, b: OrderedAccount) =>
-  Number(!!a.hidden) - Number(!!b.hidden) || compareAccounts(a, b);
+  Number(!!a.closed) - Number(!!b.closed) ||
+  Number(!!a.hidden) - Number(!!b.hidden) ||
+  compareAccounts(a, b);
 
 /**
  * The type group's ids after moving one account a place up or down among the
@@ -33,7 +42,7 @@ export function movedOrder<T extends OrderedAccount & { id: string }>(
   const moving = accounts.find((account) => account.id === id);
   if (!moving) return null;
   const group = accounts
-    .filter((account) => (account.type || "Other") === (moving.type || "Other"))
+    .filter((account) => accountGroup(account) === accountGroup(moving))
     .sort(compareAccounts);
   const shown = group.filter(isShown);
   const neighbour = shown[shown.findIndex((a) => a.id === id) + step];
@@ -54,7 +63,7 @@ export function draggedOrder<T extends OrderedAccount & { id: string }>(
   const moving = accounts.find((account) => account.id === id);
   if (!moving || id === targetId) return null;
   const ids = accounts
-    .filter((account) => (account.type || "Other") === (moving.type || "Other"))
+    .filter((account) => accountGroup(account) === accountGroup(moving))
     .sort(compareAccounts)
     .map((account) => account.id);
   const to = ids.indexOf(targetId);

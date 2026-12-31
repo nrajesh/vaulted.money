@@ -1,4 +1,5 @@
 import { toStoredDate } from "@/lib/utils";
+import { currencyDecimals } from "@/utils/amountEntry";
 import { parseRobustAmount, parseRobustDate } from "@/utils/importUtils";
 
 /**
@@ -32,6 +33,8 @@ export interface ExtractOptions {
   dateOrder?: "DMY" | "MDY" | "YMD";
   /** Existing payees, so "ALBERT  HEIJN 1234" matches a known payee. */
   payees?: string[];
+  /** The ledger's currency, for a bill that names none. */
+  currency?: string;
 }
 
 /** Words that mark the amount to pay, strongest first. Lower case. */
@@ -139,9 +142,38 @@ const TENDERED = [
 const AMOUNT =
   /-?\d{1,3}(?:[.,]\d{2,3}|\s\d{3}(?![.,]?\d))*(?:[.,]\d{1,2})?(?!\d)|-?\d+(?:[.,]\d{1,2})?(?!\d)/g;
 
+/** The same for dinar and rial, which write three decimals: "1,234.500". */
+const AMOUNT_OF_THREE =
+  /-?\d{1,3}(?:[.,]\d{3}|\s\d{3}(?![.,]?\d))*(?:[.,]\d{1,3})?(?!\d)|-?\d+(?:[.,]\d{1,3})?(?!\d)/g;
+
+/** How many decimals the bill's prices have. */
+type Decimals = 2 | 3;
+/** A decimal part, possibly with a digit lost. */
+const PART = { 2: /[.,]\d{1,2}$/, 3: /[.,]\d{1,3}$/ };
+/** A whole decimal part. */
+const FULL_PART = { 2: /[.,]\d{2}$/, 3: /[.,]\d{3}$/ };
+
+const THREE_DECIMALS = /\b(?:kwd|bhd|omr|jod|tnd|lyd)\b|د\.?ك/i;
+/**
+ * "KD" is also a product code ("Plank KD 1200"), so it means dinar only beside
+ * a figure with three decimals, and only when no other currency is named.
+ */
+const KD = /\bk\.?d\.?\s*\d[\d.,]*[.,]\d{3}(?!\d)|[.,]\d{3}\s*k\.?d\b/i;
+/** Currencies whose prices never have three decimals. */
+const OTHER_CURRENCY =
+  /[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs|rp|idr|cny|rmb|chf|aud|cad)\b/i;
+
 /** A currency sign or code on the line: the figure there is money. */
 const CURRENCY =
-  /[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad)\b|\(rs\.?\)/i;
+  /[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad|kwd|bhd|omr|jod|tnd|lyd|kd)\b|\(rs\.?\)/i;
+
+/** What the bill says goes first, then the ledger's currency. */
+const decimalsOf = (text: string, currency?: string): Decimals =>
+  THREE_DECIMALS.test(text) ||
+  (!OTHER_CURRENCY.test(text) &&
+    (KD.test(text) || currencyDecimals(currency) === 3))
+    ? 3
+    : 2;
 
 const includesAny = (line: string, words: string[]) =>
   words.some((word) => line.includes(word));
@@ -150,10 +182,15 @@ const includesAny = (line: string, words: string[]) =>
  * The document's decimal separator: the one most amounts end with
  * ("12,50" → ","). Indian grouping (1,23,456.78) still ends in ".".
  */
-export const detectDecimalSeparator = (text: string): "." | "," | undefined => {
+export const detectDecimalSeparator = (
+  text: string,
+  decimals: Decimals = 2,
+): "." | "," | undefined => {
   let dots = 0;
   let commas = 0;
-  for (const match of text.matchAll(/\d([.,])\d{2}(?![\d.,])/g)) {
+  for (const match of text.matchAll(
+    decimals === 3 ? /\d([.,])\d{3}(?![\d.,])/g : /\d([.,])\d{2}(?![\d.,])/g,
+  )) {
     if (match[1] === ".") dots += 1;
     else commas += 1;
   }
@@ -161,13 +198,13 @@ export const detectDecimalSeparator = (text: string): "." | "," | undefined => {
   return dots > commas ? "." : ",";
 };
 
-const amountsIn = (line: string) =>
+const amountsIn = (line: string, decimals: Decimals) =>
   [
     ...line
       // "20  000": a faint mark split one figure in two; no price is "000".
       .replace(/(\d) {1,2}(000)(?!\d)/g, "$1$2")
       .replace(/(\d) (\d{3})(?!\d)/g, "$1$2")
-      .matchAll(AMOUNT),
+      .matchAll(decimals === 3 ? AMOUNT_OF_THREE : AMOUNT),
   ]
     .map((m) => m[0].trim())
     .filter((token) => !/^\d{4}$/.test(token)); // years, store numbers
@@ -177,9 +214,9 @@ const amountsIn = (line: string) =>
  * ("€ 42", "42 EUR", "Rs. 42"), so "Account 123456 paid €42" ties the euro to
  * 42 and not to the account number.
  */
-const amountsWithCurrency = (line: string) => {
+const amountsWithCurrency = (line: string, decimals: Decimals) => {
   const text = line.replace(/(\d) (\d{3})(?!\d)/g, "$1$2");
-  return [...text.matchAll(AMOUNT)]
+  return [...text.matchAll(decimals === 3 ? AMOUNT_OF_THREE : AMOUNT)]
     .filter((m) => !/^\d{4}$/.test(m[0].trim()))
     .map((m) => {
       const start = m.index ?? 0;
@@ -188,10 +225,10 @@ const amountsWithCurrency = (line: string) => {
       return {
         token: m[0].trim(),
         withCurrency:
-          /(?:[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad)|\(rs\.?\))\s*$/i.test(
+          /(?:[€$£₹¥]|\b(?:eur|usd|gbp|inr|rs\.?|cny|rmb|chf|aud|cad|kwd|bhd|omr|jod|tnd|lyd|kd)|\(rs\.?\))\s*$/i.test(
             before,
           ) ||
-          /^\s*(?:[€$£₹¥]|(?:eur|usd|gbp|inr|cny|rmb|chf|aud|cad)\b)/i.test(
+          /^\s*(?:[€$£₹¥]|(?:eur|usd|gbp|inr|cny|rmb|chf|aud|cad|kwd|bhd|omr|jod|tnd|lyd|kd)\b)/i.test(
             after,
           ),
       };
@@ -201,7 +238,25 @@ const amountsWithCurrency = (line: string) => {
 /** Whole amounts written in groups of three: "38.000", "1,565,938". */
 const GROUPED = /^-?\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/;
 
-export const readAmount = (token: string, separator?: "." | ",") => {
+export const readAmount = (
+  token: string,
+  separator?: "." | ",",
+  decimals: Decimals = 2,
+) => {
+  if (decimals === 3) {
+    const digits = (text: string) => text.replace(/\D/g, "");
+    const part = /([.,])(\d{1,3})$/.exec(token);
+    // Three digits after the bill's other mark are thousands, or the mark was
+    // misread: ask.
+    const other = part?.[2].length === 3 && part[1] !== separator;
+    if (!part || (other && separator)) {
+      return { value: Number(digits(token)), ambiguous: Boolean(part) };
+    }
+    return {
+      value: Number(`${digits(token.slice(0, part.index)) || "0"}.${part[2]}`),
+      ambiguous: other,
+    };
+  }
   // Prices have no three decimals, so "38.000" is thirty-eight thousand. The
   // mark may still be a misread one, unless the bill's cents use the other.
   const grouped = GROUPED.exec(token);
@@ -224,12 +279,19 @@ export const readAmount = (token: string, separator?: "." | ",") => {
 const isGrossTotal = (line: string) =>
   includesAny(line, INCLUDES_TAX) && includesAny(line, TOTAL);
 
-const findAmount = (lines: string[], separator?: "." | ",") => {
+const findAmount = (
+  lines: string[],
+  separator: "." | "," | undefined,
+  decimals: Decimals,
+) => {
+  const amounts = (line: string) => amountsIn(line, decimals);
+  const readOne = (token: string) => readAmount(token, separator, decimals);
   // Whole amounts in groups of three, more than once, and no cents anywhere: a
   // currency written without them (rupiah, yen), so nothing is ambiguous.
   const wholeOnly =
     !separator &&
-    lines.flatMap(amountsIn).filter((token) => GROUPED.test(token)).length > 1;
+    decimals === 2 &&
+    lines.flatMap(amounts).filter((token) => GROUPED.test(token)).length > 1;
   const notZero = (token: string) => /[1-9]/.test(token);
   const pick = (
     words: string[],
@@ -252,7 +314,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
             )
           : found;
       // "Total items 0" says nothing about the amount to pay.
-      let tokens = money(amountsIn(lines[i])).filter(notZero);
+      let tokens = money(amounts(lines[i])).filter(notZero);
       // "TOTAL" alone on its line, the amount on the next. Only when the
       // line holds nothing but the label: "Totaal prijsvoordeel" with its
       // figure misread must not borrow the next line's VAT base.
@@ -274,7 +336,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
         !/\d/.test(lines[i]) &&
         !includesAny(next.toLowerCase(), [...NOT_TOTAL, ...TENDERED])
       ) {
-        tokens = money(amountsIn(next)).filter(notZero);
+        tokens = money(amounts(next)).filter(notZero);
       }
       if (tokens.length > 0) return tokens[tokens.length - 1];
     }
@@ -285,7 +347,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
   // total wins: nothing on a bill is more than its gross total.
   const gross = pick(TOTAL, (line) => !isGrossTotal(line));
   const plain = pick(GRAND_TOTAL) ?? pick(TOTAL);
-  const valueOf = (token: string) => readAmount(token, separator).value;
+  const valueOf = (token: string) => readOne(token).value;
   const strong =
     gross && plain
       ? valueOf(plain) > valueOf(gross)
@@ -293,7 +355,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
         : gross
       : (gross ?? plain ?? pick(AMOUNT_WORDS));
   if (strong) {
-    const read = readAmount(strong, separator);
+    const read = readOne(strong);
     if (wholeOnly) read.ambiguous = false;
     if (read.value > 0) {
       return {
@@ -313,7 +375,7 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
   const subtotal = reduced ? undefined : pick(SUBTOTAL, () => false);
   if (subtotal) {
     return {
-      ...readAmount(subtotal, separator),
+      ...readOne(subtotal),
       confidence: "low" as Confidence,
     };
   }
@@ -328,15 +390,16 @@ const findAmount = (lines: string[], separator?: "." | ",") => {
       continue;
     // A label such as "Amount (Rs.)" vouches for the line's only figure.
     const labelCurrency = CURRENCY.test(line);
-    const found = amountsWithCurrency(line);
+    const found = amountsWithCurrency(line, decimals);
     for (const { token, withCurrency: beside } of found) {
       const withCurrency = beside || (labelCurrency && found.length === 1);
       const hasDecimals =
-        /[.,]\d{1,2}$/.test(token) || (wholeOnly && GROUPED.test(token));
+        PART[decimals].test(token) || (wholeOnly && GROUPED.test(token));
       if (!hasDecimals && !withCurrency) continue;
       if (!hasDecimals && token.replace(/\D/g, "").length > 7) continue;
-      const read = readAmount(token, separator);
-      const score = (withCurrency ? 2 : 0) + (/[.,]\d{2}$/.test(token) ? 1 : 0);
+      const read = readOne(token);
+      const score =
+        (withCurrency ? 2 : 0) + (FULL_PART[decimals].test(token) ? 1 : 0);
       if (
         !best ||
         score > best.score ||
@@ -586,15 +649,17 @@ const TAX = /\b(?:vat|btw|tax|iva|mwst)\b/i;
 const crossCheck = (
   amount: BillFields["amount"],
   lines: string[],
-  separator?: "." | ",",
+  separator: "." | "," | undefined,
+  decimals: Decimals,
 ): BillFields["amount"] => {
   const lastAmount = (line: string) => {
     // A rate ("VAT 21%") is not money.
-    const found = amountsIn(line.replace(/\d+(?:[.,]\d+)?\s*%/g, "")).filter(
-      (token) => /[.,]\d{2}$/.test(token),
-    );
+    const found = amountsIn(
+      line.replace(/\d+(?:[.,]\d+)?\s*%/g, ""),
+      decimals,
+    ).filter((token) => FULL_PART[decimals].test(token));
     return found.length
-      ? readAmount(found[found.length - 1], separator).value
+      ? readAmount(found[found.length - 1], separator, decimals).value
       : undefined;
   };
   const subtotals = lines.filter((line) =>
@@ -611,7 +676,9 @@ const crossCheck = (
     subtotals.length === 1 ? lastAmount(subtotals[0]) : undefined;
   if (!amount || subtotal === undefined || taxes.length === 0) return amount;
 
-  const cents = (value: number) => Math.round(value * 100);
+  // Whole cents, or thousandths of a dinar.
+  const unit = 10 ** decimals;
+  const cents = (value: number) => Math.round(value * unit);
   // Tills often print the same tax twice ("TAX 3.63", then "8.25% TAX RATE
   // 3.63"), so it is counted once too.
   const sums = [taxes, [...new Set(taxes)]].map((each) =>
@@ -626,7 +693,7 @@ const crossCheck = (
     }),
   );
   if (printed !== undefined)
-    return { ...amount, value: printed / 100, confidence: "high" };
+    return { ...amount, value: printed / unit, confidence: "high" };
   // Otherwise leave it: many receipts have the tax inside the subtotal.
   return amount;
 };
@@ -639,13 +706,15 @@ export const extractBillFields = (
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
-  const decimalSeparator = detectDecimalSeparator(text);
+  const decimals = decimalsOf(text, options.currency);
+  const decimalSeparator = detectDecimalSeparator(text, decimals);
   return {
     decimalSeparator,
     amount: crossCheck(
-      findAmount(lines, decimalSeparator),
+      findAmount(lines, decimalSeparator, decimals),
       lines,
       decimalSeparator,
+      decimals,
     ),
     date: findDate(text, options.dateOrder),
     payee: findPayee(lines, options.payees ?? []),

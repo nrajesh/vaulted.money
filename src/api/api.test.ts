@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
@@ -296,6 +297,71 @@ describe("ledgers, accounts, vendors, categories", () => {
 
     expect(
       (await call("PATCH", `${base}/${account.id}`, { sort_order: -1 })).status,
+    ).toBe(400);
+  });
+
+  it("closes accounts, sets their limit and can leave them out of reports", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}/accounts`;
+    const create = (body: object) => ok<Entity>(call("POST", base, body), 201);
+    const old = await create({
+      name: "Old",
+      currency: "USD",
+      starting_balance: 100,
+      closed: true,
+      min_balance: 0,
+    });
+    const main = await create({
+      name: "Main",
+      currency: "USD",
+      starting_balance: 40,
+    });
+    expect(old).toMatchObject({ closed: true, min_balance: 0 });
+    expect(main).toMatchObject({ closed: false, min_balance: null });
+    await ok(
+      call("POST", `/ledgers/${ledger.id}/transactions`, {
+        date: "2026-01-05",
+        amount: -30,
+        account: "Old",
+        vendor: "Shop",
+        category: "Food",
+      }),
+      201,
+    );
+
+    const report = (type: string, query?: Record<string, string>) =>
+      ok<{ netWorth: number; totalExpenses: number }>(
+        call("GET", `/ledgers/${ledger.id}/reports/${type}`, undefined, query),
+      );
+    const without = { include_closed: "false" };
+    expect((await report("net-worth")).netWorth).toBe(110);
+    expect((await report("net-worth", without)).netWorth).toBe(40);
+    expect((await report("income-expense")).totalExpenses).toBe(30);
+    expect((await report("income-expense", without)).totalExpenses).toBe(0);
+
+    const bulk = await ok<{ updated: number; unchanged: number }>(
+      call("PATCH", base, {
+        updates: [
+          { id: main.id, min_balance: 250 },
+          { id: old.id, closed: true, min_balance: 0 },
+        ],
+      }),
+    );
+    expect(bulk).toMatchObject({ updated: 1, unchanged: 1 });
+    expect(
+      await ok<Entity>(
+        call("PATCH", `${base}/${old.id}`, {
+          closed: false,
+          min_balance: null,
+        }),
+      ),
+    ).toMatchObject({ closed: false, min_balance: null });
+    expect(await ok<Entity>(call("GET", `${base}/${main.id}`))).toMatchObject({
+      min_balance: 250,
+    });
+    expect(
+      (await call("PATCH", `${base}/${main.id}`, { min_balance: "low" }))
+        .status,
     ).toBe(400);
   });
 
@@ -654,6 +720,42 @@ describe("ledgers, accounts, vendors, categories", () => {
         )
       ).data,
     ).toHaveLength(0);
+  });
+
+  it("suggests a repeating transfer once, from the account it leaves", async () => {
+    const ledger = await createLedger();
+    const base = `/ledgers/${ledger.id}`;
+    for (const name of ["Wallet", "Savings"])
+      await ok(
+        call("POST", `${base}/accounts`, { name, currency: "EUR" }),
+        201,
+      );
+    const now = new Date();
+    for (let monthsAgo = 1; monthsAgo <= 4; monthsAgo++)
+      await ok(
+        call("POST", `${base}/transactions`, {
+          date: new Date(
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 5),
+          )
+            .toISOString()
+            .slice(0, 10),
+          amount: -50,
+          account: "Wallet",
+          vendor: "Savings",
+          category: "Transfer",
+        }),
+        201,
+      );
+    const { data } = await ok<{ data: unknown[] }>(
+      call("GET", `${base}/scheduled-transactions/suggestions`),
+    );
+    expect(data).toEqual([
+      expect.objectContaining({
+        account: "Wallet",
+        vendor: "Savings",
+        amount: -50,
+      }),
+    ]);
   });
 
   it("deletes a vendor or category without touching another ledger that uses the same names", async () => {
@@ -1231,6 +1333,84 @@ describe("scheduled transactions", () => {
     ).toBe(400);
   });
 
+  it("names the day a schedule repeats on", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const made = await schedule(base, { repeat_on: "last-weekday" });
+    // 31 January 2090 is a Tuesday, 28 February too, 31 March a Friday.
+    expect(made).toMatchObject({
+      repeat_on: "last-weekday",
+      next_date: "2090-01-31",
+    });
+    const url = `${base}/scheduled-transactions/${made.id}`;
+    const patch = (body: Record<string, unknown>) =>
+      ok<Record<string, unknown>>(call("PATCH", url, body));
+    // The date moves to the first day the rule allows.
+    expect(await patch({ repeat_on: "first-monday" })).toMatchObject({
+      date: "2090-02-06T12:00:00",
+      next_date: "2090-02-06",
+    });
+    expect(await patch({ repeat_on: "31" })).toMatchObject({
+      next_date: "2090-02-28",
+    });
+    // A new date takes its own day along; the old one does not linger.
+    expect(await patch({ date: "2090-03-10" })).toMatchObject({
+      repeat_on: "10",
+      next_date: "2090-03-10",
+    });
+    // 1 April 2090 is a Saturday, so it is paid on Friday 31 March.
+    expect(
+      await patch({ date: "2090-04-01", weekend_rule: "before" }),
+    ).toMatchObject({ weekend_rule: "before", next_date: "2090-03-31" });
+    expect(await patch({ frequency: "2w" })).toMatchObject({
+      repeat_on: null,
+      weekend_rule: null,
+    });
+
+    for (const body of [
+      { repeat_on: "fifth-monday" },
+      { repeat_on: "32" },
+      { weekend_rule: "never" },
+      { repeat_on: "last-day" }, // It repeats in weeks now.
+    ])
+      expect((await call("PATCH", url, body)).status).toBe(400);
+  });
+
+  it("answers missed payments, one day or all", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const made = await schedule(base);
+    await db.scheduled_transactions.update(made.id, {
+      missed_dates: ["2089-11-30T12:00:00", "2089-12-31T12:00:00"],
+    });
+    const url = `${base}/scheduled-transactions/${made.id}/missed`;
+    expect((await call("POST", url, { action: "later" })).status).toBe(400);
+    const wrong = await call("POST", url, {
+      action: "add",
+      date: "2089-10-31",
+    });
+    expect(wrong.status).toBe(400);
+    expect(JSON.stringify(wrong.body)).toContain("2089-11-30, 2089-12-31");
+
+    const one = await ok<{ settled: number; schedule: Entity }>(
+      call("POST", url, { action: "add", date: "2089-12-31" }),
+    );
+    expect(one).toMatchObject({
+      settled: 1,
+      schedule: { missed_dates: ["2089-11-30T12:00:00"] },
+    });
+    await ok(call("POST", url, { action: "skip" }));
+    const entries = await db.transactions.toArray();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      date: "2089-12-31T12:00:00",
+      recurrence_id: made.id,
+      amount: -950,
+    });
+    expect(await ok(call("POST", url, { action: "add" }))).toMatchObject({
+      settled: 0,
+    });
+  });
+
   it("skips and deletes both sides of a transfer kept as two schedules", async () => {
     const ledger = await createLedger();
     const base = `/ledgers/${ledger.id}`;
@@ -1292,7 +1472,7 @@ describe("budgets", () => {
 
   it("creates a category budget with computed spending", async () => {
     const ledger = await createLedger();
-    const month = new Date().toISOString().slice(0, 7);
+    const month = formatDateToYYYYMMDD(new Date()).slice(0, 7);
     await ok(
       call("POST", `/ledgers/${ledger.id}/transactions`, {
         date: `${month}-01`,
@@ -4579,5 +4759,68 @@ describe("repeating transactions", () => {
       );
       expect(response.status).toBe(400);
     }
+  });
+});
+
+describe("a ledger in a currency with three decimals", () => {
+  beforeEach(clearAll);
+
+  it("keeps the third decimal in balances, analytics, reports and budgets", async () => {
+    const ledger = await createLedger("KWD");
+    const at = `/ledgers/${ledger.id}`;
+    const account = await ok<Entity>(
+      call("POST", `${at}/accounts`, {
+        name: "Main",
+        currency: "KWD",
+        starting_balance: 10,
+      }),
+      201,
+    );
+    await ok(call("POST", `${at}/categories`, { name: "Food" }), 201);
+    await ok(
+      call("POST", `${at}/budgets`, {
+        category: "Food",
+        target_amount: 5,
+        frequency: "Monthly",
+        start_date: format(new Date(), "yyyy-MM-01"),
+        currency: "KWD",
+      }),
+      201,
+    );
+    for (const amount of [-1.234, -2.002])
+      await ok(
+        call("POST", `${at}/transactions`, {
+          date: format(new Date(), "yyyy-MM-dd"),
+          account: "Main",
+          vendor: "Shop",
+          category: "Food",
+          amount,
+        }),
+        201,
+      );
+
+    const read = <T>(path: string) => ok<T>(call("GET", `${at}/${path}`));
+    expect(await read(`accounts/${account.id}`)).toMatchObject({
+      balance: 6.764,
+    });
+    expect(await read("analytics")).toMatchObject({
+      totals: { expenses: 3.236 },
+      byCategory: [{ expenses: 3.236, share: 100 }],
+    });
+    expect(await read("reports/income-expense")).toMatchObject({
+      totalExpenses: 3.236,
+    });
+    expect(await read("reports/net-worth")).toMatchObject({ netWorth: 6.764 });
+    expect(await read("insights")).toMatchObject({
+      budgets: [{ spent: 3.236, remaining: 1.764, percentUsed: 64.72 }],
+    });
+    expect(
+      await ok(
+        call("POST", `${at}/accounts/reconcile`, {
+          dry_run: true,
+          adjustments: [{ account: "Main", actual_balance: 6.766 }],
+        }),
+      ),
+    ).toMatchObject({ results: [{ difference: 0.002 }] });
   });
 });

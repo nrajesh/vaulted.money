@@ -8,6 +8,7 @@ import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, FileText, Loader2, Sparkles } from "lucide-react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Combobox } from "@/components/ui/combobox";
@@ -176,7 +177,7 @@ export const StatementImportDialog = ({
   }, [ledgerId]);
   useEffect(() => {
     // Start on the first account, but keep a new name the person typed.
-    const first = accounts?.[0]?.name;
+    const first = accounts?.find(({ closed }) => !closed)?.name;
     if (!account && first) setAccount(first);
   }, [account, accounts]);
 
@@ -365,8 +366,18 @@ export const StatementImportDialog = ({
     );
 
   const accountOptions = useMemo(
-    () => (accounts ?? []).map((a) => ({ value: a.name, label: a.name })),
-    [accounts],
+    () =>
+      (accounts ?? [])
+        // A last statement can still be read from the closed account's menu.
+        .filter((a) => !a.closed || a.name === account)
+        .map((a) => ({
+          value: a.name,
+          label: a.name,
+          group: a.hidden
+            ? t("accounts.hiddenGroup", { defaultValue: "Hidden accounts" })
+            : undefined,
+        })),
+    [accounts, account, t],
   );
   const payeeOptions = useMemo(
     () => payeeNames.map((name) => ({ value: name, label: name })),
@@ -916,10 +927,9 @@ export const StatementImportDialog = ({
                           })}
                         />
                       </div>
-                      <Input
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
+                      <AmountInput
+                        negative
+                        currency={accountCurrencyMap.get(account)}
                         aria-label={
                           amount > 0
                             ? t("statementImport.moneyIn", {
@@ -931,9 +941,7 @@ export const StatementImportDialog = ({
                         }
                         className={`order-2 text-right tabular-nums sm:order-none ${amount > 0 ? "text-green-700 dark:text-green-400" : ""}`}
                         value={row.amount}
-                        onChange={(e) =>
-                          update(row.index, { amount: e.target.value })
-                        }
+                        onChange={(amount) => update(row.index, { amount })}
                       />
                       <div className="order-4 col-span-2 min-w-0 sm:order-none sm:col-span-3 lg:col-span-2">
                         <Combobox

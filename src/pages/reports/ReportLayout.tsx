@@ -10,6 +10,7 @@ import { useTransactions } from "@/contexts/TransactionsContext";
 import { showSuccess, showError } from "@/utils/toast";
 import { useQuery } from "@tanstack/react-query";
 import { useLedger } from "@/contexts/LedgerContext";
+import { Switch } from "@/components/ui/switch";
 import { Budget } from "@/types/dataProvider";
 import { slugify } from "@/lib/utils";
 import { useDataProvider } from "@/context/DataProviderContext";
@@ -19,6 +20,9 @@ import { sanitizeCSVField } from "@/utils/csvUtils";
 
 import { Transaction } from "@/types/dataProvider";
 import { Payee } from "@/components/dialogs/AddEditPayeeDialog";
+
+/** Whether reports count closed accounts too; a choice for this device. */
+const INCLUDE_CLOSED_KEY = "reports_include_closed_accounts";
 
 interface ReportLayoutProps {
   /** Names the PDF and CSV exports, so it stays plain text. */
@@ -57,7 +61,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
     accounts,
     vendors,
     categories,
-    transactions: allTransactions,
+    transactions: everyTransaction,
   } = useTransactions();
   const { activeLedger } = useLedger();
 
@@ -90,12 +94,44 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
 
   const filterProps = useTransactionFilters();
 
-  const effectiveAccounts = React.useMemo(() => {
-    if (filterProps.selectedAccounts.length === 0) return accounts;
-    return accounts.filter((a) =>
-      filterProps.selectedAccounts.includes(slugify(a.name)),
-    );
-  }, [accounts, filterProps.selectedAccounts]);
+  const [includeClosed, setIncludeClosed] = React.useState(
+    () => localStorage.getItem(INCLUDE_CLOSED_KEY) === "true",
+  );
+  const hasClosedAccounts = accounts.some((a) => a.closed);
+  // Closed accounts stay out unless asked for, here or by name in the filter.
+  const leftOut = React.useMemo(
+    () =>
+      new Set(
+        includeClosed
+          ? []
+          : accounts
+              .filter(
+                (a) =>
+                  a.closed &&
+                  !filterProps.selectedAccounts.includes(slugify(a.name)),
+              )
+              .map((a) => a.name),
+      ),
+    [accounts, includeClosed, filterProps.selectedAccounts],
+  );
+  const allTransactions = React.useMemo(
+    () =>
+      leftOut.size === 0
+        ? everyTransaction
+        : everyTransaction.filter((t) => !leftOut.has(t.account)),
+    [everyTransaction, leftOut],
+  );
+
+  const effectiveAccounts = React.useMemo(
+    () =>
+      accounts.filter(
+        (a) =>
+          !leftOut.has(a.name) &&
+          (filterProps.selectedAccounts.length === 0 ||
+            filterProps.selectedAccounts.includes(slugify(a.name))),
+      ),
+    [accounts, leftOut, filterProps.selectedAccounts],
+  );
 
   const dataProps = useTransactionData({
     ...filterProps,
@@ -134,18 +170,16 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
     // So we just need to split them by date.
 
     // 1. Historical (<= Today)
-    const historical = dataProps.filteredTransactions.filter(
-      (t) => new Date(t.date) <= today,
+    const counted = dataProps.filteredTransactions.filter(
+      (t) => !leftOut.has(t.account),
     );
+    const historical = counted.filter((t) => new Date(t.date) <= today);
 
     // 2. Future (Actual + Projected > Today)
-    const future = dataProps.filteredTransactions.filter(
-      (t) => new Date(t.date) > today,
-    );
+    const future = counted.filter((t) => new Date(t.date) > today);
 
     // 3. Combined (All)
-    // We can just use dataProps.filteredTransactions directly for combined, but ensuring sort
-    const combinedAll = [...dataProps.filteredTransactions].sort(
+    const combinedAll = [...counted].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
     );
 
@@ -154,7 +188,7 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
       futureFilteredTransactions: future,
       combinedFilteredTransactions: combinedAll,
     };
-  }, [dataProps.filteredTransactions]);
+  }, [dataProps.filteredTransactions, leftOut]);
 
   const handlePdfExport = async () => {
     try {
@@ -394,6 +428,26 @@ const ReportLayout: React.FC<ReportLayoutProps> = ({
 
       <div>
         <SearchFilterBar />
+        {hasClosedAccounts && (
+          <div className="mt-3 flex min-w-0 items-center gap-2">
+            <Switch
+              id="include-closed-accounts"
+              checked={includeClosed}
+              onCheckedChange={(checked) => {
+                setIncludeClosed(checked);
+                localStorage.setItem(INCLUDE_CLOSED_KEY, String(checked));
+              }}
+            />
+            <label
+              htmlFor="include-closed-accounts"
+              className="min-w-0 text-sm font-medium leading-none text-slate-700 dark:text-slate-300"
+            >
+              {t("accountLimits.includeClosed", {
+                defaultValue: "Include closed accounts",
+              })}
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="space-y-4" id="report-content">

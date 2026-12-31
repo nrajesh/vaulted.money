@@ -47,7 +47,7 @@ describe("ScheduledBackups with nothing scheduled (F23)", () => {
     ).toBeNull();
     const card = screen
       .getByRole("heading", { name: "Create scheduled backup" })
-      .closest(".rounded-lg") as HTMLElement;
+      .closest(".app-card") as HTMLElement;
     expect(within(card).getByText("No active backups.")).toBeInTheDocument();
     // On the same row as the button that starts one.
     const start = within(card).getByRole("button", {

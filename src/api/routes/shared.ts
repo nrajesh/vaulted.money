@@ -3,6 +3,7 @@ import { notFound } from "../http";
 import type { ApiServices } from "../router";
 import { readCurrencyState, makeConverter } from "../currencySettings";
 import { dayOf, todayKey } from "../compute/shared";
+import { roundAmount } from "@/lib/utils";
 
 export const ACCOUNT_TYPES = [
   "Checking",
@@ -38,6 +39,10 @@ export interface AccountResource {
   remarks: string;
   created_at: string;
   hidden: boolean;
+  /** No longer in use: not offered for new entries. */
+  closed: boolean;
+  /** The app warns when the balance is below this; null means its default. */
+  min_balance: number | null;
   sort_order?: number;
 }
 
@@ -65,6 +70,8 @@ export async function loadAccountResources(
       remarks: account.remarks,
       created_at: account.created_at,
       hidden: !!account.hidden,
+      closed: !!account.closed,
+      min_balance: account.min_balance ?? null,
       sort_order: account.sort_order,
     });
   }
@@ -84,7 +91,7 @@ export function accountBalance(
       balance += t.amount;
     }
   }
-  return Math.round(balance * 100) / 100;
+  return roundAmount(balance, account.currency);
 }
 
 /** Currency conversion using the rates the app currently has stored. */

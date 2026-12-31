@@ -632,6 +632,7 @@ const Layout = () => {
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                data-add-button=""
                 onClick={() => setIsAddDialogOpen(true)}
                 className={cn(
                   "fixed right-[calc(1rem+var(--safe-area-right))] z-50 h-12 w-12 rounded-full px-0 shadow-lg bg-indigo-600 hover:bg-indigo-700 text-white sm:right-[calc(1.5rem+var(--safe-area-right))] sm:h-14 sm:w-14 md:bottom-6",

@@ -19,6 +19,8 @@ interface Props {
   payments: WaitingPayment[];
   onReview: (payment: WaitingPayment) => void;
   onDiscard: (id: string) => void;
+  /** Shows notes taken for one payment as payments of their own. */
+  onSplit: (payment: WaitingPayment) => void;
 }
 
 /** Written like every amount in the app; unreadable text stays as typed. */
@@ -27,13 +29,19 @@ const shownAmount = (payment: WaitingPayment) => {
   return value > 0
     ? new Intl.NumberFormat("en-US", {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        // The shortcut names no currency, and a dinar has three.
+        maximumFractionDigits: 3,
       }).format(value)
     : payment.amount;
 };
 
 /** Noted payments not yet in the ledger, set apart at the top of Transactions. */
-export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
+export const PaymentInboxTray = ({
+  payments,
+  onReview,
+  onDiscard,
+  onSplit,
+}: Props) => {
   const { t, i18n } = useTranslation();
   const [discarding, setDiscarding] = useState<WaitingPayment[]>([]);
   if (payments.length === 0) return null;
@@ -44,7 +52,7 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
   const several = discarding.length > 1;
 
   return (
-    <section className="rounded-lg border-2 border-dashed border-amber-600 p-3 dark:border-amber-400">
+    <section className="mt-3 rounded-lg border-2 border-dashed border-amber-600 p-3 dark:border-amber-400">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
           <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
@@ -89,6 +97,24 @@ export const PaymentInboxTray = ({ payments, onReview, onDiscard }: Props) => {
                   .filter(Boolean)
                   .join(" · ")}
               </div>
+              {payment.repeats && (
+                <div className="text-sm text-muted-foreground">
+                  {t("paymentInbox.repeats", {
+                    count: payment.repeats.length + 1,
+                    defaultValue: "Noted {{count}} times, shown once",
+                  })}{" "}
+                  <button
+                    type="button"
+                    className="touch-target font-medium text-foreground underline underline-offset-2"
+                    onClick={() => onSplit(payment)}
+                  >
+                    {t("paymentInbox.split", {
+                      count: payment.repeats.length + 1,
+                      defaultValue: "I paid {{count}} times",
+                    })}
+                  </button>
+                </div>
+              )}
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => onReview(payment)}>

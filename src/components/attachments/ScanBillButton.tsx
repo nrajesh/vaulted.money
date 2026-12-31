@@ -79,6 +79,7 @@ export const ScanBillButton = ({
       const fields = extractBillFields(text, {
         dateOrder: dateOrder(),
         payees,
+        currency: activeLedger?.currency,
       });
       // The same file twice is a duplicate; the same date, payee and amount
       // is not (repeat purchases are real), so only the hash is checked.

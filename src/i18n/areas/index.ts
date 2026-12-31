@@ -4,6 +4,7 @@ import {
   importProgressWords,
 } from "./lockedBills";
 import { feedbackEmailWords } from "./feedbackEmail";
+import { repeatChoicesWords } from "./repeatChoices";
 import { paymentInboxWords } from "./paymentInbox";
 import { menuGroupWords } from "./menuGroups";
 import { exportLocationWords } from "./exportLocation";
@@ -69,6 +70,9 @@ import { cardGestures } from "./cardGestures";
 import { importOptions } from "./importOptions";
 import { accountCsvImport } from "./accountCsvImport";
 import { accountBulkEdit } from "./accountBulkEdit";
+import { amountEntry } from "./amountEntry";
+import { accountLimits } from "./accountLimits";
+import { phoneForms } from "./phoneForms";
 import { changeHistory } from "./changeHistory";
 import { resetSafety } from "./resetSafety";
 import { importDuplicates } from "./importDuplicates";
@@ -147,6 +151,9 @@ export const areaTranslations: AreaTranslations[] = [
   importOptions,
   accountCsvImport,
   accountBulkEdit,
+  accountLimits,
+  phoneForms,
+  amountEntry,
   changeHistory,
   resetSafety,
   importDuplicates,
@@ -165,6 +172,7 @@ export const areaTranslations: AreaTranslations[] = [
   statementImport,
   aiErrors,
   loading,
+  repeatChoicesWords,
 ];
 
 /**

@@ -1636,3 +1636,23 @@ describe("saving large exports", () => {
     expect(readdirSync(home).sort()).toEqual(["exports"]);
   });
 });
+
+describe("decimals of a currency", () => {
+  it("works out a loan to the last digit the currency has", () => {
+    const loan = { balance: 100, annualRatePct: 6.5, monthlyPayment: 0.3 };
+    expect(projectPayoff(loan).monthly_interest_at_start).toBe(0.54);
+    expect(
+      projectPayoff({ ...loan, currency: "KWD" }).monthly_interest_at_start,
+    ).toBe(0.542);
+    const payment = requiredPayment({
+      balance: 100,
+      annualRatePct: 6.5,
+      months: 24,
+      currency: "KWD",
+    });
+    expect(Number(payment.toFixed(3))).toBe(payment);
+    expect(payment).toBeLessThan(
+      requiredPayment({ balance: 100, annualRatePct: 6.5, months: 24 }),
+    );
+  });
+});

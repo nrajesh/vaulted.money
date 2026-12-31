@@ -6,6 +6,7 @@ import { describeAiError } from "@/utils/aiProviderError";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileText, FolderOpen, Images, Loader2, Sparkles } from "lucide-react";
+import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,7 +23,9 @@ import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -34,7 +37,7 @@ import { useRefreshAttachments } from "@/hooks/useAttachments";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
 import { isAiReady } from "@/utils/aiModels";
 import { readBillWithAi } from "@/utils/billScan/aiBillFields";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { cn, formatDateToYYYYMMDD } from "@/lib/utils";
 import { convertAttachment } from "@/utils/attachments/convertAttachment";
 import { AttachmentTooLargeError } from "@/utils/attachments/errors";
 import { createBillReader } from "@/utils/billScan/readBillText";
@@ -98,13 +101,20 @@ export const BatchScanDialog = ({
   const dataProvider = useDataProvider();
   const { activeLedger } = useLedger();
   const {
-    accounts,
+    accounts: allAccounts,
     vendors,
     categories,
     transactions,
     accountCurrencyMap,
     invalidateAllData,
   } = useTransactions();
+  // Nothing new is paid from a closed account.
+  const accounts = useMemo(
+    () => allAccounts?.filter((a) => !a.closed),
+    [allAccounts],
+  );
+  const hiddenAccounts = (accounts ?? []).filter((a) => a.hidden);
+  const shownAccounts = (accounts ?? []).filter((a) => !a.hidden);
   const refreshAttachments = useRefreshAttachments();
   const filesInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -187,6 +197,7 @@ export const BatchScanDialog = ({
           signal: controller.signal,
           dateOrder: dateOrder(),
           payees: (vendors ?? []).map((v) => v.name),
+          currency: activeLedger?.currency,
           onProgress: (done, total) => setProgress({ done, total }),
         },
       );
@@ -208,7 +219,7 @@ export const BatchScanDialog = ({
             ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
             : "",
           vendor: bill.fields.payee?.value ?? "",
-          amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+          amount: String(bill.fields.amount?.value ?? ""),
           ticked: !bill.error && !bill.sameFile,
         })),
       );
@@ -257,7 +268,7 @@ export const BatchScanDialog = ({
         date: bill.fields.date
           ? formatDateToYYYYMMDD(new Date(bill.fields.date.value))
           : "",
-        amount: bill.fields.amount ? bill.fields.amount.value.toFixed(2) : "",
+        amount: String(bill.fields.amount?.value ?? ""),
         vendor: bill.fields.payee?.value ?? "",
       };
       const edited = (key: "date" | "amount" | "vendor") =>
@@ -291,7 +302,7 @@ export const BatchScanDialog = ({
             date: formatDateToYYYYMMDD(new Date(found.date.value)),
           }),
         ...(take.amount &&
-          found.amount && { amount: found.amount.value.toFixed(2) }),
+          found.amount && { amount: String(found.amount.value) }),
         ...(take.payee && found.payee && { vendor: found.payee.value }),
       });
       setAiFilled((current) => new Set(current).add(bill.index));
@@ -398,7 +409,16 @@ export const BatchScanDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3">
+      <DialogContent
+        className={cn(
+          "max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:pt-3",
+          // The bar with Add sticks to the bottom edge. With padding under it,
+          // the list would show through in the strip below the button.
+          phase === "review"
+            ? "pb-0 sm:pb-0"
+            : "[@media(max-height:500px)]:pb-3",
+        )}
+      >
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle>
@@ -506,11 +526,29 @@ export const BatchScanDialog = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(accounts ?? []).map((a) => (
+                    {shownAccounts.map((a) => (
                       <SelectItem key={a.name} value={a.name}>
                         {a.name}
                       </SelectItem>
                     ))}
+                    {hiddenAccounts.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>
+                          {t("accounts.hiddenGroup", {
+                            defaultValue: "Hidden accounts",
+                          })}
+                        </SelectLabel>
+                        {hiddenAccounts.map((a) => (
+                          <SelectItem
+                            key={a.name}
+                            value={a.name}
+                            className="text-muted-foreground"
+                          >
+                            {a.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -605,21 +643,23 @@ export const BatchScanDialog = ({
                             />
                           </label>
                           <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                            <span className="capitalize">
-                              {fieldLabel("payee")}
+                            <span>
+                              <span className="capitalize">
+                                {fieldLabel("payee")}
+                              </span>
+                              {row.vendor.trim() &&
+                                !knownPayees.has(
+                                  row.vendor.trim().toLowerCase(),
+                                ) && (
+                                  <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-normal text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                    (
+                                    {t("billScan.batch.newTag", {
+                                      defaultValue: "new",
+                                    })}
+                                    )
+                                  </span>
+                                )}
                             </span>
-                            {row.vendor.trim() &&
-                              !knownPayees.has(
-                                row.vendor.trim().toLowerCase(),
-                              ) && (
-                                <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-normal text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                  (
-                                  {t("billScan.batch.newTag", {
-                                    defaultValue: "new",
-                                  })}
-                                  )
-                                </span>
-                              )}
                             <Input
                               className="min-w-0"
                               value={row.vendor}
@@ -633,15 +673,13 @@ export const BatchScanDialog = ({
                             <span className="capitalize">
                               {fieldLabel("amount")}
                             </span>
-                            <Input
+                            <AmountInput
                               aria-invalid={!(Number(row.amount) > 0)}
-                              inputMode="decimal"
+                              currency={accountCurrencyMap.get(account)}
                               value={row.amount}
                               className="min-w-0 aria-[invalid=true]:border-amber-600 dark:aria-[invalid=true]:border-amber-400 tabular-nums"
-                              onChange={(e) =>
-                                update(bill.index, {
-                                  amount: e.target.value.replace(",", "."),
-                                })
+                              onChange={(amount) =>
+                                update(bill.index, { amount })
                               }
                             />
                           </label>
@@ -729,7 +767,7 @@ export const BatchScanDialog = ({
         )}
 
         {phase === "review" && (
-          <DialogFooter className="sticky bottom-0 -mx-4 -mb-4 gap-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:items-center">
+          <DialogFooter className="sticky bottom-0 -mx-4 gap-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6 sm:items-center">
             {incomplete > 0 && (
               <p className="text-sm text-amber-800 dark:text-amber-300">
                 {t("billScan.batch.incomplete", {

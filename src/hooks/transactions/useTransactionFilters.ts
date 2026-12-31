@@ -30,6 +30,10 @@ export const useTransactionFilters = () => {
     setRawSearchQuery,
     transactionType,
     setTransactionType,
+    isReference,
+    startReference,
+    leaveReference,
+    forgetReference,
   } = useFilter();
 
   const handleClearAllFilters = React.useCallback(() => {
@@ -49,6 +53,7 @@ export const useTransactionFilters = () => {
     setLimit(undefined);
     setSortOrder(undefined);
     setTransactionType(undefined);
+    forgetReference();
   }, [
     setSearchTerm,
     setRawSearchQuery,
@@ -63,6 +68,7 @@ export const useTransactionFilters = () => {
     setLimit,
     setSortOrder,
     setTransactionType,
+    forgetReference,
   ]);
 
   const handleResetFilters = handleClearAllFilters;
@@ -96,5 +102,8 @@ export const useTransactionFilters = () => {
     handleClearAllFilters,
     transactionType,
     setTransactionType,
+    isReference,
+    startReference,
+    leaveReference,
   };
 };

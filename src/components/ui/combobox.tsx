@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -12,6 +12,11 @@ import {
 import { Command as CommandPrimitive, defaultFilter } from "cmdk";
 import { cn } from "@/lib/utils";
 import { useRegisterFormControlId } from "@/components/ui/form";
+import { hiddenByKeyboard } from "@/hooks/useKeyboardHeight";
+
+/** Kept free under the open list, and the least that still shows two rows. */
+const LIST_MARGIN = 8;
+const SHORTEST_LIST = 88;
 
 interface ComboboxProps {
   options: {
@@ -20,6 +25,8 @@ interface ComboboxProps {
     disabled?: boolean;
     /** Shown beside the name in the list, not in the box. */
     detail?: string;
+    /** Heading it is listed under, after the ones without. */
+    group?: string;
   }[];
   value: string;
   onChange: (value: string) => void;
@@ -71,6 +78,37 @@ export function Combobox({
   // Only then does Tab accept the highlighted row (as Enter does).
   const arrowedRef = React.useRef(false);
 
+  // Near the end of a window the list opens below the edge, or behind the
+  // keyboard once that has slid up: bring it into view, and make it shorter
+  // when the window cannot scroll far enough.
+  React.useEffect(() => {
+    if (!open) return;
+    const show = () => {
+      const list = listRef.current;
+      if (!list) return;
+      list.style.maxHeight = "";
+      list.scrollIntoView?.({ block: "nearest" });
+      const tooLow = () =>
+        list.getBoundingClientRect().bottom +
+        LIST_MARGIN -
+        (window.innerHeight - hiddenByKeyboard());
+      for (
+        let box = list.parentElement;
+        box && tooLow() > 0;
+        box = box.parentElement
+      ) {
+        if (/auto|scroll/.test(getComputedStyle(box).overflowY))
+          box.scrollTop += tooLow();
+      }
+      if (tooLow() > 0)
+        list.style.maxHeight = `${Math.max(SHORTEST_LIST, list.clientHeight - tooLow())}px`;
+    };
+    show();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", show);
+    return () => viewport?.removeEventListener("resize", show);
+  }, [open]);
+
   const selectedOption = options.find((option) => option.value === value);
   // What the box shows for the choice made, listed or newly typed.
   const chosenLabel = selectedOption?.label ?? value;
@@ -105,8 +143,52 @@ export function Combobox({
     // The label, not the option: callers build new option objects each render.
   }, [selectedLabel, value]);
 
+  const row = (option: ComboboxProps["options"][number]) => (
+    <CommandItem
+      key={option.value}
+      value={option.label}
+      onSelect={() => {
+        onChange(option.value);
+        setInputValue(option.label);
+        latest.current = {
+          value: option.value,
+          inputValue: option.label,
+          chosenLabel: option.label,
+        };
+        finishPick();
+      }}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      disabled={option.disabled}
+      className={cn(
+        "cursor-pointer flex items-center justify-between",
+        option.disabled && "opacity-50 cursor-not-allowed",
+      )}
+    >
+      <span
+        className={cn(
+          "min-w-0 break-words",
+          option.group && "text-muted-foreground",
+        )}
+      >
+        {option.label}
+      </span>
+      <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+        {option.detail && (
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {option.detail}
+          </span>
+        )}
+        {value === option.value && <Check className="h-4 w-4" />}
+      </span>
+    </CommandItem>
+  );
+  const groups = [...new Set(options.flatMap(({ group }) => group ?? []))];
+
   return (
-    <div className={cn("min-w-0", className)}>
+    <div data-field-value="" className={cn("min-w-0", className)}>
       <Command
         value={activeValue}
         onValueChange={setActiveValue}
@@ -212,52 +294,20 @@ export function Combobox({
               disabled={disabled}
               className="ml-1 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
             />
+            {/* Phone forms only, where the box has no outline. */}
+            <ChevronDown
+              data-combobox-arrow=""
+              aria-hidden="true"
+              className="ml-1 hidden h-4 w-4 shrink-0 self-center opacity-50"
+            />
           </div>
         </div>
-        <div className="relative mt-2">
+        <div data-combobox-list="" className="relative mt-2">
           {open && (
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in fade-in-0 zoom-in-95">
               <CommandList ref={listRef} className="max-h-[200px]">
                 <CommandGroup>
-                  {options.map((option) => (
-                    <CommandItem
-                      key={option.value}
-                      value={option.label}
-                      onSelect={() => {
-                        onChange(option.value);
-                        setInputValue(option.label);
-                        latest.current = {
-                          value: option.value,
-                          inputValue: option.label,
-                          chosenLabel: option.label,
-                        };
-                        finishPick();
-                      }}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      disabled={option.disabled}
-                      className={cn(
-                        "cursor-pointer flex items-center justify-between",
-                        option.disabled && "opacity-50 cursor-not-allowed",
-                      )}
-                    >
-                      <span className="min-w-0 break-words">
-                        {option.label}
-                      </span>
-                      <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
-                        {option.detail && (
-                          <span className="text-xs tabular-nums text-muted-foreground">
-                            {option.detail}
-                          </span>
-                        )}
-                        {value === option.value && (
-                          <Check className="h-4 w-4" />
-                        )}
-                      </span>
-                    </CommandItem>
-                  ))}
+                  {options.filter((option) => !option.group).map(row)}
 
                   {onCreate &&
                     inputValue.trim() !== "" &&
@@ -288,6 +338,13 @@ export function Combobox({
                       </CommandItem>
                     )}
                 </CommandGroup>
+                {groups.map((group) => (
+                  <CommandGroup key={group} heading={group}>
+                    {options
+                      .filter((option) => option.group === group)
+                      .map(row)}
+                  </CommandGroup>
+                ))}
                 {/* cmdk shows this only when nothing matches (a "Create" row
                     counts as a match), never beside valid options. */}
                 <CommandEmpty>{emptyPlaceholder}</CommandEmpty>

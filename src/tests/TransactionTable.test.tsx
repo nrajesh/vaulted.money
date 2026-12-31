@@ -32,6 +32,10 @@ vi.mock("@/utils/haptics", () => ({
 vi.mock("@/contexts/CurrencyContext", () => ({
   useCurrency: () => ({
     selectedCurrency: "USD",
+    formatCurrency: (n: number, code = "USD") => `${code} ${n.toFixed(2)}`,
+    // One euro is two dollars.
+    convertBetweenCurrencies: (n: number, from: string) =>
+      from === "EUR" ? n * 2 : n,
   }),
 }));
 
@@ -770,5 +774,87 @@ describe("show only this", () => {
       await user.click(screen.getByRole("menuitem", { name }));
       expect(onShowOnly).toHaveBeenLastCalledWith(field, value);
     }
+  });
+});
+
+describe("days and warnings", () => {
+  const row = (id: string, day: string, over: Partial<Transaction> = {}) =>
+    ({
+      id,
+      date: `${day}T12:00:00`,
+      amount: -10,
+      account: "Joint",
+      vendor: `Payee ${id}`,
+      category: "Food",
+      currency: "USD",
+      user_id: "l1",
+      created_at: "",
+      ...over,
+    }) as Transaction;
+  const show = (
+    transactions: Transaction[],
+    props: Partial<React.ComponentProps<typeof TransactionTable>> = {},
+  ) =>
+    render(
+      <BrowserRouter>
+        <TransactionTable
+          transactions={transactions}
+          loading={false}
+          onRefresh={vi.fn()}
+          onDeleteTransactions={vi.fn()}
+          onAddTransaction={vi.fn()}
+          view="cards"
+          {...props}
+        />
+      </BrowserRouter>,
+    );
+  const headings = () =>
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.textContent);
+
+  it("puts a day above its transactions with what it came to, without transfers", () => {
+    show([
+      row("1", "2025-03-04"),
+      row("2", "2025-03-04", { amount: 25 }),
+      row("3", "2025-03-03", { amount: -500, category: "Transfer" }),
+    ]);
+    const cards = headings().slice(0, 2);
+    expect(cards[0]).toMatch(/Tue.*4.*2025.*Total \$15\.00/);
+    // Nothing but a transfer: a day, and no total.
+    expect(cards[1]).toMatch(/Mon.*3.*2025$/);
+  });
+
+  it("adds a day in two currencies up in the display currency", () => {
+    show([
+      row("1", "2025-03-04"),
+      row("2", "2025-03-04", { currency: "EUR", amount: -5 }),
+      row("3", "2025-03-03", { currency: "EUR", amount: -5 }),
+    ]);
+    expect(headings()[0]).toContain("Total -$20.00");
+    expect(headings()[1]).toContain("Total -€5.00");
+  });
+
+  it("says which account a payment empties, and how soon the next one is", () => {
+    const { container } = show(
+      [row("1", "2025-03-05"), row("2", "2025-03-04")],
+      {
+        outlooks: new Map([
+          ["1", { days: 5, level: "red", balance: -40, limit: 0 }],
+          ["2", { days: 1, level: "amber", balance: 5, limit: 0 }],
+        ]),
+      },
+    );
+    const notes = container.querySelectorAll(
+      ".app-mobile-row [data-payment-note]",
+    );
+    expect(notes[0]).toHaveTextContent("In 5 days · Takes Joint to USD -40.00");
+    expect(notes[1]).toHaveTextContent(/^Tomorrow$/);
+    expect(
+      container.querySelector(".app-mobile-row.app-warn-red"),
+    ).toBeTruthy();
+    expect(
+      container.querySelector(".app-mobile-row.app-warn-amber"),
+    ).toBeTruthy();
   });
 });

@@ -57,7 +57,7 @@ export const DateShortcuts = ({
             type="button"
             variant={value === date ? "default" : "outline"}
             aria-pressed={value === date}
-            className="h-9 min-w-0 flex-1 rounded-full px-1"
+            className="h-9 min-w-0 flex-auto rounded-full px-1"
             aria-label={
               kind === "lastFriday" || kind === "nextMonday"
                 ? spoken.format(parseISO(date))

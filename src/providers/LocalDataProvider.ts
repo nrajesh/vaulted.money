@@ -1,3 +1,4 @@
+import { newestFirst } from "@/utils/transactionOrder";
 import { planSchedule } from "@/utils/scheduleUtils";
 import { readCurrencyState } from "@/api/currencySettings";
 import { prepareBackupForAdding } from "@/utils/backupMerge";
@@ -202,11 +203,11 @@ export class LocalDataProvider implements DataProvider {
   // Transactions
   async getTransactions(ledgerId: string): Promise<Transaction[]> {
     if (ledgerId) {
-      return await db.transactions
+      const rows = await db.transactions
         .where("user_id")
         .equals(ledgerId)
-        .reverse()
-        .sortBy("date");
+        .toArray();
+      return rows.sort(newestFirst);
     }
     // Fallback for migration/empty state
     return await db.transactions.orderBy("date").reverse().toArray();
@@ -773,6 +774,10 @@ export class LocalDataProvider implements DataProvider {
     await db.scheduled_transactions.put(transaction);
   }
 
+  async allOrNothing<T>(work: () => Promise<T>): Promise<T> {
+    return db.transaction("rw", db.tables, work);
+  }
+
   async deleteScheduledTransaction(id: string): Promise<void> {
     await this.deleteMultipleScheduledTransactions([id]);
   }
@@ -808,6 +813,8 @@ export class LocalDataProvider implements DataProvider {
       type?: Account["type"];
       creditLimit?: number;
       hidden?: boolean;
+      closed?: boolean;
+      minBalance?: number;
     },
   ): Promise<string | null> {
     if (!name) return null;
@@ -836,6 +843,8 @@ export class LocalDataProvider implements DataProvider {
             type: options?.type || "Checking",
             credit_limit: options?.creditLimit,
             ...(options?.hidden && { hidden: true }),
+            ...(options?.closed && { closed: true }),
+            min_balance: options?.minBalance,
           });
           await db.vendors.update(vendor.id, {
             is_account: true,
@@ -860,6 +869,8 @@ export class LocalDataProvider implements DataProvider {
           type: options?.type || "Checking",
           credit_limit: options?.creditLimit,
           ...(options?.hidden && { hidden: true }),
+          ...(options?.closed && { closed: true }),
+          min_balance: options?.minBalance,
         });
       }
 

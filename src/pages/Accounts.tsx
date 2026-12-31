@@ -22,23 +22,40 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Lock,
+  LockOpen,
   Pencil,
 } from "lucide-react";
 import { useDataProvider } from "@/context/DataProviderContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import {
+  CLOSED_GROUP,
+  accountGroup,
   compareAccounts,
   draggedOrder,
   movedOrder,
 } from "@/utils/accountOrder";
+import {
+  ACCOUNT_DAYS,
+  accountOutlooks,
+  upcomingEntries,
+} from "@/utils/accountOutlook";
+import { accountStatus } from "@/components/management/accountStatus";
 import type { AccountBulkChange } from "@/types/dataProvider";
 
 import { StatementImportDialog } from "@/components/transactions/StatementImportDialog";
 import { filterAccounts } from "@/utils/searchFilters";
+import { showError, showSuccess } from "@/utils/toast";
 
 const AccountsPage = () => {
-  const { t } = useTranslation();
-  const { accounts, isLoadingAccounts, invalidateAllData } = useTransactions();
+  const { t, i18n } = useTranslation();
+  const {
+    accounts,
+    transactions,
+    scheduledTransactions,
+    isLoadingAccounts,
+    invalidateAllData,
+  } = useTransactions();
   const { formatCurrency, convertBetweenCurrencies, selectedCurrency } =
     useCurrency();
   const dataProvider = useDataProvider();
@@ -61,8 +78,10 @@ const AccountsPage = () => {
     defaultValue: "Edit selected",
   });
 
+  const closedLabel = t("accountLimits.closed", { defaultValue: "Closed" });
   // Account types are stored in English; show them in the app language.
   const typeLabel = (type: string) => {
+    if (type === CLOSED_GROUP) return closedLabel;
     const keys: Record<string, [string, string]> = {
       Checking: ["checking", "Checking"],
       Savings: ["savings", "Savings"],
@@ -94,6 +113,20 @@ const AccountsPage = () => {
     () => accounts.filter(isShown).sort(compareAccounts),
     [accounts, isShown],
   );
+  // From the whole ledger, so a search or a hidden account changes nothing.
+  const outlooks = React.useMemo(() => {
+    const now = new Date();
+    return accountOutlooks(
+      accounts,
+      upcomingEntries(
+        transactions ?? [],
+        scheduledTransactions ?? [],
+        now,
+        ACCOUNT_DAYS,
+      ),
+      now,
+    );
+  }, [accounts, transactions, scheduledTransactions]);
   const listedBalance = sortedAccounts.reduce(
     (sum, account) =>
       sum +
@@ -110,6 +143,81 @@ const AccountsPage = () => {
     if (!activeLedger) return;
     await dataProvider.updateManyAccountDetails(activeLedger.id, changes);
     await invalidateAllData();
+  };
+  // Hiding from the selection bar, or from the menu of a selected card, is for
+  // everything selected: the menu used to hide only the card it opened on.
+  const setHidden = async (ids: string[], hidden: boolean) => {
+    try {
+      await save(ids.map((vendorId) => ({ vendorId, changes: { hidden } })));
+      if (selectedAccounts.some(({ id }) => ids.includes(id)))
+        managementProps.handleSelectAll(false, []);
+      if (ids.length > 1)
+        showSuccess(
+          hidden
+            ? t("accountBulkEdit.hiddenDone", {
+                count: ids.length,
+                defaultValue: "{{count}} accounts hidden.",
+              })
+            : t("accountBulkEdit.shownDone", {
+                count: ids.length,
+                defaultValue: "{{count}} accounts shown.",
+              }),
+        );
+    } catch (error) {
+      showError(
+        t("accountBulkEdit.failed", {
+          message: (error as Error).message,
+          defaultValue: "Could not update the accounts: {{message}}",
+        }),
+      );
+    }
+  };
+  const setClosed = async (account: Payee) => {
+    try {
+      await save([
+        { vendorId: account.id, changes: { closed: !account.closed } },
+      ]);
+    } catch (error) {
+      showError(
+        t("accountBulkEdit.failed", {
+          message: (error as Error).message,
+          defaultValue: "Could not update the accounts: {{message}}",
+        }),
+      );
+    }
+  };
+  /** Something still visible is selected, so the one button hides. */
+  const willHide = selectedAccounts.some((account) => !account.hidden);
+  const hideSelectedLabel = willHide
+    ? t("accountBulkEdit.hideSelected", { defaultValue: "Hide selected" })
+    : t("accountBulkEdit.showSelected", { defaultValue: "Show selected" });
+  const hideAction = (account: Payee) => {
+    const many =
+      selectedAccounts.length > 1 && selectedAccounts.includes(account);
+    const hide = many ? willHide : !account.hidden;
+    const count = selectedAccounts.length;
+    return {
+      id: "hide",
+      label: many
+        ? hide
+          ? t("accountBulkEdit.hideMany", {
+              count,
+              defaultValue: "Hide {{count}} accounts",
+            })
+          : t("accountBulkEdit.showMany", {
+              count,
+              defaultValue: "Show {{count}} accounts",
+            })
+        : hide
+          ? t("accounts.hide", { defaultValue: "Hide account" })
+          : t("accounts.show", { defaultValue: "Show account" }),
+      icon: hide ? EyeOff : Eye,
+      onSelect: () =>
+        void setHidden(
+          many ? selectedAccounts.map(({ id }) => id) : [account.id],
+          hide,
+        ),
+    };
   };
   const saveOrder = (ids: string[] | null) => {
     if (!ids) return;
@@ -145,16 +253,14 @@ const AccountsPage = () => {
         icon: step < 0 ? ArrowUp : ArrowDown,
         onSelect: () => move(account, step),
       })),
+    hideAction(account),
     {
-      id: "hide",
-      label: account.hidden
-        ? t("accounts.show", { defaultValue: "Show account" })
-        : t("accounts.hide", { defaultValue: "Hide account" }),
-      icon: account.hidden ? Eye : EyeOff,
-      onSelect: () =>
-        void save([
-          { vendorId: account.id, changes: { hidden: !account.hidden } },
-        ]),
+      id: "close",
+      label: account.closed
+        ? t("accountLimits.reopen", { defaultValue: "Reopen account" })
+        : t("accountLimits.close", { defaultValue: "Close account" }),
+      icon: account.closed ? LockOpen : Lock,
+      onSelect: () => void setClosed(account),
     },
   ];
 
@@ -263,20 +369,36 @@ const AccountsPage = () => {
             onSelect: () => setStatementAccount(""),
           },
         ]}
-        badge={(account) =>
-          account.hidden && (
-            // Beside the name, so every account's card is the same height.
-            <span
-              className="relative z-10 shrink-0 text-muted-foreground"
-              title={t("accounts.hidden", { defaultValue: "Hidden" })}
-            >
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">
-                {t("accounts.hidden", { defaultValue: "Hidden" })}
-              </span>
-            </span>
+        status={(account) =>
+          accountStatus(
+            outlooks.get(account.id),
+            !!account.closed,
+            t,
+            (amount) => formatCurrency(amount, account.currency || undefined),
+            i18n.language,
           )
         }
+        badge={(account) => (
+          <>
+            {account.closed && (
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-muted-foreground">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                {closedLabel}
+              </span>
+            )}
+            {account.hidden && (
+              <span
+                className="relative z-10 shrink-0 text-muted-foreground"
+                title={t("accounts.hidden", { defaultValue: "Hidden" })}
+              >
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">
+                  {t("accounts.hidden", { defaultValue: "Hidden" })}
+                </span>
+              </span>
+            )}
+          </>
+        )}
         aboveList={
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <p className="text-sm text-muted-foreground">
@@ -333,22 +455,49 @@ const AccountsPage = () => {
           AccountBalanceReconciliationDialog
         }
         selectionActions={
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsBulkEditOpen(true)}
-            disabled={selectedAccounts.length === 0}
-            className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
-            title={editSelectedLabel}
-          >
-            <Pencil className="h-4 w-4" />
-            <span className="sr-only">{editSelectedLabel}</span>
-            <span className="hidden sm:inline sm:ml-1">
-              {t("accountBulkEdit.edit", { defaultValue: "Edit" })}
-            </span>
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                void setHidden(
+                  selectedAccounts.map(({ id }) => id),
+                  willHide,
+                )
+              }
+              disabled={selectedAccounts.length === 0}
+              className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+              title={hideSelectedLabel}
+              aria-label={hideSelectedLabel}
+            >
+              {willHide ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline sm:ml-1">
+                {willHide
+                  ? t("accountBulkEdit.hideShort", { defaultValue: "Hide" })
+                  : t("accountBulkEdit.showShort", { defaultValue: "Show" })}
+              </span>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsBulkEditOpen(true)}
+              disabled={selectedAccounts.length === 0}
+              className="touch-target h-10 w-10 p-0 sm:h-9 sm:w-auto sm:px-3"
+              title={editSelectedLabel}
+            >
+              <Pencil className="h-4 w-4" />
+              <span className="sr-only">{editSelectedLabel}</span>
+              <span className="hidden sm:inline sm:ml-1">
+                {t("accountBulkEdit.edit", { defaultValue: "Edit" })}
+              </span>
+            </Button>
+          </>
         }
-        groupBy="type"
+        groupBy={accountGroup}
         groupLabel={typeLabel}
         disablePagination={true}
       />

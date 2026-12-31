@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { showError, showSuccess } from "@/utils/toast";
@@ -53,6 +54,8 @@ export type Payee = {
   type?: "Checking" | "Savings" | "Credit Card" | "Investment" | "Other";
   credit_limit?: number;
   hidden?: boolean;
+  closed?: boolean;
+  min_balance?: number;
   sort_order?: number;
 };
 
@@ -66,6 +69,12 @@ const formSchema = z.object({
     .enum(["Checking", "Savings", "Credit Card", "Investment", "Other"])
     .optional(),
   credit_limit: z.coerce.number().optional(),
+  // Empty is "not set", which is not the same as a limit of 0.
+  min_balance: z.preprocess(
+    (value) => (value === "" || value === null ? undefined : value),
+    z.coerce.number().optional(),
+  ),
+  closed: z.boolean().optional(),
 });
 
 interface AddEditPayeeDialogProps {
@@ -86,7 +95,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
   const { t } = useTranslation();
   const { availableCurrencies } = useCurrency();
   const { activeLedger } = useLedger();
-  const { invalidateAllData } = useTransactions();
+  const { invalidateAllData, scheduledTransactions } = useTransactions();
   const dataProvider = useDataProvider();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema) as Resolver<z.infer<typeof formSchema>>,
@@ -98,6 +107,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
       remarks: "",
       type: "Checking",
       credit_limit: undefined,
+      min_balance: undefined,
+      closed: false,
     },
   });
 
@@ -120,6 +131,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
         remarks: payee.remarks || "",
         type: payee.type || "Checking",
         credit_limit: payee.credit_limit,
+        min_balance: payee.min_balance,
+        closed: !!payee.closed,
       });
     } else {
       form.reset({
@@ -130,9 +143,16 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
         remarks: "",
         type: "Checking",
         credit_limit: undefined,
+        min_balance: undefined,
+        closed: false,
       });
     }
   }, [payee, form, isOpen, isAccountOnly]);
+
+  /** Closing does not stop these, so the form says so. */
+  const schedules = (scheduledTransactions ?? []).filter(
+    ({ account }) => account === payee?.name,
+  ).length;
 
   const formId = React.useId();
 
@@ -150,6 +170,8 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
             remarks: values.remarks || "",
             type: values.type,
             credit_limit: values.credit_limit,
+            min_balance: values.min_balance,
+            closed: !!values.closed,
           });
         } else {
           await dataProvider.renamePayee(payee.id, values.name);
@@ -168,6 +190,7 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
             remarks: values.remarks,
             type: values.type,
             creditLimit: values.credit_limit,
+            minBalance: values.min_balance,
           },
         );
         showSuccess(
@@ -189,13 +212,13 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
       <DialogContent
         unsaved={form.formState.isDirty}
         phoneSheet={{
-          title: `${payee ? "Edit" : "Add"} ${isAccountOnly ? "Account" : "Payee"}`,
+          title: `${payee ? "Edit" : "Add"} ${isAccountOnly ? "account" : "payee"}`,
           save: { form: formId },
         }}
       >
-        <DialogHeader>
+        <DialogHeader data-wide-only="">
           <DialogTitle>
-            {payee ? "Edit" : "Add"} {isAccountOnly ? "Account" : "Payee"}
+            {payee ? "Edit" : "Add"} {isAccountOnly ? "account" : "payee"}
           </DialogTitle>
           <DialogDescription>
             {payee
@@ -259,109 +282,192 @@ const AddEditPayeeDialog: React.FC<AddEditPayeeDialogProps> = ({
                 data-field-box=""
                 className="space-y-4 p-4 border rounded-md"
               >
-                <FormField
-                  control={form.control}
-                  name="currency"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Currency</FormLabel>
-                      <Combobox
-                        options={availableCurrencies
-                          .map((c) => ({ value: c.code, label: c.code }))
-                          .sort((a, b) => a.label.localeCompare(b.label))}
-                        value={field.value || "EUR"}
-                        onChange={field.onChange}
-                        placeholder="Select currency"
-                        searchPlaceholder="Search currency..."
-                        emptyPlaceholder="No currency found."
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="type"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Account type</FormLabel>
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Checking">Checking</SelectItem>
-                          <SelectItem value="Savings">Savings</SelectItem>
-                          <SelectItem value="Credit Card">
-                            Credit card
-                          </SelectItem>
-                          <SelectItem value="Investment">Investment</SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {accountType === "Credit Card" && (
+                {/* On a phone: what it is, its money, and the rest. */}
+                <div data-field-box="" className="space-y-4">
                   <FormField
                     control={form.control}
-                    name="credit_limit"
+                    name="currency"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Credit limit</FormLabel>
+                        <FormLabel>Currency</FormLabel>
+                        <Combobox
+                          options={availableCurrencies
+                            .map((c) => ({ value: c.code, label: c.code }))
+                            .sort((a, b) => a.label.localeCompare(b.label))}
+                          value={field.value || "EUR"}
+                          onChange={field.onChange}
+                          placeholder="Select currency"
+                          searchPlaceholder="Search currency..."
+                          emptyPlaceholder="No currency found."
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Account type</FormLabel>
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Checking">Checking</SelectItem>
+                            <SelectItem value="Savings">Savings</SelectItem>
+                            <SelectItem value="Credit Card">
+                              Credit card
+                            </SelectItem>
+                            <SelectItem value="Investment">
+                              Investment
+                            </SelectItem>
+                            <SelectItem value="Other">Other</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div data-field-box="" className="space-y-4">
+                  {accountType === "Credit Card" && (
+                    <FormField
+                      control={form.control}
+                      name="credit_limit"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Credit limit</FormLabel>
+                          <FormControl>
+                            <AmountInput
+                              placeholder="e.g. 5000"
+                              {...field}
+                              currency={form.watch("currency")}
+                            />
+                          </FormControl>
+                          <p className="text-xs text-muted-foreground">
+                            Sets an alert threshold for negative balance.
+                          </p>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  <FormField
+                    control={form.control}
+                    name="starting_balance"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Starting balance</FormLabel>
                         <FormControl>
                           <AmountInput
-                            placeholder="e.g. 5000"
                             {...field}
-                            value={field.value ?? ""}
+                            negative
+                            currency={form.watch("currency")}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="min_balance"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t("accountLimits.warnBelow", {
+                            defaultValue: "Warn me below",
+                          })}
+                        </FormLabel>
+                        <FormControl>
+                          {/* A loan's limit is negative. */}
+                          <AmountInput
+                            negative
+                            currency={form.watch("currency")}
+                            placeholder={t("accountLimits.warnBelowEmpty", {
+                              defaultValue: "Automatic",
+                            })}
+                            {...field}
+                            // A limit of 0 is a choice; an empty box is Automatic.
+                            value={field.value === 0 ? "0" : field.value}
                           />
                         </FormControl>
                         <p className="text-xs text-muted-foreground">
-                          Sets an alert threshold for negative balance.
+                          {t("accountLimits.warnBelowHint", {
+                            defaultValue:
+                              "Marks the account when a scheduled payment takes it under this amount. Left empty it is 0, or the credit limit of a card.",
+                          })}
                         </p>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                )}
-
-                <FormField
-                  control={form.control}
-                  name="starting_balance"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Starting balance</FormLabel>
-                      <FormControl>
-                        <Input type="number" step="0.01" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                </div>
+                <div data-field-box="" className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="remarks"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Remarks</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Optional notes about the account"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {payee && (
+                    <FormField
+                      control={form.control}
+                      name="closed"
+                      render={({ field }) => (
+                        <FormItem className="space-y-1">
+                          <div className="flex min-h-11 items-center justify-between gap-3">
+                            <FormLabel>
+                              {t("accountLimits.closedAccount", {
+                                defaultValue: "Closed account",
+                              })}
+                            </FormLabel>
+                            <FormControl>
+                              <Switch
+                                checked={!!field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {t("accountLimits.closedHint", {
+                              defaultValue:
+                                "Turns grey and leaves every list where you pick an account. Its past transactions stay.",
+                            })}
+                          </p>
+                          {field.value && schedules > 0 && (
+                            <p className="text-xs font-semibold">
+                              {t("accountLimits.closedSchedules", {
+                                count: schedules,
+                                defaultValue:
+                                  "{{count}} scheduled payments of this account keep running until you delete them.",
+                              })}
+                            </p>
+                          )}
+                        </FormItem>
+                      )}
+                    />
                   )}
-                />
-                <FormField
-                  control={form.control}
-                  name="remarks"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Remarks</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Optional notes about the account"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                </div>
               </div>
             )}
             <DialogFooter>

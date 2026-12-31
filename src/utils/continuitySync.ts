@@ -8,7 +8,7 @@ import {
 } from "@/lib/secureSecrets";
 import { decryptData, encryptData } from "./crypto";
 import { generateBackupData, SYNC_SCHEMA_VERSION } from "./backupUtils";
-import { readSyncFile, writeSyncFile } from "./fs-adapter";
+import { deleteSyncBillFile, readSyncFile, writeSyncFile } from "./fs-adapter";
 import type { SyncSubfolder } from "./syncSubfolders";
 import { makeSafetyBackup } from "./safetyBackup";
 
@@ -63,6 +63,13 @@ import { makeSafetyBackup } from "./safetyBackup";
  * Folders made before the subfolder hold their bill files beside `ledger.json`:
  * a bill is read from `bills/` first and then from there, and every new write
  * goes to `bills/` (the old copy is left alone).
+ *
+ * The file of a removed or replaced bill is deleted from the folder
+ * `KEEP_OLD_BILLS_DAYS` after this device first saw, in a finished sync, that
+ * no transaction has it. The wait leaves time to undo a mistake and for other
+ * devices to catch up. Only bills this device itself wrote or fetched are
+ * deleted: a file it does not know may belong to a device whose `ledger.json`
+ * has not arrived yet.
  */
 
 export const SYNC_FILE_NAME = "ledger.json";
@@ -394,6 +401,12 @@ export interface SyncFileIO {
     content: string,
     subfolder?: SyncSubfolder,
   ) => Promise<void>;
+  /** Deletes one bill file; one that is already gone is fine. */
+  deleteBill?: (
+    folder: unknown,
+    name: string,
+    subfolder?: SyncSubfolder,
+  ) => Promise<void>;
 }
 
 export interface SyncSettings {
@@ -417,11 +430,54 @@ export interface SyncMemory {
   /** Ids of bills whose file this device knows is in the folder. */
   getBillsInFolder?: () => string[];
   setBillsInFolder?: (ids: string[]) => void;
+  /**
+   * Every bill this device wrote to or fetched from the folder, with the time
+   * it was first seen to be removed (0 while a transaction still has it).
+   */
+  getBillsSeen?: () => Record<string, number>;
+  setBillsSeen?: (seen: Record<string, number>) => void;
+  /** When this device first found the file of a removed bill old enough to delete. */
+  getBillsDue?: () => Record<string, number>;
+  setBillsDue?: (due: Record<string, number>) => void;
+  /** Bills this device brought back; their files are checked, oldest check first. */
+  getBillsReturned?: () => string[];
+  setBillsReturned?: (ids: string[]) => void;
 }
 
 const LAST_HASH_KEY = "vm.sync.lastHash";
 const REPLACED_KEY = "vm.sync.booksReplaced";
 const BILLS_KEY = "vm.sync.billsInFolder";
+const BILLS_SEEN_KEY = "vm.sync.billsSeen";
+const BILLS_DUE_KEY = "vm.sync.billsDue";
+const BILLS_RETURNED_KEY = "vm.sync.billsReturned";
+
+const readStoredList = (key: string): string[] => {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+};
+
+const readStoredTimes = (key: string): Record<string, number> => {
+  try {
+    const times = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return times && typeof times === "object" && !Array.isArray(times)
+      ? times
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+const store = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Not remembered: files stay in the folder, or are written once more.
+  }
+};
 
 /** Per-device memory of the last synced fingerprint (localStorage, guarded). */
 export const localSyncMemory: SyncMemory = {
@@ -456,31 +512,40 @@ export const localSyncMemory: SyncMemory = {
       // Not remembered; the next sync asks which copy to keep.
     }
   },
-  getBillsInFolder: () => {
-    try {
-      const ids = JSON.parse(localStorage.getItem(BILLS_KEY) ?? "[]");
-      return Array.isArray(ids) ? ids : [];
-    } catch {
-      return [];
-    }
-  },
-  setBillsInFolder: (ids) => {
-    try {
-      localStorage.setItem(BILLS_KEY, JSON.stringify(ids));
-    } catch {
-      // Not remembered; the files are written again next time.
-    }
-  },
+  getBillsInFolder: () => readStoredList(BILLS_KEY),
+  setBillsInFolder: (ids) => store(BILLS_KEY, ids),
+  getBillsSeen: () => readStoredTimes(BILLS_SEEN_KEY),
+  setBillsSeen: (seen) => store(BILLS_SEEN_KEY, seen),
+  getBillsDue: () => readStoredTimes(BILLS_DUE_KEY),
+  setBillsDue: (due) => store(BILLS_DUE_KEY, due),
+  getBillsReturned: () => readStoredList(BILLS_RETURNED_KEY),
+  setBillsReturned: (ids) => store(BILLS_RETURNED_KEY, ids),
 };
 
 /** At most this many bill files are fetched in one sync, to keep it short. */
 const BILLS_PER_SYNC = 25;
+
+/**
+ * How long the app's own changes wait for the first sync. A slow or missing
+ * connection must not keep a due payment from being added.
+ */
+const CATCH_UP_LIMIT_MS = 20_000;
+
+/** How long the file of a removed bill stays in the folder. */
+export const KEEP_OLD_BILLS_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const KEEP_OLD_BILLS_MS = KEEP_OLD_BILLS_DAYS * DAY_MS;
+
+/** Files of returned bills checked in one sync; each check reads a photo. */
+const RETURNED_PER_SYNC = 3;
 
 // Looked up on each call, not bound once, so tests can mock the adapter.
 const defaultIO: SyncFileIO = {
   read: (folder, name, subfolder) => readSyncFile(folder, name, subfolder),
   write: (folder, name, content, subfolder) =>
     writeSyncFile(folder, name, content, subfolder),
+  deleteBill: (folder, name, subfolder) =>
+    deleteSyncBillFile(folder, name, subfolder),
 };
 
 interface PendingConflict {
@@ -518,6 +583,9 @@ export const createContinuitySync = ({
    */
   let generation = 0;
   const listeners = new Set<() => void>();
+  // Pending from the app opening until the sync settings are known.
+  let opening: Promise<void> | null = null;
+  let settingsKnown = () => {};
 
   const setStatus = (next: SyncStatus) => {
     status = next;
@@ -534,9 +602,52 @@ export const createContinuitySync = ({
   let billsFallback: string[] = [];
   const billsInFolder = () =>
     new Set(memory.getBillsInFolder?.() ?? billsFallback);
+  let seenFallback: Record<string, number> = {};
+  const billsSeen = () => ({ ...(memory.getBillsSeen?.() ?? seenFallback) });
+  const rememberSeen = (seen: Record<string, number>) => {
+    seenFallback = seen;
+    memory.setBillsSeen?.(seen);
+  };
   const rememberBills = (ids: Set<string>) => {
     billsFallback = [...ids];
     memory.setBillsInFolder?.([...ids]);
+    const seen = billsSeen();
+    for (const id of ids) seen[id] ??= 0;
+    rememberSeen(seen);
+  };
+
+  let dueFallback: Record<string, number> = {};
+  const billsDue = () => ({ ...(memory.getBillsDue?.() ?? dueFallback) });
+  const rememberDue = (due: Record<string, number>) => {
+    dueFallback = due;
+    memory.setBillsDue?.(due);
+  };
+  let returnedFallback: string[] = [];
+  const billsReturned = () => memory.getBillsReturned?.() ?? returnedFallback;
+  const rememberReturned = (ids: string[]) => {
+    returnedFallback = ids;
+    memory.setBillsReturned?.(ids);
+  };
+
+  /**
+   * Notes bills this device is putting back into the folder's list. A device
+   * that saw one removed, and has not heard of its return, may still delete its
+   * file, so `checkReturnedBills` watches over it. A bill attached just now was
+   * never removed anywhere and needs no watching.
+   */
+  const noteReturnedBills = (localData: unknown, folderData: unknown) => {
+    const inFolder = billList(folderData);
+    if (!inFolder) return;
+    const listed = new Set(inFolder.map((bill) => bill.id));
+    const seen = billsSeen();
+    const time = now().getTime();
+    const returned = new Set(billsReturned());
+    for (const bill of billList(localData) ?? []) {
+      if (listed.has(bill.id)) continue;
+      const age = Math.abs(time - Date.parse(bill.created_at));
+      if (seen[bill.id] > 0 || !(age < DAY_MS)) returned.add(bill.id);
+    }
+    rememberReturned([...returned]);
   };
 
   /** Writes a bill file into `bills/`; a folder that refuses a subfolder gets it beside `ledger.json`. */
@@ -663,6 +774,113 @@ export const createContinuitySync = ({
     if (fetched > 0) await settings?.onLoaded();
   };
 
+  /**
+   * Notes which bills are no longer in the books, and deletes the files of
+   * those removed long enough ago. Runs only after a sync that ended with this
+   * device and the folder agreeing. Best effort: it never fails a sync, and a
+   * file that could not be deleted is tried again next time.
+   */
+  const clearOldBillFiles = async (isStale: () => boolean) => {
+    if (!settings || !io.deleteBill) return;
+    try {
+      const { folder, dataProvider } = settings;
+      const listed = new Set(
+        (await dataProvider.listAttachmentInfos()).map((bill) => bill.id),
+      );
+      if (isStale()) return;
+      // Files known before this device kept the times are followed from now on.
+      const known = billsInFolder();
+      const seen = billsSeen();
+      for (const id of known) seen[id] ??= 0;
+      const time = now().getTime();
+      const due = billsDue();
+      const old: string[] = [];
+      for (const id of Object.keys(seen)) {
+        if (listed.has(id)) {
+          seen[id] = 0; // Still attached, or attached again.
+          delete due[id];
+          continue;
+        }
+        // No longer trusted to be there: a bill that returns is written again.
+        known.delete(id);
+        // A time in the future means the clock was wrong: start over.
+        if (!seen[id] || seen[id] > time) {
+          seen[id] = time;
+          delete due[id];
+        } else if (time - seen[id] >= KEEP_OLD_BILLS_MS) {
+          /*
+           * Not on the first sync that finds it old, but on one at least a day
+           * later. After weeks away, that first sync may run before the cloud
+           * service has brought the news that the bill was put back.
+           */
+          if (!due[id] || due[id] > time) due[id] = time;
+          else if (time - due[id] >= DAY_MS) old.push(id);
+        }
+      }
+      rememberBills(known);
+      rememberSeen(seen);
+      rememberDue(due);
+      for (const id of old.slice(0, BILLS_PER_SYNC)) {
+        if (isStale()) return;
+        try {
+          await io.deleteBill(folder, billFileName(id), BILLS_SUBFOLDER);
+          // Folders from before the subfolder.
+          await io.deleteBill(folder, billFileName(id));
+        } catch (error) {
+          console.warn("An old bill file could not be deleted:", error);
+          continue;
+        }
+        if (isStale()) return;
+        delete seen[id];
+        delete due[id];
+        rememberSeen(seen);
+        rememberDue(due);
+      }
+    } catch (error) {
+      console.warn("Old bill files were not cleared:", error);
+    }
+  };
+
+  /**
+   * Writes the file of a returned bill again when another device deleted it.
+   * A few per sync, in turn. Best effort: it never fails a sync.
+   */
+  const checkReturnedBills = async (isStale: () => boolean) => {
+    if (!settings) return;
+    const waiting = billsReturned();
+    if (waiting.length === 0) return;
+    try {
+      const { dataProvider, passphrase } = settings;
+      const listed = new Set(
+        (await dataProvider.listAttachmentInfos()).map((bill) => bill.id),
+      );
+      const ids = waiting.filter((id) => listed.has(id));
+      const checked = ids.slice(0, RETURNED_PER_SYNC);
+      for (const id of checked) {
+        const data = await dataProvider.getAttachmentFile(id);
+        if (isStale()) return;
+        if (!data) continue;
+        try {
+          await readBillText(id);
+        } catch {
+          if (isStale()) return;
+          await writeBillText(id, await encodeBillFile(id, data, passphrase));
+        }
+      }
+      if (isStale()) return;
+      rememberReturned([...ids.slice(checked.length), ...checked]);
+    } catch (error) {
+      console.warn("Returned bill files were not checked:", error);
+    }
+  };
+
+  /** The last part of a finished sync: bills still to fetch, and old ones to clear. */
+  const finishBills = async (isStale: () => boolean) => {
+    await fetchMissingBills(isStale);
+    await checkReturnedBills(isStale);
+    await clearOldBillFiles(isStale);
+  };
+
   const markSynced = (hash: string) => {
     memory.setLastHash(hash);
     memory.setBooksReplaced?.(false);
@@ -707,7 +925,7 @@ export const createContinuitySync = ({
     markSynced(hash);
     await settings.onLoaded();
     if (localHash !== hash) settings?.onReplaced?.();
-    await fetchMissingBills(isStale);
+    await finishBills(isStale);
   };
 
   const scheduleSync = () => {
@@ -766,6 +984,9 @@ export const createContinuitySync = ({
       fileHash !== null && lastHash === null && hasNoBooks(localEnvelope.data)
         ? "pull"
         : decideSync({ localHash, fileHash, lastHash });
+    // Books that win over the folder's may list a bill whose file has been
+    // cleared from it since, so then every bill file is written again.
+    let rewriteBills = false;
     if (
       decoded.kind === "ok" &&
       (decision === "conflict" || decision === "pull") &&
@@ -780,6 +1001,7 @@ export const createContinuitySync = ({
       });
       if (isStale()) return;
       decision = "push";
+      rewriteBills = true;
     }
 
     if (decision === "in-sync") {
@@ -797,21 +1019,25 @@ export const createContinuitySync = ({
       }
       if (isStale()) return;
       markSynced(localHash);
-      return fetchMissingBills(isStale);
+      return finishBills(isStale);
     }
     if (decision === "push") {
+      if (decoded.kind === "ok")
+        noteReturnedBills(localEnvelope.data, decoded.data);
       // Bill files first, so the list never names a file that was not written.
       // Written all again when the file is new or its passphrase differs: the
       // bill files beside it were made for another state of the folder.
       await writeBillFiles(
         isStale,
-        decoded.kind !== "ok" || decoded.usedPassphrase !== settings.passphrase,
+        rewriteBills ||
+          decoded.kind !== "ok" ||
+          decoded.usedPassphrase !== settings.passphrase,
       );
       if (isStale()) return;
       await writeFile(SYNC_FILE_NAME, localEnvelope);
       if (isStale()) return;
       markSynced(localHash);
-      return fetchMissingBills(isStale);
+      return finishBills(isStale);
     }
     /*
      * With a passphrase set, a plain (unencrypted) file in the folder is never
@@ -857,8 +1083,33 @@ export const createContinuitySync = ({
   };
 
   return {
+    /** The app is opening and its sync settings are still being read. */
+    starting() {
+      opening ??= new Promise((resolve) => {
+        settingsKnown = resolve;
+      });
+    },
+
+    /**
+     * Resolves once other devices' changes are in, or at once with sync off.
+     * Whatever the app changes by itself (adding a due payment) waits for this:
+     * done first, it counted as an edit made here, and the person was asked
+     * which copy to keep without having changed anything.
+     */
+    async whenCaughtUp(limitMs = CATCH_UP_LIMIT_MS) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, limitMs);
+      });
+      // The sync that opening the app starts is in the queue by then.
+      const caughtUp = Promise.resolve(opening).then(() => queue);
+      await Promise.race([caughtUp, limit]);
+      clearTimeout(timer);
+    },
+
     /** Starts, changes or (with null) stops syncing. */
     configure(next: SyncSettings | null) {
+      settingsKnown();
       if (settings && next && settings.passphrase !== next.passphrase) {
         previousPassphrase = settings.passphrase;
         // Bill files are written again under the new passphrase.
@@ -922,7 +1173,9 @@ export const createContinuitySync = ({
             ...localEnvelope,
             data: pending.fileData,
           });
-          await writeBillFiles(() => false);
+          noteReturnedBills(localEnvelope.data, pending.fileData);
+          // All of them: the folder may have cleared one kept only here.
+          await writeBillFiles(() => false, true);
           await writeFile(SYNC_FILE_NAME, localEnvelope);
           markSynced(await fingerprintBooks(localEnvelope.data));
         } else {
@@ -938,6 +1191,10 @@ export const createContinuitySync = ({
       memory.setLastHash(null);
       memory.setBooksReplaced?.(false);
       rememberBills(new Set());
+      // Another folder: nothing in it is known, so nothing in it is deleted.
+      rememberSeen({});
+      rememberDue({});
+      rememberReturned([]);
       conflict = null;
       if (status.state !== "off") setStatus({ state: "idle", lastSyncedAt });
     },

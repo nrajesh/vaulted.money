@@ -143,7 +143,7 @@ const CategoryDeduplicationDialog: React.FC<
                       />
                       <Label
                         htmlFor={`dup-${c.id}`}
-                        className="cursor-pointer font-normal"
+                        className="min-w-0 flex-1 cursor-pointer break-words py-2 font-normal"
                       >
                         {c.name}
                       </Label>

@@ -29,12 +29,14 @@ import { useElementWidth } from "@/hooks/useElementWidth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { computeRunningBalances } from "@/utils/runningBalance";
 import { transactionCopyToEdit } from "@/utils/duplicateTransaction";
+import { newestFirst } from "@/utils/transactionOrder";
 import { cn } from "@/lib/utils";
 import AddEditTransactionDialog from "@/components/dialogs/LazyAddEditTransactionDialog";
 import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { MissedPaymentsTray } from "@/components/transactions/MissedPaymentsTray";
 import { PaymentInboxTray } from "@/components/transactions/PaymentInboxTray";
 import { usePaymentInbox } from "@/hooks/usePaymentInbox";
 import {
@@ -52,10 +54,16 @@ import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
 import { slugify } from "@/lib/utils";
 import {
   applyBudgetNavigation,
+  hasBudgetTarget,
   type BudgetNavigationState,
 } from "@/utils/budgetNavigation";
 import { AddEditScheduledTransactionDialog } from "@/components/scheduled-transactions/AddEditScheduledTransactionDialog";
 import { projectScheduledTransactions } from "@/utils/forecasting";
+import {
+  PAYMENT_DAYS,
+  paymentOutlooks,
+  upcomingEntries,
+} from "@/utils/accountOutlook";
 import { scheduleFromForm } from "@/utils/scheduleUtils";
 import { transferOtherSide } from "@/utils/transferCounterparty";
 import { addMonths, format } from "date-fns";
@@ -116,6 +124,8 @@ const Transactions = () => {
     cleanUpDuplicates,
     updateTransaction,
     setOperationProgress,
+    missedPayments,
+    settleMissedPayments,
   } = useTransactions();
   const { activeLedger } = useLedger();
   const [isBatchScanOpen, setIsBatchScanOpen] = React.useState(false);
@@ -148,6 +158,7 @@ const Transactions = () => {
     setLimit,
     setTransactionType,
     handleResetFilters,
+    startReference,
   } = useTransactionFilters();
 
   const location = useLocation();
@@ -155,8 +166,11 @@ const Transactions = () => {
 
   React.useEffect(() => {
     if (location.state && !("appAction" in (location.state as object))) {
-      // A tapped budget opens its transactions (see budgetNavigation.ts).
-      applyBudgetNavigation(location.state as BudgetNavigationState, {
+      // A tapped budget opens its transactions (see budgetNavigation.ts). The
+      // chip under the search box goes back to the filters from before.
+      const target = location.state as BudgetNavigationState;
+      if (hasBudgetTarget(target)) startReference();
+      applyBudgetNavigation(target, {
         setSearchTerm,
         setRawSearchQuery,
         setMinAmount,
@@ -185,11 +199,7 @@ const Transactions = () => {
     setSelectedSubCategories,
     setSelectedVendors,
     setDateRange,
-    handleResetFilters,
-    location.pathname,
-    navigate,
-    t,
-    toast,
+    startReference,
   ]);
 
   const dataProvider = useDataProvider();
@@ -197,6 +207,10 @@ const Transactions = () => {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isRepairOpen, setIsRepairOpen] = useState(false);
+  const accountNames = React.useMemo(
+    () => (accounts ?? []).map(({ name }) => name),
+    [accounts],
+  );
   // A repair for transfers older versions saved wrongly; most people have none.
   const hasBrokenTransfers = React.useMemo(
     () => findBrokenTransfers(allTransactions, accounts).length > 0,
@@ -317,6 +331,22 @@ const Transactions = () => {
     [combinedTransactions, accounts],
   );
 
+  // Money still to go out: how soon, and whether the account has it. Also from
+  // the whole ledger, for the same reason.
+  const paymentWarnings = React.useMemo(() => {
+    const now = new Date();
+    return paymentOutlooks(
+      accounts ?? [],
+      upcomingEntries(
+        allTransactions,
+        scheduledTransactions,
+        now,
+        PAYMENT_DAYS,
+      ),
+      now,
+    );
+  }, [accounts, allTransactions, scheduledTransactions]);
+
   // "Show" on the added toast links to one entry (?id=), as a schedule's
   // calendar button does. It shows whatever the filters say.
   const [searchParams] = useSearchParams();
@@ -426,9 +456,7 @@ const Transactions = () => {
     } else if (sortOrder === "smallest") {
       result.sort((a, b) => Math.abs(a.amount) - Math.abs(b.amount));
     } else {
-      result.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
+      result.sort(newestFirst);
     }
 
     if (limit) {
@@ -1265,11 +1293,17 @@ const Transactions = () => {
         </div>
 
         <div>
-          <SearchFilterBar trailing={layoutToggle} />
+          <SearchFilterBar trailing={layoutToggle} showsOneEntry={!!targetId} />
+          <MissedPaymentsTray
+            payments={missedPayments}
+            accountNames={accountNames}
+            onAnswer={settleMissedPayments}
+          />
           <PaymentInboxTray
             payments={paymentInbox.payments}
             onReview={reviewPayment}
             onDiscard={paymentInbox.remove}
+            onSplit={paymentInbox.split}
           />
           {targetId && <ReferenceChip onClear={clearTargetId} />}
         </div>
@@ -1309,6 +1343,7 @@ const Transactions = () => {
             onRowDoubleClick={handleRowDoubleClick}
             accountCurrencyMap={accountCurrencyMap}
             balances={runningBalances}
+            outlooks={paymentWarnings}
             view={layout === "table" ? "responsive" : "cards"}
             activeTransactionId={
               layout === "split" ? (detailTransaction?.id ?? null) : null
@@ -1424,7 +1459,7 @@ const Transactions = () => {
             // The context's own add and update: they keep both sides of a
             // transfer, where the data provider writes just the one row.
             const payload = {
-              ...scheduleFromForm(values, accounts),
+              ...scheduleFromForm(values, accounts, scheduledTransactionToEdit),
               user_id: activeLedger?.id || "local-user",
             };
 

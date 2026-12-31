@@ -499,6 +499,42 @@ Each entry records why something was built the way it was, and what it cost.
         - **Pros**: Nothing new leaves the device and no dependency was added. Nobody is shut out of their own data.
         - **Cons**: A lost website passkey costs that browser's books unless a backup exists (the set-up card warns), anyone at the screen can erase a browser's books from the cover (not read them), a device with no screen lock gets only a click, and developer tools on the website can step round the cover, so it must never be described as security. Windows Hello and the Mac Watch or password fallback are not built.
 
+- **[2026-12] Account warnings are worked out on the device each time, never saved**
+    - **Context**: People want to see which account runs short, and when, before it happens.
+    - **Decision**: `accountOutlook.ts` adds the scheduled payments of the coming days to today's balance whenever Accounts or Transactions is drawn. Only the person's own choices are stored: `min_balance` and `closed` on the account. It judges the balance at the end of a day, and gives loans no limit unless one is set.
+    - **Consequences**:
+        - **Pros**: Nothing to keep in step after an edit, import or sync, and both screens always agree. Older backups and synced devices need no migration.
+        - **Cons**: It looks only 7 days (accounts) or 31 days (payments) ahead, and shows in the app only: there is no notification.
+
+- **[2026-12] Amount boxes are text boxes that work out sums**
+    - **Context**: People want to add up a few prices while entering an amount, and to type digits without a decimal key. A number box refuses both, and shows the page's decimal mark instead of the device's.
+    - **Decision**: One `AmountInput` for every amount, read by `amountEntry.ts`. A row of operator keys sits above the phone's own keypad; there is no keypad of our own. Filling in the decimals is a device setting and off by default. The decimals follow the currency.
+    - **Consequences**:
+        - **Pros**: Paste, autofill and screen readers keep working. Forms receive a finished amount and know nothing about sums.
+        - **Cons**: The row depends on how each phone reports its keyboard's height, so it needs a check on real phones.
+
+- **[2026-12] A schedule entered late asks about the payments it missed**
+    - **Context**: Past start dates were blocked, because missed dates are never posted by themselves. Someone a few days late had to start a month later.
+    - **Decision**: A new schedule can start up to a year ago. Saving asks whether to record the missed days, then the schedule is saved with its next date.
+    - **Consequences**:
+        - **Pros**: Nothing is posted without being asked for, and recorded payments belong to the series.
+        - **Cons**: Editing a saved schedule still only moves it forward.
+
+- **[2026-12] Payments missed while the app was closed wait for an answer**
+    - **Context**: There is no server, so nothing is posted while the app is closed. Such a day was passed over without a word, and people found a payment missing weeks later.
+    - **Decision**: The day is kept on the schedule (`missed_dates`) and Transactions asks: Add or Skip. It is never posted by itself, because the person may have typed it in, or not paid it.
+    - **Consequences**:
+        - **Pros**: Nothing is lost or invented, and the question syncs with the schedule, so one device answers for all.
+        - **Cons**: Days missed before this version are not known. A device on an older version does not ask.
+    - **When the clock was wrong**: A "missed" day later than today can only come from a device clock that ran ahead. It is not shown, and the schedule goes back to it (`clockWentBack`).
+
+- **[2026-12] One rule works out every schedule date**
+    - **Context**: Adding a month to 31 January gave 3 March, and the schedule stayed on the 3rd. Screens, forecast and posting each did their own sums.
+    - **Decision**: `repeatRule.ts` works out every date. The day a schedule aims for (`repeat_on`) is saved apart from its next date.
+    - **Consequences**:
+        - **Pros**: Month ends, named days and weekends agree everywhere, also in the Local API.
+        - **Cons**: A device on an older version ignores the rule until it is updated.
+
 <!--
 Template for a new entry:
 

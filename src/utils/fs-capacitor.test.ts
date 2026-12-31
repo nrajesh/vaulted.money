@@ -4,7 +4,10 @@ const mocks = vi.hoisted(() => ({
   write: vi.fn(),
   read: vi.fn(),
   persist: vi.fn(),
+  deleteBill: vi.fn(),
   writeFile: vi.fn(),
+  stat: vi.fn(),
+  deleteFile: vi.fn(),
   pickDirectory: vi.fn(),
   platform: { value: "ios" },
 }));
@@ -15,10 +18,16 @@ vi.mock("@capacitor/core", () => ({
     write: mocks.write,
     read: mocks.read,
     persist: mocks.persist,
+    deleteBill: mocks.deleteBill,
   }),
 }));
 vi.mock("@capacitor/filesystem", () => ({
-  Filesystem: { writeFile: mocks.writeFile, readFile: vi.fn() },
+  Filesystem: {
+    writeFile: mocks.writeFile,
+    readFile: vi.fn(),
+    stat: mocks.stat,
+    deleteFile: mocks.deleteFile,
+  },
   Directory: { Documents: "DOCUMENTS" },
   Encoding: { UTF8: "utf8" },
 }));
@@ -28,6 +37,7 @@ vi.mock("@capawesome/capacitor-file-picker", () => ({
 
 import {
   getCapacitorDirectoryHandle,
+  deleteCapacitorFile,
   writeCapacitorFile,
   readCapacitorFile,
 } from "./fs-capacitor";
@@ -126,6 +136,36 @@ describe("bills subfolder", () => {
     expect(mocks.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({ path: "file:///old//bills/vm-bill-1.json" }),
     );
+  });
+
+  it("deletes a bill through the native plugin, or the Filesystem one", async () => {
+    await deleteCapacitorFile(
+      packFolder("file:///a/", "QUJD"),
+      "vm-bill-1.json",
+      "bills",
+    );
+    expect(mocks.deleteBill).toHaveBeenCalledWith({
+      bookmark: "QUJD",
+      name: "vm-bill-1.json",
+      subfolder: "bills",
+    });
+    expect(mocks.deleteFile).not.toHaveBeenCalled();
+
+    await deleteCapacitorFile("file:///old", "vm-bill-1.json", "bills");
+    expect(mocks.deleteFile).toHaveBeenCalledExactlyOnceWith({
+      path: "file:///old/bills/vm-bill-1.json",
+    });
+    // Already gone: nothing to do, and no error.
+    mocks.stat.mockRejectedValueOnce(new Error("missing"));
+    await deleteCapacitorFile("file:///old", "vm-bill-1.json", "bills");
+    expect(mocks.deleteFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses to delete anything but a bill", async () => {
+    await expect(
+      deleteCapacitorFile(packFolder("file:///a/", "QUJD"), "ledger.json"),
+    ).rejects.toThrow();
+    expect(mocks.deleteBill).not.toHaveBeenCalled();
   });
 
   it("refuses any other subfolder name", async () => {
