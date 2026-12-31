@@ -7,52 +7,54 @@ import EntityManagementPage from "./EntityManagementPage";
 
 type Row = { id: string; name: string };
 
-const renderPage = (
+const page = (
   selectedRows: string[],
   selectionActions?: React.ReactNode,
   more: Partial<React.ComponentProps<typeof EntityManagementPage<Row>>> = {},
-) =>
-  render(
-    <MemoryRouter>
-      <TooltipProvider>
-        <EntityManagementPage<Row>
-          title="Payees"
-          entityName="Payee"
-          entityNamePlural="Payees"
-          data={[{ id: "1", name: "Albert Heijn" }]}
-          isLoading={false}
-          columns={[]}
-          searchTerm=""
-          setSearchTerm={vi.fn()}
-          currentPage={1}
-          setCurrentPage={vi.fn()}
-          itemsPerPage={10}
-          selectedRows={selectedRows}
-          isImporting={false}
-          fileInputRef={{ current: null }}
-          isLoadingMutation={false}
-          handleAddClick={vi.fn()}
-          handleEditClick={vi.fn()}
-          handleDeleteClick={vi.fn()}
-          confirmDelete={vi.fn()}
-          handleBulkDeleteClick={vi.fn()}
-          handleSelectAll={vi.fn()}
-          handleRowSelect={vi.fn()}
-          handleImportClick={vi.fn()}
-          handleFileChange={vi.fn()}
-          handleExportClick={vi.fn()}
-          isConfirmOpen={false}
-          setIsConfirmOpen={vi.fn()}
-          isDialogOpen={false}
-          setIsDialogOpen={vi.fn()}
-          selectedEntity={null}
-          TableComponent={() => <div />}
-          selectionActions={selectionActions}
-          {...more}
-        />
-      </TooltipProvider>
-    </MemoryRouter>,
-  );
+) => (
+  <MemoryRouter>
+    <TooltipProvider>
+      <EntityManagementPage<Row>
+        title="Payees"
+        entityName="Payee"
+        entityNamePlural="Payees"
+        data={[{ id: "1", name: "Albert Heijn" }]}
+        isLoading={false}
+        columns={[]}
+        searchTerm=""
+        setSearchTerm={vi.fn()}
+        currentPage={1}
+        setCurrentPage={vi.fn()}
+        itemsPerPage={10}
+        selectedRows={selectedRows}
+        isImporting={false}
+        fileInputRef={{ current: null }}
+        isLoadingMutation={false}
+        handleAddClick={vi.fn()}
+        handleEditClick={vi.fn()}
+        handleDeleteClick={vi.fn()}
+        confirmDelete={vi.fn()}
+        handleBulkDeleteClick={vi.fn()}
+        handleSelectAll={vi.fn()}
+        handleRowSelect={vi.fn()}
+        handleImportClick={vi.fn()}
+        handleFileChange={vi.fn()}
+        handleExportClick={vi.fn()}
+        isConfirmOpen={false}
+        setIsConfirmOpen={vi.fn()}
+        isDialogOpen={false}
+        setIsDialogOpen={vi.fn()}
+        selectedEntity={null}
+        TableComponent={() => <div />}
+        selectionActions={selectionActions}
+        {...more}
+      />
+    </TooltipProvider>
+  </MemoryRouter>
+);
+
+const renderPage = (...given: Parameters<typeof page>) =>
+  render(page(...given));
 
 // The bar is the element that carries the "N selected" text's toolbar class.
 const selectionBar = () =>
@@ -121,6 +123,18 @@ describe("EntityManagementPage rearranging", () => {
     touch(true);
     renderPage(["1"], undefined, accounts);
     expect(rearrange()).toBeNull();
+  });
+
+  it("is over once something is selected, also after clearing it", () => {
+    touch(true);
+    const { rerender } = renderPage([], undefined, accounts);
+    fireEvent.click(rearrange()!);
+    expect(handles()).toBe(1);
+    rerender(page(["1"], undefined, accounts));
+    expect(handles()).toBe(0);
+    rerender(page([], undefined, accounts));
+    expect(handles()).toBe(0);
+    expect(rearrange()).not.toBeNull();
   });
 
   it("keeps the handles for a mouse, and asks nothing on other lists", () => {

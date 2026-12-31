@@ -206,6 +206,8 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   // screen shows them only after Rearrange is tapped.
   const isTouchScreen = useIsTouchScreen();
   const [isArranging, setIsArranging] = React.useState(false);
+  // Selecting ends it: the bar with Done gives way to the selection bar.
+  if (isArranging && numSelected > 0) setIsArranging(false);
   const hasArrangeBar = !!onReorder && isTouchScreen && numSelected === 0;
   const clearSelection = () => {
     selectedRows.forEach((id) => handleRowSelect(id, false));

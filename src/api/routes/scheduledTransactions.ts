@@ -14,6 +14,7 @@ import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { settleMissed } from "@/utils/missedPayments";
 import {
   isMonthBased,
+  readRepeatOn,
   REPEAT_ON_PATTERN,
   settleRule,
 } from "@/utils/repeatRule";
@@ -128,6 +129,17 @@ function requireMonthsForDay(
   }
 }
 
+/** Refuses a weekend rule on a named day, which already says what it is. */
+function requireDayOfMonthForWeekends(
+  schedule: Pick<ScheduledTransaction, "repeat_on" | "weekend_rule">,
+) {
+  if (schedule.weekend_rule && readRepeatOn(schedule.repeat_on)) {
+    throw badRequest(
+      `"weekend_rule" needs a day of the month; this schedule repeats on "${schedule.repeat_on}"`,
+    );
+  }
+}
+
 /** Makes sure the account and vendor exist, as the UI does when saving. */
 async function ensurePayees(
   ctx: RouteContext,
@@ -198,6 +210,7 @@ export const scheduledTransactionRoutes: RouteDef[] = [
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
       const input = parse(baseSchema, ctx.body);
       requireMonthsForDay(input);
+      requireDayOfMonthForWeekends(input);
       const { date } = settleRule(input);
       requireEndAfterStart(date, input.end_date);
       const accounts = await loadAccountResources(ctx.services, ledger.id);
@@ -243,6 +256,12 @@ export const scheduledTransactionRoutes: RouteDef[] = [
       requireMonthsForDay({
         frequency: patch.frequency ?? existing.frequency,
         repeat_on: patch.repeat_on,
+        weekend_rule: patch.weekend_rule,
+      });
+      // Only one that is sent: naming a day clears a weekend rule already set.
+      requireDayOfMonthForWeekends({
+        repeat_on:
+          patch.repeat_on === undefined ? existing.repeat_on : patch.repeat_on,
         weekend_rule: patch.weekend_rule,
       });
       const updated: ScheduledTransaction = settleRule(

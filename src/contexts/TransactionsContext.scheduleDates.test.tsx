@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { undoRun } from "@/utils/changeHistory";
-import { missedPayments } from "@/utils/missedPayments";
+import { missedPayments, settleMissed } from "@/utils/missedPayments";
 import { catchUp, clockWentBack } from "@/utils/scheduleUtils";
 import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
@@ -587,6 +587,47 @@ describe("payments missed while the app was closed", () => {
     expect(entries).toHaveLength(2);
     expect(entries[0].transfer_id).toBe(entries[1].transfer_id);
     expect(entries.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
+    for (const side of await provider.getScheduledTransactions("home"))
+      expect(side.missed_dates).toEqual([]);
+  });
+
+  it("adds both of two equal payments answered together", async () => {
+    await waiting();
+    await waiting();
+    const result = await opened(2);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
+  it("adds nothing for a transfer when one side was already posted", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    const out = await waiting({ ...pair, vendor: "Savings" });
+    const back = await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    await opened(1);
+    await provider.addTransaction({
+      user_id: "home",
+      account: "Savings",
+      vendor: "Checking",
+      category: "Transfer",
+      amount: 950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+      recurrence_id: back.id,
+    });
+    await settleMissed(
+      provider,
+      "home",
+      [{ scheduleId: out.id, day: "2026-12-26" }],
+      true,
+    );
+    expect(await provider.getTransactions("home")).toHaveLength(1);
     for (const side of await provider.getScheduledTransactions("home"))
       expect(side.missed_dates).toEqual([]);
   });
