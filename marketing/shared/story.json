@@ -24,6 +24,26 @@
     "actions": [
       {
         "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 400
+      },
+      {
+        "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 800
+      },
+      {
+        "do": "click",
         "role": "combobox",
         "name": ""
       },
@@ -100,6 +120,26 @@
       {
         "do": "click",
         "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 400
+      },
+      {
+        "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 800
+      },
+      {
+        "do": "click",
+        "role": "button",
         "name": "List and details",
         "ifPresent": true
       },
@@ -108,10 +148,7 @@
         "ms": 1200
       }
     ],
-    "landscape": [
-      "duoInner",
-      "androidTablet"
-    ],
+    "landscape": ["duoInner", "androidTablet"],
     "highlight": {
       "text": "Earlier with",
       "minHeight": 300
@@ -138,6 +175,26 @@
       {
         "do": "click",
         "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 400
+      },
+      {
+        "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 800
+      },
+      {
+        "do": "click",
+        "role": "button",
         "name": "List and details",
         "ifPresent": true
       },
@@ -146,9 +203,7 @@
         "ms": 1200
       }
     ],
-    "landscape": [
-      "duoInner"
-    ],
+    "landscape": ["duoInner"],
     "companion": "duoOuter"
   },
   {
@@ -173,6 +228,26 @@
       }
     ],
     "actions": [
+      {
+        "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 400
+      },
+      {
+        "do": "click",
+        "role": "button",
+        "name": "Skip all",
+        "ifPresent": true
+      },
+      {
+        "do": "wait",
+        "ms": 800
+      },
       {
         "do": "wait",
         "ms": 1200
