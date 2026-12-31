@@ -52,7 +52,7 @@ import {
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { ScheduledTransaction } from "@/types/dataProvider";
 import { hasScheduleEnded } from "@/utils/scheduleUtils";
-import { repeatLabel } from "@/utils/repeatLabel";
+import { repeatText } from "@/utils/repeatLabel";
 import { SwipeableCard } from "@/components/cards/SwipeableCard";
 import type { CardAction } from "@/components/cards/cardActions";
 
@@ -383,7 +383,7 @@ export function ScheduledTransactionsTable({
                             </span>
                             <span>
                               {transaction.frequency
-                                ? repeatLabel(transaction.frequency, t)
+                                ? repeatText(transaction, t, i18n.language)
                                 : t("scheduled.table.na", {
                                     defaultValue: "N/A",
                                   })}
@@ -531,7 +531,7 @@ export function ScheduledTransactionsTable({
                               date instead. */}
                             <div className="min-[1100px]:hidden text-xs font-normal text-slate-500 dark:text-slate-400">
                               {transaction.frequency
-                                ? repeatLabel(transaction.frequency, t)
+                                ? repeatText(transaction, t, i18n.language)
                                 : t("scheduled.table.na", {
                                     defaultValue: "N/A",
                                   })}
@@ -539,7 +539,7 @@ export function ScheduledTransactionsTable({
                           </TableCell>
                           <TableCell className="hidden min-[1100px]:table-cell text-slate-500 dark:text-slate-400 text-sm">
                             {transaction.frequency
-                              ? repeatLabel(transaction.frequency, t)
+                              ? repeatText(transaction, t, i18n.language)
                               : t("scheduled.table.na", {
                                   defaultValue: "N/A",
                                 })}

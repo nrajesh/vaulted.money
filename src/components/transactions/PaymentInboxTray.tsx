@@ -52,7 +52,7 @@ export const PaymentInboxTray = ({
   const several = discarding.length > 1;
 
   return (
-    <section className="rounded-lg border-2 border-dashed border-amber-600 p-3 dark:border-amber-400">
+    <section className="mt-3 rounded-lg border-2 border-dashed border-amber-600 p-3 dark:border-amber-400">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
           <CreditCard className="h-4 w-4 shrink-0" aria-hidden />

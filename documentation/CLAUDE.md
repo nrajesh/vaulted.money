@@ -208,6 +208,8 @@ These came from adding swipe and long press to phone cards (2.1).
 
 **A wrapped card still has to fit its column.** A grid item that holds a `SwipeableCard` needs `min-w-0`, and the name inside takes the room that is left (`min-w-0 flex-1`, `break-words`, the amount wrapping below it), or at Larger text on a 360px phone the card overflows and the shell cuts off its right side. The card's Edit and Delete buttons stay in its top right corner (`self-start`, no `flex-wrap` on the row); they never drop onto a row of their own.
 
+**On a touch screen, reordering is off until asked for.** The handles on Accounts were caught while scrolling. `EntityManagementPage` shows them only after **Rearrange** in the bar at the bottom; a mouse keeps them.
+
 **The sliding layer is opaque.** Give `SwipeableCard` the card's radius (`className`) and the colour the card sits on (`contentClassName`), or a rectangle of the wrong colour shows behind it.
 
 ---
@@ -307,6 +309,12 @@ The same name can exist in several ledgers and mean different things. A query li
 
 **A transaction date is a day, saved as text with no time zone**
 Transaction and schedule dates are saved as `yyyy-MM-ddT12:00:00` (`toStoredDate`; a Dexie hook in `src/lib/storedDay.ts` applies it to every write). Never turn one into UTC text to read its day (`toISOString().slice`): use `formatDateToYYYYMMDD`. Tests must pass with `TZ=Pacific/Auckland`.
+
+**Dates of a schedule come from `src/utils/repeatRule.ts` only**
+31 January once became 3 March and stayed there. Never add months to a schedule's date yourself: use `nextScheduleDate(date, rule)`, with the rule from `startRule` when you go through several dates, and `settleRule` when saving. `repeat_on` holds the day it aims for ("31", "last-weekday"), because the date itself may be a shortened or moved one.
+
+**A due day that passed is asked about, never dropped**
+`catchUp` keeps it in the schedule's `missed_dates`, so it syncs, and `src/utils/missedPayments.ts` asks at the top of Transactions. Answer through `settleMissed`, which changes both sides of a transfer or nothing.
 
 **A due payment is posted once, even when a pass was cut short**
 The app can be closed between saving a due payment and moving its schedule on. `processScheduledTransactions` therefore looks for an entry of that schedule (or of the transfer's other half) on that day before it adds one. Keep `recurrence_id` and `is_scheduled_origin` on everything a schedule adds.

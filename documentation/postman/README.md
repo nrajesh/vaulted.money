@@ -4,7 +4,7 @@ This folder contains a ready-made Postman collection that exercises every endpoi
 
 | File                                               | Purpose                                |
 | -------------------------------------------------- | -------------------------------------- |
-| `vaulted-money-local-api.postman_collection.json`  | 257 requests in 18 folders, with tests |
+| `vaulted-money-local-api.postman_collection.json`  | 261 requests in 18 folders, with tests |
 | `vaulted-money-local-api.postman_environment.json` | `baseUrl` and `token` variables        |
 
 You do not need a Postman account or any special permissions. The API only listens on your own computer.
@@ -30,7 +30,7 @@ Open the collection → **Run** (Collection Runner), keep the order, and run.
 
 - Folders `00`–`15` are the safe flow, then `98 Cleanup`. Requests depend on earlier ones (for example, the ledger created in `01` is used everywhere), so run them in order. Individual requests can be re-sent, but if a folder fails midway, re-run from `01`.
 - **Untick `99 Optional (changes your settings)`** unless you want those side effects (it overwrites your stored exchange rates from the internet).
-- A passing run is 255 requests (everything except the two in `99`) with 689 assertions and no failures.
+- A passing run is 259 requests (everything except the two in `99`) with 697 assertions and no failures.
 
 ### What it touches in your real app
 
@@ -58,7 +58,7 @@ The app UI refreshes during the run and reloads once at the end (deleting a ledg
 | 00 Smoke and security                                       | health, endpoint index, OpenAPI document, missing/wrong token (401), browser `Origin` (403), 404/405                                                                         |
 | 01 Ledgers · 02 Accounts · 03 Vendors · 04 Categories       | CRUD, renames, merges, conflict (409) and validation (400) cases                                                                                                             |
 | 05 Transactions                                             | create, bulk, linked transfers, every filter, pagination, balance arithmetic                                                                                                 |
-| 06 Recurring transactions                                   | CRUD, skip a date or the next one, invalid frequency                                                                                                                         |
+| 06 Recurring transactions                                   | CRUD, skip a date or the next one, the day it repeats on, missed payments, invalid frequency                                                                                 |
 | 07 Budgets · 08 Currencies · 09 Languages · 10 AI providers | CRUD plus checks that API keys are never echoed                                                                                                                              |
 | 11 Analytics, insights and reports                          | JSON, CSV and file downloads, currency conversion, error cases                                                                                                               |
 | 12 Backups                                                  | plain and encrypted export, restore round-trips, wrong password, missing confirmation; list safety copies and restore errors (never a real restore)                          |

@@ -86,7 +86,8 @@ import { DateShortcuts } from "./DateShortcuts";
 import { DayField } from "./DayField";
 import { dayAfter } from "@/utils/dayAfter";
 import { ScheduleRepeat } from "./ScheduleRepeat";
-import { readInterval } from "@/utils/scheduleInterval";
+import { readRepeat, repeatRuleOf } from "@/utils/repeatChoice";
+import { settleRule } from "@/utils/repeatRule";
 
 interface AddEditTransactionDialogProps {
   isOpen: boolean;
@@ -364,12 +365,10 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
   });
 
   // "Every 3 months": a schedule takes any interval, not only the named ones.
-  const [every, setEvery] = React.useState({ value: "1", unit: "m" });
+  const [every, setEvery] = React.useState(() => readRepeat());
   React.useEffect(() => {
     if (isOpen) {
-      setEvery(
-        readInterval(transactionToEdit?.frequency as string | undefined),
-      );
+      setEvery(readRepeat(transactionToEdit));
     }
   }, [isOpen, transactionToEdit]);
 
@@ -732,11 +731,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
 
   const saveSchedule = (values: AddEditTransactionFormValues) => {
     const count = parseInt(every.value, 10);
+    const rule = repeatRuleOf(every, values.date);
+    // "The last weekday" from the 12th on starts at the end of that month.
+    const start = settleRule({ ...rule, date: values.date }).date.slice(0, 10);
     const late =
       !transactionToEdit?.id && count >= 1
         ? missedDates({
-            date: values.date,
-            frequency: `${count}${every.unit}`,
+            ...rule,
+            date: start,
             endDate: values.recurrenceEndDate,
           })
         : null;
@@ -766,7 +768,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
       [
         "recurrenceEndDate",
         (!!values.recurrenceEndDate &&
-          values.recurrenceEndDate <= values.date &&
+          values.recurrenceEndDate <= start &&
           t("scheduled.dialog.errors.endDate", {
             defaultValue: "Must be after the start date",
           })) ||
@@ -793,14 +795,14 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
     const incoming =
       transactionType === "income" || (isTransfer && isIncomingLeg);
     const saved = {
-      date: values.date,
+      date: start,
       account: values.account,
       vendor: values.vendor,
       category: values.category,
       sub_category: values.sub_category,
       amount: incoming ? Math.abs(values.amount) : -Math.abs(values.amount),
       remarks: values.remarks,
-      frequency: `${count}${every.unit}`,
+      ...rule,
       frequency_value: count,
       frequency_unit: every.unit,
       recurrence_end_date: values.recurrenceEndDate,
@@ -1727,6 +1729,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                               <ScheduleRepeat
                                 row
                                 every={every}
+                                date={watchedStart}
                                 onChange={(next) => {
                                   setEvery(next);
                                   form.clearErrors("recurrenceFrequency");
@@ -2176,6 +2179,7 @@ const AddEditTransactionDialog: React.FC<AddEditTransactionDialogProps> = ({
                           {schedule ? (
                             <ScheduleRepeat
                               every={every}
+                              date={watchedStart}
                               onChange={(next) => {
                                 setEvery(next);
                                 form.clearErrors("recurrenceFrequency");

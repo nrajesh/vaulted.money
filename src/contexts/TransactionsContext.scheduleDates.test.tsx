@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { catchUp } from "@/utils/scheduleUtils";
 import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { TransactionsProvider, useTransactions } from "./TransactionsContext";
@@ -486,4 +487,161 @@ describe("schedules entered late", () => {
     expect(transactions).toHaveLength(4);
     expect(transactions.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
   });
+});
+
+/* A due day that passed while the app was closed used to vanish. */
+describe("payments missed while the app was closed", () => {
+  beforeEach(async () => {
+    process.env.TZ = originalTimeZone ?? "UTC";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Savings", true, "home");
+  });
+  afterEach(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    vi.useRealTimers();
+  });
+
+  /** A schedule made well before the days it missed. */
+  const waiting = async (fields: object = {}) => {
+    vi.setSystemTime(new Date(2026, 5, 1, 9));
+    const made = await provider.addScheduledTransaction({
+      user_id: "home",
+      account: "Checking",
+      vendor: "Harbour Rentals",
+      category: "Housing",
+      amount: -950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+      frequency: "3m",
+      ...fields,
+    });
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    return made;
+  };
+  const opened = async (count: number) => {
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(() =>
+      expect(result.current.missedPayments).toHaveLength(count),
+    );
+    return result;
+  };
+  const days = async () =>
+    (await provider.getScheduledTransactions("home")).map((s) =>
+      formatDateToYYYYMMDD(s.date),
+    );
+
+  it("asks, and adds the payment on the day it was due", async () => {
+    const made = await waiting();
+    const result = await opened(1);
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    expect(await days()).toEqual(["2027-03-26"]);
+    triggerExport.mockClear();
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const entries = await provider.getTransactions("home");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      date: "2026-12-26T12:00:00",
+      amount: -950,
+      recurrence_id: made.id,
+      is_scheduled_origin: true,
+    });
+    expect(triggerExport).toHaveBeenCalled();
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+  });
+
+  it("leaves a skipped one out and does not ask again", async () => {
+    await waiting();
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, false),
+    );
+    await waitFor(() => expect(result.current.missedPayments).toEqual([]));
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    const [saved] = await provider.getScheduledTransactions("home");
+    expect(saved.missed_dates).toEqual([]);
+  });
+
+  it("asks once for a transfer and adds both sides", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    await waiting({ ...pair, vendor: "Savings" });
+    await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    const result = await opened(1);
+    expect(result.current.missedPayments[0].schedule.amount).toBe(-950);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const entries = await provider.getTransactions("home");
+    expect(entries).toHaveLength(2);
+    expect(entries[0].transfer_id).toBe(entries[1].transfer_id);
+    expect(entries.reduce((sum, entry) => sum + entry.amount, 0)).toBe(0);
+    for (const side of await provider.getScheduledTransactions("home"))
+      expect(side.missed_dates).toEqual([]);
+  });
+
+  it("asks about a one-time payment too, which then has ended", async () => {
+    await waiting({ frequency: "One-time" });
+    await opened(1);
+    const [saved] = await provider.getScheduledTransactions("home");
+    expect(formatDateToYYYYMMDD(saved.end_date!)).toBe("2026-12-26");
+  });
+
+  it("does not ask about one that was typed in by hand", async () => {
+    await waiting();
+    await provider.addTransaction({
+      user_id: "home",
+      account: "Checking",
+      vendor: "Harbour Rentals",
+      category: "Housing",
+      amount: -950,
+      currency: "EUR",
+      date: "2026-12-26T12:00:00",
+    });
+    const { result } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => expect(await days()).toEqual(["2027-03-26"]));
+    await waitFor(() =>
+      expect(result.current.transactions.length).toBeGreaterThan(0),
+    );
+    expect(result.current.missedPayments).toEqual([]);
+  });
+
+  it("goes back to the 31st after a short month", async () => {
+    await waiting({ date: "2026-11-30T12:00:00", frequency: "1m" });
+    await provider.updateScheduledTransaction({
+      ...(await provider.getScheduledTransactions("home"))[0],
+      repeat_on: "31",
+    });
+    await opened(1);
+    expect(await days()).toEqual(["2026-12-31"]);
+  });
+});
+
+it("never asks about days from before the schedule was made", () => {
+  const made = {
+    id: "s",
+    user_id: "home",
+    account: "Checking",
+    vendor: "Gym",
+    category: "Health",
+    amount: -30,
+    currency: "EUR",
+    date: "2026-09-05T12:00:00",
+    frequency: "1m",
+    created_at: "2026-11-20T09:00:00.000Z",
+    ignored_dates: [],
+  };
+  const now = new Date(2026, 11, 28, 9);
+  expect(catchUp(made, now).missed_dates).toEqual(["2026-12-05T12:00:00"]);
+  const skipped = { ...made, ignored_dates: ["2026-12-05T12:00:00"] };
+  expect(catchUp(skipped, now)).not.toHaveProperty("missed_dates");
 });

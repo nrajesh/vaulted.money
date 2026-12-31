@@ -42,6 +42,10 @@ export const generatedRows = async (
         s.frequency,
         s.end_date ?? "",
         s.remarks ?? "",
+        // Only when set, so rows saved before these existed still match.
+        ...(s.repeat_on || s.weekend_rule
+          ? [s.repeat_on ?? "", s.weekend_rule ?? ""]
+          : []),
       ]),
     }));
   }

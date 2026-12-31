@@ -259,6 +259,11 @@ export const GROUPS = [
       own("delete scheduled", "Delete", [{ name: "id", label: "Payee or ID", argument: true, required: true, value: "Riverside Gym" }]),
     ],
     more: [
+      api("answer missed payments", "Answer missed payments", `POST ${L}/scheduled-transactions/{id}/missed`, [
+        id("schedules", "Riverside Gym"),
+        { name: "action", label: "Add them or skip them (add, skip)", required: true, value: "add" },
+        { ...DATE, label: "Only this date (empty is all of them)" },
+      ], { find: `${L}/scheduled-transactions` }),
       api("suggest schedules", "Find payments that repeat", `GET ${L}/scheduled-transactions/suggestions`),
     ],
   },

@@ -58,6 +58,7 @@ vi.mock("@/contexts/TransactionsContext", () => {
       updateTransaction: mocks.updateTransaction,
       setOperationProgress: noop,
       invalidateAllData: noop,
+      missedPayments: [],
     }),
   };
 });

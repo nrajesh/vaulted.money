@@ -4,6 +4,7 @@ import type {
   ScheduledTransaction,
   Transaction,
 } from "@/types/dataProvider";
+import { firstOnRule, nextScheduleDate, startRule } from "@/utils/repeatRule";
 
 /**
  * Builds the demo ledgers as plain data: no database, no clock, no randomness
@@ -104,6 +105,8 @@ const addMonthsClamped = (date: Date, months: number, dayOfMonth?: number) => {
   target.setDate(Math.min(dayOfMonth ?? date.getDate(), lastDay));
   return atNoon(target);
 };
+
+const LAST_WEEKDAY = { frequency: "Monthly", repeat_on: "last-weekday" };
 
 /** `years` and `extraMonths` back from today, so history is always relative. */
 const monthsAgo = (now: Date, years: number, extraMonths: number) =>
@@ -281,8 +284,12 @@ class Sim {
     from: Date;
     endDate?: Date;
     dayOfMonth?: number;
+    /** A named day, such as "last-weekday"; `from` must be one. */
+    repeatOn?: string;
     remarks: string;
     ignoredDates?: Date[];
+    /** The latest one before today came due while the app was closed. */
+    missedLast?: boolean;
     /**
      * The vendor shares an account's name but this is a normal payment to it,
      * not a transfer ("Transfer between my accounts" off).
@@ -296,6 +303,11 @@ class Sim {
   }) {
     const next = (date: Date): Date => {
       const f = spec.frequency;
+      if (spec.repeatOn)
+        return nextScheduleDate(date, {
+          frequency: f,
+          repeat_on: spec.repeatOn,
+        });
       if (f === "Weekly") return addDays(date, 7);
       if (f === "Daily") return addDays(date, 1);
       if (f === "Yearly") return addMonthsClamped(date, 12);
@@ -310,6 +322,7 @@ class Sim {
       return addMonthsClamped(date, 1, spec.dayOfMonth);
     };
     const ignored = (spec.ignoredDates ?? []).map(atNoon);
+    const missed: Date[] = [];
     let date = atNoon(spec.from);
     const horizon = spec.endDate ? atNoon(spec.endDate) : null;
     let guard = 0;
@@ -318,7 +331,14 @@ class Sim {
       (!horizon || date <= horizon) &&
       guard++ < 5000
     ) {
-      if (!ignored.some((d) => sameDay(d, date))) {
+      if (
+        spec.missedLast &&
+        date < this.now &&
+        next(date) >= this.now &&
+        !sameDay(date, this.now)
+      ) {
+        missed.push(date);
+      } else if (!ignored.some((d) => sameDay(d, date))) {
         const out = spec.amount(date);
         if (spec.transferTo) {
           this.transfer(
@@ -356,6 +376,10 @@ class Sim {
       remarks: spec.remarks,
       date: date.toISOString(),
       ignored_dates: ignored.map((d) => d.toISOString()),
+      ...(spec.repeatOn && { repeat_on: spec.repeatOn }),
+      ...(missed.length > 0 && {
+        missed_dates: missed.map((d) => d.toISOString()),
+      }),
     };
     const outNow = spec.amount(this.now);
     if (spec.transferTo) {
@@ -393,6 +417,94 @@ class Sim {
         ...(spec.normalPayment ? { single_sided: true } : {}),
       });
     }
+  }
+
+  /**
+   * A schedule that has made nothing yet, so the ledger's past stays as it is.
+   * `missed` are days that came due while the app was closed: they wait under
+   * "Missed payments". Without `date` it follows the last missed day.
+   */
+  planned(spec: {
+    key: string;
+    account: string;
+    /** Left out for a transfer, which names the other account. */
+    vendor?: string;
+    category?: string;
+    subCategory?: string;
+    amount: number;
+    frequency: string;
+    repeatOn?: string;
+    weekendRule?: "before" | "after";
+    missed?: Date[];
+    remarks: string;
+    transferTo?: { account: string; amountIn: number };
+  }) {
+    const rule = {
+      frequency: spec.frequency,
+      repeat_on: spec.repeatOn ?? null,
+      weekend_rule: spec.weekendRule ?? null,
+    };
+    const missed = spec.missed ?? [];
+    const last = missed[missed.length - 1];
+    const next = last
+      ? nextScheduleDate(last, startRule(rule, last))
+      : firstOnRule(addDays(this.now, 1), rule);
+    const common = {
+      ...startRule(rule, last ?? next),
+      date: next.toISOString(),
+      // A one-time payment has no next one: it ends on its own day.
+      end_date:
+        last && spec.frequency === "One-time" ? last.toISOString() : null,
+      ignored_dates: [],
+      ...(missed.length > 0 && {
+        missed_dates: missed.map((day) => day.toISOString()),
+      }),
+      remarks: spec.remarks,
+    };
+    const { transferTo, account } = spec;
+    if (!transferTo) {
+      this.scheduled.push({
+        key: spec.key,
+        ...common,
+        account,
+        vendor: spec.vendor!,
+        category: spec.category!,
+        sub_category: spec.subCategory ?? null,
+        amount: spec.amount,
+        currency: this.currencyOf(account),
+      });
+      return;
+    }
+    const transfer = {
+      ...common,
+      category: "Transfer",
+      sub_category: null,
+      transfer_id: `demo-${this.slug}-schedule-${spec.key}`,
+    };
+    this.scheduled.push(
+      {
+        key: spec.key,
+        ...transfer,
+        account,
+        vendor: transferTo.account,
+        amount: -Math.abs(spec.amount),
+        currency: this.currencyOf(account),
+      },
+      {
+        key: `${spec.key}-mirror`,
+        ...transfer,
+        account: transferTo.account,
+        vendor: account,
+        amount: transferTo.amountIn,
+        currency: this.currencyOf(transferTo.account),
+      },
+    );
+  }
+
+  /** A day of the month that falls on a Saturday soon, to see it moved. */
+  saturdaySoon() {
+    const day = addDays(this.now, 6);
+    return String(addDays(day, 6 - day.getDay()).getDate());
   }
 }
 
@@ -1759,6 +1871,73 @@ const buildHome = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     },
   ];
 
+  // ---- Waiting under "Missed payments", and days worth seeing ----
+  sim.planned({
+    key: "windows",
+    account: CHECK,
+    vendor: "Klarblick Window Cleaning",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -48,
+    frequency: "3m",
+    missed: [addDays(now, -5)],
+    remarks: "Windows – every three months",
+  });
+  sim.planned({
+    key: "holiday-pot",
+    account: CHECK,
+    amount: 150,
+    frequency: "Monthly",
+    missed: [addDays(now, -2)],
+    remarks: "Holiday pot 🏖️",
+    transferTo: { account: SAVE, amountIn: 150 },
+  });
+  sim.planned({
+    key: "sofa",
+    account: CHECK,
+    vendor: "Two Strong Movers",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -65,
+    frequency: "One-time",
+    missed: [addDays(now, -1)],
+    remarks: "Old sofa taken away",
+  });
+  sim.planned({
+    key: "storage",
+    account: CHECK,
+    vendor: "Lagerfuchs Storage",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -39,
+    frequency: "Monthly",
+    repeatOn: "31",
+    remarks: "Storage unit – last day in shorter months",
+  });
+  sim.planned({
+    key: "piano",
+    account: CHECK,
+    vendor: "Music School Allegretto",
+    category: "Education",
+    subCategory: "Courses",
+    amount: -72,
+    frequency: "Monthly",
+    repeatOn: sim.saturdaySoon(),
+    weekendRule: "before",
+    remarks: "Piano lessons 🎹 – the Friday before a weekend",
+  });
+  sim.planned({
+    key: "book-club",
+    account: CASH,
+    vendor: "Reading Circle",
+    category: "Entertainment",
+    subCategory: "Books",
+    amount: -8,
+    frequency: "Monthly",
+    repeatOn: "second-tuesday",
+    remarks: "Book club – every second Tuesday of the month",
+  });
+
   return {
     ledger: {
       name: "Home Budget",
@@ -2007,6 +2186,39 @@ const buildChild = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     now.getMonth(),
     1,
   ).toISOString();
+  // Seven weeks away from the app: enough for "Show all" and "Add all".
+  sim.planned({
+    key: "swimming",
+    account: ALLOW,
+    vendor: "Seepferdchen Swimming Club",
+    category: "Hobbies",
+    subCategory: "Sports",
+    amount: -4,
+    frequency: "Weekly",
+    missed: [7, 6, 5, 4, 3, 2, 1].map((weeks) => addDays(now, 4 - 7 * weeks)),
+    remarks: "Swimming lesson 🏊",
+  });
+  sim.planned({
+    key: "comics",
+    account: POCKET,
+    vendor: "Comic Corner",
+    category: "Education",
+    subCategory: "Books",
+    amount: -3.5,
+    frequency: "Monthly",
+    repeatOn: "first-saturday",
+    remarks: "New comic on the first Saturday",
+  });
+  sim.planned({
+    key: "round-up",
+    account: ALLOW,
+    amount: 5,
+    frequency: "Monthly",
+    repeatOn: "last-day",
+    remarks: "What is left at the end of the month",
+    transferTo: { account: ISA, amountIn: 5 },
+  });
+
   return {
     ledger: {
       name: "Child Budget",
@@ -2208,8 +2420,9 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
               Math.floor((d.getTime() - start.getTime()) / (365 * DAY_MS))),
       ),
     frequency: "Monthly",
-    from: addMonthsClamped(start, 0, 27),
-    dayOfMonth: 27,
+    // Paid like many salaries: on the last weekday of the month.
+    from: firstOnRule(addMonthsClamped(start, 0, 15), LAST_WEEKDAY),
+    repeatOn: LAST_WEEKDAY.repeat_on,
     remarks: "Share of salary set aside for India",
   });
   sim.recurring({
@@ -2354,6 +2567,51 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     now.getMonth(),
     1,
   ).toISOString();
+  // One missed in rupees, and one missed transfer between two currencies.
+  sim.planned({
+    key: "water-tanker",
+    account: FLAT,
+    vendor: "Sagar Water Tankers",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -1800,
+    frequency: "Monthly",
+    missed: [addDays(now, -4)],
+    remarks: "Water tanker for the building",
+  });
+  sim.planned({
+    key: "repair-pot",
+    account: HUB,
+    amount: 120,
+    frequency: "Monthly",
+    missed: [addDays(now, -3)],
+    remarks: "Repairs pot € → ₹",
+    transferTo: { account: FLAT, amountIn: round2(120 * fx(now)) },
+  });
+  sim.planned({
+    key: "lift",
+    account: FLAT,
+    vendor: "Pragati Lift Service",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -950,
+    frequency: "Monthly",
+    repeatOn: sim.saturdaySoon(),
+    weekendRule: "after",
+    remarks: "Lift service – the Monday after a weekend",
+  });
+  sim.planned({
+    key: "building-insurance",
+    account: FLAT,
+    vendor: "Neelam General Insurance",
+    category: "Housing",
+    subCategory: "Maintenance",
+    amount: -6400,
+    frequency: "Yearly",
+    repeatOn: "fourth-thursday",
+    remarks: "Building insurance – fourth Thursday, once a year",
+  });
+
   return {
     ledger: {
       name: "Offshore",
@@ -2576,6 +2834,8 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "3m",
     from: addMonthsClamped(start, 2, 15),
     dayOfMonth: 15,
+    // Waits under "Missed payments" for Add or Skip.
+    missedLast: true,
     remarks: "Quarterly bookkeeping & VAT filing",
   });
   sim.recurring({
@@ -2748,6 +3008,52 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     now.getMonth(),
     1,
   ).toISOString();
+  // Money in can be missed too. The daily one is how to see it happen: leave
+  // the app closed for two days and yesterday's waits at the top.
+  sim.planned({
+    key: "workshop",
+    account: BANK,
+    vendor: "Lantern Street Studio",
+    category: "Income",
+    subCategory: "Retainer",
+    amount: 600,
+    frequency: "Monthly",
+    missed: [addDays(now, -3)],
+    remarks: "Monthly workshop fee",
+  });
+  sim.planned({
+    key: "daily-backup",
+    account: BANK,
+    vendor: "Nimbusnest Backups",
+    category: "Software",
+    subCategory: "Subscriptions",
+    amount: -1.5,
+    frequency: "Daily",
+    remarks: "Pay per day backup storage",
+  });
+  sim.planned({
+    key: "assistant",
+    account: BANK,
+    vendor: "Robin Vale Assistance",
+    category: "Professional Fees",
+    subCategory: "Accounting",
+    amount: -380,
+    frequency: "Monthly",
+    repeatOn: "last-friday",
+    remarks: "Virtual assistant – last Friday",
+  });
+  sim.planned({
+    key: "meetup",
+    account: CARD,
+    vendor: "Founders Table",
+    category: "Meals",
+    subCategory: "Client Dinner",
+    amount: -45,
+    frequency: "2m",
+    repeatOn: "first-monday",
+    remarks: "Meet-up dinner – first Monday, every two months",
+  });
+
   return {
     ledger: {
       name: "Freelance Studio",

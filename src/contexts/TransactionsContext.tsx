@@ -1,15 +1,22 @@
 import { compareForPicking } from "@/utils/accountOrder";
+import { startRule } from "@/utils/repeatRule";
+import {
+  missedPayments as findMissedPayments,
+  settleMissed,
+  type MissedPayment,
+} from "@/utils/missedPayments";
 import { isTextEditingTarget } from "@/utils/isTextEditingTarget";
 import * as React from "react";
 import {
   formatDateToYYYYMMDD,
-  atLocalNoon,
   parseStoredDate,
   toStoredDate,
 } from "@/lib/utils";
 import { syncTransferLeg } from "@/utils/transferSync";
 import {
   hasScheduleEnded,
+  catchUp,
+  movedTo,
   nextScheduleDate,
   isSkipped,
 } from "@/utils/scheduleUtils";
@@ -131,6 +138,13 @@ interface TransactionsContextType {
 
   /** Checks for due scheduled transactions and creates real transactions from them */
   processScheduledTransactions: () => Promise<void>;
+  /** Scheduled payments whose day passed while the app was closed. */
+  missedPayments: MissedPayment[];
+  /** Records missed payments on their own day, or leaves them out. */
+  settleMissedPayments: (
+    payments: MissedPayment[],
+    add: boolean,
+  ) => Promise<void>;
 
   /** Current progress of a long-running operation (like import or demo generation) */
   operationProgress: OperationProgress | null;
@@ -1211,6 +1225,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             ...pair,
             date: transaction.date,
             frequency: transaction.frequency,
+            repeat_on: transaction.repeat_on,
+            weekend_rule: transaction.weekend_rule,
             end_date: transaction.end_date,
             remarks: transaction.remarks,
             // Decoupled fields:
@@ -1671,47 +1687,24 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const nextDate = parseStoredDate(st.date);
         nextDate.setHours(0, 0, 0, 0);
 
-        // A one-time schedule has no date after its own, so it ends there.
         const moveOn = (next: Date) =>
           dataProvider.updateScheduledTransaction({
             ...st,
-            date: atLocalNoon(next).toISOString(),
-            ...(st.frequency === "One-time" ? { end_date: st.date } : {}),
+            ...movedTo(st, next),
           });
 
         // A schedule past its end date creates nothing more.
         if (hasScheduleEnded(st.end_date, nextDate)) continue;
 
-        // FAST-FORWARD LOGIC:
-        // If the scheduled date is strictly in the past (before today), we skip execution
-        // and just advance the pointer until it catches up to today or future.
+        // A day that passed without the app open is not posted by itself: the
+        // schedule moves on, and Transactions asks about the day it missed.
         if (nextDate < today) {
-          // Log removed
-
-          // Loop until we are at least at 'today'
-          // If we land ON today, it will be picked up by the execution logic below (nextDate <= today check)
-          // effectively executing it for *this* cycle only.
-          // BUT wait, user said "No need run schedule transactions against past dates".
-          // If we catch up to TODAY, that is technically a valid recurrence for "now".
-          // If we want to strictly SKIP everything including today IF it started in past... no that's probably wrong.
-          // "Why are all scheduled transactions (even those from past) getting executed today?"
-          // The issue is that ALL missed ones execute.
-          // We just want to execute the LATEST one if it falls on today, or NONE if it falls in future.
-          // Let's safe-guard: advance until >= today.
-
-          let advancedDate = new Date(nextDate);
-          while (advancedDate < today) {
-            advancedDate = nextScheduleDate(advancedDate, st.frequency);
-          }
-
-          // Update the schedule with the new date
-          await moveOn(advancedDate);
-
-          // We DO NOT execute the transaction here. We just updated the date.
-          // If the new date is TODAY, we *could* let it fall through, but because we just updated DB,
-          // we should let the system refresh and process it in next pass (if applicable) to avoid race conditions.
-          // So we continue.
-          processedCount++; // Mark as "touched" so we invalidate
+          await dataProvider.updateScheduledTransaction({
+            ...st,
+            ...catchUp(st),
+          });
+          // When it lands on today, the next pass posts it from the new date.
+          processedCount++;
           continue;
         }
 
@@ -1733,7 +1726,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           if (isIgnored) {
             // Log removed
             // Advance without creating
-            const newNextDate = nextScheduleDate(nextDate, st.frequency);
+            const newNextDate = nextScheduleDate(
+              nextDate,
+              startRule(st, nextDate),
+            );
 
             await moveOn(newNextDate);
 
@@ -1789,7 +1785,10 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           if (!alreadyPosted) await addTransaction(transactionPayload);
 
           // 2. Advance Schedule
-          const newNextDate = nextScheduleDate(nextDate, st.frequency);
+          const newNextDate = nextScheduleDate(
+            nextDate,
+            startRule(st, nextDate),
+          );
 
           await moveOn(newNextDate);
 
@@ -1798,6 +1797,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       if (processedCount > 0) {
+        triggerExport();
         await invalidateAllData();
         // toast.success(`Processed ${processedCount} scheduled transactions.`); // Requires toast import or notifying user
         // console.log(`Processed ${processedCount} scheduled transactions.`);
@@ -1814,7 +1814,29 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
     invalidateAllData,
     addTransaction,
     operationProgress,
+    triggerExport,
   ]);
+
+  const missedPayments = React.useMemo(
+    () => findMissedPayments(scheduledTransactions, transactions),
+    [scheduledTransactions, transactions],
+  );
+  const settleMissedPayments = React.useCallback(
+    async (payments: MissedPayment[], add: boolean) => {
+      await settleMissed(
+        dataProvider,
+        ledgerId,
+        payments.map(({ schedule, day }) => ({
+          scheduleId: schedule.id,
+          day,
+        })),
+        add,
+      );
+      await invalidateAllData();
+      triggerExport();
+    },
+    [dataProvider, ledgerId, invalidateAllData, triggerExport],
+  );
 
   // Run on mount / data load, and when the app comes back to the front: a phone
   // keeps it open for days, and a due day that passes is never made up for.
@@ -2000,6 +2022,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       clearAllTransactions,
       generateDiverseDemoData,
       processScheduledTransactions,
+      missedPayments,
+      settleMissedPayments,
       refetchVendors,
       refetchAccounts,
       refetchCategories,
@@ -2070,6 +2094,8 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
       // dependencies added for exhaustive-deps
       deleteMultipleTransactions,
       processScheduledTransactions,
+      missedPayments,
+      settleMissedPayments,
       unlinkScheduledTransaction,
       deleteBudget,
       deleteBudgets,

@@ -1,10 +1,11 @@
 import { formatDateToYYYYMMDD, roundAmount, toStoredDate } from "@/lib/utils";
+import { nextScheduleDate, startRule } from "@/utils/repeatRule";
+import { readInterval } from "@/utils/scheduleInterval";
 import { isSkipped } from "@/utils/scheduleUtils";
 import { ScheduledTransaction, Transaction } from "@/types/dataProvider";
 import {
   addDays,
   addWeeks,
-  addMonths,
   addYears,
   isAfter,
   isBefore,
@@ -24,15 +25,6 @@ import {
  * @param endDate End of the projection window
  * @returns Array of virtual Transaction objects with is_projected: true
  */
-const FREQUENCY_MAP: Record<string, { value: number; unit: string }> = {
-  Daily: { value: 1, unit: "d" },
-  Weekly: { value: 1, unit: "w" },
-  "Bi-Weekly": { value: 2, unit: "w" },
-  Monthly: { value: 1, unit: "m" },
-  Quarterly: { value: 3, unit: "m" },
-  Yearly: { value: 1, unit: "y" },
-};
-
 export function projectScheduledTransactions(
   scheduledTransactions: ScheduledTransaction[],
   startDate: Date,
@@ -64,23 +56,10 @@ export function projectScheduledTransactions(
     let iterations = 0;
     const MAX_ITERATIONS = 365 * 5; // 5 years of daily
 
-    // Pre-calculate frequency interval to avoid parsing in the loop
-    let intervalValue = 1;
-    let intervalUnit = "m";
-
-    const mapped = FREQUENCY_MAP[st.frequency];
-
-    if (mapped) {
-      intervalValue = mapped.value;
-      intervalUnit = mapped.unit;
-    } else {
-      // Parse "1d", "2w" etc.
-      const match = st.frequency.match(/^(\d+)([dwmy])$/);
-      if (match) {
-        intervalValue = parseInt(match[1], 10);
-        intervalUnit = match[2];
-      }
-    }
+    const rule = startRule(st, currentDate);
+    const interval = readInterval(st.frequency);
+    const intervalUnit = interval.unit;
+    const intervalValue = Math.max(1, parseInt(interval.value, 10));
 
     // Optimization: Fast-forward to the projection window if significantly in the past.
     // This turns O(N) iterations into O(1) calculation for old scheduled transactions.
@@ -145,24 +124,7 @@ export function projectScheduledTransactions(
       // A one-time schedule has only its own date.
       if (st.frequency === "One-time") break;
 
-      // Advance Date
-      switch (intervalUnit) {
-        case "d":
-          currentDate = addDays(currentDate, intervalValue);
-          break;
-        case "w":
-          currentDate = addWeeks(currentDate, intervalValue);
-          break;
-        case "m":
-          currentDate = addMonths(currentDate, intervalValue);
-          break;
-        case "y":
-          currentDate = addYears(currentDate, intervalValue);
-          break;
-        default:
-          currentDate = addMonths(currentDate, 1); // Fallback
-          break;
-      }
+      currentDate = nextScheduleDate(currentDate, rule);
     }
   });
 

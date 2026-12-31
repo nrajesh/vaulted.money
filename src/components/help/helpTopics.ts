@@ -34,6 +34,18 @@ export const GUIDE_SECTIONS = {
     summary:
       "Edit an account to set Warn me below or to close it. An account turns red when it is under its limit, or when a payment of the coming week takes it there. Left empty the limit is 0, or a card's credit limit.",
   },
+  schedules: {
+    anchor: "scheduled-payments",
+    title: "Scheduled payments",
+    summary:
+      "A schedule adds its payment on the day it is due, when the app is open. One that came due while it was closed waits at the top of Transactions for Add or Skip. Monthly and yearly ones can fall on a day such as the last weekday.",
+  },
+  order: {
+    anchor: "changing-the-order-of-accounts",
+    title: "Changing the order of accounts",
+    summary:
+      "On a touch screen the dots show only after you tap Rearrange, so scrolling never moves an account. Tap Done when you are finished.",
+  },
   search: {
     anchor: "searching-and-filtering",
     title: "Searching in plain words",
@@ -169,6 +181,21 @@ export const HELP_CARDS = {
     title: "Add it once, it repeats",
     body: "Set how often a bill or payday repeats. Starting it late is fine: you choose whether the missed payments are recorded too.",
   },
+  missedPayments: {
+    guide: "schedules",
+    title: "Payments you missed",
+    body: "If a scheduled payment came due while the app was closed, it waits at the top of Transactions. Add records it on its own day, Skip leaves it out.",
+  },
+  repeatDay: {
+    guide: "schedules",
+    title: "Pick the exact day",
+    body: "Under Repeats, On the sets a day such as the last weekday or the second Tuesday. A payment on the 31st uses the last day of a shorter month.",
+  },
+  rearrange: {
+    guide: "order",
+    title: "Change the order",
+    body: "On a phone or tablet, tap Rearrange at the bottom, drag the dots and tap Done. With a mouse, just drag the dots.",
+  },
   reports: {
     guide: "budgets",
     title: "Simple or Detailed",
@@ -253,6 +280,7 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
     paths: ["/transactions"],
     cards: [
       "addTransaction",
+      "missedPayments",
       "dayTotals",
       "typeAmounts",
       "attachBill",
@@ -260,10 +288,16 @@ const SCREEN_CARDS: Array<{ paths: string[]; cards: HelpCardId[] }> = [
       "importBank",
     ],
   },
-  { paths: ["/accounts"], cards: ["accounts", "accountColours", "reconcile"] },
+  {
+    paths: ["/accounts"],
+    cards: ["accounts", "accountColours", "rearrange", "reconcile"],
+  },
   { paths: ["/budgets"], cards: ["setBudget", "smartBudget"] },
   { paths: ["/calendar"], cards: ["calendar", "repeats"] },
-  { paths: ["/scheduled"], cards: ["repeats", "calendar"] },
+  {
+    paths: ["/scheduled"],
+    cards: ["repeats", "repeatDay", "missedPayments", "calendar"],
+  },
   { paths: ["/reports/*"], cards: ["reports", "search"] },
   { paths: ["/insights"], cards: ["insights", "setBudget"] },
   { paths: ["/analytics"], cards: ["charts", "search"] },
