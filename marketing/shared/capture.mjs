@@ -34,6 +34,21 @@ export const hideSidebar = (context) =>
     });
   }, NO_SIDEBAR);
 
+/**
+ * The demo ledger has payments whose day passed; the app asks about them at
+ * the top of Transactions. Skips them off camera (the button, then the
+ * question it opens), so the box does not cover the list being filmed.
+ */
+export const skipMissedPayments = async (page, transactionsUrl) => {
+  await page.goto(transactionsUrl);
+  const skipAll = page.getByRole("button", { name: "Skip all", exact: true });
+  await skipAll.first().click();
+  await page.getByRole("alertdialog").or(page.getByRole("dialog")).waitFor();
+  await skipAll.last().click();
+  await page.locator("#missed-payments-title").waitFor({ state: "hidden" });
+  await page.waitForTimeout(800);
+};
+
 /** CSS viewport and pixel ratio per capture device. */
 export const DEVICES = {
   iphone: { width: 440, height: 956, scale: 3, mobile: true },

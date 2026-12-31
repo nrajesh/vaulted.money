@@ -98,6 +98,10 @@
       "path": "/transactions",
       "wait": 2600
     },
+    { "do": "click", "target": { "role": "combobox" } },
+    { "do": "type", "text": "last 5 days ", "delay": 40 },
+    { "do": "click", "target": { "role": "option", "name": "Date: " }, "wait": 900 },
+    { "do": "click", "target": { "role": "button", "name": "^Done$" }, "wait": 900 },
     {
       "do": "mouse",
       "x": 1100,
@@ -401,7 +405,7 @@
       "do": "glowRows",
       "target": {
         "css": "tbody tr",
-        "hasText": "Corner Bakery|Harbour Cafe|Book Nook|Rhein Grocer|Metro Transit"
+        "hasText": "Corner Bakery|Harbour Cafe|Book Nook|Metro Transit"
       }
     },
     {

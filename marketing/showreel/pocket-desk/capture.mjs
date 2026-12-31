@@ -17,6 +17,7 @@ import {
   SEED,
   hideSidebar,
   seedRandom,
+  skipMissedPayments,
 } from "../../shared/capture.mjs";
 import { findAntiGoals } from "../../shared/antiGoals.mjs";
 import { CLIPS } from "./timeline.mjs";
@@ -93,6 +94,7 @@ async function film(browser, device) {
     await page.waitForTimeout(1500);
     await page.getByText("Home Budget").first().click();
     await page.waitForURL(/dashboard/);
+    await skipMissedPayments(page, `${BASE}/transactions`);
     await page.goto(`${BASE}/transactions`);
     await page.waitForTimeout(2500);
 

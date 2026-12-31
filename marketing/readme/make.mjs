@@ -27,6 +27,7 @@ import {
   loadChromium,
   openDemoLedger,
   seedRandom,
+  skipMissedPayments,
 } from "../shared/capture.mjs";
 import { requireTools } from "../shared/tools.mjs";
 
@@ -62,6 +63,7 @@ async function openApp(browser, { theme, viewport, scale, mobile = false }) {
   const page = await context.newPage();
   await page.clock.setFixedTime(FIXED_NOW);
   await openDemoLedger(page, BASE);
+  await skipMissedPayments(page, `${BASE}/transactions`);
   return { context, page };
 }
 

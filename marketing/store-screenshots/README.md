@@ -47,6 +47,8 @@ different one.
    Shot 9 shows payments noted from outside the app. A browser has no such
    list, so the script hands the app two invented payments (`waitingPayments`
    in `story.json`) the way the phone would; the screen is the app's own.
+   Shots of Transactions first press "Skip all" on the demo's missed
+   payments, so the box does not cover the list the picture is about.
 2. **Check** (`../shared/antiGoals.mjs`): before saving, the text visible in
    the part of the screen the image shows is checked. "Infinite", "€-",
    "0 selected", an empty or error screen, "free" wording, Apple names in
