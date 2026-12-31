@@ -178,6 +178,24 @@ describe("due payments and sync", () => {
     expect(await provider.getTransactions("home")).toHaveLength(2);
   });
 
+  /* On a slow phone the schedules are read before the accounts. */
+  it("adds both sides of a transfer when the accounts load last", async () => {
+    await provider.ensurePayeeExists("Checking", true, "home");
+    await provider.ensurePayeeExists("Broker", true, "home");
+    await schedule(new Date().toISOString());
+    const read = provider.getAllAccounts.bind(provider);
+    vi.spyOn(provider, "getAllAccounts").mockImplementation(async (id) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return read(id);
+    });
+    renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(new Date(moved.date) > new Date(Date.now() + 864e5)).toBe(true);
+    });
+    expect(await provider.getTransactions("home")).toHaveLength(2);
+  });
+
   it("adds a payment that fell due while the app stayed open", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {

@@ -1630,8 +1630,11 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   const isProcessingSchedulesRef = React.useRef(false);
 
   const processScheduledTransactions = React.useCallback(async () => {
+    // Without the accounts a transfer looks like a payment, and only its first
+    // side was added.
     if (
       isLoadingScheduledTransactions ||
+      isLoadingAccounts ||
       scheduledTransactions.length === 0 ||
       operationProgress ||
       isProcessingSchedulesRef.current
@@ -1805,6 +1808,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [
     scheduledTransactions,
     isLoadingScheduledTransactions,
+    isLoadingAccounts,
     ledgerId,
     dataProvider,
     invalidateAllData,
