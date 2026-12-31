@@ -292,6 +292,35 @@ describe("demo plan: scenarios", () => {
     }
   });
 
+  it("has a salary on the last weekday and a payment that was missed", () => {
+    const scheduled = all((p) => p.scheduled);
+    const salary = scheduled.find((s) => s.repeat_on === "last-weekday")!;
+    const paid = all((p) => p.transactions).filter(
+      (t) => t.scheduleKey === salary.key,
+    );
+    expect(paid.length).toBeGreaterThan(12);
+    for (const { date } of [...paid, salary]) {
+      const day = new Date(date);
+      const left =
+        new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate() -
+        day.getDate();
+      expect([1, 2, 3, 4, 5], date).toContain(day.getDay());
+      // Only a weekend can come after it.
+      expect(left, date).toBeLessThan(day.getDay() === 5 ? 3 : 1);
+    }
+
+    const late = scheduled.filter((s) => s.missed_dates?.length);
+    expect(late).toHaveLength(1);
+    expect(late[0].missed_dates).toHaveLength(1);
+    const day = late[0].missed_dates![0];
+    expect(new Date(day).getTime()).toBeLessThan(NOW.getTime());
+    expect(
+      all((p) => p.transactions).some(
+        (t) => t.scheduleKey === late[0].key && t.date === day,
+      ),
+    ).toBe(false);
+  });
+
   it("replays schedules as flagged transactions", () => {
     const keys = new Set(all((p) => p.scheduled).map((s) => s.key));
     const origins = all((p) => p.transactions).filter(

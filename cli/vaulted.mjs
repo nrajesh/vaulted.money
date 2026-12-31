@@ -113,11 +113,13 @@ const askInTerminal = async (question) => {
 const UNITS = { d: "day", w: "week", m: "month", y: "year" };
 const NAMED = { Daily: "1d", Weekly: "1w", Monthly: "1m", Quarterly: "3m", Yearly: "1y", "One-time": "" };
 
-/** "1m" and "Monthly" as "every month", "2w" as "every 2 weeks". */
-const repeats = (frequency) => {
+/** "1m" and "Monthly" as "every month", "2w" as "every 2 weeks", with the day when one is named. */
+const repeats = ({ frequency, repeat_on: on }) => {
   const [, count, unit] = /^(\d+)([dwmy])$/.exec(NAMED[frequency] ?? frequency) ?? [];
   if (!unit) return "once";
-  return count === "1" ? `every ${UNITS[unit]}` : `every ${count} ${UNITS[unit]}s`;
+  const every = count === "1" ? `every ${UNITS[unit]}` : `every ${count} ${UNITS[unit]}s`;
+  if (!on) return every;
+  return `${every}, ${/^\d/.test(on) ? `day ${on}` : on.replace("-", " ").replace("weekend", "weekend day")}`;
 };
 
 /** The JSON after "api METHOD PATH", with a hint for the usual cause of trouble. */
@@ -219,7 +221,7 @@ export async function run(argv, { fetchImpl = fetch, env = process.env, now = ne
 
     const transactionRow = (tx) => [String(tx.date).slice(0, 10), tx.account, tx.vendor, tx.category, money(tx.amount, tx.currency), tx.currency];
     const TRANSACTION_COLUMNS = ["Date", "Account", "Payee", "Category", "Amount", "Currency"];
-    const scheduledRow = (s) => [s.next_date ?? "ended", repeats(s.frequency), s.account, s.vendor, s.category, money(s.amount, s.currency), s.currency];
+    const scheduledRow = (s) => [s.next_date ?? "ended", repeats(s), s.account, s.vendor, s.category, money(s.amount, s.currency), s.currency];
     const budgetRow = (b) => [b.category_name, money(b.spent_amount, b.currency), money(b.target_amount, b.currency), b.currency];
     const BUDGET_COLUMNS = ["Budget", "Spent", "Target", "Currency"];
     const SCHEDULED_COLUMNS = ["Next", "Repeats", "Account", "Payee", "Category", "Amount", "Currency"];

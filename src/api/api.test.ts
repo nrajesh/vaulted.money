@@ -1,3 +1,4 @@
+import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { format } from "date-fns";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/dexieDB";
@@ -1332,6 +1333,83 @@ describe("scheduled transactions", () => {
     ).toBe(400);
   });
 
+  it("names the day a schedule repeats on", async () => {
+    const base = `/ledgers/${(await createLedger()).id}`;
+    const made = await schedule(base, { repeat_on: "last-weekday" });
+    // 31 January 2090 is a Tuesday, 28 February too, 31 March a Friday.
+    expect(made).toMatchObject({
+      repeat_on: "last-weekday",
+      next_date: "2090-01-31",
+    });
+    const url = `${base}/scheduled-transactions/${made.id}`;
+    const patch = (body: Record<string, unknown>) =>
+      ok<Record<string, unknown>>(call("PATCH", url, body));
+    // The date moves to the first day the rule allows.
+    expect(await patch({ repeat_on: "first-monday" })).toMatchObject({
+      date: "2090-02-06T12:00:00",
+      next_date: "2090-02-06",
+    });
+    expect(await patch({ repeat_on: "31" })).toMatchObject({
+      next_date: "2090-02-28",
+    });
+    // A new date takes its own day along; the old one does not linger.
+    expect(await patch({ date: "2090-03-10" })).toMatchObject({
+      repeat_on: "10",
+      next_date: "2090-03-10",
+    });
+    expect(
+      await patch({ date: "2090-04-01", weekend_rule: "before" }),
+    ).toMatchObject({ weekend_rule: "before", next_date: "2090-05-01" });
+    expect(await patch({ frequency: "2w" })).toMatchObject({
+      repeat_on: null,
+      weekend_rule: null,
+    });
+
+    for (const body of [
+      { repeat_on: "fifth-monday" },
+      { repeat_on: "32" },
+      { weekend_rule: "never" },
+      { repeat_on: "last-day" }, // It repeats in weeks now.
+    ])
+      expect((await call("PATCH", url, body)).status).toBe(400);
+  });
+
+  it("answers missed payments, one day or all", async () => {
+    const ledger = await createLedger("EUR");
+    const base = `/ledgers/${ledger.id}`;
+    const made = await schedule(base);
+    await db.scheduled_transactions.update(made.id, {
+      missed_dates: ["2089-11-30T12:00:00", "2089-12-31T12:00:00"],
+    });
+    const url = `${base}/scheduled-transactions/${made.id}/missed`;
+    expect((await call("POST", url, { action: "later" })).status).toBe(400);
+    const wrong = await call("POST", url, {
+      action: "add",
+      date: "2089-10-31",
+    });
+    expect(wrong.status).toBe(400);
+    expect(JSON.stringify(wrong.body)).toContain("2089-11-30, 2089-12-31");
+
+    const one = await ok<{ settled: number; schedule: Entity }>(
+      call("POST", url, { action: "add", date: "2089-12-31" }),
+    );
+    expect(one).toMatchObject({
+      settled: 1,
+      schedule: { missed_dates: ["2089-11-30T12:00:00"] },
+    });
+    await ok(call("POST", url, { action: "skip" }));
+    const entries = await db.transactions.toArray();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      date: "2089-12-31T12:00:00",
+      recurrence_id: made.id,
+      amount: -950,
+    });
+    expect(await ok(call("POST", url, { action: "add" }))).toMatchObject({
+      settled: 0,
+    });
+  });
+
   it("skips and deletes both sides of a transfer kept as two schedules", async () => {
     const ledger = await createLedger();
     const base = `/ledgers/${ledger.id}`;
@@ -1393,7 +1471,7 @@ describe("budgets", () => {
 
   it("creates a category budget with computed spending", async () => {
     const ledger = await createLedger();
-    const month = new Date().toISOString().slice(0, 7);
+    const month = formatDateToYYYYMMDD(new Date()).slice(0, 7);
     await ok(
       call("POST", `/ledgers/${ledger.id}/transactions`, {
         date: `${month}-01`,

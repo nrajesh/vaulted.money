@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useIsTouchScreen } from "@/hooks/use-mobile";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,8 @@ import {
   Trash2,
   X,
   Plus,
+  ArrowUpDown,
+  Check,
 } from "lucide-react";
 import LoadingOverlay from "@/components/feedback/LoadingOverlay";
 import ConfirmationDialog from "@/components/dialogs/ConfirmationDialog";
@@ -199,6 +202,11 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
   const endIndex = startIndex + itemsPerPage;
 
   const numSelected = selectedRows.length;
+  // Under a finger the handles are easily caught while scrolling, so a touch
+  // screen shows them only after Rearrange is tapped.
+  const isTouchScreen = useIsTouchScreen();
+  const [isArranging, setIsArranging] = React.useState(false);
+  const hasArrangeBar = !!onReorder && isTouchScreen && numSelected === 0;
   const clearSelection = () => {
     selectedRows.forEach((id) => handleRowSelect(id, false));
   };
@@ -361,7 +369,7 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
           <TableComponent
             data={currentData}
             extraActions={cardActions}
-            onReorder={onReorder}
+            onReorder={isTouchScreen && !isArranging ? undefined : onReorder}
             badge={badge}
             status={status}
             columns={columns}
@@ -388,7 +396,10 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
         <div
           className={cn(
             "pager-dock space-y-2",
-            disablePagination && numSelected === 0 && "hidden",
+            disablePagination &&
+              numSelected === 0 &&
+              !hasArrangeBar &&
+              "hidden",
           )}
         >
           <div
@@ -459,6 +470,29 @@ const EntityManagementPage = <T extends { id: string; name: string }>({
               </div>
             </div>
           </div>
+          {hasArrangeBar && (
+            <div className="flex min-h-11 items-center gap-3 pr-16 md:pr-0">
+              <Button
+                variant={isArranging ? "default" : "outline"}
+                className="h-11 shrink-0"
+                onClick={() => setIsArranging(!isArranging)}
+              >
+                {isArranging ? <Check /> : <ArrowUpDown />}
+                {isArranging
+                  ? t("accounts.arrange.done", { defaultValue: "Done" })
+                  : t("accounts.arrange.start", { defaultValue: "Rearrange" })}
+              </Button>
+              <p
+                aria-live="polite"
+                className="min-w-0 text-sm text-muted-foreground"
+              >
+                {isArranging &&
+                  t("accounts.arrange.hint", {
+                    defaultValue: "Drag the dots to move an account.",
+                  })}
+              </p>
+            </div>
+          )}
           {!disablePagination && (
             <div className="flex items-center justify-between gap-2 pr-16 md:pr-0">
               <div className="text-sm text-muted-foreground">

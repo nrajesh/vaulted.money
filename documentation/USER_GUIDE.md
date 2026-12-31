@@ -62,6 +62,16 @@ Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50
 
 A transaction that comes back on a schedule has a **Repeats** setting (for example every month, or every 2 weeks). The same word is used on the Add transaction screen and in the Scheduled transactions list.
 
+**Which day of the month.** A schedule that repeats every so many months or years also asks **On the**:
+
+- **Day 30** (the day of its date) keeps that day. For the 29th, 30th and 31st, a shorter month uses its last day, and the next month goes back to the 30th.
+- **First**, **Second**, **Third**, **Fourth** or **Last**, together with a day: **Monday** to **Sunday**, **Day**, **Weekday (Mon to Fri)** or **Weekend day**. So the last weekday, or the second Tuesday.
+- **If it's a weekend** moves a payment that falls on a Saturday or Sunday to the **Friday before** or the **Monday after**. The month after, it is back on its own day.
+
+The window shows the next three dates, so you can see that you picked the right thing. If you use the app on more than one device, update all of them to 2.8.0 or later: an older version does not know these choices and would use the plain day of the month.
+
+**Missed payments.** Scheduled payments are added when the app is open. If one came due while it was closed, it waits at the top of Transactions under **Missed payments**. **Add** records it on the day it was due, and **Skip** leaves it out (it asks first). **Add all** and **Skip all** answer every one at once. A payment you already typed in yourself for that day is not asked about, and a transfer is asked about once. With sync on, answering on one device is enough.
+
 **Starting a schedule late.** A new schedule can start up to a year ago. When you save it, the app asks whether to record the payments it missed as well: **Record and schedule** adds them on their own days, **Only schedule** leaves them out (choose this if you entered them yourself). Either way the schedule carries on from its next date.
 
 **Skip date or Delete series.** When you skip or delete one entry of a schedule, in Transactions or in Scheduled transactions, the app asks what you mean: **Skip date** leaves out that day only, and **Delete series** ends the whole schedule. For a transaction already made, the first choice is **Only this one**. Transactions it already made stay. For a transfer, both sides follow. **Undo** in the message brings everything back.
@@ -162,6 +172,11 @@ Each account on the **Accounts** page shows its next payment of the coming week 
 - **Reopen account** in the same menu undoes it.
 
 Hiding is different: a hidden account only leaves the Accounts page, and counts everywhere else.
+
+## Changing The Order Of Accounts
+
+- **With a mouse:** drag an account by the dots beside its checkbox.
+- **On a phone or tablet:** tap **Rearrange** in the bar at the bottom of the Accounts page, drag the dots, and tap **Done**. Until you do, the dots are hidden, so scrolling never moves an account.
 
 ## Editing Several Accounts At Once
 

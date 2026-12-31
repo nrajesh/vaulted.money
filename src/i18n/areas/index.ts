@@ -4,6 +4,7 @@ import {
   importProgressWords,
 } from "./lockedBills";
 import { feedbackEmailWords } from "./feedbackEmail";
+import { repeatChoicesWords } from "./repeatChoices";
 import { paymentInboxWords } from "./paymentInbox";
 import { menuGroupWords } from "./menuGroups";
 import { exportLocationWords } from "./exportLocation";
@@ -171,6 +172,7 @@ export const areaTranslations: AreaTranslations[] = [
   statementImport,
   aiErrors,
   loading,
+  repeatChoicesWords,
 ];
 
 /**

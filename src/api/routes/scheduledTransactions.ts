@@ -10,6 +10,13 @@ import {
   parse,
 } from "../http";
 import { isOccurrence, nextOccurrence } from "@/utils/forecasting";
+import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { settleMissed } from "@/utils/missedPayments";
+import {
+  isMonthBased,
+  REPEAT_ON_PATTERN,
+  settleRule,
+} from "@/utils/repeatRule";
 import { detectRecurringPatterns } from "@/utils/smartScheduler";
 import type { RouteContext, RouteDef } from "../router";
 import { loadAccountResources, requireLedger } from "./shared";
@@ -31,6 +38,19 @@ const baseSchema = z.object({
   category: z.string().trim().min(1),
   sub_category: z.string().trim().nullish(),
   frequency: frequencySchema,
+  /**
+   * For months and years, the day it falls on: "1" to "31" (the last day of a
+   * shorter month), or a place and a day such as "last-weekday".
+   */
+  repeat_on: z
+    .string()
+    .regex(REPEAT_ON_PATTERN, {
+      message:
+        'must be a day of the month ("1" to "31") or first, second, third, fourth or last with a day, such as "first-monday", "last-day", "last-weekday" or "last-weekend"',
+    })
+    .nullish(),
+  /** Moves a day of the month off a weekend: Friday before or Monday after. */
+  weekend_rule: z.enum(["before", "after"]).nullish(),
   end_date: isoDateSchema.nullish(),
   remarks: z.string().nullish(),
   currency: currencyCodeSchema.optional(),
@@ -83,6 +103,30 @@ const skipSchema = z.object({
   /** Which occurrence. Left out: the next one. */
   date: isoDateSchema.optional(),
 });
+
+const missedSchema = z.object({
+  /** "add" records it on the day it was due; "skip" leaves it out. */
+  action: z.enum(["add", "skip"]),
+  /** Which missed day. Left out: all of them. */
+  date: isoDateSchema.optional(),
+});
+
+/** Refuses a day that the interval cannot use, rather than dropping it. */
+function requireMonthsForDay(
+  schedule: Pick<
+    ScheduledTransaction,
+    "frequency" | "repeat_on" | "weekend_rule"
+  >,
+) {
+  if (
+    (schedule.repeat_on || schedule.weekend_rule) &&
+    !isMonthBased(schedule.frequency)
+  ) {
+    throw badRequest(
+      '"repeat_on" and "weekend_rule" need a frequency in months or years',
+    );
+  }
+}
 
 /** Makes sure the account and vendor exist, as the UI does when saving. */
 async function ensurePayees(
@@ -153,7 +197,9 @@ export const scheduledTransactionRoutes: RouteDef[] = [
     handler: async (ctx) => {
       const ledger = await requireLedger(ctx.services, ctx.params.ledgerId);
       const input = parse(baseSchema, ctx.body);
-      requireEndAfterStart(input.date, input.end_date);
+      requireMonthsForDay(input);
+      const { date } = settleRule(input);
+      requireEndAfterStart(date, input.end_date);
       const accounts = await loadAccountResources(ctx.services, ledger.id);
       const currency =
         input.currency ??
@@ -162,7 +208,7 @@ export const scheduledTransactionRoutes: RouteDef[] = [
       await ensurePayees(ctx, input.account, input.vendor, currency);
       const created = await ctx.services.dataProvider.addScheduledTransaction({
         user_id: ledger.id,
-        date: input.date,
+        date,
         amount: input.amount,
         currency,
         account: input.account,
@@ -170,6 +216,8 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         category: input.category,
         sub_category: input.sub_category ?? null,
         frequency: input.frequency,
+        ...(input.repeat_on && { repeat_on: input.repeat_on }),
+        ...(input.weekend_rule && { weekend_rule: input.weekend_rule }),
         end_date: input.end_date ?? null,
         remarks: input.remarks ?? null,
         ignored_dates: input.ignored_dates ?? [],
@@ -192,12 +240,21 @@ export const scheduledTransactionRoutes: RouteDef[] = [
     handler: async (ctx) => {
       const existing = await find(ctx);
       const patch = parse(patchSchema, ctx.body);
-      const updated: ScheduledTransaction = {
-        ...existing,
-        ...Object.fromEntries(
-          Object.entries(patch).filter(([, v]) => v !== undefined),
-        ),
-      };
+      requireMonthsForDay({
+        frequency: patch.frequency ?? existing.frequency,
+        repeat_on: patch.repeat_on,
+        weekend_rule: patch.weekend_rule,
+      });
+      const updated: ScheduledTransaction = settleRule(
+        {
+          ...existing,
+          ...Object.fromEntries(
+            Object.entries(patch).filter(([, v]) => v !== undefined),
+          ),
+        },
+        // A day of the month sent along is meant, also when it is the old one.
+        patch.repeat_on ? undefined : existing,
+      );
       requireEndAfterStart(updated.date, updated.end_date);
       await ensurePayees(
         ctx,
@@ -238,6 +295,36 @@ export const scheduledTransactionRoutes: RouteDef[] = [
         if (saved.id === existing.id) updated = saved;
       }
       return json(withNextDate(updated));
+    },
+  },
+  {
+    method: "POST",
+    path: "/ledgers/:ledgerId/scheduled-transactions/:scheduledId/missed",
+    summary:
+      'Answer missed payments, the due days in missed_dates that passed while the app was closed: "add" records them on their own day, "skip" leaves them out ("Add" and "Skip" under Missed payments in the app)',
+    body: missedSchema,
+    handler: async (ctx) => {
+      const existing = await find(ctx);
+      const input = parse(missedSchema, ctx.body ?? {});
+      const days = [
+        ...new Set((existing.missed_dates ?? []).map(formatDateToYYYYMMDD)),
+      ];
+      const day = input.date && formatDateToYYYYMMDD(input.date);
+      if (day && !days.includes(day)) {
+        throw badRequest(
+          `${day} is not a missed day of this schedule${days.length ? `; it has ${days.join(", ")}` : ""}`,
+        );
+      }
+      const { settled } = await settleMissed(
+        ctx.services.dataProvider,
+        ctx.params.ledgerId,
+        (day ? [day] : days).map((each) => ({
+          scheduleId: existing.id,
+          day: each,
+        })),
+        input.action === "add",
+      );
+      return json({ settled, schedule: withNextDate(await find(ctx)) });
     },
   },
   {

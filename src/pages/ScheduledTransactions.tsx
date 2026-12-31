@@ -12,10 +12,11 @@ import { toast } from "sonner";
 import { useLocalTransactionFilters } from "@/hooks/transactions/useLocalTransactionFilters";
 import { ScheduledSearchFilterBar } from "@/components/scheduled-transactions/ScheduledSearchFilterBar";
 import { SmartScheduleDialog } from "@/components/scheduled-transactions/SmartScheduleDialog";
-import { addMonths, addWeeks, addYears } from "date-fns";
 import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
-import { slugify } from "@/lib/utils";
+import { parseStoredDate, slugify } from "@/lib/utils";
+import { nextScheduleDate, startRule } from "@/utils/repeatRule";
 import {
+  movedTo,
   scheduleFromForm,
   type ScheduleFormValues,
 } from "@/utils/scheduleUtils";
@@ -243,20 +244,6 @@ const ScheduledTransactionsPage = () => {
     }
   };
 
-  const calculateNextDate = (currentDate: Date, frequency: string): Date => {
-    const d = new Date(currentDate);
-    if (frequency === "Weekly") return addWeeks(d, 1);
-    if (frequency === "Monthly") return addMonths(d, 1);
-    if (frequency === "Yearly") return addYears(d, 1);
-    // Daily?
-    if (frequency === "Daily") {
-      const next = new Date(d);
-      next.setDate(next.getDate() + 1);
-      return next;
-    }
-    return d;
-  };
-
   const handleProcessToday = async (st: ScheduledTransaction) => {
     try {
       const today = new Date();
@@ -294,12 +281,10 @@ const ScheduledTransactionsPage = () => {
           }),
       });
 
-      const currentNextDate = new Date(st.date);
-      const nextDate = calculateNextDate(currentNextDate, st.frequency);
-
+      const due = parseStoredDate(st.date);
       await updateScheduledTransaction({
         ...st,
-        date: nextDate.toISOString(),
+        ...movedTo(st, nextScheduleDate(due, startRule(st, due))),
       });
 
       toast.success(
@@ -320,7 +305,11 @@ const ScheduledTransactionsPage = () => {
   const handleSubmit = async (values: ScheduleFormValues) => {
     setIsSubmitting(true);
     try {
-      const payload = scheduleFromForm(values, accounts);
+      const payload = scheduleFromForm(
+        values,
+        accounts,
+        editingTransaction?.id ? editingTransaction : null,
+      );
 
       if (editingTransaction?.id) {
         await updateScheduledTransaction({ ...editingTransaction, ...payload });

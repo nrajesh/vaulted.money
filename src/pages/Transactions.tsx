@@ -36,6 +36,7 @@ import CSVMappingDialog from "@/components/transactions/CSVMappingDialog";
 import { useTransactions } from "@/contexts/TransactionsContext";
 import { useLedger } from "@/contexts/LedgerContext";
 import { useDataProvider } from "@/context/DataProviderContext";
+import { MissedPaymentsTray } from "@/components/transactions/MissedPaymentsTray";
 import { PaymentInboxTray } from "@/components/transactions/PaymentInboxTray";
 import { usePaymentInbox } from "@/hooks/usePaymentInbox";
 import {
@@ -123,6 +124,8 @@ const Transactions = () => {
     cleanUpDuplicates,
     updateTransaction,
     setOperationProgress,
+    missedPayments,
+    settleMissedPayments,
   } = useTransactions();
   const { activeLedger } = useLedger();
   const [isBatchScanOpen, setIsBatchScanOpen] = React.useState(false);
@@ -1287,6 +1290,10 @@ const Transactions = () => {
 
         <div>
           <SearchFilterBar trailing={layoutToggle} showsOneEntry={!!targetId} />
+          <MissedPaymentsTray
+            payments={missedPayments}
+            onAnswer={settleMissedPayments}
+          />
           <PaymentInboxTray
             payments={paymentInbox.payments}
             onReview={reviewPayment}
@@ -1447,7 +1454,7 @@ const Transactions = () => {
             // The context's own add and update: they keep both sides of a
             // transfer, where the data provider writes just the one row.
             const payload = {
-              ...scheduleFromForm(values, accounts),
+              ...scheduleFromForm(values, accounts, scheduledTransactionToEdit),
               user_id: activeLedger?.id || "local-user",
             };
 

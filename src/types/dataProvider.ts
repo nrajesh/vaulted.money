@@ -147,7 +147,16 @@ export interface ScheduledTransaction {
   remarks?: string | null;
   created_at: string;
   last_processed?: string | null;
+  /**
+   * The day of a repeat in months or years: "31" (the last day of a shorter
+   * month) or "last-weekday"; see `repeatRule.ts`. Without it, `date`'s day.
+   */
+  repeat_on?: string | null;
+  /** Moves a day that falls on a weekend to the Friday before or Monday after. */
+  weekend_rule?: "before" | "after" | null;
   ignored_dates?: string[]; // Array of ISO date strings to skip
+  /** Days that passed without the app open; the person is asked about them. */
+  missed_dates?: string[];
   transfer_id?: string | null;
   /**
    * True for a schedule whose payee shares an account's name but is a normal

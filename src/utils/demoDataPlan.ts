@@ -4,6 +4,7 @@ import type {
   ScheduledTransaction,
   Transaction,
 } from "@/types/dataProvider";
+import { firstOnRule, nextScheduleDate } from "@/utils/repeatRule";
 
 /**
  * Builds the demo ledgers as plain data: no database, no clock, no randomness
@@ -104,6 +105,8 @@ const addMonthsClamped = (date: Date, months: number, dayOfMonth?: number) => {
   target.setDate(Math.min(dayOfMonth ?? date.getDate(), lastDay));
   return atNoon(target);
 };
+
+const LAST_WEEKDAY = { frequency: "Monthly", repeat_on: "last-weekday" };
 
 /** `years` and `extraMonths` back from today, so history is always relative. */
 const monthsAgo = (now: Date, years: number, extraMonths: number) =>
@@ -281,8 +284,12 @@ class Sim {
     from: Date;
     endDate?: Date;
     dayOfMonth?: number;
+    /** A named day, such as "last-weekday"; `from` must be one. */
+    repeatOn?: string;
     remarks: string;
     ignoredDates?: Date[];
+    /** The latest one before today came due while the app was closed. */
+    missedLast?: boolean;
     /**
      * The vendor shares an account's name but this is a normal payment to it,
      * not a transfer ("Transfer between my accounts" off).
@@ -296,6 +303,11 @@ class Sim {
   }) {
     const next = (date: Date): Date => {
       const f = spec.frequency;
+      if (spec.repeatOn)
+        return nextScheduleDate(date, {
+          frequency: f,
+          repeat_on: spec.repeatOn,
+        });
       if (f === "Weekly") return addDays(date, 7);
       if (f === "Daily") return addDays(date, 1);
       if (f === "Yearly") return addMonthsClamped(date, 12);
@@ -310,6 +322,7 @@ class Sim {
       return addMonthsClamped(date, 1, spec.dayOfMonth);
     };
     const ignored = (spec.ignoredDates ?? []).map(atNoon);
+    const missed: Date[] = [];
     let date = atNoon(spec.from);
     const horizon = spec.endDate ? atNoon(spec.endDate) : null;
     let guard = 0;
@@ -318,7 +331,14 @@ class Sim {
       (!horizon || date <= horizon) &&
       guard++ < 5000
     ) {
-      if (!ignored.some((d) => sameDay(d, date))) {
+      if (
+        spec.missedLast &&
+        date < this.now &&
+        next(date) >= this.now &&
+        !sameDay(date, this.now)
+      ) {
+        missed.push(date);
+      } else if (!ignored.some((d) => sameDay(d, date))) {
         const out = spec.amount(date);
         if (spec.transferTo) {
           this.transfer(
@@ -356,6 +376,10 @@ class Sim {
       remarks: spec.remarks,
       date: date.toISOString(),
       ignored_dates: ignored.map((d) => d.toISOString()),
+      ...(spec.repeatOn && { repeat_on: spec.repeatOn }),
+      ...(missed.length > 0 && {
+        missed_dates: missed.map((d) => d.toISOString()),
+      }),
     };
     const outNow = spec.amount(this.now);
     if (spec.transferTo) {
@@ -2208,8 +2232,9 @@ const buildOffshore = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
               Math.floor((d.getTime() - start.getTime()) / (365 * DAY_MS))),
       ),
     frequency: "Monthly",
-    from: addMonthsClamped(start, 0, 27),
-    dayOfMonth: 27,
+    // Paid like many salaries: on the last weekday of the month.
+    from: firstOnRule(addMonthsClamped(start, 0, 15), LAST_WEEKDAY),
+    repeatOn: LAST_WEEKDAY.repeat_on,
     remarks: "Share of salary set aside for India",
   });
   sim.recurring({
@@ -2576,6 +2601,8 @@ const buildStudio = (now: Date, rng: Rng, clock: Date): DemoLedgerPlan => {
     frequency: "3m",
     from: addMonthsClamped(start, 2, 15),
     dayOfMonth: 15,
+    // Waits under "Missed payments" for Add or Skip.
+    missedLast: true,
     remarks: "Quarterly bookkeeping & VAT filing",
   });
   sim.recurring({
