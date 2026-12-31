@@ -35,7 +35,7 @@ import { useRefreshAttachments } from "@/hooks/useAttachments";
 import { consentDestination, requestAiConsent } from "@/utils/aiConsent";
 import { isAiReady } from "@/utils/aiModels";
 import { readBillWithAi } from "@/utils/billScan/aiBillFields";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
+import { cn, formatDateToYYYYMMDD } from "@/lib/utils";
 import { convertAttachment } from "@/utils/attachments/convertAttachment";
 import { AttachmentTooLargeError } from "@/utils/attachments/errors";
 import { createBillReader } from "@/utils/billScan/readBillText";
@@ -405,7 +405,16 @@ export const BatchScanDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:py-3">
+      <DialogContent
+        className={cn(
+          "max-h-[90dvh] overflow-y-auto sm:max-w-3xl [@media(max-height:500px)]:max-h-[100dvh] [@media(max-height:500px)]:pt-3",
+          // The bar with Add sticks to the bottom edge. With padding under it,
+          // the list would show through in the strip below the button.
+          phase === "review"
+            ? "pb-0 sm:pb-0"
+            : "[@media(max-height:500px)]:pb-3",
+        )}
+      >
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle>
@@ -612,21 +621,23 @@ export const BatchScanDialog = ({
                             />
                           </label>
                           <label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                            <span className="capitalize">
-                              {fieldLabel("payee")}
+                            <span>
+                              <span className="capitalize">
+                                {fieldLabel("payee")}
+                              </span>
+                              {row.vendor.trim() &&
+                                !knownPayees.has(
+                                  row.vendor.trim().toLowerCase(),
+                                ) && (
+                                  <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-normal text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                    (
+                                    {t("billScan.batch.newTag", {
+                                      defaultValue: "new",
+                                    })}
+                                    )
+                                  </span>
+                                )}
                             </span>
-                            {row.vendor.trim() &&
-                              !knownPayees.has(
-                                row.vendor.trim().toLowerCase(),
-                              ) && (
-                                <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 font-normal text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                  (
-                                  {t("billScan.batch.newTag", {
-                                    defaultValue: "new",
-                                  })}
-                                  )
-                                </span>
-                              )}
                             <Input
                               className="min-w-0"
                               value={row.vendor}
@@ -734,7 +745,7 @@ export const BatchScanDialog = ({
         )}
 
         {phase === "review" && (
-          <DialogFooter className="sticky bottom-0 -mx-4 -mb-4 gap-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:items-center">
+          <DialogFooter className="sticky bottom-0 -mx-4 gap-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6 sm:items-center">
             {incomplete > 0 && (
               <p className="text-sm text-amber-800 dark:text-amber-300">
                 {t("billScan.batch.incomplete", {

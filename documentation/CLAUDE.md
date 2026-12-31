@@ -23,6 +23,7 @@ Generated outputs that must stay out of git:
 | `marketing/store-screenshots/out/`                                             | `pnpm marketing:screenshots`                                                  |
 | `marketing/app-preview/out/`                                                   | `pnpm marketing:preview`                                                      |
 | `marketing/showreel/vault/out/`                                                | `pnpm showreel:capture`, then `pnpm showreel`                                 |
+| `marketing/showreel/pocket-desk/out/`                                          | `pnpm pocketdesk:capture`, then `pnpm pocketdesk`                             |
 | `node_modules/`, `.cache/`                                                     | `pnpm install`                                                                |
 | `android/app/src/main/assets/public/`                                          | `cap sync android`                                                            |
 | `ios/App/App/public/`                                                          | `cap sync ios`                                                                |

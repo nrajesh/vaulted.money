@@ -118,6 +118,11 @@ export const homeLanding: AreaTranslations = {
       },
       differences: {
         title: "How it differs",
+        pocketTitle: "Phone for every day.",
+        deskTitle: "Desktop for big ideas.",
+        pocketDeskDescription:
+          "Add and check on the go. Connect AI agents, run AI on your own computer and write scripts from your desk.",
+        pocketDeskVideo: "Phone or desktop, in 30 seconds",
         privateTitle: "Private by design",
         privateDescription:
           "No account. Your data stays local unless exported.",
@@ -281,6 +286,11 @@ export const homeLanding: AreaTranslations = {
       },
       differences: {
         title: "Qué lo hace diferente",
+        pocketTitle: "El móvil, para el día a día.",
+        deskTitle: "El ordenador, para las grandes ideas.",
+        pocketDeskDescription:
+          "Anota y consulta donde estés. Conecta agentes de IA, usa IA en tu propio ordenador y crea scripts desde tu escritorio.",
+        pocketDeskVideo: "Móvil u ordenador, en 30 segundos",
         privateTitle: "Privacidad desde el diseño",
         privateDescription:
           "Sin cuenta. Tus datos siguen locales, salvo que los exportes.",
@@ -443,6 +453,11 @@ export const homeLanding: AreaTranslations = {
       },
       differences: {
         title: "产品特点",
+        pocketTitle: "手机，应对日常。",
+        deskTitle: "电脑，实现大想法。",
+        pocketDeskDescription:
+          "随时随地记账、查账。在电脑上连接 AI 助手、在本机运行 AI，还能编写脚本。",
+        pocketDeskVideo: "手机还是电脑，30 秒看懂",
         privateTitle: "隐私融入设计",
         privateDescription: "无需账户。数据保存在本地，除非你选择导出。",
         searchTitle: "自然语言搜索。无需 AI 或云服务。",
@@ -605,6 +620,11 @@ export const homeLanding: AreaTranslations = {
       },
       differences: {
         title: "Wat maakt het anders",
+        pocketTitle: "Je telefoon voor elke dag.",
+        deskTitle: "Je computer voor grote ideeën.",
+        pocketDeskDescription:
+          "Noteer en bekijk alles onderweg. Verbind AI-agents, draai AI op je eigen computer en schrijf scripts aan je bureau.",
+        pocketDeskVideo: "Telefoon of computer, in 30 seconden",
         privateTitle: "Privacy zit in het ontwerp",
         privateDescription:
           "Geen account. Je gegevens blijven lokaal, tenzij je ze exporteert.",
@@ -770,6 +790,11 @@ export const homeLanding: AreaTranslations = {
       },
       differences: {
         title: "இதன் வேறுபாடு",
+        pocketTitle: "அன்றாடத்திற்கு கைபேசி.",
+        deskTitle: "பெரிய யோசனைகளுக்கு கணினி.",
+        pocketDeskDescription:
+          "செல்லும் இடத்திலேயே பதிவு செய்து பாருங்கள். கணினியில் AI முகவர்களை இணைக்கலாம், உங்கள் சொந்தக் கணினியிலேயே AI-ஐ இயக்கலாம், ஸ்கிரிப்ட்களும் எழுதலாம்.",
+        pocketDeskVideo: "கைபேசியா கணினியா, 30 வினாடிகளில்",
         privateTitle: "வடிவமைப்பிலேயே தனியுரிமை",
         privateDescription:
           "கணக்கு தேவையில்லை. ஏற்றுமதி செய்யாவிட்டால் தரவு உள்ளூரிலேயே இருக்கும்.",

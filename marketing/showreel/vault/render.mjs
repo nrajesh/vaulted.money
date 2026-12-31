@@ -14,13 +14,7 @@
  * with the score, normalised to −14 LUFS.
  */
 import { spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  createReadStream,
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, createReadStream, existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -29,6 +23,7 @@ import { CUT, DURATION, FPS, HEIGHT, WIDTH } from "./timeline.mjs";
 const cut = CUT === "all" ? "" : `-${CUT}`;
 import { renderScore } from "./score.mjs";
 import { writeWav } from "../calmScore.mjs";
+import { ensureFonts } from "../lib/fonts.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
@@ -48,41 +43,6 @@ const scale = draft ? 0.5 : Number(option("scale") ?? 1);
 const workers = Number(option("workers") ?? 4);
 const stills = option("stills")?.split(",").map(Number);
 mkdirSync(path.join(OUT, "stills"), { recursive: true });
-
-// Fonts: Latin subsets, downloaded once and served locally afterwards.
-async function ensureFonts() {
-  const cssPath = path.join(OUT, "fonts.css");
-  if (existsSync(cssPath)) return;
-  mkdirSync(path.join(OUT, "fonts"), { recursive: true });
-  const css = await (
-    await fetch(
-      "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..600&display=block",
-      {
-        headers: {
-          "user-agent":
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
-        },
-      },
-    )
-  ).text();
-  const blocks = [
-    ...css.matchAll(/\/\* ([\w-]+) \*\/\s*(@font-face \{[^}]+\})/g),
-  ]
-    .filter(([, subset]) => subset === "latin")
-    .map(([, , block]) => block);
-  const local = [];
-  for (const block of blocks) {
-    const url = block.match(/url\((https:[^)]+)\)/)[1];
-    const file = url.split("/").pop();
-    writeFileSync(
-      path.join(OUT, "fonts", file),
-      Buffer.from(await (await fetch(url)).arrayBuffer()),
-    );
-    local.push(block.replace(url, `fonts/${file}`));
-  }
-  if (!local.length) throw new Error("No font faces in the Google Fonts reply");
-  writeFileSync(cssPath, local.join("\n"));
-}
 
 const TYPES = {
   ".html": "text/html",
@@ -106,7 +66,7 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${server.address().port}/vault/film.html?cut=${CUT}`;
 
-await ensureFonts();
+await ensureFonts(OUT);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
 });
@@ -142,7 +102,8 @@ try {
     const frames = Math.round(DURATION * FPS);
     const dir = path.join(
       OUT,
-      (draft ? "frames-draft" : scale > 1 ? `frames-${scale}x` : "frames") + cut,
+      (draft ? "frames-draft" : scale > 1 ? `frames-${scale}x` : "frames") +
+        cut,
     );
     mkdirSync(dir, { recursive: true });
     let next = 0;
@@ -238,7 +199,10 @@ try {
     console.log(`✓ ${target}`);
     if (!draft && (scale === 1 || scale === 2)) {
       const suffix = scale === 2 ? "-4k" : "";
-      const final = path.join(HERE, `../final/vaulted-money-film${cut}${suffix}.mp4`);
+      const final = path.join(
+        HERE,
+        `../final/vaulted-money-film${cut}${suffix}.mp4`,
+      );
       copyFileSync(target, final);
       console.log(`✓ ${final}`);
     }

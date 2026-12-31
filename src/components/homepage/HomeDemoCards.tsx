@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { ArrowRight, Clock, ExternalLink, Play } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import noteDemoVideo from "../../../marketing/search-demo/final/vaulted-money-note.mp4";
@@ -25,7 +24,7 @@ import billsDemoPoster from "@/assets/bills-demo-poster.webp";
 import statementDemoVideo from "../../../marketing/search-demo/final/vaulted-money-statement.mp4";
 import statementDemoPoster from "@/assets/statement-demo-poster.webp";
 import { Button } from "@/components/ui/button";
-import { DEMO_VIDEO_ATTRIBUTE, pauseOtherDemoVideos } from "@/utils/demoVideos";
+import DemoVideo from "./DemoVideo";
 
 interface DemoCard {
   id: string;
@@ -47,9 +46,6 @@ interface DemoCard {
  */
 const HomeDemoCards = () => {
   const { t } = useTranslation();
-  const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
-  // Cards whose play button was pressed; they show the browser's controls.
-  const [started, setStarted] = useState<Record<string, boolean>>({});
 
   const cards: DemoCard[] = [
     // Newest features first.
@@ -181,11 +177,6 @@ const HomeDemoCards = () => {
     },
   ];
 
-  const play = (id: string) => {
-    setStarted((previous) => ({ ...previous, [id]: true }));
-    void videoRefs.current[id]?.play().catch(() => undefined);
-  };
-
   return (
     <section
       id="demos"
@@ -212,39 +203,11 @@ const HomeDemoCards = () => {
             >
               <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-slate-950 shadow-md shadow-slate-950/10 dark:border-slate-600 dark:shadow-black/30">
                 {card.video ? (
-                  <>
-                    <video
-                      ref={(element) => {
-                        videoRefs.current[card.id] = element;
-                      }}
-                      {...{ [DEMO_VIDEO_ATTRIBUTE]: "" }}
-                      className="aspect-video w-full bg-slate-950 object-cover"
-                      src={card.video}
-                      poster={card.poster}
-                      aria-label={card.title}
-                      preload="none"
-                      playsInline
-                      controls={Boolean(started[card.id])}
-                      onPlay={(event) =>
-                        pauseOtherDemoVideos(event.currentTarget)
-                      }
-                    />
-                    {!started[card.id] && (
-                      <button
-                        type="button"
-                        onClick={() => play(card.id)}
-                        aria-label={t("home.demos.play", {
-                          title: card.title,
-                          defaultValue: "Play video: {{title}}",
-                        })}
-                        className="absolute inset-0 flex items-center justify-center bg-slate-950/35 transition-colors hover:bg-slate-950/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-                      >
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full border border-white/60 bg-slate-950/80 text-white shadow-lg">
-                          <Play className="ml-0.5 h-6 w-6" aria-hidden />
-                        </span>
-                      </button>
-                    )}
-                  </>
+                  <DemoVideo
+                    title={card.title}
+                    video={card.video}
+                    poster={card.poster}
+                  />
                 ) : (
                   <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_at_40%_30%,#1b2c4a_0%,#0a1020_75%)] text-slate-200">
                     <Clock className="h-6 w-6" aria-hidden />

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -72,5 +72,17 @@ describe("homepage film", () => {
       window.dispatchEvent(new Event("load"));
     });
     expect(play).not.toHaveBeenCalled();
+  });
+
+  it("opens How it differs with the phone and desktop film, fetched on play", () => {
+    renderHome();
+    const film = screen.getByLabelText("Phone or desktop, in 30 seconds");
+    expect(film).toHaveAttribute("preload", "none");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Play video: Phone or desktop, in 30 seconds",
+      }),
+    );
+    expect(play.mock.contexts).toContain(film);
   });
 });
