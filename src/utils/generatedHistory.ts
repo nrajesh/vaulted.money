@@ -122,6 +122,7 @@ export async function undoGenerated(
   run: ChangeRun,
   ids?: string[],
 ): Promise<{ undone: number; skipped: number }> {
+  if (!run.undoable) return { undone: 0, skipped: 0 };
   const action = run.action as GeneratedAction;
   const asked = run.rows.filter(
     (row) => !row.undone && (!ids || ids.includes(row.transaction_id)),
@@ -132,23 +133,26 @@ export async function undoGenerated(
       row.snapshot,
     ]),
   );
-  const done = new Set<string>();
-  for (const row of asked) {
-    if (current.get(row.transaction_id) !== row.snapshot) continue;
-    if (action === "generate_schedules") {
-      await dp.deleteScheduledTransaction(row.transaction_id);
-    } else {
-      await dp.deleteBudget(row.transaction_id);
+  const done = new Set(
+    asked
+      .filter((row) => current.get(row.transaction_id) === row.snapshot)
+      .map((row) => row.transaction_id),
+  );
+  if (!done.size) return { undone: 0, skipped: asked.length };
+  await dp.allOrNothing(async () => {
+    for (const id of done) {
+      if (action === "generate_schedules") {
+        await dp.deleteScheduledTransaction(id);
+      } else {
+        await dp.deleteBudget(id);
+      }
     }
-    done.add(row.transaction_id);
-  }
-  if (done.size) {
     await dp.updateChangeRun({
       ...run,
       rows: run.rows.map((row) =>
         done.has(row.transaction_id) ? { ...row, undone: true } : row,
       ),
     });
-  }
+  });
   return { undone: done.size, skipped: asked.length - done.size };
 }

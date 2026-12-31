@@ -197,6 +197,8 @@ const unchangedSince = (row: ChangeRow, now: Transaction) =>
 /**
  * Reverses a run, or the rows asked for. Rows edited since the run are
  * skipped, and a removed row is not put back if its account is gone.
+ * All or nothing: rows reversed before a failure would count as edited on the
+ * next try, and half a transfer could then never be undone.
  */
 export async function undoRun(
   dp: DataProvider,
@@ -204,13 +206,19 @@ export async function undoRun(
   transactionIds?: string[],
 ): Promise<{ undone: number; skipped: number }> {
   const run = await dp.getChangeRun(runId);
+  return run?.action === "generate_schedules" ||
+    run?.action === "generate_budgets"
+    ? undoGenerated(dp, run, transactionIds)
+    : dp.allOrNothing(() => undoRows(dp, runId, transactionIds));
+}
+
+async function undoRows(
+  dp: DataProvider,
+  runId: string,
+  transactionIds?: string[],
+): Promise<{ undone: number; skipped: number }> {
+  const run = await dp.getChangeRun(runId);
   if (!run || !run.undoable) return { undone: 0, skipped: 0 };
-  if (
-    run.action === "generate_schedules" ||
-    run.action === "generate_budgets"
-  ) {
-    return undoGenerated(dp, run, transactionIds);
-  }
 
   const open = run.rows.filter((row) => !row.undone);
   const asked = new Set(transactionIds ?? open.map((r) => r.transaction_id));

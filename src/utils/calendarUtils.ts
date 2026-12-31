@@ -3,12 +3,13 @@ import {
   addWeeks,
   addMonths,
   addYears,
+  isAfter,
   isBefore,
   parseISO,
   startOfDay,
 } from "date-fns";
 import { ScheduledTransaction } from "@/types/dataProvider";
-import { isSkipped } from "@/utils/scheduleUtils";
+import { hasScheduleEnded, isSkipped } from "@/utils/scheduleUtils";
 
 export interface ScheduledOccurrence {
   original: ScheduledTransaction;
@@ -38,7 +39,12 @@ export const generateScheduledOccurrences = (
 
     // Safety break
     let limit = 0;
-    while (isBefore(current, end) && limit < 1000) {
+    // The last day of the range and the schedule's own end date both count.
+    while (
+      !isAfter(current, end) &&
+      !hasScheduleEnded(t.end_date, current) &&
+      limit < 1000
+    ) {
       if (!isBefore(current, start) && !isSkipped(t.ignored_dates, current)) {
         occurrences.push({
           original: t,

@@ -360,6 +360,12 @@ export interface DataProvider {
     },
   ): Promise<TidyUpResult>;
 
+  /**
+   * Runs several of these calls as one step: when one fails, none of their
+   * changes are kept. `work` may only wait for calls to this provider.
+   */
+  allOrNothing<T>(work: () => Promise<T>): Promise<T>;
+
   // Scheduled Transactions
   getScheduledTransactions(ledgerId: string): Promise<ScheduledTransaction[]>;
   getScheduledTransactionById(

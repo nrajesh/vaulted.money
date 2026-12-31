@@ -956,6 +956,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             });
           }
         }
+        triggerExport();
       }
 
       await invalidateAllData();
@@ -1667,6 +1668,14 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
         const nextDate = parseStoredDate(st.date);
         nextDate.setHours(0, 0, 0, 0);
 
+        // A one-time schedule has no date after its own, so it ends there.
+        const moveOn = (next: Date) =>
+          dataProvider.updateScheduledTransaction({
+            ...st,
+            date: atLocalNoon(next).toISOString(),
+            ...(st.frequency === "One-time" ? { end_date: st.date } : {}),
+          });
+
         // A schedule past its end date creates nothing more.
         if (hasScheduleEnded(st.end_date, nextDate)) continue;
 
@@ -1693,10 +1702,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           }
 
           // Update the schedule with the new date
-          await dataProvider.updateScheduledTransaction({
-            ...st,
-            date: atLocalNoon(advancedDate).toISOString(),
-          });
+          await moveOn(advancedDate);
 
           // We DO NOT execute the transaction here. We just updated the date.
           // If the new date is TODAY, we *could* let it fall through, but because we just updated DB,
@@ -1726,10 +1732,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
             // Advance without creating
             const newNextDate = nextScheduleDate(nextDate, st.frequency);
 
-            await dataProvider.updateScheduledTransaction({
-              ...st,
-              date: atLocalNoon(newNextDate).toISOString(),
-            });
+            await moveOn(newNextDate);
 
             processedCount++;
             continue;
@@ -1785,10 +1788,7 @@ export const TransactionsProvider: React.FC<{ children: React.ReactNode }> = ({
           // 2. Advance Schedule
           const newNextDate = nextScheduleDate(nextDate, st.frequency);
 
-          await dataProvider.updateScheduledTransaction({
-            ...st,
-            date: atLocalNoon(newNextDate).toISOString(),
-          });
+          await moveOn(newNextDate);
 
           processedCount++;
         }

@@ -28,8 +28,9 @@ vi.mock("./LedgerContext", () => ({
     refreshLedgers: vi.fn(),
   }),
 }));
+const { triggerExport } = vi.hoisted(() => ({ triggerExport: vi.fn() }));
 vi.mock("@/hooks/useContinuitySync", () => ({
-  useContinuitySync: () => ({ triggerExport: vi.fn() }),
+  useContinuitySync: () => ({ triggerExport }),
 }));
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -195,6 +196,66 @@ describe("due payments and sync", () => {
       vi.useRealTimers();
     }
   });
+});
+
+/* It has one date only; it used to come back every month (Local API, CLI). */
+describe("one-time schedules", () => {
+  beforeEach(async () => {
+    await db.open();
+    await Promise.all(db.tables.map((table) => table.clear()));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 21, 8));
+  });
+  afterEach(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["is added once on its day", "2026-12-21", 1],
+    ["is not added later when its day was missed", "2026-12-10", 0],
+  ])("%s", async (_label, date, entries) => {
+    await schedule(date, "One-time");
+    const first = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => {
+      const [moved] = await provider.getScheduledTransactions("home");
+      expect(formatDateToYYYYMMDD(moved.date)).not.toBe(date);
+    });
+    first.unmount();
+
+    const [moved] = await provider.getScheduledTransactions("home");
+    vi.setSystemTime(new Date(`${formatDateToYYYYMMDD(moved.date)}T12:00:00`));
+    renderHook(() => useTransactions(), { wrapper });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(await provider.getTransactions("home")).toHaveLength(entries);
+  });
+});
+
+it("tells sync when a date is skipped", async () => {
+  await db.open();
+  await Promise.all(db.tables.map((table) => table.clear()));
+  const day = new Date();
+  day.setDate(day.getDate() + 5);
+  await schedule(day.toISOString());
+  const { result } = renderHook(() => useTransactions(), { wrapper });
+  await waitFor(() =>
+    expect(result.current.scheduledTransactions).toHaveLength(1),
+  );
+  const [saved] = result.current.scheduledTransactions;
+  triggerExport.mockClear();
+  await act(() =>
+    result.current.deleteMultipleTransactions([
+      {
+        id: `proj_${saved.id}_1`,
+        is_projected: true,
+        recurrence_id: saved.id,
+        date: saved.date,
+      },
+    ]),
+  );
+  const [skipped] = await provider.getScheduledTransactions("home");
+  expect(skipped.ignored_dates).toHaveLength(1);
+  expect(triggerExport).toHaveBeenCalled();
 });
 
 /* A payee that shares an account's name: a transfer, or a normal payment. */
