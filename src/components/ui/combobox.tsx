@@ -25,6 +25,8 @@ interface ComboboxProps {
     disabled?: boolean;
     /** Shown beside the name in the list, not in the box. */
     detail?: string;
+    /** Heading it is listed under, after the ones without. */
+    group?: string;
   }[];
   value: string;
   onChange: (value: string) => void;
@@ -140,6 +142,50 @@ export function Combobox({
     }
     // The label, not the option: callers build new option objects each render.
   }, [selectedLabel, value]);
+
+  const row = (option: ComboboxProps["options"][number]) => (
+    <CommandItem
+      key={option.value}
+      value={option.label}
+      onSelect={() => {
+        onChange(option.value);
+        setInputValue(option.label);
+        latest.current = {
+          value: option.value,
+          inputValue: option.label,
+          chosenLabel: option.label,
+        };
+        finishPick();
+      }}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      disabled={option.disabled}
+      className={cn(
+        "cursor-pointer flex items-center justify-between",
+        option.disabled && "opacity-50 cursor-not-allowed",
+      )}
+    >
+      <span
+        className={cn(
+          "min-w-0 break-words",
+          option.group && "text-muted-foreground",
+        )}
+      >
+        {option.label}
+      </span>
+      <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+        {option.detail && (
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {option.detail}
+          </span>
+        )}
+        {value === option.value && <Check className="h-4 w-4" />}
+      </span>
+    </CommandItem>
+  );
+  const groups = [...new Set(options.flatMap(({ group }) => group ?? []))];
 
   return (
     <div data-field-value="" className={cn("min-w-0", className)}>
@@ -261,45 +307,7 @@ export function Combobox({
             <div className="absolute top-0 z-10 w-full rounded-md border bg-popover text-popover-foreground shadow-md outline-none animate-in fade-in-0 zoom-in-95">
               <CommandList ref={listRef} className="max-h-[200px]">
                 <CommandGroup>
-                  {options.map((option) => (
-                    <CommandItem
-                      key={option.value}
-                      value={option.label}
-                      onSelect={() => {
-                        onChange(option.value);
-                        setInputValue(option.label);
-                        latest.current = {
-                          value: option.value,
-                          inputValue: option.label,
-                          chosenLabel: option.label,
-                        };
-                        finishPick();
-                      }}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      disabled={option.disabled}
-                      className={cn(
-                        "cursor-pointer flex items-center justify-between",
-                        option.disabled && "opacity-50 cursor-not-allowed",
-                      )}
-                    >
-                      <span className="min-w-0 break-words">
-                        {option.label}
-                      </span>
-                      <span className="ml-auto flex shrink-0 items-center gap-2 pl-2">
-                        {option.detail && (
-                          <span className="text-xs tabular-nums text-muted-foreground">
-                            {option.detail}
-                          </span>
-                        )}
-                        {value === option.value && (
-                          <Check className="h-4 w-4" />
-                        )}
-                      </span>
-                    </CommandItem>
-                  ))}
+                  {options.filter((option) => !option.group).map(row)}
 
                   {onCreate &&
                     inputValue.trim() !== "" &&
@@ -330,6 +338,13 @@ export function Combobox({
                       </CommandItem>
                     )}
                 </CommandGroup>
+                {groups.map((group) => (
+                  <CommandGroup key={group} heading={group}>
+                    {options
+                      .filter((option) => option.group === group)
+                      .map(row)}
+                  </CommandGroup>
+                ))}
                 {/* cmdk shows this only when nothing matches (a "Create" row
                     counts as a match), never beside valid options. */}
                 <CommandEmpty>{emptyPlaceholder}</CommandEmpty>

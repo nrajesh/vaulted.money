@@ -25,7 +25,7 @@ export const changeHistory: AreaTranslations = {
       about:
         "What bulk actions changed. Kept on this device only, not in backups or sync.",
       empty:
-        "No changes yet. Categorize missing, transfer linking, duplicate cleanup and CSV imports show up here.",
+        "No changes in this ledger yet. Categorizing, linking transfers, duplicate cleanup, imports and added missed payments show up here.",
       loadFailed: "Couldn't load the history.",
       back: "All changes",
       transactions: "Transactions: {{count}}",
@@ -36,6 +36,7 @@ export const changeHistory: AreaTranslations = {
       undoFailed: "Could not undo these changes. Please try again.",
       openSafetyCopies: "Open safety copies",
       generatedSchedules: "Suggested schedules",
+      missedPayments: "Missed payments",
       generatedBudgets: "Suggested budgets",
       schedules: "Schedules: {{count}}",
       budgets: "Budgets: {{count}}",
@@ -94,7 +95,7 @@ export const changeHistory: AreaTranslations = {
       about:
         "Lo que cambiaron las acciones masivas. Se guarda solo en este dispositivo, no en copias de seguridad ni en la sincronización.",
       empty:
-        "Aún no hay cambios. Aquí aparecen la categorización, la vinculación de transferencias, la limpieza de duplicados y las importaciones CSV.",
+        "Aún no hay cambios en este libro. Aquí aparecen la categorización, la vinculación de transferencias, la limpieza de duplicados, las importaciones y los pagos sin registrar que añadas.",
       loadFailed: "No se pudo cargar el historial.",
       back: "Todos los cambios",
       transactions: "Transacciones: {{count}}",
@@ -105,6 +106,7 @@ export const changeHistory: AreaTranslations = {
       undoFailed: "No se pudieron deshacer los cambios. Vuelve a intentarlo.",
       openSafetyCopies: "Abrir copias de seguridad",
       generatedSchedules: "Programaciones sugeridas",
+      missedPayments: "Pagos sin registrar",
       generatedBudgets: "Presupuestos sugeridos",
       schedules: "Programaciones: {{count}}",
       budgets: "Presupuestos: {{count}}",
@@ -160,7 +162,7 @@ export const changeHistory: AreaTranslations = {
       menuAbout: "查看并撤销批量操作所做的更改",
       about: "批量操作所做的更改。仅保存在本设备上，不包含在备份或同步中。",
       empty:
-        "暂无更改。补全分类、关联转账、清理重复项和 CSV 导入会显示在这里。",
+        "此账本还没有更改。补全分类、关联转账、清理重复项、导入以及补记的错过付款会显示在这里。",
       loadFailed: "无法加载历史记录。",
       back: "所有更改",
       transactions: "交易：{{count}}",
@@ -170,6 +172,7 @@ export const changeHistory: AreaTranslations = {
       undoFailed: "无法撤销这些更改。请重试。",
       openSafetyCopies: "打开安全副本",
       generatedSchedules: "建议的定期交易",
+      missedPayments: "错过的付款",
       generatedBudgets: "建议的预算",
       schedules: "定期交易：{{count}}",
       budgets: "预算：{{count}}",
@@ -225,7 +228,7 @@ export const changeHistory: AreaTranslations = {
       about:
         "Wat bulkacties hebben gewijzigd. Alleen op dit apparaat bewaard, niet in back-ups of synchronisatie.",
       empty:
-        "Nog geen wijzigingen. Categoriseren, overboekingen koppelen, duplicaten opruimen en CSV-imports verschijnen hier.",
+        "Nog geen wijzigingen in dit grootboek. Categoriseren, overboekingen koppelen, duplicaten opruimen, imports en toegevoegde gemiste betalingen verschijnen hier.",
       loadFailed: "De geschiedenis kon niet worden geladen.",
       back: "Alle wijzigingen",
       transactions: "Transacties: {{count}}",
@@ -236,6 +239,7 @@ export const changeHistory: AreaTranslations = {
       undoFailed: "Ongedaan maken is niet gelukt. Probeer het opnieuw.",
       openSafetyCopies: "Veiligheidskopieën openen",
       generatedSchedules: "Voorgestelde planningen",
+      missedPayments: "Gemiste betalingen",
       generatedBudgets: "Voorgestelde budgetten",
       schedules: "Planningen: {{count}}",
       budgets: "Budgetten: {{count}}",
@@ -294,7 +298,7 @@ export const changeHistory: AreaTranslations = {
       about:
         "மொத்தச் செயல்கள் மாற்றியவை. இந்தச் சாதனத்தில் மட்டுமே இருக்கும்; காப்புப்பிரதி அல்லது ஒத்திசைவில் சேராது.",
       empty:
-        "இன்னும் மாற்றங்கள் இல்லை. வகைப்படுத்தல், பரிமாற்ற இணைப்பு, நகல் நீக்கம், CSV இறக்குமதிகள் இங்கே தோன்றும்.",
+        "இந்தக் கணக்கேட்டில் இன்னும் மாற்றங்கள் இல்லை. வகைப்படுத்தல், பரிமாற்ற இணைப்பு, நகல் நீக்கம், இறக்குமதிகள், சேர்த்த தவறிய கட்டணங்கள் இங்கே தோன்றும்.",
       loadFailed: "வரலாற்றை ஏற்ற முடியவில்லை.",
       back: "எல்லா மாற்றங்களும்",
       transactions: "பரிவர்த்தனைகள்: {{count}}",
@@ -305,6 +309,7 @@ export const changeHistory: AreaTranslations = {
       undoFailed: "இந்த மாற்றங்களைச் செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயலவும்.",
       openSafetyCopies: "பாதுகாப்பு நகல்களைத் திற",
       generatedSchedules: "பரிந்துரைத்த அட்டவணைகள்",
+      missedPayments: "தவறிய கட்டணங்கள்",
       generatedBudgets: "பரிந்துரைத்த பட்ஜெட்டுகள்",
       schedules: "அட்டவணைகள்: {{count}}",
       budgets: "பட்ஜெட்டுகள்: {{count}}",

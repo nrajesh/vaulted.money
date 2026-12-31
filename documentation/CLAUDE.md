@@ -382,7 +382,7 @@ User-visible text goes through `t("key", { defaultValue })` and every key is add
 - **Never hard-code a date or year** in demo data. Derive everything from the `now` the plan is given; the tests run it with several different "today" values.
 - Keep it deterministic for a seed, and keep balances believable (no overdrawn cash accounts, cards within their limit).
 - **Pictures and films share one pretend date and one set of figures** (`marketing/shared/pretend.json`). Never film on today's date: the next picture would disagree with it.
-- **No real company or product names** (payees or notes): store screenshots and videos are made from the demo, and real brands are trademarks. Invent names; `src/utils/demoDataPlan.test.ts` lists the ones to avoid.
+- **No real company or product names** (payees or notes): store screenshots and videos are made from the demo, and real brands are trademarks. Invent names and search the web for them first: nearly every catchy single word (Streamly, SkillPath) turned out to be a real company, so use odd ones (Flimmerbox). No dashes between words either; `src/utils/demoDataPlan.test.ts` lists the ones to avoid.
 
 ---
 

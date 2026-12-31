@@ -370,8 +370,14 @@ export const StatementImportDialog = ({
       (accounts ?? [])
         // A last statement can still be read from the closed account's menu.
         .filter((a) => !a.closed || a.name === account)
-        .map((a) => ({ value: a.name, label: a.name })),
-    [accounts, account],
+        .map((a) => ({
+          value: a.name,
+          label: a.name,
+          group: a.hidden
+            ? t("accounts.hiddenGroup", { defaultValue: "Hidden accounts" })
+            : undefined,
+        })),
+    [accounts, account, t],
   );
   const payeeOptions = useMemo(
     () => payeeNames.map((name) => ({ value: name, label: name })),

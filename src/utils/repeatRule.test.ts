@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
 import {
+  dateOnDay,
+  dateOnWeekday,
   firstOnRule,
   nextScheduleDate,
   REPEAT_ON_PATTERN,
@@ -164,4 +166,24 @@ it("knows a day it can use from one it cannot", () => {
     expect(REPEAT_ON_PATTERN.test(good)).toBe(true);
   for (const bad of ["0", "32", "fifth-monday", "last", "monday", "last-"])
     expect(REPEAT_ON_PATTERN.test(bad)).toBe(false);
+});
+
+describe("picking the day a schedule starts on", () => {
+  const now = new Date(2027, 0, 12, 9);
+
+  it("stays in the month until that day has passed", () => {
+    expect(dateOnDay("2027-01-13", 17, false, now)).toBe("2027-01-17");
+    expect(dateOnDay("2027-01-13", 5, false, now)).toBe("2027-02-05");
+    expect(dateOnDay("2027-01-13", 5, true, now)).toBe("2028-01-05");
+    expect(dateOnDay("2027-02-10", 31, false, now)).toBe("2027-02-28");
+    expect(dateOnDay("2027-12-20", 5, false, now)).toBe("2027-12-05");
+    // A start in the past was meant: it stays there.
+    expect(dateOnDay("2026-11-20", 5, false, now)).toBe("2026-11-05");
+  });
+
+  it("finds the next weekday, the day itself included", () => {
+    expect(dateOnWeekday("2027-01-13", 3)).toBe("2027-01-13");
+    expect(dateOnWeekday("2027-01-13", 1)).toBe("2027-01-18");
+    expect(dateOnWeekday("2027-01-31", 0)).toBe("2027-01-31");
+  });
 });

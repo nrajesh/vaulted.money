@@ -83,6 +83,8 @@ describe("demo change history", () => {
       "categorize",
       "generate_budgets",
     ]);
+    for (const ledger of await dataProvider.getLedgers())
+      expect(await dataProvider.listChangeRuns(ledger.id)).not.toEqual([]);
     const run = runs.find((r) => r.action === "categorize")!;
     expect(run).toMatchObject({ action: "categorize", outcome: "changed" });
     expect(run.rows.length).toBeGreaterThanOrEqual(3);
@@ -210,7 +212,7 @@ describe("demo data in the real app", () => {
     );
     const groups = result.data.map((g) => g.names.join("|"));
     for (const expected of [
-      /Albrecht/i,
+      /Dillkraut/i,
       /Amberline/i,
       /Mac.?s Burgers/i,
       /Caf.? Roma/i,

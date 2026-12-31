@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import {
@@ -8,10 +8,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn, parseStoredDate } from "@/lib/utils";
-import { formatDisplayDate } from "@/utils/dateFormat";
+import { cn, formatDateToYYYYMMDD, parseStoredDate } from "@/lib/utils";
+import { formatDayHeading } from "@/utils/dateFormat";
 import { repeatDayName } from "@/utils/repeatLabel";
 import {
+  dateOnDay,
+  dateOnWeekday,
   isMonthBased,
   nextScheduleDate,
   readRepeatOn,
@@ -19,11 +21,16 @@ import {
   REPEAT_PLACES,
   settleRule,
   startRule,
+  type RepeatDay,
 } from "@/utils/repeatRule";
 import { ownDay, repeatRuleOf, type RepeatChoice } from "@/utils/repeatChoice";
 
-/** Radix has no empty value; this one is "the day of the date". */
+/** Radix has no empty value; this one is "a day of the month". */
 const OWN_DAY = "date";
+const DAYS_OF_MONTH = Array.from({ length: 31 }, (_, i) => String(i + 1));
+
+/** Beside the controls while it fits; they move below it, never over it. */
+const ROW_LABEL = "max-w-full shrink-0 grow text-base font-medium";
 
 const Choice = ({
   label,
@@ -43,13 +50,16 @@ const Choice = ({
   >
     <span
       aria-hidden="true"
-      className={
-        row ? "min-w-0 flex-1 text-base font-medium" : "text-sm font-medium"
-      }
+      className={row ? ROW_LABEL : "text-sm font-medium"}
     >
       {label}
     </span>
-    <div className={cn("flex flex-wrap gap-2", row && "justify-end")}>
+    <div
+      className={cn(
+        "flex flex-wrap gap-2",
+        row && "ml-auto max-w-full justify-end",
+      )}
+    >
       {children}
     </div>
   </div>
@@ -83,12 +93,15 @@ const Pick = ({
 
 /**
  * "Repeats every [3] [months]", for a schedule. Months and years also ask for
- * the day: that of the date, or "the last weekday".
+ * the day: one of the month, or "the last weekday". Weeks ask for the weekday.
+ * A day of the month or week is the schedule's own date, so picking one there
+ * moves the date.
  */
 export const ScheduleRepeat = ({
   every,
   date,
   onChange,
+  onDateChange,
   error,
   row,
 }: {
@@ -96,6 +109,7 @@ export const ScheduleRepeat = ({
   /** The schedule's date (yyyy-MM-dd), whose day is used unless one is named. */
   date: string;
   onChange: (next: RepeatChoice) => void;
+  onDateChange: (date: string) => void;
   error?: string;
   /** A row of the phone form rather than a field of the wide one. */
   row?: boolean;
@@ -113,6 +127,29 @@ export const ScheduleRepeat = ({
   const named = readRepeatOn(every.on);
   const day = ownDay(every, date);
   const asksDay = isMonthBased(rule.frequency) && !!date;
+  const asksWeekday = every.unit === "w" && !!date;
+  const onWeekday = t("scheduled.repeatOn.onWeekday", { defaultValue: "On" });
+
+  // Trying several days counts from the date there was before the first one,
+  // so the 5th and then the 20th does not end up a month too late.
+  const picked = useRef<{ from: string; to: string } | null>(null);
+  const moveTo = (find: (from: string) => string) => {
+    const from = picked.current?.to === date ? picked.current.from : date;
+    const to = find(from);
+    picked.current = { from, to };
+    onDateChange(to);
+    return to;
+  };
+  const pickDayOfMonth = (chosen: number) =>
+    onChange({
+      ...every,
+      on: "",
+      saved: {
+        date: moveTo((from) => dateOnDay(from, chosen, every.unit === "y")),
+        day: chosen,
+      },
+    });
+
   const label = t("scheduled.repeatOn.label", { defaultValue: "On the" });
   const onWeekend = t("scheduled.repeatOn.onWeekend", {
     defaultValue: "If it's a weekend",
@@ -125,17 +162,22 @@ export const ScheduleRepeat = ({
     last: t("scheduled.repeatOn.last", { defaultValue: "Last" }),
   };
 
-  /** Shown when the dates are not simply the same day each time. */
   const nextDates = () => {
     let next = parseStoredDate(settleRule({ ...rule, date }).date);
     const steps = startRule(rule, next);
     const dates = [next];
     while (dates.length < 3) dates.push((next = nextScheduleDate(next, steps)));
     return dates
-      .map((each) => formatDisplayDate(each, i18n.language))
+      .map((each) =>
+        formatDayHeading(formatDateToYYYYMMDD(each), i18n.language),
+      )
       .join(" · ");
   };
-  const unusual = asksDay && !!(named || day > 28 || every.weekend);
+  /** "First day" is simply the 1st; "Last day" says something. */
+  const daysFor = (place: string, now?: RepeatDay) =>
+    REPEAT_DAYS.filter(
+      (each) => each !== "day" || place === "last" || now === "day",
+    );
 
   return (
     <div className={row ? "" : "min-w-0 space-y-2"}>
@@ -146,15 +188,10 @@ export const ScheduleRepeat = ({
             : "flex flex-col gap-2"
         }
       >
-        <label
-          htmlFor={id}
-          className={
-            row ? "min-w-0 flex-1 text-base font-medium" : "text-sm font-medium"
-          }
-        >
+        <label htmlFor={id} className={row ? ROW_LABEL : "text-sm font-medium"}>
           {t("scheduled.dialog.frequency", { defaultValue: "Repeats" })}
         </label>
-        <div className="flex gap-2">
+        <div className="ml-auto flex gap-2">
           <Input
             id={id}
             type="number"
@@ -199,32 +236,28 @@ export const ScheduleRepeat = ({
             label={label}
             value={named?.place ?? OWN_DAY}
             options={[
-              [
-                OWN_DAY,
-                t("scheduled.repeatOn.date", {
-                  day,
-                  defaultValue: "Day {{day}}",
-                }),
-              ],
+              [OWN_DAY, t("scheduled.repeatOn.date", { defaultValue: "Date" })],
               ...REPEAT_PLACES.map((place): [string, string] => [
                 place,
                 places[place],
               ]),
             ]}
-            onChange={(place) =>
+            onChange={(place) => {
+              const kept = named?.day === "day" ? undefined : named?.day;
+              const other = place === "last" ? "day" : "monday";
               onChange({
                 ...every,
-                on: place === OWN_DAY ? "" : `${place}-${named?.day ?? "day"}`,
-              })
-            }
+                on: place === OWN_DAY ? "" : `${place}-${kept ?? other}`,
+              });
+            }}
           />
-          {named && (
+          {named ? (
             <Pick
               label={t("scheduled.repeatOn.dayLabel", {
                 defaultValue: "Which day",
               })}
               value={named.day}
-              options={REPEAT_DAYS.map((each) => [
+              options={daysFor(named.place, named.day).map((each) => [
                 each,
                 repeatDayName(each, t, i18n.language),
               ])}
@@ -232,7 +265,32 @@ export const ScheduleRepeat = ({
                 onChange({ ...every, on: `${named.place}-${each}` })
               }
             />
+          ) : (
+            <Pick
+              label={t("scheduled.repeatOn.dayLabel", {
+                defaultValue: "Which day",
+              })}
+              value={String(day)}
+              options={DAYS_OF_MONTH.map((each) => [each, each])}
+              onChange={(each) => pickDayOfMonth(Number(each))}
+            />
           )}
+        </Choice>
+      )}
+      {asksWeekday && (
+        <Choice label={onWeekday} row={row}>
+          <Pick
+            label={onWeekday}
+            value={String(parseStoredDate(date).getDay())}
+            options={REPEAT_DAYS.slice(0, 7).map((each, index) => [
+              // Monday first; for a date Sunday is 0.
+              String((index + 1) % 7),
+              repeatDayName(each, t, i18n.language),
+            ])}
+            onChange={(each) =>
+              void moveTo((from) => dateOnWeekday(from, Number(each)))
+            }
+          />
         </Choice>
       )}
       {asksDay && !named && (
@@ -268,11 +326,11 @@ export const ScheduleRepeat = ({
           />
         </Choice>
       )}
-      {unusual && (
+      {(asksDay || asksWeekday) && (
         <p
           className={`text-sm text-muted-foreground ${row ? "px-4 pb-3" : ""}`}
         >
-          {!named && day > 28 && (
+          {asksDay && !named && day > 28 && (
             <span className="block">
               {t("scheduled.repeatOn.shorter", {
                 defaultValue: "Shorter months use their last day.",

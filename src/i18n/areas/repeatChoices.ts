@@ -5,6 +5,7 @@ const words = (
   repeatOn: Record<
     | "label"
     | "date"
+    | "onWeekday"
     | "dayLabel"
     | "first"
     | "second"
@@ -65,7 +66,8 @@ export const repeatChoicesWords: AreaTranslations = {
   en: words(
     {
       label: "On the",
-      date: "Day {{day}}",
+      onWeekday: "On",
+      date: "Date",
       dayLabel: "Which day",
       first: "First",
       second: "Second",
@@ -73,7 +75,7 @@ export const repeatChoicesWords: AreaTranslations = {
       fourth: "Fourth",
       last: "Last",
       day: "Day",
-      weekday: "Weekday (Mon to Fri)",
+      weekday: "Weekday",
       weekend: "Weekend day",
       shorter: "Shorter months use their last day.",
       onWeekend: "If it's a weekend",
@@ -134,7 +136,8 @@ export const repeatChoicesWords: AreaTranslations = {
   es: words(
     {
       label: "El",
-      date: "Día {{day}}",
+      onWeekday: "El",
+      date: "Día",
       dayLabel: "Qué día",
       first: "Primer",
       second: "Segundo",
@@ -142,7 +145,7 @@ export const repeatChoicesWords: AreaTranslations = {
       fourth: "Cuarto",
       last: "Último",
       day: "Día",
-      weekday: "Día laborable (lun. a vie.)",
+      weekday: "Día laborable",
       weekend: "Día de fin de semana",
       shorter: "Los meses más cortos usan su último día.",
       onWeekend: "Si cae en fin de semana",
@@ -203,7 +206,8 @@ export const repeatChoicesWords: AreaTranslations = {
   zh: words(
     {
       label: "日期",
-      date: "{{day}} 日",
+      onWeekday: "星期",
+      date: "几号",
       dayLabel: "哪一天",
       first: "第一个",
       second: "第二个",
@@ -211,7 +215,7 @@ export const repeatChoicesWords: AreaTranslations = {
       fourth: "第四个",
       last: "最后一个",
       day: "自然日",
-      weekday: "工作日（周一至周五）",
+      weekday: "工作日",
       weekend: "周末日",
       shorter: "天数较少的月份使用当月最后一天。",
       onWeekend: "如遇周末",
@@ -270,7 +274,8 @@ export const repeatChoicesWords: AreaTranslations = {
   nl: words(
     {
       label: "Op de",
-      date: "Dag {{day}}",
+      onWeekday: "Op",
+      date: "Datum",
       dayLabel: "Welke dag",
       first: "Eerste",
       second: "Tweede",
@@ -278,7 +283,7 @@ export const repeatChoicesWords: AreaTranslations = {
       fourth: "Vierde",
       last: "Laatste",
       day: "Dag",
-      weekday: "Werkdag (ma t/m vr)",
+      weekday: "Werkdag",
       weekend: "Weekenddag",
       shorter: "Kortere maanden gebruiken hun laatste dag.",
       onWeekend: "Als het weekend is",
@@ -339,7 +344,8 @@ export const repeatChoicesWords: AreaTranslations = {
   ta: words(
     {
       label: "எந்த நாளில்",
-      date: "{{day}}-ஆம் தேதி",
+      onWeekday: "எந்தக் கிழமை",
+      date: "தேதி",
       dayLabel: "எந்த நாள்",
       first: "முதல்",
       second: "இரண்டாம்",
@@ -347,7 +353,7 @@ export const repeatChoicesWords: AreaTranslations = {
       fourth: "நான்காம்",
       last: "கடைசி",
       day: "நாள்",
-      weekday: "வேலை நாள் (திங்கள் முதல் வெள்ளி)",
+      weekday: "வேலை நாள்",
       weekend: "வார இறுதி நாள்",
       shorter: "குறைந்த நாட்கள் உள்ள மாதங்களில் கடைசி நாள் பயன்படும்.",
       onWeekend: "வார இறுதியில் வந்தால்",

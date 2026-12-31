@@ -4,7 +4,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { db } from "@/lib/dexieDB";
 import { formatDateToYYYYMMDD } from "@/lib/utils";
-import { catchUp } from "@/utils/scheduleUtils";
+import { undoRun } from "@/utils/changeHistory";
+import { missedPayments } from "@/utils/missedPayments";
+import { catchUp, clockWentBack } from "@/utils/scheduleUtils";
 import { continuitySync } from "@/utils/continuitySync";
 import { LocalDataProvider } from "@/providers/LocalDataProvider";
 import { TransactionsProvider, useTransactions } from "./TransactionsContext";
@@ -589,6 +591,62 @@ describe("payments missed while the app was closed", () => {
       expect(side.missed_dates).toEqual([]);
   });
 
+  it("lists what was added in Change history, and undo asks again", async () => {
+    const pair = { category: "Transfer", transfer_id: "pair" };
+    await waiting({ ...pair, vendor: "Savings" });
+    await waiting({
+      ...pair,
+      account: "Savings",
+      vendor: "Checking",
+      amount: 950,
+    });
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, true),
+    );
+    const [run] = await provider.listChangeRuns("home");
+    expect(run).toMatchObject({ action: "missed_payments", undoable: true });
+    expect(run.rows.map((row) => row.kind)).toEqual(["added", "added"]);
+
+    expect(await undoRun(provider, run.id)).toEqual({ undone: 2, skipped: 0 });
+    expect(await provider.getTransactions("home")).toHaveLength(0);
+    const schedules = await provider.getScheduledTransactions("home");
+    expect(schedules.map((side) => side.missed_dates)).toEqual([
+      ["2026-12-26T12:00:00"],
+      ["2026-12-26T12:00:00"],
+    ]);
+    expect(missedPayments(schedules, [], new Date(2026, 11, 28))).toHaveLength(
+      1,
+    );
+  });
+
+  it("writes nothing in Change history for a skip", async () => {
+    await waiting();
+    const result = await opened(1);
+    await act(() =>
+      result.current.settleMissedPayments(result.current.missedPayments, false),
+    );
+    expect(await provider.listChangeRuns("home")).toEqual([]);
+  });
+
+  it("takes back days missed only because the clock ran ahead", async () => {
+    await waiting({ date: "2026-12-26T12:00:00", frequency: "1d" });
+    vi.setSystemTime(new Date(2027, 0, 5, 9));
+    const { unmount } = renderHook(() => useTransactions(), { wrapper });
+    await waitFor(async () => expect(await days()).toEqual(["2027-01-06"]));
+    unmount();
+
+    vi.setSystemTime(new Date(2026, 11, 28, 9));
+    // The 26th and 27th really passed; the days after the 28th did not.
+    const result = await opened(3);
+    expect(result.current.missedPayments.map(({ day }) => day)).toEqual([
+      "2026-12-28",
+      "2026-12-27",
+      "2026-12-26",
+    ]);
+    await waitFor(async () => expect(await days()).toEqual(["2026-12-29"]));
+  });
+
   it("asks about a one-time payment too, which then has ended", async () => {
     await waiting({ frequency: "One-time" });
     await opened(1);
@@ -644,4 +702,33 @@ it("never asks about days from before the schedule was made", () => {
   expect(catchUp(made, now).missed_dates).toEqual(["2026-12-05T12:00:00"]);
   const skipped = { ...made, ignored_dates: ["2026-12-05T12:00:00"] };
   expect(catchUp(skipped, now)).not.toHaveProperty("missed_dates");
+});
+
+it("does not offer again what was answered while the clock ran ahead", () => {
+  const schedule = {
+    id: "s",
+    user_id: "home",
+    account: "Checking",
+    vendor: "Backups",
+    category: "Software",
+    amount: -1.5,
+    currency: "EUR",
+    date: "2027-01-05T12:00:00",
+    frequency: "1d",
+    created_at: "2026-11-20T09:00:00.000Z",
+    // The 3rd was answered already.
+    missed_dates: [
+      "2026-12-30T12:00:00",
+      "2027-01-02T12:00:00",
+      "2027-01-04T12:00:00",
+    ],
+  };
+  const now = new Date(2026, 11, 31, 9);
+  expect(missedPayments([schedule], [], now)).toHaveLength(1);
+  expect(clockWentBack(schedule, now)).toEqual({
+    date: "2027-01-02T12:00:00",
+    missed_dates: ["2026-12-30T12:00:00"],
+    ignored_dates: ["2027-01-03T12:00:00"],
+  });
+  expect(clockWentBack(schedule, new Date(2027, 0, 5))).toBeNull();
 });

@@ -88,15 +88,15 @@ export const generateDiverseDemoData = async (
       await dataProvider.clearAllData({ keepSafetyBackups: true });
       step("Existing data cleared");
 
-      for (const [index, plan] of plans.entries()) {
+      for (const plan of plans) {
         const ledgerId = await saveLedger(dataProvider, plan, step);
-        if (index === 0) await saveSampleHistory(dataProvider, ledgerId);
+        await saveSampleHistory(dataProvider, ledgerId);
       }
     },
   );
 
   onProgress({
-    stage: "Demo data ready — reloading…",
+    stage: "Demo data ready, reloading…",
     progress: 100,
     totalStages: 100,
   });
@@ -241,8 +241,8 @@ async function attachDemoReceipts(
 }
 
 /**
- * One past "Categorize Missing" run on the newest everyday transactions, so
- * Change history has something to show (and undo).
+ * One past "Categorize Missing" run on the newest everyday transactions of each
+ * ledger, so Change history has something to show (and undo) in all of them.
  */
 async function saveSampleHistory(dataProvider: DataProvider, ledgerId: string) {
   const sample = (await dataProvider.getTransactions(ledgerId))
