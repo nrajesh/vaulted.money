@@ -122,8 +122,10 @@ describe("AddEditTransactionDialog", () => {
     matchPhone(true);
     const original = stubs.transactions.accounts;
     stubs.transactions.accounts = [
+      { id: "a2", name: "Business Card", is_account: true, hidden: true },
       { id: "a1", name: "Main", is_account: true, currency: "USD" },
-      { id: "a2", name: "Student", is_account: true, hidden: true },
+      { id: "a3", name: "Old Card", is_account: true, hidden: true },
+      { id: "a4", name: "Savings", is_account: true, currency: "USD" },
     ] as never;
     open();
     fireEvent.click(row(/^Account/));
@@ -131,8 +133,10 @@ describe("AddEditTransactionDialog", () => {
     const follows = (name: string) =>
       heading.compareDocumentPosition(screen.getByRole("button", { name })) &
       Node.DOCUMENT_POSITION_FOLLOWING;
-    expect(follows("Student")).toBeTruthy();
+    expect(follows("Business Card")).toBeTruthy();
+    expect(follows("Old Card")).toBeTruthy();
     expect(follows("Main")).toBeFalsy();
+    expect(follows("Savings")).toBeFalsy();
     stubs.transactions.accounts = original;
   });
 
