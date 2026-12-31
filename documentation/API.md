@@ -201,7 +201,7 @@ Under `/ledgers/{ledgerId}/scheduled-transactions`. `date` may be in the past, a
 - In the app, skipping or deleting one part of a schedule asks **Skip date** or **Delete series**. The API never asks: a script chooses by calling `skip` or `DELETE`. The command line's `vaulted skip` does ask.
 - `date` is the day the schedule is counted from; `next_date` is the next one after skipped days. The app turns due schedules into real transactions itself, whenever it is running, exactly as for schedules created in the UI.
 - A schedule whose `vendor` has the same name as an account is posted as a transfer between the two accounts. Send `single_sided: true` to post it as a normal payment instead, as the app's **Transfer between my accounts** switch does when it is off (responses carry the field only when it is true).
-- `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1).
+- `frequency` (how often it repeats; the app calls it **Repeats**): `Daily`, `Weekly`, `Monthly`, `Yearly`, `One-time`, or a duration like `2w` (`d`, `w`, `m`, `y`; the number must be at least 1). A `One-time` schedule posts on its own date only and is then ended; if the app was not opened that day, nothing is posted.
 - Accounts, vendors and categories that do not exist yet are created; `currency` defaults to the account's.
 
 ### Budgets

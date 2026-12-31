@@ -2402,3 +2402,23 @@ describe("deleting a schedule", () => {
     );
   });
 });
+
+describe("all or nothing", () => {
+  it("keeps every change, or none when one step fails", async () => {
+    await resetStorage();
+    const provider = createProvider();
+    const add = () => provider.addTransaction(newTransaction());
+    await provider.allOrNothing(async () => {
+      await add();
+      await add();
+    });
+    expect(await provider.getTransactions(LEDGER)).toHaveLength(2);
+    await expect(
+      provider.allOrNothing(async () => {
+        await add();
+        throw new Error("stopped");
+      }),
+    ).rejects.toThrow("stopped");
+    expect(await provider.getTransactions(LEDGER)).toHaveLength(2);
+  });
+});

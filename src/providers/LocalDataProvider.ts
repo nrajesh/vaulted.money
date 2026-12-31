@@ -774,6 +774,10 @@ export class LocalDataProvider implements DataProvider {
     await db.scheduled_transactions.put(transaction);
   }
 
+  async allOrNothing<T>(work: () => Promise<T>): Promise<T> {
+    return db.transaction("rw", db.tables, work);
+  }
+
   async deleteScheduledTransaction(id: string): Promise<void> {
     await this.deleteMultipleScheduledTransactions([id]);
   }

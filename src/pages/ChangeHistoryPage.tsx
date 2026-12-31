@@ -159,7 +159,7 @@ const ChangeHistoryPage = () => {
         }),
       });
     } finally {
-      // A failed undo may have got part of the way: show what is there now.
+      // Also after a failure: the list may be out of date.
       await queryClient.invalidateQueries({ queryKey });
       await invalidateAllData();
       setUndoing(false);

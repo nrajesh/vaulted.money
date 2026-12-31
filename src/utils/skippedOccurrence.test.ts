@@ -25,6 +25,27 @@ describe("a skipped occurrence", () => {
 });
 
 describe("the calendar", () => {
+  const days = (over: Partial<ScheduledTransaction>) =>
+    generateScheduledOccurrences(
+      [{ ...schedule, ignored_dates: [], ...over }],
+      new Date(2026, 11, 1),
+      new Date(2026, 11, 31, 23, 59),
+    ).map((o) => o.date.getDate());
+
+  it("shows a payment on the last day of the month", () => {
+    expect(days({ date: "2026-12-31T12:00:00" })).toEqual([31]);
+  });
+
+  it("stops at a schedule's end date, which still counts", () => {
+    expect(
+      days({
+        date: "2026-12-03T12:00:00",
+        frequency: "1w",
+        end_date: "2026-12-17T12:00:00",
+      }),
+    ).toEqual([3, 10, 17]);
+  });
+
   it("leaves a skipped date out too", () => {
     const dates = generateScheduledOccurrences(
       [schedule],

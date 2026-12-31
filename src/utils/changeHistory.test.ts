@@ -126,6 +126,25 @@ describe("undoRun", () => {
     expect(await undoRun(dp, id)).toEqual({ undone: 0, skipped: 0 });
   });
 
+  it("changes nothing when it fails halfway, so it can be tried again", async () => {
+    const a = await add();
+    const b = await add();
+    const id = await run(async () => {
+      await categorize(a);
+      await categorize(b);
+    });
+    const update = dp.updateTransaction.bind(dp);
+    const failing = vi
+      .spyOn(dp, "updateTransaction")
+      .mockImplementationOnce(update)
+      .mockRejectedValueOnce(new Error("disk full"));
+    await expect(undoRun(dp, id)).rejects.toThrow("disk full");
+    failing.mockRestore();
+    expect((await get(a.id))!.category).toBe("Food");
+    expect((await get(b.id))!.category).toBe("Food");
+    expect(await undoRun(dp, id)).toEqual({ undone: 2, skipped: 0 });
+  });
+
   it("skips a row edited since the run", async () => {
     const a = await add();
     const id = await run(() => categorize(a));
