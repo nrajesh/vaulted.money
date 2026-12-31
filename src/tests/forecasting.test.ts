@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { projectScheduledTransactions } from "../utils/forecasting";
+import {
+  notYetRecorded,
+  projectScheduledTransactions,
+} from "../utils/forecasting";
 import { ScheduledTransaction } from "@/types/dataProvider";
 
 describe("projectScheduledTransactions", () => {
@@ -98,5 +101,18 @@ describe("projectScheduledTransactions", () => {
 
     // 01-01, 01-08, 01-15
     expect(result).toHaveLength(3);
+  });
+
+  it("keeps the second of two equal payments when one is recorded ahead", () => {
+    const day = new Date("2024-02-01T00:00:00.000Z");
+    const projected = projectScheduledTransactions(
+      [baseTransaction, { ...baseTransaction, id: "2" }],
+      day,
+      day,
+    );
+    expect(projected).toHaveLength(2);
+    const entry = { ...projected[0], id: "typed", recurrence_id: null };
+    expect(notYetRecorded(projected, [entry])).toHaveLength(1);
+    expect(notYetRecorded(projected, [entry, entry])).toHaveLength(0);
   });
 });

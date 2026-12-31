@@ -179,23 +179,43 @@ export function isOccurrence(
   );
 }
 
+type Payment = Pick<
+  Transaction,
+  "date" | "account" | "vendor" | "amount" | "currency"
+>;
+
 /**
- * Projected entries without the ones already recorded: a transaction on the
- * same day in the same account, with the same payee and amount, is that
- * payment.
+ * Tells whether a payment is among the recorded ones: same day, account, payee
+ * and amount. Each recorded one stands for one payment, so of two equal
+ * payments with one recorded, the second is not.
  */
-export function notYetRecorded(
-  projected: Transaction[],
-  recorded: Transaction[],
-): Transaction[] {
+export function recordedMatcher(recorded: Payment[]) {
   const name = (text?: string | null) => (text || "").toLowerCase().trim();
-  const keyOf = ({ date, account, vendor, amount, currency }: Transaction) =>
+  const keyOf = ({ date, account, vendor, amount, currency }: Payment) =>
     [
       formatDateToYYYYMMDD(date),
       name(account),
       name(vendor),
       roundAmount(Number(amount), currency),
     ].join("|");
-  const known = new Set(recorded.map(keyOf));
-  return projected.filter((entry) => !known.has(keyOf(entry)));
+  const left = new Map<string, number>();
+  for (const entry of recorded) {
+    const key = keyOf(entry);
+    left.set(key, (left.get(key) ?? 0) + 1);
+  }
+  return (payment: Payment): boolean => {
+    const key = keyOf(payment);
+    const count = left.get(key) ?? 0;
+    if (count) left.set(key, count - 1);
+    return count > 0;
+  };
+}
+
+/** Projected entries without the ones already recorded. */
+export function notYetRecorded(
+  projected: Transaction[],
+  recorded: Transaction[],
+): Transaction[] {
+  const isRecorded = recordedMatcher(recorded);
+  return projected.filter((entry) => !isRecorded(entry));
 }
