@@ -28,6 +28,8 @@ export const accountLimits: AreaTranslations = {
       dayYesterday: "Yesterday, {{date}}",
       dayTomorrow: "Tomorrow, {{date}}",
       dayTotal: "Total {{amount}}",
+      dayOnPreviousPage: "More from this day on the previous page",
+      dayOnNextPage: "More from this day on the next page",
       warnBelow: "Warn me below",
       warnBelowHint:
         "Marks the account when a scheduled payment takes it under this amount. Left empty it is 0, or the credit limit of a card.",
@@ -70,6 +72,8 @@ export const accountLimits: AreaTranslations = {
       dayYesterday: "Ayer, {{date}}",
       dayTomorrow: "Mañana, {{date}}",
       dayTotal: "Total {{amount}}",
+      dayOnPreviousPage: "Más de este día en la página anterior",
+      dayOnNextPage: "Más de este día en la página siguiente",
       warnBelow: "Avisarme por debajo de",
       warnBelowHint:
         "Marca la cuenta cuando un pago programado la deja por debajo de este importe. Vacío equivale a 0, o al límite de crédito de una tarjeta.",
@@ -110,6 +114,8 @@ export const accountLimits: AreaTranslations = {
       dayYesterday: "昨天，{{date}}",
       dayTomorrow: "明天，{{date}}",
       dayTotal: "合计 {{amount}}",
+      dayOnPreviousPage: "上一页还有当天的交易",
+      dayOnNextPage: "下一页还有当天的交易",
       warnBelow: "低于此金额时提醒我",
       warnBelowHint:
         "当计划付款使余额低于此金额时标记该账户。留空则为 0，信用卡则为其信用额度。",
@@ -152,6 +158,8 @@ export const accountLimits: AreaTranslations = {
       dayYesterday: "Gisteren, {{date}}",
       dayTomorrow: "Morgen, {{date}}",
       dayTotal: "Totaal {{amount}}",
+      dayOnPreviousPage: "Meer van deze dag op de vorige pagina",
+      dayOnNextPage: "Meer van deze dag op de volgende pagina",
       warnBelow: "Waarschuw me onder",
       warnBelowHint:
         "Markeert de rekening als een geplande betaling het saldo onder dit bedrag brengt. Leeg is 0, of de kredietlimiet van een kaart.",
@@ -194,6 +202,8 @@ export const accountLimits: AreaTranslations = {
       dayYesterday: "நேற்று, {{date}}",
       dayTomorrow: "நாளை, {{date}}",
       dayTotal: "மொத்தம் {{amount}}",
+      dayOnPreviousPage: "இந்த நாளின் மேலும் பதிவுகள் முந்தைய பக்கத்தில்",
+      dayOnNextPage: "இந்த நாளின் மேலும் பதிவுகள் அடுத்த பக்கத்தில்",
       warnBelow: "இதற்குக் கீழே சென்றால் எச்சரி",
       warnBelowHint:
         "திட்டமிட்ட கட்டணம் இருப்பை இந்தத் தொகைக்குக் கீழே கொண்டு சென்றால் கணக்கைக் குறிக்கும். காலியாக விட்டால் 0, அல்லது அட்டையின் கடன் வரம்பு.",

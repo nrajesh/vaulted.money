@@ -56,7 +56,7 @@ Type cents with a comma or a dot, whichever your keypad offers: `4,50` and `4.50
 
 **Decimals.** On **Automatic**, each currency gets the decimals it needs: 2 for the euro, 0 for the yen, 3 for the Kuwaiti dinar. Choose 2, 3 or 4 in the same place if you want more. A currency never shows fewer than it needs.
 
-**Days and totals.** While the list is sorted by date, each day is a heading with what came in minus what went out that day. Transfers are left out, as in every other total. A day in one currency keeps it; a day with several is converted to your display currency. The total follows your filters, so with one account picked it is that account's day.
+**Days and totals.** While the list is sorted by date, each day is a heading with what came in minus what went out that day. Transfers are left out, as in every other total. A day in one currency keeps it; a day with several is converted to your display currency. The total follows your filters, so with one account picked it is that account's day. When a day does not fit on one page, a line such as **More from this day on the previous page** takes you to the rest of it; the total is always that of the whole day.
 
 **Colours for payments to come.** A payment that is still to come says how soon it is. It turns **orange** when it is due within 3 days, and **red** when it leaves its account below its limit at the end of that day (see [Account limits](#account-limits-and-closed-accounts)). The app looks a month ahead.
 
