@@ -150,7 +150,7 @@ real model; with a real provider the payee names leave the device.
 ```bash
 node make.cjs videos/sync-a.json                      # computer one -> out/sync-a.mp4
 # cut it before the end card: (flip - intro) / speed from out/events.json, minus 0.25 s
-ffmpeg -y -t 26.2 -i out/sync-a.mp4 -an -c:v libx264 -crf 16 out/sync-a-clip.mp4
+ffmpeg -y -t 25.6 -i out/sync-a.mp4 -an -c:v libx264 -crf 16 out/sync-a-clip.mp4
 node make.cjs videos/sync.json                        # computer two -> final/vaulted-money-sync.mp4
 rm -rf "/Users/Shared/Vaulted Sync"
 ```

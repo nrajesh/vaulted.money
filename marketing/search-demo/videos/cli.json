@@ -101,7 +101,7 @@
     },
     {
       "do": "type",
-      "text": "CleanCo",
+      "text": "Sudsworth",
       "delay": 10
     },
     {
@@ -113,20 +113,12 @@
       "silent": true,
       "target": {
         "role": "option",
-        "name": "CleanCo"
+        "name": "Sudsworth"
       }
     },
     {
       "do": "wait",
       "ms": 400
-    },
-    {
-      "do": "click",
-      "silent": true,
-      "target": {
-        "role": "button",
-        "name": "Done"
-      }
     },
     {
       "do": "mouse",
@@ -194,7 +186,7 @@
       "do": "terminal",
       "wide": true,
       "height": 560,
-      "font": 34
+      "font": 30
     },
     {
       "do": "appView",
@@ -211,7 +203,7 @@
     },
     {
       "do": "cli",
-      "cmd": "vaulted skip CleanCo",
+      "cmd": "vaulted skip \"Sudsworth Cleaning\"",
       "answer": "d",
       "delay": 85,
       "pause": 500,
@@ -222,7 +214,7 @@
       "do": "glowRows",
       "target": {
         "css": "tbody tr",
-        "hasText": "CleanCo"
+        "hasText": "Sudsworth"
       }
     },
     {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs a command as if in a terminal window, so it may ask a question.
 
-    python3 lib/terminal_run.py sh -c 'vaulted skip "FitLab Gym"'
+    python3 lib/terminal_run.py sh -c 'vaulted skip "Sudsworth Cleaning"'
 
 What it prints goes to standard output; what arrives on standard input is typed
 into it. Used by the `cli` step of make.cjs.

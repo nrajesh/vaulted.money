@@ -249,6 +249,17 @@ async function createStage({
       throw error;
     });
     await wait(2500);
+    // The app asks about payments whose day passed at the top of
+    // Transactions. Skip them off camera: the button, then its question.
+    await setup.goto(url("/transactions"));
+    const skipAll = setup.getByRole("button", { name: "Skip all", exact: true });
+    await skipAll.first().click();
+    await setup.getByRole("alertdialog").waitFor();
+    await skipAll.last().click();
+    await setup.locator("#missed-payments-title").waitFor({ state: "hidden" });
+    // The desktop window is not reloaded: wait until the message with Undo has gone.
+    await wait(desktop ? 10000 : 1000);
+    await setup.goto(url("/dashboard")); await wait(1500);
   } else {
     await wait(1500);
   }
