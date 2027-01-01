@@ -5,13 +5,13 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  glob@>=9.0.0 <=14.0.5: '>=14.0.6 <15.0.0'
+  glob@>=9.0.0 <15.0.14: 15.0.14
   minimatch@<11.0.25: '>=11.0.25'
   node-forge: 1.5.0
   axios: '>=1.20.0'
   ip-address: '>=10.7.4'
   follow-redirects: '>=1.16.2'
-  tar: 8.2.1
+  tar: 8.2.2
   semver@>=7.0.0 <7.8.6: '>=7.8.6'
   undici: '>=7.30.1 <8.0.0'
   flatted: '>=3.4.2'
@@ -2909,9 +2909,9 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
-    engines: {node: 18 || 20 || >=22}
+  glob@15.0.14:
+    resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
+    engines: {node: 20 || >=22}
 
   global-agent@3.0.0:
     resolution: {integrity: sha512-PT6XReJ+D07JvGoxQMkT6qji/jVNfX/h364XHZOWeRzy64sSFr+xJ5OX7LI3b4MPQzdL4H8Y8M0xzPpsVMwA8Q==}
@@ -3438,10 +3438,6 @@ packages:
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
-  minipass@7.1.3:
-    resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
-    engines: {node: '>=16 || 14 >=14.17'}
-
   mkdirp@3.0.1:
     resolution: {integrity: sha512-+NsyUUAZDmo6YVHzL/stxSu3t9YS1iljliy3BSDrXJ/dkn1KYdmtZODGGjLcc9XLgVVpH4KshHB8XmZgMhaBXg==}
     engines: {node: '>=10'}
@@ -3603,9 +3599,9 @@ packages:
     resolution: {integrity: sha512-haREypq7xkM7ErfgIyA0z+Bj4AGKlMSdlQE2jvJo6huWD1EdkKYV+G/T4nq0YEF2vgTT8kqMFKo1uHn950r4SQ==}
     engines: {node: '>=12'}
 
-  path-scurry@3.0.3:
-    resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==}
-    engines: {node: 18 || 20 || >=22}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
+    engines: {node: 20 || >=22}
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
@@ -4209,8 +4205,8 @@ packages:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
 
-  tar@8.2.1:
-    resolution: {integrity: sha512-UEFA/1FvBZJDftJjqng+aNGmjCOno9kKg2dpKeXDFwn08CwPCfkPOsVj1ChABiMDs/BMPvRMo11KAsKAxh+C5A==}
+  tar@8.2.2:
+    resolution: {integrity: sha512-SD0n5qq4mQyn/g6I2TpxzUPzMiCquZOH2E6dRmJ/E9PfV6XFz9Al2lKnGjFIBEVG69k8xnkBCmw+RmD1y7M90w==}
     engines: {node: '>=22'}
 
   teleport-javascript@1.0.0:
@@ -4788,7 +4784,7 @@ snapshots:
       prompts: 2.4.2
       rimraf: 6.1.4
       semver: 7.8.6
-      tar: 8.2.1
+      tar: 8.2.2
       tslib: 2.9.1
       xcode: 4.0.0
       xml2js: 0.6.2
@@ -4835,7 +4831,7 @@ snapshots:
 
   '@electron/asar@4.3.4':
     dependencies:
-      glob: 14.0.7
+      glob: 15.0.14
       minimatch: 11.0.28
 
   '@electron/fuses@1.8.0':
@@ -6438,7 +6434,7 @@ snapshots:
       proper-lockfile: 4.1.2
       resedit: 1.7.2
       semver: 7.8.6
-      tar: 8.2.1
+      tar: 8.2.2
       temp-file: 3.4.0
       tiny-async-pool: 1.3.0
       unzipper: 0.12.5
@@ -7254,11 +7250,10 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@14.0.7:
+  glob@15.0.14:
     dependencies:
       minimatch: 11.0.28
-      minipass: 7.1.3
-      path-scurry: 3.0.3
+      path-scurry: 4.1.8
 
   global-agent@3.0.0:
     dependencies:
@@ -7741,8 +7736,6 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minipass@7.1.3: {}
-
   mkdirp@3.0.1: {}
 
   mrmime@2.0.1: {}
@@ -7818,7 +7811,7 @@ snapshots:
       nopt: 9.0.0
       proc-log: 6.1.0
       semver: 7.8.6
-      tar: 8.2.1
+      tar: 8.2.2
       tinyglobby: 0.2.17
       undici: 7.30.3
       which: 6.0.1
@@ -7916,10 +7909,7 @@ snapshots:
 
   path-key@4.0.0: {}
 
-  path-scurry@3.0.3:
-    dependencies:
-      lru-cache: 11.6.0
-      minipass: 7.1.3
+  path-scurry@4.1.8: {}
 
   pathe@2.0.3: {}
 
@@ -8342,7 +8332,7 @@ snapshots:
 
   rimraf@6.1.4:
     dependencies:
-      glob: 14.0.7
+      glob: 15.0.14
       package-json-from-dist: 1.0.1
 
   roarr@2.15.4:
@@ -8612,7 +8602,7 @@ snapshots:
 
   tapable@2.3.4: {}
 
-  tar@8.2.1: {}
+  tar@8.2.2: {}
 
   teleport-javascript@1.0.0: {}
 

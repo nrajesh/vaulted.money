@@ -1,5 +1,9 @@
 overrides:
-  "glob@>=9.0.0 <=14.0.5": ">=14.0.6 <15.0.0"
+  # 15.0.14 is the first version with every open fix (Dependabot alerts 248,
+  # 249, 254 and 255). rimraf and @electron/asar still ask for glob 14, but use
+  # only glob() and globSync(), which 15 keeps. Pinned because newer ones came
+  # out days before this was set (2027-01-01); relax to ">=15.0.14 <16.0.0" later.
+  "glob@>=9.0.0 <15.0.14": "15.0.14"
   "minimatch@<11.0.25": ">=11.0.25"
   # 1.5.0 fixes GHSA-9qhm-wq3j-j774 and three low advisories. Pinned because
   # 1.6.0 was released minutes before this was set (2026-12-29); relax to
@@ -9,8 +13,8 @@ overrides:
   ip-address: ">=10.7.4"
   follow-redirects: ">=1.16.2"
   # The first version with every open fix. Pinned because newer ones came out
-  # days before this was set (2026-12-30); relax to ">=8.2.1" later.
-  tar: "8.2.1"
+  # days before this was set (2027-01-01); relax to ">=8.2.2" later.
+  tar: "8.2.2"
   "semver@>=7.0.0 <7.8.6": ">=7.8.6"
   undici: ">=7.30.1 <8.0.0"
   flatted: ">=3.4.2"
