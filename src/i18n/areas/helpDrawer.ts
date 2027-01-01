@@ -144,7 +144,7 @@ export const helpDrawer: AreaTranslations = {
         },
         dayTotals: {
           title: "Each day added up",
-          body: "A day shows its total, without transfers. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
+          body: "A day shows its total, without transfers, and links to the rest of it when it continues on another page. A payment to come is orange when it is due within 3 days, and red when it takes its account below the limit.",
         },
         reconcile: {
           title: "Match your bank's balance",
@@ -367,7 +367,7 @@ export const helpDrawer: AreaTranslations = {
         },
         dayTotals: {
           title: "Cada día, sumado",
-          body: "Cada día muestra su total, sin transferencias. Un pago pendiente es naranja si vence en 3 días, y rojo si deja su cuenta por debajo del límite.",
+          body: "Cada día muestra su total, sin transferencias, y una línea que lleva al resto si sigue en otra página. Un pago pendiente es naranja si vence en 3 días, y rojo si deja su cuenta por debajo del límite.",
         },
         reconcile: {
           title: "Iguala el saldo del banco",
@@ -589,7 +589,7 @@ export const helpDrawer: AreaTranslations = {
         },
         dayTotals: {
           title: "每日合计",
-          body: "每天显示合计，不含转账。未来的付款在 3 天内到期时为橙色，会使账户低于限额时为红色。",
+          body: "每天显示合计，不含转账；若当天的交易分在两页，会有一行带你查看其余部分。未来的付款在 3 天内到期时为橙色，会使账户低于限额时为红色。",
         },
         reconcile: {
           title: "与银行余额一致",
@@ -812,7 +812,7 @@ export const helpDrawer: AreaTranslations = {
         },
         dayTotals: {
           title: "Elke dag opgeteld",
-          body: "Een dag toont zijn totaal, zonder overboekingen. Een komende betaling is oranje als ze binnen 3 dagen valt, en rood als ze haar rekening onder de limiet brengt.",
+          body: "Een dag toont zijn totaal, zonder overboekingen, en een regel naar de rest als de dag op een andere pagina doorgaat. Een komende betaling is oranje als ze binnen 3 dagen valt, en rood als ze haar rekening onder de limiet brengt.",
         },
         reconcile: {
           title: "Klopt het saldo met je bank?",
@@ -1035,7 +1035,7 @@ export const helpDrawer: AreaTranslations = {
         },
         dayTotals: {
           title: "ஒவ்வொரு நாளின் கூட்டல்",
-          body: "ஒவ்வொரு நாளும் அதன் மொத்தத்தைக் காட்டும், இடமாற்றங்கள் இல்லாமல். வரவிருக்கும் கட்டணம் 3 நாட்களுக்குள் என்றால் ஆரஞ்சு, கணக்கை வரம்புக்குக் கீழே கொண்டு சென்றால் சிவப்பு.",
+          body: "ஒவ்வொரு நாளும் அதன் மொத்தத்தைக் காட்டும், இடமாற்றங்கள் இல்லாமல். ஒரு நாள் வேறு பக்கத்தில் தொடர்ந்தால், மீதிக்குச் செல்ல ஒரு வரி இருக்கும். வரவிருக்கும் கட்டணம் 3 நாட்களுக்குள் என்றால் ஆரஞ்சு, கணக்கை வரம்புக்குக் கீழே கொண்டு சென்றால் சிவப்பு.",
         },
         reconcile: {
           title: "வங்கி இருப்புடன் பொருத்துங்கள்",

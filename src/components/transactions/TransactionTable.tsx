@@ -24,6 +24,8 @@ import {
   Copy,
   X,
   CalendarClock,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Pencil,
   Link,
@@ -1118,8 +1120,13 @@ const DayHeading = ({
   const distance = differenceInCalendarDays(parseISO(day), new Date());
   return (
     <h2
+      data-day={day}
+      // Focused when a split day is followed to its other page.
+      tabIndex={-1}
       className={cn(
-        "flex flex-wrap items-baseline justify-between gap-x-3 px-1 text-sm",
+        "flex flex-wrap items-baseline justify-between gap-x-3 px-1 text-sm focus:outline-none",
+        // Clear of the bar at the top when it is scrolled to.
+        "scroll-mt-[calc(5rem+var(--safe-area-top))]",
         className,
       )}
     >
@@ -1151,6 +1158,43 @@ const DayHeading = ({
         </span>
       )}
     </h2>
+  );
+};
+
+/** Leads to the rest of a day that the page break cut in two. */
+const SplitDayLink = ({
+  to,
+  onClick,
+  className,
+}: {
+  to: "previous" | "next";
+  onClick: () => void;
+  className?: string;
+}) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "app-text-link flex min-h-11 w-full items-center gap-1 rounded-md border-0 bg-transparent px-1 text-left text-sm font-medium text-[hsl(var(--brand-accent-text))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
+    >
+      {to === "previous" && (
+        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+      {to === "previous"
+        ? t("accountLimits.dayOnPreviousPage", {
+            defaultValue: "More from this day on the previous page",
+          })
+        : t("accountLimits.dayOnNextPage", {
+            defaultValue: "More from this day on the next page",
+          })}
+      {to === "next" && (
+        <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+    </button>
   );
 };
 
@@ -1341,6 +1385,59 @@ const TransactionTable = ({
     (index === 0 ||
       dayOf(paginatedData[index]) !== dayOf(paginatedData[index - 1]));
 
+  // A page break in the middle of a day hides the rest of it: with an account
+  // picked, one of two equal transfers looked lost. Say where the rest is.
+  const sameDay = (one?: Transaction, other?: Transaction) =>
+    byDay && !!one && !!other && dayOf(one) === dayOf(other);
+  const dayStartsEarlier = sameDay(sortedData[offset - 1], sortedData[offset]);
+  const dayGoesOn = sameDay(
+    sortedData[offset + pageSize - 1],
+    sortedData[offset + pageSize],
+  );
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const followedDay = React.useRef<string | null>(null);
+  const followDay = (day: string, page: number) => {
+    followedDay.current = day;
+    setCurrentPage(page);
+  };
+  // To the day itself: on the page before, it is at the very end.
+  React.useEffect(() => {
+    const day = followedDay.current;
+    followedDay.current = null;
+    if (!day) return;
+    // Cards and table are both in the page; only one of them is shown.
+    const headings = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>(`[data-day="${day}"]`) ??
+        [],
+    );
+    const heading =
+      headings.find((each) => each.offsetParent !== null) ?? headings[0];
+    // The table scrolls sideways in a box of its own, and a scroll margin does
+    // not reach past that: at the top it would end up under the page's bar.
+    heading?.scrollIntoView?.({
+      block: heading.closest("table") ? "center" : "start",
+    });
+    heading?.focus({ preventScroll: true });
+  }, [currentPage]);
+  const earlierLink = (index: number) =>
+    index === 0 &&
+    dayStartsEarlier && (
+      <SplitDayLink
+        to="previous"
+        className="@xl:col-span-2"
+        onClick={() => followDay(dayOf(paginatedData[0]), currentPage - 1)}
+      />
+    );
+  const laterLink = dayGoesOn && (
+    <SplitDayLink
+      to="next"
+      className="@xl:col-span-2"
+      onClick={() =>
+        followDay(dayOf(paginatedData[pageSize - 1]), currentPage + 1)
+      }
+    />
+  );
+
   // Clip icons: one lookup for the visible page, ids only.
   const visibleIds = useMemo(
     () => paginatedData.filter((t) => !t.is_projected).map((t) => t.id),
@@ -1515,7 +1612,7 @@ const TransactionTable = ({
 
   return (
     <div className="space-y-4">
-      <div>
+      <div ref={listRef}>
         {/* Mobile View */}
         {/* The cards sit in one column, and in two from 576px of list width
           (a container query, so the list inside the split's narrow pane stays
@@ -1539,6 +1636,7 @@ const TransactionTable = ({
                       className="@xl:col-span-2"
                     />
                   )}
+                  {earlierLink(index)}
                   <TransactionMobileCard
                     outlook={outlooks?.get(transaction.id)}
                     underHeading={byDay}
@@ -1578,6 +1676,7 @@ const TransactionTable = ({
                 </React.Fragment>
               ))
             )}
+            {laterLink}
           </div>
         </div>
 
@@ -1691,6 +1790,7 @@ const TransactionTable = ({
                             day={dayOf(transaction)}
                             total={totals.get(dayOf(transaction))}
                           />
+                          {earlierLink(index)}
                         </TableCell>
                       </TableRow>
                     )}
@@ -1728,6 +1828,13 @@ const TransactionTable = ({
                     />
                   </React.Fragment>
                 ))
+              )}
+              {laterLink && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={balanceColumn ? 8 : 7} className="py-0">
+                    {laterLink}
+                  </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>

@@ -857,4 +857,65 @@ describe("days and warnings", () => {
       container.querySelector(".app-mobile-row.app-warn-amber"),
     ).toBeTruthy();
   });
+
+  describe("a day split over two pages", () => {
+    const previous = "More from this day on the previous page";
+    const next = "More from this day on the next page";
+    // The table is in the page as well, hidden by CSS alone.
+    const button = (name: string) =>
+      within(screen.getByTestId("transaction-card-list")).queryByRole(
+        "button",
+        { name },
+      );
+    const payees = (container: HTMLElement) =>
+      Array.from(
+        container.querySelectorAll(".app-mobile-row [data-row-payee]"),
+        (payee) => payee.textContent,
+      );
+    /** Ten rows make a page: 4 March has its last two, and one on the next. */
+    const split = () => [
+      ...Array.from({ length: 8 }, (_, i) => row(`new${i}`, "2025-03-05")),
+      row("a", "2025-03-04"),
+      row("b", "2025-03-04"),
+      row("c", "2025-03-04"),
+      row("old", "2025-03-03"),
+    ];
+
+    it("leads to the rest of the day and back", async () => {
+      const scrolled = vi.fn();
+      Element.prototype.scrollIntoView = scrolled;
+      const { container } = show(split());
+      expect(button(previous)).toBeNull();
+      await userEvent.click(button(next)!);
+
+      expect(payees(container)).toEqual(["Payee c", "Payee old"]);
+      expect(button(next)).toBeNull();
+      const day = () =>
+        screen
+          .getAllByRole("heading", { level: 2 })
+          .find((heading) => /Mar 4|4.*Mar/.test(heading.textContent!));
+      expect(scrolled.mock.contexts[0]).toBe(day());
+      expect(day()).toHaveFocus();
+
+      await userEvent.click(button(previous)!);
+      expect(payees(container)).toHaveLength(10);
+      expect(payees(container).slice(-2)).toEqual(["Payee a", "Payee b"]);
+      // The day, not the top of the page: it may be at the very end.
+      expect(scrolled.mock.contexts[1]).toBe(day());
+      expect(day()).toHaveFocus();
+    });
+
+    it("says nothing when a day ends with its page", () => {
+      show(split().filter(({ id }) => id !== "c"));
+      expect(button(previous)).toBeNull();
+      expect(button(next)).toBeNull();
+    });
+
+    it("says both on a page in the middle of a long day", async () => {
+      show(Array.from({ length: 25 }, (_, i) => row(`long${i}`, "2025-03-04")));
+      await userEvent.click(button(next)!);
+      expect(button(previous)).toBeInTheDocument();
+      expect(button(next)).toBeInTheDocument();
+    });
+  });
 });
